@@ -81,12 +81,12 @@ func TestRawGobraRefusesOutsideItsFragment(t *testing.T) {
 		{"no goals", "func F() {}", "no verification conditions"},
 		{"implicit hidden contract", "func F() { requires true\nassert true }", "misplaced requires"},
 		{"detached contract", "func F() { assert true }\nensures true", "immediately precede"},
-		{"assert as expression", "func F(x bool) (r bool) { return assert x }", "unsupported raw Gobra syntax"},
+		{"assert as expression", "func F(x bool) (r bool) { return assert x }", "unsupported raw literal"},
 		{"old in assert", "func F(x bool) { assert old(x) }", "old"},
 		{"old of output", "ensures old(r)\nfunc F(x bool) (r bool) { return x }", "not an input parameter"},
 		{"old of expression", "ensures old(!x)\nfunc F(x bool) (r bool) { return !x }", "scalar input parameter"},
 		{"conversion", "ensures bool(x)\nfunc F(x bool) { }", "calls and conversions"},
-		{"non Boolean input", "func F(x int8) { assert true }", "type bool"},
+		{"non Boolean input", "func F(x int8) { assert true }", "unsupported raw Gobra scalar parameter or result type"},
 		{"early partial result", "func F() { assert true }\nfunc G() { refute true }", `unsupported Gobra identifier "refute"`},
 		{"multiple line clause", "func F() { assert true &&\ntrue }", "unsupported token in raw assert"},
 		{"scope", "func F(x bool) { if x { a := !x; x = a }; assert a }", "undefined: a"},
@@ -98,5 +98,32 @@ func TestRawGobraRefusesOutsideItsFragment(t *testing.T) {
 				t.Fatalf("want refusal %q in %s, got program %+v and %v", tc.reason, name, p, err)
 			}
 		})
+	}
+}
+
+func TestRawIntegerCheckingRequiresExplicitReferenceFlags(t *testing.T) {
+	const code = `package timer
+requires seconds <= 2147483647
+ensures result > seconds
+func Grow(seconds int) (result int) { return seconds+1 }
+`
+	for _, tc := range []struct {
+		opts front.RawOptions
+		want string
+	}{{front.RawOptions{}, "unsupported"}, {front.RawOptions{Overflow: true, Int32: true}, "counterexample"}, {front.RawOptions{Overflow: true}, "proved"}} {
+		p, err := front.LoadGobraSnapshot("timer.gobra", []byte(code), tc.opts)
+		if tc.want == "unsupported" {
+			if err == nil || p != nil {
+				t.Fatal("unchecked default must not silently use checked semantics")
+			}
+			continue
+		}
+		if err != nil || len(p.Functions) != 1 {
+			t.Fatalf("raw options %+v: %v", tc.opts, err)
+		}
+		r := nativegobra.Prove(context.Background(), p.Functions[0])
+		if r.Status != tc.want {
+			t.Fatalf("raw options %+v: %+v", tc.opts, r)
+		}
 	}
 }

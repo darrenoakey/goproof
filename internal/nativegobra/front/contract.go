@@ -58,7 +58,7 @@ func contract(fset *token.FileSet, pkg *types.Package, fn *ast.FuncDecl, params 
 		}
 		// The opening brace has the parameters and results in scope, but no
 		// body locals. Actual source objects preserve shadowing.
-		q, err := parseClauseMode(fset, pkg, fn.Body.Lbrace, spec.pos, spec.arg, oldParams, raw != nil)
+		q, err := parseClauseMode(fset, pkg, fn.Body.Lbrace, spec.pos, spec.arg, oldParams, raw != nil && !raw.checkedInteger)
 		if err != nil {
 			return nil, nil, err
 		}

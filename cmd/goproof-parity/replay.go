@@ -89,7 +89,19 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 	var err error
 	if f.Reference != nil {
 		name = f.Path
-		p, err = front.LoadGobraFile(name, f.source)
+		if len(f.Reference.Flags) > 0 && !supportedReferenceFlags(f.Reference.Flags) {
+			return finish(unported, "no native replay for the reference flags")
+		}
+		opts := front.RawOptions{}
+		for _, flag := range f.Reference.Flags {
+			if flag == "--overflow" {
+				opts.Overflow = true
+			}
+			if flag == "--int32" {
+				opts.Int32 = true
+			}
+		}
+		p, err = front.LoadGobraSnapshot(name, f.source, opts)
 	} else {
 		// Adaptations use fixed 64-bit int, independent of the runner's host.
 		p, err = front.LoadFilesForArch(map[string][]byte{name: f.source}, "amd64")
@@ -128,8 +140,7 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 // the source semantics and are never passed to the native prover.
 func compareReference(f fixture, observed []functionResult) (string, string) {
 	r := f.Reference
-	if flags := r.Flags; len(flags) != 0 &&
-		(len(flags) != 2 || flags[0] != "--backend" || (flags[1] != "SILICON" && flags[1] != "CARBON")) {
+	if flags := r.Flags; len(flags) != 0 && !supportedReferenceFlags(flags) {
 		return unported, "no native replay for the reference flags"
 	}
 	if r.Verdict == "verified" && len(r.Diagnostics) == 0 {
@@ -147,7 +158,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if want.Kind != "assert_error:assertion_error" || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error") || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -157,9 +168,9 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 			continue
 		}
 		idx := -1
-		if got.Verdict == counterexample && got.Reason == "assertion" && got.Position.validFor(f.Path) {
+		if got.Verdict == counterexample && got.Position.validFor(f.Path) {
 			for i, want := range remaining {
-				if want.Line == got.Position.Line && (want.Column == 0 || want.Column == got.Position.Column) &&
+				if actualDiagnostic(got.Reason) == want.Kind && want.Line == got.Position.Line && (want.Column == 0 || want.Column == got.Position.Column) &&
 					(idx < 0 || want.Column != 0) {
 					idx = i
 				}
@@ -174,7 +185,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 	if len(remaining) != 0 {
 		return mismatch, fmt.Sprintf("%d expected assertion diagnostic(s) not observed", len(remaining))
 	}
-	return matched, "native assertion counterexample(s) matched the pinned raw language diagnostics; no backend option parity"
+	return matched, "native counterexample(s) matched the pinned raw language diagnostics; no backend option parity"
 }
 
 func compare(expected, observed []functionResult) error {
@@ -202,4 +213,27 @@ func compare(expected, observed []functionResult) error {
 		}
 	}
 	return nil
+}
+
+func supportedReferenceFlags(flags []string) bool {
+	if len(flags) == 1 {
+		return flags[0] == "--overflow"
+	}
+	if len(flags) != 2 {
+		return false
+	}
+	if flags[0] == "--backend" {
+		return flags[1] == "SILICON" || flags[1] == "CARBON"
+	}
+	return (flags[0] == "--overflow" && flags[1] == "--int32") || (flags[1] == "--overflow" && flags[0] == "--int32")
+}
+
+func actualDiagnostic(reason string) string {
+	if reason == "assertion" {
+		return "assert_error:assertion_error"
+	}
+	if strings.HasPrefix(reason, "integer overflow:") {
+		return "integer_overflow_error"
+	}
+	return ""
 }

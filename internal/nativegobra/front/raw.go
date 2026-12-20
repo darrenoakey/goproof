@@ -20,10 +20,31 @@ import (
 // Imports, other specification constructs, and Go comment annotations are not
 // supported. The name is a diagnostic label, never a path opened by this API.
 func LoadGobraFile(name string, src []byte) (*Program, error) {
+	return LoadGobraSnapshot(name, src, RawOptions{})
+}
+
+// RawOptions describes the reference Gobra integer-checking mode. Dynamic
+// machine integers are currently supported only with --overflow.
+type RawOptions struct {
+	Overflow bool
+	Int32    bool
+}
+
+// LoadGobraSnapshot adds checked scalar integers to the raw Boolean subset.
+// It does not implement Gobra's default *unchecked* integer semantics.
+func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, error) {
+	if options.Int32 && !options.Overflow {
+		return nil, fmt.Errorf("native front: raw --int32 requires --overflow")
+	}
+	width, arch := 64, "amd64"
+	if options.Int32 {
+		width, arch = 32, "386"
+	}
+
 	if !fs.ValidPath(name) || !strings.HasSuffix(name, ".gobra") {
 		return nil, fmt.Errorf("native front: invalid Gobra snapshot name %q", name)
 	}
-	body, specs, assertions, err := scanGobra(name, src)
+	body, specs, assertions, err := scanGobra(name, src, options.Overflow)
 	if err != nil {
 		return nil, err
 	}
@@ -33,11 +54,11 @@ func LoadGobraFile(name string, src []byte) (*Program, error) {
 		return nil, err
 	}
 	marks := make(map[*ast.EmptyStmt]specification)
-	if err := validateGobraAST(fset, file, assertions, marks); err != nil {
+	if err := validateGobraAST(fset, file, assertions, marks, options.Overflow); err != nil {
 		return nil, err
 	}
 	info := typeInfo()
-	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", "amd64")}
+	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
 	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
 	if err != nil {
 		return nil, err
@@ -52,7 +73,7 @@ func LoadGobraFile(name string, src []byte) (*Program, error) {
 		if stmt, ok := n.(*ast.EmptyStmt); ok {
 			spec := marks[stmt]
 			var c clause
-			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, true)
+			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, !options.Overflow)
 			asserts[stmt] = c
 		}
 		return true
@@ -64,7 +85,7 @@ func LoadGobraFile(name string, src []byte) (*Program, error) {
 	for _, decl := range file.Decls {
 		fn := decl.(*ast.FuncDecl) // validated above
 		pos := fset.PositionFor(fn.Pos(), false)
-		f, err := lowerFunction(fset, pkg, info, fn, asserts, nil, &rawFunctionSpec{specs[pos.Offset]}, 64)
+		f, err := lowerFunction(fset, pkg, info, fn, asserts, nil, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow}, width)
 		if err != nil {
 			return nil, err
 		}
@@ -77,7 +98,10 @@ func LoadGobraFile(name string, src []byte) (*Program, error) {
 	return p, nil
 }
 
-type rawFunctionSpec struct{ clauses []specification }
+type rawFunctionSpec struct {
+	clauses        []specification
+	checkedInteger bool
+}
 
 type rawToken struct {
 	pos token.Position
@@ -89,7 +113,7 @@ type rawToken struct {
 // to Go's parser. Contracts are blanked only when followed by a top-level func;
 // each assertion becomes a single marker that must parse as a block statement.
 // No unrecognized text is erased, and the markers must all be consumed.
-func scanGobra(name string, src []byte) ([]byte, map[int][]specification, map[int]specification, error) {
+func scanGobra(name string, src []byte, checkedInteger bool) ([]byte, map[int][]specification, map[int]specification, error) {
 	if len(src) > 1<<20 {
 		return nil, nil, nil, fmt.Errorf("%s: native front: Gobra snapshot exceeds size limit", name)
 	}
@@ -146,11 +170,11 @@ func scanGobra(name string, src []byte) ([]byte, map[int][]specification, map[in
 			j := i + 1
 			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
 				x := ts[j]
-				if x.pos.Line != t.pos.Line || !gobraBooleanToken(x) {
+				if x.pos.Line != t.pos.Line || !gobraTermToken(x, checkedInteger) {
 					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
 				}
 				end = x.pos.Offset + len(x.tok.String())
-				if x.tok == token.IDENT {
+				if x.tok == token.IDENT || x.tok == token.INT {
 					end = x.pos.Offset + len(x.lit)
 				}
 			}
@@ -198,18 +222,52 @@ func scanGobra(name string, src []byte) ([]byte, map[int][]specification, map[in
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}
 		default:
-			return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw Boolean scalar code", t.tok)
+			if !checkedInteger || !gobraIntToken(t) {
+				return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw scalar code", t.tok)
+			}
 		}
 	}
 	return body, specs, assertions, nil
 }
 
-func gobraBooleanToken(t rawToken) bool {
+func gobraTermToken(t rawToken, checkedInteger bool) bool {
+	if checkedInteger && gobraIntToken(t) {
+		return true
+	}
 	switch t.tok {
 	case token.IDENT:
 		return t.lit == "old" || t.lit == "true" || t.lit == "false" || gobraIdentifier(t.lit)
 	case token.LPAREN, token.RPAREN, token.NOT, token.EQL, token.NEQ, token.LAND, token.LOR, token.GTR:
 		return true // Go scans Gobra's ==> as adjacent == and > tokens.
+	}
+	return false
+}
+
+func gobraIntToken(t rawToken) bool {
+	switch t.tok {
+	case token.INT:
+		for _, ch := range t.lit {
+			if ch < '0' || ch > '9' {
+				return false
+			}
+		}
+		return len(t.lit) == 1 || t.lit[0] != '0'
+	case token.ADD, token.SUB, token.MUL, token.QUO, token.REM, token.LSS, token.LEQ, token.GTR, token.GEQ:
+		return true
+	}
+	return false
+}
+
+func gobraScalarType(name string, checkedInteger bool) bool {
+	if name == "bool" {
+		return true
+	}
+	if !checkedInteger {
+		return false
+	}
+	switch name {
+	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64":
+		return true
 	}
 	return false
 }
@@ -238,7 +296,7 @@ func gobraIdentifier(s string) bool {
 	return true
 }
 
-func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]specification, marks map[*ast.EmptyStmt]specification) error {
+func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]specification, marks map[*ast.EmptyStmt]specification, checkedInteger bool) error {
 	var invalid error
 	fail := func(n ast.Node, message string) {
 		invalid = unsupported(fset.PositionFor(n.Pos(), false), "%s", message)
@@ -260,11 +318,11 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			}
 		case *ast.Field:
 			id, ok := x.Type.(*ast.Ident)
-			if !ok || id.Name != "bool" || len(x.Names) == 0 {
-				fail(x, "raw Gobra parameters and results must be named and of type bool")
+			if !ok || !gobraScalarType(id.Name, checkedInteger) || (!checkedInteger && len(x.Names) == 0) {
+				fail(x, "unsupported raw Gobra scalar parameter or result type")
 			}
 			for _, name := range x.Names {
-				if name.Name == "true" || name.Name == "false" || name.Name == "bool" {
+				if name.Name == "true" || name.Name == "false" || gobraScalarType(name.Name, true) {
 					fail(name, "reserved name in raw Boolean scalar code")
 				}
 			}
@@ -287,7 +345,7 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 		case *ast.AssignStmt:
 			for _, lhs := range x.Lhs {
 				id, ok := lhs.(*ast.Ident)
-				if !ok || id.Name == "bool" || id.Name == "true" || id.Name == "false" {
+				if !ok || gobraScalarType(id.Name, true) || id.Name == "true" || id.Name == "false" {
 					fail(lhs, "raw Gobra assignment requires a nonreserved scalar name")
 				}
 			}
@@ -298,6 +356,17 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 		case *ast.EmptyStmt:
 			if _, ok := marks[x]; !ok {
 				fail(x, "raw Gobra empty statement is unsupported")
+			}
+		case *ast.BasicLit:
+			if !checkedInteger || !gobraIntToken(rawToken{tok: x.Kind, lit: x.Value}) {
+				fail(x, "unsupported raw literal")
+			}
+		case *ast.CallExpr:
+			name, ok := x.Fun.(*ast.Ident)
+			// Type checking and the lowerer also verify that the resolved
+			// identifier is truly a type expression, not a user callable.
+			if !checkedInteger || !ok || !gobraScalarType(name.Name, true) {
+				fail(x, "unsupported raw Gobra call")
 			}
 		case nil, *ast.Ident, *ast.BinaryExpr, *ast.UnaryExpr, *ast.ParenExpr, *ast.ReturnStmt, *ast.FuncType, *ast.FieldList:
 		default:

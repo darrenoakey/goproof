@@ -182,10 +182,11 @@ func constantBitwise(op token.Token) bool {
 }
 
 type evaluation struct {
-	intWidth int
-	info     *types.Info
-	values   map[types.Object]*Expr
-	position func(token.Pos) token.Position
+	rawChecked bool
+	intWidth   int
+	info       *types.Info
+	values     map[types.Object]*Expr
+	position   func(token.Pos) token.Position
 	// A nil recorder is used for exact preconditions, which have no earlier
 	// premises on which to justify a finite arithmetic representation.
 	record  func(path *Expr, goal Goal) error
@@ -269,6 +270,10 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		if err != nil {
 			return nil, err
 		}
+		loc := x.OpPos
+		if ev.rawChecked {
+			loc = x.Pos()
+		}
 		rhsPath := path
 		switch x.Op {
 		case token.LAND:
@@ -284,7 +289,7 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			return fail("incompatible lowered operand shapes for %s", x.Op)
 		}
 		if op == "add" || op == "sub" || op == "mul" {
-			if err := ev.check(path, op, x.OpPos, a, b); err != nil {
+			if err := ev.check(path, op, loc, a, b); err != nil {
 				return nil, err
 			}
 		}
@@ -292,11 +297,11 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			if ev.record == nil {
 				return fail("dynamic division and remainder in requires")
 			}
-			if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(x.OpPos)}); err != nil {
+			if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(loc)}); err != nil {
 				return nil, err
 			}
 			if op == "div" {
-				if err := ev.check(path, op, x.OpPos, a, b); err != nil {
+				if err := ev.check(path, op, loc, a, b); err != nil {
 					return nil, err
 				}
 			}
