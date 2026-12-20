@@ -12,18 +12,19 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#the-30-second-example">Example</a> ·
+  <a href="#the-timeout-example">Example</a> ·
   <a href="docs/OUTPUTS.md">Sample outputs</a> ·
   <a href="docs/HOW-IT-WORKS.md">How it works</a> ·
   <a href="docs/SOUNDNESS.md">What a proof means</a> ·
   <a href="https://github.com/darrenoakey/goproof/issues/new/choose">Feedback</a>
 </p>
 
-GoProof does not prove "all of Go", and it does not replace your tests. You pick a few functions that matter,
+GoProof does not prove "all of Go". Proofs can replace unit cases that check the same property under the same
+assumptions; they don't replace integration tests or checks outside the formal model. You pick a few functions that matter,
 such as timeouts, retry and backoff arithmetic, budgets, ranking or state transitions. You state what must always be
 true of them, and GoProof either proves it for all inputs or shows where the code can break it.
 
-## The 30-second example
+## The timeout example
 
 A service takes a timeout in seconds from its callers, and any positive number is allowed. Here is the
 natural one-liner, with its contract written as `// @` comments:
@@ -72,8 +73,8 @@ it rejects the one-liner
 
 ## Quickstart
 
-**You need** Go 1.23 or newer and macOS 15+ on Apple silicon (the platform this release was verified on; see
-[platforms](#supported-platforms)). You do not need Java, Gobra or Z3: setup fetches pinned builds of all three.
+**You need** Go 1.23 or newer and a Mac with Apple silicon. v0.1.0 was verified end to end on macOS 27.3 with Go 1.27.5;
+the upstream Z3 build it downloads requires macOS 15 or newer (see [platforms](#supported-platforms)). You do not need Java, Gobra or Z3: setup fetches pinned builds of all three.
 
 ```sh
 go install github.com/darrenoakey/goproof/cmd/goproof@latest && goproof setup
@@ -81,15 +82,15 @@ go install github.com/darrenoakey/goproof/cmd/goproof@latest && goproof setup
 
 `goproof setup` downloads Gobra v26.09, Eclipse Temurin Java 21 and Z3 4.16.0 from their official releases into
 your user cache directory (about 190 MB to download and 360 MB on disk, once). It verifies every sha256 against the pins compiled into GoProof,
-then runs `goproof doctor`. Doctor proves a built-in correct sample and checks that a built-in wrong one is rejected:
+then runs `goproof doctor`. Doctor proves a built-in correct sample and checks that a built-in wrong one is rejected. This is the doctor output from a clean install of v0.1.0 (fresh `HOME` and `GOPATH`, macOS on Apple silicon; the whole `go install … && goproof setup` took 120 s):
 
 ```text
 goproof doctor (v0.1.0, darwin/arm64)
 ok   toolchain gobra-v26.09_jre-21.0.13.1_2_z3-4.16.0 verified (gobra.jar sha256 3a073bf03a03…)
-ok   fixed  sample: proved as expected (25.8s)
-ok   broken sample: not-proved as expected (21.2s)
+ok   fixed  sample: proved as expected (19.1s)
+ok   broken sample: not-proved as expected (34.4s)
        timeout.go:18:9: Expression may cause integer overflow. | Expression time.Duration(int64(time.Duration(seconds)) * int64(time.Second)) might cause integer overflow.
-doctor: all checks passed in 47.9s
+doctor: all checks passed in 54.2s
 ```
 
 Then run the example yourself:
@@ -157,13 +158,13 @@ becomes a Gobra input, and the failure and cache paths.
 
 | Platform | Status in v0.1.0 | Upstream binaries need |
 |---|---|---|
-| macOS, Apple silicon (`darwin/arm64`) | **Supported:** setup, doctor and the full test suite verified | macOS 15+ |
+| macOS, Apple silicon (`darwin/arm64`) | **Supported:** clean install, setup, doctor, examples and the full test suite verified on macOS 27.3 with Go 1.27.5 (not run on macOS 15–26) | macOS 15+ |
 | macOS, Intel (`darwin/amd64`) | Pinned, not verified for this release | macOS 15+ |
 | Linux x86_64 (`linux/amd64`) | Pinned, not verified for this release | glibc 2.39+ |
 | Linux arm64 (`linux/arm64`) | Pinned, not verified for this release | glibc 2.38+ |
 | Windows, 32-bit targets | Not supported | — |
 
-All platforms also need Go 1.23+, and network access to `ghcr.io`, `github.com` and `raw.githubusercontent.com`
+All platforms also need Go 1.23+ (GoProof and its examples were built and vetted with Go 1.23.0; proofs were run with Go 1.27.5), and network access to `ghcr.io`, `github.com` and `raw.githubusercontent.com`
 during setup. Proofs need a few GB of RAM: each prover JVM is capped at 2 GB heap by default (`-heap-mb`).
 
 ## Install, update, uninstall

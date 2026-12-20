@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - Go 1.23 or newer on `PATH`. GoProof runs `go list` and `go build`.
-- A supported platform (see the [README](../README.md#supported-platforms)). v0.1.0 was verified on macOS 15+ on
-  Apple silicon.
+- A supported platform (see the [README](../README.md#supported-platforms)). v0.1.0 was verified end to end on
+  macOS 27.3 on Apple silicon; the upstream binaries require macOS 15 or newer.
 - During `goproof setup`, HTTPS access to `ghcr.io`, `github.com` and `raw.githubusercontent.com`.
 - About 190 MB of downloads and 360 MB of disk space for the toolchain, plus RAM for one or more 2 GB-heap prover
   JVMs.

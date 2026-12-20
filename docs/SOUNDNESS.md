@@ -66,5 +66,7 @@ own stubs, and calls without a model are refused by Gobra.
   a bug. Common causes are a missing loop invariant, a contract that says more than the code does, or solver time.
 - `proved` does not mean the function is correct in every sense. It means the stated contract holds. A weak
   contract gives a weak guarantee, which is why GoProof asks you to write requirements first and locks them.
-- GoProof complements tests and does not replace them. It covers the properties you state for all inputs; tests
-  cover behaviour, integration and everything you did not write a contract for.
+- Proofs can replace unit cases that check the same property under the same assumptions; they don't replace
+  integration tests or checks outside the formal model. A proof covers the property you stated, for every input the
+  preconditions allow; tests still cover behaviour you did not specify, integration with real dependencies, and
+  everything listed under "Trusted components" and "Scope of one proof" above.
