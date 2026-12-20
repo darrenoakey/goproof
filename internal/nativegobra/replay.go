@@ -14,12 +14,19 @@ func replay(f front.Function, g front.Goal, values map[string]uint64) error {
 }
 
 func replayMode(f front.Function, g front.Goal, values map[string]uint64, exact bool) error {
+	return replayWithMath(f, g, values, exact, nil)
+}
+
+func replayWithMath(f front.Function, g front.Goal, values map[string]uint64, exact bool, mathValues map[string]*big.Int) error {
 	for _, in := range modelInputs(f) {
+		if in.MathInt && mathValues[in.Name] == nil {
+			return fmt.Errorf("missing exact mathematical input %q", in.Name)
+		}
 		if _, present := values[in.Name]; !present {
 			return fmt.Errorf("incomplete solver model")
 		}
 	}
-	r := model{values: values, exact: exact, memo: make(map[*front.Expr]*big.Int)}
+	r := model{values: values, exact: exact, memo: make(map[*front.Expr]*big.Int), mathValues: mathValues}
 	for _, a := range f.Assumptions {
 		v, err := r.eval(a)
 		if err != nil {
@@ -40,9 +47,10 @@ func replayMode(f front.Function, g front.Goal, values map[string]uint64, exact 
 }
 
 type model struct {
-	exact  bool
-	values map[string]uint64
-	memo   map[*front.Expr]*big.Int
+	exact      bool
+	values     map[string]uint64
+	memo       map[*front.Expr]*big.Int
+	mathValues map[string]*big.Int
 }
 
 func (m model) eval(e *front.Expr) (*big.Int, error) {
@@ -62,6 +70,13 @@ func (m model) value(e *front.Expr) (*big.Int, error) {
 	if e.Op == "const" || e.Op == "var" {
 		bits := e.Bits
 		if e.Op == "var" {
+			if e.MathInt {
+				v := m.mathValues[e.Name]
+				if v == nil {
+					return nil, fmt.Errorf("missing mathematical input")
+				}
+				return v, nil
+			}
 			var ok bool
 			bits, ok = m.values[e.Name]
 			if !ok {

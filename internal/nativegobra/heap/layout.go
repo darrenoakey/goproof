@@ -54,15 +54,15 @@ type obligations struct {
 }
 
 func (s *source) lower() Function {
-	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: layouts(len(s.pointers)), Width: s.width, Dependencies: s.deps, Scalars: s.scalars}
+	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: layouts(len(s.pointers)), Width: s.width, Mathematical: s.mathematical, Dependencies: s.deps, Scalars: s.scalars}
 	selector := &Expr{Op: "var", Width: 8, Name: "$heap-layout"}
 	f.Inputs = append(f.Inputs, selector)
 	for i := range s.pointers {
-		f.Inputs = append(f.Inputs, &Expr{Op: "var", Width: s.width, Signed: s.width > 0, Name: fmt.Sprintf("$heap-entry-%d", i+1)})
+		f.Inputs = append(f.Inputs, &Expr{Op: "var", Width: s.width, Signed: s.width > 0, MathInt: s.mathematical, Name: fmt.Sprintf("$heap-entry-%d", i+1)})
 	}
 	var scalars []*Expr
 	for i := range s.scalars {
-		scalars = append(scalars, &Expr{Op: "var", Name: fmt.Sprintf("$heap-scalar-%d", i), Width: s.width, Signed: true})
+		scalars = append(scalars, &Expr{Op: "var", Name: fmt.Sprintf("$heap-scalar-%d", i), Width: s.width, Signed: true, MathInt: s.mathematical})
 	}
 	f.Inputs = append(f.Inputs, scalars...)
 	goals := &obligations{slots: make(map[goalKey]int)}
@@ -254,10 +254,10 @@ func (w *world) eval(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 		if v.logical {
 			reason = "outside finite heap specification: " + v.op
 		}
-		if check {
+		if check && !w.source.mathematical {
 			w.check(pos, reason, not(and(path, not(boolTerm(v.op+"fits", a, b)))))
 		}
-		return &Expr{Op: v.op, Width: v.width, Signed: true, Exact: v.logical, Args: []*Expr{a, b}}
+		return &Expr{Op: v.op, Width: v.width, Signed: true, Exact: v.logical || w.source.mathematical, Args: []*Expr{a, b}}
 	case "lt", "le", "gt", "ge":
 		return boolTerm(v.op, w.eval(v.left, path, pos, check), w.eval(v.right, path, pos, check))
 	case "read", "old":

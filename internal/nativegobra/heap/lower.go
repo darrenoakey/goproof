@@ -23,6 +23,7 @@ type Function struct {
 	Goals               []Goal
 	Pointers            []string // source formal names in layout order
 	Width               int
+	Mathematical        bool
 	Scalars             []string
 	Dependencies        []string
 	Layouts             []Layout // indexed by the first input, $heap-layout
@@ -35,13 +36,14 @@ type Layout struct{ References []int }
 // Expr is an immutable native term. Width 0 denotes Boolean. The layout
 // index is unsigned 8-bit; integer cell values use their signed Go width.
 type Expr struct {
-	Op     string
-	Width  int
-	Signed bool
-	Bits   uint64
-	Exact  bool
-	Name   string
-	Args   []*Expr
+	Op      string
+	Width   int
+	Signed  bool
+	Bits    uint64
+	Exact   bool
+	MathInt bool
+	Name    string
+	Args    []*Expr
 }
 
 // Goal is an obligation under all the function assumptions.
@@ -95,8 +97,8 @@ type RawContracts struct {
 	CheckedIntegers bool
 }
 
-// LowerRaw uses the same checker as annotations without treating raw Gobra's
-// unchecked integer semantics as checked Go arithmetic.
+// LowerRaw uses mathematical integers in raw default mode and keeps checked
+// machine obligations distinct. Position and source types remain original.
 func LowerRaw(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, raw *RawContracts, info *types.Info) (Function, error) {
 	if raw == nil || width != 32 && width != 64 {
 		return Function{}, fmt.Errorf("%w: missing raw contract context or unsupported width", ErrUnsupported)
@@ -127,9 +129,7 @@ func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *as
 	if err := src.contract(); err != nil {
 		return nil, err
 	}
-	if raw != nil && src.width > 0 && !raw.CheckedIntegers {
-		return nil, src.fail(src.fn.Type.Params.Pos(), "raw integer heap requires --overflow; unchecked logical heap arithmetic is unsupported")
-	}
+	src.mathematical = raw != nil && src.width > 0 && !raw.CheckedIntegers
 	if err := src.body(); err != nil {
 		return nil, err
 	}

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestPinnedDeferScopesPassButUncheckedHeapStillRefuses(t *testing.T) {
+func TestPinnedDeferUncheckedArithmeticPassesAdapterButDeadSuffixRefuses(t *testing.T) {
 	c, err := loadCorpus(os.DirFS(fixtureRoot))
 	if err != nil {
 		t.Fatal(err)
@@ -17,8 +17,8 @@ func TestPinnedDeferScopesPassButUncheckedHeapStillRefuses(t *testing.T) {
 			continue
 		}
 		r := replayCase(context.Background(), f)
-		if r.Status != unsupported || len(r.Observed) != 0 || !strings.Contains(r.Detail, "reference/defer-simple-01.gobra:8:9:") || !strings.Contains(r.Detail, "raw integer heap requires --overflow") {
-			t.Fatalf("raw scope lowering must not promote unsupported unchecked heap: %s: %s", r.Status, r.Detail)
+		if r.Status != unsupported || len(r.Observed) != 0 || !strings.Contains(r.Detail, "reference/defer-simple-01.gobra:40:5:") || !strings.Contains(r.Detail, "heap code after an explicit return is unsupported") {
+			t.Fatalf("mathematical model must not promote unsupported dead suffix: %s: %s", r.Status, r.Detail)
 		}
 		return
 	}

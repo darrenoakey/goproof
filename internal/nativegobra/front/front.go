@@ -64,6 +64,8 @@ type Expr struct {
 	// Exact marks logical rather than machine arithmetic. The finite
 	// encoding may only use this term after its model boundary is proved.
 	Exact bool
+	// MathInt is reserved for unbounded raw heap inputs on the exact backend.
+	MathInt bool
 }
 
 // Goal.Condition includes the implication from its execution/evaluation path.

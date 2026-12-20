@@ -6,14 +6,15 @@ import "github.com/darrenoakey/goproof/internal/nativegobra/heap"
 // argument tuple and its cells are identities, not physical addresses.
 // Scalars lists admitted source parameter names alongside that layout.
 type HeapLayout struct {
-	Width    int
-	Pointers []string
-	Scalars  []string
-	Layouts  [][]int // 0 denotes nil; positive numbers identify cells
+	Width        int
+	Mathematical bool
+	Pointers     []string
+	Scalars      []string
+	Layouts      [][]int // 0 denotes nil; positive numbers identify cells
 }
 
 func translateHeap(src heap.Function) Function {
-	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Scalars: src.Scalars}}
+	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Mathematical: src.Mathematical, Scalars: src.Scalars}}
 	for _, l := range src.Layouts {
 		f.Heap.Layouts = append(f.Heap.Layouts, l.References)
 	}
@@ -23,7 +24,7 @@ func translateHeap(src heap.Function) Function {
 		if y := seen[x]; y != nil {
 			return y
 		}
-		y := &Expr{Op: x.Op, Width: x.Width, Signed: x.Signed, Bits: x.Bits, Name: x.Name, Exact: x.Exact}
+		y := &Expr{Op: x.Op, Width: x.Width, Signed: x.Signed, Bits: x.Bits, Name: x.Name, Exact: x.Exact, MathInt: x.MathInt}
 		seen[x] = y
 		for _, a := range x.Args {
 			y.Args = append(y.Args, term(a))

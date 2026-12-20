@@ -32,14 +32,9 @@ closed. Ordinary annotated `.go` goes directly through Go's rules. Its
 same-scope single-name `:=` still fails, as do actual duplicate `var`
 declarations and incompatible assignment types in raw input.
 
-The unchanged reference now passes raw scanning and executable type checking.
-It still fails closed at `8:9`: its default mode is **unchecked integer heap**,
-not the currently supported checked mode. Enabling checked overflow here
-would change the reference. Trailing source after explicit return is still
-not modeled. Independent checked cases exercise deferred capture, same-scope
-updates, lexical and branch shadows, and explicit invalid redeclarations
-without changing the pinned matrix. Strict remains 18 of 25 matched, seven
-unsupported, exit 1.
+This slice originally exposed the raw integer-heap default mode at `8:9`.
+See the subsequent [mathematical heap increment](raw-heap-math.md) for the
+current strict fixture diagnostic. The original overflow flag is unchanged.
 
 [name]: https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/frontend/info/implementation/resolution/NameResolution.scala#L185-L202
 [symbols]: https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/frontend/info/base/SymbolTable.scala

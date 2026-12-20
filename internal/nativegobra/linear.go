@@ -71,21 +71,35 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		}
 		all := modelInputs(f)
 		values := make(map[string]uint64, len(all))
+		mathValues := make(map[string]*big.Int)
 		for _, x := range all {
 			v, err := e.declared[x].value(r)
 			if err != nil {
 				return unknown(err)
 			}
 			values[x.Name] = bitsOf(v, x.Width)
+			if x.MathInt {
+				mathValues[x.Name] = v
+			}
 		}
-		if err := replayMode(f, g, values, true); err != nil {
+		if err := replayWithMath(f, g, values, true, mathValues); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))
+		}
+		if f.Heap != nil && f.Heap.Mathematical {
+			model, err := heapWitnessWithMath(f.Heap, values, mathValues)
+			if err != nil {
+				return unknown(err)
+			}
+			return Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position, AbstractModel: model, AbstractModelKind: "heap-mathematical"}
 		}
 		out, err := failureModel(f, g, values)
 		if err != nil {
 			return unknown(err)
 		}
 		return out
+	}
+	if f.Heap != nil && f.Heap.Mathematical {
+		return Outcome{Status: "proved", Reason: "exact linear raw mathematical heap verification conditions (no Go overflow guarantee)", Position: f.Position}
 	}
 	return Outcome{Status: "proved", Reason: "exact linear verification conditions with checked machine arithmetic", Position: f.Position}
 }
@@ -158,7 +172,9 @@ func (e *linearEncoder) declare(a *front.Expr) error {
 	e.declared[a] = binding{integer: e.ints}
 	v := e.freshInt()
 	e.linear[a] = v
-	e.add(e.rangeOf(v, a))
+	if !a.MathInt {
+		e.add(e.rangeOf(v, a))
+	}
 	return nil
 }
 

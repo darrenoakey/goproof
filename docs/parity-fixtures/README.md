@@ -65,7 +65,8 @@ clear the pinned heap/defer row or change the strict denominator. See also
 the [integer heap and permission-transfer controls](integer-heap.md) and
 [conditional heap controls](conditional-heap.md), plus the
 [raw conditional heap adapter](raw-conditional-heap.md) and
-[raw lexical scope evidence and exact fixture boundary](raw-heap-scope.md).
+[raw lexical scope evidence](raw-heap-scope.md), and
+[raw mathematical heap semantics and the exact fixture boundary](raw-heap-math.md).
 
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and

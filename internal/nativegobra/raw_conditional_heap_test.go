@@ -68,8 +68,13 @@ func Set(p *int) {
 			t.Fatalf("want %s with original contract site: %+v", tc.want, r)
 		}
 	}
-	if p, err := front.LoadGobraFile("unchecked.gobra", []byte(src)); p != nil || err == nil || !strings.Contains(err.Error(), "raw integer heap requires --overflow") {
-		t.Fatalf("unsupported unchecked arithmetic must not silently become checked: %+v %v", p, err)
+	p, err := front.LoadGobraFile("unchecked.gobra", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := nativegobra.NewProver(p.Functions).Prove(context.Background(), "Set")
+	if r.Status != "proved" || !strings.Contains(r.Reason, "raw mathematical heap") {
+		t.Fatalf("unchecked and checked arithmetic must remain distinguished: %+v", r)
 	}
 }
 

@@ -19,6 +19,7 @@ type source struct {
 	pkg               *types.Package
 	intWidth          int
 	width             int
+	mathematical      bool
 	cellType          string
 	deps              []string
 	allowCalls        bool

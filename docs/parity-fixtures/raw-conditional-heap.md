@@ -7,9 +7,9 @@ preserves byte offsets and never injects or executes synthetic Go comments.
 The raw heap adapter refuses non-heap functions/declarations, body
 assertions, raw pure/ghost qualifiers, unsupported statement forms and
 permission-bearing ternary arms rather than dropping them. Boolean pointers
-are supported in default raw mode; integer cells require `--overflow`
-(and use the selected integer width). Checked mode is not assumed silently
-for unchecked raw integer contracts.
+are supported in default raw mode. The [mathematical heap increment](raw-heap-math.md)
+now distinguishes mathematical raw integer behavior from checked mode and
+its selected integer width, instead of assuming checked overflow silently.
 
 Independent ordinary cases verify an alias-only write with two half-shares,
 reject the same write with distinct pointers, and detect a false alias-arm
