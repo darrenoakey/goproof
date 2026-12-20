@@ -344,6 +344,10 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 		op = "sub"
 	case token.MUL_ASSIGN:
 		op = "mul"
+	case token.QUO_ASSIGN:
+		op = "div"
+	case token.REM_ASSIGN:
+		op = "mod"
 	default:
 		return unsupported(l.position(x.TokPos), "unsupported assignment operator %s", x.Tok)
 	}
@@ -366,7 +370,11 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 		}
 		if op != "" {
 			a, b := s.values[v], values[i]
-			if err := ev.check(s.path, op, x.TokPos, a, b); err != nil {
+			loc := x.TokPos
+			if ev.rawChecked {
+				loc = x.Pos()
+			}
+			if err := ev.checkBinary(s.path, op, loc, a, b); err != nil {
 				return err
 			}
 			values[i] = term(op, want, a, b)

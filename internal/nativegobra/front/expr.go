@@ -209,6 +209,26 @@ func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) er
 	})
 }
 
+// checkBinary records the same partial-operation and overflow obligations
+// for a binary expression and its compound-assignment equivalent.
+func (ev evaluation) checkBinary(path *Expr, op string, loc token.Pos, a, b *Expr) error {
+	switch op {
+	case "div", "mod":
+		if ev.record == nil {
+			return unsupported(ev.position(loc), "dynamic division and remainder in requires")
+		}
+		if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(loc)}); err != nil {
+			return err
+		}
+		if op == "div" {
+			return ev.check(path, op, loc, a, b)
+		}
+	case "add", "sub", "mul":
+		return ev.check(path, op, loc, a, b)
+	}
+	return nil
+}
+
 func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 	fail := func(format string, args ...any) (*Expr, error) {
 		return nil, unsupported(ev.position(e.Pos()), format, args...)
@@ -288,23 +308,8 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		if a.shape() != b.shape() {
 			return fail("incompatible lowered operand shapes for %s", x.Op)
 		}
-		if op == "add" || op == "sub" || op == "mul" {
-			if err := ev.check(path, op, loc, a, b); err != nil {
-				return nil, err
-			}
-		}
-		if op == "div" || op == "mod" {
-			if ev.record == nil {
-				return fail("dynamic division and remainder in requires")
-			}
-			if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(loc)}); err != nil {
-				return nil, err
-			}
-			if op == "div" {
-				if err := ev.check(path, op, loc, a, b); err != nil {
-					return nil, err
-				}
-			}
+		if err := ev.checkBinary(path, op, loc, a, b); err != nil {
+			return nil, err
 		}
 		result := term(op, s, a, b)
 		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")

@@ -91,6 +91,7 @@ type Function struct {
 	Assumptions []*Expr
 	Goals       []Goal
 	Heap        *HeapLayout
+	Opaque      *OpaqueVerification
 
 	Dependencies       []string // All direct callees whose bodies must be proved first.
 	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.

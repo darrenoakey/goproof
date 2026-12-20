@@ -14,14 +14,15 @@ import (
 )
 
 const (
-	proved         = "proved"
-	counterexample = "counterexample"
-	unknown        = "unknown"
-	unsupported    = "unsupported"
-	matched        = "matched"
-	mismatch       = "mismatch"
-	unported       = "unported"
-	timedOut       = "timeout"
+	proved                 = "proved"
+	counterexample         = "counterexample"
+	abstractCounterexample = "abstract-counterexample"
+	unknown                = "unknown"
+	unsupported            = "unsupported"
+	matched                = "matched"
+	mismatch               = "mismatch"
+	unported               = "unported"
+	timedOut               = "timeout"
 )
 
 type position struct {
@@ -139,7 +140,8 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee})
 	}
 	for _, out := range r.Observed {
-		if out.Verdict != proved && out.Verdict != counterexample {
+		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample
+		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle {
 			return finish(unknown, fmt.Sprintf("%s: %s (%s)", out.Function, out.Verdict, out.Reason))
 		}
 	}
@@ -176,7 +178,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error") || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error") || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -186,7 +188,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 			continue
 		}
 		idx := -1
-		if got.Verdict == counterexample && got.Position.validFor(f.Path) {
+		if (got.Verdict == counterexample || got.Verdict == abstractCounterexample) && got.Position.validFor(f.Path) {
 			for i, want := range remaining {
 				if actualDiagnostic(got) == want.Kind && want.Line == got.Position.Line &&
 					(want.Column == 0 || want.Column == got.Position.Column) &&
@@ -248,8 +250,14 @@ func supportedReferenceFlags(flags []string) bool {
 }
 
 func actualDiagnostic(got functionResult) string {
+	if got.Verdict == abstractCounterexample && got.Reason != "assertion" {
+		return ""
+	}
 	if got.Callee != "" {
 		return "precondition_error"
+	}
+	if got.Reason == "shift count may be negative" && got.Verdict == counterexample {
+		return "shift_precondition_error"
 	}
 	if got.Reason == "assertion" {
 		return "assert_error:assertion_error"

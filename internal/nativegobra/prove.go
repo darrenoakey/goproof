@@ -40,6 +40,9 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 }
 
 func proveBody(ctx context.Context, f front.Function) Outcome {
+	if f.Opaque != nil {
+		return proveOpaque(ctx, f)
+	}
 	unknown := func(err error, pos token.Position) Outcome {
 		return Outcome{Status: "unknown", Reason: err.Error(), Position: pos}
 	}
