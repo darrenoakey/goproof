@@ -1,8 +1,7 @@
 # GoProof Solver (experimental)
 
-A directly importable, pure-Go finite SAT module. It has no dependency on
-GoProof, Gobra, the JVM, cgo or any solver executable. This is **not** an
-SMT solver, a Z3 port, or a complete Gobra backend. A satisfying assignment
+A directly importable, pure-Go decision module. It has no dependency on
+GoProof, Gobra, the JVM, cgo or any solver executable. It provides SAT, bounded bit-vector logic, and an incremental integer difference fragment. It is **not** a general SMT solver, a Z3 port, or a complete Gobra backend. A satisfying assignment
 is checked against the input clauses; UNSAT relies on the pinned Gini engine.
 
 The prerelease version is `v0.1.0-alpha.1`:
@@ -35,6 +34,24 @@ integers, heaps, permissions, predicates, quantifiers, or inference rules.
 The `bv` subpackage compiles a small quantifier-free fixed-width fragment
 (Boolean formulas, comparison, arithmetic and explicit range tests) into SAT.
 It also returns raw bit-pattern models. Resource limits are non-decisions.
+
+The `idl` subpackage decides Boolean combinations of exact mathematical
+integer differences `x - y <= k` using `math/big`; it does not truncate
+values to a word width. It supports push/pop, scoped and global symbols,
+independent model checking, and resource limits that yield unknown. Its
+`idl/smtlib` subpackage runs a strict streaming subset of SMT-LIB QF_IDL.
+It rejects unknown commands and options rather than pretending they worked.
+The finite `bv` and unbounded `idl` fragments are distinct tools.
+
+For example, constrain delivery to happen at least 30 time units after pickup:
+
+```go
+var timeline idl.Session
+if err := timeline.DeclareInt("pickup"); err != nil { return err }
+if err := timeline.DeclareInt("delivery"); err != nil { return err }
+if err := timeline.Assert(idl.Le("pickup", "delivery", big.NewInt(-30))); err != nil { return err }
+result, err := timeline.Check(ctx)
+```
 
 Gini is pinned by version and Go module sums. See [NOTICE](NOTICE) and the
 [upstream MIT license](licenses/gini.txt). This module's original code is

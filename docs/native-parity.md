@@ -38,6 +38,27 @@ Gobra's [assembly build][assembly] depends on ViperServer, which [builds against
 
 Start with loop-free, scalar, typed functions and a declared contract subset. Prove under the precondition by refuting each encoded violation. Test a real counterexample by replaying reported inputs against the supported Go semantics; distinguish a proof failure from `unsupported`, timeout, `unknown`, solver error or missing obligations. No diagnostic class other than a soundly discharged obligation should count as proved. Keep a separate non-vacuity check for contradictory assumptions if required by policy; a vacuous logical implication is not evidence of realizable inputs. Do not add a finite cutoff silently to model logical integers or an unbounded loop. The native preview refuses features outside its fragment. The pinned stack is a historical comparison oracle only, never a fallback for native production or proof.
 
+### Solver protocol milestone: exact QF_IDL
+
+The `solver/idl` core is an independent Go implementation (not copied Z3
+code). `solver/idl/smtlib` exercises the relevant stdio **envelope** in-process:
+acknowledged configuration, global/scoped declarations, push, assertion,
+check-sat, pop, model, and reason-unknown. It accepts only QF_IDL and does
+not masquerade as Z3 or act as a fallback. Negative-cycle explanations refine
+Boolean models and are validated before they can exclude an assignment.
+
+Pinned Silicon's `z3config.smt2` explicitly disables automatic strategy
+configuration and model-based quantifier instantiation, selects arithmetic
+solver 2 and sets eager/pattern instantiation thresholds, SAT case splitting,
+unit delay and model formatting. It also relies on `:global-decls true` in
+push/pop mode and sets runtime timeout/resource options. These are observed
+protocol settings, not evidence that every general Z3 theory or tactic is
+used. The current adapter supports print-success, global declarations, model
+production and timeout; it refuses Z3-specific configuration, quantified
+axioms, general LIA/NIA, reals/permissions and UF rather than stripping them.
+The useful next solver port targets those observed mechanisms, after capturing
+safe reference queries that attest their role and exact expected verdicts.
+
 ## Functional fixture matrix
 
 The upstream rows below come from the pinned [Gobra regression tree][fixtures]. Treat `// ##(...)` as the test harness's options (pass them explicitly when invoking the CLI), and `//:: ExpectedOutput(...)` as a diagnostic at the annotated site, not an expected pass. The [regression harness][harness] also enables consistency checks, disables the pure-function termination-measure requirement (`--disablePureFunctsTerminationRequirement` in the CLI) and sets a 20-second assertion budget. These are fixture settings, not a recommendation to relax product checks. Run single fixtures in isolated packages; do not use a combined exit code to judge multiple obligations.
