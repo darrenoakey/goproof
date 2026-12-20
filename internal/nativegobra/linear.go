@@ -92,6 +92,9 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 			}
 			return Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position, AbstractModel: model, AbstractModelKind: "heap-mathematical"}
 		}
+		if f.Mathematical {
+			return mathematicalFailure(f, g, values, mathValues)
+		}
 		out, err := failureModel(f, g, values)
 		if err != nil {
 			return unknown(err)
@@ -101,7 +104,33 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 	if f.Heap != nil && f.Heap.Mathematical {
 		return Outcome{Status: "proved", Reason: "exact linear raw mathematical heap verification conditions (no Go overflow guarantee)", Position: f.Position}
 	}
+	if f.Mathematical {
+		return Outcome{Status: "proved", Reason: "exact linear raw mathematical integer verification conditions (no Go overflow guarantee)", Position: f.Position}
+	}
 	return Outcome{Status: "proved", Reason: "exact linear verification conditions with checked machine arithmetic", Position: f.Position}
+}
+
+// mathematicalFailure reports a replayed model in Gobra's unbounded Int
+// interpretation. It is an abstract (mathematical) model, never a Go input;
+// a goal resting on a loop-head cut stays unknown.
+func mathematicalFailure(f front.Function, g front.Goal, values map[string]uint64, mathValues map[string]*big.Int) Outcome {
+	out := Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position, AbstractModelKind: "mathematical"}
+	if g.Abstract {
+		out.Status = "unknown"
+		out.Reason += ": not proved from the loop invariants"
+		return out
+	}
+	for _, in := range f.Inputs {
+		if strings.Contains(in.Name, "#") {
+			continue // loop-head values are not source parameters
+		}
+		value := format(in, values[in.Name])
+		if v := mathValues[in.Name]; in.MathInt && v != nil {
+			value = v.String()
+		}
+		out.AbstractModel = append(out.AbstractModel, Parameter{Name: in.Name, Value: value})
+	}
+	return out
 }
 
 func bitsOf(v *big.Int, width int) uint64 {

@@ -192,9 +192,19 @@ type evaluation struct {
 	// premises on which to justify a finite arithmetic representation.
 	record  func(path *Expr, goal Goal) error
 	logical bool
+	// mathematical evaluates executable integers exactly (Gobra's default
+	// unchecked mode): + - * and negation have no overflow obligation.
+	mathematical bool
 }
 
 func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) error {
+	if ev.mathematical {
+		switch op {
+		case "add", "sub", "mul", "neg":
+			return nil
+		}
+		return unsupported(ev.position(p), "unchecked mathematical %s is unsupported", op)
+	}
 	if ev.record == nil {
 		if ev.logical && op != "conv" && op != "div" {
 			return nil
@@ -213,6 +223,9 @@ func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) er
 // checkBinary records the same partial-operation and overflow obligations
 // for a binary expression and its compound-assignment equivalent.
 func (ev evaluation) checkBinary(path *Expr, op string, loc token.Pos, a, b *Expr) error {
+	if ev.mathematical && (op == "div" || op == "mod") {
+		return unsupported(ev.position(loc), "unchecked mathematical %s is unsupported", op)
+	}
 	switch op {
 	case "div", "mod":
 		if ev.record == nil {
@@ -279,7 +292,7 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 				return nil, err
 			}
 			result := term(op, s, a)
-			result.Exact = ev.logical
+			result.Exact = ev.logical || ev.mathematical
 			return result, nil
 		}
 	case *ast.BinaryExpr:
@@ -313,7 +326,7 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			return nil, err
 		}
 		result := term(op, s, a, b)
-		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")
+		result.Exact = (ev.logical || ev.mathematical) && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")
 		return result, nil
 	case *ast.IndexExpr:
 		return ev.indexArrayInput(x, path)
@@ -327,6 +340,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			return nil, err
 		}
 		old := a.shape()
+		if ev.mathematical {
+			return fail("conversions are unsupported in unchecked mathematical mode")
+		}
 		if old == s {
 			return a, nil
 		}

@@ -182,6 +182,7 @@ func (l *lowerer) loop(x *ast.ForStmt, s state) ([]state, error) {
 		l.fresh++
 		e := term("var", old.shape())
 		e.Name = fmt.Sprintf("%s#%d", v.Name(), l.fresh)
+		e.MathInt = l.mathematical && e.Width != 0
 		l.havoc[e] = true
 		l.function.Inputs = append(l.function.Inputs, e)
 		head.values[v] = e

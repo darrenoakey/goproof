@@ -53,6 +53,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	if f.Heap != nil && f.Heap.Mathematical {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("raw mathematical heap"), f.Position))
 	}
+	if f.Mathematical {
+		return proveLinear(ctx, f, unknown(fmt.Errorf("raw unchecked mathematical integers"), f.Position))
+	}
 	if f.ExactCallContracts {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in a call contract"), f.Position))
 	}

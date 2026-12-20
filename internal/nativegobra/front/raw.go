@@ -54,7 +54,14 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
-	if rawGhostSnapshot(ts) {
+	ghostLoop := false
+	for i := range ts {
+		if rawGhostLoopKeyword(ts, i) {
+			ghostLoop = true
+			break
+		}
+	}
+	if rawGhostSnapshot(ts) && !ghostLoop {
 		return nil, checkRawGhost(name, src, ts)
 	}
 	var mode rawScanMode
@@ -66,6 +73,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	file, err := parser.ParseFile(fset, name, body, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, err
+	}
+	if mode.ghostLoop.active {
+		return loadRawGhostLoop(fset, file, specs, assertions, &mode, options, width)
 	}
 	if mode.heap {
 		return loadRawHeap(fset, file, specs, assertions, options, width, arch)
@@ -150,6 +160,7 @@ type rawFunctionSpec struct {
 	checkedInteger bool
 	pureBoolean    bool
 	pure           bool
+	mathematical   bool // Gobra default unchecked int: exact Viper Int.
 }
 
 type rawToken struct {
@@ -216,9 +227,12 @@ func lexGobra(name string, src []byte) ([]rawToken, error) {
 // No unrecognized text is erased, and the markers must all be consumed.
 func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode *rawScanMode) ([]byte, map[int][]specification, map[int]specification, error) {
 	hasConst := false
-	for _, t := range ts {
+	for i, t := range ts {
 		hasConst = hasConst || t.tok == token.CONST
 		mode.heap = mode.heap || t.tok == token.IDENT && t.lit == "acc" || rawQuestion(t)
+		if rawGhostLoopKeyword(ts, i) && !mode.ghostLoop.active {
+			mode.ghostLoop = rawGhostLoopScan{active: true, first: t.pos, decls: make(map[int]token.Position), invariants: make(map[int][]specification)}
+		}
 	}
 
 	if !checkedInteger && !hasConst && !mode.heap {
@@ -237,6 +251,12 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 	depth := 0
 	for i := 0; i < len(ts); i++ {
 		t := ts[i]
+		if next, handled, err := rawGhostLoopToken(ts, i, src, body, depth, &mode.ghostLoop); err != nil {
+			return nil, nil, nil, err
+		} else if handled {
+			i = next
+			continue
+		}
 		if t.tok == token.IDENT && (t.lit == "requires" || t.lit == "ensures" || t.lit == "assert") {
 			isAssert := t.lit == "assert"
 			if (isAssert && depth < 1) || (!isAssert && (depth != 0 || i == 0 || ts[i-1].tok != token.SEMICOLON)) {
@@ -313,6 +333,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}
 		default:
+			if mode.ghostLoop.active && rawGhostLoopExecutableToken(t) {
+				continue
+			}
 			allowedInteger := (checkedInteger || mode.heap) && gobraIntToken(t)
 			if mode.heap && t.tok == token.VAR {
 				continue
@@ -331,6 +354,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 	}
 	if len(pending) != 0 {
 		return nil, nil, nil, unsupported(pending[0].pos, "detached raw contract")
+	}
+	if len(mode.ghostLoop.pending) != 0 {
+		return nil, nil, nil, unsupported(mode.ghostLoop.pending[0].pos, "raw loop invariant must directly precede a for statement")
 	}
 	return body, specs, assertions, nil
 }

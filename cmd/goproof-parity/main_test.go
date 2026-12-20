@@ -23,7 +23,7 @@ func TestStrictReportsAllPinnedCases(t *testing.T) {
 	checked := map[string]bool{
 		"native-increment-overflow": true, "native-increment-safe": true, "native-increment-int32": true,
 		"native-assertion": true, "native-old": true, "native-constant-bitwise": true, "native-heap-half-read": true, "native-heap-half-write": true,
-		"native-scalar-loop": true, "native-scalar-loop-unestablished": true, "ref-silicon": true, "ref-carbon": true, "ref-subexpression_overflow": true, "ref-defer-simple-01": true, "ref-unused-result": true, "ref-bitwise-or-assign": true, "ref-bitwise-operators-fail1": true, "ref-bitwise-operators-const-simple1": true, "ref-bitwise-operators-const-fail1": true, "ref-integer_bitwise_rejected": true, "ref-overflow_int64": true,
+		"native-scalar-loop": true, "native-scalar-loop-unestablished": true, "ref-silicon": true, "ref-carbon": true, "ref-subexpression_overflow": true, "ref-defer-simple-01": true, "ref-unused-result": true, "ref-bitwise-or-assign": true, "ref-bitwise-operators-fail1": true, "ref-bitwise-operators-const-simple1": true, "ref-bitwise-operators-const-fail1": true, "ref-integer_bitwise_rejected": true, "ref-loops-ghost-simple1": true, "ref-overflow_int64": true,
 	}
 	for _, row := range r.Cases {
 		if row.Reference != nil && row.Status == matched && !checked[row.ID] {

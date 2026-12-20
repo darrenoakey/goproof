@@ -64,7 +64,8 @@ type Expr struct {
 	// Exact marks logical rather than machine arithmetic. The finite
 	// encoding may only use this term after its model boundary is proved.
 	Exact bool
-	// MathInt is reserved for unbounded raw heap inputs on the exact backend.
+	// MathInt marks unbounded raw inputs (heap or mathematical scalar mode)
+	// that only the exact backend may interpret.
 	MathInt bool
 }
 
@@ -101,6 +102,7 @@ type Function struct {
 	HasDeferredCalls   bool     // Deferred callees are independently checked before reporting outcomes.
 	HasInlinePureCalls bool     // No modular summary is used if CallResults is empty.
 	ExactCallContracts bool     // Requires exact evaluation of instantiated clauses.
+	Mathematical       bool     // Unchecked Gobra int as Viper Int; exact backend only, no Go overflow guarantee.
 }
 
 type Program struct {

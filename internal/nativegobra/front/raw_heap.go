@@ -8,7 +8,10 @@ import (
 	"github.com/darrenoakey/goproof/internal/nativegobra/heap"
 )
 
-type rawScanMode struct{ heap, opaque bool }
+type rawScanMode struct {
+	heap, opaque bool
+	ghostLoop    rawGhostLoopScan
+}
 
 func rawQuestion(t rawToken) bool { return t.tok == token.ILLEGAL && t.lit == "?" }
 

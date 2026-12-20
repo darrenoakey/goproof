@@ -41,6 +41,10 @@ type lowerer struct {
 	callerHasLoop bool
 	dependencies  map[string]bool
 	rawDeferLines map[int]token.Pos
+
+	// mathematical lowers executable integers as unbounded (Viper Int)
+	// values with exact arithmetic and no overflow obligations.
+	mathematical bool
 }
 
 func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, intWidth int) (Function, error) {
@@ -55,6 +59,8 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	d := calls.defs[obj]
 	raw := d.raw
 	l.rawChecked = raw != nil && raw.checkedInteger
+	l.mathematical = raw != nil && raw.mathematical
+	l.function.Mathematical = l.mathematical
 	if raw != nil {
 		l.rawDeferLines = make(map[int]token.Pos)
 	}
@@ -78,6 +84,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 		}
 		e := term("var", s)
 		e.Name = v.Name()
+		e.MathInt = l.mathematical && s.width != 0
 		l.entry[v] = e
 		l.function.Inputs = append(l.function.Inputs, e)
 	}
@@ -129,7 +136,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 func (l *lowerer) position(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
 
 func (l *lowerer) evaluation(s state) evaluation {
-	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, arrays: l.arrays, position: l.position, record: l.goal}
+	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, mathematical: l.mathematical, arrays: l.arrays, position: l.position, record: l.goal}
 }
 
 func (l *lowerer) goal(path *Expr, goal Goal) error {
@@ -264,7 +271,9 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 		if err := ev.check(s.path, op, x.TokPos, a, one); err != nil {
 			return nil, err
 		}
-		s.values[v] = term(op, a.shape(), a, one)
+		next := term(op, a.shape(), a, one)
+		next.Exact = l.mathematical
+		s.values[v] = next
 	case *ast.DeclStmt:
 		d, ok := x.Decl.(*ast.GenDecl)
 		if !ok || d.Tok != token.VAR {
@@ -426,6 +435,7 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 				return err
 			}
 			values[i] = term(op, want, a, b)
+			values[i].Exact = l.mathematical
 		}
 	}
 	for i, v := range objs {
