@@ -110,7 +110,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 			continue
 		}
 		pos := fset.PositionFor(fn.Pos(), false)
-		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, pureBoolean: pure[pos.Offset]})
+		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, pureBoolean: pure[pos.Offset] && !options.Overflow, pure: pure[pos.Offset]})
 		delete(specs, pos.Offset)
 	}
 	p := &Program{Package: pkg.Name(), Files: []string{name}}
@@ -138,6 +138,7 @@ type rawFunctionSpec struct {
 	clauses        []specification
 	checkedInteger bool
 	pureBoolean    bool
+	pure           bool
 }
 
 type rawToken struct {
@@ -278,7 +279,7 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 			depth++
 		case token.RBRACE:
 			depth--
-		case token.PACKAGE, token.FUNC, token.RETURN, token.IF, token.ELSE, token.LPAREN, token.RPAREN,
+		case token.PACKAGE, token.FUNC, token.RETURN, token.DEFER, token.IF, token.ELSE, token.LPAREN, token.RPAREN,
 			token.ASSIGN, token.DEFINE, token.COMMA, token.SEMICOLON, token.NOT, token.EQL, token.NEQ,
 			token.LAND, token.LOR, token.EOF:
 		case token.IDENT:
@@ -435,6 +436,7 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 					delete(assertions, p.Offset)
 				}
 			}
+		case *ast.DeferStmt:
 		case *ast.ExprStmt:
 			if _, ok := ast.Unparen(x.X).(*ast.CallExpr); !ok {
 				fail(x, "unsupported raw expression statement")

@@ -46,7 +46,7 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 	active[name] = true
 	defer delete(active, name)
 	var early *Outcome
-	if f.HasInlinePureCalls && len(f.CallResults) == 0 {
+	if f.HasInlinePureCalls && len(f.CallResults) == 0 && !f.HasDeferredCalls {
 		// All calls in this body use checked source expressions, not
 		// modular summaries. The first failed ordered obligation is safe
 		// to examine before dependencies; only a concrete call-requires

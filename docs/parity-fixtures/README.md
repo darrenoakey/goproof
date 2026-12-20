@@ -60,6 +60,9 @@ reasoning about results. Arbitrary shift counts, arithmetic or ordering on
 uninterpreted results, contracts, checked-mode dynamic bitwise operations,
 and ghost `integer` remain outside this slice.
 
+The scalar [defer controls](defer.md) are checked separately. They do not
+clear the pinned heap/defer row or change the strict denominator.
+
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and
 assertions, and input-only `old(x)` in postconditions. Dynamic integer code

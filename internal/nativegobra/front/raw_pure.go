@@ -35,8 +35,8 @@ func validateRawPure(fset *token.FileSet, file *ast.File, all map[int][]specific
 			if !booleanPureSignature(fn) {
 				return unsupported(pos, "unchecked raw pure functions require Boolean parameters and result")
 			}
-			pure[off] = true
 		}
+		pure[off] = true
 		all[off] = specs[:len(specs)-1]
 	}
 	return nil

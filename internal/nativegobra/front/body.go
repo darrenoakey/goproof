@@ -15,8 +15,9 @@ const (
 )
 
 type state struct {
-	path   *Expr
-	values map[types.Object]*Expr
+	path     *Expr
+	values   map[types.Object]*Expr
+	deferred []deferredCall
 }
 
 type lowerer struct {
@@ -38,6 +39,7 @@ type lowerer struct {
 	calls         *callCatalog
 	callerHasLoop bool
 	dependencies  map[string]bool
+	rawDeferLines map[int]token.Pos
 }
 
 func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, intWidth int) (Function, error) {
@@ -52,10 +54,13 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	d := calls.defs[obj]
 	raw := d.raw
 	l.rawChecked = raw != nil && raw.checkedInteger
+	if raw != nil {
+		l.rawDeferLines = make(map[int]token.Pos)
+	}
 	l.function.RawPureBoolean = raw != nil && raw.pureBoolean
 	l.callerHasLoop = d.hasLoop
 	sig := obj.Type().(*types.Signature)
-	if sig.Variadic() || (raw == nil && sig.Results().Len() == 0) {
+	if sig.Variadic() {
 		return Function{}, unsupported(p, "function must be nonvariadic with scalar results")
 	}
 	for i := 0; i < sig.Params().Len(); i++ {
@@ -96,7 +101,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	if err != nil {
 		return Function{}, err
 	}
-	if raw != nil && l.results.Len() == 0 {
+	if l.results.Len() == 0 {
 		for _, s := range remaining {
 			if err := l.returnStmt(&ast.ReturnStmt{Return: fn.Body.Rbrace}, s); err != nil {
 				return Function{}, err
@@ -173,6 +178,10 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 			// well-definedness and truth have preceding goals of their own.
 			s.path = and(s.path, cond)
 		}
+	case *ast.DeferStmt:
+		if err := l.registerDefer(x, &s); err != nil {
+			return nil, err
+		}
 	case *ast.ExprStmt:
 		call, ok := ast.Unparen(x.X).(*ast.CallExpr)
 		if !ok {
@@ -211,8 +220,8 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 		if err != nil {
 			return nil, err
 		}
-		then := state{path: and(s.path, cond), values: maps.Clone(s.values)}
-		other := state{path: and(s.path, not(cond)), values: s.values}
+		then := state{path: and(s.path, cond), values: maps.Clone(s.values), deferred: s.deferred}
+		other := state{path: and(s.path, not(cond)), values: s.values, deferred: s.deferred}
 		after, err := l.block(x.Body.List, []state{then})
 		if err != nil {
 			return nil, err
@@ -294,6 +303,9 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 			}
 		}
 		post[v] = value
+	}
+	if err := l.runDeferred(&s); err != nil {
+		return err
 	}
 	for _, c := range l.ensures {
 		ev := evaluation{intWidth: l.intWidth, info: c.info, values: post, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}

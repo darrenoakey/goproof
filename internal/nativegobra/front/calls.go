@@ -68,51 +68,37 @@ func (l *lowerer) statementValue(e ast.Expr, s *state, ev evaluation, allowCall 
 // repeated calls with identical arguments) has its own result variable.
 func (l *lowerer) call(call *ast.CallExpr, s *state) (*Expr, error) {
 	pos := l.position(call.Pos())
-	id, direct := call.Fun.(*ast.Ident)
-	if !direct {
-		return nil, unsupported(pos, "ordinary calls must be direct calls to local scalar functions")
+	fn, d, err := l.localCallTarget(call)
+	if err != nil {
+		return nil, err
 	}
-	fn, _ := l.info.Uses[id].(*types.Func)
-	d := l.calls.defs[fn]
-	if d == nil || fn.Pkg() != l.calls.pkg || d.fn.Recv != nil || d.fn.Type.TypeParams != nil || d.fn.Body == nil || call.Ellipsis.IsValid() {
-		return nil, unsupported(pos, "call to %s requires an ordinary local scalar definition", id.Name)
-	}
+	name := fn.Name()
 	if d.hasLoop || l.callerHasLoop {
 		return nil, unsupported(pos, "modular calls require loop-free caller and callee")
 	}
 	sig := fn.Type().(*types.Signature)
 	if sig.Variadic() || sig.Results().Len() != 1 || len(call.Args) != sig.Params().Len() {
-		return nil, unsupported(pos, "call to %s requires scalar arguments and one named scalar result", id.Name)
+		return nil, unsupported(pos, "call to %s requires scalar arguments and one named scalar result", name)
 	}
 	result := sig.Results().At(0)
 	shape, ok := scalarWidth(result.Type(), l.intWidth)
 	inlinePure := d.raw != nil && d.raw.pureBoolean
 	if !ok || (result.Name() == "" && !inlinePure) || result.Name() == "_" {
-		return nil, unsupported(pos, "call to %s requires a named scalar result", id.Name)
+		return nil, unsupported(pos, "call to %s requires a named scalar result", name)
 	}
 	requires, ensures, err := l.calls.clauses(d, sig.Params())
 	if err != nil {
 		return nil, err
 	}
 	if len(ensures) == 0 && !inlinePure {
-		return nil, unsupported(pos, "call to %s requires a checked postcondition", id.Name)
+		return nil, unsupported(pos, "call to %s requires a checked postcondition", name)
 	}
-	ev := l.evaluation(*s)
-	values := make(map[types.Object]*Expr, len(call.Args)+1)
-	for i, arg := range call.Args {
-		value, err := ev.expr(arg, s.path)
-		if err != nil {
-			return nil, err
-		}
-		param := sig.Params().At(i)
-		want, ok := scalarWidth(param.Type(), l.intWidth)
-		if !ok || value.shape() != want || param.Name() == "" || param.Name() == "_" {
-			return nil, unsupported(l.position(arg.Pos()), "call to %s requires named scalar parameters with matching argument shapes", id.Name)
-		}
-		values[param] = value
+	values, err := l.captureScalarActuals(call, s, sig.Params(), name)
+	if err != nil {
+		return nil, err
 	}
 	l.dependencies[fn.Name()] = true
-	if err := l.applyCallClauses(s, id.Name, pos, values, requires, true); err != nil {
+	if err := l.applyCallClauses(s, name, pos, values, requires, true); err != nil {
 		return nil, err
 	}
 	if inlinePure {
@@ -129,10 +115,42 @@ func (l *lowerer) call(call *ast.CallExpr, s *state) (*Expr, error) {
 	out.Name = fmt.Sprintf("$call%d:%s", len(l.function.CallResults)+1, fn.Name())
 	l.function.CallResults = append(l.function.CallResults, out)
 	values[result] = out
-	if err := l.applyCallClauses(s, id.Name, pos, values, ensures, false); err != nil {
+	if err := l.applyCallClauses(s, name, pos, values, ensures, false); err != nil {
 		return nil, err
 	}
 	return out, nil
+}
+
+func (l *lowerer) localCallTarget(call *ast.CallExpr) (*types.Func, *callDefinition, error) {
+	pos := l.position(call.Pos())
+	id, direct := call.Fun.(*ast.Ident)
+	if !direct {
+		return nil, nil, unsupported(pos, "ordinary calls must be direct calls to local scalar functions")
+	}
+	fn, _ := l.info.Uses[id].(*types.Func)
+	d := l.calls.defs[fn]
+	if d == nil || fn.Pkg() != l.calls.pkg || d.fn.Recv != nil || d.fn.Type.TypeParams != nil || d.fn.Body == nil || call.Ellipsis.IsValid() {
+		return nil, nil, unsupported(pos, "call to %s requires an ordinary local scalar definition", id.Name)
+	}
+	return fn, d, nil
+}
+
+func (l *lowerer) captureScalarActuals(call *ast.CallExpr, s *state, params *types.Tuple, callee string) (map[types.Object]*Expr, error) {
+	ev := l.evaluation(*s)
+	values := make(map[types.Object]*Expr, len(call.Args)+1)
+	for i, arg := range call.Args {
+		value, err := ev.expr(arg, s.path)
+		if err != nil {
+			return nil, err
+		}
+		param := params.At(i)
+		want, ok := scalarWidth(param.Type(), l.intWidth)
+		if !ok || value.shape() != want || param.Name() == "" || param.Name() == "_" {
+			return nil, unsupported(l.position(arg.Pos()), "call to %s requires named scalar parameters with matching argument shapes", callee)
+		}
+		values[param] = value
+	}
+	return values, nil
 }
 
 func (l *lowerer) applyCallClauses(s *state, callee string, pos token.Position, values map[types.Object]*Expr, clauses []clause, requires bool) error {
