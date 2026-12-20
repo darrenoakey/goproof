@@ -33,6 +33,8 @@ type source struct {
 	scalarTypes       []string
 	pointerFormals    []bool
 	result            string
+	hasResult         bool
+	resultWidth       int
 	entryFramed       [maxPointers]bool
 	requires, ensures []clause
 	steps             []step
@@ -125,13 +127,17 @@ func (s *source) resultSignature() error {
 		return nil
 	}
 	if fields.NumFields() != 1 {
-		return s.fail(fields.Pos(), "at most one named bool result")
+		return s.fail(fields.Pos(), "at most one scalar heap result")
 	}
 	f := fields.List[0]
-	if len(f.Names) != 1 || !s.isBool(f.Type) || reserved(f.Names[0].Name) {
-		return s.fail(f.Pos(), "result must be a named bool")
+	if s.isBool(f.Type) && len(f.Names) == 1 && !reserved(f.Names[0].Name) {
+		s.result = f.Names[0].Name
+	} else if id, ok := f.Type.(*ast.Ident); ok && s.raw != nil && s.raw.CheckedIntegers && s.width > 0 && id.Name == s.cellType && s.lookup(id.Name) == types.Universe.Lookup(id.Name) && len(f.Names) == 0 {
+		s.resultWidth = s.width
+	} else {
+		return s.fail(f.Pos(), "result must be a named bool or unnamed checked cell integer")
 	}
-	s.result = f.Names[0].Name
+	s.hasResult = true
 	return nil
 }
 
@@ -201,7 +207,8 @@ func (s *source) contract() error {
 			}
 		}
 	}
-	if len(s.ensures) == 0 {
+	checkedReturn := s.raw != nil && s.raw.CheckedIntegers && s.hasResult && s.resultWidth > 0 && len(s.requires) > 0
+	if len(s.ensures) == 0 && !checkedReturn {
 		return s.fail(s.fn.Pos(), "function lacks a supported postcondition")
 	}
 	return nil

@@ -307,6 +307,9 @@ func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) 
 			if mode.opaque && (rawConstantToken(t) || opaqueOperator(t.tok) != token.ILLEGAL) {
 				continue
 			}
+			if checkedInteger && (t.tok == token.LBRACK || t.tok == token.RBRACK) {
+				continue
+			}
 			if !allowedInteger && !allowedConstant {
 				return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw scalar code", t.tok)
 			}
@@ -429,6 +432,9 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 				fail(x.Name, "reserved name in raw Boolean scalar code")
 			}
 		case *ast.Field:
+			if a, ok := x.Type.(*ast.ArrayType); ok && checkedInteger && len(x.Names) > 0 && rawArraySyntax(a) {
+				return true
+			}
 			id, ok := x.Type.(*ast.Ident)
 			if !ok || !gobraScalarType(id.Name, checkedInteger) {
 				fail(x, "unsupported raw Gobra scalar parameter or result type")
@@ -484,6 +490,14 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			// non-type name must still resolve to a supported local function.
 			if !ok || name.Name == "true" || name.Name == "false" || (!checkedInteger && gobraScalarType(name.Name, true)) {
 				fail(x, "unsupported raw Gobra call")
+			}
+		case *ast.ArrayType:
+			if !checkedInteger || !rawArraySyntax(x) {
+				fail(x, "only fixed-size scalar array values are supported in checked raw source")
+			}
+		case *ast.IndexExpr:
+			if !checkedInteger {
+				fail(x, "indexed expressions require checked raw source")
 			}
 		case nil, *ast.Ident, *ast.BinaryExpr, *ast.UnaryExpr, *ast.ParenExpr, *ast.ReturnStmt, *ast.FuncType, *ast.FieldList:
 		default:

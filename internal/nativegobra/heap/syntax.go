@@ -293,14 +293,17 @@ func (s *source) block(block *ast.BlockStmt, depth int) ([]step, error) {
 }
 
 func (s *source) returnValue(x *ast.ReturnStmt) error {
-	if s.result == "" && len(x.Results) == 0 {
+	if !s.hasResult && len(x.Results) == 0 {
 		s.steps = append(s.steps, step{pos: x.Pos(), exit: true})
 		return nil
 	}
-	if s.result == "" || len(x.Results) != 1 {
+	if !s.hasResult || len(x.Results) != 1 {
 		return s.fail(x.Pos(), "expected explicit heap return value")
 	}
-	v, err := s.predicate(x.Results[0], exprContext{}, 0)
+	v, err := s.expression(x.Results[0], exprContext{}, 0)
+	if err == nil && (v.ptr || v.width != s.resultWidth) {
+		return s.fail(x.Pos(), "return does not match scalar heap result type")
+	}
 	if err == nil {
 		s.steps = append(s.steps, step{pos: x.Pos(), rhs: v, exit: true})
 	}

@@ -264,7 +264,7 @@ func actualDiagnostic(got functionResult) string {
 	if got.Reason == "assertion" {
 		return "assert_error:assertion_error"
 	}
-	if strings.HasPrefix(got.Reason, "integer overflow:") {
+	if strings.HasPrefix(got.Reason, "integer overflow:") || strings.HasPrefix(got.Reason, "heap integer overflow:") {
 		return "integer_overflow_error"
 	}
 	return ""

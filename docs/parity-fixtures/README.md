@@ -26,7 +26,7 @@ The binary's exit codes are `0` only if every pinned case matched, `1` for a com
 
 [`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and ten native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
 
-The current gate reports **19/25 matched**, **6 unsupported**, and
+The current gate reports **20/25 matched**, **5 unsupported**, and
 `complete=false`. Matches include ten adapted Go controls and the unchanged
 `silicon.gobra` and `carbon.gobra` Boolean assertions and `overflow_int64.gobra`
 with `--overflow`. The numeric original matches all three pinned source
@@ -68,6 +68,10 @@ the [integer heap and permission-transfer controls](integer-heap.md) and
 [raw lexical scope evidence](raw-heap-scope.md), and
 [raw mathematical heap semantics](raw-heap-math.md). The unchanged raw
 [defer fixture now matches](raw-defer-return.md), with proof of all eight bodies.
+
+The [checked heap and array increment](checked-storage.md) matches all four
+source diagnostics in `subexpression_overflow.gobra` and proves both safe
+original bodies.
 
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and

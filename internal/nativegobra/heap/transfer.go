@@ -43,7 +43,7 @@ func (s *source) addTransfer(call *ast.CallExpr, deferred bool, pos token.Pos) e
 	if err != nil {
 		return err
 	}
-	if target.cellType != s.cellType || target.result != "" || len(call.Args) != len(target.pointerFormals) {
+	if target.cellType != s.cellType || target.hasResult || len(call.Args) != len(target.pointerFormals) {
 		return s.fail(pos, "heap calls require void callees with matching pointer and integer formals")
 	}
 	plan := &transfer{pos: pos, callee: target, deferred: deferred}

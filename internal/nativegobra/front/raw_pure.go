@@ -53,7 +53,7 @@ func pureRawExpr(e ast.Expr) bool {
 			// Only language conversions can pass. A shadowing local or
 			// function is additionally rejected by go/types and raw AST rules.
 			valid = rawIntegerType(x.Fun) && len(x.Args) == 1 && !x.Ellipsis.IsValid()
-		case nil, *ast.Ident, *ast.BasicLit, *ast.UnaryExpr, *ast.ParenExpr, *ast.BinaryExpr:
+		case nil, *ast.Ident, *ast.BasicLit, *ast.UnaryExpr, *ast.ParenExpr, *ast.BinaryExpr, *ast.IndexExpr:
 		default:
 			valid = false
 		}

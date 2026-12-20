@@ -22,6 +22,7 @@ type state struct {
 
 type lowerer struct {
 	rawChecked bool
+	arrays     map[types.Object][]*Expr
 	intWidth   int
 	fset       *token.FileSet
 	info       *types.Info
@@ -66,6 +67,12 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
 		s, ok := scalarWidth(v.Type(), l.intWidth)
+		if !ok && l.rawChecked && v.Name() != "" && v.Name() != "_" {
+			if arr, accepted := l.arrayInput(v); accepted {
+				l.function.Inputs = append(l.function.Inputs, arr...)
+				continue
+			}
+		}
 		if !ok || v.Name() == "_" || v.Name() == "" {
 			return Function{}, unsupported(p, "unsupported parameter %q of type %v", v.Name(), v.Type())
 		}
@@ -122,7 +129,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 func (l *lowerer) position(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
 
 func (l *lowerer) evaluation(s state) evaluation {
-	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, position: l.position, record: l.goal}
+	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, arrays: l.arrays, position: l.position, record: l.goal}
 }
 
 func (l *lowerer) goal(path *Expr, goal Goal) error {

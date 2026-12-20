@@ -183,6 +183,7 @@ func constantBitwise(op token.Token) bool {
 
 type evaluation struct {
 	rawChecked bool
+	arrays     map[types.Object][]*Expr
 	intWidth   int
 	info       *types.Info
 	values     map[types.Object]*Expr
@@ -314,6 +315,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		result := term(op, s, a, b)
 		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")
 		return result, nil
+	case *ast.IndexExpr:
+		return ev.indexArrayInput(x, path)
+
 	case *ast.CallExpr:
 		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {
 			return fail("only explicit scalar conversions are supported in expressions; ordinary calls require a single assignment or return value")
