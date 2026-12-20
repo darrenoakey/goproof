@@ -1,0 +1,30 @@
+3a073bf03a033d4763f5a0a12879b2ad11d2e78475e6aa5758c73c69e44dc943  gobra.jar
+Z3 version 4.16.0 - 64 bit
+silicon exit=1
+15:56:21.354 [ForkJoinPool-3-worker-1] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:12:5> Assert might fail. 
+15:56:21.382 [thread-4] ERROR viper.gobra.Gobra - Gobra found 1 error.
+bitwise-operators-const-simple1 exit=0
+15:56:25.587 [thread-5] INFO viper.gobra.Gobra - Gobra found 0 errors.
+bitwise-operators-fail1 exit=1
+15:56:31.184 [ForkJoinPool-3-worker-2] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:20:2> The shift count in y <<= l might be negative. 
+15:56:31.185 [ForkJoinPool-3-worker-1] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:12:2> Assert might fail. 
+15:56:31.191 [ForkJoinPool-3-worker-3] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:28:2> The shift count in y >>= l might be negative. 
+15:56:31.218 [thread-2] ERROR viper.gobra.Gobra - Gobra found 3 errors.
+overflow_int32 exit=1
+15:56:37.617 [pool-1-thread-1] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:43:9> Expression may cause integer overflow. 
+15:56:37.833 [pool-1-thread-1] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:67:9> Expression may cause integer overflow. 
+15:56:38.120 [ForkJoinPool-3-worker-4] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:49:9> Expression may cause integer overflow. 
+15:56:38.120 [ForkJoinPool-3-worker-7] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:77:5> Expression may cause integer overflow. 
+15:56:38.123 [ForkJoinPool-3-worker-2] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:22:8> Expression may cause integer overflow. 
+15:56:38.124 [ForkJoinPool-3-worker-3] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:31:9> Expression may cause integer overflow. 
+15:56:38.137 [ForkJoinPool-3-worker-8] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:89:3> Expression may cause integer overflow. 
+15:56:38.165 [ForkJoinPool-3-worker-9] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:96:13> Expression may cause integer overflow. 
+15:56:38.166 [ForkJoinPool-3-worker-5] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:62:9> Expression may cause integer overflow. 
+15:56:38.247 [ForkJoinPool-3-worker-10] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:103:20> Expression may cause integer overflow. 
+15:56:38.268 [thread-10] ERROR viper.gobra.Gobra - Gobra found 10 errors.
+overflow_int64 exit=1
+15:56:44.139 [ForkJoinPool-3-worker-2] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:18:8> Expression may cause integer overflow. 
+15:56:44.145 [ForkJoinPool-3-worker-4] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:32:9> Expression may cause integer overflow. 
+15:56:44.153 [ForkJoinPool-3-worker-3] ERROR viper.gobra.reporting.FileWriterReporter - Error at: <test.gobra:25:9> Expression may cause integer overflow. 
+15:56:44.169 [thread-8] ERROR viper.gobra.Gobra - Gobra found 3 errors.
+DONE

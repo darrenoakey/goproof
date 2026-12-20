@@ -1,0 +1,17 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package fixture
+
+// @ ensures r == old(x)
+func EntrySnapshot(x bool) (r bool) {
+	saved := x
+	x = !x
+	return saved
+}
+
+// @ ensures r == old(x)
+func NotEntrySnapshot(x bool) (r bool) {
+	x = !x
+	return x
+}

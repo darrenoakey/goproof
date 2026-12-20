@@ -48,12 +48,18 @@ flowchart LR
   requirements text. Use `goproof-native lock -dir PKG` after reviewing a
   spec edit. Locking itself does not run the solver. Check accepts `-dir`,
   `-spec`, `-tags` and a cumulative `-solve-timeout` after source loading.
+  This development branch adds `check` (the default), `gate` and `-report`.
+  A gate builds and proves the selected source snapshot concurrently and
+  fails if either operation fails or the snapshot changes. JSON separates
+  per-obligation proof from the overall gate verdict and identifies its backend.
   The same contract can pass for one build tag and fail for another.
 - Ordinary loop-free scalar functions, named scalar inputs/results, `bool`,
   basic and named integer types, local scalar assignments, `if`, and
   `return` are supported. Contracts use `// @ requires` and `// @ ensures`.
   Result expressions can use comparisons, short-circuit Boolean operators and
-  `==>` with Gobra precedence and original inputs. No cgo, assembly, shared
+  `==>` with Gobra precedence and original inputs. This development branch
+  also supports scalar entry-state `old` in ensures and standalone inline
+  `// @ assert` at supported statement boundaries. No cgo, assembly, shared
   state, general imports, or calls; scalar `time` constants/conversions use
   the real package types. See [source restrictions](../internal/nativegobra/front).
 - Executable `+`, `-`, `*`, negation and integer conversions have exact
@@ -74,8 +80,8 @@ flowchart LR
   is unsupported, unknown (including budget exhaustion), or input/tool error.
   No unhandled construct contributes a green verdict. Heap/permissions,
   predicates, historical heap state, quantifiers, loop invariants and
-  modular calls are absent. The old wrapper's reporting, caching, build gate,
-  and toolchain commands are not yet available in this preview.
+  modular calls are absent. Historical caching, toolchain commands, broader
+  target support, and complete output/option parity are not available.
 
 ## Compare proof to tests
 
@@ -88,7 +94,7 @@ fails proof.
 
 ## Compatibility evidence and next missing mechanisms
 
-See the [pinned stack and fixture matrix](native-parity.md). Historical
+See the [pinned stack](native-parity.md) and [strict acceptance fixture runner](parity-fixtures/README.md). Historical
 GoProof v0.1.0 runs proved the fixed timeout and slice ranking, rejected the
 broken timeout and wrong clamp, and found a missing obligation. The native
 preview agrees on the timeout, clamp, and missing obligation; it refuses the

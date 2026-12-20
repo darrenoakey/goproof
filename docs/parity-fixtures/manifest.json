@@ -1,0 +1,541 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "history_sha256": "f88164fa8db8219ce0c4554b7bb40dbd8ef675a33ab91df001654ccd1f2fc0ae",
+  "cases": [
+    {
+      "id": "ref-silicon",
+      "category": "assertions/backend",
+      "path": "reference/silicon.gobra",
+      "sha256": "824562ed450ffcff79ac53d8d14377600f4423a0a8a28ecacfff92a40cff8814",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/backends/silicon.gobra",
+        "flags": [
+          "--backend",
+          "SILICON"
+        ],
+        "evidence": "historical-smoke",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 12,
+            "column": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-carbon",
+      "category": "assertions/backend",
+      "path": "reference/carbon.gobra",
+      "sha256": "fc05987fe97e270b9dd2c9812cbae34d7f1a8631bf07ca958adb530ff3c51bdd",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/backends/carbon.gobra",
+        "flags": [
+          "--backend",
+          "CARBON"
+        ],
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-bitwise-operators-const-simple1",
+      "category": "integer/constants",
+      "path": "reference/bitwise-operators-const-simple1.gobra",
+      "sha256": "4c2463ee1203544d03803dd85ab0788085ac186f625b8966a48fd550bff11c4f",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/bitwise-operators-const-simple1.gobra",
+        "flags": [],
+        "evidence": "historical-smoke",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ref-bitwise-operators-const-fail1",
+      "category": "integer/frontend-rejection",
+      "path": "reference/bitwise-operators-const-fail1.gobra",
+      "sha256": "e7ee34b325766cff230fea4029d8e688e042e956e75e31053b367165819d2ebc",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/bitwise-operators-const-fail1.gobra",
+        "flags": [],
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 11
+          },
+          {
+            "kind": "type_error",
+            "line": 15
+          },
+          {
+            "kind": "type_error",
+            "line": 19
+          },
+          {
+            "kind": "type_error",
+            "line": 23
+          },
+          {
+            "kind": "type_error",
+            "line": 27
+          },
+          {
+            "kind": "type_error",
+            "line": 31
+          },
+          {
+            "kind": "type_error",
+            "line": 35
+          },
+          {
+            "kind": "type_error",
+            "line": 39
+          },
+          {
+            "kind": "type_error",
+            "line": 43
+          },
+          {
+            "kind": "type_error",
+            "line": 49
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-integer_bitwise_rejected",
+      "category": "integer/frontend-rejection",
+      "path": "reference/integer_bitwise_rejected.gobra",
+      "sha256": "26d20423bb77eb64e073f84c9a6c190a94aa318ae53ac09f7faa7066693b54b4",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/integer_bitwise_rejected.gobra",
+        "flags": [],
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 10
+          },
+          {
+            "kind": "type_error",
+            "line": 17
+          },
+          {
+            "kind": "type_error",
+            "line": 24
+          },
+          {
+            "kind": "type_error",
+            "line": 31
+          },
+          {
+            "kind": "type_error",
+            "line": 38
+          },
+          {
+            "kind": "type_error",
+            "line": 45
+          },
+          {
+            "kind": "type_error",
+            "line": 52
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-bitwise-operators-fail1",
+      "category": "integer/shifts",
+      "path": "reference/bitwise-operators-fail1.gobra",
+      "sha256": "76a9b532d1634a5bfbbf0028f73ed07e4c42cb2d589dcf58e60e2ff05202adce",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/bitwise-operators-fail1.gobra",
+        "flags": [],
+        "evidence": "historical-smoke",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 12,
+            "column": 2
+          },
+          {
+            "kind": "shift_precondition_error",
+            "line": 20,
+            "column": 2
+          },
+          {
+            "kind": "shift_precondition_error",
+            "line": 28,
+            "column": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-bitwise-or-assign",
+      "category": "integer/compound-assignment",
+      "path": "reference/bitwise-or-assign.gobra",
+      "sha256": "28d45508cbb6872e72594301cf17341feff0a06c2fd90e14e83f54a0ce77f46b",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/bitwise-or-assign.gobra",
+        "flags": [],
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ref-overflow_int32",
+      "category": "integer/overflow-int32",
+      "path": "reference/overflow_int32.gobra",
+      "sha256": "ab61c887c3a286dd299894a035c6e3a4495f31d08a58bd74c4e1f41a1ff6ae23",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/overflow_checks/overflow_int32.gobra",
+        "flags": [
+          "--overflow",
+          "--int32"
+        ],
+        "evidence": "historical-smoke",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "integer_overflow_error",
+            "line": 22,
+            "column": 8
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 31,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 43,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 49,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 62,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 67,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 77,
+            "column": 5
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 89,
+            "column": 3
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 96,
+            "column": 13
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 103,
+            "column": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-overflow_int64",
+      "category": "integer/overflow-int64",
+      "path": "reference/overflow_int64.gobra",
+      "sha256": "d209338564319f12b675af3a671cd01777e4c7d269b451e842a893135aad9284",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/overflow_checks/overflow_int64.gobra",
+        "flags": [
+          "--overflow"
+        ],
+        "evidence": "historical-smoke",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "integer_overflow_error",
+            "line": 18,
+            "column": 8
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 25,
+            "column": 9
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 32,
+            "column": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-subexpression_overflow",
+      "category": "integer/intermediate-overflow",
+      "path": "reference/subexpression_overflow.gobra",
+      "sha256": "32554042297b90e1642304aa00d3d99ac218dab80761feddaa4d3837122bc36e",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/overflow_checks/subexpression_overflow.gobra",
+        "flags": [
+          "--overflow"
+        ],
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "integer_overflow_error",
+            "line": 12
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 19
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 27
+          },
+          {
+            "kind": "integer_overflow_error",
+            "line": 41
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-simple1",
+      "category": "heap/permissions",
+      "path": "reference/simple1.gobra",
+      "sha256": "134b86f883d178e42d38846e66246709d651ff7f55f09184b9c71e94f2a6b9a7",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple1.gobra",
+        "flags": [],
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ref-loops-ghost-simple1",
+      "category": "loops/invariants",
+      "path": "reference/loops-ghost-simple1.gobra",
+      "sha256": "e2d82704175390907faf7e17248bffbdb0fff9e5b67cf74d5a7192b1a7dd6e0d",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-ghost-simple1.gobra",
+        "flags": [],
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ref-forall-simple2",
+      "category": "quantifiers",
+      "path": "reference/forall-simple2.gobra",
+      "sha256": "f1e103b96cf8e038b9595bb7a3c578c4b7f067eaa25c71d6f70cd89eb7399082",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/quantifiers/forall-simple2.gobra",
+        "flags": [],
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ref-unused-result",
+      "category": "modular/call-preconditions",
+      "path": "reference/unused-result.gobra",
+      "sha256": "55e6b4a9bd7e322c0e5a960080cf56ba9d35f5bcd1c65fe54536fcb2e305328c",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/purefuncs/unused-result.gobra",
+        "flags": [],
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "precondition_error",
+            "line": 15
+          },
+          {
+            "kind": "precondition_error",
+            "line": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "ref-defer-simple-01",
+      "category": "entry-state/heap/defer",
+      "path": "reference/defer-simple-01.gobra",
+      "sha256": "6e2555fdb56dce8fbd15a08db6a0aa504d80569f990bc096174d59baab0559d4",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/defer/defer-simple-01.gobra",
+        "flags": [],
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "native-constant-bitwise",
+      "category": "integer/constants",
+      "path": "native/constant-bitwise.go.txt",
+      "sha256": "b959c77f7c41f17bd7aefa2364677c38a2a8b5f8ae9b967a4e5785cade3855f0",
+      "derived_from": "ref-bitwise-operators-const-simple1",
+      "differences": "Only AND1 (240 & 760) and its comparison, in a Boolean return/postcondition; omits the other operators, values and assertions.",
+      "expected_native": [
+        {
+          "function": "TestAnd",
+          "verdict": "proved",
+          "position": {
+            "file": "native/constant-bitwise.go.txt",
+            "line": 9,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "native-increment-safe",
+      "category": "integer/overflow-int64",
+      "path": "native/increment-safe.go.txt",
+      "sha256": "d5cbe545a1308ef9578082e4d112f02f9b7d9bf27acff116ccc8ab69efdaac6e",
+      "derived_from": "ref-overflow_int64",
+      "differences": "Only overflowInt32, which is bounded and safe under the reference 64-bit setting; native int64 and comment contracts, not the 32-bit mode or the other functions.",
+      "expected_native": [
+        {
+          "function": "Increment",
+          "verdict": "proved",
+          "position": {
+            "file": "native/increment-safe.go.txt",
+            "line": 8,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "native-increment-int32",
+      "category": "integer/overflow-int32",
+      "path": "native/increment-int32.go.txt",
+      "sha256": "46a002f31963442717ae855bae2bef4d41a146e3a897180c3a7d81a2fa9e0fb7",
+      "derived_from": "ref-overflow_int32",
+      "differences": "Only the width-sensitive increment; use the explicit int32 Go type with its original bound and the same native shape as increment-safe. This exercises 32-bit arithmetic, not the Gobra --int32 mode.",
+      "expected_native": [
+        {
+          "function": "Increment",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/increment-int32.go.txt",
+            "line": 9,
+            "column": 11
+          },
+          "reason": "integer overflow: add"
+        }
+      ]
+    },
+    {
+      "id": "native-increment-overflow",
+      "category": "integer/overflow-int64",
+      "path": "native/increment-overflow.go.txt",
+      "sha256": "abb00f03b88bd75905cf0e267a3502e3ba6a367eb160207d2b7a79e67e75748e",
+      "derived_from": "ref-overflow_int64",
+      "differences": "Only incrementOverflows, with uint64 and the expression in a direct return rather than assignment; compare the native + operator location, not the original RHS start.",
+      "expected_native": [
+        {
+          "function": "Increment",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/increment-overflow.go.txt",
+            "line": 8,
+            "column": 11
+          },
+          "reason": "integer overflow: add"
+        }
+      ]
+    },
+    {
+      "id": "native-assertion",
+      "category": "assertions/backend",
+      "path": "native/assertion.go.txt",
+      "sha256": "0da57a8b7094ab802cb7a217ecf16f665ffaf8f56afa8d84b9162db90be68815",
+      "derived_from": "ref-silicon",
+      "differences": "Retain the false assertion as an inline comment contract; add a true postcondition and companion true assertion. This checks assertion handling, not Silicon selection.",
+      "expected_native": [
+        {
+          "function": "AssertFalse",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/assertion.go.txt",
+            "line": 8,
+            "column": 2
+          },
+          "reason": "assertion"
+        },
+        {
+          "function": "AssertTrue",
+          "verdict": "proved",
+          "position": {
+            "file": "native/assertion.go.txt",
+            "line": 13,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "native-old",
+      "category": "entry-state/scalar",
+      "path": "native/old.go.txt",
+      "sha256": "50cfd5cf2d5c627df3fbc5eb032d83efc304cf7fa5d3db112756a6a683fdaf9d",
+      "derived_from": "ref-defer-simple-01",
+      "differences": "New scalar entry-value controls inspired by heap old: save or negate a Boolean parameter and compare against old(x); no heap, permission, defer, or upstream oracle for the new controls.",
+      "expected_native": [
+        {
+          "function": "EntrySnapshot",
+          "verdict": "proved",
+          "position": {
+            "file": "native/old.go.txt",
+            "line": 7,
+            "column": 1
+          }
+        },
+        {
+          "function": "NotEntrySnapshot",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/old.go.txt",
+            "line": 13,
+            "column": 1
+          },
+          "reason": "postcondition"
+        }
+      ]
+    }
+  ]
+}

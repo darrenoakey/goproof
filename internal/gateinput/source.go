@@ -55,6 +55,7 @@ type Source struct {
 	Dir          string
 	Name         string
 	CgoEnabled   string
+	GoVersion    string
 	ForeignFiles bool
 	Files        map[string][]byte
 	Order        []string
@@ -76,14 +77,20 @@ func specLine(text string) (string, bool) {
 	return strings.Join(strings.Fields(strings.TrimPrefix(body, "@")), " "), true
 }
 
-func goList(dir string, t Target) (name, abs, cgo string, files []string, foreign bool, err error) {
+type selection struct {
+	name, dir, cgo, version string
+	files                   []string
+	foreign                 bool
+}
+
+func goList(dir string, t Target) (selection, error) {
 	cmd := exec.Command("go", "list", "-json", "-tags", t.TagArg(), ".")
 	cmd.Dir, cmd.Env = dir, t.Env()
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return "", "", "", nil, false, fmt.Errorf("go list: %v: %s", err, strings.TrimSpace(stderr.String()))
+		return selection{}, fmt.Errorf("go list: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var p struct {
 		Dir                                                                                  string
@@ -92,37 +99,43 @@ func goList(dir string, t Target) (name, abs, cgo string, files []string, foreig
 		CgoFiles                                                                             []string
 		CFiles, CXXFiles, MFiles, HFiles, FFiles, SFiles, SwigFiles, SwigCXXFiles, SysoFiles []string
 		Error                                                                                *struct{ Err string }
+		Module                                                                               *struct{ GoVersion string }
 	}
 	if err := json.Unmarshal(out, &p); err != nil {
-		return "", "", "", nil, false, fmt.Errorf("go list output: %v", err)
+		return selection{}, fmt.Errorf("go list output: %v", err)
 	}
 	if p.Error != nil {
-		return "", "", "", nil, false, fmt.Errorf("go list: %s", p.Error.Err)
+		return selection{}, fmt.Errorf("go list: %s", p.Error.Err)
 	}
 	if len(p.CgoFiles) > 0 {
-		return "", "", "", nil, false, fmt.Errorf("unsupported: cgo files %v", p.CgoFiles)
+		return selection{}, fmt.Errorf("unsupported: cgo files %v", p.CgoFiles)
 	}
 	env := exec.Command("go", "env", "CGO_ENABLED")
-	env.Env = t.Env()
+	env.Dir, env.Env = dir, t.Env()
 	cgoOut, err := env.Output()
 	if err != nil {
-		return "", "", "", nil, false, fmt.Errorf("go env: %v", err)
+		return selection{}, fmt.Errorf("go env: %v", err)
 	}
-	foreign = len(p.CFiles)+len(p.CXXFiles)+len(p.MFiles)+len(p.HFiles)+len(p.FFiles)+len(p.SFiles)+len(p.SwigFiles)+len(p.SwigCXXFiles)+len(p.SysoFiles) != 0
-	return p.Name, p.Dir, strings.TrimSpace(string(cgoOut)), p.GoFiles, foreign, nil
+	foreign := len(p.CFiles)+len(p.CXXFiles)+len(p.MFiles)+len(p.HFiles)+len(p.FFiles)+len(p.SFiles)+len(p.SwigFiles)+len(p.SwigCXXFiles)+len(p.SysoFiles) != 0
+	v := ""
+	if p.Module != nil {
+		v = p.Module.GoVersion
+	}
+	return selection{name: p.Name, dir: p.Dir, cgo: strings.TrimSpace(string(cgoOut)), version: v, files: p.GoFiles, foreign: foreign}, nil
 }
 
 // LoadSource reads exactly the files `go build` would compile for t.
 func LoadSource(dir string, t Target) (*Source, error) {
-	name, abs, cgo, files, foreign, err := goList(dir, t)
+	selected, err := goList(dir, t)
 	if err != nil {
 		return nil, err
 	}
-	src := &Source{Dir: abs, Name: name, CgoEnabled: cgo, ForeignFiles: foreign, Files: map[string][]byte{}, Funcs: map[string]*FuncInfo{}}
+	src := &Source{Dir: selected.dir, Name: selected.name, CgoEnabled: selected.cgo, GoVersion: selected.version, ForeignFiles: selected.foreign, Files: map[string][]byte{}, Funcs: map[string]*FuncInfo{}}
+	files := selected.files
 	sort.Strings(files)
 	fset := token.NewFileSet()
 	for _, f := range files {
-		data, err := os.ReadFile(filepath.Join(abs, f))
+		data, err := os.ReadFile(filepath.Join(src.Dir, f))
 		if err != nil {
 			return nil, err
 		}

@@ -1,0 +1,16 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package fixture
+
+// @ ensures r
+func AssertFalse() (r bool) {
+	// @ assert false
+	return true
+}
+
+// @ ensures r
+func AssertTrue() (r bool) {
+	// @ assert true
+	return true
+}

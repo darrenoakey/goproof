@@ -1,0 +1,104 @@
+// Command goproof-parity replays the pinned functional fixture matrix using
+// only the native frontend and verifier. It never starts a reference backend.
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"time"
+)
+
+func main() { os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr)) }
+
+func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("goproof-parity", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintln(stderr, "usage: goproof-parity [flags]\nStrict native-only matrix: every pinned case must match for exit 0.")
+		fs.PrintDefaults()
+	}
+	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources")
+	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
+	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if fs.NArg() != 0 || *root == "" || *budget <= 0 || *budget > time.Minute {
+		fs.Usage()
+		return 2
+	}
+	c, err := loadCorpus(os.DirFS(*root))
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, "goproof-parity: invalid corpus:", err)
+		return 2
+	}
+	r := replay(ctx, c, *budget)
+	if *jsonOutput {
+		e := json.NewEncoder(stdout)
+		e.SetIndent("", "  ")
+		err = e.Encode(r)
+	} else {
+		err = writeText(stdout, r)
+	}
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, "goproof-parity: write report:", err)
+		return 2
+	}
+	if !r.Complete {
+		return 1
+	}
+	return 0
+}
+
+func writeText(w io.Writer, r report) error {
+	var b bytes.Buffer
+	fmt.Fprintf(&b, "Gobra %s @ %s; %s\n", r.GobraTag, r.GobraCommit, r.Scope)
+	for _, row := range r.Cases {
+		fmt.Fprintf(&b, "%s [%s] %s: %s\n", row.ID, row.Category, row.Status, row.Detail)
+		if ref := row.Reference; ref != nil {
+			fmt.Fprintf(&b, "  reference: %s (%s) %s", ref.Verdict, ref.Evidence, ref.UpstreamPath)
+			if len(ref.Flags) > 0 {
+				fmt.Fprintf(&b, " [%s]", strings.Join(ref.Flags, " "))
+			}
+			fmt.Fprintln(&b)
+			for _, d := range ref.Diagnostics {
+				fmt.Fprintf(&b, "    %s at %d", d.Kind, d.Line)
+				if d.Column > 0 {
+					fmt.Fprintf(&b, ":%d", d.Column)
+				}
+				fmt.Fprintln(&b)
+			}
+		} else {
+			fmt.Fprintf(&b, "  adaptation of %s: %s\n", row.DerivedFrom, row.Differences)
+			writeResults(&b, "expected", row.Expected)
+		}
+		writeResults(&b, "observed", row.Observed)
+	}
+	fmt.Fprintf(&b, "matched %d/%d; complete=%t", r.Counts[matched], len(r.Cases), r.Complete)
+	for _, status := range []string{mismatch, unknown, unsupported, timedOut, unported} {
+		fmt.Fprintf(&b, "; %s=%d", status, r.Counts[status])
+	}
+	fmt.Fprintln(&b)
+	_, err := b.WriteTo(w)
+	return err
+}
+
+func writeResults(b *bytes.Buffer, label string, results []functionResult) {
+	for _, f := range results {
+		p := f.Position
+		fmt.Fprintf(b, "  %s %s: %s at %s:%d:%d", label, f.Function, f.Verdict, p.File, p.Line, p.Column)
+		if f.Reason != "" {
+			fmt.Fprintf(b, " (%s)", f.Reason)
+		}
+		fmt.Fprintln(b)
+	}
+}

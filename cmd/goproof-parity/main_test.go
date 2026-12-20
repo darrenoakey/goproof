@@ -1,0 +1,59 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestStrictReportsAllPinnedCases(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := run(context.Background(), []string{"-fixtures", fixtureRoot, "-json"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit %d, want 1 for incomplete parity: %s\n%s", code, stdout.String(), stderr.String())
+	}
+	var r report
+	if err := json.Unmarshal(stdout.Bytes(), &r); err != nil {
+		t.Fatal(err)
+	}
+	if r.Complete || len(r.Cases) != 21 {
+		t.Fatalf("invalid strict report: complete=%v cases=%d", r.Complete, len(r.Cases))
+	}
+	checked := map[string]bool{
+		"native-increment-overflow": true, "native-increment-safe": true, "native-increment-int32": true,
+		"native-assertion": true, "native-old": true,
+	}
+	for _, row := range r.Cases {
+		if row.Reference != nil && row.Status == matched {
+			t.Errorf("raw reference was incorrectly marked matched: %s", row.ID)
+		}
+		if checked[row.ID] {
+			delete(checked, row.ID)
+			if row.Status != matched {
+				t.Errorf("native control %s: %s, %s", row.ID, row.Status, row.Detail)
+			}
+		}
+	}
+	if len(checked) != 0 {
+		t.Fatalf("checked controls missing: %v", checked)
+	}
+	stdout.Reset()
+	if code := run(context.Background(), []string{"-fixtures", fixtureRoot}, &stdout, &stderr); code != 1 {
+		t.Fatalf("text report exit %d: %s", code, stderr.String())
+	}
+	for _, row := range r.Cases {
+		if !strings.Contains(stdout.String(), row.ID+" ["+row.Category+"]") {
+			t.Errorf("text report did not include %s [%s]", row.ID, row.Category)
+		}
+	}
+}
+
+func TestMissingCaseFailsBeforeReplay(t *testing.T) {
+	root := copyCorpus(t)
+	removeFixture(t, root, "reference/silicon.gobra")
+	var stdout, stderr bytes.Buffer
+	if code := run(context.Background(), []string{"-fixtures", root, "-json"}, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "reference/silicon.gobra") {
+		t.Fatalf("exit %d: %s\n%s", code, stdout.String(), stderr.String())
+	}
+}

@@ -6,17 +6,20 @@
 // types), local scalar assignments, branches and returns. Each function needs
 // a postcondition and named scalar results. Contracts may contain comparisons,
 // Boolean connectives and right-associative implication; postconditions see
-// entry arguments and returned results. The only supported import is time, for
+// entry arguments and returned results; old(x) is supported for scalar input
+// parameters in postconditions. Standalone body assertions are checked at
+// their source position. The only supported import is time, for
 // which the running Go toolchain provides types and constants. Loops, ordinary
 // calls, heap state, and unrecognized Gobra annotations are rejected.
 //
 // Executable integer arithmetic must fit the Go type, even when Go itself
-// would wrap. Postcondition arithmetic must also be shown to fit to justify
+// would wrap. Assertion and postcondition arithmetic must also fit to justify
 // its finite logical model; failures of those checks are not Go failures.
 // Requires clauses cannot assume the result of potentially wrapping arithmetic.
 package front
 
 import (
+	"bytes"
 	"fmt"
 	"go/ast"
 	"go/build"
@@ -24,6 +27,7 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"go/version"
 	"io"
 	"os"
 	"os/exec"
@@ -32,6 +36,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Expr is an immutable, typed term. Width 0 denotes Boolean; otherwise Width
@@ -117,6 +122,21 @@ func LoadFiles(files map[string][]byte) (*Program, error) {
 // architectures are supported; Go type checking and contract checking must agree
 // on the sizes of architecture-dependent integer constants and expressions.
 func LoadFilesForArch(files map[string][]byte, arch string) (*Program, error) {
+	return LoadFilesForVersion(files, arch, "")
+}
+
+// LoadFilesForVersion additionally sets the module's Go language version
+// as reported by go list (without the "go" prefix). An empty version uses
+// the toolchain's default rules; build constraints still apply per file.
+func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Program, error) {
+	lang := ""
+	if modVersion != "" {
+		lang = version.Lang("go" + modVersion)
+		if lang == "" {
+			return nil, fmt.Errorf("native front: invalid Go version %q", modVersion)
+		}
+	}
+
 	if len(files) == 0 {
 		return nil, fmt.Errorf("native front: no selected Go files")
 	}
@@ -139,19 +159,23 @@ func LoadFilesForArch(files map[string][]byte, arch string) (*Program, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := validateFile(fset, file); err != nil {
+		if err := validateFile(fset, file, files[name]); err != nil {
 			return nil, err
 		}
 		asts = append(asts, file)
 	}
 	info := typeInfo()
-	cfg := types.Config{Sizes: sizes, Importer: importer.ForCompiler(fset, "gc", lookupPublicStd)}
+	cfg := types.Config{GoVersion: lang, Sizes: sizes, Importer: importer.ForCompiler(fset, "gc", lookupPublicStd)}
 	pkg, err := cfg.Check("nativefront/"+asts[0].Name.Name, fset, asts, info)
 	if err != nil {
 		return nil, err
 	}
 	p := &Program{Package: pkg.Name(), Files: fnames}
-	for _, file := range asts {
+	for i, file := range asts {
+		asserts, err := attachAssertions(fset, pkg, file, files[fnames[i]])
+		if err != nil {
+			return nil, err
+		}
 		for _, decl := range file.Decls {
 			switch d := decl.(type) {
 			case *ast.GenDecl:
@@ -159,7 +183,7 @@ func LoadFilesForArch(files map[string][]byte, arch string) (*Program, error) {
 					return nil, err
 				}
 			case *ast.FuncDecl:
-				f, err := lowerFunction(fset, pkg, info, d)
+				f, err := lowerFunction(fset, pkg, info, d, asserts)
 				if err != nil {
 					return nil, err
 				}
@@ -199,7 +223,7 @@ func lookupPublicStd(path string) (io.ReadCloser, error) {
 	return os.Open(strings.TrimSpace(string(out)))
 }
 
-func validateFile(fset *token.FileSet, file *ast.File) error {
+func validateFile(fset *token.FileSet, file *ast.File, src []byte) error {
 	attached := make(map[*ast.CommentGroup]bool)
 	for _, decl := range file.Decls {
 		if d, ok := decl.(*ast.FuncDecl); ok && d.Doc != nil {
@@ -217,10 +241,41 @@ func validateFile(fset *token.FileSet, file *ast.File) error {
 			if strings.HasPrefix(text, "/*") && strings.Contains(text, "@") {
 				return unsupported(pos, "block annotations are not supported")
 			}
-			if _, isSpec := specText(text); isSpec && !attached[group] {
-				return unsupported(pos, "annotation outside a function contract")
+			if spec, isSpec := specText(text); isSpec {
+				// Gobrafier removes // with zero or one ASCII whitespace
+				// before @. Do not prove annotations it would leave as comments.
+				marker := text[2:]
+				at := strings.IndexByte(marker, '@')
+				if at != 0 && (at != 1 || !strings.ContainsRune(" \t\v\f", rune(marker[0]))) {
+					return unsupported(pos, "unsupported annotation marker")
+				}
+				// Go's scanner strips embedded CRs from comment text. Gobra
+				// processes the raw file and treats CR as a line break.
+				raw, _, _ := bytes.Cut(src[pos.Offset:], []byte{'\n'})
+				badSpace := strings.ContainsFunc(marker[at+1:], func(r rune) bool {
+					return unicode.IsSpace(r) && r != ' ' && r != '\t'
+				})
+				if badSpace || string(bytes.TrimSuffix(raw, []byte{'\r'})) != text {
+					return unsupported(pos, "unsupported whitespace in annotation")
+				}
+				if cmd, _ := splitClause(spec); cmd != "assert" && !attached[group] {
+					return unsupported(pos, "annotation outside a function contract")
+				}
 			}
 		}
+	}
+	var reserved *ast.Ident
+	ast.Inspect(file, func(n ast.Node) bool {
+		if reserved != nil {
+			return false
+		}
+		if id, ok := n.(*ast.Ident); ok && (id.Name == "old" || id.Name == "assert") {
+			reserved = id
+		}
+		return true
+	})
+	if reserved != nil {
+		return unsupported(fset.PositionFor(reserved.Pos(), false), "reserved Gobra keyword %q", reserved.Name)
 	}
 	for _, im := range file.Imports {
 		path, _ := strconv.Unquote(im.Path.Value)

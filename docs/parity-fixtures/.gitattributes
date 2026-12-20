@@ -1,0 +1,3 @@
+# Keep pinned upstream fixture bytes and the captured historical transcript.
+/reference/*.gobra -text whitespace=-blank-at-eol
+/historical-smoke.txt -text whitespace=-blank-at-eol

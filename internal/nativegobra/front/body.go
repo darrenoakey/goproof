@@ -25,11 +25,12 @@ type lowerer struct {
 	entry    map[types.Object]*Expr
 	results  *types.Tuple
 	ensures  []clause
+	asserts  map[*ast.EmptyStmt]clause
 	steps    int
 }
 
-func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl) (Function, error) {
-	l := lowerer{fset: fset, info: info, entry: make(map[types.Object]*Expr)}
+func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause) (Function, error) {
+	l := lowerer{fset: fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts}
 	p := l.position(fn.Pos())
 	l.function = Function{Name: fn.Name.Name, Position: p}
 	if fn.Body == nil || fn.Recv != nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
@@ -60,7 +61,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 		}
 		initial.values[v] = term("const", s)
 	}
-	requires, ensures, err := contract(fset, pkg, fn)
+	requires, ensures, err := contract(fset, pkg, fn, sig.Params())
 	if err != nil {
 		return Function{}, err
 	}
@@ -128,6 +129,19 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 	ev := l.evaluation(s)
 	switch x := stmt.(type) {
 	case *ast.EmptyStmt:
+		if c, ok := l.asserts[x]; ok {
+			ev := evaluation{info: c.info, values: s.values, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
+			cond, err := ev.expr(c.expr, s.path)
+			if err != nil {
+				return nil, err
+			}
+			if err := l.goal(s.path, Goal{Condition: cond, Reason: "assertion", Position: c.pos}); err != nil {
+				return nil, err
+			}
+			// Later goals may rely on this fact only on this path. Its
+			// well-definedness and truth have preceding goals of their own.
+			s.path = and(s.path, cond)
+		}
 	case *ast.BlockStmt:
 		return l.block(x.List, []state{s})
 	case *ast.IfStmt:

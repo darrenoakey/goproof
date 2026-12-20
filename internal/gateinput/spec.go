@@ -48,6 +48,11 @@ func LoadManifest(path string) (*Manifest, error) {
 	if err != nil {
 		return nil, err
 	}
+	return ParseManifest(path, data)
+}
+
+// ParseManifest decodes the precise bytes already pinned by an input snapshot.
+func ParseManifest(path string, data []byte) (*Manifest, error) {
 	var m Manifest
 	if err := json.Unmarshal(data, &m); err != nil {
 		return nil, fmt.Errorf("%s: %v", path, err)
@@ -92,6 +97,13 @@ func (m *Manifest) AssumptionFor(key string) *Assumption {
 // prover runs. Every finding is fail-closed: an obligation that cannot be
 // located or whose contract moved is never reported as proved.
 func Audit(src *Source, m *Manifest, manifestPath string, locking bool) []Finding {
+	reqSHA, err := FileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
+	return AuditPinned(src, m, reqSHA, err, locking)
+}
+
+// AuditPinned checks a source and decoded manifest against exactly the
+// requirements digest (or read error) recorded in the input snapshot.
+func AuditPinned(src *Source, m *Manifest, reqSHA string, reqErr error, locking bool) []Finding {
 	var out []Finding
 	add := func(kind, id, fn, format string, a ...any) {
 		out = append(out, Finding{Kind: kind, ID: id, Func: fn, Detail: fmt.Sprintf(format, a...)})
@@ -99,10 +111,9 @@ func Audit(src *Source, m *Manifest, manifestPath string, locking bool) []Findin
 	if m.Package != src.Name {
 		add("package-mismatch", "", "", "manifest names package %q, build selected %q", m.Package, src.Name)
 	}
-	reqSHA, err := FileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
 	switch {
-	case err != nil:
-		add("requirements-missing", "", "", "%v", err)
+	case reqErr != nil:
+		add("requirements-missing", "", "", "%v", reqErr)
 	case !locking && reqSHA != m.RequirementsSHA256:
 		add("requirements-drift", "", "", "requirements text changed since the spec was locked")
 	}

@@ -1,0 +1,9 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package fixture
+
+// @ ensures r == u + 1
+func Increment(u uint64) (r uint64) {
+	return u + 1
+}

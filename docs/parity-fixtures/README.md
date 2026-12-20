@@ -1,0 +1,41 @@
+# Pinned native acceptance matrix
+
+This is a deliberately incomplete differential gate, **not** a Gobra compatibility claim. It runs the native frontend and solver directly, not the locked `goproof-native` wrapper. It does not execute Gobra, Viper, a JVM, any external solver, or a fallback; it does not run fixture programs either.
+
+From the repository root (Go 1.23 or newer):
+
+```sh
+CGO_ENABLED=0 GOWORK=off GOMAXPROCS=1 go build -p=1 -o /tmp/goproof-parity ./cmd/goproof-parity
+/tmp/goproof-parity -fixtures docs/parity-fixtures
+/tmp/goproof-parity -fixtures docs/parity-fixtures -json
+CGO_ENABLED=0 GOWORK=off GOMAXPROCS=1 go test -p=1 ./cmd/goproof-parity
+```
+
+The binary's exit codes are `0` only if every pinned case matched, `1` for a complete **report** with one or more non-matches, and `2` for an invalid pin, usage, or reporting error. The current corpus is expected to exit `1`; the Go tests check that failure and separately require supported controls to match. Don't coerce the executable into returning green in an acceptance gate. There is no case filtering or allowlist. JSON includes all rows, categories, reference evidence or adaptation expectations, actual native outcomes, status counts, and a `complete` flag. `-timeout` bounds each case independently (default 5s). The frontend is synchronous: if it returns after the deadline, the case is not accepted; the solver receives the deadline context.
+
+## What the rows mean
+
+| Result | Meaning |
+| --- | --- |
+| `matched` | A native adaptation had exactly the expected set of checked functions. Each had the specified verdict and file/line/column, and its required counterexample reason agreed. |
+| `mismatch` | A decisive native result disagreed, or the checked function inventory differed. |
+| `unsupported` | The native frontend rejected the source; the reason is reported. This does **not** match either a reference type error or a failing obligation. |
+| `unknown` | A native attempt did not yield a decision (including inconsistent preconditions or a model boundary), or the replay was canceled. |
+| `timeout` | The native deadline elapsed. |
+| `unported` | Even if the native frontend and solver return a verdict for raw source, there is no equivalent reference replay or diagnostic mapping for it in this pin. |
+
+[`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and six native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
+
+Verified phase 2 baseline: **5/21 matched, 16 unsupported**. The matching rows are inline assertions, scalar `old`, safe `int64` increment, overflowing `int32` increment, and overflowing `uint64` increment. All 15 raw reference rows and the constant `&` adaptation remain unsupported. Replay to obtain the current matrix.
+
+The runner uses fixed 64-bit Go type sizing with explicit `int32`/`int64` where noted. On the raw rows it tries the same bytes under a virtual `.go` filename; this is only a frontend capability probe, not Gobra parsing or flag emulation. On the adaptation rows, `.go.txt` prevents accidental inclusion as a Go package. Native outcomes translate the virtual filename back to the manifest path without changing line or column. Positive controls report the function declaration site; negative ones report the obligation site. The native solver returns its first failure per function, so a multi-diagnostic raw fixture is not treated as checked on the strength of one failing verdict. Any later equivalent replay needs a reviewed diagnostic and semantic mapping before it can match a raw row.
+
+## Reference provenance
+
+The originals are unchanged Gobra [`v26.09` regression resources](https://github.com/viperproject/gobra/tree/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/test/resources/regressions/features), commit `d2c5af5450540c502855e53f4a5af1ba7630c41f`. Each upstream path and local content hash is recorded in the manifest. The copied files retain their [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) notices; the upstream [license](https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/LICENSE) explicitly excludes `src/test/resources` from MPL-2.0. The separately stored adaptations are also dedicated to CC0 and describe every relevant departure from their source. No Gobra implementation code or binaries are distributed here.
+
+* `historical-smoke`: [saved prior observations](historical-smoke.txt) for five originals. The Gobra jar checksum and Z3 4.16.0 version are retained; only the local jar path was replaced by its basename. The prior smoke used `--packageTimeout 25s --disablePureFunctsTerminationRequirement`, selected the manifest's extra flags per fixture, and staged the original under `test.gobra`. The log order of diagnostics is not significant. This runner never refreshes the log.
+* `upstream-annotations`: the checked-in `ExpectedOutput` annotations are the expectation, not evidence of execution. Positions here name the nominated following source line; there is no observed column.
+* `upstream-regression-convention`: the source has no expected-error annotation. A reference success is expected from the upstream suite convention, not observed in the local historical smoke.
+
+The executable pins the manifest bytes, and the manifest pins the originals, adaptations, and historical log. A missing row, missing file, changed source, or unlisted fixture fails before native replay. To update this gate, review the provenance and expectations, update the manifest and its digest in `cmd/goproof-parity/corpus.go`, and update the corpus tests. Never remove an unsupported case just to turn the aggregate green.

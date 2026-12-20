@@ -1,0 +1,10 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package fixture
+
+// @ requires i <= 2147483647
+// @ ensures r == i + 1
+func Increment(i int64) (r int64) {
+	return i + 1
+}
