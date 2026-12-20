@@ -17,20 +17,26 @@ The binary's exit codes are `0` only if every pinned case matched, `1` for a com
 
 | Result | Meaning |
 | --- | --- |
-| `matched` | An adaptation matched its expected function verdicts and locations, or the proof outcomes on an unchanged `.gobra` file matched its mapped reference verdict and diagnostics. |
+| `matched` | An adaptation matched its expected function verdicts and locations, or an unchanged `.gobra` file matched its mapped proof or type-rejection verdict and diagnostics. |
 | `mismatch` | A decisive native result disagreed, or the checked function inventory differed. |
-| `unsupported` | The native frontend rejected the source; the reason is reported. This does **not** match either a reference type error or a failing obligation. |
+| `unsupported` | The native frontend refused a form it does not model; the reason is reported. This is neither a mapped type rejection nor a failing proof obligation. |
 | `unknown` | A native attempt did not yield a decision (including inconsistent preconditions or a model boundary), or the replay was canceled. |
 | `timeout` | The native deadline elapsed. |
 | `unported` | Even if the native frontend and solver return a verdict for raw source, there is no equivalent reference replay or diagnostic mapping for it in this pin. |
 
 [`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and ten native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
 
-The current gate reports **13/25 matched**, **12 unsupported**, and
+The current gate reports **15/25 matched**, **10 unsupported**, and
 `complete=false`. Matches include ten adapted Go controls and the unchanged
 `silicon.gobra` and `carbon.gobra` Boolean assertions and `overflow_int64.gobra`
 with `--overflow`. The numeric original matches all three pinned source
-diagnostics. The native solver
+diagnostics. The two constant-bitwise originals add seven proved functions
+(52 assertions, including values larger than 64 bits), and ten exact
+source-line type rejections. The positive constant fixture has historical
+smoke evidence; the negative fixture uses pinned `ExpectedOutput` metadata
+and was not rerun with a JVM. A type rejection match is separate from proof:
+all expected sites must have actual mapped type errors, with no omissions,
+extras, placeholders, or unsupported syntax standing in for one. The native solver
 independently replays both assertion failures at line 12, column 5; the
 pinned Silicon run records that column and the Carbon annotation gives the
 line only. Those are language-diagnostic matches, **not** proof that either
@@ -43,7 +49,15 @@ concrete call-site `precondition_error` diagnostics have separate [native
 controls](modular-calls.md). The original pure-function discarded-result
 fixture is still unsupported and remains in the denominator.
 
-The raw entry reads the already pinned `.gobra` bytes directly. It accepts ordinary Boolean scalar functions, with direct `requires`, `ensures`, and `assert` expressions on a single line and input-only `old(x)` in postconditions. It refuses Go comment annotations, non-Boolean types, loops, heap/permission operations, calls, and other syntax outside the fragment. It does not handle Gobra's command-line options or use either historical backend. The backend selections on these two rows are reference provenance only, not claims of backend parity.
+The raw entry reads the already pinned `.gobra` bytes directly. It supports
+selected scalar functions and direct local calls, single-line contracts and
+assertions, and input-only `old(x)` in postconditions. Dynamic integer code
+requires explicit checked mode; unchecked raw package constants and their
+compile-time assertions use the shared Go constant rules in a separate
+restricted path. General ghost code, loops, heap, permissions, quantifiers,
+and unimplemented options are refused. A raw constant-only file with mapped
+type errors can be replayed as a rejection; an accepted declaration-only file
+cannot count as a proof.
 
 Go adaptation rows use fixed 64-bit Go `int` sizing and `.go.txt` prevents accidental inclusion as a Go package. The raw entry keeps the original `.gobra` filename, byte offset, line and column; adaptation outcomes translate their virtual filename back to the manifest path. Positive controls report the function's declaration site; negative ones report the obligation site. A fixture gets no match for parse success or unsupported syntax. All recorded diagnostics must match; a run returning only the first failure in a function cannot match a reference that expects multiple failures in that function.
 

@@ -82,6 +82,9 @@ func writeText(w io.Writer, r report) error {
 			writeResults(&b, "expected", row.Expected)
 		}
 		writeResults(&b, "observed", row.Observed)
+		for _, d := range row.Diagnostics {
+			fmt.Fprintf(&b, "  observed %s at %s:%d:%d: %s\n", d.Kind, d.Position.File, d.Position.Line, d.Position.Column, d.Message)
+		}
 	}
 	fmt.Fprintf(&b, "matched %d/%d; complete=%t", r.Counts[matched], len(r.Cases), r.Complete)
 	for _, status := range []string{mismatch, unknown, unsupported, timedOut, unported} {

@@ -13,11 +13,13 @@ import (
 )
 
 // LoadGobraFile lowers one immutable Gobra v26.09 .gobra snapshot. It accepts
-// only the Boolean scalar fragment: ordinary functions, named bool inputs and
+// a restricted scalar fragment: ordinary functions, named bool inputs and
 // outputs, Boolean expressions, local assignments, if/else, returns, and
 // direct local calls as the sole assignment or return value.
 // Direct requires, ensures and assert clauses are single-line expressions;
 // old(x) is confined to ensures with a Boolean input parameter as its operand.
+// Package constants and compile-time Boolean assertions can use shared
+// integer bitwise operations without enabling the unchecked machine model.
 // Imports, other specification constructs, and Go comment annotations are not
 // supported. The name is a diagnostic label, never a path opened by this API.
 func LoadGobraFile(name string, src []byte) (*Program, error) {
@@ -54,13 +56,14 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	hasConst, constOnly := rawConstScope(file)
 	marks := make(map[*ast.EmptyStmt]specification)
 	if err := validateGobraAST(fset, file, assertions, marks, options.Overflow); err != nil {
 		return nil, err
 	}
 	info := typeInfo()
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
-	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
+	pkg, err := rawConstTypecheck(fset, file, info, cfg, constOnly)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +77,10 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		if stmt, ok := n.(*ast.EmptyStmt); ok {
 			spec := marks[stmt]
 			var c clause
-			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, !options.Overflow)
+			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, !options.Overflow && !hasConst)
+			if assertErr == nil && hasConst && !options.Overflow && c.info.Types[c.expr].Value == nil {
+				assertErr = unsupported(spec.pos, "raw constant snapshot assertion must have a compile-time Boolean value")
+			}
 			asserts[stmt] = c
 		}
 		return true
@@ -84,14 +90,21 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	}
 	calls := newCallCatalog(fset, pkg)
 	for _, decl := range file.Decls {
-		fn := decl.(*ast.FuncDecl) // validated above
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok {
+			continue
+		}
 		pos := fset.PositionFor(fn.Pos(), false)
 		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow})
 		delete(specs, pos.Offset)
 	}
 	p := &Program{Package: pkg.Name(), Files: []string{name}}
 	for _, decl := range file.Decls {
-		f, err := lowerFunction(calls, info, decl.(*ast.FuncDecl), asserts, nil, width)
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok {
+			continue
+		}
+		f, err := lowerFunction(calls, info, fn, asserts, nil, width)
 		if err != nil {
 			return nil, err
 		}
@@ -161,6 +174,14 @@ func scanGobra(name string, src []byte, checkedInteger bool) ([]byte, map[int][]
 			break
 		}
 	}
+	hasConst := false
+	for _, t := range ts {
+		if t.tok == token.CONST {
+			hasConst = true
+			break
+		}
+	}
+
 	body := bytes.Clone(src)
 	specs := make(map[int][]specification)
 	assertions := make(map[int]specification)
@@ -178,7 +199,7 @@ func scanGobra(name string, src []byte, checkedInteger bool) ([]byte, map[int][]
 			j := i + 1
 			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
 				x := ts[j]
-				if x.pos.Line != t.pos.Line || !gobraTermToken(x, checkedInteger) {
+				if x.pos.Line != t.pos.Line || !gobraTermToken(x, checkedInteger, hasConst) {
 					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
 				}
 				end = x.pos.Offset + len(x.tok.String())
@@ -230,7 +251,9 @@ func scanGobra(name string, src []byte, checkedInteger bool) ([]byte, map[int][]
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}
 		default:
-			if !checkedInteger || !gobraIntToken(t) {
+			allowedInteger := checkedInteger && gobraIntToken(t)
+			allowedConstant := hasConst && rawConstantToken(t)
+			if !allowedInteger && !allowedConstant {
 				return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw scalar code", t.tok)
 			}
 		}
@@ -238,7 +261,17 @@ func scanGobra(name string, src []byte, checkedInteger bool) ([]byte, map[int][]
 	return body, specs, assertions, nil
 }
 
-func gobraTermToken(t rawToken, checkedInteger bool) bool {
+func rawConstantToken(t rawToken) bool {
+	if t.tok == token.INT {
+		return rawConstantLiteral(t.lit)
+	}
+	return t.tok == token.CONST || rawConstOp(t.tok) || gobraIntToken(t)
+}
+
+func gobraTermToken(t rawToken, checkedInteger, hasConst bool) bool {
+	if hasConst && t.tok != token.CONST && rawConstantToken(t) {
+		return true
+	}
 	if checkedInteger && gobraIntToken(t) {
 		return true
 	}
@@ -318,6 +351,11 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			if x.Name.Name == "true" || x.Name.Name == "false" || x.Name.Name == "bool" {
 				fail(x.Name, "reserved name in raw Boolean scalar code")
 			}
+		case *ast.GenDecl:
+			if err := rawConstDecl(x); err != nil {
+				fail(x, err.Error())
+			}
+			return false
 		case *ast.FuncDecl:
 			if x.Body == nil || x.Recv != nil || x.Type.TypeParams != nil {
 				fail(x, "raw Gobra requires an ordinary body-bearing function")

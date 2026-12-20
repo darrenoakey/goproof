@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -41,11 +42,18 @@ type functionResult struct {
 	Callee   string   `json:"callee,omitempty"`
 }
 
+type nativeDiagnostic struct {
+	Kind     string   `json:"kind"`
+	Position position `json:"position"`
+	Message  string   `json:"message"`
+}
+
 type caseResult struct {
 	fixture
-	Status   string           `json:"status"`
-	Detail   string           `json:"detail,omitempty"`
-	Observed []functionResult `json:"observed_native,omitempty"`
+	Status      string             `json:"status"`
+	Detail      string             `json:"detail,omitempty"`
+	Observed    []functionResult   `json:"observed_native,omitempty"`
+	Diagnostics []nativeDiagnostic `json:"observed_diagnostics,omitempty"`
 }
 
 type report struct {
@@ -108,6 +116,14 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		p, err = front.LoadFilesForArch(map[string][]byte{name: f.source}, "amd64")
 	}
 	if err != nil {
+		var rejected *front.RawConstantTypeErrors
+		if f.Reference != nil && errors.As(err, &rejected) {
+			for _, d := range rejected.Diagnostics() {
+				r.Diagnostics = append(r.Diagnostics, nativeDiagnostic{Kind: "type_error", Position: position{d.Position.Filename, d.Position.Line, d.Position.Column}, Message: d.Message})
+			}
+			code, detail := compareTypeErrors(f, r.Diagnostics)
+			return finish(code, detail)
+		}
 		return finish(unsupported, err.Error())
 	}
 	prover := nativegobra.NewProver(p.Functions)
@@ -242,4 +258,38 @@ func actualDiagnostic(got functionResult) string {
 		return "integer_overflow_error"
 	}
 	return ""
+}
+
+// Compare exact multisets of diagnostics. The older reference metadata can
+// omit a column but never a line or kind. Match known columns first so a
+// line-only expectation cannot steal a more specific match.
+func compareTypeErrors(f fixture, observed []nativeDiagnostic) (string, string) {
+	if f.Reference.Verdict != "type-error" || len(f.Reference.Diagnostics) == 0 {
+		return mismatch, "unexpected native constant type rejection"
+	}
+	wants := slices.Clone(f.Reference.Diagnostics)
+	slices.SortStableFunc(wants, func(a, b diagnostic) int { return b.Column - a.Column })
+	for _, w := range wants {
+		if w.Kind != "type_error" || w.Line <= 0 || w.Column < 0 {
+			return unported, "no native mapping for this frontend diagnostic"
+		}
+	}
+	if len(wants) != len(observed) {
+		return mismatch, fmt.Sprintf("expected %d type diagnostics, got %d", len(wants), len(observed))
+	}
+	used := make([]bool, len(observed))
+	for _, want := range wants {
+		found := false
+		for i, got := range observed {
+			if !used[i] && want.Kind == got.Kind && got.Position.validFor(f.Path) && want.Line == got.Position.Line && (want.Column == 0 || want.Column == got.Position.Column) {
+				used[i] = true
+				found = true
+				break
+			}
+		}
+		if !found {
+			return mismatch, fmt.Sprintf("type diagnostic %s missing at %s:%d:%d", want.Kind, f.Path, want.Line, want.Column)
+		}
+	}
+	return matched, fmt.Sprintf("all %d pinned constant type-error sites matched", len(wants))
 }
