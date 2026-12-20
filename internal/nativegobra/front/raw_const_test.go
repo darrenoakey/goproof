@@ -57,7 +57,7 @@ const (
 )
 `
 	p, err := front.LoadGobraFile("inventory.gobra", []byte(invalid))
-	var typed *front.RawConstantTypeErrors
+	var typed *front.RawTypeErrors
 	if p != nil || !errors.As(err, &typed) {
 		t.Fatalf("expected typed rejection, got %+v %v", p, err)
 	}
@@ -85,7 +85,7 @@ func TestRawConstantSupportDoesNotAdmitOtherLanguageForms(t *testing.T) {
 		"const A = 1",
 	} {
 		p, err := front.LoadGobraFile("inventory.gobra", []byte("package inventory\n"+body+"\n"))
-		var typed *front.RawConstantTypeErrors
+		var typed *front.RawTypeErrors
 		if p != nil || err == nil || errors.As(err, &typed) {
 			t.Fatalf("unsupported input produced proof or mapped rejection: %s\n%+v %v", body, p, err)
 		}

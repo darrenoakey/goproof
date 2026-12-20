@@ -21,7 +21,8 @@ operators after generating access/definedness goals. This is not a nonlinear
 solver. An unequal symbolic product is still `unknown`; checked arithmetic
 continues to require overflow obligations independently.
 
-The unchanged strict inventory is 19/25 matched, six unsupported (exit 1).
+This slice left the strict inventory at 19/25 matched, six unsupported (exit 1);
+see the [matrix README](README.md) for the current count.
 There is no stable release or general Gobra/Viper compatibility claim.
 
 [desugar]: https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/frontend/Desugar.scala#L628-L647

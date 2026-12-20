@@ -9,28 +9,28 @@ import (
 	"strings"
 )
 
-// RawConstantTypeErrors reports rejected integer constant declarations, not a
-// proof outcome. Only structurally supported const-only snapshots can expose
-// this mapped rejection; parse errors and unknown language forms do not.
-type RawConstantTypeErrors struct {
-	issues []RawConstantDiagnostic
+// RawTypeErrors reports a source type rejection, not a proof outcome. Only
+// structurally supported const-only snapshots and the checked ghost integer
+// fragment expose it; parse errors and unknown language forms do not.
+type RawTypeErrors struct {
+	issues []RawTypeDiagnostic
 }
 
-// RawConstantDiagnostic preserves the actual typed diagnostic and source site.
-type RawConstantDiagnostic struct {
+// RawTypeDiagnostic preserves the actual typed diagnostic and source site.
+type RawTypeDiagnostic struct {
 	Position token.Position
 	Message  string
 }
 
-func (e *RawConstantTypeErrors) Error() string {
+func (e *RawTypeErrors) Error() string {
 	if len(e.issues) == 0 {
-		return "native front: constant type rejection"
+		return "native front: type rejection"
 	}
-	return fmt.Sprintf("%s: native front: %d constant type error(s): %s", e.issues[0].Position, len(e.issues), e.issues[0].Message)
+	return fmt.Sprintf("%s: native front: %d type error(s): %s", e.issues[0].Position, len(e.issues), e.issues[0].Message)
 }
 
 // Diagnostics returns the full independently collected set in source order.
-func (e *RawConstantTypeErrors) Diagnostics() []RawConstantDiagnostic { return slices.Clone(e.issues) }
+func (e *RawTypeErrors) Diagnostics() []RawTypeDiagnostic { return slices.Clone(e.issues) }
 
 func rawConstScope(file *ast.File) (present, only bool) {
 	only = len(file.Decls) > 0
@@ -49,7 +49,7 @@ func rawConstTypecheck(fset *token.FileSet, file *ast.File, info *types.Info, cf
 	if !constOnly {
 		return cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
 	}
-	var issues []RawConstantDiagnostic
+	var issues []RawTypeDiagnostic
 	var unmapped bool
 	cfg.Error = func(err error) {
 		if e, ok := err.(types.Error); ok && len(issues) < 256 {
@@ -57,7 +57,7 @@ func rawConstTypecheck(fset *token.FileSet, file *ast.File, info *types.Info, cf
 			if !pos.IsValid() {
 				unmapped = true
 			}
-			issues = append(issues, RawConstantDiagnostic{pos, e.Msg})
+			issues = append(issues, RawTypeDiagnostic{pos, e.Msg})
 		} else {
 			unmapped = true
 		}
@@ -66,8 +66,8 @@ func rawConstTypecheck(fset *token.FileSet, file *ast.File, info *types.Info, cf
 	// Never collapse a truncated diagnostic sequence to an apparent exact
 	// match. Stdlib type failures that are not positioned remain unmapped.
 	if err != nil && !unmapped && len(issues) > 0 && len(issues) < 256 {
-		slices.SortStableFunc(issues, func(a, b RawConstantDiagnostic) int { return a.Position.Offset - b.Position.Offset })
-		return nil, &RawConstantTypeErrors{issues: issues}
+		slices.SortStableFunc(issues, func(a, b RawTypeDiagnostic) int { return a.Position.Offset - b.Position.Offset })
+		return nil, &RawTypeErrors{issues: issues}
 	}
 	return pkg, err
 }

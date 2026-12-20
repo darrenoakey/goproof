@@ -6,8 +6,8 @@ neither update a release nor initialize the historical verifier.
 
 Run `scripts/check-native-development.sh` for the pure-Go test gate. Add
 `--strict` to run the pinned compatibility matrix and obtain its real exit
-status and JSON output. The tool still exits 1: 20 of the 25 included
-ordinary-functional rows match and 5 are unsupported. The matrix is not the
+status and JSON output. The tool still exits 1: 21 of the 25 included
+ordinary-functional rows match and 4 are unsupported. The matrix is not the
 entire upstream suite. A matching adapted case is evidence for its stated
 subset; it does not clear the raw original's compatibility gate.
 
@@ -30,7 +30,8 @@ result justifies presenting this branch as a drop-in Z3 or Gobra replacement.
 The latest slice accepts raw package-level integer constants and folds
 constant bitwise operations using checked Go semantic information. The proof
 checker still checks raw assertions; a failed constant assertion is not
-accepted merely because it type-checks. Unchecked integer arithmetic and ghost `integer` remain unsupported. A separate
+accepted merely because it type-checks. Unchecked integer arithmetic and ghost `integer` proofs remain unsupported;
+only the [ghost `integer` bitwise/shift rejection](raw-ghost-integer.md) is checked. A separate
 unchecked straight-line fragment keeps dynamic bitwise results as uninterpreted
 mathematical integers. It supports selected local assignments and equality
 assertions without saying that their abstract refutations are concrete Go bugs.

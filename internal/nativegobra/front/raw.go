@@ -50,8 +50,15 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if !fs.ValidPath(name) || !strings.HasSuffix(name, ".gobra") {
 		return nil, fmt.Errorf("native front: invalid Gobra snapshot name %q", name)
 	}
+	ts, err := lexGobra(name, src)
+	if err != nil {
+		return nil, err
+	}
+	if rawGhostSnapshot(ts) {
+		return nil, checkRawGhost(name, src, ts)
+	}
 	var mode rawScanMode
-	body, specs, assertions, err := scanGobra(name, src, options.Overflow, &mode)
+	body, specs, assertions, err := scanGobra(name, src, ts, options.Overflow, &mode)
 	if err != nil {
 		return nil, err
 	}
@@ -151,22 +158,21 @@ type rawToken struct {
 	lit string
 }
 
-// Keep the exact source offsets while delegating the shared executable syntax
-// to Go's parser. Contracts are blanked only when followed by a top-level func;
-// each assertion becomes a single marker that must parse as a block statement.
-// No unrecognized text is erased, and the markers must all be consumed.
-func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) ([]byte, map[int][]specification, map[int]specification, error) {
+// lexGobra applies the raw snapshot limits shared by every native fragment
+// and returns Go tokens with exact source positions. Specification comments
+// and line directives are never silently ignored.
+func lexGobra(name string, src []byte) ([]rawToken, error) {
 	if len(src) > 1<<20 {
-		return nil, nil, nil, fmt.Errorf("%s: native front: Gobra snapshot exceeds size limit", name)
+		return nil, fmt.Errorf("%s: native front: Gobra snapshot exceeds size limit", name)
 	}
 	lex := token.NewFileSet().AddFile(name, -1, len(src))
 	lex.SetLinesForContent(src)
 	if bytes.HasPrefix(src, []byte("\uFEFF")) {
-		return nil, nil, nil, unsupported(lex.PositionFor(lex.Pos(0), false), "UTF-8 byte order mark is unsupported")
+		return nil, unsupported(lex.PositionFor(lex.Pos(0), false), "UTF-8 byte order mark is unsupported")
 	}
 	for i, b := range src {
 		if b == '\r' && (i+1 == len(src) || src[i+1] != '\n') {
-			return nil, nil, nil, unsupported(lex.PositionFor(lex.Pos(i), false), "only LF and CRLF line endings are supported")
+			return nil, unsupported(lex.PositionFor(lex.Pos(i), false), "only LF and CRLF line endings are supported")
 		}
 	}
 	var s scanner.Scanner
@@ -185,14 +191,14 @@ func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) 
 	for {
 		pos, tok, lit := s.Scan()
 		if lexErr != nil {
-			return nil, nil, nil, lexErr
+			return nil, lexErr
 		}
 		p := lex.PositionFor(pos, false)
 		if tok == token.COMMENT {
 			_, annotation := specText(lit)
 			if annotation || strings.HasPrefix(lit, "/*line ") ||
 				strings.HasPrefix(strings.TrimSpace(strings.TrimPrefix(lit, "/*")), "@") || strings.HasPrefix(lit, "//line ") || strings.HasPrefix(lit, "//go:") {
-				return nil, nil, nil, unsupported(p, "unsupported comment or directive in raw Gobra")
+				return nil, unsupported(p, "unsupported comment or directive in raw Gobra")
 			}
 			continue
 		}
@@ -201,6 +207,14 @@ func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) 
 			break
 		}
 	}
+	return ts, nil
+}
+
+// Keep the exact source offsets while delegating the shared executable syntax
+// to Go's parser. Contracts are blanked only when followed by a top-level func;
+// each assertion becomes a single marker that must parse as a block statement.
+// No unrecognized text is erased, and the markers must all be consumed.
+func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode *rawScanMode) ([]byte, map[int][]specification, map[int]specification, error) {
 	hasConst := false
 	for _, t := range ts {
 		hasConst = hasConst || t.tok == token.CONST

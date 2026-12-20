@@ -26,13 +26,15 @@ The binary's exit codes are `0` only if every pinned case matched, `1` for a com
 
 [`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and ten native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
 
-The current gate reports **20/25 matched**, **5 unsupported**, and
+The current gate reports **21/25 matched**, **4 unsupported**, and
 `complete=false`. Matches include ten adapted Go controls and the unchanged
 `silicon.gobra` and `carbon.gobra` Boolean assertions and `overflow_int64.gobra`
 with `--overflow`. The numeric original matches all three pinned source
 diagnostics. The two constant-bitwise originals add seven proved functions
 (52 assertions, including values larger than 64 bits), and ten exact
-source-line type rejections. The positive constant fixture has historical
+source-line type rejections. The unchanged `integer_bitwise_rejected.gobra`
+matches all seven ghost `integer` bitwise and shift rejections; see
+[raw ghost integer typing](raw-ghost-integer.md). The positive constant fixture has historical
 smoke evidence; the negative fixture uses pinned `ExpectedOutput` metadata
 and was not rerun with a JVM. A type rejection match is separate from proof:
 all expected sites must have actual mapped type errors, with no omissions,
@@ -78,8 +80,10 @@ selected scalar functions and direct local calls, single-line contracts and
 assertions, and input-only `old(x)` in postconditions. Dynamic integer code
 requires explicit checked mode; unchecked raw package constants and their
 compile-time assertions use the shared Go constant rules in a separate
-restricted path. General ghost code, loops, heap, permissions, quantifiers,
-and unimplemented options are refused. A raw constant-only file with mapped
+restricted path. Ghost pure `integer` functions are type-checked only for
+the bitwise and shift rejection rule; they are never lowered to a proof.
+Other ghost code, loops, heap, permissions, quantifiers, and unimplemented
+options are refused. A raw constant-only file with mapped
 type errors can be replayed as a rejection; an accepted declaration-only file
 cannot count as a proof.
 

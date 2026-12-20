@@ -118,7 +118,7 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		p, err = front.LoadFilesForArch(map[string][]byte{name: f.source}, "amd64")
 	}
 	if err != nil {
-		var rejected *front.RawConstantTypeErrors
+		var rejected *front.RawTypeErrors
 		if f.Reference != nil && errors.As(err, &rejected) {
 			for _, d := range rejected.Diagnostics() {
 				r.Diagnostics = append(r.Diagnostics, nativeDiagnostic{Kind: "type_error", Position: position{d.Position.Filename, d.Position.Line, d.Position.Column}, Message: d.Message})
@@ -275,7 +275,7 @@ func actualDiagnostic(got functionResult) string {
 // line-only expectation cannot steal a more specific match.
 func compareTypeErrors(f fixture, observed []nativeDiagnostic) (string, string) {
 	if f.Reference.Verdict != "type-error" || len(f.Reference.Diagnostics) == 0 {
-		return mismatch, "unexpected native constant type rejection"
+		return mismatch, "unexpected native type rejection"
 	}
 	wants := slices.Clone(f.Reference.Diagnostics)
 	slices.SortStableFunc(wants, func(a, b diagnostic) int { return b.Column - a.Column })
@@ -301,7 +301,7 @@ func compareTypeErrors(f fixture, observed []nativeDiagnostic) (string, string) 
 			return mismatch, fmt.Sprintf("type diagnostic %s missing at %s:%d:%d", want.Kind, f.Path, want.Line, want.Column)
 		}
 	}
-	return matched, fmt.Sprintf("all %d pinned constant type-error sites matched", len(wants))
+	return matched, fmt.Sprintf("all %d pinned type-error sites matched", len(wants))
 }
 
 // A solver-proven infeasible pure entry does not become a proof. The
