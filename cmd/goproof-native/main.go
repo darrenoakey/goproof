@@ -80,7 +80,21 @@ func run(args []string, stdout, stderr io.Writer) int {
 		switch args[0] {
 		case "check", "gate", "lock":
 			command, args = args[0], args[1:]
-		case "setup", "doctor", "uninstall", "version":
+		case "version", "doctor":
+			if len(args) != 1 {
+				_, _ = fmt.Fprintf(stderr, "usage: goproof-native %s\n", args[0])
+				return 2
+			}
+			f := printNativeVersion
+			if args[0] == "doctor" {
+				f = doctor
+			}
+			if err := f(stdout); err != nil {
+				_, _ = fmt.Fprintln(stderr, err)
+				return 2
+			}
+			return 0
+		case "setup", "uninstall":
 			_, _ = fmt.Fprintf(stderr, "goproof-native: unsupported: %q is a historical JVM toolchain command; the native preview has no toolchain and no fallback\n", args[0])
 			return 2
 		}
@@ -88,10 +102,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("goproof-native "+command, flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: goproof-native [check|gate|lock] [flags]\n"+
+		_, _ = fmt.Fprintln(stderr, "usage: goproof-native [check|gate|lock|doctor|version] [flags]\n"+
 			"  check (default)  prove the locked obligations of -dir\n"+
 			"  gate             go build the proved source snapshot concurrently with the proof\n"+
 			"  lock             pin the contracts (not a proof)\n"+
+			"  doctor           run built-in pure-Go positive/negative proof controls\n"+
+			"  version          print verifier and solver versions\n"+
 			"Experimental finite scalar proof, with no JVM or native solver executable. Not Gobra parity.\n"+
 			"Flags marked UNSUPPORTED belong to the historical JVM wrapper and are refused.")
 		fs.PrintDefaults()

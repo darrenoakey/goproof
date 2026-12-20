@@ -108,6 +108,17 @@ func (m model) value(e *front.Expr) (*big.Int, error) {
 		out.Sub(a, b)
 	case "mul", "mulfits":
 		out.Mul(a, b)
+	case "div", "divfits", "mod":
+		if b.Sign() == 0 {
+			// The circuit gives totalized zero; the source-level guard
+			// is a separate obligation and never uses that as proof.
+			return out, nil
+		}
+		if e.Op == "mod" {
+			out.Rem(a, b)
+		} else {
+			out.Quo(a, b)
+		}
 	case "neg", "negfits":
 		out.Neg(a)
 	case "conv", "convfits":

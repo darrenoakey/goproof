@@ -8,8 +8,11 @@
 // Boolean connectives and right-associative implication; postconditions see
 // entry arguments and returned results; old(x) is supported for scalar input
 // parameters in postconditions. Standalone body assertions are checked at
-// their source position. The only supported import is time, for
-// which the running Go toolchain provides types and constants. Loops, ordinary
+// their source position. Three-clause and condition-only for loops are
+// verified by invariant induction (see loop.go). Invariants are arithmetic-
+// free; goals that rely on the loop-head cut are marked Abstract. Range loops,
+// break, continue, goto and labels are rejected. The only supported import is time, for
+// which the running Go toolchain provides types and constants. Ordinary
 // calls, heap state, and unrecognized Gobra annotations are rejected.
 //
 // Executable integer arithmetic must fit the Go type, even when Go itself
@@ -71,8 +74,14 @@ type Goal struct {
 	// ModelBoundary checks whether finite terms represent the values of
 	// logical expressions. A failure is not a source-level counterexample.
 	ModelBoundary bool
+	// Abstract goals depend on a loop's havocked head state (Function.Inputs
+	// whose names contain '#'). A falsifying model may be an unreachable
+	// state admitted by a weak invariant, not a source-level execution.
+	Abstract bool
 }
 
+// Inputs lists the parameters, then any fresh loop-head values; the latter
+// are named "<variable>#<n>", which no Go identifier can collide with.
 type Function struct {
 	Name        string
 	Position    token.Position
@@ -124,8 +133,8 @@ func LoadFiles(files map[string][]byte) (*Program, error) {
 	return LoadFilesForArch(files, runtime.GOARCH)
 }
 
-// LoadFilesForArch is LoadFiles for an explicit architecture. Only 64-bit-int
-// architectures are supported; Go type checking and contract checking must agree
+// LoadFilesForArch is LoadFiles for an explicit architecture. Both 32-bit and 64-bit
+// target int widths are supported; Go type checking and contract checking must agree
 // on the sizes of architecture-dependent integer constants and expressions.
 func LoadFilesForArch(files map[string][]byte, arch string) (*Program, error) {
 	return LoadFilesForVersion(files, arch, "")
@@ -147,8 +156,12 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 		return nil, fmt.Errorf("native front: no selected Go files")
 	}
 	sizes := types.SizesFor("gc", arch)
-	if sizes == nil || sizes.Sizeof(types.Typ[types.Int]) != 8 {
-		return nil, fmt.Errorf("native front: unsupported architecture %q (64-bit int required)", arch)
+	if sizes == nil {
+		return nil, fmt.Errorf("native front: unsupported architecture %q", arch)
+	}
+	width := 8 * int(sizes.Sizeof(types.Typ[types.Int]))
+	if width != 32 && width != 64 {
+		return nil, fmt.Errorf("native front: unsupported int width %d", width)
 	}
 	fnames := make([]string, 0, len(files))
 	for name := range files {
@@ -167,6 +180,9 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 		}
 		if err := validateFile(fset, file, files[name]); err != nil {
 			return nil, err
+		}
+		if arch != runtime.GOARCH && len(file.Imports) != 0 {
+			return nil, fmt.Errorf("native front: imports are unsupported for cross-architecture snapshots")
 		}
 		asts = append(asts, file)
 	}
@@ -192,6 +208,10 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 		if err != nil {
 			return nil, err
 		}
+		loops, err := attachLoopSpecs(fset, pkg, file, files[fnames[i]])
+		if err != nil {
+			return nil, err
+		}
 		for _, decl := range file.Decls {
 			switch d := decl.(type) {
 			case *ast.GenDecl:
@@ -203,7 +223,7 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 					p.Functions = append(p.Functions, f)
 					continue
 				}
-				f, err := lowerFunction(fset, pkg, info, d, asserts, nil)
+				f, err := lowerFunction(fset, pkg, info, d, asserts, loops, nil, width)
 				if err != nil {
 					return nil, err
 				}
@@ -278,7 +298,8 @@ func validateFile(fset *token.FileSet, file *ast.File, src []byte) error {
 				if badSpace || string(bytes.TrimSuffix(raw, []byte{'\r'})) != text {
 					return unsupported(pos, "unsupported whitespace in annotation")
 				}
-				if cmd, _ := splitClause(spec); cmd != "assert" && !attached[group] {
+				// Loop annotation placement is checked by attachLoopSpecs.
+				if cmd, _ := splitClause(spec); cmd != "assert" && cmd != "invariant" && cmd != "decreases" && !attached[group] {
 					return unsupported(pos, "annotation outside a function contract")
 				}
 			}
@@ -289,7 +310,7 @@ func validateFile(fset *token.FileSet, file *ast.File, src []byte) error {
 		if reserved != nil {
 			return false
 		}
-		if id, ok := n.(*ast.Ident); ok && (id.Name == "old" || id.Name == "assert") {
+		if id, ok := n.(*ast.Ident); ok && (id.Name == "old" || id.Name == "assert" || id.Name == "invariant" || id.Name == "decreases") {
 			reserved = id
 		}
 		return true

@@ -29,7 +29,7 @@ func TestNativeExamples(t *testing.T) {
 		{"timeout/fixed", "proved TIMEOUT", 0},
 		{"timeout/broken", "counterexample TIMEOUT", 1},
 		{"native-ranking", "proved RANK-PAIR", 0},
-		{"ranking", "annotation outside a function contract", 2},
+		{"ranking", "topk.go:27:2: native front: arithmetic, conversions and calls are not supported in loop invariants", 2},
 		{"samples/wrong", "counterexample CLAMP", 1},
 		{"samples/missing", "missing-obligation", 1},
 	} {

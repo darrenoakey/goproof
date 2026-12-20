@@ -3,13 +3,14 @@ package front
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
 
 func load(t *testing.T, body string) (*Program, error) {
 	t.Helper()
-	return LoadFilesForArch(map[string][]byte{"test.go": []byte("package test\n" + body)}, "amd64")
+	return LoadFilesForArch(map[string][]byte{"test.go": []byte("package test\n" + body)}, runtime.GOARCH)
 }
 
 func mustLoad(t *testing.T, source string) Function {
@@ -158,13 +159,15 @@ func Swap(x, y int) (a, b int) {
 func TestRefusalNeverReturnsPartialProgram(t *testing.T) {
 	for _, tc := range []struct{ name, source, why string }{
 		{"missing", "func F(x int) (r int) { return x }", "lacks a postcondition"},
-		{"loop", "// @ ensures r == x\nfunc F(x int) (r int) { for x > 0 { x-- }; return x }", "unsupported statement"},
+		{"loop break", "// @ ensures r == x\nfunc F(x int) (r int) { for x > 0 { x--; break }; return x }", "unsupported statement"},
 		{"trusted", "// @ trusted\n// @ ensures r == x\nfunc F(x int) (r int) { return x }", "unsupported contract clause"},
 		{"dynamic narrowing in requires", "// @ requires int8(x) > 0\n// @ ensures r > 0\nfunc F(x int) (r int) { return x }", "dynamic checked operation"},
 		{"global state", "var x int\n// @ ensures r > 0\nfunc F() (r int) { return x }", "unsupported package declaration"},
 		{"body annotation", "// @ ensures r > 0\nfunc F() (r int) {\n// @ assume false\nreturn 1\n}", "annotation outside"},
 		{"external call", "import \"time\"\n// @ ensures r > 0\nfunc F(x time.Duration) (r int64) { return x.Nanoseconds() }", "ordinary calls"},
-		{"unsafe operator", "// @ ensures r > 0\nfunc F(x int) (r int) { return x/2 }", "unsupported binary operation"},
+		{"dynamic shift", "// @ ensures r > 0\nfunc F(x int) (r int) { return x<<2 }", "unsupported binary operation"},
+		{"requires division", "// @ requires x/2 > 0\n// @ ensures r > 0\nfunc F(x int) (r int) { return x }", "dynamic division and remainder"},
+		{"embedded comment", "// @ ensures r > 0 // && false\nfunc F(x int) (r int) { return x }", "comments inside a contract"},
 		{"folded unsupported", "// @ ensures r > 0\nfunc F() (r int) { return 1<<8 }", "unsupported constant syntax"},
 		{"real typechecking", "// @ ensures r == x\nfunc F(x int8) (r int8) { return x + 300 }", "overflows"},
 	} {
@@ -192,7 +195,7 @@ func TestBuildSelectedSnapshot(t *testing.T) {
 	if err != nil || len(p.Files) != 1 || p.Files[0] != "ordinary.go" {
 		t.Fatalf("invalid build selection: (%#v, %v)", p, err)
 	}
-	if p, err = LoadFilesForArch(map[string][]byte{"ordinary.go": []byte("package p")}, "386"); p != nil || err == nil {
+	if p, err = LoadFilesForArch(map[string][]byte{"ordinary.go": []byte("package p")}, "not-an-arch"); p != nil || err == nil {
 		t.Fatalf("accepted unsupported int size: (%#v, %v)", p, err)
 	}
 }

@@ -64,7 +64,7 @@ func LoadGobraFile(name string, src []byte) (*Program, error) {
 	for _, decl := range file.Decls {
 		fn := decl.(*ast.FuncDecl) // validated above
 		pos := fset.PositionFor(fn.Pos(), false)
-		f, err := lowerFunction(fset, pkg, info, fn, asserts, &rawFunctionSpec{specs[pos.Offset]})
+		f, err := lowerFunction(fset, pkg, info, fn, asserts, nil, &rawFunctionSpec{specs[pos.Offset]}, 64)
 		if err != nil {
 			return nil, err
 		}

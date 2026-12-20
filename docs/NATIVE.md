@@ -69,7 +69,9 @@ flowchart LR
   before using narrow `ensures` terms. In this development branch, linear
   logical arithmetic outside a machine word uses the exact integer solver.
   Runtime arithmetic retains signed/unsigned wrapping and independent overflow
-  conditions even in this path. Unsupported nonlinear expressions and exact
+  conditions even in this path. Checked integer division and remainder add
+  nonzero-divisor obligations, and quotient overflow is separate. Unsupported
+  nonlinear expressions and exact
   logical conversions, or failure to decide an obligation, remain `unknown`.
 - The frontend builds path-sensitive obligations over the exact selected
   source snapshot. The [standalone solver](../solver/README.md) reduces the
@@ -85,8 +87,13 @@ flowchart LR
   on pointer parameters, exact alias layouts, read/write permission checks,
   and `old(*p)`. A heap counterexample reports a labeled abstract layout and
   entry values, not concrete addresses. General heap/predicates, quantifiers,
-  loop invariants and
-  modular calls are absent. Historical caching, toolchain commands, broader
+  modular calls and general loop/heap combinations are absent. The development
+  branch verifies scalar `for` loops using invariant establishment,
+  preservation, and exit; a `decreases` clause adds a termination argument.
+  An insufficient invariant gives a non-proof, not an invented input defect.
+  Its `doctor` command runs native positive, negative, exact-arithmetic and
+  vacuity controls without needing any tool on `PATH`; `version` reports the
+  built-in backend and module identities. Historical caching, toolchain commands, broader
   target support, and complete output/option parity are not available.
 
 ## Compare proof to tests

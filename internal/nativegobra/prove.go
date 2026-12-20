@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/token"
 	"strconv"
+	"strings"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra/front"
 	"github.com/darrenoakey/goproof/solver"
@@ -68,6 +69,11 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 			if g.ModelBoundary {
 				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
 			}
+			// The model may be an unreachable loop-head state admitted by
+			// the invariant cut; it is not a source-level counterexample.
+			if g.Abstract {
+				return unknown(fmt.Errorf("%s: not proved from the loop invariants", g.Reason), g.Position)
+			}
 			result := Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position}
 			if f.Heap != nil {
 				witness, err := heapWitness(f.Heap, r.Values)
@@ -78,6 +84,9 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 				return result
 			}
 			for _, param := range inputs {
+				if strings.Contains(param.Name, "#") {
+					continue // a loop-head value, not a source parameter
+				}
 				result.Parameters = append(result.Parameters, Parameter{Name: param.Name, Value: format(param, r.Values[param.Name])})
 			}
 			return result

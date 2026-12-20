@@ -10,7 +10,7 @@ func TestNonDecisionsNeverMatch(t *testing.T) {
 	const decl = "package p\n"
 	const inputPath = "test.go"
 	const badRequires = "// @ requires x && !x\n// @ ensures r\nfunc F(x bool) (r bool) { return false }"
-	const loop = "// @ ensures r\nfunc F() (r bool) { for true { }; return true }"
+	const loop = "// @ ensures r\nfunc F() (r bool) { for true { break }; return true }"
 	const sound = "// @ ensures r\nfunc F() (r bool) { return true }"
 	want := []functionResult{{Function: "F", Verdict: proved, Position: position{inputPath, 3, 1}}}
 	ctx := context.Background()

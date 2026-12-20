@@ -1,0 +1,12 @@
+package fixture
+
+// @ requires n >= 0
+// @ ensures result == n
+func Count(n int32) (result int32) {
+	// @ invariant 0 <= i && i <= n && result == i
+	// @ decreases n - i
+	for i := int32(0); i < n; i++ {
+		result++
+	}
+	return
+}

@@ -201,7 +201,7 @@ func TestHistoricalOptionsAreLabelled(t *testing.T) {
 			t.Fatalf("%v: %s", args, out)
 		}
 	}
-	for _, cmd := range []string{"setup", "doctor", "uninstall", "version"} {
+	for _, cmd := range []string{"setup", "uninstall"} {
 		if out := invoke(t, 2, cmd); !strings.Contains(out, "unsupported") || !strings.Contains(out, "no fallback") {
 			t.Fatalf("%s: %s", cmd, out)
 		}

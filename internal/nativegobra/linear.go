@@ -69,6 +69,11 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		if g.ModelBoundary {
 			return unknown(fmt.Errorf("logical conversion outside known range"))
 		}
+		// The model may be an unreachable loop-head state admitted by the
+		// invariant cut; it is not a source-level counterexample.
+		if g.Abstract {
+			return Outcome{Status: "unknown", Reason: g.Reason + ": not proved from the loop invariants", Position: g.Position}
+		}
 		values := make(map[string]uint64, len(f.Inputs))
 		out := Outcome{Status: "counterexample", Position: g.Position, Reason: g.Reason}
 		for _, x := range f.Inputs {
@@ -85,7 +90,9 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 					name = "true"
 				}
 			}
-			out.Parameters = append(out.Parameters, Parameter{Name: x.Name, Value: name})
+			if !strings.Contains(x.Name, "#") { // loop-head values are not source parameters
+				out.Parameters = append(out.Parameters, Parameter{Name: x.Name, Value: name})
+			}
 		}
 		if err := replayMode(f, g, values, true); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))

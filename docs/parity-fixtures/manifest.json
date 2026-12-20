@@ -575,6 +575,45 @@
           "reason": "heap write requires full permission"
         }
       ]
+    },
+    {
+      "id": "native-scalar-loop",
+      "category": "loops/invariants",
+      "path": "native/scalar-loop.go.txt",
+      "sha256": "0c81cf309dfed076b41b25547b048312711770a00042bd0372b556531d91b3a3",
+      "derived_from": "ref-loops-ghost-simple1",
+      "differences": "Ordinary scalar counter rather than ghost state; independent positive induction and termination control over all nonnegative int32 values.",
+      "expected_native": [
+        {
+          "function": "Count",
+          "verdict": "proved",
+          "position": {
+            "file": "native/scalar-loop.go.txt",
+            "line": 5,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "native-scalar-loop-unestablished",
+      "category": "loops/invariants",
+      "path": "native/scalar-loop-unestablished.go.txt",
+      "sha256": "6e1985b468a152ffd78ec1b4813376fffbd478b78893b232a59f3f428f7c259b",
+      "derived_from": "ref-loops-ghost-simple1",
+      "differences": "Ordinary scalar counter rather than ghost state; independent negative establishment check requiring the initial counter to be positive.",
+      "expected_native": [
+        {
+          "function": "Count",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/scalar-loop-unestablished.go.txt",
+            "line": 6,
+            "column": 2
+          },
+          "reason": "loop invariant establishment"
+        }
+      ]
     }
   ]
 }

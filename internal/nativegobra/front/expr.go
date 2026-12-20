@@ -13,7 +13,9 @@ type shape struct {
 	signed bool
 }
 
-func scalar(t types.Type) (shape, bool) {
+func scalar(t types.Type) (shape, bool) { return scalarWidth(t, 64) }
+
+func scalarWidth(t types.Type, intWidth int) (shape, bool) {
 	if t == nil {
 		return shape{}, false
 	}
@@ -36,9 +38,13 @@ func scalar(t types.Type) (shape, bool) {
 		return shape{32, true}, true
 	case types.Uint32:
 		return shape{32, false}, true
-	case types.Int64, types.Int, types.UntypedInt:
+	case types.Int, types.UntypedInt:
+		return shape{intWidth, true}, true
+	case types.Int64:
 		return shape{64, true}, true
-	case types.Uint64, types.Uint:
+	case types.Uint:
+		return shape{intWidth, false}, true
+	case types.Uint64:
 		return shape{64, false}, true
 	default:
 		return shape{}, false
@@ -120,7 +126,7 @@ func lowerConst(s shape, v constant.Value) (*Expr, error) {
 }
 
 var binaryOps = map[token.Token]string{
-	token.ADD: "add", token.SUB: "sub", token.MUL: "mul",
+	token.ADD: "add", token.SUB: "sub", token.MUL: "mul", token.QUO: "div", token.REM: "mod",
 	token.LAND: "and", token.LOR: "or",
 	token.EQL: "eq", token.NEQ: "ne", token.LSS: "lt", token.LEQ: "le", token.GTR: "gt", token.GEQ: "ge",
 }
@@ -176,6 +182,7 @@ func constantBitwise(op token.Token) bool {
 }
 
 type evaluation struct {
+	intWidth int
 	info     *types.Info
 	values   map[types.Object]*Expr
 	position func(token.Pos) token.Position
@@ -187,7 +194,7 @@ type evaluation struct {
 
 func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) error {
 	if ev.record == nil {
-		if ev.logical && op != "conv" {
+		if ev.logical && op != "conv" && op != "div" {
 			return nil
 		}
 		return unsupported(ev.position(p), "dynamic checked operation %s in requires", op)
@@ -206,7 +213,7 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		return nil, unsupported(ev.position(e.Pos()), format, args...)
 	}
 	tv := ev.info.Types[e]
-	s, ok := scalar(tv.Type)
+	s, ok := scalarWidth(tv.Type, ev.intWidth)
 	if !ok {
 		return fail("unsupported expression type %v", tv.Type)
 	}
@@ -281,8 +288,21 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 				return nil, err
 			}
 		}
+		if op == "div" || op == "mod" {
+			if ev.record == nil {
+				return fail("dynamic division and remainder in requires")
+			}
+			if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(x.OpPos)}); err != nil {
+				return nil, err
+			}
+			if op == "div" {
+				if err := ev.check(path, op, x.OpPos, a, b); err != nil {
+					return nil, err
+				}
+			}
+		}
 		result := term(op, s, a, b)
-		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul")
+		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")
 		return result, nil
 	case *ast.CallExpr:
 		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {

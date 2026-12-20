@@ -61,8 +61,8 @@ func attachAssertions(fset *token.FileSet, pkg *types.Package, file *ast.File, s
 }
 
 // Find a statement-list gap; a comment embedded in a condition or multiline
-// expression cannot stand for an assertion. Only the already supported block
-// and if shapes can contain nested assertions.
+// expression cannot stand for an assertion. Only the already supported block,
+// if and for shapes can contain nested assertions.
 func assertionBlock(block *ast.BlockStmt, pos token.Pos) *ast.BlockStmt {
 	if block == nil || pos <= block.Lbrace || pos >= block.Rbrace {
 		return nil
@@ -83,6 +83,8 @@ func nestedAssertionBlock(stmt ast.Stmt, pos token.Pos) *ast.BlockStmt {
 			return b
 		}
 		return nestedAssertionBlock(x.Else, pos)
+	case *ast.ForStmt:
+		return assertionBlock(x.Body, pos)
 	}
 	return nil
 }

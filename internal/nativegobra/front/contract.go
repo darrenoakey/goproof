@@ -79,6 +79,18 @@ func parseClause(fset *token.FileSet, pkg *types.Package, scope token.Pos, p tok
 }
 
 func parseClauseMode(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly bool) (clause, error) {
+	q, err := parseTerm(fset, pkg, scope, p, arg, oldParams, booleanOnly)
+	if err != nil {
+		return clause{}, err
+	}
+	if s, ok := scalar(q.info.Types[q.expr].Type); !ok || s.width != 0 {
+		return clause{}, unsupported(p, "specification clause must be Boolean")
+	}
+	return q, nil
+}
+
+// parseTerm type-checks a scalar specification expression at scope.
+func parseTerm(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly bool) (clause, error) {
 	s, err := goContract(arg)
 	if err != nil {
 		return clause{}, unsupported(p, "%v", err)
@@ -120,8 +132,8 @@ func parseClauseMode(fset *token.FileSet, pkg *types.Package, scope token.Pos, p
 			return clause{}, unsupported(p, "old operand %q is not an input parameter", id.Name)
 		}
 	}
-	if s, ok := scalar(info.Types[ex].Type); !ok || s.width != 0 {
-		return clause{}, unsupported(p, "specification clause must be Boolean")
+	if _, ok := scalar(info.Types[ex].Type); !ok {
+		return clause{}, unsupported(p, "specification expression must be scalar")
 	}
 	return clause{expr: ex, info: info, pos: p}, nil
 }
@@ -179,10 +191,13 @@ func goContract(s string) (string, error) {
 	}
 	for _, r := range s {
 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') ||
-			(r >= '0' && r <= '9') || strings.ContainsRune(" _().+-*!<>=&|^", r) {
+			(r >= '0' && r <= '9') || strings.ContainsRune(" _().+-*/%!<>=&|^", r) {
 			continue
 		}
 		return "", fmt.Errorf("unsupported contract character %q", r)
+	}
+	if strings.Contains(s, "//") || strings.Contains(s, "/*") {
+		return "", fmt.Errorf("comments inside a contract clause are unsupported")
 	}
 	return rewriteImplication(s)
 }

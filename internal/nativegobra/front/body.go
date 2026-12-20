@@ -19,6 +19,7 @@ type state struct {
 }
 
 type lowerer struct {
+	intWidth int
 	fset     *token.FileSet
 	info     *types.Info
 	function Function
@@ -26,11 +27,17 @@ type lowerer struct {
 	results  *types.Tuple
 	ensures  []clause
 	asserts  map[*ast.EmptyStmt]clause
+	loops    map[*ast.ForStmt]loopSpec
 	steps    int
+	fresh    int
+	// Fresh loop-head inputs, and a memo of terms that depend on them.
+	havoc    map[*Expr]bool
+	abstract map[*Expr]bool
 }
 
-func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, raw *rawFunctionSpec) (Function, error) {
-	l := lowerer{fset: fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts}
+func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, raw *rawFunctionSpec, intWidth int) (Function, error) {
+	l := lowerer{intWidth: intWidth, fset: fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts, loops: loops,
+		havoc: make(map[*Expr]bool), abstract: make(map[*Expr]bool)}
 	p := l.position(fn.Pos())
 	l.function = Function{Name: fn.Name.Name, Position: p}
 	if fn.Body == nil || fn.Recv != nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
@@ -42,7 +49,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 	}
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
-		s, ok := scalar(v.Type())
+		s, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok || v.Name() == "_" || v.Name() == "" {
 			return Function{}, unsupported(p, "unsupported parameter %q of type %v", v.Name(), v.Type())
 		}
@@ -55,7 +62,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 	l.results = sig.Results()
 	for i := 0; i < l.results.Len(); i++ {
 		v := l.results.At(i)
-		s, ok := scalar(v.Type())
+		s, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok || v.Name() == "_" || v.Name() == "" {
 			return Function{}, unsupported(p, "unsupported result %q of type %v; scalar named results required", v.Name(), v.Type())
 		}
@@ -67,7 +74,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 	}
 	l.ensures = ensures
 	for _, c := range requires {
-		ev := evaluation{info: c.info, values: l.entry, logical: true, position: func(token.Pos) token.Position { return c.pos }}
+		ev := evaluation{intWidth: l.intWidth, info: c.info, values: l.entry, logical: true, position: func(token.Pos) token.Position { return c.pos }}
 		e, err := ev.expr(c.expr, initial.path)
 		if err != nil {
 			return Function{}, err
@@ -98,7 +105,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 func (l *lowerer) position(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
 
 func (l *lowerer) evaluation(s state) evaluation {
-	return evaluation{info: l.info, values: s.values, position: l.position, record: l.goal}
+	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, position: l.position, record: l.goal}
 }
 
 func (l *lowerer) goal(path *Expr, goal Goal) error {
@@ -106,6 +113,7 @@ func (l *lowerer) goal(path *Expr, goal Goal) error {
 		return unsupported(goal.Position, "verification goal limit exceeded")
 	}
 	goal.Condition = implies(path, goal.Condition)
+	goal.Abstract = l.dependsOnHavoc(goal.Condition)
 	l.function.Goals = append(l.function.Goals, goal)
 	return nil
 }
@@ -141,7 +149,7 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 	switch x := stmt.(type) {
 	case *ast.EmptyStmt:
 		if c, ok := l.asserts[x]; ok {
-			ev := evaluation{info: c.info, values: s.values, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
+			ev := evaluation{intWidth: l.intWidth, info: c.info, values: s.values, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
 			cond, err := ev.expr(c.expr, s.path)
 			if err != nil {
 				return nil, err
@@ -181,6 +189,8 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 		return append(after, fallback...), nil
 	case *ast.ReturnStmt:
 		return nil, l.returnStmt(x, s)
+	case *ast.ForStmt:
+		return l.loop(x, s)
 	case *ast.AssignStmt:
 		if err := l.assign(x, s); err != nil {
 			return nil, err
@@ -234,14 +244,14 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 			}
 			value = e
 		}
-		want, _ := scalar(v.Type())
+		want, _ := scalarWidth(v.Type(), l.intWidth)
 		if value.shape() != want {
 			return unsupported(l.position(x.Pos()), "return value shape mismatch")
 		}
 		post[v] = value
 	}
 	for _, c := range l.ensures {
-		ev := evaluation{info: c.info, values: post, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
+		ev := evaluation{intWidth: l.intWidth, info: c.info, values: post, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
 		cond, err := ev.expr(c.expr, s.path)
 		if err != nil {
 			return err
@@ -283,7 +293,7 @@ func (l *lowerer) bind(names []*ast.Ident, exprs []ast.Expr, s state) error {
 			return err
 		}
 		objs[i] = v
-		want, ok := scalar(v.Type())
+		want, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok {
 			return unsupported(l.position(id.Pos()), "non-scalar local %q", id.Name)
 		}
@@ -334,7 +344,7 @@ func (l *lowerer) assign(x *ast.AssignStmt, s state) error {
 		if err != nil {
 			return err
 		}
-		want, ok := scalar(v.Type())
+		want, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok || values[i].shape() != want {
 			return unsupported(l.position(x.Lhs[i].Pos()), "assignment shape mismatch")
 		}
