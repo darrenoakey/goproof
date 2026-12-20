@@ -12,8 +12,9 @@ Run native checks with `CGO_ENABLED=0 GOWORK=off go test ./cmd/goproof-native ./
 The historical `cmd/goproof` integration suite requires the old JVM toolchain;
 it is not a native verification gate. See `docs/NATIVE.md` for exact scope.
 
-For staged work that imports a not-yet-released solver package, select the
-local submodule with a temporary Go `-modfile` (`go.mod` and `go.sum` copied
-first, then `go mod edit -modfile PATH -replace github.com/darrenoakey/goproof/solver="$PWD/solver"`).
+For staged work that imports a not-yet-released solver package,
+`scripts/check-native-development.sh` uses a temporary `-modfile` to select
+the local submodule and verifies both modules. `--strict` reports every
+pinned fixture and propagates the acceptance verdict (nonzero while incomplete).
 Do not commit a `replace` directive or change published version pins until
 that independent solver increment passes its release gate.
