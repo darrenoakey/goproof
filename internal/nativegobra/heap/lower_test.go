@@ -33,7 +33,7 @@ func TestRefusesUnsupported(t *testing.T) {
 
 		"wrong pointee":           "// @ ensures true\nfunc F(p *string) {}",
 		"unsafe store shape":      "// @ ensures true\nfunc F(p *bool) { p = nil }",
-		"control flow":            "// @ ensures true\nfunc F(p *bool) { if *p {} }",
+		"loop control flow":       "// @ ensures true\nfunc F(p *bool) { for *p {} }",
 		"local alias":             "// @ ensures true\nfunc F(p *bool) { q := p; *q = true }",
 		"body annotation":         "// @ ensures true\nfunc F(p *bool) {\n// @ inhale acc(p)\n}",
 		"unframed pre":            "// @ requires *p && acc(p)\n// @ ensures true\nfunc F(p *bool) {}",

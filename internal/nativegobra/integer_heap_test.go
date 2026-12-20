@@ -62,7 +62,7 @@ func TestIntegerHeapRefusesConditionalPermission(t *testing.T) {
 	cases := []string{
 		"// @ requires p == q || acc(p)\n// @ ensures true\nfunc Use(p,q *int64) {}",
 		"// @ requires acc(p)\n// @ ensures *p > 0 ? acc(p) : true\nfunc Use(p *int64) {}",
-		"// @ requires acc(p)\n// @ ensures true\nfunc Use(p *int64) { if *p > 0 { defer Add(p) } }",
+		"// @ requires acc(p)\n// @ ensures true\nfunc Use(p *int64) { if *p > 0 { for { defer Add(p) } } }",
 	}
 	for _, src := range cases {
 		p, err := front.LoadFiles(map[string][]byte{"inventory.go": []byte("package inventory\n" + integerHeapHelpers + src + "\n")})

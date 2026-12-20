@@ -37,6 +37,7 @@ type world struct {
 	goals            *obligations
 	deferred         []invocation
 	invocation       token.Pos
+	exited           bool
 	scalars          []*Expr
 }
 
@@ -94,9 +95,11 @@ func (w *world) run() *Expr {
 		}
 	}
 	w.guard = pre
-	w.body()
-	for _, q := range w.source.ensures {
-		w.ensure(q)
+	for _, end := range w.walk(w.source.steps) {
+		end.finishDeferred()
+		for _, q := range w.source.ensures {
+			end.ensure(q)
+		}
 	}
 	return pre
 }
@@ -118,16 +121,60 @@ func (w *world) resources() bool {
 	return true
 }
 
-func (w *world) body() {
-	for _, st := range w.source.steps {
-		w.execute(st)
+// clone duplicates mutable permission counters and the defer stack. Terms,
+// layouts, and invocation plans are immutable and safe to share.
+func (w *world) clone() *world {
+	out := *w
+	out.deferred = append([]invocation(nil), w.deferred...)
+	for i := range w.held {
+		out.held[i] = big.Rat{}
+		out.held[i].Set(&w.held[i])
+		out.returned[i] = big.Rat{}
+		out.returned[i].Set(&w.returned[i])
 	}
+	return &out
+}
+
+func (w *world) walk(steps []step) []*world {
+	paths := []*world{w}
+	for _, st := range steps {
+		var next []*world
+		for _, p := range paths {
+			if p.exited {
+				next = append(next, p)
+				continue
+			}
+			if st.branch == nil {
+				p.execute(st)
+				next = append(next, p)
+				continue
+			}
+			cond := p.eval(st.branch.cond, truth(true), st.pos, true)
+			yes, no := p.clone(), p
+			yes.guard = and(p.guard, cond)
+			no.guard = and(p.guard, not(cond))
+			next = append(next, yes.walk(st.branch.then)...)
+			next = append(next, no.walk(st.branch.otherwise)...)
+		}
+		paths = next
+	}
+	return paths
+}
+
+func (w *world) finishDeferred() {
 	for i := len(w.deferred) - 1; i >= 0; i-- {
 		w.invoke(w.deferred[i])
 	}
 }
 
 func (w *world) execute(st step) {
+	if st.exit {
+		if st.rhs != nil {
+			w.result = w.eval(st.rhs, truth(true), st.pos, true)
+		}
+		w.exited = true
+		return
+	}
 	if st.call != nil {
 		capture := w.capture(st.call)
 		if st.call.deferred {
@@ -138,10 +185,6 @@ func (w *world) execute(st step) {
 		return
 	}
 	rhs := w.eval(st.rhs, truth(true), st.pos, true)
-	if st.target == -1 {
-		w.result = rhs
-		return
-	}
 	cell := w.layout.References[st.target]
 	w.check(st.pos, "heap write requires nonnull pointer", truth(cell != 0))
 	w.check(st.pos, "heap write requires full permission", truth(cell == 0 || w.held[cell].Cmp(big.NewRat(1, 1)) == 0))
@@ -181,6 +224,11 @@ func (w *world) eval(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 	switch v.op {
 	case "bool":
 		return truth(v.yes)
+	case "conditional":
+		cond := w.eval(v.condition, path, pos, check)
+		yes := w.eval(v.left, and(path, cond), pos, check)
+		no := w.eval(v.right, and(path, not(cond)), pos, check)
+		return or(and(cond, yes), and(not(cond), no))
 	case "scalar":
 		return w.scalars[v.index]
 	case "int":

@@ -16,6 +16,7 @@ type value struct {
 	bits        uint64
 	logical     bool
 	left, right *value
+	condition   *value
 }
 
 type exprContext struct {
@@ -54,6 +55,21 @@ func (s *source) expression(e ast.Expr, c exprContext, depth int) (*value, error
 	case *ast.StarExpr:
 		return s.read(x, c, false)
 	case *ast.CallExpr:
+		if c.post && named(x.Fun, heapConditional) && len(x.Args) == 3 && !x.Ellipsis.IsValid() {
+			cond, err := s.predicate(x.Args[0], c, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			yes, err := s.predicate(x.Args[1], c, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			no, err := s.predicate(x.Args[2], c, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			return &value{op: "conditional", condition: cond, left: yes, right: no}, nil
+		}
 		if c.post && named(x.Fun, "old") && !x.Ellipsis.IsValid() && len(x.Args) == 1 && s.lookup("old") == nil {
 			if read, ok := ast.Unparen(x.Args[0]).(*ast.StarExpr); ok {
 				return s.read(read, c, true)
@@ -183,52 +199,98 @@ func binaryOp(tok token.Token, l, r *value) string {
 }
 
 func (s *source) body() error {
-	stmts := s.fn.Body.List
-	if len(stmts) > 16 {
-		return s.fail(s.fn.Body.Lbrace, "heap statement limit")
+	steps, err := s.block(s.fn.Body, 0)
+	s.steps = steps
+	return err
+}
+
+type heapBranch struct {
+	cond            *value
+	then, otherwise []step
+}
+
+func (s *source) block(block *ast.BlockStmt, depth int) ([]step, error) {
+	if depth > 8 {
+		return nil, s.fail(block.Pos(), "heap block nesting limit")
 	}
-	for i, st := range stmts {
+	parent := s.steps
+	s.steps = nil
+	defer func() { s.steps = parent }()
+	for i, st := range block.List {
+		s.statementCount++
+		if s.statementCount > 48 {
+			return nil, s.fail(st.Pos(), "heap statement limit")
+		}
 		switch x := st.(type) {
 		case *ast.ReturnStmt:
-			if err := s.returnValue(x, i == len(stmts)-1); err != nil {
-				return err
+			if i != len(block.List)-1 {
+				return nil, s.fail(st.Pos(), "heap code after an explicit return is unsupported")
 			}
+			if err := s.returnValue(x); err != nil {
+				return nil, err
+			}
+		case *ast.IfStmt:
+			if !s.allowCalls || x.Init != nil {
+				return nil, s.fail(x.Pos(), "heap branching in leaf callees and if initializers are unsupported")
+			}
+			s.branchCount++
+			if s.branchCount > 5 {
+				return nil, s.fail(x.Pos(), "heap branch limit")
+			}
+			cond, err := s.predicate(x.Cond, exprContext{}, 0)
+			if err != nil {
+				return nil, err
+			}
+			then, err := s.block(x.Body, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			br := heapBranch{cond: cond, then: then}
+			if x.Else != nil {
+				other, ok := x.Else.(*ast.BlockStmt)
+				if !ok {
+					return nil, s.fail(x.Else.Pos(), "heap else-if is unsupported; use explicit blocks")
+				}
+				br.otherwise, err = s.block(other, depth+1)
+				if err != nil {
+					return nil, err
+				}
+			}
+			s.steps = append(s.steps, step{pos: x.Pos(), branch: &br})
 		case *ast.AssignStmt:
 			if err := s.store(x); err != nil {
-				return err
+				return nil, err
 			}
 		case *ast.ExprStmt:
 			call, ok := ast.Unparen(x.X).(*ast.CallExpr)
 			if !ok {
-				return s.fail(st.Pos(), "unsupported heap expression statement")
+				return nil, s.fail(st.Pos(), "unsupported heap expression statement")
 			}
 			if err := s.addTransfer(call, false, st.Pos()); err != nil {
-				return err
+				return nil, err
 			}
 		case *ast.DeferStmt:
 			if err := s.addTransfer(x.Call, true, st.Pos()); err != nil {
-				return err
+				return nil, err
 			}
 		default:
-			return s.fail(st.Pos(), "only single-cell stores and final return are supported")
+			return nil, s.fail(st.Pos(), "unsupported heap statement: expected scalar store, direct call, if, defer or return")
 		}
 	}
-	if s.result != "" && (len(s.steps) == 0 || s.steps[len(s.steps)-1].target != -1) {
-		return s.fail(s.fn.Body.Rbrace, "named result needs an explicit final returned value")
-	}
-	return nil
+	return s.steps, nil
 }
 
-func (s *source) returnValue(x *ast.ReturnStmt, final bool) error {
-	if final && s.result == "" && len(x.Results) == 0 {
+func (s *source) returnValue(x *ast.ReturnStmt) error {
+	if s.result == "" && len(x.Results) == 0 {
+		s.steps = append(s.steps, step{pos: x.Pos(), exit: true})
 		return nil
 	}
-	if !final || s.result == "" || len(x.Results) != 1 {
-		return s.fail(x.Pos(), "unsupported return in heap fragment")
+	if s.result == "" || len(x.Results) != 1 {
+		return s.fail(x.Pos(), "expected explicit heap return value")
 	}
 	v, err := s.predicate(x.Results[0], exprContext{}, 0)
 	if err == nil {
-		s.steps = append(s.steps, step{pos: x.Pos(), target: -1, rhs: v})
+		s.steps = append(s.steps, step{pos: x.Pos(), rhs: v, exit: true})
 	}
 	return err
 }

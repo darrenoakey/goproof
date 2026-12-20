@@ -83,10 +83,12 @@ flowchart LR
 - Exit 1 reports a modeled counterexample or a manifest audit failure. Exit 2
   is unsupported, unknown (including budget exhaustion), or input/tool error.
   No unhandled construct contributes a green verdict. The development branch
-  also checks a limited straight-line Boolean or signed integer cell heap with literal fractions
+  also checks a limited Boolean or signed integer cell heap with literal fractions
   on pointer parameters, exact alias layouts, read/write permission checks,
   and `old(*p)`. Same-file leaf calls can transfer and return permissions directly
-  or through `defer`. A heap counterexample reports a labeled abstract layout and
+  or through `defer`. In annotated Go, bounded `if` paths keep separate permission
+  and defer state; pure Boolean `?:` postconditions check only the selected arm.
+  Conditional resource assertions remain unsupported. A heap counterexample reports a labeled abstract layout and
   entry values, not concrete addresses. General heap/predicates, quantifiers,
   and general loop/heap combinations are absent. The development
   branch verifies scalar `for` loops using invariant establishment,

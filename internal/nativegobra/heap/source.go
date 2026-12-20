@@ -2,7 +2,6 @@ package heap
 
 import (
 	"go/ast"
-	"go/parser"
 	"go/token"
 	"go/types"
 	"math/big"
@@ -34,6 +33,8 @@ type source struct {
 	entryFramed       [maxPointers]bool
 	requires, ensures []clause
 	steps             []step
+	statementCount    int
+	branchCount       int
 }
 
 type clause struct {
@@ -45,9 +46,11 @@ type clause struct {
 
 type step struct {
 	pos    token.Pos
-	target int // -1 sets the result
+	target int // cell index for a store
 	rhs    *value
 	call   *transfer
+	branch *heapBranch
+	exit   bool
 }
 
 func (s *source) signature() error {
@@ -199,7 +202,7 @@ func (s *source) addContract(pos token.Pos, text string, framed *[2][maxPointers
 	if (name != "requires" && name != "ensures") || arg == "" || len(arg) > 512 {
 		return s.fail(pos, "expected bounded requires/ensures annotation")
 	}
-	e, err := parser.ParseExpr(arg)
+	e, err := parseHeapAssertion(arg)
 	if err != nil {
 		return s.fail(pos, "invalid heap assertion syntax")
 	}

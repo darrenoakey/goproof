@@ -121,7 +121,9 @@ func (w *world) invoke(c invocation) {
 	// A separate body proof is required by the program leader. At the call
 	// site replay that same restricted straight-line body in the transferred
 	// heap: no assumed arbitrary effects, permissions or snapshots.
-	inner.body()
+	// Leaf bodies cannot branch or register calls. Work through normal
+	// exit with the same execution engine used for the top-level proof.
+	inner.walk(inner.source.steps)
 	for _, q := range plan.callee.ensures {
 		if q.permission == nil {
 			continue // not assumed; independently verified on the inline state

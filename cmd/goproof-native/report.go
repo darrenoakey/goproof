@@ -31,7 +31,7 @@ var Boundaries = []string{
 	"The locked manifest selects obligations; selected functions and their local call dependencies must be proved. Assumptions and package-level specifications are refused, not trusted.",
 	"Only the build-selected files for the stated GOOS/GOARCH/tags are covered, as the exact byte snapshot whose SHA-256 digests are reported; other configurations are separate targets.",
 	"Only the runtime host target of the verifier binary, built with the same Go version, is supported.",
-	"Heap support is limited to straight-line Boolean or signed integer cells, literal permissions, and same-file direct/deferred transfers to leaf procedures. General heap, predicates, quantifiers, concurrency and cgo are refused, never assumed.",
+	"Heap support is limited to Boolean or signed integer cells, guarded if paths, Boolean conditional postconditions, literal permissions, and same-file direct/deferred transfers to leaf procedures. General heap, predicates, quantifiers, concurrency and cgo are refused, never assumed.",
 	"Calls are direct, local and acyclic, with loop-free caller and callee, named scalar inputs and a single named result. Abstract call models are not concrete counterexamples.",
 	"Scalar loop invariants are checked by induction; abstract loop-head models are not concrete counterexamples.",
 	"unknown, unsupported, error, audit-failed and source-changed mean the proof was not established; none of them is by itself evidence of a bug, and none counts as proof.",
