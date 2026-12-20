@@ -56,7 +56,11 @@ protocol settings, not evidence that every general Z3 theory or tactic is
 used. The current adapter supports print-success, global declarations, model
 production and timeout; it refuses Z3-specific configuration, quantified
 axioms, general LIA/NIA, reals/permissions and UF rather than stripping them.
-The useful next solver port targets those observed mechanisms, after capturing
+The `solver/lia` Go API separately handles general linear integer atoms and Boolean
+combinations using exact rational elimination and sound integer branch splits.
+It has no finite cutoff, but may return unknown due to its resource bounds; it
+is not yet wired into the Gobra checker or the text adapter. The next solver
+port targets the remaining observed mechanisms, after capturing
 safe reference queries that attest their role and exact expected verdicts.
 
 ## Functional fixture matrix

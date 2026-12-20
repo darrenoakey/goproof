@@ -1,7 +1,7 @@
 # GoProof Solver (experimental)
 
 A directly importable, pure-Go decision module. It has no dependency on
-GoProof, Gobra, the JVM, cgo or any solver executable. It provides SAT, bounded bit-vector logic, and an incremental integer difference fragment. It is **not** a general SMT solver, a Z3 port, or a complete Gobra backend. A satisfying assignment
+GoProof, Gobra, the JVM, cgo or any solver executable. It provides SAT, bounded bit-vector logic, an incremental integer difference fragment, and exact linear integer combinations. It is **not** a general SMT solver, a Z3 port, or a complete Gobra backend. A satisfying assignment
 is checked against the input clauses; UNSAT relies on the pinned Gini engine.
 
 The prerelease version is `v0.1.0-alpha.1`:
@@ -52,6 +52,14 @@ if err := timeline.DeclareInt("delivery"); err != nil { return err }
 if err := timeline.Assert(idl.Le("pickup", "delivery", big.NewInt(-30))); err != nil { return err }
 result, err := timeline.Check(ctx)
 ```
+
+The `lia` package decides supported combinations of unbounded linear
+integer inequalities. `lia.Solve` handles a conjunction; `lia.Find` accepts
+CNF with linear theory atoms. Exact rational elimination followed by integer
+splits never substitutes a finite width or cutoff for mathematical integers.
+Units beyond its complexity cap yield unknown. Nonlinear products,
+quantifiers and uninterpreted functions remain separate, unsupported theories.
+The current text adapter interprets QF_IDL only; LIA has a Go API.
 
 Gini is pinned by version and Go module sums. See [NOTICE](NOTICE) and the
 [upstream MIT license](licenses/gini.txt). This module's original code is
