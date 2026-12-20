@@ -55,7 +55,7 @@ constructs; neither is counted as matched.
 
 Checked raw `pure func` is supported for one scalar, side-effect-free return
 expression. Guarded and overflowing `int8` pure-body controls pass and fail
-respectively. The first unsupported site in the complete `overflow_int32`
-original is now its bodyless pure declaration; pure methods, abstract calls
-and aggregates remain unsupported. This is progress within the fixture, not
-an additional matched row.
+respectively. In the complete `overflow_int32` original the scanner now
+reaches the record declaration at line 55. Even without that record, the
+bodyless pure declaration is still refused. This is progress within the
+fixture, not an additional matched row.
