@@ -215,6 +215,14 @@ func (c *circuit) operation(e *Expr, a, b []lit) ([]lit, error) {
 	case "convfits":
 		t := e.Args[1]
 		y = c.fits(a, arg.Signed, t.Width, t.Signed)
+	case "div", "mod":
+		q, r := c.divmod(a, b, arg.Signed)
+		if e.Op == "div" {
+			return q, nil
+		}
+		return r, nil
+	case "divfits":
+		y = c.divfits(a, b, arg.Signed)
 	case "add", "sub", "neg", "mul", "addfits", "subfits", "negfits", "mulfits":
 		return c.arithmetic(e, a, b), nil
 	default:

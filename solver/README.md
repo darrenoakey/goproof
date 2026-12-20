@@ -69,3 +69,11 @@ The development `euf` package decides ground equality with uninterpreted
 sorts and total functions via sort-safe congruence closure and Boolean SAT.
 It exposes independently replayed models; it does not yet combine ground
 UF with integers, permissions, triggers or quantified theories.
+
+The development EUF API can add verified ground instances of a small
+universal equality fragment. A bounded set of instances alone never counts as
+SAT: the resulting finite total interpretation must satisfy every original
+axiom on every tuple in its domain, or the result is unknown. This is not
+Silicon's quantified trigger engine. The finite bit-vector API also supports
+integer division/remainder with explicit zero-divisor semantics and exact
+representability predicates.

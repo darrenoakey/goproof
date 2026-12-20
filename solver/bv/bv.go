@@ -16,9 +16,11 @@ import (
 // the same Name must be references to the same *Expr.
 //
 // The accepted opcodes are const, var, not, and, or, implies, eq, ne, lt, le,
-// gt, ge, add, sub, mul, neg, conv and corresponding addfits, subfits,
-// mulfits, negfits, convfits. Arithmetic wraps; fits predicates check exact
-// representability. conv takes one operand; convfits takes an operand and a
+// gt, ge, add, sub, mul, div, mod, neg, conv and corresponding addfits, subfits,
+// mulfits, divfits, negfits, convfits. Arithmetic wraps; fits predicates check exact
+// representability. div/mod use truncation toward zero and define zero divisor
+// results as zero; divfits is false on a zero divisor. A language frontend
+// must specify its own zero-divisor proof obligations. conv takes one operand; convfits takes an operand and a
 // zero constant denoting the desired result type. Other operators must have
 // same-shaped operands, Booleans for logic and vectors for ordered
 // comparisons/arithmetic. Equality accepts either shape. The Go frontend
@@ -123,11 +125,11 @@ func (e *Expr) check() error {
 		if e.boolean() && n == 2 && e.Args[0].shape(e.Args[1]) {
 			return nil
 		}
-	case "lt", "le", "gt", "ge", "addfits", "subfits", "mulfits":
+	case "lt", "le", "gt", "ge", "addfits", "subfits", "mulfits", "divfits":
 		if e.boolean() && n == 2 && e.Args[0].vector() && e.Args[0].shape(e.Args[1]) {
 			return nil
 		}
-	case "add", "sub", "mul":
+	case "add", "sub", "mul", "div", "mod":
 		if e.vector() && n == 2 && e.shape(e.Args[0]) && e.shape(e.Args[1]) {
 			return nil
 		}
