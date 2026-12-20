@@ -96,7 +96,7 @@ func TestHeapConditionalRefusesResourceArmsAndOtherUnmodeledPaths(t *testing.T) 
 		"// @ ensures __goproof_heap_conditional(true,true,true)\nfunc Use(p *int64) {}",
 		"// @ requires p == nil ? true : true\n// @ ensures true\nfunc Use(p *int64) {}",
 		"// @ ensures true\nfunc Use(p *int64) { if false { for {} } }",
-		"// @ ensures true\nfunc Use(p *int64) { if true { return; *p = 1 } }",
+		"// @ ensures true\nfunc Use(p *int64) { if true { return; for {} } }",
 	} {
 		p, err := front.LoadFiles(map[string][]byte{"inventory.go": []byte("package inventory\n" + code + "\n")})
 		if p != nil || err == nil {

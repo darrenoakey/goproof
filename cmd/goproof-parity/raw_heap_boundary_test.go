@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 	"os"
-	"strings"
+	"slices"
 	"testing"
 )
 
-func TestPinnedDeferUncheckedArithmeticPassesAdapterButDeadSuffixRefuses(t *testing.T) {
+func TestPinnedDeferAllOriginalFunctionsProve(t *testing.T) {
 	c, err := loadCorpus(os.DirFS(fixtureRoot))
 	if err != nil {
 		t.Fatal(err)
@@ -17,8 +17,18 @@ func TestPinnedDeferUncheckedArithmeticPassesAdapterButDeadSuffixRefuses(t *test
 			continue
 		}
 		r := replayCase(context.Background(), f)
-		if r.Status != unsupported || len(r.Observed) != 0 || !strings.Contains(r.Detail, "reference/defer-simple-01.gobra:40:5:") || !strings.Contains(r.Detail, "heap code after an explicit return is unsupported") {
-			t.Fatalf("mathematical model must not promote unsupported dead suffix: %s: %s", r.Status, r.Detail)
+		if r.Status != matched {
+			t.Fatalf("pinned raw defer must actually prove: %s: %s; observed=%+v", r.Status, r.Detail, r.Observed)
+		}
+		var got []string
+		for _, x := range r.Observed {
+			if x.Verdict != proved || !x.Position.validFor(f.Path) {
+				t.Fatalf("unchecked or misplaced original body: %+v", x)
+			}
+			got = append(got, x.Function)
+		}
+		if !slices.Equal(got, []string{"add", "mult", "test1", "test2", "test3", "test4", "test5", "test6"}) {
+			t.Fatalf("raw body inventory changed: %v", got)
 		}
 		return
 	}

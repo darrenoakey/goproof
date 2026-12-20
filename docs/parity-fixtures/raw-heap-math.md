@@ -25,7 +25,7 @@ are mathematical integers, and supported arithmetic stays exact instead
 of clipping or wrapping. Checked raw and ordinary Go paths still emit
 executable overflow obligations. The existing independent exact linear
 solver handles addition, subtraction and multiplication by a constant;
-nonlinear symbolic multiplication remains `unknown`. It does not introduce
+unequal nonlinear symbolic expressions remain `unknown`. It does not introduce
 invented finite bounds on the mathematical heap. Countermodels are replayed
 with exact values and labeled as mathematical heap models, not Go arguments.
 Permission and alias checks are unchanged. Other unmodeled expressions,
@@ -38,11 +38,9 @@ increase in checked mode. An independent model control compares an entry
 value greater than max signed 64-bit and reports it without truncation.
 Conditional/deferred linear cases still verify in both applicable modes.
 
-The original unchanged fixture now gets past the `8:9` mode guard. Its next
-refusal is **`40:5`**, an explicit return followed by source in the same
-block, which this heap lowerer does not yet model. No flag or fixture was
-changed, and the nonlinear helper was not claimed as proved. Strict
-compatibility remains 18/25, seven unsupported (exit 1).
+The subsequent [return and exact equality increment](raw-defer-return.md)
+clears the remaining `40:5` boundary and checks the unchanged defer fixture
+without altering flags or claiming a general nonlinear decision procedure.
 
 [Config]: https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/frontend/Config.scala
 [IntEncoding]: https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/translator/encodings/IntEncoding.scala

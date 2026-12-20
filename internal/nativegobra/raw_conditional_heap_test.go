@@ -87,7 +87,7 @@ func TestRawHeapRefusesUnmodeledOrMalformedSyntax(t *testing.T) {
 		{"ensures acc(p)\nfunc F(p *bool) { if false { for {} } }", "unsupported token for"},
 		{"ensures acc(p)\nfunc F(p *bool) {}\nfunc Other() {}", "homogeneous package"},
 		{"ensures acc(p)\nfunc F(p *bool) {}\nensures true", "raw contract must immediately precede"},
-		{"ensures acc(p)\nfunc F(p *bool) { return; *p = true }", "after an explicit return"},
+		{"ensures acc(p)\nfunc F(p *bool) { return; *p = 3 }", "cannot use 3"},
 		{"ensures acc(p)\nfunc F(p *bool) { *p = true ? true : false }", "unsupported token ILLEGAL"},
 	} {
 		p, err := front.LoadGobraFile("refused.gobra", []byte("package refused\n"+tc.source+"\n"))

@@ -268,7 +268,11 @@ func (w *world) eval(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 		if v.left.ptr {
 			return truth(w.ref(v.left.index) == w.ref(v.right.index))
 		}
-		return boolTerm("eq", w.eval(v.left, path, pos, check), w.eval(v.right, path, pos, check))
+		left, right := w.eval(v.left, path, pos, check), w.eval(v.right, path, pos, check)
+		if w.source.mathematical && exactHeapIdentity(left, right, 0) {
+			return truth(true)
+		}
+		return boolTerm("eq", left, right)
 	case "and":
 		left := w.eval(v.left, path, pos, check)
 		return and(left, w.eval(v.right, and(path, left), pos, check))
@@ -305,4 +309,25 @@ func (w *world) load(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 		return w.initial[cell]
 	}
 	return w.current[cell]
+}
+
+// Recognize identical terms in the total mathematical integer language
+// after generating all access/definedness obligations. This is reflexivity,
+// not a nonlinear solver or equality inferred between unrelated expressions.
+// Distinct variables never match, even if their textual names coincide.
+func exactHeapIdentity(a, b *Expr, depth int) bool {
+	if a == b {
+		return true
+	}
+	if depth >= 32 || a.Op != b.Op || a.Width <= 0 || a.Width != b.Width || a.Signed != b.Signed {
+		return false
+	}
+	switch a.Op {
+	case "const":
+		return a.Bits == b.Bits
+	case "add", "sub", "mul":
+		return a.Exact && b.Exact && exactHeapIdentity(a.Args[0], b.Args[0], depth+1) && exactHeapIdentity(a.Args[1], b.Args[1], depth+1)
+	default:
+		return false
+	}
 }

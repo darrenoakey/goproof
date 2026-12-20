@@ -59,7 +59,7 @@ func Inspect(p *int64) {}`
 func TestRawHeapNonlinearAndGhostRemainFailClosed(t *testing.T) {
 	const src = `package warehouse
 requires acc(p)
-ensures acc(p) && *p == old(*p)*amount
+ensures acc(p) && *p == old(*p)*(amount + 1)
 func Scale(p *int, amount int) { *p *= amount }`
 	p, err := front.LoadGobraFile("nonlinear.gobra", []byte(src))
 	if err != nil {
@@ -73,6 +73,34 @@ func Scale(p *int, amount int) { *p *= amount }`
 		p, err := front.LoadGobraFile("ghost.gobra", []byte(bad))
 		if p != nil || err == nil {
 			t.Fatalf("ghost/typed mathematical source must not be approximated: %+v %v", p, err)
+		}
+	}
+}
+
+func TestRawHeapReturnChecksButDoesNotExecuteSuffix(t *testing.T) {
+	const prefix = `package orders
+requires acc(p) && *p == 5
+ensures acc(p) && *p == 7
+func AddTwo(p *int) { *p += 2 }
+requires acc(p)
+ensures acc(p) && *p == `
+	for _, tc := range []struct{ post, want string }{{"7", "proved"}, {"9", "counterexample"}} {
+		program := prefix + tc.post + `
+func Close(p *int) {
+    defer AddTwo(p)
+    *p = 5
+    return
+    *p = 7
+    defer AddTwo(p)
+}
+`
+		p, err := front.LoadGobraFile("return.gobra", []byte(program))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := nativegobra.NewProver(p.Functions).Prove(context.Background(), "Close")
+		if r.Status != tc.want || (tc.want == "counterexample" && r.Reason != "heap postcondition") {
+			t.Fatalf("wanted %s at normal exit: %+v", tc.want, r)
 		}
 	}
 }

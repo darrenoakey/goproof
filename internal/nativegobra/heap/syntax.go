@@ -223,16 +223,15 @@ func (s *source) block(block *ast.BlockStmt, depth int) ([]step, error) {
 	parent := s.steps
 	s.steps = nil
 	defer func() { s.steps = parent }()
-	for i, st := range block.List {
+	for _, st := range block.List {
 		s.statementCount++
 		if s.statementCount > 48 {
 			return nil, s.fail(st.Pos(), "heap statement limit")
 		}
 		switch x := st.(type) {
 		case *ast.ReturnStmt:
-			if i != len(block.List)-1 {
-				return nil, s.fail(st.Pos(), "heap code after an explicit return is unsupported")
-			}
+			// Keep validating the lexical suffix; execution skips it on
+			// this exit path, including any deferred registrations.
 			if err := s.returnValue(x); err != nil {
 				return nil, err
 			}
