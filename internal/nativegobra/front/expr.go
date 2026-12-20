@@ -280,8 +280,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		if old.width == 0 || s.width == 0 {
 			return fail("non-integer conversion")
 		}
-		if !(old.signed == s.signed && old.width <= s.width) &&
-			!(s.signed && !old.signed && old.width < s.width) {
+		sameSignWidening := old.signed == s.signed && old.width <= s.width
+		unsignedToWiderSigned := s.signed && !old.signed && old.width < s.width
+		if !sameSignWidening && !unsignedToWiderSigned {
 			if err := ev.check(path, "conv", x.Pos(), a, term("const", s)); err != nil {
 				return nil, err
 			}

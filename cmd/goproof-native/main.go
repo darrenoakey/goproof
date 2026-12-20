@@ -33,7 +33,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("goproof-native", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: goproof-native [lock] [flags]\nExperimental finite scalar proof, with no JVM or native solver executable. Not Gobra parity.")
+		_, _ = fmt.Fprintln(stderr, "usage: goproof-native [lock] [flags]\nExperimental finite scalar proof, with no JVM or native solver executable. Not Gobra parity.")
 		fs.PrintDefaults()
 	}
 	var o options
@@ -58,7 +58,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		o.target.Tags = strings.Split(tags, ",")
 	}
 	if err := o.selectHostTarget(); err != nil {
-		fmt.Fprintln(stderr, "goproof-native:", err)
+		_, _ = fmt.Fprintln(stderr, "goproof-native:", err)
 		return 2
 	}
 	if o.spec == "" {
@@ -97,7 +97,7 @@ var idRE = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
 func proveNative(o options, limit time.Duration, lock bool, stdout, stderr io.Writer) int {
 	fail := func(code int, err error) int {
-		fmt.Fprintln(stderr, "goproof-native:", err)
+		_, _ = fmt.Fprintln(stderr, "goproof-native:", err)
 		return code
 	}
 	src, err := gateinput.LoadSource(o.dir, o.target)
@@ -110,7 +110,7 @@ func proveNative(o options, limit time.Duration, lock bool, stdout, stderr io.Wr
 	}
 	if findings := gateinput.Audit(src, m, o.spec, lock); len(findings) != 0 {
 		for _, finding := range findings {
-			fmt.Fprintf(stderr, "%s %s %s: %s\n", finding.Kind, finding.ID, finding.Func, finding.Detail)
+			_, _ = fmt.Fprintf(stderr, "%s %s %s: %s\n", finding.Kind, finding.ID, finding.Func, finding.Detail)
 		}
 		return fail(1, fmt.Errorf("locked specification audit failed"))
 	}
@@ -140,18 +140,26 @@ func proveNative(o options, limit time.Duration, lock bool, stdout, stderr io.Wr
 		if _, err := gateinput.Lock(src, m, o.spec); err != nil {
 			return fail(1, err)
 		}
-		fmt.Fprintf(stdout, "locked %d obligation(s) in %s (not a proof)\n", len(m.Obligations), o.spec)
+		if _, err := fmt.Fprintf(stdout, "locked %d obligation(s) in %s (not a proof)\n", len(m.Obligations), o.spec); err != nil {
+			return fail(2, err)
+		}
 		return 0
 	}
-	fmt.Fprintf(stdout, "goproof-native (experimental scalar subset, not Gobra parity): %s %s/%s tags=%q\n", src.Name, o.target.GOOS, o.target.GOARCH, o.target.TagArg())
+	if _, err := fmt.Fprintf(stdout, "goproof-native (experimental scalar subset, not Gobra parity): %s %s/%s tags=%q\n", src.Name, o.target.GOOS, o.target.GOARCH, o.target.TagArg()); err != nil {
+		return fail(2, err)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	code := 0
 	for _, obligation := range m.Obligations {
 		out := nativegobra.Prove(ctx, functions[obligation.Func])
-		fmt.Fprintf(stdout, "  %s %s %s %s: %s\n", out.Status, obligation.ID, obligation.Func, out.Position, out.Reason)
+		if _, err := fmt.Fprintf(stdout, "  %s %s %s %s: %s\n", out.Status, obligation.ID, obligation.Func, out.Position, out.Reason); err != nil {
+			return fail(2, err)
+		}
 		for _, param := range out.Parameters {
-			fmt.Fprintf(stdout, "    %s = %s\n", param.Name, param.Value)
+			if _, err := fmt.Fprintf(stdout, "    %s = %s\n", param.Name, param.Value); err != nil {
+				return fail(2, err)
+			}
 		}
 		if out.Status == "counterexample" && code == 0 {
 			code = 1

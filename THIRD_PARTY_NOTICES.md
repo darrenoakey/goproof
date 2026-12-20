@@ -26,3 +26,15 @@ Eclipse Foundation, Adoptium or Microsoft.
 `docs/assets/hero.jpg` and `docs/assets/social-card.png` were generated for this project with ChatGPT image
 generation (the card adds the project name, set in the system font, over the generated image). They are provided
 under this repository's license.
+
+## Native preview additions
+
+- The GoProof Solver module uses `github.com/go-air/gini` v1.0.4 under the
+  MIT license. See [the solver notice](solver/NOTICE) and
+  [full license](solver/licenses/gini.txt).
+- `cmd/goproof-native/main_test.go` adapts ordinary scalar cases from
+  `overflow_checks/overflow_int32.gobra` and `overflow_int64.gobra` in the
+  Gobra v26.09 regression suite (commit
+  `d2c5af5450540c502855e53f4a5af1ba7630c41f`). These resources are CC0 1.0 as
+  recorded in the [exact upstream license](docs/licenses/Gobra-v26.09.txt).
+  No Scala or foreign solver implementation is copied into the native preview.
