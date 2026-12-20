@@ -1,0 +1,5 @@
+GoProof Solver
+
+This module uses Gini v1.0.4 (github.com/go-air/gini), upstream commit
+3a1a4d9135f5ef6217be78e3a3e7f498531f4ef1, under the MIT License.
+The complete upstream license is included in licenses/gini.txt.
