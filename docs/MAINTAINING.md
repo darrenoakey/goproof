@@ -1,5 +1,8 @@
 # Maintaining GoProof
 
+> This is the archived v0.1.0 JVM build and release checklist, not current
+> release guidance. The [all-Go preview](NATIVE.md) has its own Go-only gates.
+
 ## Principles
 
 - **Fail closed.** Nothing is `proved` unless Gobra reported zero errors for the obligation's own staged package

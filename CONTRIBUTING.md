@@ -13,20 +13,24 @@ Thanks for looking. Small, focused changes are the easiest to review.
 
 **Before you open a pull request**
 
+For the all-Go port, run the native and solver suites without installing a
+historical toolchain:
+
 ```sh
-go run ./cmd/goproof setup          # once; installs the pinned toolchain
-gofmt -l . && go vet ./...
-go test ./...                       # real proofs; takes several minutes
+CGO_ENABLED=0 go test ./cmd/goproof-native ./internal/...
+(cd solver && CGO_ENABLED=0 go test ./...)
+go vet ./...
 ```
 
-The tests use the real Gobra toolchain and fail if it is not installed. Please don't add mocks or skips.
-`GOPROOF_TEST_HOME=DIR` points the tests at a toolchain installed with `-home DIR`.
+The old `cmd/goproof` integration tests intentionally require the archived
+JVM toolchain. They are not native onboarding or a fallback. See the [native
+preview guide](docs/NATIVE.md) and its CI workflow.
 
 **Ground rules**
 
-- GoProof must fail closed. Any change that could make something report `proved` without Gobra having proved it
+- GoProof must fail closed. Any change that could make something report `proved` without every required condition being discharged
   needs a test that shows it cannot.
-- Every result must stay honest about its [boundaries](docs/SOUNDNESS.md).
+- Every result must stay honest about its [boundaries](docs/NATIVE.md#contract-and-proof-boundary).
 - New upstream artifacts must be pinned by sha256 and their licenses reviewed ([docs/UPDATING.md](docs/UPDATING.md)).
   Do not commit third-party binaries to this repository.
 

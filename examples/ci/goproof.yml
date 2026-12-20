@@ -1,6 +1,5 @@
-# Example GitHub Actions workflow: prove your GoProof obligations in a job of
-# its own, separate from your build and tests. Copy it to
-# .github/workflows/goproof.yml in YOUR repository and edit PACKAGES.
+# Historical JVM-backed GoProof v0.1.0 workflow, retained for reproduction.
+# Not native onboarding and not recommended for new consumer CI.
 #
 # - Starts in report mode: proof results never fail the run. Switch MODE to
 #   "enforce" once the proofs are stable.

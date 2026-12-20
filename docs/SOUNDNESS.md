@@ -1,5 +1,8 @@
 # What a proof means (and does not mean)
 
+> These boundaries apply to historical JVM-backed v0.1.0 only. The all-Go
+> preview has [separate proof boundaries](NATIVE.md#contract-and-proof-boundary).
+
 `proved` means: for every input that satisfies the preconditions, the function's body satisfies its
 postconditions, assuming everything listed below. Every report repeats these boundaries.
 

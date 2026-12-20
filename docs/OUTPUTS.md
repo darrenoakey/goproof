@@ -1,5 +1,8 @@
 # Sample outputs
 
+> These are preserved v0.1.0 JVM observations, not native output. See the
+> [native preview](NATIVE.md) for the current examples.
+
 Every block below is the verbatim output of a real run, made with
 [`scripts/sample-outputs.sh`](../scripts/sample-outputs.sh) on macOS (Apple silicon) with the pinned toolchain.
 The last line of each block (exit status and wall time) was added by the script. Proof times depend on the machine and its load.

@@ -1,15 +1,33 @@
+# GoProof
+
+## Install the all-Go preview
+
+```sh
+go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
+```
+
+**Use that exact version, not `@latest`.** The root module's `@latest`
+resolves to [v0.1.0](https://github.com/darrenoakey/goproof/releases/tag/v0.1.0),
+the superseded JVM-backed prototype. It does not contain `goproof-native`.
+
+The preview needs Go 1.23 or newer on `PATH` and does not run Java, cgo, or
+an external solver. It checks a restricted scalar subset of Gobra contracts;
+it is not a drop-in replacement or a production release.
+
+[Run the native examples](docs/NATIVE.md) · [Install and PATH help](docs/INSTALL.md) ·
+[Compatibility inventory](docs/native-parity.md) · [Standalone solver](solver/README.md)
+
+---
+
+## Historical JVM-backed v0.1.0 reference
+
+Everything below this heading describes the historical JVM-backed prototype
+and is retained only to reproduce its original results. Do not use it as
+native onboarding or copy its workflow into a new project.
+
 <p align="center">
   <img src="docs/assets/hero.jpg" width="100%" alt="A faceted glass prism on a dark navy field: scattered light strokes enter from the left and leave as one straight, steady beam.">
 </p>
-
-<h1 align="center">GoProof</h1>
-
-> **Migration status:** [v0.1.0](https://github.com/darrenoakey/goproof/releases/tag/v0.1.0)
-> is the superseded JVM-backed prototype, not recommended for new installs.
-> The all-Go port keeps Gobra contracts and is not yet a replacement. See
-> the [native preview](docs/NATIVE.md), [parity inventory](docs/native-parity.md),
-> and [standalone Go solver](solver/README.md). The prototype documentation
-> below is retained for reproducibility.
 
 <p align="center">
   <b>Historical prototype: Go verification with Gobra v26.09.</b><br>
@@ -193,7 +211,6 @@ during setup. Proofs need a few GB of RAM: each prover JVM is capped at 2 GB hea
 | Install | `go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0 && goproof setup` ([if `goproof` is not found](#historical-quickstart)) |
 | Check an installation | `goproof doctor` |
 | Show exact versions and pins | `goproof version` |
-| Update | install a newer GoProof, then `goproof setup` again (a new pin set installs side by side) |
 | Uninstall the toolchain | `goproof uninstall` (removes only the directory setup created, which carries a marker file) |
 | Uninstall GoProof | `rm "$GOPROOF"` with `GOPROOF` set as in the [quickstart](#historical-quickstart) (it honours a custom `GOBIN`) |
 
@@ -202,9 +219,9 @@ updated is in [docs/UPDATING.md](docs/UPDATING.md).
 
 ## Use it in CI
 
-[`examples/ci/goproof.yml`](examples/ci/goproof.yml) is a GitHub Actions job you can copy. It runs separately
-from your build and test jobs, caches the toolchain and proof cache, and starts in report-only mode. This
-repository does not run it on its own Actions.
+[`examples/ci/goproof.yml`](examples/ci/goproof.yml) is the archived v0.1.0 GitHub Actions example. It ran separately
+from build and test jobs, cached the JVM toolchain and proof cache, and started
+in report-only mode. It is not an example for the all-Go preview.
 
 ## Licenses
 

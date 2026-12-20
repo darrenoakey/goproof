@@ -1,5 +1,9 @@
 # Writing specs
 
+> This guide describes historical v0.1.0 Gobra coverage. Check the
+> [native preview limits](NATIVE.md#contract-and-proof-boundary) before using
+> any of these features with the all-Go engine.
+
 GoProof proves contracts written in [Gobra](https://github.com/viperproject/gobra)'s specification language as
 `// @` comments on ordinary Go functions. The Go compiler ignores them.
 

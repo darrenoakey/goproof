@@ -1,4 +1,35 @@
-# Install, cleanup and uninstall
+# Install GoProof
+
+## Native preview (recommended for evaluating the port)
+
+With Go 1.23 or newer on `PATH`:
+
+```sh
+go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
+```
+
+**Do not use `@latest` for GoProof.** It currently selects the older
+JVM-backed root module, not the native prerelease. No `goproof setup` or JVM
+installation is needed for `goproof-native`.
+
+If `goproof-native` is not on `PATH`, run it from the directory `go install`
+used (including a custom `GOBIN`):
+
+```sh
+bin=$(go env GOBIN)
+if [ -z "$bin" ]; then gp=$(go env GOPATH); bin="${gp%%:*}/bin"; fi
+"$bin/goproof-native" -h
+```
+
+See [native examples and limitations](NATIVE.md). To uninstall the native
+preview, remove only the installed `goproof-native` executable.
+
+---
+
+## Historical JVM-backed v0.1.0 install and cleanup
+
+These instructions preserve the original JVM-backed procedure for
+reproduction only. They are not part of native onboarding.
 
 ## Prerequisites
 
