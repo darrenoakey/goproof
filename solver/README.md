@@ -64,3 +64,8 @@ The current text adapter interprets QF_IDL only; LIA has a Go API.
 Gini is pinned by version and Go module sums. See [NOTICE](NOTICE) and the
 [upstream MIT license](licenses/gini.txt). This module's original code is
 licensed under [Apache-2.0](LICENSE).
+
+The development `euf` package decides ground equality with uninterpreted
+sorts and total functions via sort-safe congruence closure and Boolean SAT.
+It exposes independently replayed models; it does not yet combine ground
+UF with integers, permissions, triggers or quantified theories.
