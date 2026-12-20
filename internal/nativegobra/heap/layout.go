@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/token"
 	"math/big"
+	"strings"
 )
 
 // Each set partition of the formals and a distinguished nil element has
@@ -30,14 +31,18 @@ type world struct {
 	layout           Layout
 	guard            *Expr
 	held, returned   [maxPointers + 1]big.Rat
+	entryReadable    [maxPointers + 1]bool
 	initial, current [maxPointers + 1]*Expr
 	result           *Expr
 	goals            *obligations
+	deferred         []invocation
+	invocation       token.Pos
+	scalars          []*Expr
 }
 
 type goalKey struct {
-	pos    token.Pos
-	reason string
+	pos, invocation token.Pos
+	reason          string
 }
 type obligations struct {
 	goals []Goal
@@ -45,18 +50,23 @@ type obligations struct {
 }
 
 func (s *source) lower() Function {
-	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: layouts(len(s.pointers))}
+	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: layouts(len(s.pointers)), Width: s.width, Dependencies: s.deps, Scalars: s.scalars}
 	selector := &Expr{Op: "var", Width: 8, Name: "$heap-layout"}
 	f.Inputs = append(f.Inputs, selector)
 	for i := range s.pointers {
-		f.Inputs = append(f.Inputs, &Expr{Op: "var", Name: fmt.Sprintf("$heap-entry-%d", i+1)})
+		f.Inputs = append(f.Inputs, &Expr{Op: "var", Width: s.width, Signed: s.width > 0, Name: fmt.Sprintf("$heap-entry-%d", i+1)})
 	}
+	var scalars []*Expr
+	for i := range s.scalars {
+		scalars = append(scalars, &Expr{Op: "var", Name: fmt.Sprintf("$heap-scalar-%d", i), Width: s.width, Signed: true})
+	}
+	f.Inputs = append(f.Inputs, scalars...)
 	goals := &obligations{slots: make(map[goalKey]int)}
 	feasible := truth(false)
 	for i, l := range f.Layouts {
-		w := world{source: s, layout: l, guard: boolTerm("eq", selector, &Expr{Op: "const", Width: 8, Bits: uint64(i)}), goals: goals}
-		copy(w.initial[1:], f.Inputs[1:])
-		w.initial[0] = truth(false) // placeholder for ill-defined paths; cannot prove those accesses
+		w := world{source: s, layout: l, guard: boolTerm("eq", selector, &Expr{Op: "const", Width: 8, Bits: uint64(i)}), goals: goals, scalars: scalars}
+		copy(w.initial[1:], f.Inputs[1:len(f.Pointers)+1])
+		w.initial[0] = &Expr{Op: "const", Width: s.width, Signed: s.width > 0} // placeholder for ill-defined paths; cannot prove those accesses
 		w.current = w.initial
 		precondition := w.run()
 		feasible = or(feasible, precondition)
@@ -83,9 +93,8 @@ func (w *world) run() *Expr {
 			pre = and(pre, w.eval(q.predicate, truth(true), q.pos, false))
 		}
 	}
-	for _, step := range w.source.steps {
-		w.execute(step)
-	}
+	w.guard = pre
+	w.body()
 	for _, q := range w.source.ensures {
 		w.ensure(q)
 	}
@@ -103,10 +112,31 @@ func (w *world) resources() bool {
 			return false
 		}
 	}
+	for i := range w.held {
+		w.entryReadable[i] = w.held[i].Sign() > 0
+	}
 	return true
 }
 
+func (w *world) body() {
+	for _, st := range w.source.steps {
+		w.execute(st)
+	}
+	for i := len(w.deferred) - 1; i >= 0; i-- {
+		w.invoke(w.deferred[i])
+	}
+}
+
 func (w *world) execute(st step) {
+	if st.call != nil {
+		capture := w.capture(st.call)
+		if st.call.deferred {
+			w.deferred = append(w.deferred, capture)
+		} else {
+			w.invoke(capture)
+		}
+		return
+	}
 	rhs := w.eval(st.rhs, truth(true), st.pos, true)
 	if st.target == -1 {
 		w.result = rhs
@@ -132,7 +162,11 @@ func (w *world) ensure(q clause) {
 }
 
 func (w *world) check(pos token.Pos, reason string, condition *Expr) {
-	key := goalKey{pos, reason}
+	key := goalKey{pos, w.invocation, reason}
+	if w.invocation.IsValid() {
+		pos = w.invocation
+		reason = "deferred/call body: " + reason
+	}
 	cond := not(and(w.guard, not(condition)))
 	if i, ok := w.goals.slots[key]; ok {
 		g := &w.goals.goals[i]
@@ -140,15 +174,31 @@ func (w *world) check(pos token.Pos, reason string, condition *Expr) {
 		return
 	}
 	w.goals.slots[key] = len(w.goals.goals)
-	w.goals.goals = append(w.goals.goals, Goal{Condition: cond, Reason: reason, Position: w.source.pos(pos)})
+	w.goals.goals = append(w.goals.goals, Goal{Condition: cond, Reason: reason, Position: w.source.pos(pos), ModelBoundary: strings.HasPrefix(reason, "outside finite heap specification:")})
 }
 
 func (w *world) eval(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 	switch v.op {
 	case "bool":
 		return truth(v.yes)
+	case "scalar":
+		return w.scalars[v.index]
+	case "int":
+		return &Expr{Op: "const", Width: v.width, Signed: true, Bits: v.bits}
 	case "result":
 		return w.result
+	case "add", "sub", "mul":
+		a, b := w.eval(v.left, path, pos, check), w.eval(v.right, path, pos, check)
+		reason := "heap integer overflow: " + v.op
+		if v.logical {
+			reason = "outside finite heap specification: " + v.op
+		}
+		if check {
+			w.check(pos, reason, not(and(path, not(boolTerm(v.op+"fits", a, b)))))
+		}
+		return &Expr{Op: v.op, Width: v.width, Signed: true, Exact: v.logical, Args: []*Expr{a, b}}
+	case "lt", "le", "gt", "ge":
+		return boolTerm(v.op, w.eval(v.left, path, pos, check), w.eval(v.right, path, pos, check))
 	case "read", "old":
 		return w.load(v, path, pos, check)
 	case "not":
@@ -184,7 +234,11 @@ func (w *world) load(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 			kind = "heap old read"
 		}
 		w.check(pos, kind+" requires nonnull pointer", not(and(path, truth(cell == 0))))
-		w.check(pos, kind+" requires positive permission", not(and(path, truth(cell != 0 && w.held[cell].Sign() == 0))))
+		positive := w.held[cell].Sign() > 0
+		if v.op == "old" {
+			positive = w.entryReadable[cell]
+		}
+		w.check(pos, kind+" requires positive permission", not(and(path, truth(cell != 0 && !positive))))
 	}
 	if v.op == "old" {
 		return w.initial[cell]

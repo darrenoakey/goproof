@@ -1,4 +1,4 @@
-// Package heap lowers a bounded, straight-line Gobra Boolean-cell fragment to
+// Package heap lowers a bounded straight-line Gobra scalar-cell fragment to
 // native verification conditions. It does not run a solver or certify a proof.
 package heap
 
@@ -22,6 +22,9 @@ type Function struct {
 	Inputs, Assumptions []*Expr
 	Goals               []Goal
 	Pointers            []string // source formal names in layout order
+	Width               int
+	Scalars             []string
+	Dependencies        []string
 	Layouts             []Layout // indexed by the first input, $heap-layout
 }
 
@@ -29,22 +32,24 @@ type Function struct {
 // A positive number i is associated with the input named $heap-entry-i.
 type Layout struct{ References []int }
 
-// Expr is an immutable native term. Width 0 denotes Boolean; Width 8 denotes
-// the unsigned synthetic layout index. Signed is always false.
+// Expr is an immutable native term. Width 0 denotes Boolean. The layout
+// index is unsigned 8-bit; integer cell values use their signed Go width.
 type Expr struct {
 	Op     string
 	Width  int
 	Signed bool
 	Bits   uint64
+	Exact  bool
 	Name   string
 	Args   []*Expr
 }
 
 // Goal is an obligation under all the function assumptions.
 type Goal struct {
-	Condition *Expr
-	Reason    string
-	Position  token.Position
+	Condition     *Expr
+	Reason        string
+	ModelBoundary bool
+	Position      token.Position
 }
 
 // Applicable selects functions with a syntactically pointer-typed formal.
@@ -62,27 +67,44 @@ func Applicable(fn *ast.FuncDecl) bool {
 // type checking and raw-file validation (including directives and annotation
 // markers). The caller must pass the file owning fn and not rewrite its AST.
 func Lower(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl) (Function, error) {
-	src := source{fset: fset, fn: fn, parameters: make(map[string]int)}
-	if !pkg.Complete() || fn.Body == nil {
-		return Function{}, src.fail(fn.Pos(), "requires a Go-checked function body")
+	return LowerForWidth(fset, pkg, file, fn, 64)
+}
+
+// LowerForWidth uses the selected compiler's int width.
+func LowerForWidth(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int) (Function, error) {
+	if width != 32 && width != 64 {
+		return Function{}, fmt.Errorf("%w: invalid machine int width %d", ErrUnsupported, width)
 	}
-	src.scope = pkg.Scope().Innermost(fn.Body.Lbrace)
-	if src.scope == nil {
-		return Function{}, src.fail(fn.Pos(), "missing checked function scope")
-	}
-	if err := src.signature(); err != nil {
-		return Function{}, err
-	}
-	if err := src.comments(file); err != nil {
-		return Function{}, err
-	}
-	if err := src.contract(); err != nil {
-		return Function{}, err
-	}
-	if err := src.body(); err != nil {
+	src, err := parseSource(fset, pkg, file, fn, width, true)
+	if err != nil {
 		return Function{}, err
 	}
 	return src.lower(), nil
+}
+
+func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, allowCalls bool) (*source, error) {
+
+	src := source{fset: fset, file: file, pkg: pkg, fn: fn, intWidth: width, allowCalls: allowCalls, parameters: make(map[string]int)}
+	if !pkg.Complete() || fn.Body == nil {
+		return nil, src.fail(fn.Pos(), "requires a Go-checked function body")
+	}
+	src.scope = pkg.Scope().Innermost(fn.Body.Lbrace)
+	if src.scope == nil {
+		return nil, src.fail(fn.Pos(), "missing checked function scope")
+	}
+	if err := src.signature(); err != nil {
+		return nil, err
+	}
+	if err := src.comments(file); err != nil {
+		return nil, err
+	}
+	if err := src.contract(); err != nil {
+		return nil, err
+	}
+	if err := src.body(); err != nil {
+		return nil, err
+	}
+	return &src, nil
 }
 
 func (s *source) pos(p token.Pos) token.Position { return s.fset.PositionFor(p, false) }

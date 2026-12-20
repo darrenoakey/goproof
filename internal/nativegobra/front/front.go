@@ -215,7 +215,7 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 		memory := make(map[*ast.FuncDecl]Function)
 		for _, decl := range file.Decls {
 			if d, ok := decl.(*ast.FuncDecl); ok && heap.Applicable(d) {
-				f, err := heap.Lower(fset, pkg, file, d)
+				f, err := heap.LowerForWidth(fset, pkg, file, d, width)
 				if err != nil {
 					return nil, err
 				}

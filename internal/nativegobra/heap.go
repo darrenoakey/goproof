@@ -24,12 +24,19 @@ func heapWitness(h *front.HeapLayout, values map[string]uint64) ([]Parameter, er
 		entries = append(entries, Parameter{Name: name, Value: label})
 		if !seen[cell] {
 			v, ok := values["$heap-entry-"+strconv.Itoa(cell)]
-			if !ok || v > 1 {
+			if !ok || h.Width == 0 && v > 1 {
 				return nil, fmt.Errorf("missing abstract entry state for %s", label)
 			}
-			entries = append(entries, Parameter{Name: "entry " + label, Value: strconv.FormatBool(v != 0)})
+			entries = append(entries, Parameter{Name: "entry " + label, Value: format(&front.Expr{Width: h.Width, Signed: h.Width > 0}, v)})
 			seen[cell] = true
 		}
+	}
+	for i, name := range h.Scalars {
+		v, ok := values["$heap-scalar-"+strconv.Itoa(i)]
+		if !ok {
+			return nil, fmt.Errorf("missing heap model scalar %s", name)
+		}
+		entries = append(entries, Parameter{Name: name, Value: format(&front.Expr{Width: h.Width, Signed: true}, v)})
 	}
 	return entries, nil
 }

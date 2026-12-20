@@ -4,13 +4,16 @@ import "github.com/darrenoakey/goproof/internal/nativegobra/heap"
 
 // HeapLayout describes an abstract heap model. It is not a concrete Go
 // argument tuple and its cells are identities, not physical addresses.
+// Scalars lists admitted source parameter names alongside that layout.
 type HeapLayout struct {
+	Width    int
 	Pointers []string
+	Scalars  []string
 	Layouts  [][]int // 0 denotes nil; positive numbers identify cells
 }
 
 func translateHeap(src heap.Function) Function {
-	f := Function{Name: src.Name, Position: src.Position, Heap: &HeapLayout{Pointers: src.Pointers}}
+	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Scalars: src.Scalars}}
 	for _, l := range src.Layouts {
 		f.Heap.Layouts = append(f.Heap.Layouts, l.References)
 	}
@@ -20,7 +23,7 @@ func translateHeap(src heap.Function) Function {
 		if y := seen[x]; y != nil {
 			return y
 		}
-		y := &Expr{Op: x.Op, Width: x.Width, Signed: x.Signed, Bits: x.Bits, Name: x.Name}
+		y := &Expr{Op: x.Op, Width: x.Width, Signed: x.Signed, Bits: x.Bits, Name: x.Name, Exact: x.Exact}
 		seen[x] = y
 		for _, a := range x.Args {
 			y.Args = append(y.Args, term(a))
@@ -34,7 +37,7 @@ func translateHeap(src heap.Function) Function {
 		f.Assumptions = append(f.Assumptions, term(a))
 	}
 	for _, g := range src.Goals {
-		f.Goals = append(f.Goals, Goal{Condition: term(g.Condition), Position: g.Position, Reason: g.Reason})
+		f.Goals = append(f.Goals, Goal{Condition: term(g.Condition), Position: g.Position, Reason: g.Reason, ModelBoundary: g.ModelBoundary})
 	}
 	return f
 }

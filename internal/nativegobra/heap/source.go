@@ -11,14 +11,25 @@ import (
 )
 
 const maxPointers = 3
+const maxScalars = 3
 
 // source holds a fully checked syntax fragment, independent of alias layouts.
 type source struct {
 	fset              *token.FileSet
+	file              *ast.File
+	pkg               *types.Package
+	intWidth          int
+	width             int
+	cellType          string
+	deps              []string
+	allowCalls        bool
 	fn                *ast.FuncDecl
 	scope             *types.Scope
 	parameters        map[string]int
 	pointers          []string
+	scalars           []string
+	scalarTypes       []string
+	pointerFormals    []bool
 	result            string
 	entryFramed       [maxPointers]bool
 	requires, ensures []clause
@@ -36,27 +47,67 @@ type step struct {
 	pos    token.Pos
 	target int // -1 sets the result
 	rhs    *value
+	call   *transfer
 }
 
 func (s *source) signature() error {
 	if s.fn.Recv != nil || s.fn.Type.TypeParams != nil {
 		return s.fail(s.fn.Pos(), "methods and generics")
 	}
+
 	for _, f := range s.fn.Type.Params.List {
-		ptr, ok := ast.Unparen(f.Type).(*ast.StarExpr)
-		if !ok || !s.isBool(ptr.X) || len(f.Names) == 0 {
-			return s.fail(f.Pos(), "all parameters must be named *bool")
+		ptr, pointer := ast.Unparen(f.Type).(*ast.StarExpr)
+		item := f.Type
+		if pointer {
+			item = ptr.X
+		}
+		id, ok := ast.Unparen(item).(*ast.Ident)
+		if !ok || len(f.Names) == 0 || s.lookup(id.Name) != types.Universe.Lookup(id.Name) {
+			return s.fail(f.Pos(), "heap parameters must be named scalar cells or integer values")
+		}
+		if pointer {
+			if id.Name != "bool" && id.Name != "int" && id.Name != "int64" {
+				return s.fail(f.Pos(), "unsupported heap cell type")
+			}
+			if s.cellType != "" && s.cellType != id.Name {
+				return s.fail(f.Pos(), "mixed cell types are unsupported")
+			}
+			s.cellType = id.Name
+			switch id.Name {
+			case "int":
+				s.width = s.intWidth
+			case "int64":
+				s.width = 64
+			}
+		} else if id.Name != "int" && id.Name != "int64" {
+			return s.fail(f.Pos(), "scalar heap arguments must be integer values")
 		}
 		for _, name := range f.Names {
 			if reserved(name.Name) {
 				return s.fail(name.Pos(), "reserved parameter name")
 			}
-			s.parameters[name.Name] = len(s.pointers)
-			s.pointers = append(s.pointers, name.Name)
+			if pointer {
+				index := len(s.pointers)
+				s.parameters[name.Name] = index
+				s.pointers = append(s.pointers, name.Name)
+				s.pointerFormals = append(s.pointerFormals, true)
+			} else {
+				s.pointerFormals = append(s.pointerFormals, false)
+				s.scalars = append(s.scalars, name.Name)
+				s.scalarTypes = append(s.scalarTypes, id.Name)
+			}
+		}
+	}
+	if len(s.scalars) > maxScalars {
+		return s.fail(s.fn.Pos(), "too many integer scalar heap parameters")
+	}
+	for _, typ := range s.scalarTypes {
+		if typ != s.cellType {
+			return s.fail(s.fn.Pos(), "heap scalar parameters must match integer cell type")
 		}
 	}
 	if len(s.pointers) == 0 || len(s.pointers) > maxPointers {
-		return s.fail(s.fn.Pos(), "need one to three named *bool parameters")
+		return s.fail(s.fn.Pos(), "need one to three named scalar pointer parameters")
 	}
 	return s.resultSignature()
 }

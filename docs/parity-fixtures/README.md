@@ -61,7 +61,8 @@ uninterpreted results, contracts, checked-mode dynamic bitwise operations,
 and ghost `integer` remain outside this slice.
 
 The scalar [defer controls](defer.md) are checked separately. They do not
-clear the pinned heap/defer row or change the strict denominator.
+clear the pinned heap/defer row or change the strict denominator. See also
+the [integer heap and permission-transfer controls](integer-heap.md).
 
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and

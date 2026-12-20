@@ -31,7 +31,7 @@ func TestRefusesUnsupported(t *testing.T) {
 		"old not framed by result guard": "// @ ensures value || old(*p)\nfunc F(p *bool) (value bool) { return true }",
 		"block annotation":               "/* @ requires false */\n// @ ensures true\nfunc F(p *bool) {}",
 
-		"wrong pointee":           "// @ ensures true\nfunc F(p *int) {}",
+		"wrong pointee":           "// @ ensures true\nfunc F(p *string) {}",
 		"unsafe store shape":      "// @ ensures true\nfunc F(p *bool) { p = nil }",
 		"control flow":            "// @ ensures true\nfunc F(p *bool) { if *p {} }",
 		"local alias":             "// @ ensures true\nfunc F(p *bool) { q := p; *q = true }",
