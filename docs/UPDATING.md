@@ -1,5 +1,8 @@
 # Versions, pins, provenance and updates
 
+> This records how the superseded JVM-backed v0.1.0 selected upstream pins.
+> Do not use it to start a new install or release; see the [native preview](NATIVE.md).
+
 ## Pinned toolchain (GoProof v0.1.0)
 
 | Component | Version | Fetched from | Verified by |

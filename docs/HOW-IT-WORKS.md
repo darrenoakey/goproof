@@ -1,5 +1,8 @@
 # How GoProof works
 
+> This describes the historical JVM-backed v0.1.0 implementation. See the
+> [native preview architecture and limits](NATIVE.md) for the all-Go port.
+
 GoProof is a single Go program that wraps three upstream tools it installs and pins:
 [Gobra](https://github.com/viperproject/gobra) (the Go verifier from the Viper project at ETH Zurich),
 a Java 21 runtime (Eclipse Temurin) to run it, and the [Z3](https://github.com/Z3Prover/z3) SMT solver.

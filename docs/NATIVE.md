@@ -7,12 +7,19 @@ No Java, Z3, cgo, foreign solver, or shell is required at runtime. It uses the
 Go toolchain (`go env` and `go list`) for package selection and real standard
 library types. Use the same Go version to build and run it, on a 64-bit host.
 
+Use the explicit prerelease version; the root module's `@latest` still
+selects the historical JVM-backed v0.1.0. See [install/PATH help](INSTALL.md).
+
 ```sh
 go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
-# From an unpacked copy of the same tagged source:
-go run ./cmd/goproof-native -dir examples/timeout/fixed
-go run ./cmd/goproof-native -dir examples/timeout/broken
-go run ./cmd/goproof-native -dir examples/native-ranking
+```
+
+From an unpacked copy of the `v0.2.0-alpha.1` source, run the installed command:
+
+```sh
+goproof-native -dir examples/timeout/fixed
+goproof-native -dir examples/timeout/broken
+goproof-native -dir examples/native-ranking
 ```
 
 The first and third checks exit 0, proving the stated contracts for every
