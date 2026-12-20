@@ -19,10 +19,7 @@ refute an intentionally wrong arm. Refused controls include conditional
 requires/resources, malformed ternaries, loops even in dead branches, raw
 assertions, detached specs and executable ternaries.
 
-The original untouched `defer-simple-01.gobra` now gets past `?:` at `55:33`.
-It is still unsupported: the raw executable type check stops at `68:7`
-(`n := 2` redeclares an existing local). The native fragment also does not
-model mutable captured scalar locals, dead statements after an explicit
-return, or unchecked mathematical integer heap arithmetic. None of those
-limits was bypassed to get a match. The unchanged strict inventory remains
-18/25 matched, seven unsupported (exit 1).
+The [raw lexical scope increment](raw-heap-scope.md) also removes the former
+`68:7` Go-typing blocker without changing the original fixture. The complete
+fixture is still outside the checked heap fragment. The unchanged strict
+inventory remains 18/25 matched, seven unsupported (exit 1).

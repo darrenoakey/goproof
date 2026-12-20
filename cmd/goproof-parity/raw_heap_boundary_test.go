@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestPinnedDeferParsesConditionalButDoesNotPromoteUnsupportedLocalDeclaration(t *testing.T) {
+func TestPinnedDeferScopesPassButUncheckedHeapStillRefuses(t *testing.T) {
 	c, err := loadCorpus(os.DirFS(fixtureRoot))
 	if err != nil {
 		t.Fatal(err)
@@ -17,8 +17,8 @@ func TestPinnedDeferParsesConditionalButDoesNotPromoteUnsupportedLocalDeclaratio
 			continue
 		}
 		r := replayCase(context.Background(), f)
-		if r.Status != unsupported || len(r.Observed) != 0 || !strings.Contains(r.Detail, "reference/defer-simple-01.gobra:68:7:") || !strings.Contains(r.Detail, "no new variables on left side of :=") {
-			t.Fatalf("raw condition must parse without rewriting unsupported local declarations: %s: %s", r.Status, r.Detail)
+		if r.Status != unsupported || len(r.Observed) != 0 || !strings.Contains(r.Detail, "reference/defer-simple-01.gobra:8:9:") || !strings.Contains(r.Detail, "raw integer heap requires --overflow") {
+			t.Fatalf("raw scope lowering must not promote unsupported unchecked heap: %s: %s", r.Status, r.Detail)
 		}
 		return
 	}

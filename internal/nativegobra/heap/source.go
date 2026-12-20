@@ -23,6 +23,7 @@ type source struct {
 	deps              []string
 	allowCalls        bool
 	raw               *RawContracts
+	info              *types.Info
 	fn                *ast.FuncDecl
 	scope             *types.Scope
 	parameters        map[string]int
@@ -51,6 +52,7 @@ type step struct {
 	rhs    *value
 	call   *transfer
 	branch *heapBranch
+	local  types.Object
 	exit   bool
 }
 

@@ -54,6 +54,9 @@ func loadRawHeap(fset *token.FileSet, file *ast.File, specs map[int][]specificat
 		if !ok || fn.Recv != nil || fn.Body == nil || !heap.Applicable(fn) || fn.Name.Name == "init" || fn.Name.Name == "_" || fn.Name.Name == "true" || fn.Name.Name == "false" || gobraScalarType(fn.Name.Name, true) {
 			return nil, unsupported(pos(decl.Pos()), "raw heap requires a homogeneous package of ordinary pointer functions")
 		}
+		if err := lowerRawHeapShortLocals(fset, fn.Body); err != nil {
+			return nil, err
+		}
 		where := pos(fn.Pos()).Offset
 		for _, q := range specs[where] {
 			if q.kind != "requires" && q.kind != "ensures" {
@@ -67,13 +70,14 @@ func loadRawHeap(fset *token.FileSet, file *ast.File, specs map[int][]specificat
 		return nil, unsupported(pos(file.Pos()), "detached raw heap specification")
 	}
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
-	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, typeInfo())
+	info := typeInfo()
+	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
 	if err != nil {
 		return nil, err
 	}
 	p := &Program{Package: pkg.Name(), Files: []string{name}}
 	for _, decl := range file.Decls {
-		f, err := heap.LowerRaw(fset, pkg, file, decl.(*ast.FuncDecl), width, contracts)
+		f, err := heap.LowerRaw(fset, pkg, file, decl.(*ast.FuncDecl), width, contracts, info)
 		if err != nil {
 			return nil, err
 		}

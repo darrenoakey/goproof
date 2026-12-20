@@ -17,6 +17,7 @@ type value struct {
 	logical     bool
 	left, right *value
 	condition   *value
+	local       types.Object
 }
 
 type exprContext struct {
@@ -92,6 +93,12 @@ func (s *source) expression(e ast.Expr, c exprContext, depth int) (*value, error
 }
 
 func (s *source) identifier(x *ast.Ident, c exprContext) (*value, error) {
+	if c.framed == nil && s.info != nil {
+		if v, ok := s.info.Uses[x].(*types.Var); ok && s.isLocal(v, x.Name) {
+			return &value{op: "local", local: v, width: s.width}, nil
+		}
+	}
+
 	if i, ok := s.parameters[x.Name]; ok {
 		return &value{op: "ref", ptr: true, index: i}, nil
 	}
@@ -257,6 +264,12 @@ func (s *source) block(block *ast.BlockStmt, depth int) ([]step, error) {
 				}
 			}
 			s.steps = append(s.steps, step{pos: x.Pos(), branch: &br})
+		case *ast.BlockStmt:
+			inner, err := s.block(x, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			s.steps = append(s.steps, inner...)
 		case *ast.AssignStmt:
 			if err := s.store(x); err != nil {
 				return nil, err
@@ -298,6 +311,9 @@ func (s *source) returnValue(x *ast.ReturnStmt) error {
 func (s *source) store(x *ast.AssignStmt) error {
 	if len(x.Lhs) != 1 || len(x.Rhs) != 1 {
 		return s.fail(x.Pos(), "only single-cell stores are supported")
+	}
+	if id, ok := x.Lhs[0].(*ast.Ident); ok && s.info != nil {
+		return s.storeLocal(x, id)
 	}
 	dst, ok := ast.Unparen(x.Lhs[0]).(*ast.StarExpr)
 	if !ok {
@@ -353,4 +369,37 @@ func (s *source) intLiteral(lit *ast.BasicLit, c exprContext, negative bool) (*v
 		bits &= (1 << 32) - 1
 	}
 	return &value{op: "int", width: s.width, bits: bits}, nil
+}
+
+// Deliberately exclude parameter/result rebinding, addresses and noncell
+// types. A local shadowing a formal is outside this slice, not captured by
+// the fallback name lookup. The compiler resolves every accepted local.
+func (s *source) isLocal(v *types.Var, name string) bool {
+	if s.lookup(name) == v || s.cellType == "" {
+		return false
+	}
+	return v.Type() == types.Universe.Lookup(s.cellType).Type()
+}
+
+func (s *source) storeLocal(x *ast.AssignStmt, id *ast.Ident) error {
+	pos := x.Pos()
+	if x.Tok != token.ASSIGN && x.Tok != token.DEFINE {
+		return s.fail(pos, "raw heap locals support only ordinary/short assignment")
+	}
+	if reserved(id.Name) || s.lookup(id.Name) != nil {
+		return s.fail(pos, "raw heap mutable locals cannot bind or shadow a formal or reserved name")
+	}
+	v, ok := s.info.ObjectOf(id).(*types.Var)
+	if !ok || !s.isLocal(v, id.Name) {
+		return s.fail(pos, "raw heap local type must match the scalar cell type")
+	}
+	rhs, err := s.expression(x.Rhs[0], exprContext{}, 0)
+	if err != nil {
+		return err
+	}
+	if rhs.ptr || rhs.width != s.width {
+		return s.fail(pos, "raw heap local initializer must match its scalar type")
+	}
+	s.steps = append(s.steps, step{pos: pos, local: v, rhs: rhs})
+	return nil
 }

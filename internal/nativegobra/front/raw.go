@@ -300,6 +300,9 @@ func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) 
 			}
 		default:
 			allowedInteger := (checkedInteger || mode.heap) && gobraIntToken(t)
+			if mode.heap && t.tok == token.VAR {
+				continue
+			}
 			allowedConstant := hasConst && rawConstantToken(t)
 			if mode.opaque && (rawConstantToken(t) || opaqueOperator(t.tok) != token.ILLEGAL) {
 				continue

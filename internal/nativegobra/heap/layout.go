@@ -3,6 +3,8 @@ package heap
 import (
 	"fmt"
 	"go/token"
+	"go/types"
+	"maps"
 	"math/big"
 	"strings"
 )
@@ -38,6 +40,7 @@ type world struct {
 	deferred         []invocation
 	invocation       token.Pos
 	exited           bool
+	locals           map[types.Object]*Expr
 	scalars          []*Expr
 }
 
@@ -125,6 +128,7 @@ func (w *world) resources() bool {
 // layouts, and invocation plans are immutable and safe to share.
 func (w *world) clone() *world {
 	out := *w
+	out.locals = maps.Clone(w.locals)
 	out.deferred = append([]invocation(nil), w.deferred...)
 	for i := range w.held {
 		out.held[i] = big.Rat{}
@@ -185,6 +189,13 @@ func (w *world) execute(st step) {
 		return
 	}
 	rhs := w.eval(st.rhs, truth(true), st.pos, true)
+	if st.local != nil {
+		if w.locals == nil {
+			w.locals = make(map[types.Object]*Expr)
+		}
+		w.locals[st.local] = rhs
+		return
+	}
 	cell := w.layout.References[st.target]
 	w.check(st.pos, "heap write requires nonnull pointer", truth(cell != 0))
 	w.check(st.pos, "heap write requires full permission", truth(cell == 0 || w.held[cell].Cmp(big.NewRat(1, 1)) == 0))
@@ -224,6 +235,8 @@ func (w *world) eval(v *value, path *Expr, pos token.Pos, check bool) *Expr {
 	switch v.op {
 	case "bool":
 		return truth(v.yes)
+	case "local":
+		return w.locals[v.local]
 	case "conditional":
 		cond := w.eval(v.condition, path, pos, check)
 		yes := w.eval(v.left, and(path, cond), pos, check)

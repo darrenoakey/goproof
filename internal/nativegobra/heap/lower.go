@@ -75,7 +75,7 @@ func LowerForWidth(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *
 	if width != 32 && width != 64 {
 		return Function{}, fmt.Errorf("%w: invalid machine int width %d", ErrUnsupported, width)
 	}
-	src, err := parseSource(fset, pkg, file, fn, width, true, nil)
+	src, err := parseSource(fset, pkg, file, fn, width, true, nil, nil)
 	if err != nil {
 		return Function{}, err
 	}
@@ -97,20 +97,20 @@ type RawContracts struct {
 
 // LowerRaw uses the same checker as annotations without treating raw Gobra's
 // unchecked integer semantics as checked Go arithmetic.
-func LowerRaw(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, raw *RawContracts) (Function, error) {
+func LowerRaw(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, raw *RawContracts, info *types.Info) (Function, error) {
 	if raw == nil || width != 32 && width != 64 {
 		return Function{}, fmt.Errorf("%w: missing raw contract context or unsupported width", ErrUnsupported)
 	}
-	src, err := parseSource(fset, pkg, file, fn, width, true, raw)
+	src, err := parseSource(fset, pkg, file, fn, width, true, raw, info)
 	if err != nil {
 		return Function{}, err
 	}
 	return src.lower(), nil
 }
 
-func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, allowCalls bool, raw *RawContracts) (*source, error) {
+func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, allowCalls bool, raw *RawContracts, info *types.Info) (*source, error) {
 
-	src := source{fset: fset, file: file, pkg: pkg, fn: fn, intWidth: width, allowCalls: allowCalls, raw: raw, parameters: make(map[string]int)}
+	src := source{fset: fset, file: file, pkg: pkg, fn: fn, intWidth: width, allowCalls: allowCalls, raw: raw, info: info, parameters: make(map[string]int)}
 	if !pkg.Complete() || fn.Body == nil {
 		return nil, src.fail(fn.Pos(), "requires a Go-checked function body")
 	}

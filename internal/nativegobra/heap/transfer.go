@@ -39,7 +39,7 @@ func (s *source) addTransfer(call *ast.CallExpr, deferred bool, pos token.Pos) e
 	if decl == nil || decl == s.fn {
 		return s.fail(pos, "heap calls require a nonrecursive definition in the same file")
 	}
-	target, err := parseSource(s.fset, s.pkg, s.file, decl, s.intWidth, false, s.raw)
+	target, err := parseSource(s.fset, s.pkg, s.file, decl, s.intWidth, false, s.raw, s.info)
 	if err != nil {
 		return err
 	}
