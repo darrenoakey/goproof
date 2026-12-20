@@ -52,3 +52,10 @@ engine instead of failing Go's narrower literal typing. A regression proves
 the safe range and rejects the overflowing intermediate multiplication. The
 unchanged complete fixtures are still refused at unsupported pure/aggregate
 constructs; neither is counted as matched.
+
+Checked raw `pure func` is supported for one scalar, side-effect-free return
+expression. Guarded and overflowing `int8` pure-body controls pass and fail
+respectively. The first unsupported site in the complete `overflow_int32`
+original is now its bodyless pure declaration; pure methods, abstract calls
+and aggregates remain unsupported. This is progress within the fixture, not
+an additional matched row.

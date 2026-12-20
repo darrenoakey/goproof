@@ -63,6 +63,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		return loadOpaqueRaw(fset, file, specs, assertions, width)
 	}
 	hasConst, constOnly := rawConstScope(file)
+	if err := validateRawPure(fset, file, specs); err != nil {
+		return nil, err
+	}
 	marks := make(map[*ast.EmptyStmt]specification)
 	if err := validateGobraAST(fset, file, assertions, marks, options.Overflow); err != nil {
 		return nil, err
@@ -247,6 +250,15 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 			i = j - 1 // Process the separator or closing brace on the next iteration.
 			continue
 		}
+		if checkedInteger && t.tok == token.IDENT && t.lit == "pure" {
+			if depth != 0 || i == 0 || ts[i-1].tok != token.SEMICOLON || i+1 >= len(ts) || ts[i+1].tok != token.FUNC || ts[i+1].pos.Line != t.pos.Line {
+				return nil, nil, nil, unsupported(t.pos, "raw pure modifier must directly precede a top-level function")
+			}
+			pending = append(pending, specification{kind: "pure", pos: t.pos})
+			copy(body[t.pos.Offset:t.pos.Offset+len(t.lit)], "    ")
+			continue
+		}
+
 		if len(pending) > 0 && t.tok != token.SEMICOLON {
 			if depth != 0 || t.tok != token.FUNC {
 				return nil, nil, nil, unsupported(pending[0].pos, "raw contract must immediately precede an ordinary function")
@@ -387,7 +399,7 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 		case *ast.FuncDecl:
 			if x.Body == nil || x.Recv != nil || x.Type.TypeParams != nil {
 				fail(x, "raw Gobra requires an ordinary body-bearing function")
-			} else if x.Name.Name == "bool" || x.Name.Name == "true" || x.Name.Name == "false" {
+			} else if gobraScalarType(x.Name.Name, true) || x.Name.Name == "true" || x.Name.Name == "false" {
 				fail(x.Name, "reserved name in raw Boolean scalar code")
 			}
 		case *ast.Field:
