@@ -86,14 +86,15 @@ func (l *lowerer) call(call *ast.CallExpr, s *state) (*Expr, error) {
 	}
 	result := sig.Results().At(0)
 	shape, ok := scalarWidth(result.Type(), l.intWidth)
-	if !ok || result.Name() == "" || result.Name() == "_" {
+	inlinePure := d.raw != nil && d.raw.pureBoolean
+	if !ok || (result.Name() == "" && !inlinePure) || result.Name() == "_" {
 		return nil, unsupported(pos, "call to %s requires a named scalar result", id.Name)
 	}
 	requires, ensures, err := l.calls.clauses(d, sig.Params())
 	if err != nil {
 		return nil, err
 	}
-	if len(ensures) == 0 {
+	if len(ensures) == 0 && !inlinePure {
 		return nil, unsupported(pos, "call to %s requires a checked postcondition", id.Name)
 	}
 	ev := l.evaluation(*s)
@@ -113,6 +114,14 @@ func (l *lowerer) call(call *ast.CallExpr, s *state) (*Expr, error) {
 	l.dependencies[fn.Name()] = true
 	if err := l.applyCallClauses(s, id.Name, pos, values, requires, true); err != nil {
 		return nil, err
+	}
+	if inlinePure {
+		l.function.HasInlinePureCalls = true
+		// Only the validated total source expression is used here. No
+		// ensures or otherwise unproved summary becomes a caller premise.
+		ret := d.fn.Body.List[0].(*ast.ReturnStmt)
+		body := evaluation{intWidth: l.intWidth, info: l.info, values: values, position: l.position, record: l.goal}
+		return body.expr(ret.Results[0], s.path)
 	}
 	out := term("var", shape)
 	// This prefix cannot appear in a Go identifier and is distinct from user

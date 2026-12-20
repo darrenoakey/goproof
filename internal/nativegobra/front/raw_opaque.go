@@ -146,7 +146,11 @@ func opaqueAssertMarker(spec specification, at token.Pos) (ast.Stmt, error) {
 		if id, ok := n.(*ast.Ident); ok && !seen[id.Name] && !gobraScalarType(id.Name, true) && id.Name != "true" && id.Name != "false" {
 			seen[id.Name] = true
 			lhs = append(lhs, &ast.Ident{NamePos: at, Name: "_"})
-			rhs = append(rhs, &ast.Ident{NamePos: at, Name: id.Name})
+			// Compare the scalar to itself: assigning an untyped large
+			// integer directly to _ would force default machine int.
+			lhsName := &ast.Ident{NamePos: at, Name: id.Name}
+			rhsName := &ast.Ident{NamePos: at, Name: id.Name}
+			rhs = append(rhs, &ast.BinaryExpr{X: lhsName, OpPos: at, Op: token.EQL, Y: rhsName})
 		}
 		return true
 	})

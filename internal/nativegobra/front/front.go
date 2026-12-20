@@ -95,6 +95,8 @@ type Function struct {
 
 	Dependencies       []string // All direct callees whose bodies must be proved first.
 	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.
+	RawPureBoolean     bool     // Validated side-effect-free raw Boolean return.
+	HasInlinePureCalls bool     // No modular summary is used if CallResults is empty.
 	ExactCallContracts bool     // Requires exact evaluation of instantiated clauses.
 }
 

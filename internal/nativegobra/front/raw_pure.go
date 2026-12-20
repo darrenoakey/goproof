@@ -9,7 +9,7 @@ import (
 // bodies, not a trusted declaration or a promise about an invoked function.
 // These bodies go through the same full checked scalar proof as impure raw
 // functions and can never escape an overflow obligation.
-func validateRawPure(fset *token.FileSet, file *ast.File, all map[int][]specification) error {
+func validateRawPure(fset *token.FileSet, file *ast.File, all map[int][]specification, pure map[int]bool, checked bool) error {
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok {
@@ -30,6 +30,12 @@ func validateRawPure(fset *token.FileSet, file *ast.File, all map[int][]specific
 		ret, ok := fn.Body.List[0].(*ast.ReturnStmt)
 		if !ok || len(ret.Results) != 1 || !pureRawExpr(ret.Results[0]) {
 			return unsupported(pos, "raw pure functions require a single expression return without calls or effects")
+		}
+		if !checked {
+			if !booleanPureSignature(fn) {
+				return unsupported(pos, "unchecked raw pure functions require Boolean parameters and result")
+			}
+			pure[off] = true
 		}
 		all[off] = specs[:len(specs)-1]
 	}
@@ -54,4 +60,70 @@ func pureRawExpr(e ast.Expr) bool {
 		return valid
 	})
 	return valid
+}
+
+func booleanPureSignature(fn *ast.FuncDecl) bool {
+	scalarBool := func(e ast.Expr) bool { id, ok := e.(*ast.Ident); return ok && id.Name == "bool" }
+	if fn.Type.Results.NumFields() != 1 || !scalarBool(fn.Type.Results.List[0].Type) {
+		return false
+	}
+	for _, f := range fn.Type.Params.List {
+		if !scalarBool(f.Type) || len(f.Names) == 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// Assertions were replaced by empty statements before Go checking. Make
+// their local reads visible to go/types without changing verifier execution;
+// the original terms themselves are checked after restoring the AST.
+func markRawAssertionReads(fset *token.FileSet, file *ast.File, marks map[*ast.EmptyStmt]specification) (func(), error) {
+	type replacement struct {
+		block    *ast.BlockStmt
+		index    int
+		original ast.Stmt
+	}
+	var saved []replacement
+	var failure error
+	ast.Inspect(file, func(n ast.Node) bool {
+		if failure != nil {
+			return false
+		}
+		b, ok := n.(*ast.BlockStmt)
+		if !ok {
+			return true
+		}
+		for i, st := range b.List {
+			e, ok := st.(*ast.EmptyStmt)
+			if !ok {
+				continue
+			}
+			spec, marked := marks[e]
+			if !marked {
+				continue
+			}
+			// Separate annotation keywords and implication from the Go AST
+			// before the marker extracts variable names.
+			text, err := goContract(spec.arg)
+			if err != nil {
+				failure = unsupported(fset.PositionFor(st.Pos(), false), "%v", err)
+				return false
+			}
+			spec.arg = text
+			replacementStmt, err := opaqueAssertMarker(spec, st.Pos())
+			if err != nil {
+				failure = err
+				return false
+			}
+			saved = append(saved, replacement{b, i, st})
+			b.List[i] = replacementStmt
+		}
+		return true
+	})
+	return func() {
+		for _, r := range saved {
+			r.block.List[r.index] = r.original
+		}
+	}, failure
 }

@@ -45,6 +45,18 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 	}
 	active[name] = true
 	defer delete(active, name)
+	var early *Outcome
+	if f.HasInlinePureCalls && len(f.CallResults) == 0 {
+		// All calls in this body use checked source expressions, not
+		// modular summaries. The first failed ordered obligation is safe
+		// to examine before dependencies; only a concrete call-requires
+		// counterexample is returned early. Success is still dependency-gated.
+		out := proveBody(ctx, f)
+		if out.Status == "counterexample" && out.Callee != "" {
+			return out
+		}
+		early = &out
+	}
 	for _, dep := range f.Dependencies {
 		out := p.prove(ctx, dep, active)
 		if out.Status != "proved" {
@@ -58,7 +70,12 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			}
 		}
 	}
-	out := proveBody(ctx, f)
+	var out Outcome
+	if early != nil {
+		out = *early
+	} else {
+		out = proveBody(ctx, f)
+	}
 	if out.Status == "proved" {
 		p.proved[name] = out
 	}

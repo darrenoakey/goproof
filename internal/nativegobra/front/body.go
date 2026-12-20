@@ -52,6 +52,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	d := calls.defs[obj]
 	raw := d.raw
 	l.rawChecked = raw != nil && raw.checkedInteger
+	l.function.RawPureBoolean = raw != nil && raw.pureBoolean
 	l.callerHasLoop = d.hasLoop
 	sig := obj.Type().(*types.Signature)
 	if sig.Variadic() || (raw == nil && sig.Results().Len() == 0) {
@@ -73,7 +74,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	for i := 0; i < l.results.Len(); i++ {
 		v := l.results.At(i)
 		s, ok := scalarWidth(v.Type(), l.intWidth)
-		if !ok || v.Name() == "_" || (v.Name() == "" && !l.rawChecked) {
+		if !ok || v.Name() == "_" || (v.Name() == "" && !l.rawChecked && !l.function.RawPureBoolean) {
 			return Function{}, unsupported(p, "unsupported result %q of type %v; scalar named results required", v.Name(), v.Type())
 		}
 		initial.values[v] = term("const", s)
@@ -172,6 +173,27 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 			// well-definedness and truth have preceding goals of their own.
 			s.path = and(s.path, cond)
 		}
+	case *ast.ExprStmt:
+		call, ok := ast.Unparen(x.X).(*ast.CallExpr)
+		if !ok {
+			return nil, unsupported(pos, "unsupported statement %T", stmt)
+		}
+		id, ok := call.Fun.(*ast.Ident)
+		if !ok {
+			return nil, unsupported(pos, "unsupported statement %T", stmt)
+		}
+		fn, _ := l.info.Uses[id].(*types.Func)
+		def := l.calls.defs[fn]
+		if def == nil || def.raw == nil || !def.raw.pureBoolean {
+			return nil, unsupported(pos, "unsupported statement: only raw pure Boolean results may be discarded")
+		}
+		value, err := l.call(call, &s)
+		if err != nil {
+			return nil, err
+		}
+		if err := l.goal(s.path, Goal{Condition: boolean("eq", value, value), Reason: "discarded pure result defined", Position: pos}); err != nil {
+			return nil, err
+		}
 	case *ast.BlockStmt:
 		return l.block(x.List, []state{s})
 	case *ast.IfStmt:
@@ -263,6 +285,13 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 		want, _ := scalarWidth(v.Type(), l.intWidth)
 		if value.shape() != want {
 			return unsupported(l.position(x.Pos()), "return value shape mismatch")
+		}
+		if l.function.RawPureBoolean && len(l.ensures) == 0 {
+			// Its return is a checked, total Boolean term, not a guessed
+			// value. Nonvacuity is still checked before this obligation.
+			if err := l.goal(s.path, Goal{Condition: boolean("eq", value, value), Reason: "pure return defined", Position: l.position(x.Pos())}); err != nil {
+				return err
+			}
 		}
 		post[v] = value
 	}

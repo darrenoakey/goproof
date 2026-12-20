@@ -15,7 +15,7 @@ engine was used. Failing summary-only checks do not establish a Go bug.
 | Supported raw Boolean call and concrete `precondition_error` vs assertion | Native replay distinguishes the diagnostics and checks both definitions | `cmd/goproof-parity/calls_test.go` (self-contained tests, not upstream evidence) |
 | Raw `--overflow --int32` modular call with a mathematical requires larger than a machine word | Both caller and callee proved using target-width scalar values plus exact logical arithmetic | `TestRawModularReplayUsesSelectedIntegerWidth` |
 | Loop in caller or callee | Unsupported; no claims about modular calls composed with loop induction or termination | `TestModularCallsDoNotComposeWithLoopInduction` |
-| Pinned `ref-unused-result` | Still unsupported: `pure`, unnamed result, discarded-result statement, and inconsistent requires are outside this slice | `reference/unused-result.gobra`; original acceptance manifest remains pinned |
+| Pinned `ref-unused-result` | Matches both annotated call-precondition failures (lines 15 and 21); the infeasible pure entry is reported as a non-proof. | `reference/unused-result.gobra`, `cmd/goproof-parity/pure_call_test.go`; original manifest and source unchanged |
 
 Reproduce using the temporary local solver `-modfile` documented in `AGENTS.md`:
 
@@ -23,3 +23,13 @@ Reproduce using the temporary local solver `-modfile` documented in `AGENTS.md`:
 GOMAXPROCS=1 GOWORK=off CGO_ENABLED=0 go test -p=1 -parallel=1 -modfile "$modfile" \
   ./cmd/goproof-native ./cmd/goproof-parity ./internal/...
 ```
+
+Unchecked raw pure Boolean functions must have one side-effect-free return
+expression. Calls evaluate actual arguments and check `requires` first; a
+discarded result is never an excuse to skip evaluation. The native frontend
+uses the checked expression, not an assumed `ensures`, as the value. A
+concrete precondition failure may be reported before dependency proof only
+when no abstract call summary contributed to the body. Positive callers
+remain dependency-gated. In the negative reference report, infeasibility
+of the exact named callee is distinct from both proof and an inconclusive
+solver run; it cannot match a success expectation or an unrelated failure.

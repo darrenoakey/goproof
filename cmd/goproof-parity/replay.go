@@ -36,11 +36,12 @@ func (p position) validFor(file string) bool {
 }
 
 type functionResult struct {
-	Function string   `json:"function"`
-	Verdict  string   `json:"verdict"`
-	Position position `json:"position"`
-	Reason   string   `json:"reason,omitempty"`
-	Callee   string   `json:"callee,omitempty"`
+	Function            string   `json:"function"`
+	Verdict             string   `json:"verdict"`
+	Position            position `json:"position"`
+	Reason              string   `json:"reason,omitempty"`
+	Callee              string   `json:"callee,omitempty"`
+	InfeasiblePureEntry bool     `json:"infeasible_pure_entry,omitempty"`
 }
 
 type nativeDiagnostic struct {
@@ -137,11 +138,12 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		if pos.File == name {
 			pos.File = f.Path
 		}
-		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee})
+		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry})
 	}
 	for _, out := range r.Observed {
 		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample
-		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle {
+		infeasibleNegative := isObservedInfeasibleCall(f.Reference, out, r.Observed)
+		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle && !infeasibleNegative {
 			return finish(unknown, fmt.Sprintf("%s: %s (%s)", out.Function, out.Verdict, out.Reason))
 		}
 	}
@@ -184,7 +186,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 	}
 	remaining := append([]diagnostic(nil), r.Diagnostics...)
 	for _, got := range observed {
-		if got.Verdict == proved {
+		if got.Verdict == proved || isObservedInfeasibleCall(r, got, observed) {
 			continue
 		}
 		idx := -1
@@ -300,4 +302,20 @@ func compareTypeErrors(f fixture, observed []nativeDiagnostic) (string, string) 
 		}
 	}
 	return matched, fmt.Sprintf("all %d pinned constant type-error sites matched", len(wants))
+}
+
+// A solver-proven infeasible pure entry does not become a proof. The
+// reference expects caller diagnostics, not an error within that definition.
+// Account for it only when a real negative names that exact callee; the
+// reference comparison still requires the exact kind, site and multiplicity.
+func isObservedInfeasibleCall(r *reference, got functionResult, all []functionResult) bool {
+	if r == nil || r.Verdict != "verification-failure" || got.Verdict != unknown || !got.InfeasiblePureEntry {
+		return false
+	}
+	for _, caller := range all {
+		if caller.Verdict == counterexample && caller.Callee == got.Function && actualDiagnostic(caller) == "precondition_error" {
+			return true
+		}
+	}
+	return false
 }

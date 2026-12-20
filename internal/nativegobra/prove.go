@@ -17,14 +17,15 @@ import (
 // Outcome is a verdict for one function. Parameters are a validated source-term
 // model; AbstractModel is not a concrete source input or execution witness.
 type Outcome struct {
-	Status            string
-	Reason            string
-	Position          token.Position
-	Parameters        []Parameter
-	AbstractModel     []Parameter
-	AbstractModelKind string
-	Callee            string // Callee whose requires failed, if applicable.
-	BlockedBy         string // Immediate dependency preventing proof.
+	Status              string
+	Reason              string
+	Position            token.Position
+	Parameters          []Parameter
+	AbstractModel       []Parameter
+	AbstractModelKind   string
+	Callee              string // Callee whose requires failed, if applicable.
+	BlockedBy           string // Immediate dependency preventing proof.
+	InfeasiblePureEntry bool   // Solver-established inconsistency, never proof.
 }
 
 // Parameter is an input assignment in the source type's interpretation.
@@ -70,7 +71,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		return unknown(err, f.Position)
 	}
 	if r.Status != solver.SAT {
-		return unknown(fmt.Errorf("requires clauses have no satisfying input"), f.Position)
+		out := unknown(fmt.Errorf("requires clauses have no satisfying input"), f.Position)
+		out.InfeasiblePureEntry = r.Status == solver.UNSAT && f.RawPureBoolean
+		return out
 	}
 	for _, g := range f.Goals {
 		violation := &bv.Expr{Op: "not", Args: []*bv.Expr{convert(x, g.Condition)}}

@@ -63,7 +63,8 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		return loadOpaqueRaw(fset, file, specs, assertions, width)
 	}
 	hasConst, constOnly := rawConstScope(file)
-	if err := validateRawPure(fset, file, specs); err != nil {
+	pure := make(map[int]bool)
+	if err := validateRawPure(fset, file, specs, pure, options.Overflow); err != nil {
 		return nil, err
 	}
 	marks := make(map[*ast.EmptyStmt]specification)
@@ -72,7 +73,12 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	}
 	info := typeInfo()
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
+	restore, err := markRawAssertionReads(fset, file, marks)
+	if err != nil {
+		return nil, err
+	}
 	pkg, err := rawConstTypecheck(fset, file, info, cfg, constOnly)
+	restore()
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +110,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 			continue
 		}
 		pos := fset.PositionFor(fn.Pos(), false)
-		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow})
+		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, pureBoolean: pure[pos.Offset]})
 		delete(specs, pos.Offset)
 	}
 	p := &Program{Package: pkg.Name(), Files: []string{name}}
@@ -131,6 +137,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 type rawFunctionSpec struct {
 	clauses        []specification
 	checkedInteger bool
+	pureBoolean    bool
 }
 
 type rawToken struct {
@@ -250,7 +257,7 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 			i = j - 1 // Process the separator or closing brace on the next iteration.
 			continue
 		}
-		if checkedInteger && t.tok == token.IDENT && t.lit == "pure" {
+		if t.tok == token.IDENT && t.lit == "pure" {
 			if depth != 0 || i == 0 || ts[i-1].tok != token.SEMICOLON || i+1 >= len(ts) || ts[i+1].tok != token.FUNC || ts[i+1].pos.Line != t.pos.Line {
 				return nil, nil, nil, unsupported(t.pos, "raw pure modifier must directly precede a top-level function")
 			}
@@ -404,7 +411,7 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			}
 		case *ast.Field:
 			id, ok := x.Type.(*ast.Ident)
-			if !ok || !gobraScalarType(id.Name, checkedInteger) || (!checkedInteger && len(x.Names) == 0) {
+			if !ok || !gobraScalarType(id.Name, checkedInteger) {
 				fail(x, "unsupported raw Gobra scalar parameter or result type")
 			}
 			for _, name := range x.Names {
@@ -427,6 +434,10 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 					marks[replace] = q
 					delete(assertions, p.Offset)
 				}
+			}
+		case *ast.ExprStmt:
+			if _, ok := ast.Unparen(x.X).(*ast.CallExpr); !ok {
+				fail(x, "unsupported raw expression statement")
 			}
 		case *ast.AssignStmt:
 			for _, lhs := range x.Lhs {
