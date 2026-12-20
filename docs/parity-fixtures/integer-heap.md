@@ -27,9 +27,7 @@ contracts. The [conditional heap increment](conditional-heap.md) now forks branc
 state and admits pure Boolean ternary postconditions in annotated Go. Resource
 permissions hidden in conditional arms still are not flattened or assumed.
 
-The unchanged raw upstream `defer-simple-01.gobra` still fails closed at
-`55:33`: raw `?:` is not supported. The full fixture also uses raw integer
-heap contracts, conditional registration, trailing code after an explicit
-return, and mutable scalar locals. Full replay still needs raw heap elaboration, conditional expression parsing
-on raw input, typed mutable locals, and checked nonexecution after return.
+The unchanged raw upstream `defer-simple-01.gobra` remains unsupported.
+See the [raw conditional heap adapter](raw-conditional-heap.md) for the
+current exact diagnostic and remaining raw language and integer boundaries.
 The unchanged 25-case corpus remains 18 matched, 7 unsupported, exit 1.

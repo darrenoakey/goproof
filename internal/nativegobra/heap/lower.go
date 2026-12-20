@@ -75,16 +75,42 @@ func LowerForWidth(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *
 	if width != 32 && width != 64 {
 		return Function{}, fmt.Errorf("%w: invalid machine int width %d", ErrUnsupported, width)
 	}
-	src, err := parseSource(fset, pkg, file, fn, width, true)
+	src, err := parseSource(fset, pkg, file, fn, width, true, nil)
 	if err != nil {
 		return Function{}, err
 	}
 	return src.lower(), nil
 }
 
-func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, allowCalls bool) (*source, error) {
+// ContractLine carries an exact raw clause and its owning file position.
+// No synthetic Go comment or relocated line is introduced.
+type ContractLine struct {
+	Pos  token.Pos
+	Text string
+}
 
-	src := source{fset: fset, file: file, pkg: pkg, fn: fn, intWidth: width, allowCalls: allowCalls, parameters: make(map[string]int)}
+// RawContracts is a validated file's raw contract table.
+type RawContracts struct {
+	ByFunction      map[*ast.FuncDecl][]ContractLine
+	CheckedIntegers bool
+}
+
+// LowerRaw uses the same checker as annotations without treating raw Gobra's
+// unchecked integer semantics as checked Go arithmetic.
+func LowerRaw(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, raw *RawContracts) (Function, error) {
+	if raw == nil || width != 32 && width != 64 {
+		return Function{}, fmt.Errorf("%w: missing raw contract context or unsupported width", ErrUnsupported)
+	}
+	src, err := parseSource(fset, pkg, file, fn, width, true, raw)
+	if err != nil {
+		return Function{}, err
+	}
+	return src.lower(), nil
+}
+
+func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *ast.FuncDecl, width int, allowCalls bool, raw *RawContracts) (*source, error) {
+
+	src := source{fset: fset, file: file, pkg: pkg, fn: fn, intWidth: width, allowCalls: allowCalls, raw: raw, parameters: make(map[string]int)}
 	if !pkg.Complete() || fn.Body == nil {
 		return nil, src.fail(fn.Pos(), "requires a Go-checked function body")
 	}
@@ -100,6 +126,9 @@ func parseSource(fset *token.FileSet, pkg *types.Package, file *ast.File, fn *as
 	}
 	if err := src.contract(); err != nil {
 		return nil, err
+	}
+	if raw != nil && src.width > 0 && !raw.CheckedIntegers {
+		return nil, src.fail(src.fn.Type.Params.Pos(), "raw integer heap requires --overflow; unchecked logical heap arithmetic is unsupported")
 	}
 	if err := src.body(); err != nil {
 		return nil, err

@@ -21,7 +21,8 @@ import (
 // Package constants and compile-time Boolean assertions can use shared
 // integer bitwise operations. Straight-line unchecked bitwise assignments
 // and assertions are modeled separately with uninterpreted results, not
-// a general unchecked machine model.
+// a general unchecked machine model. Homogeneous raw pointer packages may
+// use the verified heap fragment and Boolean conditional postconditions.
 // Imports, other specification constructs, and Go comment annotations are not
 // supported. The name is a diagnostic label, never a path opened by this API.
 func LoadGobraFile(name string, src []byte) (*Program, error) {
@@ -49,8 +50,8 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if !fs.ValidPath(name) || !strings.HasSuffix(name, ".gobra") {
 		return nil, fmt.Errorf("native front: invalid Gobra snapshot name %q", name)
 	}
-	var opaque bool
-	body, specs, assertions, err := scanGobra(name, src, options.Overflow, &opaque)
+	var mode rawScanMode
+	body, specs, assertions, err := scanGobra(name, src, options.Overflow, &mode)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +60,10 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
-	if opaque {
+	if mode.heap {
+		return loadRawHeap(fset, file, specs, assertions, options, width, arch)
+	}
+	if mode.opaque {
 		return loadOpaqueRaw(fset, file, specs, assertions, width)
 	}
 	hasConst, constOnly := rawConstScope(file)
@@ -151,7 +155,7 @@ type rawToken struct {
 // to Go's parser. Contracts are blanked only when followed by a top-level func;
 // each assertion becomes a single marker that must parse as a block statement.
 // No unrecognized text is erased, and the markers must all be consumed.
-func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]byte, map[int][]specification, map[int]specification, error) {
+func scanGobra(name string, src []byte, checkedInteger bool, mode *rawScanMode) ([]byte, map[int][]specification, map[int]specification, error) {
 	if len(src) > 1<<20 {
 		return nil, nil, nil, fmt.Errorf("%s: native front: Gobra snapshot exceeds size limit", name)
 	}
@@ -168,6 +172,11 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 	var s scanner.Scanner
 	var lexErr error
 	s.Init(lex, src, func(p token.Position, message string) {
+		// '?' is a Gobra token but not a Go token. Keep its exact
+		// offset and admit it narrowly during contract token validation.
+		if p.Offset >= 0 && p.Offset < len(src) && src[p.Offset] == '?' && message == "illegal character U+003F '?'" {
+			return
+		}
 		if lexErr == nil {
 			lexErr = unsupported(lex.PositionFor(lex.Pos(p.Offset), false), "%s", message)
 		}
@@ -194,16 +203,14 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 	}
 	hasConst := false
 	for _, t := range ts {
-		if t.tok == token.CONST {
-			hasConst = true
-			break
-		}
+		hasConst = hasConst || t.tok == token.CONST
+		mode.heap = mode.heap || t.tok == token.IDENT && t.lit == "acc" || rawQuestion(t)
 	}
 
-	if !checkedInteger && !hasConst {
+	if !checkedInteger && !hasConst && !mode.heap {
 		for _, t := range ts {
 			if opaqueOperator(t.tok) != token.ILLEGAL || rawConstOp(t.tok) {
-				*opaque = true
+				mode.opaque = true
 				break
 			}
 		}
@@ -226,11 +233,15 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 			j := i + 1
 			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
 				x := ts[j]
-				if x.pos.Line != t.pos.Line || !gobraTermToken(x, checkedInteger, hasConst || *opaque) {
+				allowed := gobraTermToken(x, checkedInteger, hasConst || mode.opaque)
+				if mode.heap && !isAssert {
+					allowed = rawHeapContractToken(x, t.lit)
+				}
+				if x.pos.Line != t.pos.Line || !allowed {
 					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
 				}
 				end = x.pos.Offset + len(x.tok.String())
-				if x.tok == token.IDENT || x.tok == token.INT {
+				if x.tok == token.IDENT || x.tok == token.INT || rawQuestion(x) {
 					end = x.pos.Offset + len(x.lit)
 				}
 			}
@@ -283,19 +294,23 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 			token.ASSIGN, token.DEFINE, token.COMMA, token.SEMICOLON, token.NOT, token.EQL, token.NEQ,
 			token.LAND, token.LOR, token.EOF:
 		case token.IDENT:
-			if t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) {
+			heapNil := mode.heap && t.lit == "nil"
+			if t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) && !heapNil {
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}
 		default:
-			allowedInteger := checkedInteger && gobraIntToken(t)
+			allowedInteger := (checkedInteger || mode.heap) && gobraIntToken(t)
 			allowedConstant := hasConst && rawConstantToken(t)
-			if *opaque && (rawConstantToken(t) || opaqueOperator(t.tok) != token.ILLEGAL) {
+			if mode.opaque && (rawConstantToken(t) || opaqueOperator(t.tok) != token.ILLEGAL) {
 				continue
 			}
 			if !allowedInteger && !allowedConstant {
 				return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw scalar code", t.tok)
 			}
 		}
+	}
+	if len(pending) != 0 {
+		return nil, nil, nil, unsupported(pending[0].pos, "detached raw contract")
 	}
 	return body, specs, assertions, nil
 }

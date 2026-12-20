@@ -22,6 +22,7 @@ type source struct {
 	cellType          string
 	deps              []string
 	allowCalls        bool
+	raw               *RawContracts
 	fn                *ast.FuncDecl
 	scope             *types.Scope
 	parameters        map[string]int
@@ -178,7 +179,13 @@ func (s *source) contract() error {
 		return s.fail(s.fn.Doc.Pos(), "function documentation exceeds heap slice limit")
 	}
 	framed := [2][maxPointers]bool{} // requires and ensures each must frame current reads
-	if s.fn.Doc != nil {
+	if s.raw != nil {
+		for _, line := range s.raw.ByFunction[s.fn] {
+			if err := s.addContract(line.Pos, line.Text, &framed); err != nil {
+				return err
+			}
+		}
+	} else if s.fn.Doc != nil {
 		for _, c := range s.fn.Doc.List {
 			if strings.HasPrefix(c.Text, "/*") && strings.Contains(c.Text, "@") {
 				return s.fail(c.Pos(), "unsupported block annotation")

@@ -25,8 +25,7 @@ Other tests cover conditional defer with the expected `6`/`5` final states,
 the swapped postcondition, isolated permission loss, nested guards, both
 exit types, and selected versus unselected mathematical expressions.
 
-This does **not** enable raw pointer input. The original `defer-simple-01.gobra`
-continues to be refused at `55:33` by the raw frontend. Its raw heap syntax,
-mutable captured locals, and dead statements after a return are not modeled
-by this tranche. The unchanged strict inventory should still report 18 of 25
-matched, seven unsupported; none of the new controls are added to it.
+The subsequent [raw conditional heap adapter](raw-conditional-heap.md)
+reuses these tests and semantics without assuming general raw heap behavior.
+The original `defer-simple-01.gobra` remains outside the supported fragment;
+none of the independent branch controls are counted as upstream matches.
