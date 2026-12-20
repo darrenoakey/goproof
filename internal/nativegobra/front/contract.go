@@ -58,7 +58,7 @@ func contract(fset *token.FileSet, pkg *types.Package, fn *ast.FuncDecl, params 
 		}
 		// The opening brace has the parameters and results in scope, but no
 		// body locals. Actual source objects preserve shadowing.
-		q, err := parseClauseMode(fset, pkg, fn.Body.Lbrace, spec.pos, spec.arg, oldParams, raw != nil && !raw.checkedInteger)
+		q, err := parseClauseWith(fset, pkg, fn.Body.Lbrace, spec.pos, spec.arg, oldParams, raw != nil && !raw.checkedInteger, raw != nil && raw.checkedInteger && spec.kind == "requires")
 		if err != nil {
 			return nil, nil, err
 		}
@@ -79,7 +79,11 @@ func parseClause(fset *token.FileSet, pkg *types.Package, scope token.Pos, p tok
 }
 
 func parseClauseMode(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly bool) (clause, error) {
-	q, err := parseTerm(fset, pkg, scope, p, arg, oldParams, booleanOnly)
+	return parseClauseWith(fset, pkg, scope, p, arg, oldParams, booleanOnly, false)
+}
+
+func parseClauseWith(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly, widenRawGuard bool) (clause, error) {
+	q, err := parseTermWith(fset, pkg, scope, p, arg, oldParams, booleanOnly, widenRawGuard)
 	if err != nil {
 		return clause{}, err
 	}
@@ -91,6 +95,10 @@ func parseClauseMode(fset *token.FileSet, pkg *types.Package, scope token.Pos, p
 
 // parseTerm type-checks a scalar specification expression at scope.
 func parseTerm(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly bool) (clause, error) {
+	return parseTermWith(fset, pkg, scope, p, arg, oldParams, booleanOnly, false)
+}
+
+func parseTermWith(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly, widenRawGuard bool) (clause, error) {
 	s, err := goContract(arg)
 	if err != nil {
 		return clause{}, unsupported(p, "%v", err)
@@ -118,7 +126,13 @@ func parseTerm(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token
 	}
 	info := typeInfo()
 	if err := types.CheckExpr(fset, pkg, scope, ex, info); err != nil {
-		return clause{}, unsupported(p, "specification type: %v", err)
+		if !widenRawGuard || !widenRawIntegerGuard(fset, pkg, scope, ex) {
+			return clause{}, unsupported(p, "specification type: %v", err)
+		}
+		info = typeInfo()
+		if err := types.CheckExpr(fset, pkg, scope, ex, info); err != nil {
+			return clause{}, unsupported(p, "specification type: %v", err)
+		}
 	}
 	for _, id := range oldRefs {
 		found := false

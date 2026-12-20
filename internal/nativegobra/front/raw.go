@@ -170,7 +170,8 @@ func scanGobra(name string, src []byte, checkedInteger bool, opaque *bool) ([]by
 		p := lex.PositionFor(pos, false)
 		if tok == token.COMMENT {
 			_, annotation := specText(lit)
-			if annotation || !strings.HasPrefix(lit, "//") || strings.HasPrefix(lit, "//line ") || strings.HasPrefix(lit, "//go:") {
+			if annotation || strings.HasPrefix(lit, "/*line ") ||
+				strings.HasPrefix(strings.TrimSpace(strings.TrimPrefix(lit, "/*")), "@") || strings.HasPrefix(lit, "//line ") || strings.HasPrefix(lit, "//go:") {
 				return nil, nil, nil, unsupported(p, "unsupported comment or directive in raw Gobra")
 			}
 			continue

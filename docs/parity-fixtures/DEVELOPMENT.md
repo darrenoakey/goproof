@@ -42,3 +42,13 @@ divisors, signed division overflow and independent multi-return subexpressions.
 This verifies executable portions of the `overflow_int32.gobra` test through
 separate regressions; the unmodified fixture still needs methods, pure/abstract
 functions and richer raw loop/call handling, so it is not counted as a match.
+
+The raw scanner now accepts ordinary block comments, but not source-position
+directives or block annotations. For checked raw `requires`, a direct
+comparison between a narrow integer name and a literal can use a
+value-preserving widening conversion, e.g. `x <= 250` with `x int8`. This
+lets the scalar part of `subexpression_overflow.gobra` reach the proof
+engine instead of failing Go's narrower literal typing. A regression proves
+the safe range and rejects the overflowing intermediate multiplication. The
+unchanged complete fixtures are still refused at unsupported pure/aggregate
+constructs; neither is counted as matched.

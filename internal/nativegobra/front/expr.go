@@ -337,7 +337,8 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			}
 		}
 		result := term("conv", s, a)
-		result.Exact = ev.logical
+		boundedVariable := a.Op == "var" && (sameSignWidening || unsignedToWiderSigned)
+		result.Exact = ev.logical && !boundedVariable
 		return result, nil
 	}
 	return fail("unsupported expression %T", e)
