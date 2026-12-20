@@ -77,3 +77,9 @@ axiom on every tuple in its domain, or the result is unknown. This is not
 Silicon's quantified trigger engine. The finite bit-vector API also supports
 integer division/remainder with explicit zero-divisor semantics and exact
 representability predicates.
+
+`uflia` combines unbounded linear integer arithmetic and ground UF by agreeing
+on all equality relationships between shared integer terms. It is a bounded
+search without bounds on mathematical values; its theory budgets can still
+return unknown. It is not the full Silicon SMT input language and does not
+implement arithmetic quantifiers or general Viper sorts.
