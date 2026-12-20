@@ -11,3 +11,9 @@ solver timeout as a native proof.
 Run native checks with `CGO_ENABLED=0 GOWORK=off go test ./cmd/goproof-native ./internal/...`.
 The historical `cmd/goproof` integration suite requires the old JVM toolchain;
 it is not a native verification gate. See `docs/NATIVE.md` for exact scope.
+
+For staged work that imports a not-yet-released solver package, select the
+local submodule with a temporary Go `-modfile` (`go.mod` and `go.sum` copied
+first, then `go mod edit -modfile PATH -replace github.com/darrenoakey/goproof/solver="$PWD/solver"`).
+Do not commit a `replace` directive or change published version pins until
+that independent solver increment passes its release gate.

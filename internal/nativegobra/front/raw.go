@@ -1,0 +1,321 @@
+package front
+
+import (
+	"bytes"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/scanner"
+	"go/token"
+	"go/types"
+	"io/fs"
+	"strings"
+)
+
+// LoadGobraFile lowers one immutable Gobra v26.09 .gobra snapshot. It accepts
+// only the Boolean scalar fragment: ordinary functions, named bool inputs and
+// outputs, Boolean expressions, local assignments, if/else, and returns.
+// Direct requires, ensures and assert clauses are single-line expressions;
+// old(x) is confined to ensures with a Boolean input parameter as its operand.
+// Imports, other specification constructs, and Go comment annotations are not
+// supported. The name is a diagnostic label, never a path opened by this API.
+func LoadGobraFile(name string, src []byte) (*Program, error) {
+	if !fs.ValidPath(name) || !strings.HasSuffix(name, ".gobra") {
+		return nil, fmt.Errorf("native front: invalid Gobra snapshot name %q", name)
+	}
+	body, specs, assertions, err := scanGobra(name, src)
+	if err != nil {
+		return nil, err
+	}
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, name, body, parser.SkipObjectResolution)
+	if err != nil {
+		return nil, err
+	}
+	marks := make(map[*ast.EmptyStmt]specification)
+	if err := validateGobraAST(fset, file, assertions, marks); err != nil {
+		return nil, err
+	}
+	info := typeInfo()
+	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", "amd64")}
+	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
+	if err != nil {
+		return nil, err
+	}
+	asserts := make(map[*ast.EmptyStmt]clause, len(marks))
+	// Traverse in source order, so unsupported diagnostics are deterministic.
+	var assertErr error
+	ast.Inspect(file, func(n ast.Node) bool {
+		if assertErr != nil {
+			return false
+		}
+		if stmt, ok := n.(*ast.EmptyStmt); ok {
+			spec := marks[stmt]
+			var c clause
+			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, true)
+			asserts[stmt] = c
+		}
+		return true
+	})
+	if assertErr != nil {
+		return nil, assertErr
+	}
+	p := &Program{Package: pkg.Name(), Files: []string{name}}
+	for _, decl := range file.Decls {
+		fn := decl.(*ast.FuncDecl) // validated above
+		pos := fset.PositionFor(fn.Pos(), false)
+		f, err := lowerFunction(fset, pkg, info, fn, asserts, &rawFunctionSpec{specs[pos.Offset]})
+		if err != nil {
+			return nil, err
+		}
+		delete(specs, pos.Offset)
+		p.Functions = append(p.Functions, f)
+	}
+	if len(specs) != 0 || len(p.Functions) == 0 {
+		return nil, fmt.Errorf("%s: native front: Gobra snapshot has a detached contract or no functions", name)
+	}
+	return p, nil
+}
+
+type rawFunctionSpec struct{ clauses []specification }
+
+type rawToken struct {
+	pos token.Position
+	tok token.Token
+	lit string
+}
+
+// Keep the exact source offsets while delegating the shared executable syntax
+// to Go's parser. Contracts are blanked only when followed by a top-level func;
+// each assertion becomes a single marker that must parse as a block statement.
+// No unrecognized text is erased, and the markers must all be consumed.
+func scanGobra(name string, src []byte) ([]byte, map[int][]specification, map[int]specification, error) {
+	if len(src) > 1<<20 {
+		return nil, nil, nil, fmt.Errorf("%s: native front: Gobra snapshot exceeds size limit", name)
+	}
+	lex := token.NewFileSet().AddFile(name, -1, len(src))
+	lex.SetLinesForContent(src)
+	if bytes.HasPrefix(src, []byte("\uFEFF")) {
+		return nil, nil, nil, unsupported(lex.PositionFor(lex.Pos(0), false), "UTF-8 byte order mark is unsupported")
+	}
+	for i, b := range src {
+		if b == '\r' && (i+1 == len(src) || src[i+1] != '\n') {
+			return nil, nil, nil, unsupported(lex.PositionFor(lex.Pos(i), false), "only LF and CRLF line endings are supported")
+		}
+	}
+	var s scanner.Scanner
+	var lexErr error
+	s.Init(lex, src, func(p token.Position, message string) {
+		if lexErr == nil {
+			lexErr = unsupported(lex.PositionFor(lex.Pos(p.Offset), false), "%s", message)
+		}
+	}, scanner.ScanComments)
+	var ts []rawToken
+	for {
+		pos, tok, lit := s.Scan()
+		if lexErr != nil {
+			return nil, nil, nil, lexErr
+		}
+		p := lex.PositionFor(pos, false)
+		if tok == token.COMMENT {
+			_, annotation := specText(lit)
+			if annotation || !strings.HasPrefix(lit, "//") || strings.HasPrefix(lit, "//line ") || strings.HasPrefix(lit, "//go:") {
+				return nil, nil, nil, unsupported(p, "unsupported comment or directive in raw Gobra")
+			}
+			continue
+		}
+		ts = append(ts, rawToken{p, tok, lit})
+		if tok == token.EOF {
+			break
+		}
+	}
+	body := bytes.Clone(src)
+	specs := make(map[int][]specification)
+	assertions := make(map[int]specification)
+	var pending []specification
+	depth := 0
+	for i := 0; i < len(ts); i++ {
+		t := ts[i]
+		if t.tok == token.IDENT && (t.lit == "requires" || t.lit == "ensures" || t.lit == "assert") {
+			isAssert := t.lit == "assert"
+			if (isAssert && depth < 1) || (!isAssert && (depth != 0 || i == 0 || ts[i-1].tok != token.SEMICOLON)) {
+				return nil, nil, nil, unsupported(t.pos, "misplaced %s clause", t.lit)
+			}
+			start := t.pos.Offset + len(t.lit)
+			end := start
+			j := i + 1
+			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
+				x := ts[j]
+				if x.pos.Line != t.pos.Line || !gobraBooleanToken(x) {
+					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
+				}
+				end = x.pos.Offset + len(x.tok.String())
+				if x.tok == token.IDENT {
+					end = x.pos.Offset + len(x.lit)
+				}
+			}
+			if end == start {
+				return nil, nil, nil, unsupported(t.pos, "%s requires a Boolean expression", t.lit)
+			}
+			q := specification{t.lit, strings.TrimSpace(string(src[start:end])), t.pos}
+			if isAssert {
+				assertions[t.pos.Offset] = q
+			} else {
+				if ts[j].tok != token.SEMICOLON {
+					return nil, nil, nil, unsupported(t.pos, "raw contract must end in a statement separator")
+				}
+				pending = append(pending, q)
+				if ts[j].lit == ";" {
+					end = ts[j].pos.Offset + 1
+				}
+			}
+			for k := t.pos.Offset; k < end; k++ {
+				body[k] = ' '
+			}
+			if isAssert {
+				body[t.pos.Offset] = '0'
+			}
+			i = j - 1 // Process the separator or closing brace on the next iteration.
+			continue
+		}
+		if len(pending) > 0 && t.tok != token.SEMICOLON {
+			if depth != 0 || t.tok != token.FUNC {
+				return nil, nil, nil, unsupported(pending[0].pos, "raw contract must immediately precede an ordinary function")
+			}
+			specs[t.pos.Offset] = pending
+			pending = nil
+		}
+		switch t.tok {
+		case token.LBRACE:
+			depth++
+		case token.RBRACE:
+			depth--
+		case token.PACKAGE, token.FUNC, token.RETURN, token.IF, token.ELSE, token.LPAREN, token.RPAREN,
+			token.ASSIGN, token.DEFINE, token.COMMA, token.SEMICOLON, token.NOT, token.EQL, token.NEQ,
+			token.LAND, token.LOR, token.EOF:
+		case token.IDENT:
+			if t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) {
+				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
+			}
+		default:
+			return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw Boolean scalar code", t.tok)
+		}
+	}
+	return body, specs, assertions, nil
+}
+
+func gobraBooleanToken(t rawToken) bool {
+	switch t.tok {
+	case token.IDENT:
+		return t.lit == "old" || t.lit == "true" || t.lit == "false" || gobraIdentifier(t.lit)
+	case token.LPAREN, token.RPAREN, token.NOT, token.EQL, token.NEQ, token.LAND, token.LOR, token.GTR:
+		return true // Go scans Gobra's ==> as adjacent == and > tokens.
+	}
+	return false
+}
+
+func gobraIdentifier(s string) bool {
+	switch s {
+	// v26.09 Gobra lexer keywords outside the supported fragment, plus
+	// unsupported predeclared names. Do not treat them as ordinary Go names.
+	case "assert", "refute", "assume", "inhale", "exhale", "contra", "by", "requires", "preserves",
+		"ensures", "invariant", "decreases", "pure", "implements", "as", "old", "before", "forall", "exists",
+		"acc", "fold", "unfold", "unfolding", "asserting", "let", "in", "ghost", "elem", "subset", "union",
+		"intersection", "setminus", "apply", "seq", "set", "mset", "dict", "option", "gpointer", "len", "new",
+		"make", "cap", "some", "get", "domain", "axiom", "adt", "match", "none", "pred", "typeOf", "isComparable",
+		"low", "lowContext", "share", "shared", "exclusive", "predicate", "writePerm", "noPerm", "trusted",
+		"outline", "dup", "pkgInvariant", "openDupPkgInv", "importRequires", "proof", "with", "opaque", "mayInit",
+		"atomic", "reveal", "critical", "opensInvariants", "friendPkg", "rel", "nil", "_", "integer", "perm",
+		"any", "comparable", "iota":
+		return false
+	}
+	for _, r := range s {
+		if r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]specification, marks map[*ast.EmptyStmt]specification) error {
+	var invalid error
+	fail := func(n ast.Node, message string) {
+		invalid = unsupported(fset.PositionFor(n.Pos(), false), "%s", message)
+	}
+	ast.Inspect(file, func(n ast.Node) bool {
+		if invalid != nil {
+			return false
+		}
+		switch x := n.(type) {
+		case *ast.File:
+			if x.Name.Name == "true" || x.Name.Name == "false" || x.Name.Name == "bool" {
+				fail(x.Name, "reserved name in raw Boolean scalar code")
+			}
+		case *ast.FuncDecl:
+			if x.Body == nil || x.Recv != nil || x.Type.TypeParams != nil {
+				fail(x, "raw Gobra requires an ordinary body-bearing function")
+			} else if x.Name.Name == "bool" || x.Name.Name == "true" || x.Name.Name == "false" {
+				fail(x.Name, "reserved name in raw Boolean scalar code")
+			}
+		case *ast.Field:
+			id, ok := x.Type.(*ast.Ident)
+			if !ok || id.Name != "bool" || len(x.Names) == 0 {
+				fail(x, "raw Gobra parameters and results must be named and of type bool")
+			}
+			for _, name := range x.Names {
+				if name.Name == "true" || name.Name == "false" || name.Name == "bool" {
+					fail(name, "reserved name in raw Boolean scalar code")
+				}
+			}
+		case *ast.BlockStmt:
+			for i, stmt := range x.List {
+				ex, ok := stmt.(*ast.ExprStmt)
+				if !ok {
+					continue
+				}
+				lit, ok := ex.X.(*ast.BasicLit)
+				p := fset.PositionFor(ex.Pos(), false)
+				q, marked := assertions[p.Offset]
+				if ok && lit.Value == "0" && marked {
+					replace := &ast.EmptyStmt{Semicolon: ex.Pos(), Implicit: true}
+					x.List[i] = replace
+					marks[replace] = q
+					delete(assertions, p.Offset)
+				}
+			}
+		case *ast.AssignStmt:
+			for _, lhs := range x.Lhs {
+				id, ok := lhs.(*ast.Ident)
+				if !ok || id.Name == "bool" || id.Name == "true" || id.Name == "false" {
+					fail(lhs, "raw Gobra assignment requires a nonreserved scalar name")
+				}
+			}
+		case *ast.IfStmt:
+			if x.Init != nil {
+				fail(x.Init, "raw Gobra if initializer is unsupported")
+			}
+		case *ast.EmptyStmt:
+			if _, ok := marks[x]; !ok {
+				fail(x, "raw Gobra empty statement is unsupported")
+			}
+		case nil, *ast.Ident, *ast.BinaryExpr, *ast.UnaryExpr, *ast.ParenExpr, *ast.ReturnStmt, *ast.FuncType, *ast.FieldList:
+		default:
+			fail(n, fmt.Sprintf("unsupported raw Gobra syntax %T", n))
+		}
+		return invalid == nil
+	})
+	if invalid != nil {
+		return invalid
+	}
+	var first specification
+	for _, q := range assertions {
+		if !first.pos.IsValid() || q.pos.Offset < first.pos.Offset {
+			first = q
+		}
+	}
+	if first.pos.IsValid() {
+		return unsupported(first.pos, "raw assertion is not a block statement")
+	}
+	return nil
+}

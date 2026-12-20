@@ -10,7 +10,7 @@ import (
 
 // Update only after reviewing the source inventory, reference evidence, and
 // adaptation expectations as one change. Deleting a row cannot shrink the gate.
-const manifestSHA256 = "22de991389d7166b11e5414e4fe3872746c7a205dbee305bbf7d35183401a8d5"
+const manifestSHA256 = "a0c44e700cd5d02a3846b07b188d3c463d3faa2e51c520049b2a7d8fc944c902"
 
 type corpus struct {
 	GobraTag    string    `json:"gobra_tag"`

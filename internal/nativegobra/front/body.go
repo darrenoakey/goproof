@@ -29,7 +29,7 @@ type lowerer struct {
 	steps    int
 }
 
-func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause) (Function, error) {
+func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, raw *rawFunctionSpec) (Function, error) {
 	l := lowerer{fset: fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts}
 	p := l.position(fn.Pos())
 	l.function = Function{Name: fn.Name.Name, Position: p}
@@ -37,7 +37,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 		return Function{}, unsupported(p, "only ordinary, non-generic, body-bearing functions are supported")
 	}
 	sig := info.Defs[fn.Name].Type().(*types.Signature)
-	if sig.Variadic() || sig.Results().Len() == 0 {
+	if sig.Variadic() || (raw == nil && sig.Results().Len() == 0) {
 		return Function{}, unsupported(p, "function must be nonvariadic with scalar results")
 	}
 	for i := 0; i < sig.Params().Len(); i++ {
@@ -61,13 +61,13 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 		}
 		initial.values[v] = term("const", s)
 	}
-	requires, ensures, err := contract(fset, pkg, fn, sig.Params())
+	requires, ensures, err := contract(fset, pkg, fn, sig.Params(), raw)
 	if err != nil {
 		return Function{}, err
 	}
 	l.ensures = ensures
 	for _, c := range requires {
-		ev := evaluation{info: c.info, values: l.entry, position: func(token.Pos) token.Position { return c.pos }}
+		ev := evaluation{info: c.info, values: l.entry, logical: true, position: func(token.Pos) token.Position { return c.pos }}
 		e, err := ev.expr(c.expr, initial.path)
 		if err != nil {
 			return Function{}, err
@@ -77,6 +77,17 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 	remaining, err := l.block(fn.Body.List, []state{initial})
 	if err != nil {
 		return Function{}, err
+	}
+	if raw != nil && l.results.Len() == 0 {
+		for _, s := range remaining {
+			if err := l.returnStmt(&ast.ReturnStmt{Return: fn.Body.Rbrace}, s); err != nil {
+				return Function{}, err
+			}
+		}
+		remaining = nil
+	}
+	if raw != nil && len(l.function.Goals) == 0 {
+		return Function{}, unsupported(p, "raw function has no verification conditions")
 	}
 	if len(remaining) != 0 || len(l.function.Goals) == 0 {
 		return Function{}, unsupported(p, "not all paths end at a checked return")

@@ -16,8 +16,8 @@ func TestCorpusPin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(c.Cases); got != 21 {
-		t.Fatalf("loaded %d cases, want 21", got)
+	if got := len(c.Cases); got != 23 {
+		t.Fatalf("loaded %d cases, want 23", got)
 	}
 	for _, test := range []struct {
 		name, match string

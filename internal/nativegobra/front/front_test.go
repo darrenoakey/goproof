@@ -160,7 +160,7 @@ func TestRefusalNeverReturnsPartialProgram(t *testing.T) {
 		{"missing", "func F(x int) (r int) { return x }", "lacks a postcondition"},
 		{"loop", "// @ ensures r == x\nfunc F(x int) (r int) { for x > 0 { x-- }; return x }", "unsupported statement"},
 		{"trusted", "// @ trusted\n// @ ensures r == x\nfunc F(x int) (r int) { return x }", "unsupported contract clause"},
-		{"dynamic requires", "// @ requires x+1 > 0\n// @ ensures r > 0\nfunc F(x int) (r int) { return x }", "dynamic checked operation"},
+		{"dynamic narrowing in requires", "// @ requires int8(x) > 0\n// @ ensures r > 0\nfunc F(x int) (r int) { return x }", "dynamic checked operation"},
 		{"global state", "var x int\n// @ ensures r > 0\nfunc F() (r int) { return x }", "unsupported package declaration"},
 		{"body annotation", "// @ ensures r > 0\nfunc F() (r int) {\n// @ assume false\nreturn 1\n}", "annotation outside"},
 		{"external call", "import \"time\"\n// @ ensures r > 0\nfunc F(x time.Duration) (r int64) { return x.Nanoseconds() }", "ordinary calls"},

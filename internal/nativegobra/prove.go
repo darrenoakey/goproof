@@ -1,4 +1,4 @@
-// Package nativegobra connects the experimental Go frontend to the finite solver.
+// Package nativegobra connects the experimental Go frontend to the native solvers.
 package nativegobra
 
 import (
@@ -15,10 +15,11 @@ import (
 // Outcome is a verdict for one function. Counterexample reports the parameter
 // values for a falsified precondition-guarded obligation (not a test replay).
 type Outcome struct {
-	Status     string
-	Reason     string
-	Position   token.Position
-	Parameters []Parameter
+	Status        string
+	Reason        string
+	Position      token.Position
+	Parameters    []Parameter
+	AbstractModel []Parameter
 }
 
 // Parameter is an input assignment in the source type's interpretation.
@@ -32,6 +33,9 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 	}
 	if len(f.Goals) == 0 {
 		return unknown(fmt.Errorf("no verification conditions"), f.Position)
+	}
+	if exactTerms(f.Assumptions) {
+		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in requires"), f.Position))
 	}
 	x := make(map[*front.Expr]*bv.Expr)
 	inputs := make([]*bv.Expr, len(f.Inputs))
@@ -62,9 +66,17 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 				return unknown(fmt.Errorf("model replay: %w", err), g.Position)
 			}
 			if g.ModelBoundary {
-				return unknown(fmt.Errorf("%s", g.Reason), g.Position)
+				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
 			}
 			result := Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position}
+			if f.Heap != nil {
+				witness, err := heapWitness(f.Heap, r.Values)
+				if err != nil {
+					return unknown(err, g.Position)
+				}
+				result.AbstractModel = witness
+				return result
+			}
 			for _, param := range inputs {
 				result.Parameters = append(result.Parameters, Parameter{Name: param.Name, Value: format(param, r.Values[param.Name])})
 			}

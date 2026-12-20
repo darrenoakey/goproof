@@ -17,21 +17,21 @@ func TestStrictReportsAllPinnedCases(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &r); err != nil {
 		t.Fatal(err)
 	}
-	if r.Complete || len(r.Cases) != 21 {
+	if r.Complete || len(r.Cases) != 23 {
 		t.Fatalf("invalid strict report: complete=%v cases=%d", r.Complete, len(r.Cases))
 	}
 	checked := map[string]bool{
 		"native-increment-overflow": true, "native-increment-safe": true, "native-increment-int32": true,
-		"native-assertion": true, "native-old": true,
+		"native-assertion": true, "native-old": true, "native-constant-bitwise": true, "native-heap-half-read": true, "native-heap-half-write": true, "ref-silicon": true, "ref-carbon": true,
 	}
 	for _, row := range r.Cases {
-		if row.Reference != nil && row.Status == matched {
+		if row.Reference != nil && row.Status == matched && !checked[row.ID] {
 			t.Errorf("raw reference was incorrectly marked matched: %s", row.ID)
 		}
 		if checked[row.ID] {
 			delete(checked, row.ID)
 			if row.Status != matched {
-				t.Errorf("native control %s: %s, %s", row.ID, row.Status, row.Detail)
+				t.Errorf("expected match %s: %s, %s", row.ID, row.Status, row.Detail)
 			}
 		}
 	}

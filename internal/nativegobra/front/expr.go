@@ -144,11 +144,11 @@ func validateConst(info *types.Info, e ast.Expr) error {
 	case *ast.ParenExpr:
 		return validateConst(info, x.X)
 	case *ast.UnaryExpr:
-		if x.Op == token.ADD || x.Op == token.SUB || x.Op == token.NOT {
+		if x.Op == token.ADD || x.Op == token.SUB || x.Op == token.NOT || x.Op == token.XOR {
 			return validateConst(info, x.X)
 		}
 	case *ast.BinaryExpr:
-		if binaryOps[x.Op] != "" {
+		if binaryOps[x.Op] != "" || constantBitwise(x.Op) {
 			if err := validateConst(info, x.X); err != nil {
 				return err
 			}
@@ -164,17 +164,32 @@ func validateConst(info *types.Info, e ast.Expr) error {
 	return fmt.Errorf("unsupported constant syntax %T", e)
 }
 
+// Only Go-folded integer bitwise expressions reach this helper. Dynamic
+// bitwise and shifts are deliberately separate: the upstream Viper encoding
+// does not interpret those as a general fixed-width bitwise calculus.
+func constantBitwise(op token.Token) bool {
+	switch op {
+	case token.AND, token.OR, token.XOR, token.AND_NOT:
+		return true
+	}
+	return false
+}
+
 type evaluation struct {
 	info     *types.Info
 	values   map[types.Object]*Expr
 	position func(token.Pos) token.Position
-	// A nil recorder disallows nonconstant checked arithmetic (preconditions).
+	// A nil recorder is used for exact preconditions, which have no earlier
+	// premises on which to justify a finite arithmetic representation.
 	record  func(path *Expr, goal Goal) error
 	logical bool
 }
 
 func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) error {
 	if ev.record == nil {
+		if ev.logical && op != "conv" {
+			return nil
+		}
 		return unsupported(ev.position(p), "dynamic checked operation %s in requires", op)
 	}
 	reason := "integer overflow: " + op
@@ -234,7 +249,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 			if err := ev.check(path, op, x.OpPos, a); err != nil {
 				return nil, err
 			}
-			return term(op, s, a), nil
+			result := term(op, s, a)
+			result.Exact = ev.logical
+			return result, nil
 		}
 	case *ast.BinaryExpr:
 		op := binaryOps[x.Op]
@@ -264,7 +281,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 				return nil, err
 			}
 		}
-		return term(op, s, a, b), nil
+		result := term(op, s, a, b)
+		result.Exact = ev.logical && (op == "add" || op == "sub" || op == "mul")
+		return result, nil
 	case *ast.CallExpr:
 		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {
 			return fail("only explicit scalar conversions are supported; ordinary calls are not")
@@ -287,7 +306,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 				return nil, err
 			}
 		}
-		return term("conv", s, a), nil
+		result := term("conv", s, a)
+		result.Exact = ev.logical
+		return result, nil
 	}
 	return fail("unsupported expression %T", e)
 }

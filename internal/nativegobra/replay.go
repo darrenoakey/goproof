@@ -10,12 +10,16 @@ import (
 // replay re-evaluates the typed source terms with exact integers, independent
 // of the SAT CNF and its bit-vector circuits. Never emit an unvalidated model.
 func replay(f front.Function, g front.Goal, values map[string]uint64) error {
+	return replayMode(f, g, values, false)
+}
+
+func replayMode(f front.Function, g front.Goal, values map[string]uint64, exact bool) error {
 	for _, in := range f.Inputs {
 		if _, present := values[in.Name]; !present {
 			return fmt.Errorf("incomplete solver model")
 		}
 	}
-	r := model{values: values, memo: make(map[*front.Expr]*big.Int)}
+	r := model{values: values, exact: exact, memo: make(map[*front.Expr]*big.Int)}
 	for _, a := range f.Assumptions {
 		v, err := r.eval(a)
 		if err != nil {
@@ -36,6 +40,7 @@ func replay(f front.Function, g front.Goal, values map[string]uint64) error {
 }
 
 type model struct {
+	exact  bool
 	values map[string]uint64
 	memo   map[*front.Expr]*big.Int
 }
@@ -111,6 +116,9 @@ func (m model) value(e *front.Expr) (*big.Int, error) {
 		return nil, fmt.Errorf("unsupported model replay operator %q", e.Op)
 	}
 	if e.Width != 0 {
+		if m.exact && e.Exact {
+			return out, nil
+		}
 		return wrap(out, e), nil
 	}
 	t := e.Args[0]

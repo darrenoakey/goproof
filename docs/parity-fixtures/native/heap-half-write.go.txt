@@ -1,0 +1,8 @@
+package fixture
+
+// @ requires acc(p, 1/2)
+// @ requires *p
+// @ ensures acc(p, 1/2)
+func WriteFlag(p *bool) {
+	*p = false
+}

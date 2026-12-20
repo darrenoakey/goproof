@@ -84,14 +84,16 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 	if err := ctx.Err(); err != nil {
 		return finish(unknown, err.Error())
 	}
-	// Use fixed 64-bit Go int semantics, not the architecture running the CLI.
-	// Raw Gobra sources are probes only: neither their frontend dialect nor
-	// their backend flags are emulated (including the Gobra 32-bit model).
 	name := strings.TrimSuffix(path.Base(f.Path), ".txt")
+	var p *front.Program
+	var err error
 	if f.Reference != nil {
-		name = strings.TrimSuffix(name, ".gobra") + ".go"
+		name = f.Path
+		p, err = front.LoadGobraFile(name, f.source)
+	} else {
+		// Adaptations use fixed 64-bit int, independent of the runner's host.
+		p, err = front.LoadFilesForArch(map[string][]byte{name: f.source}, "amd64")
 	}
-	p, err := front.LoadFilesForArch(map[string][]byte{name: f.source}, "amd64")
 	if err != nil {
 		return finish(unsupported, err.Error())
 	}
@@ -112,12 +114,67 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		}
 	}
 	if f.Reference != nil {
-		return finish(unported, "raw source has no equivalent native replay or diagnostic mapping")
+		status, detail := compareReference(f, r.Observed)
+		return finish(status, detail)
 	}
 	if err := compare(f.Expected, r.Observed); err != nil {
 		return finish(mismatch, err.Error())
 	}
 	return finish(matched, "explicit native verdicts and positions matched")
+}
+
+// The only supported raw diagnostic maps a Boolean assertion counterexample
+// back to its exact source site. Historical backend selectors do not change
+// the source semantics and are never passed to the native prover.
+func compareReference(f fixture, observed []functionResult) (string, string) {
+	r := f.Reference
+	if flags := r.Flags; len(flags) != 0 &&
+		(len(flags) != 2 || flags[0] != "--backend" || (flags[1] != "SILICON" && flags[1] != "CARBON")) {
+		return unported, "no native replay for the reference flags"
+	}
+	if r.Verdict == "verified" && len(r.Diagnostics) == 0 {
+		for _, got := range observed {
+			if got.Verdict != proved {
+				return mismatch, fmt.Sprintf("%s: reference verified, native got %s (%s)", got.Function, got.Verdict, got.Reason)
+			}
+		}
+		if len(observed) != 0 {
+			return matched, "all functions proved from the pinned raw source"
+		}
+		return mismatch, "no raw functions checked"
+	}
+	if r.Verdict != "verification-failure" || len(r.Diagnostics) == 0 {
+		return unported, "no native mapping for the reference verdict"
+	}
+	for _, want := range r.Diagnostics {
+		if want.Kind != "assert_error:assertion_error" || want.Line < 1 || want.Column < 0 {
+			return unported, "no native mapping for a reference diagnostic"
+		}
+	}
+	remaining := append([]diagnostic(nil), r.Diagnostics...)
+	for _, got := range observed {
+		if got.Verdict == proved {
+			continue
+		}
+		idx := -1
+		if got.Verdict == counterexample && got.Reason == "assertion" && got.Position.validFor(f.Path) {
+			for i, want := range remaining {
+				if want.Line == got.Position.Line && (want.Column == 0 || want.Column == got.Position.Column) &&
+					(idx < 0 || want.Column != 0) {
+					idx = i
+				}
+			}
+		}
+		if idx < 0 {
+			return mismatch, fmt.Sprintf("%s: unmatched %s (%s) at %s:%d:%d", got.Function, got.Verdict, got.Reason,
+				got.Position.File, got.Position.Line, got.Position.Column)
+		}
+		remaining = append(remaining[:idx], remaining[idx+1:]...)
+	}
+	if len(remaining) != 0 {
+		return mismatch, fmt.Sprintf("%d expected assertion diagnostic(s) not observed", len(remaining))
+	}
+	return matched, "native assertion counterexample(s) matched the pinned raw language diagnostics; no backend option parity"
 }
 
 func compare(expected, observed []functionResult) error {

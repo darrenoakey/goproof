@@ -37,6 +37,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"github.com/darrenoakey/goproof/internal/nativegobra/heap"
 )
 
 // Expr is an immutable, typed term. Width 0 denotes Boolean; otherwise Width
@@ -55,6 +57,9 @@ type Expr struct {
 	Bits   uint64
 	Name   string
 	Args   []*Expr
+	// Exact marks logical rather than machine arithmetic. The finite
+	// encoding may only use this term after its model boundary is proved.
+	Exact bool
 }
 
 // Goal.Condition includes the implication from its execution/evaluation path.
@@ -74,6 +79,7 @@ type Function struct {
 	Inputs      []*Expr
 	Assumptions []*Expr
 	Goals       []Goal
+	Heap        *HeapLayout
 }
 
 type Program struct {
@@ -172,6 +178,16 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 	}
 	p := &Program{Package: pkg.Name(), Files: fnames}
 	for i, file := range asts {
+		memory := make(map[*ast.FuncDecl]Function)
+		for _, decl := range file.Decls {
+			if d, ok := decl.(*ast.FuncDecl); ok && heap.Applicable(d) {
+				f, err := heap.Lower(fset, pkg, file, d)
+				if err != nil {
+					return nil, err
+				}
+				memory[d] = translateHeap(f)
+			}
+		}
 		asserts, err := attachAssertions(fset, pkg, file, files[fnames[i]])
 		if err != nil {
 			return nil, err
@@ -183,7 +199,11 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 					return nil, err
 				}
 			case *ast.FuncDecl:
-				f, err := lowerFunction(fset, pkg, info, d, asserts)
+				if f, ok := memory[d]; ok {
+					p.Functions = append(p.Functions, f)
+					continue
+				}
+				f, err := lowerFunction(fset, pkg, info, d, asserts, nil)
 				if err != nil {
 					return nil, err
 				}

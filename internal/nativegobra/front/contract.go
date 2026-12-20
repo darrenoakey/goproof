@@ -31,42 +31,54 @@ func splitClause(text string) (string, string) {
 	return cmd, arg
 }
 
-func contract(fset *token.FileSet, pkg *types.Package, fn *ast.FuncDecl, params *types.Tuple) (requires, ensures []clause, err error) {
-	if fn.Doc != nil {
+type specification struct {
+	kind, arg string
+	pos       token.Position
+}
+
+func contract(fset *token.FileSet, pkg *types.Package, fn *ast.FuncDecl, params *types.Tuple, raw *rawFunctionSpec) (requires, ensures []clause, err error) {
+	var specs []specification
+	if raw != nil {
+		specs = raw.clauses
+	} else if fn.Doc != nil {
 		for _, c := range fn.Doc.List {
-			text, ok := specText(c.Text)
-			if !ok {
-				continue
-			}
-			p := fset.PositionFor(c.Pos(), false)
-			cmd, arg := splitClause(text)
-			if arg == "" || (cmd != "requires" && cmd != "ensures") {
-				return nil, nil, unsupported(p, "unsupported contract clause %q", text)
-			}
-			var oldParams *types.Tuple
-			if cmd == "ensures" {
-				oldParams = params
-			}
-			// At the opening brace, parameters and results are in scope but
-			// body locals are not. Actual source objects preserve shadowing.
-			q, err := parseClause(fset, pkg, fn.Body.Lbrace, p, arg, oldParams)
-			if err != nil {
-				return nil, nil, err
-			}
-			if cmd == "requires" {
-				requires = append(requires, q)
-			} else {
-				ensures = append(ensures, q)
+			if text, ok := specText(c.Text); ok {
+				cmd, arg := splitClause(text)
+				specs = append(specs, specification{cmd, arg, fset.PositionFor(c.Pos(), false)})
 			}
 		}
 	}
-	if len(ensures) == 0 {
+	for _, spec := range specs {
+		if spec.arg == "" || (spec.kind != "requires" && spec.kind != "ensures") {
+			return nil, nil, unsupported(spec.pos, "unsupported contract clause %q", spec.kind+" "+spec.arg)
+		}
+		var oldParams *types.Tuple
+		if spec.kind == "ensures" {
+			oldParams = params
+		}
+		// The opening brace has the parameters and results in scope, but no
+		// body locals. Actual source objects preserve shadowing.
+		q, err := parseClauseMode(fset, pkg, fn.Body.Lbrace, spec.pos, spec.arg, oldParams, raw != nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		if spec.kind == "requires" {
+			requires = append(requires, q)
+		} else {
+			ensures = append(ensures, q)
+		}
+	}
+	if raw == nil && len(ensures) == 0 {
 		return nil, nil, unsupported(fset.PositionFor(fn.Pos(), false), "function %s lacks a postcondition", fn.Name.Name)
 	}
 	return requires, ensures, nil
 }
 
 func parseClause(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple) (clause, error) {
+	return parseClauseMode(fset, pkg, scope, p, arg, oldParams, false)
+}
+
+func parseClauseMode(fset *token.FileSet, pkg *types.Package, scope token.Pos, p token.Position, arg string, oldParams *types.Tuple, booleanOnly bool) (clause, error) {
 	s, err := goContract(arg)
 	if err != nil {
 		return clause{}, unsupported(p, "%v", err)
@@ -79,6 +91,18 @@ func parseClause(fset *token.FileSet, pkg *types.Package, scope token.Pos, p tok
 	ex, err = desugarOld(ex, oldParams != nil, &oldRefs)
 	if err != nil {
 		return clause{}, unsupported(p, "%v", err)
+	}
+	if booleanOnly {
+		var call ast.Node
+		ast.Inspect(ex, func(n ast.Node) bool {
+			if _, ok := n.(*ast.CallExpr); ok {
+				call = n
+			}
+			return call == nil
+		})
+		if call != nil {
+			return clause{}, unsupported(p, "calls and conversions in a raw Boolean specification are unsupported")
+		}
 	}
 	info := typeInfo()
 	if err := types.CheckExpr(fset, pkg, scope, ex, info); err != nil {
@@ -155,7 +179,7 @@ func goContract(s string) (string, error) {
 	}
 	for _, r := range s {
 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') ||
-			(r >= '0' && r <= '9') || strings.ContainsRune(" _().+-*!<>=&|", r) {
+			(r >= '0' && r <= '9') || strings.ContainsRune(" _().+-*!<>=&|^", r) {
 			continue
 		}
 		return "", fmt.Errorf("unsupported contract character %q", r)

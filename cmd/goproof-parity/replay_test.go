@@ -36,11 +36,10 @@ func TestNonDecisionsNeverMatch(t *testing.T) {
 	if r := replay(ctx, corpus{}, time.Second); r.Complete {
 		t.Fatal("empty inventory was green")
 	}
-	// Even if a raw probe happens to be provable, the native proof is not
-	// equivalent to the original reference dialect/settings by default.
-	f := fixture{Path: inputPath, Reference: &reference{Verdict: "verified"}, source: []byte(decl + sound)}
-	if r := replayCase(ctx, f); r.Status != unported || len(r.Observed) != 1 || r.Observed[0].Verdict != proved {
-		t.Fatalf("raw probe should be unported with observed proof: %+v", r)
+	// The .gobra entry must not accidentally accept an adapted Go fixture.
+	f := fixture{Path: "test.gobra", Reference: &reference{Verdict: "verified"}, source: []byte(decl + sound)}
+	if r := replayCase(ctx, f); r.Status != unsupported || len(r.Observed) != 0 {
+		t.Fatalf("Go annotation was not refused in raw mode: %+v", r)
 	}
 }
 
@@ -79,5 +78,38 @@ func TestExactVerdictAndPosition(t *testing.T) {
 	f.Expected = nil
 	if r := replayCase(ctx, f); r.Status != mismatch {
 		t.Fatalf("unspecified function should not match: %+v", r)
+	}
+}
+
+func TestRawReferenceDiagnosticMustMatch(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name, status, value string
+		kind                string
+		line, column        int
+		flags               []string
+	}{
+		{"match", matched, "false", "assert_error:assertion_error", 2, 11, []string{"--backend", "SILICON"}},
+		{"line-only oracle", matched, "false", "assert_error:assertion_error", 2, 0, []string{"--backend", "CARBON"}},
+		{"wrong kind", unported, "false", "type_error", 2, 11, nil},
+		{"unsupported flags", unported, "false", "assert_error:assertion_error", 2, 11, []string{"--int32"}},
+		{"wrong line", mismatch, "false", "assert_error:assertion_error", 3, 11, nil},
+		{"wrong column", mismatch, "false", "assert_error:assertion_error", 2, 12, nil},
+		{"proof is not a failure", mismatch, "true", "assert_error:assertion_error", 2, 11, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fixture{Path: "reference/case.gobra", source: []byte("package p\nfunc F() {assert " + tc.value + ";}\n"),
+				Reference: &reference{Verdict: "verification-failure", Flags: tc.flags, Diagnostics: []diagnostic{{tc.kind, tc.line, tc.column}}}}
+			got := replayCase(ctx, f)
+			if got.Status != tc.status || len(got.Observed) != 1 {
+				t.Fatalf("want %s, got %+v", tc.status, got)
+			}
+			if tc.value == "false" {
+				out := got.Observed[0]
+				if out.Verdict != counterexample || out.Reason != "assertion" || out.Position != (position{f.Path, 2, 11}) {
+					t.Fatalf("bad native counterexample: %+v", out)
+				}
+			}
+		})
 	}
 }

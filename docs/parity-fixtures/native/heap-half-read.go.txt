@@ -1,0 +1,9 @@
+package fixture
+
+// @ requires acc(p, 1/2)
+// @ requires *p
+// @ ensures acc(p, 1/2)
+// @ ensures result
+func ReadFlag(p *bool) (result bool) {
+	return *p
+}

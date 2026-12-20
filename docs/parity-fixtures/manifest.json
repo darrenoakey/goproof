@@ -536,6 +536,45 @@
           "reason": "postcondition"
         }
       ]
+    },
+    {
+      "id": "native-heap-half-read",
+      "category": "heap/permissions",
+      "path": "native/heap-half-read.go.txt",
+      "sha256": "4c22096f8b6951caafe46d1ee80f2bfdf3b9ac63438da02e8dd68a242879876f",
+      "derived_from": "ref-simple1",
+      "differences": "Replace the record field with a named Boolean cell and omit allocation and modular calls; return the borrowed half and prove the value read.",
+      "expected_native": [
+        {
+          "function": "ReadFlag",
+          "verdict": "proved",
+          "position": {
+            "file": "native/heap-half-read.go.txt",
+            "line": 7,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "native-heap-half-write",
+      "category": "heap/permissions",
+      "path": "native/heap-half-write.go.txt",
+      "sha256": "2138773ff2e78696b078304b9b66492dae1a914638579a35f9288f2653d9fd65",
+      "derived_from": "ref-simple1",
+      "differences": "Replace the record field with a named Boolean cell and omit allocation and modular calls; added independent negative mutation control; a half share grants read but not write.",
+      "expected_native": [
+        {
+          "function": "WriteFlag",
+          "verdict": "counterexample",
+          "position": {
+            "file": "native/heap-half-write.go.txt",
+            "line": 7,
+            "column": 2
+          },
+          "reason": "heap write requires full permission"
+        }
+      ]
     }
   ]
 }

@@ -26,12 +26,12 @@ const reportSchema = "goproof-native-report-v1"
 // Boundaries are reported verbatim with every native result: a "proved"
 // verdict means exactly this much and no more.
 var Boundaries = []string{
-	"Backend is the experimental pure-Go finite scalar preview (go/types frontend, bit-vector encoding, Gini SAT); it is trusted, not machine-checked, and is not Gobra parity.",
+	"Backend is the experimental pure-Go preview (go/types frontend, bit-vector encoding and exact linear integer reasoning over Gini SAT); it is trusted, not machine-checked, and is not Gobra parity.",
 	"No JVM, Gobra, Viper, Z3 or historical GoProof v0.1.0 backend is run or used as a fallback; a native non-proof stays a non-proof.",
 	"Only obligations listed in the locked manifest are proved; assumptions and package-level specifications are refused, not trusted.",
 	"Only the build-selected files for the stated GOOS/GOARCH/tags are covered, as the exact byte snapshot whose SHA-256 digests are reported; other configurations are separate targets.",
 	"Only the runtime host target of the verifier binary, built with the same Go version, is supported.",
-	"Heap, permissions, predicates, quantifiers, loops, modular calls, termination, concurrency, cgo and cross-package callees are outside the preview; such constructs are refused, never assumed.",
+	"Heap support is limited to straight-line Boolean cells and literal permissions on named pointer formals. General heap, predicates, quantifiers, loops, modular calls, termination, concurrency, cgo and cross-package callees are refused, never assumed.",
 	"unknown, unsupported, error, audit-failed and source-changed mean the proof was not established; none of them is by itself evidence of a bug, and none counts as proof.",
 }
 
@@ -46,8 +46,8 @@ type Backend struct {
 
 func nativeBackend() Backend {
 	return Backend{
-		Name:      "goproof-native-finite-scalar",
-		Engine:    "pure Go: go/types frontend, finite bit-vector encoding, Gini SAT (github.com/darrenoakey/goproof/solver)",
+		Name:      "goproof-native-experimental",
+		Engine:    "pure Go: go/types frontend, finite bit-vectors and exact linear integer reasoning over Gini SAT (github.com/darrenoakey/goproof/solver)",
 		GoVersion: runtime.Version(),
 		JVM:       false,
 		Fallback:  "none",
@@ -79,13 +79,14 @@ type Report struct {
 // Result is one obligation. Status is proved | counterexample | unknown |
 // not-run; only proved is a proof.
 type Result struct {
-	ID         string      `json:"id"`
-	Func       string      `json:"func"`
-	Status     string      `json:"status"`
-	Reason     string      `json:"reason,omitempty"`
-	Position   string      `json:"position,omitempty"`
-	Parameters []Parameter `json:"parameters,omitempty"`
-	Seconds    float64     `json:"seconds"`
+	ID            string      `json:"id"`
+	Func          string      `json:"func"`
+	Status        string      `json:"status"`
+	Reason        string      `json:"reason,omitempty"`
+	Position      string      `json:"position,omitempty"`
+	Parameters    []Parameter `json:"parameters,omitempty"`
+	AbstractModel []Parameter `json:"abstract_model,omitempty"`
+	Seconds       float64     `json:"seconds"`
 }
 
 type Parameter struct {

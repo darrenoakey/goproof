@@ -64,11 +64,13 @@ flowchart LR
   the real package types. See [source restrictions](../internal/nativegobra/front).
 - Executable `+`, `-`, `*`, negation and integer conversions have exact
   checked-width conditions, on signed and unsigned types. Execution and
-  mathematical specification arithmetic are distinct. Dynamic arithmetic in
-  `requires` is unsupported. In `ensures`, the verifier first proves that
-  each evaluated logical subexpression is in range before using its finite
-  representation; a failure of that check is `unknown`, not evidence that
-  the original unbounded logical claim is false.
+  mathematical specification arithmetic are distinct. The released alpha
+  refuses dynamic arithmetic in `requires` and proves finite-range guards
+  before using narrow `ensures` terms. In this development branch, linear
+  logical arithmetic outside a machine word uses the exact integer solver.
+  Runtime arithmetic retains signed/unsigned wrapping and independent overflow
+  conditions even in this path. Unsupported nonlinear expressions and exact
+  logical conversions, or failure to decide an obligation, remain `unknown`.
 - The frontend builds path-sensitive obligations over the exact selected
   source snapshot. The [standalone solver](../solver/README.md) reduces the
   supported finite formulas to SAT. Only UNSAT for **all** violations counts
@@ -78,8 +80,12 @@ flowchart LR
   machine-checked implementation proof or a general SMT port.
 - Exit 1 reports a modeled counterexample or a manifest audit failure. Exit 2
   is unsupported, unknown (including budget exhaustion), or input/tool error.
-  No unhandled construct contributes a green verdict. Heap/permissions,
-  predicates, historical heap state, quantifiers, loop invariants and
+  No unhandled construct contributes a green verdict. The development branch
+  also checks a limited straight-line Boolean cell heap with literal fractions
+  on pointer parameters, exact alias layouts, read/write permission checks,
+  and `old(*p)`. A heap counterexample reports a labeled abstract layout and
+  entry values, not concrete addresses. General heap/predicates, quantifiers,
+  loop invariants and
   modular calls are absent. Historical caching, toolchain commands, broader
   target support, and complete output/option parity are not available.
 

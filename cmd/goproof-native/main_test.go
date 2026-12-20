@@ -79,7 +79,8 @@ func TestUnsignedCheckedAndSignedBoundaries(t *testing.T) {
 		{"unsigned overflow", "// @ ensures out >= x", "func Control(x uint8) (out uint8) { return x+1 }", "x = 255", 1},
 		{"signed negation", "// @ ensures out >= 0", "func Control(x int8) (out int8) { if x < 0 { return -x }; return x }", "x = -128", 1},
 		{"vacuous", "// @ requires x > 0 && x < 0\n// @ ensures false", "func Control(x int8) (out int8) { return x }", "requires clauses have no satisfying input", 2},
-		{"specification beyond finite model", "// @ ensures out < out+1", "func Control(x int8) (out int8) { return x }", "unknown CONTROL", 2},
+		{"exact linear specification beyond finite model", "// @ ensures out < out+1", "func Control(x int8) (out int8) { return x }", "proved CONTROL", 0},
+		{"nonlinear specification beyond finite model", "// @ ensures out*out >= 0", "func Control(x int8) (out int8) { return x }", "unknown CONTROL", 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := fixture(t, tc.contract, tc.body)

@@ -21,7 +21,7 @@ func TestScalarAssertionsAndOldWithNativeProver(t *testing.T) {
 		{"assert-bad", "counterexample", "assertion", 7, nativegobra.Parameter{Name: "x", Value: "true"}},
 		{"old-bad", "counterexample", "postcondition", 3, nativegobra.Parameter{}},
 		{"old-unsupported", "unsupported", "old operand must be a scalar input parameter", 3, nativegobra.Parameter{}},
-		{"assert-model-boundary", "unknown", "outside finite specification arithmetic: add", 6, nativegobra.Parameter{}},
+		{"assert-model-boundary", "proved", "exact linear verification", 5, nativegobra.Parameter{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, err := front.Load(filepath.Join("testdata", tc.name))

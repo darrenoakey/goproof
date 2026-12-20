@@ -386,7 +386,7 @@ func checkNative(o options, limit time.Duration, gate bool, stdout, stderr io.Wr
 // prove runs every obligation with the shared budget and streams the
 // historical native text output. It returns 0 only when every one proved.
 func prove(a *analysis, o options, limit time.Duration, rep *Report, stdout io.Writer) int {
-	if _, err := fmt.Fprintf(stdout, "goproof-native (experimental scalar subset, not Gobra parity): %s %s/%s tags=%q\n", a.src.Name, o.target.GOOS, o.target.GOARCH, o.target.TagArg()); err != nil {
+	if _, err := fmt.Fprintf(stdout, "goproof-native (experimental proof subset, not Gobra parity): %s %s/%s tags=%q\n", a.src.Name, o.target.GOOS, o.target.GOARCH, o.target.TagArg()); err != nil {
 		rep.Verdict, rep.Error = "error", err.Error()
 		return 2
 	}
@@ -403,6 +403,13 @@ func prove(a *analysis, o options, limit time.Duration, rep *Report, stdout io.W
 		if _, err := fmt.Fprintf(stdout, "  %s %s %s %s: %s\n", out.Status, obligation.ID, obligation.Func, out.Position, out.Reason); err != nil {
 			rep.Verdict, rep.Error = "error", err.Error()
 			return 2
+		}
+		for _, entry := range out.AbstractModel {
+			r.AbstractModel = append(r.AbstractModel, Parameter{Name: entry.Name, Value: entry.Value})
+			if _, err := fmt.Fprintf(stdout, "    abstract heap: %s = %s\n", entry.Name, entry.Value); err != nil {
+				rep.Verdict, rep.Error = "error", err.Error()
+				return 2
+			}
 		}
 		for _, param := range out.Parameters {
 			r.Parameters = append(r.Parameters, Parameter{Name: param.Name, Value: param.Value})
