@@ -215,8 +215,8 @@ func doLock(o options, stdout, stderr io.Writer) int {
 
 func goBuild(dir string, t Target) *BuildResult {
 	start := time.Now()
-	cmd := exec.Command("go", "build", "-tags", t.tagArg(), "-o", os.DevNull, ".")
-	cmd.Dir, cmd.Env = dir, t.env()
+	cmd := exec.Command("go", "build", "-tags", t.TagArg(), "-o", os.DevNull, ".")
+	cmd.Dir, cmd.Env = dir, t.Env()
 	out, err := cmd.CombinedOutput()
 	return &BuildResult{OK: err == nil, Seconds: time.Since(start).Seconds(), Output: strings.TrimSpace(string(out))}
 }

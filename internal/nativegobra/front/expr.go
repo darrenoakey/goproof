@@ -1,0 +1,292 @@
+package front
+
+import (
+	"fmt"
+	"go/ast"
+	"go/constant"
+	"go/token"
+	"go/types"
+)
+
+type shape struct {
+	width  int
+	signed bool
+}
+
+func scalar(t types.Type) (shape, bool) {
+	if t == nil {
+		return shape{}, false
+	}
+	b, ok := t.Underlying().(*types.Basic)
+	if !ok {
+		return shape{}, false
+	}
+	switch b.Kind() {
+	case types.Bool, types.UntypedBool:
+		return shape{}, true
+	case types.Int8:
+		return shape{8, true}, true
+	case types.Uint8:
+		return shape{8, false}, true
+	case types.Int16:
+		return shape{16, true}, true
+	case types.Uint16:
+		return shape{16, false}, true
+	case types.Int32, types.UntypedRune:
+		return shape{32, true}, true
+	case types.Uint32:
+		return shape{32, false}, true
+	case types.Int64, types.Int, types.UntypedInt:
+		return shape{64, true}, true
+	case types.Uint64, types.Uint:
+		return shape{64, false}, true
+	default:
+		return shape{}, false
+	}
+}
+
+func term(op string, s shape, args ...*Expr) *Expr {
+	return &Expr{Op: op, Width: s.width, Signed: s.signed, Args: args}
+}
+
+func (e *Expr) shape() shape { return shape{e.Width, e.Signed} }
+
+func truth(value bool) *Expr {
+	e := term("const", shape{})
+	if value {
+		e.Bits = 1
+	}
+	return e
+}
+
+func boolean(op string, xs ...*Expr) *Expr { return term(op, shape{}, xs...) }
+
+func and(a, b *Expr) *Expr {
+	if a.Op == "const" {
+		if a.Bits == 1 {
+			return b
+		}
+		return a
+	}
+	if b.Op == "const" {
+		return and(b, a)
+	}
+	return boolean("and", a, b)
+}
+
+func not(e *Expr) *Expr {
+	if e.Op == "const" {
+		return truth(e.Bits == 0)
+	}
+	if e.Op == "not" {
+		return e.Args[0]
+	}
+	return boolean("not", e)
+}
+
+func implies(a, b *Expr) *Expr { return not(and(a, not(b))) }
+
+func lowerConst(s shape, v constant.Value) (*Expr, error) {
+	if s.width == 0 {
+		if v.Kind() != constant.Bool {
+			return nil, fmt.Errorf("non-Boolean constant %s", v)
+		}
+		return truth(constant.BoolVal(v)), nil
+	}
+	if v.Kind() != constant.Int {
+		return nil, fmt.Errorf("non-integer constant %s", v)
+	}
+	e := term("const", s)
+	var ok bool
+	if s.signed {
+		var val int64
+		val, ok = constant.Int64Val(v)
+		if s.width < 64 {
+			bound := int64(1) << (s.width - 1)
+			ok = ok && val >= -bound && val < bound
+		}
+		e.Bits = uint64(val)
+	} else {
+		e.Bits, ok = constant.Uint64Val(v)
+		ok = ok && (s.width == 64 || e.Bits < uint64(1)<<s.width)
+	}
+	if !ok {
+		return nil, fmt.Errorf("constant %s does not fit %v", v, s)
+	}
+	if s.width < 64 {
+		e.Bits &= (uint64(1) << s.width) - 1
+	}
+	return e, nil
+}
+
+var binaryOps = map[token.Token]string{
+	token.ADD: "add", token.SUB: "sub", token.MUL: "mul",
+	token.LAND: "and", token.LOR: "or",
+	token.EQL: "eq", token.NEQ: "ne", token.LSS: "lt", token.LEQ: "le", token.GTR: "gt", token.GEQ: "ge",
+}
+
+// Ensure Go constant folding doesn't hide unsupported syntax. Untyped constant
+// intermediates legitimately use arbitrary precision until their final value.
+func validateConst(info *types.Info, e ast.Expr) error {
+	switch x := e.(type) {
+	case *ast.BasicLit:
+		if x.Kind == token.INT || x.Kind == token.CHAR {
+			return nil
+		}
+	case *ast.Ident:
+		if _, ok := info.Uses[x].(*types.Const); ok {
+			return nil
+		}
+	case *ast.SelectorExpr:
+		if _, ok := info.Uses[x.Sel].(*types.Const); ok {
+			return nil
+		}
+	case *ast.ParenExpr:
+		return validateConst(info, x.X)
+	case *ast.UnaryExpr:
+		if x.Op == token.ADD || x.Op == token.SUB || x.Op == token.NOT {
+			return validateConst(info, x.X)
+		}
+	case *ast.BinaryExpr:
+		if binaryOps[x.Op] != "" {
+			if err := validateConst(info, x.X); err != nil {
+				return err
+			}
+			return validateConst(info, x.Y)
+		}
+	case *ast.CallExpr:
+		if len(x.Args) == 1 && !x.Ellipsis.IsValid() && info.Types[x.Fun].IsType() {
+			if _, ok := scalar(info.Types[x.Fun].Type); ok {
+				return validateConst(info, x.Args[0])
+			}
+		}
+	}
+	return fmt.Errorf("unsupported constant syntax %T", e)
+}
+
+type evaluation struct {
+	info     *types.Info
+	values   map[types.Object]*Expr
+	position func(token.Pos) token.Position
+	// A nil recorder disallows nonconstant checked arithmetic (preconditions).
+	record  func(path *Expr, goal Goal) error
+	logical bool
+}
+
+func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) error {
+	if ev.record == nil {
+		return unsupported(ev.position(p), "dynamic checked operation %s in requires", op)
+	}
+	reason := "integer overflow: " + op
+	if ev.logical {
+		reason = "outside finite specification arithmetic: " + op
+	}
+	return ev.record(path, Goal{
+		Condition: boolean(op+"fits", args...), Reason: reason, Position: ev.position(p), ModelBoundary: ev.logical,
+	})
+}
+
+func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
+	fail := func(format string, args ...any) (*Expr, error) {
+		return nil, unsupported(ev.position(e.Pos()), format, args...)
+	}
+	tv := ev.info.Types[e]
+	s, ok := scalar(tv.Type)
+	if !ok {
+		return fail("unsupported expression type %v", tv.Type)
+	}
+	if tv.Value != nil {
+		if err := validateConst(ev.info, e); err != nil {
+			return fail("%v", err)
+		}
+		out, err := lowerConst(s, tv.Value)
+		if err != nil {
+			return fail("%v", err)
+		}
+		return out, nil
+	}
+	switch x := e.(type) {
+	case *ast.Ident:
+		if value := ev.values[ev.info.Uses[x]]; value != nil {
+			return value, nil
+		}
+		return fail("unsupported identifier %q", x.Name)
+	case *ast.ParenExpr:
+		return ev.expr(x.X, path)
+	case *ast.UnaryExpr:
+		var op string
+		switch x.Op {
+		case token.ADD, token.SUB, token.NOT:
+		default:
+			return fail("unsupported unary operation %s", x.Op)
+		}
+		a, err := ev.expr(x.X, path)
+		if err != nil {
+			return nil, err
+		}
+		switch x.Op {
+		case token.ADD:
+			return a, nil
+		case token.NOT:
+			return not(a), nil
+		default:
+			op = "neg"
+			if err := ev.check(path, op, x.OpPos, a); err != nil {
+				return nil, err
+			}
+			return term(op, s, a), nil
+		}
+	case *ast.BinaryExpr:
+		op := binaryOps[x.Op]
+		if op == "" {
+			return fail("unsupported binary operation %s", x.Op)
+		}
+		a, err := ev.expr(x.X, path)
+		if err != nil {
+			return nil, err
+		}
+		rhsPath := path
+		switch x.Op {
+		case token.LAND:
+			rhsPath = and(path, a)
+		case token.LOR:
+			rhsPath = and(path, not(a))
+		}
+		b, err := ev.expr(x.Y, rhsPath)
+		if err != nil {
+			return nil, err
+		}
+		if a.shape() != b.shape() {
+			return fail("incompatible lowered operand shapes for %s", x.Op)
+		}
+		if op == "add" || op == "sub" || op == "mul" {
+			if err := ev.check(path, op, x.OpPos, a, b); err != nil {
+				return nil, err
+			}
+		}
+		return term(op, s, a, b), nil
+	case *ast.CallExpr:
+		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {
+			return fail("only explicit scalar conversions are supported; ordinary calls are not")
+		}
+		a, err := ev.expr(x.Args[0], path)
+		if err != nil {
+			return nil, err
+		}
+		old := a.shape()
+		if old == s {
+			return a, nil
+		}
+		if old.width == 0 || s.width == 0 {
+			return fail("non-integer conversion")
+		}
+		if !(old.signed == s.signed && old.width <= s.width) &&
+			!(s.signed && !old.signed && old.width < s.width) {
+			if err := ev.check(path, "conv", x.Pos(), a, term("const", s)); err != nil {
+				return nil, err
+			}
+		}
+		return term("conv", s, a), nil
+	}
+	return fail("unsupported expression %T", e)
+}

@@ -44,8 +44,8 @@ func (f importerFunc) Import(path string) (*types.Package, error) { return f(pat
 // exportImporter resolves imports from the export data `go list -export`
 // produces for exactly this target, so typing matches the build.
 func exportImporter(fset *token.FileSet, dir string, t Target) (types.Importer, error) {
-	cmd := exec.Command("go", "list", "-e", "-export", "-deps", "-tags", t.tagArg(), "-json=ImportPath,Export,ImportMap", ".")
-	cmd.Dir, cmd.Env = dir, t.env()
+	cmd := exec.Command("go", "list", "-e", "-export", "-deps", "-tags", t.TagArg(), "-json=ImportPath,Export,ImportMap", ".")
+	cmd.Dir, cmd.Env = dir, t.Env()
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
