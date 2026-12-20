@@ -1,0 +1,15 @@
+{
+  "package": "rank",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "031e9658021a378f3a58a998e4757e85d2c818a1f52d10f7121f6e24d9ed56c3",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "RANK-PAIR",
+      "func": "Order",
+      "requirement": "RANK-PAIR",
+      "contract_sha256": "6b884cb7756ea17a92e198c2ac021e5581ad5cd39875aa734017231e4f7bf100"
+    }
+  ],
+  "assumptions": []
+}

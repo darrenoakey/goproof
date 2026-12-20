@@ -1,4 +1,4 @@
-package main
+package gateinput
 
 import (
 	"encoding/json"
@@ -70,7 +70,7 @@ func (m *Manifest) Save(path string) error {
 	return os.Rename(tmp, path)
 }
 
-func (m *Manifest) obligationFor(key string) *Obligation {
+func (m *Manifest) ObligationFor(key string) *Obligation {
 	for i := range m.Obligations {
 		if m.Obligations[i].Func == key {
 			return &m.Obligations[i]
@@ -79,7 +79,7 @@ func (m *Manifest) obligationFor(key string) *Obligation {
 	return nil
 }
 
-func (m *Manifest) assumptionFor(key string) *Assumption {
+func (m *Manifest) AssumptionFor(key string) *Assumption {
 	for i := range m.Assumptions {
 		if m.Assumptions[i].Func == key {
 			return &m.Assumptions[i]
@@ -99,7 +99,7 @@ func Audit(src *Source, m *Manifest, manifestPath string, locking bool) []Findin
 	if m.Package != src.Name {
 		add("package-mismatch", "", "", "manifest names package %q, build selected %q", m.Package, src.Name)
 	}
-	reqSHA, err := fileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
+	reqSHA, err := FileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
 	switch {
 	case err != nil:
 		add("requirements-missing", "", "", "%v", err)
@@ -136,7 +136,7 @@ func Audit(src *Source, m *Manifest, manifestPath string, locking bool) []Findin
 		switch {
 		case fi == nil:
 			add("missing-assumption", "", a.Func, "assumed function not present in the build-selected files")
-		case m.obligationFor(a.Func) != nil:
+		case m.ObligationFor(a.Func) != nil:
 			add("assumption-conflict", "", a.Func, "function is both an obligation and an assumption")
 		case !locking && hashLines(fi.Contract) != a.ContractSHA256:
 			add("spec-drift", "", a.Func, "assumed contract differs from the locked spec")
@@ -152,7 +152,7 @@ func Audit(src *Source, m *Manifest, manifestPath string, locking bool) []Findin
 		if fi.Marker != "" && !ids[fi.Marker] {
 			add("unregistered-obligation", fi.Marker, k, "marker has no manifest entry")
 		}
-		if len(fi.Contract) > 0 && m.obligationFor(k) == nil && m.assumptionFor(k) == nil {
+		if len(fi.Contract) > 0 && m.ObligationFor(k) == nil && m.AssumptionFor(k) == nil {
 			add("unregistered-contract", "", k, "contract is neither proved nor declared as an assumption")
 		}
 	}
@@ -165,7 +165,7 @@ func Lock(src *Source, m *Manifest, manifestPath string) ([]Finding, error) {
 	if f := Audit(src, m, manifestPath, true); len(f) > 0 {
 		return f, fmt.Errorf("lock refused: %d structural finding(s)", len(f))
 	}
-	reqSHA, err := fileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
+	reqSHA, err := FileSHA(filepath.Join(filepath.Dir(manifestPath), m.Requirements))
 	if err != nil {
 		return nil, err
 	}

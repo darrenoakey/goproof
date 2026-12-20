@@ -6,8 +6,10 @@
 
 > **Migration status:** [v0.1.0](https://github.com/darrenoakey/goproof/releases/tag/v0.1.0)
 > is the superseded JVM-backed prototype, not recommended for new installs.
-> The all-Go port keeps Gobra contracts and is not yet a replacement. The
-> prototype documentation below is retained for reproducibility.
+> The all-Go port keeps Gobra contracts and is not yet a replacement. See
+> the [native preview](docs/NATIVE.md), [parity inventory](docs/native-parity.md),
+> and [standalone Go solver](solver/README.md). The prototype documentation
+> below is retained for reproducibility.
 
 <p align="center">
   <b>Historical prototype: Go verification with Gobra v26.09.</b><br>
@@ -188,12 +190,12 @@ during setup. Proofs need a few GB of RAM: each prover JVM is capped at 2 GB hea
 
 | Task | Command |
 |---|---|
-| Install | `go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0 && goproof setup` ([if `goproof` is not found](#quickstart)) |
+| Install | `go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0 && goproof setup` ([if `goproof` is not found](#historical-quickstart)) |
 | Check an installation | `goproof doctor` |
 | Show exact versions and pins | `goproof version` |
 | Update | install a newer GoProof, then `goproof setup` again (a new pin set installs side by side) |
 | Uninstall the toolchain | `goproof uninstall` (removes only the directory setup created, which carries a marker file) |
-| Uninstall GoProof | `rm "$GOPROOF"` with `GOPROOF` set as in the [quickstart](#quickstart) (it honours a custom `GOBIN`) |
+| Uninstall GoProof | `rm "$GOPROOF"` with `GOPROOF` set as in the [quickstart](#historical-quickstart) (it honours a custom `GOBIN`) |
 
 Exact paths, offline use and CI caching are in [docs/INSTALL.md](docs/INSTALL.md). How pins are chosen, checked and
 updated is in [docs/UPDATING.md](docs/UPDATING.md).

@@ -105,7 +105,7 @@ func StageObligation(src *Source, m *Manifest, target string, ty *Typed) (map[st
 				continue
 			}
 			a, b := fi.DeclStart, fi.DeclEnd
-			if m.obligationFor(fi.Key) != nil || m.assumptionFor(fi.Key) != nil {
+			if m.ObligationFor(fi.Key) != nil || m.AssumptionFor(fi.Key) != nil {
 				if !fi.HasBody {
 					continue
 				}

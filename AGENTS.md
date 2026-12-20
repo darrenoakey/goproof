@@ -7,3 +7,7 @@ and from an independent module. At the same version the historical command
 may still exist as archival source; don't use it to certify native results.
 Never count an unsupported construct, an inconsistent precondition, or a
 solver timeout as a native proof.
+
+Run native checks with `CGO_ENABLED=0 GOWORK=off go test ./cmd/goproof-native ./internal/...`.
+The historical `cmd/goproof` integration suite requires the old JVM toolchain;
+it is not a native verification gate. See `docs/NATIVE.md` for exact scope.
