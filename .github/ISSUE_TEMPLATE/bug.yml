@@ -1,5 +1,5 @@
 name: Bug or wrong verdict
-description: Something proved that should not, failed that should prove, or broke during setup.
+description: Something proved that should not, failed that should prove, or a pinned native installation failed.
 labels: [bug]
 body:
   - type: textarea
@@ -25,8 +25,8 @@ body:
   - type: textarea
     id: version
     attributes:
-      label: goproof version
-      description: Output of `goproof version`.
+      label: Native verifier version
+      description: The pinned version installed, Go version and host platform.
       render: text
     validations:
       required: true

@@ -22,16 +22,15 @@ CGO_ENABLED=0 go test ./cmd/goproof-native ./internal/...
 go vet ./...
 ```
 
-The old `cmd/goproof` integration tests intentionally require the archived
-JVM toolchain. They are not native onboarding or a fallback. See the [native
-preview guide](docs/NATIVE.md) and its CI workflow.
+See the [native preview guide](docs/NATIVE.md) and its CI workflow. The
+withdrawn verifier is not part of this development or validation path.
 
 **Ground rules**
 
 - GoProof must fail closed. Any change that could make something report `proved` without every required condition being discharged
   needs a test that shows it cannot.
 - Every result must stay honest about its [boundaries](docs/NATIVE.md#contract-and-proof-boundary).
-- New upstream artifacts must be pinned by sha256 and their licenses reviewed ([docs/UPDATING.md](docs/UPDATING.md)).
+- New upstream artifacts must be pinned by sha256 and their licenses reviewed ([third-party notices](THIRD_PARTY_NOTICES.md)).
   Do not commit third-party binaries to this repository.
 
 By contributing you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).
