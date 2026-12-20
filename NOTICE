@@ -2,5 +2,5 @@ GoProof
 Copyright 2026 The GoProof Authors
 
 This product includes software developed by The GoProof Authors
-(https://github.com/darrenoakey/goproof). It does not include third-party
-software; see THIRD_PARTY_NOTICES.md for the tools `goproof setup` downloads.
+(https://github.com/darrenoakey/goproof). See THIRD_PARTY_NOTICES.md and
+solver/NOTICE for native dependency and reference notices.

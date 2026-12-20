@@ -7,8 +7,8 @@ No Java, Z3, cgo, foreign solver, or shell is required at runtime. It uses the
 Go toolchain (`go env` and `go list`) for package selection and real standard
 library types. Use the same Go version to build and run it, on a 64-bit host.
 
-Use the explicit prerelease version; the root module's `@latest` still
-selects the historical JVM-backed v0.1.0. See [install/PATH help](INSTALL.md).
+Use the explicit prerelease version and not `@latest`. See
+[install/PATH help](INSTALL.md) and the [module policy](UPDATING.md).
 
 ```sh
 go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
