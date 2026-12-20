@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="876" height="362" viewBox="0 0 876 362" role="img" aria-labelledby="t d">
+<title id="t">GoProof: the same contract rejects the broken timeout and proves the fixed one</title>
+<desc id="d">$ goproof check -dir broken
+goproof timeout darwin/arm64 tags=&quot;&quot; precision=changed mode=enforce
+  not-proved TIMEOUT        Timeout      cache=off    28.9s verification: contract not established (investigate; not by itself a bug)
+      timeout.go:18:9: Expression may cause integer overflow. | Expression time.Duration(int64(time.Duration(seconds)) * int64(time.Second)) might cause integer overflow.
+  verdict=not-proved audit=0.63s prove=28.9s total=30.6s hits=0 misses=1
+
+$ goproof check -dir fixed
+goproof timeout darwin/arm64 tags=&quot;&quot; precision=changed mode=enforce
+  proved     TIMEOUT        Timeout      cache=off    22.7s 
+  verdict=proved audit=0.10s prove=22.7s total=23.3s hits=0 misses=1
+
+as expected: broken/ rejected, fixed/ proved</desc>
+<rect width="876" height="362" rx="10" fill="#0d1117"/>
+<rect width="876" height="34" rx="10" fill="#161b22"/>
+<rect y="24" width="876" height="10" fill="#161b22"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<text x="18" y="64" fill="#7ee787">$ goproof check -dir broken</text>
+<text x="18" y="83" fill="#d1d9e0">goproof timeout darwin/arm64 tags=&quot;&quot; precision=changed mode=enforce</text>
+<text x="18" y="102" fill="#ff9b8f">  not-proved TIMEOUT        Timeout      cache=off    28.9s verification: contract not established (</text>
+<text x="18" y="121" fill="#d1d9e0">investigate; not by itself a bug)</text>
+<text x="18" y="140" fill="#d1d9e0">      timeout.go:18:9: Expression may cause integer overflow. | Expression time.Duration(int64(time.</text>
+<text x="18" y="159" fill="#ff9b8f">Duration(seconds)) * int64(time.Second)) might cause integer overflow.</text>
+<text x="18" y="178" fill="#ff9b8f">  verdict=not-proved audit=0.63s prove=28.9s total=30.6s hits=0 misses=1</text>
+<text x="18" y="197" fill="#d1d9e0"></text>
+<text x="18" y="216" fill="#7ee787">$ goproof check -dir fixed</text>
+<text x="18" y="235" fill="#d1d9e0">goproof timeout darwin/arm64 tags=&quot;&quot; precision=changed mode=enforce</text>
+<text x="18" y="254" fill="#7dd3fc">  proved     TIMEOUT        Timeout      cache=off    22.7s</text>
+<text x="18" y="273" fill="#7dd3fc">  verdict=proved audit=0.10s prove=22.7s total=23.3s hits=0 misses=1</text>
+<text x="18" y="292" fill="#d1d9e0"></text>
+<text x="18" y="311" fill="#7dd3fc">as expected: broken/ rejected, fixed/ proved</text>
+<text x="18" y="348" fill="#8b949e" font-size="12">bash timeout/run.sh  ·  recorded run, 54.1 s wall, exit 0</text>
+</g></svg>

@@ -1,0 +1,6 @@
+{"version": 2, "width": 100, "height": 30, "timestamp": 1797739452, "title": "GoProof: the same contract rejects the broken timeout and proves the fixed one", "command": "bash timeout/run.sh", "env": {"TERM": "xterm-256color"}, "elapsed_seconds": 54.077, "exit_code": 0}
+[0.016, "o", "$ goproof check -dir broken\r\n"]
+[30.777, "o", "goproof timeout darwin/arm64 tags=\"\" precision=changed mode=enforce\r\n  not-proved TIMEOUT        Timeout      cache=off    28.9s verification: contract not established (investigate; not by itself a bug)\r\n      timeout.go:18:9: Expression may cause integer overflow. | Expression time.Duration(int64(time.Duration(seconds)) * int64(time.Second)) might cause integer overflow.\r\n  verdict=not-proved audit=0.63s prove=28.9s total=30.6s hits=0 misses=1\r\n"]
+[30.779, "o", "\r\n$ goproof check -dir fixed\r\n"]
+[54.074, "o", "goproof timeout darwin/arm64 tags=\"\" precision=changed mode=enforce\r\n  proved     TIMEOUT        Timeout      cache=off    22.7s \r\n  verdict=proved audit=0.10s prove=22.7s total=23.3s hits=0 misses=1\r\n"]
+[54.077, "o", "\r\nas expected: broken/ rejected, fixed/ proved\r\n"]

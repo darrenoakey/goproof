@@ -1,0 +1,21 @@
+{
+  "package": "quota",
+  "requirements": "../REQUIREMENTS.md",
+  "requirements_sha256": "2ae3e88038a9f751bb6e8426e19f92d56a9bdcf10dedfe2fe66b5fea2a25928a",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "QUOTA-REMAINING",
+      "func": "Remaining",
+      "requirement": "Q1",
+      "contract_sha256": "e4a216fb681c3c11d9a41fb8b83d3715aa86bacd550ce980af19a372bd734c6d"
+    }
+  ],
+  "assumptions": [
+    {
+      "func": "Used",
+      "reason": "reads an external counter; trusted to never be negative",
+      "contract_sha256": "2930e47444b09cff582898926861e331b07e71c2a8422a8d1791d53b2d9b17a5"
+    }
+  ]
+}

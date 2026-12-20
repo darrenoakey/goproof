@@ -1,0 +1,8 @@
+{
+  "package": "max",
+  "requirements": "../REQUIREMENTS.md",
+  "obligations": [
+    {"id": "MAX", "func": "Max", "requirement": "G1"}
+  ],
+  "assumptions": []
+}

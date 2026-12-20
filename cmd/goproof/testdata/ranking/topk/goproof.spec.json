@@ -1,0 +1,21 @@
+{
+  "package": "topk",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "a15b800429c563dbbbaa81875226570e8b84861dd0687f308822d6e3e6d20308",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "TOPK-RANK",
+      "func": "Rank",
+      "requirement": "R1 R2 R3 R4",
+      "contract_sha256": "0a18a98909eb30b4c18ef0f161fad244a00209e87734deb8930adfb5eb33d241"
+    },
+    {
+      "id": "TOPK-ARGMAX",
+      "func": "argmax",
+      "requirement": "R2 R4 (helper)",
+      "contract_sha256": "d57df45fda3865b13a771f61f44df593f3646e06462219da2d7c197e96be3990"
+    }
+  ],
+  "assumptions": []
+}

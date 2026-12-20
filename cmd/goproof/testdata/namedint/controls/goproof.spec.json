@@ -1,0 +1,47 @@
+{
+  "package": "ctl",
+  "requirements": "REQUIREMENTS.md",
+  "obligations": [
+    {
+      "id": "C-COMPARE",
+      "func": "Compare",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-CONST",
+      "func": "Const",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-SAME-WIDTH",
+      "func": "SameWidth",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-WIDEN",
+      "func": "Widen",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-GHOST-ONLY",
+      "func": "GhostOnly",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-INT-ONLY",
+      "func": "IntOnly",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-GUARDED-SAFE",
+      "func": "GuardedSafe",
+      "requirement": "fixture"
+    },
+    {
+      "id": "C-CALLS-GUARDED",
+      "func": "CallsGuarded",
+      "requirement": "fixture"
+    }
+  ],
+  "assumptions": []
+}

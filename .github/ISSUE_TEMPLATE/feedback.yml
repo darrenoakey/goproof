@@ -1,0 +1,14 @@
+name: Question or idea
+description: Ask how to prove something, suggest a feature, or tell us how GoProof worked for you.
+labels: [feedback]
+body:
+  - type: textarea
+    id: body
+    attributes:
+      label: Your question or idea
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: goproof version (if relevant)

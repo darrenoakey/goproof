@@ -1,0 +1,15 @@
+{
+  "package": "timeout",
+  "requirements": "../REQUIREMENTS.md",
+  "requirements_sha256": "418662cf494a499b4475bd5a9e9a6fbfe5cefc0ad54ce59d9bf8a922c0aa80bf",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "TIMEOUT",
+      "func": "Timeout",
+      "requirement": "T1 T2 T3",
+      "contract_sha256": "89c864e4a0ec07543de1254442a8e234ce97708086978d5d08b12e471d831b42"
+    }
+  ],
+  "assumptions": []
+}

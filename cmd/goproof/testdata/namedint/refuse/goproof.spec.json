@@ -1,0 +1,27 @@
+{
+  "package": "ref",
+  "requirements": "REQUIREMENTS.md",
+  "obligations": [
+    {
+      "id": "R-IMPURE-LHS",
+      "func": "ImpureLHS",
+      "requirement": "fixture"
+    },
+    {
+      "id": "R-FLOAT",
+      "func": "FromFloat",
+      "requirement": "fixture"
+    },
+    {
+      "id": "R-SHADOWED",
+      "func": "Shadowed",
+      "requirement": "fixture"
+    },
+    {
+      "id": "R-FIRST",
+      "func": "first",
+      "requirement": "fixture"
+    }
+  ],
+  "assumptions": []
+}

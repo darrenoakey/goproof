@@ -1,0 +1,5 @@
+# goproof
+/goproof
+/dist/
+*.report.json
+.goproof-cache/

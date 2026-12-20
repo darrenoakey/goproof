@@ -1,0 +1,15 @@
+{
+  "package": "clamp",
+  "requirements": "../REQUIREMENTS.md",
+  "requirements_sha256": "2ae3e88038a9f751bb6e8426e19f92d56a9bdcf10dedfe2fe66b5fea2a25928a",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "CLAMP",
+      "func": "Clamp",
+      "requirement": "C1",
+      "contract_sha256": "9bea48e93c4577af3c8469283270b5b850fd4c202f6dc21372eee0f0cbf72552"
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,66 @@
+# Example GitHub Actions workflow: prove your GoProof obligations in a job of
+# its own, separate from your build and tests. Copy it to
+# .github/workflows/goproof.yml in YOUR repository and edit PACKAGES.
+#
+# - Starts in report mode: proof results never fail the run. Switch MODE to
+#   "enforce" once the proofs are stable.
+# - Caches the pinned toolchain (keyed on the GoProof version) and the proof
+#   cache (keyed on the branch), so unchanged obligations are not re-proved.
+# - Linux runners use the linux/amd64 pins, which GoProof v0.1.0 has pinned but
+#   not verified end to end; run `goproof doctor` (setup does) and check it.
+name: goproof
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goproof-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOPROOF_VERSION: v0.1.0
+  PACKAGES: ./internal/timeout ./internal/ranking   # directories with goproof.spec.json
+  MODE: report                                       # report | enforce
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Cache toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/goproof
+          key: goproof-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ env.GOPROOF_VERSION }}
+      - name: Cache proofs
+        uses: actions/cache@v4
+        with:
+          path: .goproof-cache
+          key: goproof-proofs-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: goproof-proofs-${{ github.ref_name }}-
+      - name: Install GoProof and its pinned toolchain
+        run: |
+          go install github.com/darrenoakey/goproof/cmd/goproof@${GOPROOF_VERSION}
+          goproof setup
+      - name: Prove
+        run: |
+          status=0
+          for pkg in $PACKAGES; do
+            goproof check -dir "$pkg" -mode "$MODE" -cache .goproof-cache \
+              -report "goproof-$(basename "$pkg").json" || status=1
+          done
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: goproof-reports
+          path: goproof-*.json

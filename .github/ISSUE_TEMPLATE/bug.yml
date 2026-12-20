@@ -1,0 +1,32 @@
+name: Bug or wrong verdict
+description: Something proved that should not, failed that should prove, or broke during setup.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and its full output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest package that shows it
+      description: Go code, its // @ contract and goproof.spec.json. Synthetic examples are perfect; please do not paste private code.
+      render: go
+  - type: textarea
+    id: version
+    attributes:
+      label: goproof version
+      description: Output of `goproof version`.
+      render: text
+    validations:
+      required: true
