@@ -4,14 +4,19 @@
 
 <h1 align="center">GoProof</h1>
 
+> **Migration status:** [v0.1.0](https://github.com/darrenoakey/goproof/releases/tag/v0.1.0)
+> is the superseded JVM-backed prototype, not recommended for new installs.
+> The all-Go port keeps Gobra contracts and is not yet a replacement. The
+> prototype documentation below is retained for reproducibility.
+
 <p align="center">
-  <b>Prove selected properties of existing Go code, with Gobra included.</b><br>
+  <b>Historical prototype: Go verification with Gobra v26.09.</b><br>
   Write a contract as a comment on an ordinary Go function. GoProof checks it against <i>every</i> input with the
   <a href="https://github.com/viperproject/gobra">Gobra</a> verifier, using a pinned and checksum-verified toolchain it installs for you.
 </p>
 
 <p align="center">
-  <a href="#quickstart">Quickstart</a> ·
+  <a href="#historical-quickstart">Historical quickstart</a> ·
   <a href="#the-timeout-example">Example</a> ·
   <a href="docs/OUTPUTS.md">Sample outputs</a> ·
   <a href="docs/HOW-IT-WORKS.md">How it works</a> ·
@@ -71,7 +76,7 @@ operation so Gobra checks it, and refuses any shape it cannot rewrite faithfully
 it rejects the one-liner
 ([soundness notes](docs/SOUNDNESS.md#named-integer-types)).
 
-## Quickstart
+## Historical quickstart
 
 **You need** Go 1.23 or newer and a Mac with Apple silicon. v0.1.0 was verified end to end on macOS 27.3 with Go 1.27.5;
 the upstream Z3 build it downloads requires macOS 15 or newer (see [platforms](#supported-platforms)). You do not need Java, Gobra or Z3: setup fetches pinned builds of all three.
