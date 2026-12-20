@@ -206,10 +206,10 @@ type failure struct {
 
 // analysis is the audited, lowered view that lock and check share.
 type analysis struct {
-	src       *gateinput.Source
-	manifest  *gateinput.Manifest
-	functions map[string]front.Function
-	findings  []gateinput.Finding
+	src      *gateinput.Source
+	manifest *gateinput.Manifest
+	program  *front.Program
+	findings []gateinput.Finding
 }
 
 // analyze loads exactly the build-selected source, audits the manifest and
@@ -276,16 +276,17 @@ func analyze(o *options, lock bool, snap *Snapshot, loaded func(*gateinput.Sourc
 	if err != nil {
 		return &a, &failure{2, "unsupported", err}
 	}
-	a.functions = make(map[string]front.Function, len(p.Functions))
+	a.program = p
+	functions := make(map[string]bool, len(p.Functions))
 	for _, f := range p.Functions {
-		a.functions[f.Name] = f
+		functions[f.Name] = true
 	}
 	for _, obligation := range a.manifest.Obligations {
 		if !idRE.MatchString(obligation.ID) {
 			a.findings = append(a.findings, gateinput.Finding{Kind: "bad-id", ID: obligation.ID, Func: obligation.Func, Detail: "obligation IDs must match " + idRE.String()})
 			return &a, &failure{1, "audit-failed", fmt.Errorf("invalid obligation ID %q", obligation.ID)}
 		}
-		if _, ok := a.functions[obligation.Func]; !ok {
+		if !functions[obligation.Func] {
 			return &a, &failure{2, "unsupported", fmt.Errorf("obligation %s did not lower", obligation.ID)}
 		}
 	}
@@ -411,18 +412,20 @@ func prove(a *analysis, o options, limit time.Duration, rep *Report, stdout io.W
 	proveStart := time.Now()
 	defer func() { rep.Timing.ProveSeconds = time.Since(proveStart).Seconds() }()
 	code := 0
+	prover := nativegobra.NewProver(a.program.Functions)
 	for i, obligation := range a.manifest.Obligations {
 		began := time.Now()
-		out := nativegobra.Prove(ctx, a.functions[obligation.Func])
+		out := prover.Prove(ctx, obligation.Func)
 		r := rep.Results[i]
 		r.Status, r.Reason, r.Position, r.Seconds = out.Status, out.Reason, out.Position.String(), time.Since(began).Seconds()
+		r.Callee, r.BlockedBy, r.AbstractModelKind = out.Callee, out.BlockedBy, out.AbstractModelKind
 		if _, err := fmt.Fprintf(stdout, "  %s %s %s %s: %s\n", out.Status, obligation.ID, obligation.Func, out.Position, out.Reason); err != nil {
 			rep.Verdict, rep.Error = "error", err.Error()
 			return 2
 		}
 		for _, entry := range out.AbstractModel {
 			r.AbstractModel = append(r.AbstractModel, Parameter{Name: entry.Name, Value: entry.Value})
-			if _, err := fmt.Fprintf(stdout, "    abstract heap: %s = %s\n", entry.Name, entry.Value); err != nil {
+			if _, err := fmt.Fprintf(stdout, "    abstract %s: %s = %s\n", out.AbstractModelKind, entry.Name, entry.Value); err != nil {
 				rep.Verdict, rep.Error = "error", err.Error()
 				return 2
 			}

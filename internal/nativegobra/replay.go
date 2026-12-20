@@ -14,7 +14,7 @@ func replay(f front.Function, g front.Goal, values map[string]uint64) error {
 }
 
 func replayMode(f front.Function, g front.Goal, values map[string]uint64, exact bool) error {
-	for _, in := range f.Inputs {
+	for _, in := range modelInputs(f) {
 		if _, present := values[in.Name]; !present {
 			return fmt.Errorf("incomplete solver model")
 		}

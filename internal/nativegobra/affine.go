@@ -241,21 +241,3 @@ func (e *linearEncoder) compare(op string, args []*front.Expr, d int) (solver.Li
 		return e.le(sub(b, a)), nil
 	}
 }
-
-func exactTerms(expressions []*front.Expr) bool {
-	seen := make(map[*front.Expr]bool)
-	stack := append([]*front.Expr(nil), expressions...)
-	for len(stack) > 0 {
-		end := len(stack) - 1
-		node := stack[end]
-		stack = stack[:end]
-		if node.Exact {
-			return true
-		}
-		if !seen[node] {
-			seen[node] = true
-			stack = append(stack, node.Args...)
-		}
-	}
-	return false
-}

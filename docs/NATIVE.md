@@ -60,7 +60,7 @@ flowchart LR
   `==>` with Gobra precedence and original inputs. This development branch
   also supports scalar entry-state `old` in ensures and standalone inline
   `// @ assert` at supported statement boundaries. No cgo, assembly, shared
-  state, general imports, or calls; scalar `time` constants/conversions use
+  state or general imports; scalar `time` constants/conversions use
   the real package types. See [source restrictions](../internal/nativegobra/front).
 - Executable `+`, `-`, `*`, negation and integer conversions have exact
   checked-width conditions, on signed and unsigned types. Execution and
@@ -87,7 +87,7 @@ flowchart LR
   on pointer parameters, exact alias layouts, read/write permission checks,
   and `old(*p)`. A heap counterexample reports a labeled abstract layout and
   entry values, not concrete addresses. General heap/predicates, quantifiers,
-  modular calls and general loop/heap combinations are absent. The development
+  and general loop/heap combinations are absent. The development
   branch verifies scalar `for` loops using invariant establishment,
   preservation, and exit; a `decreases` clause adds a termination argument.
   An insufficient invariant gives a non-proof, not an invented input defect.
@@ -95,6 +95,27 @@ flowchart LR
   vacuity controls without needing any tool on `PATH`; `version` reports the
   built-in backend and module identities. Historical caching, toolchain commands, broader
   target support, and complete output/option parity are not available.
+
+### Modular scalar calls
+
+In a loop-free scalar function, a direct, same-package call may be the sole
+right-hand side of `=` or `:=`, or the sole return expression. The callee must
+be ordinary, nonvariadic, and loop-free, with a body, named scalar parameters,
+one named scalar result, and a postcondition. Requires are checked at the call site under that path's facts.
+Each call receives a fresh result constrained only by its instantiated ensures;
+function bodies are proved separately, dependencies first. Recursive calls,
+indirect calls, discarded results, calls embedded in expressions or contracts,
+and calls with heap/shared effects are unsupported. Unbounded arithmetic in a
+call contract uses the exact backend where representable; a translation limit
+remains a non-proof. Dynamic narrowing conversions, division and remainder
+in call contracts are refused.
+
+A failed requires with a concrete model is reported at the call expression;
+a failed callee body blocks the caller instead. A witness involving abstract
+call results is reported as `unknown`, with `abstract_model_kind: "call"`, not
+as a concrete counterexample. The native manifest still registers and pins all
+contracts, including helper contracts. The same call mechanism applies to the
+raw Boolean and checked-integer fixture subsets. See the [scalar call compatibility matrix](parity-fixtures/modular-calls.md).
 
 ## Compare proof to tests
 

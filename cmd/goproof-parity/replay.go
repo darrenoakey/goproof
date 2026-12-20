@@ -38,6 +38,7 @@ type functionResult struct {
 	Verdict  string   `json:"verdict"`
 	Position position `json:"position"`
 	Reason   string   `json:"reason,omitempty"`
+	Callee   string   `json:"callee,omitempty"`
 }
 
 type caseResult struct {
@@ -109,16 +110,17 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 	if err != nil {
 		return finish(unsupported, err.Error())
 	}
+	prover := nativegobra.NewProver(p.Functions)
 	for _, fn := range p.Functions {
 		if err := ctx.Err(); err != nil {
 			return finish(unknown, err.Error())
 		}
-		out := nativegobra.Prove(ctx, fn)
+		out := prover.Prove(ctx, fn.Name)
 		pos := position{File: out.Position.Filename, Line: out.Position.Line, Column: out.Position.Column}
 		if pos.File == name {
 			pos.File = f.Path
 		}
-		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason})
+		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee})
 	}
 	for _, out := range r.Observed {
 		if out.Verdict != proved && out.Verdict != counterexample {
@@ -135,8 +137,8 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 	return finish(matched, "explicit native verdicts and positions matched")
 }
 
-// The only supported raw diagnostic maps a Boolean assertion counterexample
-// back to its exact source site. Historical backend selectors do not change
+// Supported raw diagnostics map concrete assertion, overflow and call-requires
+// failures to their source site. Historical backend selectors do not change
 // the source semantics and are never passed to the native prover.
 func compareReference(f fixture, observed []functionResult) (string, string) {
 	r := f.Reference
@@ -158,7 +160,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error") || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error") || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -170,7 +172,8 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		idx := -1
 		if got.Verdict == counterexample && got.Position.validFor(f.Path) {
 			for i, want := range remaining {
-				if actualDiagnostic(got.Reason) == want.Kind && want.Line == got.Position.Line && (want.Column == 0 || want.Column == got.Position.Column) &&
+				if actualDiagnostic(got) == want.Kind && want.Line == got.Position.Line &&
+					(want.Column == 0 || want.Column == got.Position.Column) &&
 					(idx < 0 || want.Column != 0) {
 					idx = i
 				}
@@ -183,7 +186,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		remaining = append(remaining[:idx], remaining[idx+1:]...)
 	}
 	if len(remaining) != 0 {
-		return mismatch, fmt.Sprintf("%d expected assertion diagnostic(s) not observed", len(remaining))
+		return mismatch, fmt.Sprintf("%d expected source diagnostic(s) not observed", len(remaining))
 	}
 	return matched, "native counterexample(s) matched the pinned raw language diagnostics; no backend option parity"
 }
@@ -228,11 +231,14 @@ func supportedReferenceFlags(flags []string) bool {
 	return (flags[0] == "--overflow" && flags[1] == "--int32") || (flags[1] == "--overflow" && flags[0] == "--int32")
 }
 
-func actualDiagnostic(reason string) string {
-	if reason == "assertion" {
+func actualDiagnostic(got functionResult) string {
+	if got.Callee != "" {
+		return "precondition_error"
+	}
+	if got.Reason == "assertion" {
 		return "assert_error:assertion_error"
 	}
-	if strings.HasPrefix(reason, "integer overflow:") {
+	if strings.HasPrefix(got.Reason, "integer overflow:") {
 		return "integer_overflow_error"
 	}
 	return ""

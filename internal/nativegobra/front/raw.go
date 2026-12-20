@@ -14,7 +14,8 @@ import (
 
 // LoadGobraFile lowers one immutable Gobra v26.09 .gobra snapshot. It accepts
 // only the Boolean scalar fragment: ordinary functions, named bool inputs and
-// outputs, Boolean expressions, local assignments, if/else, and returns.
+// outputs, Boolean expressions, local assignments, if/else, returns, and
+// direct local calls as the sole assignment or return value.
 // Direct requires, ensures and assert clauses are single-line expressions;
 // old(x) is confined to ensures with a Boolean input parameter as its operand.
 // Imports, other specification constructs, and Go comment annotations are not
@@ -81,19 +82,26 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if assertErr != nil {
 		return nil, assertErr
 	}
-	p := &Program{Package: pkg.Name(), Files: []string{name}}
+	calls := newCallCatalog(fset, pkg)
 	for _, decl := range file.Decls {
 		fn := decl.(*ast.FuncDecl) // validated above
 		pos := fset.PositionFor(fn.Pos(), false)
-		f, err := lowerFunction(fset, pkg, info, fn, asserts, nil, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow}, width)
+		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow})
+		delete(specs, pos.Offset)
+	}
+	p := &Program{Package: pkg.Name(), Files: []string{name}}
+	for _, decl := range file.Decls {
+		f, err := lowerFunction(calls, info, decl.(*ast.FuncDecl), asserts, nil, width)
 		if err != nil {
 			return nil, err
 		}
-		delete(specs, pos.Offset)
 		p.Functions = append(p.Functions, f)
 	}
 	if len(specs) != 0 || len(p.Functions) == 0 {
 		return nil, fmt.Errorf("%s: native front: Gobra snapshot has a detached contract or no functions", name)
+	}
+	if err := p.validateCallDAG(); err != nil {
+		return nil, err
 	}
 	return p, nil
 }
@@ -363,9 +371,9 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			}
 		case *ast.CallExpr:
 			name, ok := x.Fun.(*ast.Ident)
-			// Type checking and the lowerer also verify that the resolved
-			// identifier is truly a type expression, not a user callable.
-			if !checkedInteger || !ok || !gobraScalarType(name.Name, true) {
+			// Only checked integer mode previously allowed conversions. A
+			// non-type name must still resolve to a supported local function.
+			if !ok || name.Name == "true" || name.Name == "false" || (!checkedInteger && gobraScalarType(name.Name, true)) {
 				fail(x, "unsupported raw Gobra call")
 			}
 		case nil, *ast.Ident, *ast.BinaryExpr, *ast.UnaryExpr, *ast.ParenExpr, *ast.ReturnStmt, *ast.FuncType, *ast.FieldList:

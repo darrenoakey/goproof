@@ -38,7 +38,10 @@ upstream backend option is implemented. The original heap fixture remains
 unsupported; the two extra rows check a related half-permission Boolean
 read and an independent negative write mutation. The original ghost-state
 loop remains unsupported; scalar induction and a failing establishment
-variant are separately checked.
+variant are separately checked. Selected same-package modular scalar calls and
+concrete call-site `precondition_error` diagnostics have separate [native
+controls](modular-calls.md). The original pure-function discarded-result
+fixture is still unsupported and remains in the denominator.
 
 The raw entry reads the already pinned `.gobra` bytes directly. It accepts ordinary Boolean scalar functions, with direct `requires`, `ensures`, and `assert` expressions on a single line and input-only `old(x)` in postconditions. It refuses Go comment annotations, non-Boolean types, loops, heap/permission operations, calls, and other syntax outside the fragment. It does not handle Gobra's command-line options or use either historical backend. The backend selections on these two rows are reference provenance only, not claims of backend parity.
 

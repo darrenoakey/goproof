@@ -26,7 +26,7 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		declared: make(map[*front.Expr]binding), atomIDs: make(map[string]solver.Literal), yes: 1,
 		cnf: solver.CNF{Variables: 1, Clauses: [][]solver.Literal{{1}}},
 	}
-	for _, x := range f.Inputs {
+	for _, x := range modelInputs(f) {
 		if err := e.declare(x); err != nil {
 			return unknown(err)
 		}
@@ -69,33 +69,21 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		if g.ModelBoundary {
 			return unknown(fmt.Errorf("logical conversion outside known range"))
 		}
-		// The model may be an unreachable loop-head state admitted by the
-		// invariant cut; it is not a source-level counterexample.
-		if g.Abstract {
-			return Outcome{Status: "unknown", Reason: g.Reason + ": not proved from the loop invariants", Position: g.Position}
-		}
-		values := make(map[string]uint64, len(f.Inputs))
-		out := Outcome{Status: "counterexample", Position: g.Position, Reason: g.Reason}
-		for _, x := range f.Inputs {
+		all := modelInputs(f)
+		values := make(map[string]uint64, len(all))
+		for _, x := range all {
 			v, err := e.declared[x].value(r)
 			if err != nil {
 				return unknown(err)
 			}
 			values[x.Name] = bitsOf(v, x.Width)
-			name := v.String()
-			if x.Width == 0 {
-				if v.Sign() == 0 {
-					name = "false"
-				} else {
-					name = "true"
-				}
-			}
-			if !strings.Contains(x.Name, "#") { // loop-head values are not source parameters
-				out.Parameters = append(out.Parameters, Parameter{Name: x.Name, Value: name})
-			}
 		}
 		if err := replayMode(f, g, values, true); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))
+		}
+		out, err := failureModel(f, g, values)
+		if err != nil {
+			return unknown(err)
 		}
 		return out
 	}

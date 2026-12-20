@@ -311,7 +311,7 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		return result, nil
 	case *ast.CallExpr:
 		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {
-			return fail("only explicit scalar conversions are supported; ordinary calls are not")
+			return fail("only explicit scalar conversions are supported in expressions; ordinary calls require a single assignment or return value")
 		}
 		a, err := ev.expr(x.Args[0], path)
 		if err != nil {
@@ -336,4 +336,23 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		return result, nil
 	}
 	return fail("unsupported expression %T", e)
+}
+
+// HasExactTerms reports whether any term requires mathematical arithmetic.
+func HasExactTerms(expressions []*Expr) bool {
+	seen := make(map[*Expr]bool)
+	stack := append([]*Expr(nil), expressions...)
+	for len(stack) > 0 {
+		end := len(stack) - 1
+		node := stack[end]
+		stack = stack[:end]
+		if node.Exact {
+			return true
+		}
+		if !seen[node] {
+			seen[node] = true
+			stack = append(stack, node.Args...)
+		}
+	}
+	return false
 }

@@ -47,7 +47,7 @@ func TestExactVerdictAndPosition(t *testing.T) {
 	const source = "package p\n// @ ensures r\nfunc F() (r bool) { return false }\n"
 	ctx := context.Background()
 	f := fixture{Path: "test.go", source: []byte(source)}
-	good := functionResult{"F", counterexample, position{"test.go", 2, 1}, "postcondition"}
+	good := functionResult{Function: "F", Verdict: counterexample, Position: position{"test.go", 2, 1}, Reason: "postcondition"}
 	f.Expected = []functionResult{good}
 	if r := replayCase(ctx, f); r.Status != matched {
 		t.Fatalf("negative control should match its checked counterexample: %+v", r)

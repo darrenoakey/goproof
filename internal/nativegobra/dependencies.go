@@ -1,0 +1,66 @@
+package nativegobra
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/darrenoakey/goproof/internal/nativegobra/front"
+)
+
+// Prover proves selected roots with their transitive local definitions. It
+// caches successful body proofs per snapshot and is used serially.
+type Prover struct {
+	functions map[string]front.Function
+	proved    map[string]Outcome
+}
+
+func NewProver(functions []front.Function) *Prover {
+	p := &Prover{functions: make(map[string]front.Function, len(functions)), proved: make(map[string]Outcome)}
+	for _, fn := range functions {
+		p.functions[fn.Name] = fn
+	}
+	return p
+}
+
+// Prove proves a selected function and each required definition, leaves first.
+// A failed dependency prevents proof of its caller, even on an unreachable
+// call path. Its diagnostic is not presented as a counterexample to the caller.
+func (p *Prover) Prove(ctx context.Context, name string) Outcome {
+	return p.prove(ctx, name, make(map[string]bool))
+}
+
+func (p *Prover) prove(ctx context.Context, name string, active map[string]bool) Outcome {
+	f, ok := p.functions[name]
+	if !ok {
+		return Outcome{Status: "unknown", Reason: "missing proof definition: " + name}
+	}
+	if err := ctx.Err(); err != nil {
+		return Outcome{Status: "unknown", Position: f.Position, Reason: err.Error()}
+	}
+	if out, ok := p.proved[name]; ok {
+		return out
+	}
+	if active[name] {
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "recursive proof dependency: " + name}
+	}
+	active[name] = true
+	defer delete(active, name)
+	for _, dep := range f.Dependencies {
+		out := p.prove(ctx, dep, active)
+		if out.Status != "proved" {
+			pos := out.Position
+			if !pos.IsValid() {
+				pos = f.Position
+			}
+			return Outcome{
+				Status: "unknown", Position: pos, BlockedBy: dep, Callee: out.Callee,
+				Reason: fmt.Sprintf("dependency %s not proved (%s): %s", dep, out.Status, out.Reason),
+			}
+		}
+	}
+	out := proveBody(ctx, f)
+	if out.Status == "proved" {
+		p.proved[name] = out
+	}
+	return out
+}

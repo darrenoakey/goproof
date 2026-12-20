@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"go/token"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -13,34 +14,48 @@ import (
 	"github.com/darrenoakey/goproof/solver/bv"
 )
 
-// Outcome is a verdict for one function. Counterexample reports the parameter
-// values for a falsified precondition-guarded obligation (not a test replay).
+// Outcome is a verdict for one function. Parameters are a validated source-term
+// model; AbstractModel is not a concrete source input or execution witness.
 type Outcome struct {
-	Status        string
-	Reason        string
-	Position      token.Position
-	Parameters    []Parameter
-	AbstractModel []Parameter
+	Status            string
+	Reason            string
+	Position          token.Position
+	Parameters        []Parameter
+	AbstractModel     []Parameter
+	AbstractModelKind string
+	Callee            string // Callee whose requires failed, if applicable.
+	BlockedBy         string // Immediate dependency preventing proof.
 }
 
 // Parameter is an input assignment in the source type's interpretation.
 type Parameter struct{ Name, Value string }
 
-// Prove checks every goal under the requires assumptions. An inconsistent
-// precondition gets a visible non-proof instead of a vacuous success.
+// Prove checks a stand-alone function; use NewProver for selected roots with
+// modular calls, so their definitions cannot be omitted or implicitly trusted.
 func Prove(ctx context.Context, f front.Function) Outcome {
+	if len(f.Dependencies) != 0 || len(f.CallResults) != 0 {
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "modular calls require proof of local definitions"}
+	}
+	return proveBody(ctx, f)
+}
+
+func proveBody(ctx context.Context, f front.Function) Outcome {
 	unknown := func(err error, pos token.Position) Outcome {
 		return Outcome{Status: "unknown", Reason: err.Error(), Position: pos}
 	}
 	if len(f.Goals) == 0 {
 		return unknown(fmt.Errorf("no verification conditions"), f.Position)
 	}
-	if exactTerms(f.Assumptions) {
+	if f.ExactCallContracts {
+		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in a call contract"), f.Position))
+	}
+	if front.HasExactTerms(f.Assumptions) {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in requires"), f.Position))
 	}
 	x := make(map[*front.Expr]*bv.Expr)
-	inputs := make([]*bv.Expr, len(f.Inputs))
-	for i, input := range f.Inputs {
+	all := modelInputs(f)
+	inputs := make([]*bv.Expr, len(all))
+	for i, input := range all {
 		inputs[i] = convert(x, input)
 	}
 	constraints := make([]*bv.Expr, len(f.Assumptions), len(f.Assumptions)+1)
@@ -69,27 +84,11 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 			if g.ModelBoundary {
 				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
 			}
-			// The model may be an unreachable loop-head state admitted by
-			// the invariant cut; it is not a source-level counterexample.
-			if g.Abstract {
-				return unknown(fmt.Errorf("%s: not proved from the loop invariants", g.Reason), g.Position)
+			out, err := failureModel(f, g, r.Values)
+			if err != nil {
+				return unknown(err, g.Position)
 			}
-			result := Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position}
-			if f.Heap != nil {
-				witness, err := heapWitness(f.Heap, r.Values)
-				if err != nil {
-					return unknown(err, g.Position)
-				}
-				result.AbstractModel = witness
-				return result
-			}
-			for _, param := range inputs {
-				if strings.Contains(param.Name, "#") {
-					continue // a loop-head value, not a source parameter
-				}
-				result.Parameters = append(result.Parameters, Parameter{Name: param.Name, Value: format(param, r.Values[param.Name])})
-			}
-			return result
+			return out
 		default:
 			return unknown(fmt.Errorf("no solver decision"), g.Position)
 		}
@@ -109,7 +108,71 @@ func convert(m map[*front.Expr]*bv.Expr, e *front.Expr) *bv.Expr {
 	return v
 }
 
-func format(e *bv.Expr, raw uint64) string {
+func modelInputs(f front.Function) []*front.Expr {
+	return slices.Concat(f.Inputs, f.CallResults)
+}
+
+// failureModel keeps a summary-derived witness out of the concrete input
+// channel. A call-site obligation that mentions no abstract result can still
+// report a source-term counterexample (for example, the first call's requires).
+func failureModel(f front.Function, g front.Goal, values map[string]uint64) (Outcome, error) {
+	out := Outcome{Status: "counterexample", Reason: g.Reason, Position: g.Position, Callee: g.Callee}
+	if g.Abstract {
+		out.Status = "unknown"
+		out.Reason += ": not proved from the loop invariants"
+		return out, nil
+	}
+	if f.Heap != nil {
+		witness, err := heapWitness(f.Heap, values)
+		out.AbstractModel, out.AbstractModelKind = witness, "heap"
+		return out, err
+	}
+	params := make([]Parameter, 0, len(f.Inputs))
+	for _, param := range f.Inputs {
+		if strings.Contains(param.Name, "#") {
+			continue // loop-head values are not source parameters
+		}
+		params = append(params, Parameter{Name: param.Name, Value: format(param, values[param.Name])})
+	}
+	results := usedCallResults(f, g.Condition)
+	if len(results) == 0 {
+		out.Parameters = params
+		return out, nil
+	}
+	out.Status = "unknown"
+	out.Reason += "; abstract call model, not a concrete counterexample"
+	out.AbstractModel = params
+	out.AbstractModelKind = "call"
+	for _, result := range results {
+		out.AbstractModel = append(out.AbstractModel, Parameter{Name: result.Name, Value: format(result, values[result.Name])})
+	}
+	return out, nil
+}
+
+func usedCallResults(f front.Function, condition *front.Expr) []*front.Expr {
+	if len(f.CallResults) == 0 {
+		return nil
+	}
+	seen := make(map[*front.Expr]bool)
+	stack := []*front.Expr{condition}
+	for len(stack) != 0 {
+		e := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if !seen[e] {
+			seen[e] = true
+			stack = append(stack, e.Args...)
+		}
+	}
+	var used []*front.Expr
+	for _, result := range f.CallResults {
+		if seen[result] {
+			used = append(used, result)
+		}
+	}
+	return used
+}
+
+func format(e *front.Expr, raw uint64) string {
 	switch {
 	case e.Width == 0:
 		return strconv.FormatBool(raw != 0)

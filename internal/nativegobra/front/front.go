@@ -12,8 +12,9 @@
 // verified by invariant induction (see loop.go). Invariants are arithmetic-
 // free; goals that rely on the loop-head cut are marked Abstract. Range loops,
 // break, continue, goto and labels are rejected. The only supported import is time, for
-// which the running Go toolchain provides types and constants. Ordinary
-// calls, heap state, and unrecognized Gobra annotations are rejected.
+// which the running Go toolchain provides types and constants. Direct local
+// calls in loop-free scalar functions use contracts, not inlining. General
+// heap state and unrecognized Gobra annotations are rejected.
 //
 // Executable integer arithmetic must fit the Go type, even when Go itself
 // would wrap. Assertion and postcondition arithmetic must also fit to justify
@@ -78,6 +79,7 @@ type Goal struct {
 	// whose names contain '#'). A falsifying model may be an unreachable
 	// state admitted by a weak invariant, not a source-level execution.
 	Abstract bool
+	Callee   string // Set for a call-site requires goal.
 }
 
 // Inputs lists the parameters, then any fresh loop-head values; the latter
@@ -89,6 +91,10 @@ type Function struct {
 	Assumptions []*Expr
 	Goals       []Goal
 	Heap        *HeapLayout
+
+	Dependencies       []string // All direct callees whose bodies must be proved first.
+	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.
+	ExactCallContracts bool     // Requires exact evaluation of instantiated clauses.
 }
 
 type Program struct {
@@ -192,6 +198,14 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 	if err != nil {
 		return nil, err
 	}
+	calls := newCallCatalog(fset, pkg)
+	for _, file := range asts {
+		for _, decl := range file.Decls {
+			if fn, ok := decl.(*ast.FuncDecl); ok && !heap.Applicable(fn) {
+				calls.add(info, fn, nil)
+			}
+		}
+	}
 	p := &Program{Package: pkg.Name(), Files: fnames}
 	for i, file := range asts {
 		memory := make(map[*ast.FuncDecl]Function)
@@ -223,7 +237,7 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 					p.Functions = append(p.Functions, f)
 					continue
 				}
-				f, err := lowerFunction(fset, pkg, info, d, asserts, loops, nil, width)
+				f, err := lowerFunction(calls, info, d, asserts, loops, width)
 				if err != nil {
 					return nil, err
 				}
@@ -233,6 +247,9 @@ func LoadFilesForVersion(files map[string][]byte, arch, modVersion string) (*Pro
 	}
 	if len(p.Functions) == 0 {
 		return nil, fmt.Errorf("native front: no functions with checked contracts")
+	}
+	if err := p.validateCallDAG(); err != nil {
+		return nil, err
 	}
 	return p, nil
 }

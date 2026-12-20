@@ -5,6 +5,7 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"slices"
 )
 
 const (
@@ -32,19 +33,27 @@ type lowerer struct {
 	steps      int
 	fresh      int
 	// Fresh loop-head inputs, and a memo of terms that depend on them.
-	havoc    map[*Expr]bool
-	abstract map[*Expr]bool
+	havoc         map[*Expr]bool
+	abstract      map[*Expr]bool
+	calls         *callCatalog
+	callerHasLoop bool
+	dependencies  map[string]bool
 }
 
-func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, raw *rawFunctionSpec, intWidth int) (Function, error) {
-	l := lowerer{rawChecked: raw != nil && raw.checkedInteger, intWidth: intWidth, fset: fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts, loops: loops,
-		havoc: make(map[*Expr]bool), abstract: make(map[*Expr]bool)}
+func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, intWidth int) (Function, error) {
+	l := lowerer{intWidth: intWidth, fset: calls.fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts, loops: loops,
+		havoc: make(map[*Expr]bool), abstract: make(map[*Expr]bool), calls: calls, dependencies: make(map[string]bool)}
 	p := l.position(fn.Pos())
 	l.function = Function{Name: fn.Name.Name, Position: p}
 	if fn.Body == nil || fn.Recv != nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
 		return Function{}, unsupported(p, "only ordinary, non-generic, body-bearing functions are supported")
 	}
-	sig := info.Defs[fn.Name].Type().(*types.Signature)
+	obj := info.Defs[fn.Name].(*types.Func)
+	d := calls.defs[obj]
+	raw := d.raw
+	l.rawChecked = raw != nil && raw.checkedInteger
+	l.callerHasLoop = d.hasLoop
+	sig := obj.Type().(*types.Signature)
 	if sig.Variadic() || (raw == nil && sig.Results().Len() == 0) {
 		return Function{}, unsupported(p, "function must be nonvariadic with scalar results")
 	}
@@ -69,7 +78,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 		}
 		initial.values[v] = term("const", s)
 	}
-	requires, ensures, err := contract(fset, pkg, fn, sig.Params(), raw)
+	requires, ensures, err := calls.clauses(d, sig.Params())
 	if err != nil {
 		return Function{}, err
 	}
@@ -100,6 +109,7 @@ func lowerFunction(fset *token.FileSet, pkg *types.Package, info *types.Info, fn
 	if len(remaining) != 0 || len(l.function.Goals) == 0 {
 		return Function{}, unsupported(p, "not all paths end at a checked return")
 	}
+	l.function.Dependencies = slices.Sorted(maps.Keys(l.dependencies))
 	return l.function, nil
 }
 
@@ -166,11 +176,16 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 		return l.block(x.List, []state{s})
 	case *ast.IfStmt:
 		if x.Init != nil {
-			if _, err := l.statement(x.Init, s); err != nil {
+			after, err := l.statement(x.Init, s)
+			if err != nil {
 				return nil, err
 			}
+			if len(after) != 1 {
+				return nil, unsupported(pos, "if initializer must produce one path")
+			}
+			s = after[0]
 		}
-		cond, err := ev.expr(x.Cond, s.path)
+		cond, err := l.evaluation(s).expr(x.Cond, s.path)
 		if err != nil {
 			return nil, err
 		}
@@ -193,7 +208,7 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 	case *ast.ForStmt:
 		return l.loop(x, s)
 	case *ast.AssignStmt:
-		if err := l.assign(x, s); err != nil {
+		if err := l.assign(x, &s); err != nil {
 			return nil, err
 		}
 	case *ast.IncDecStmt:
@@ -239,7 +254,7 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 		v := l.results.At(i)
 		value := s.values[v]
 		if len(x.Results) != 0 {
-			e, err := ev.expr(x.Results[i], s.path)
+			e, err := l.statementValue(x.Results[i], &s, ev, len(x.Results) == 1)
 			if err != nil {
 				return err
 			}
@@ -316,7 +331,7 @@ func (l *lowerer) bind(names []*ast.Ident, exprs []ast.Expr, s state) error {
 	return nil
 }
 
-func (l *lowerer) assign(x *ast.AssignStmt, s state) error {
+func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 	if len(x.Lhs) != len(x.Rhs) {
 		return unsupported(l.position(x.Pos()), "tuple-producing assignment expressions are unsupported")
 	}
@@ -334,14 +349,14 @@ func (l *lowerer) assign(x *ast.AssignStmt, s state) error {
 	}
 	values := make([]*Expr, len(x.Rhs))
 	objs := make([]types.Object, len(x.Lhs))
-	ev := l.evaluation(s)
+	ev := l.evaluation(*s)
 	for i := range x.Rhs {
-		v, err := l.target(x.Lhs[i], x.Tok == token.DEFINE, s)
+		v, err := l.target(x.Lhs[i], x.Tok == token.DEFINE, *s)
 		if err != nil {
 			return err
 		}
 		objs[i] = v
-		values[i], err = ev.expr(x.Rhs[i], s.path)
+		values[i], err = l.statementValue(x.Rhs[i], s, ev, len(x.Rhs) == 1 && op == "")
 		if err != nil {
 			return err
 		}
