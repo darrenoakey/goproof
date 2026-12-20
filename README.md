@@ -77,8 +77,20 @@ it rejects the one-liner
 the upstream Z3 build it downloads requires macOS 15 or newer (see [platforms](#supported-platforms)). You do not need Java, Gobra or Z3: setup fetches pinned builds of all three.
 
 ```sh
-go install github.com/darrenoakey/goproof/cmd/goproof@latest && goproof setup
+go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0 && goproof setup
 ```
+
+If your shell says `goproof: command not found`, the directory `go install` writes to is not on your `PATH`.
+That is common, and `go` itself can still be on `PATH`. Run GoProof by its full path instead (this works for the
+default location and for a custom `GOBIN`):
+
+```sh
+GOPROOF="$(go env GOBIN)"; GOPROOF="${GOPROOF:-$(go env GOPATH | cut -d: -f1)/bin}/goproof"
+"$GOPROOF" setup
+```
+
+To make plain `goproof` work, add that directory to `PATH` in your shell profile, for example
+`export PATH="$PATH:$(go env GOPATH)/bin"`.
 
 `goproof setup` downloads Gobra v26.09, Eclipse Temurin Java 21 and Z3 4.16.0 from their official releases into
 your user cache directory (about 190 MB to download and 360 MB on disk, once). It verifies every sha256 against the pins compiled into GoProof,
@@ -171,12 +183,12 @@ during setup. Proofs need a few GB of RAM: each prover JVM is capped at 2 GB hea
 
 | Task | Command |
 |---|---|
-| Install | `go install github.com/darrenoakey/goproof/cmd/goproof@latest && goproof setup` |
+| Install | `go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0 && goproof setup` ([if `goproof` is not found](#quickstart)) |
 | Check an installation | `goproof doctor` |
 | Show exact versions and pins | `goproof version` |
 | Update | install a newer GoProof, then `goproof setup` again (a new pin set installs side by side) |
 | Uninstall the toolchain | `goproof uninstall` (removes only the directory setup created, which carries a marker file) |
-| Uninstall GoProof | `rm "$(go env GOPATH)/bin/goproof"` |
+| Uninstall GoProof | `rm "$GOPROOF"` with `GOPROOF` set as in the [quickstart](#quickstart) (it honours a custom `GOBIN`) |
 
 Exact paths, offline use and CI caching are in [docs/INSTALL.md](docs/INSTALL.md). How pins are chosen, checked and
 updated is in [docs/UPDATING.md](docs/UPDATING.md).

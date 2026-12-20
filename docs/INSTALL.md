@@ -14,9 +14,22 @@ You do **not** install Java, Gobra or Z3 yourself.
 ## Install
 
 ```sh
-go install github.com/darrenoakey/goproof/cmd/goproof@latest
+go install github.com/darrenoakey/goproof/cmd/goproof@v0.1.0
 goproof setup
 ```
+
+`go install` writes the binary to `$(go env GOBIN)` if that is set, otherwise to the `bin` directory of the first
+`GOPATH` entry (by default `~/go/bin`). That directory is often not on `PATH`, even when `go` is. If `goproof` is
+not found, use its full path. These two lines work in sh, bash and zsh, for the default location and for a
+custom `GOBIN`:
+
+```sh
+GOPROOF="$(go env GOBIN)"; GOPROOF="${GOPROOF:-$(go env GOPATH | cut -d: -f1)/bin}/goproof"
+"$GOPROOF" setup
+```
+
+Then use `"$GOPROOF"` wherever the docs say `goproof`, or add the directory to `PATH` in your shell profile.
+`examples/timeout/run.sh` finds the binary in that directory by itself.
 
 Prebuilt binaries for each release, with `SHA256SUMS`, are on the
 [releases page](https://github.com/darrenoakey/goproof/releases). Only `darwin_arm64` was verified end to end for
@@ -54,10 +67,14 @@ directory or a different disk.
 ## Cleanup and uninstall
 
 ```sh
-goproof uninstall                      # removes the toolchain home, only if setup created it
-rm "$(go env GOPATH)/bin/goproof"      # removes the goproof binary
+GOPROOF="$(go env GOBIN)"; GOPROOF="${GOPROOF:-$(go env GOPATH | cut -d: -f1)/bin}/goproof"
+"$GOPROOF" uninstall                   # removes the toolchain home, only if setup created it
+rm "$GOPROOF"                          # removes the goproof binary (default location or custom GOBIN)
 rm -rf path/to/your/-cache/dir         # if you used a proof cache
 ```
+
+If you installed with a different `GOBIN` than your shell has now, remove the binary from that directory instead.
+If you used `-home DIR` with setup, pass the same `-home DIR` to uninstall.
 
 `goproof uninstall` refuses to delete a directory that lacks the `.goproof-home` marker that setup writes.
 

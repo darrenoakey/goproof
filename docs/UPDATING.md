@@ -35,6 +35,6 @@ and Z3 versions they report, and a real proof plus a real rejection.
    `GOPROOF_TEST_HOME=/tmp/gp-new go test ./...`.
 5. Re-run [`scripts/sample-outputs.sh`](../scripts/sample-outputs.sh) and update [OUTPUTS.md](OUTPUTS.md) if the
    output changed.
-6. Release a new GoProof version. Users update with `go install …@latest && goproof setup`.
+6. Release a new GoProof version. Users update with `go install github.com/darrenoakey/goproof/cmd/goproof@vX.Y.Z && goproof setup` (pinned tags in docs, not `@latest`).
 
 A changed toolchain also changes every proof-cache key, so cached results are never reused across toolchains.

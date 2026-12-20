@@ -2,10 +2,16 @@
 # Prove the same timeout contract against two implementations.
 #   broken/  the natural one-liner: rejected (integer overflow)
 #   fixed/   saturates at the largest representable second: proved
-# Needs `goproof` on PATH and `goproof setup` done once.
+# Needs `goproof setup` done once. Uses `goproof` from PATH, or else from the
+# directory `go install` writes to (GOBIN, or the first GOPATH entry + /bin).
 set -uo pipefail
 cd "$(dirname "$0")"
-command -v goproof >/dev/null || { echo "goproof is not on PATH (see the README quickstart)" >&2; exit 2; }
+if ! command -v goproof >/dev/null; then
+  bin="$(go env GOBIN 2>/dev/null)"
+  bin="${bin:-$(go env GOPATH 2>/dev/null | cut -d: -f1)/bin}"
+  [ -x "$bin/goproof" ] || { echo "goproof not found on PATH or in $bin (see the README quickstart)" >&2; exit 2; }
+  PATH="$bin:$PATH"
+fi
 
 echo "\$ goproof check -dir broken"
 goproof check -dir broken
