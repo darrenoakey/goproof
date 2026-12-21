@@ -184,6 +184,13 @@ func constantBitwise(op token.Token) bool {
 type evaluation struct {
 	rawChecked bool
 	arrays     map[types.Object][]*Expr
+	// records maps a bound record variable to its per-field terms.
+	records map[types.Object]map[types.Object]*Expr
+	// methodCall, when set, lowers an embedded x.m(...) with the lowerer so
+	// its obligations are recorded in source order before the enclosing
+	// expression. It is never set for specification clauses.
+	methodCall func(*ast.CallExpr, *Expr) (*Expr, error)
+	path       *Expr
 	intWidth   int
 	info       *types.Info
 	values     map[types.Object]*Expr
@@ -330,8 +337,15 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		return result, nil
 	case *ast.IndexExpr:
 		return ev.indexArrayInput(x, path)
+	case *ast.SelectorExpr:
+		return ev.selectField(x)
+	case *ast.CompositeLit:
+		return nil, unsupported(ev.position(x.Pos()), "record literals are only supported as a local initializer")
 
 	case *ast.CallExpr:
+		if _, isSel := x.Fun.(*ast.SelectorExpr); isSel && ev.methodCall != nil && !ev.info.Types[x.Fun].IsType() {
+			return ev.methodCall(x, path)
+		}
 		if len(x.Args) != 1 || x.Ellipsis.IsValid() || !ev.info.Types[x.Fun].IsType() {
 			return fail("only explicit scalar conversions are supported in expressions; ordinary calls require a single assignment or return value")
 		}

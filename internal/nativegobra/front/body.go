@@ -21,19 +21,22 @@ type state struct {
 }
 
 type lowerer struct {
-	rawChecked bool
-	arrays     map[types.Object][]*Expr
-	intWidth   int
-	fset       *token.FileSet
-	info       *types.Info
-	function   Function
-	entry      map[types.Object]*Expr
-	results    *types.Tuple
-	ensures    []clause
-	asserts    map[*ast.EmptyStmt]clause
-	loops      map[*ast.ForStmt]loopSpec
-	steps      int
-	fresh      int
+	rawChecked   bool
+	arrays       map[types.Object][]*Expr
+	inlineActive map[*types.Func]bool
+	// records maps a record variable to its per-field terms.
+	records  map[types.Object]map[types.Object]*Expr
+	intWidth int
+	fset     *token.FileSet
+	info     *types.Info
+	function Function
+	entry    map[types.Object]*Expr
+	results  *types.Tuple
+	ensures  []clause
+	asserts  map[*ast.EmptyStmt]clause
+	loops    map[*ast.ForStmt]loopSpec
+	steps    int
+	fresh    int
 	// Fresh loop-head inputs, and a memo of terms that depend on them.
 	havoc         map[*Expr]bool
 	abstract      map[*Expr]bool
@@ -51,9 +54,25 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	l := lowerer{intWidth: intWidth, fset: calls.fset, info: info, entry: make(map[types.Object]*Expr), asserts: asserts, loops: loops,
 		havoc: make(map[*Expr]bool), abstract: make(map[*Expr]bool), calls: calls, dependencies: make(map[string]bool)}
 	p := l.position(fn.Pos())
-	l.function = Function{Name: fn.Name.Name, Position: p}
-	if fn.Body == nil || fn.Recv != nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
+	name := fn.Name.Name
+	if fn.Recv != nil {
+		if id, ok := fn.Recv.List[0].Type.(*ast.Ident); ok {
+			name = id.Name + "." + fn.Name.Name
+		}
+	}
+	l.function = Function{Name: name, Position: p}
+	if fn.Body == nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
 		return Function{}, unsupported(p, "only ordinary, non-generic, body-bearing functions are supported")
+	}
+	if fn.Recv != nil && (calls.defs[info.Defs[fn.Name].(*types.Func)].raw == nil || !calls.defs[info.Defs[fn.Name].(*types.Func)].raw.checkedInteger) {
+		return Function{}, unsupported(p, "methods are supported only in checked raw source")
+	}
+	if fn.Recv != nil {
+		// A method is verified as a function whose leading inputs are the
+		// value receiver's fields. Its name is the method for diagnostics.
+		if fn.Recv.NumFields() != 1 || fn.Recv.List[0].Names == nil {
+			return Function{}, unsupported(p, "raw method requires one named value receiver")
+		}
 	}
 	obj := info.Defs[fn.Name].(*types.Func)
 	d := calls.defs[obj]
@@ -70,12 +89,27 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	if sig.Variadic() {
 		return Function{}, unsupported(p, "function must be nonvariadic with scalar results")
 	}
+	if fn.Recv != nil {
+		v := sig.Recv()
+		if v == nil || v.Name() == "" || v.Name() == "_" {
+			return Function{}, unsupported(p, "raw method requires one named value receiver")
+		}
+		if values, accepted := l.recordInput(v); accepted {
+			l.function.Inputs = append(l.function.Inputs, values...)
+		} else {
+			return Function{}, unsupported(p, "unsupported receiver %q of type %v", v.Name(), v.Type())
+		}
+	}
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
 		s, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok && l.rawChecked && v.Name() != "" && v.Name() != "_" {
 			if arr, accepted := l.arrayInput(v); accepted {
 				l.function.Inputs = append(l.function.Inputs, arr...)
+				continue
+			}
+			if values, accepted := l.recordInput(v); accepted {
+				l.function.Inputs = append(l.function.Inputs, values...)
 				continue
 			}
 		}
@@ -136,7 +170,12 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 func (l *lowerer) position(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
 
 func (l *lowerer) evaluation(s state) evaluation {
-	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, mathematical: l.mathematical, arrays: l.arrays, position: l.position, record: l.goal}
+	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, mathematical: l.mathematical, arrays: l.arrays, records: l.records, path: s.path, position: l.position, record: l.goal,
+		methodCall: func(call *ast.CallExpr, path *Expr) (*Expr, error) {
+			sub := s
+			sub.path = path
+			return l.methodCall(call, &sub)
+		}}
 }
 
 func (l *lowerer) goal(path *Expr, goal Goal) error {
@@ -201,13 +240,34 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 		if !ok {
 			return nil, unsupported(pos, "unsupported statement %T", stmt)
 		}
+		if _, isSel := call.Fun.(*ast.SelectorExpr); isSel && l.rawChecked && !l.info.Types[call.Fun].IsType() {
+			// A discarded method result: receiver and argument obligations
+			// are recorded in source order; nothing about the result is used.
+			if _, err := l.methodCall(call, &s); err != nil {
+				return nil, err
+			}
+			break
+		}
 		id, ok := call.Fun.(*ast.Ident)
 		if !ok {
 			return nil, unsupported(pos, "unsupported statement %T", stmt)
 		}
 		fn, _ := l.info.Uses[id].(*types.Func)
 		def := l.calls.defs[fn]
-		if def == nil || def.raw == nil || !def.raw.pureBoolean {
+		if def == nil || def.raw == nil {
+			return nil, unsupported(pos, "unsupported statement: only a local raw function result may be discarded")
+		}
+		if !def.raw.pureBoolean && l.rawChecked {
+			// An ordinary checked call statement: argument obligations and
+			// the callee precondition are still checked in order; only the
+			// (unused) result is dropped. The callee body is proved as a
+			// dependency, never trusted.
+			if _, err := l.call(call, &s); err != nil {
+				return nil, err
+			}
+			break
+		}
+		if !def.raw.pureBoolean {
 			return nil, unsupported(pos, "unsupported statement: only raw pure Boolean results may be discarded")
 		}
 		value, err := l.call(call, &s)
@@ -368,6 +428,11 @@ func (l *lowerer) bind(names []*ast.Ident, exprs []ast.Expr, s state) error {
 		objs[i] = v
 		want, ok := scalarWidth(v.Type(), l.intWidth)
 		if !ok {
+			if l.rawChecked && len(exprs) != 0 {
+				if accepted, err := l.bindRecord(id, v, exprs[i], evs, s); err != nil || accepted {
+					return err
+				}
+			}
 			return unsupported(l.position(id.Pos()), "non-scalar local %q", id.Name)
 		}
 		if len(exprs) == 0 {
@@ -383,9 +448,46 @@ func (l *lowerer) bind(names []*ast.Ident, exprs []ast.Expr, s state) error {
 		}
 	}
 	for i, v := range objs {
-		s.values[v] = values[i]
+		if values[i] != nil {
+			s.values[v] = values[i]
+		}
 	}
 	return nil
+}
+
+// assignRecord handles a whole-record copy or literal on the left of an
+// assignment. Field targets (r.f = e) are deliberately refused: a record is
+// modeled by its bound fields, and partial update needs a separate proof.
+func (l *lowerer) assignRecord(x *ast.AssignStmt, i int, ev evaluation, s *state) (bool, error) {
+	lhs := x.Lhs[i]
+	if _, ok := lhs.(*ast.SelectorExpr); ok {
+		return true, unsupported(l.position(lhs.Pos()), "assignment to a record field is unsupported")
+	}
+	id, ok := lhs.(*ast.Ident)
+	if !ok {
+		return false, nil
+	}
+	v := l.target0(id, x.Tok == token.DEFINE, *s)
+	if v == nil || scalar0(v.Type(), l.intWidth) {
+		return false, nil
+	}
+	if x.Tok != token.ASSIGN && x.Tok != token.DEFINE {
+		return true, unsupported(l.position(x.TokPos), "compound assignment to a record is unsupported")
+	}
+	if _, isRecord := rawRecord(v.Type()); !isRecord {
+		return false, nil
+	}
+	if x.Tok != token.DEFINE && l.records[v] != nil {
+		return true, unsupported(l.position(x.Pos()), "reassignment of a record local is unsupported")
+	}
+	if len(x.Rhs) != len(x.Lhs) {
+		return true, unsupported(l.position(x.Pos()), "tuple-producing assignment expressions are unsupported")
+	}
+	accepted, err := l.bindRecord(id, v, x.Rhs[i], ev, *s)
+	if err != nil || !accepted {
+		return true, err
+	}
+	return true, nil
 }
 
 func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
@@ -412,6 +514,19 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 	objs := make([]types.Object, len(x.Lhs))
 	ev := l.evaluation(*s)
 	for i := range x.Rhs {
+		if sel, ok := x.Lhs[i].(*ast.SelectorExpr); ok && l.rawChecked {
+			return unsupported(l.position(sel.Pos()), "assignment to a record field is unsupported")
+		}
+		if id, ok := x.Lhs[i].(*ast.Ident); ok && l.rawChecked {
+			if v := l.target0(id, x.Tok == token.DEFINE, *s); v != nil && !scalar0(v.Type(), l.intWidth) {
+				if handled, err := l.assignRecord(x, i, ev, s); handled || err != nil {
+					if err == nil {
+						continue
+					}
+					return err
+				}
+			}
+		}
 		v, err := l.target(x.Lhs[i], x.Tok == token.DEFINE, *s)
 		if err != nil {
 			return err
@@ -439,7 +554,29 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 		}
 	}
 	for i, v := range objs {
-		s.values[v] = values[i]
+		if v != nil {
+			s.values[v] = values[i]
+		}
 	}
 	return nil
+}
+
+// scalar0 reports a scalar type without the shape.
+func scalar0(t types.Type, intWidth int) bool {
+	_, ok := scalarWidth(t, intWidth)
+	return ok
+}
+
+// target0 is target without the diagnostic; a nil result is not an error.
+func (l *lowerer) target0(e ast.Expr, define bool, s state) types.Object {
+	id, ok := ast.Unparen(e).(*ast.Ident)
+	if !ok || id.Name == "_" {
+		return nil
+	}
+	if define {
+		if v := l.info.Defs[id]; v != nil {
+			return v
+		}
+	}
+	return l.info.Uses[id]
 }

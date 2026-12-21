@@ -77,7 +77,6 @@ type fieldStep struct {
 type fieldCall struct {
 	callee *fieldSource
 	name   string
-	ptrs   []*fval // pointer actuals, ptrFormal order of callee interleaved check below
 	args   []fieldArg
 }
 
@@ -1119,40 +1118,26 @@ func (w *fieldWorld) invoke(st fieldStep) {
 	// Map callee formals to caller cells and scalar values.
 	ptrMap := make(map[types.Object]int)
 	scalarMap := make(map[types.Object]*Expr)
-	var formals []types.Object
-	for _, f := range callee.fn.Type.Params.List {
-		for _, n := range f.Names {
-			formals = append(formals, l.info.Defs[n])
-		}
-	}
-	_ = formals
-	// Rebuild formal mapping in callee-declared order using its parsed lists
-	// plus argument positions recorded at parse time.
-	argPtr := make(map[types.Object]int)
-	argScalar := make(map[types.Object]*Expr)
-	{
-		// Walk callee formals in declaration order alongside args.
-		var objs []types.Object
-		for _, fld := range callee.fn.Type.Params.List {
-			for _, n := range fld.Names {
-				objs = append(objs, l.info.Defs[n])
-			}
-		}
-		for i, obj := range objs {
+	i := 0
+	for _, field := range callee.fn.Type.Params.List {
+		for _, name := range field.Names {
+			obj := l.info.Defs[name]
 			a := st.call.args[i]
-			if a.isPtr {
-				cell, ok := w.ptrOf(a.ptr)
-				if !ok {
-					w.check(st.pos, "record call argument is an unassigned pointer", truth(false))
-					cell = 0
-				}
-				argPtr[obj] = cell
-			} else {
-				argScalar[obj] = w.eval(a.val, truth(true), st.pos, true)
+			i++
+			if !a.isPtr {
+				scalarMap[obj] = w.eval(a.val, truth(true), st.pos, true)
+				continue
 			}
+			cell, ok := w.ptrOf(a.ptr)
+			if !ok {
+				w.check(st.pos, "record call argument is an unassigned pointer", truth(false))
+				w.exited = true
+				return
+			}
+			ptrMap[obj] = cell
 		}
 	}
-	ptrMap, scalarMap = argPtr, argScalar
+
 	// All nil, aliasing and resource checks are discharged before any
 	// callee postcondition is assumed. If one fails, the failure goal is
 	// already recorded and this path ends: no postcondition assumption,

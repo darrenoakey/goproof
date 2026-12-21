@@ -108,6 +108,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		switch r.Status {
 		case solver.UNSAT:
 		case solver.SAT:
+			if g.InlinedCallee != "" {
+				return blockedMethod(g)
+			}
 			if err := replay(f, g, r.Values); err != nil {
 				return unknown(fmt.Errorf("model replay: %w", err), g.Position)
 			}
@@ -124,6 +127,12 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		}
 	}
 	return Outcome{Status: "proved", Reason: fmt.Sprintf("%d verification condition(s)", len(f.Goals)), Position: f.Position}
+}
+
+// A failed inlined operation provides no execution witness for a later
+// caller goal. Preserve the blocker rather than continuing on wrapped values.
+func blockedMethod(g front.Goal) Outcome {
+	return Outcome{Status: "unknown", Position: g.Position, Reason: g.Reason, BlockedBy: g.InlinedCallee, Callee: g.InlinedCallee}
 }
 
 func convert(m map[*front.Expr]*bv.Expr, e *front.Expr) *bv.Expr {

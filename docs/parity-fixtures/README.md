@@ -26,7 +26,7 @@ The binary's exit codes are `0` only if every pinned case matched, `1` for a com
 
 [`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and ten native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
 
-The current gate reports **23/25 matched**, **1 unsupported**, **1 unknown**, and
+The current gate reports **23/25 matched**, **2 unknown**, and
 `complete=false`. Matches include ten adapted Go controls and the unchanged
 `silicon.gobra` and `carbon.gobra` Boolean assertions and `overflow_int64.gobra`
 with `--overflow`. The numeric original matches all three pinned source
@@ -78,6 +78,9 @@ original bodies.
 The [quantified record controls](raw-record-quantifiers.md) prove the
 original interval assertion but keep the original impossible universal
 precondition as a non-proof. That row is not counted as matched.
+
+The [checked record methods](raw-checked-records.md) advance the `--int32`
+overflow fixture without counting its partial diagnostics as a match.
 
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and

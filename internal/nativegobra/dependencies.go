@@ -55,6 +55,13 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 		if out.Status == "counterexample" && out.Callee != "" {
 			return out
 		}
+		// A caller whose own obligations fail has a concrete counterexample
+		// that depends on no summary; report it even if an inlined callee
+		// also fails. A failure located inside the inlined callee keeps the
+		// caller blocked on that dependency.
+		if out.Status == "counterexample" && f.HasInlinedMethods {
+			return out
+		}
 		early = &out
 	}
 	for _, dep := range f.Dependencies {

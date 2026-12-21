@@ -15,14 +15,36 @@ func validateRawPure(fset *token.FileSet, file *ast.File, all map[int][]specific
 		if !ok {
 			continue
 		}
+		if fn.Body == nil {
+			// Only a bodyless `pure func` declaration is admitted below; a
+			// bodyless ordinary function is never a proof of anything.
+			off := fset.PositionFor(fn.Pos(), false).Offset
+			if specs := all[off]; len(specs) == 0 || specs[len(specs)-1].kind != "pure" {
+				return unsupported(fset.PositionFor(fn.Pos(), false), "raw Gobra requires a body-bearing function")
+			}
+		}
 		off := fset.PositionFor(fn.Pos(), false).Offset
 		specs := all[off]
 		if len(specs) == 0 || specs[len(specs)-1].kind != "pure" {
 			continue
 		}
 		pos := specs[len(specs)-1].pos
-		if fn.Body == nil || fn.Recv != nil {
-			return unsupported(pos, "abstract pure functions and pure methods are unsupported")
+		if fn.Body == nil {
+			// A bodyless pure function declares a signature only. It yields
+			// no proof and no function is lowered for it; any call site is
+			// refused because the call catalog has no body for it. It is
+			// admitted only beside real definitions; a snapshot of nothing
+			// but abstract declarations is refused as before.
+			if !checked || fn.Recv != nil || fn.Type.Results == nil || fn.Type.Results.NumFields() != 1 || !hasBody(file) {
+				return unsupported(pos, "abstract pure functions are unsupported")
+			}
+			continue
+		}
+		// A pure method is admitted only as an ordinary checked record value
+		// method: its receiver fields become the leading inputs of its own
+		// proof and it is never a trusted declaration.
+		if fn.Recv != nil && (!checked || !rawReceiver(fn.Recv)) {
+			return unsupported(pos, "pure methods require a checked value receiver of a declared record")
 		}
 		if len(fn.Body.List) != 1 || fn.Type.Results == nil {
 			return unsupported(pos, "raw pure functions require a single expression return")
@@ -53,7 +75,7 @@ func pureRawExpr(e ast.Expr) bool {
 			// Only language conversions can pass. A shadowing local or
 			// function is additionally rejected by go/types and raw AST rules.
 			valid = rawIntegerType(x.Fun) && len(x.Args) == 1 && !x.Ellipsis.IsValid()
-		case nil, *ast.Ident, *ast.BasicLit, *ast.UnaryExpr, *ast.ParenExpr, *ast.BinaryExpr, *ast.IndexExpr:
+		case nil, *ast.Ident, *ast.BasicLit, *ast.UnaryExpr, *ast.ParenExpr, *ast.BinaryExpr, *ast.IndexExpr, *ast.SelectorExpr:
 		default:
 			valid = false
 		}
@@ -126,4 +148,14 @@ func markRawAssertionReads(fset *token.FileSet, file *ast.File, marks map[*ast.E
 			r.block.List[r.index] = r.original
 		}
 	}, failure
+}
+
+// hasBody reports whether the snapshot declares any body-bearing function.
+func hasBody(file *ast.File) bool {
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Body != nil {
+			return true
+		}
+	}
+	return false
 }

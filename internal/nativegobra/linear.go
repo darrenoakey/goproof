@@ -66,6 +66,9 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		if r.Status != solver.SAT {
 			return unknown(fmt.Errorf("no decision"))
 		}
+		if g.InlinedCallee != "" {
+			return blockedMethod(g)
+		}
 		if g.ModelBoundary {
 			return unknown(fmt.Errorf("logical conversion outside known range"))
 		}

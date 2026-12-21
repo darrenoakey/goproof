@@ -137,6 +137,10 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 			continue
 		}
 		pos := fset.PositionFor(fn.Pos(), false)
+		if fn.Body == nil {
+			delete(specs, pos.Offset)
+			continue // abstract pure declaration: no function, no proof
+		}
 		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, pureBoolean: pure[pos.Offset] && !options.Overflow, pure: pure[pos.Offset]})
 		delete(specs, pos.Offset)
 	}
@@ -144,6 +148,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok {
+			continue
+		}
+		if fn.Body == nil {
 			continue
 		}
 		f, err := lowerFunction(calls, info, fn, asserts, nil, width)
@@ -369,6 +376,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			if checkedInteger && (t.tok == token.LBRACK || t.tok == token.RBRACK) {
 				continue
 			}
+			if checkedInteger && !mode.heap && rawRecordToken(t, depth) {
+				continue
+			}
 			if !allowedInteger && !allowedConstant {
 				return nil, nil, nil, unsupported(t.pos, "unsupported token %s in raw scalar code", t.tok)
 			}
@@ -483,13 +493,24 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 				fail(x.Name, "reserved name in raw Boolean scalar code")
 			}
 		case *ast.GenDecl:
+			if rawRecordDecl(x) {
+				return false
+			}
 			if err := rawConstDecl(x); err != nil {
 				fail(x, err.Error())
 			}
 			return false
 		case *ast.FuncDecl:
-			if x.Body == nil || x.Recv != nil || x.Type.TypeParams != nil {
+			if x.Body == nil {
+				if !checkedInteger || x.Recv != nil || len(x.Type.Results.List) != 1 {
+					fail(x, "raw Gobra requires an ordinary body-bearing function")
+				}
+				break // a declared abstract pure function; validateRawPure admits it
+			}
+			if x.Type.TypeParams != nil {
 				fail(x, "raw Gobra requires an ordinary body-bearing function")
+			} else if x.Recv != nil && !rawReceiver(x.Recv) {
+				fail(x.Recv, "raw Gobra requires an ordinary value receiver of a declared record")
 			} else if gobraScalarType(x.Name.Name, true) || x.Name.Name == "true" || x.Name.Name == "false" {
 				fail(x.Name, "reserved name in raw Boolean scalar code")
 			}
@@ -499,6 +520,9 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			}
 			id, ok := x.Type.(*ast.Ident)
 			if !ok || !gobraScalarType(id.Name, checkedInteger) {
+				if checkedInteger && rawRecordField(x) {
+					return true
+				}
 				fail(x, "unsupported raw Gobra scalar parameter or result type")
 			}
 			for _, name := range x.Names {
@@ -529,6 +553,12 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			}
 		case *ast.AssignStmt:
 			for _, lhs := range x.Lhs {
+				if sel, ok := lhs.(*ast.SelectorExpr); ok && checkedInteger {
+					if _, named := ast.Unparen(sel.X).(*ast.Ident); named && gobraIdentifier(sel.Sel.Name) {
+						continue // field targets are refused later by the lowerer
+					}
+					fail(sel, "unsupported raw record assignment target")
+				}
 				id, ok := lhs.(*ast.Ident)
 				if !ok || gobraScalarType(id.Name, true) || id.Name == "true" || id.Name == "false" {
 					fail(lhs, "raw Gobra assignment requires a nonreserved scalar name")
@@ -547,11 +577,30 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 				fail(x, "unsupported raw literal")
 			}
 		case *ast.CallExpr:
-			name, ok := x.Fun.(*ast.Ident)
 			// Only checked integer mode previously allowed conversions. A
 			// non-type name must still resolve to a supported local function.
-			if !ok || name.Name == "true" || name.Name == "false" || (!checkedInteger && gobraScalarType(name.Name, true)) {
+			name, ok := x.Fun.(*ast.Ident)
+			if !ok {
+				// A method call on a named record value or a record literal.
+				// It is accepted here only syntactically; the lowerer must
+				// resolve it to a declared method on a bound record.
+				if sel, selOK := x.Fun.(*ast.SelectorExpr); selOK && checkedInteger && gobraIdentifier(sel.Sel.Name) {
+					if _, named := ast.Unparen(sel.X).(*ast.Ident); named {
+						return invalid == nil
+					}
+					if _, lit := ast.Unparen(sel.X).(*ast.CompositeLit); lit {
+						return invalid == nil
+					}
+				}
 				fail(x, "unsupported raw Gobra call")
+				return false
+			}
+			if name.Name == "true" || name.Name == "false" || (!checkedInteger && gobraScalarType(name.Name, true)) {
+				fail(x, "unsupported raw Gobra call")
+			}
+		case *ast.CompositeLit, *ast.SelectorExpr, *ast.ForStmt, *ast.KeyValueExpr:
+			if !checkedInteger {
+				fail(x, "record literals, field selection and for statements require checked raw source")
 			}
 		case *ast.ArrayType:
 			if !checkedInteger || !rawArraySyntax(x) {

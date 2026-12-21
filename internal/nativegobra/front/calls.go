@@ -59,6 +59,13 @@ func (l *lowerer) statementValue(e ast.Expr, s *state, ev evaluation, allowCall 
 	if call, ok := ast.Unparen(e).(*ast.CallExpr); allowCall && ok && !l.info.Types[call.Fun].IsType() {
 		return l.call(call, s)
 	}
+	if call, ok := ast.Unparen(e).(*ast.CallExpr); ok && l.rawChecked && !l.info.Types[call.Fun].IsType() {
+		if _, isSel := call.Fun.(*ast.SelectorExpr); isSel {
+			// Only a selector that is not a type (time.Duration(x) is a
+			// qualified conversion, not a method) can be a method call.
+			return l.call(call, s)
+		}
+	}
 	return ev.expr(e, s.path)
 }
 
@@ -68,6 +75,9 @@ func (l *lowerer) statementValue(e ast.Expr, s *state, ev evaluation, allowCall 
 // repeated calls with identical arguments) has its own result variable.
 func (l *lowerer) call(call *ast.CallExpr, s *state) (*Expr, error) {
 	pos := l.position(call.Pos())
+	if _, isMethod := call.Fun.(*ast.SelectorExpr); isMethod && l.rawChecked {
+		return l.methodCall(call, s)
+	}
 	fn, d, err := l.localCallTarget(call)
 	if err != nil {
 		return nil, err
@@ -211,4 +221,202 @@ func (p *Program) validateCallDAG() error {
 		}
 	}
 	return nil
+}
+
+// method resolves x.m(...) to a method declared in this snapshot on a bound
+// record value x. Nothing else is a method call here.
+func (l *lowerer) method(sel *ast.SelectorExpr) *types.Func {
+	switch ast.Unparen(sel.X).(type) {
+	case *ast.Ident, *ast.CompositeLit:
+	default:
+		return nil
+	}
+	fn, _ := l.info.Uses[sel.Sel].(*types.Func)
+	if fn == nil || fn.Pkg() != l.calls.pkg || fn.Type().(*types.Signature).Recv() == nil {
+		return nil
+	}
+	return fn
+}
+
+// methodCall inlines the checked source of a single-return method whose
+// receiver fields and parameters are bound to the call's actuals. No summary
+// is trusted: each overflow obligation is recorded at the method's own source
+// position, exactly where the pinned reference reports it. The callee's own
+// proof stays separately checked as a function of fresh inputs.
+func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
+	pos := l.position(call.Pos())
+	sel, _ := call.Fun.(*ast.SelectorExpr)
+	fn := l.method(sel)
+	if fn == nil || l.calls.defs[fn] == nil {
+		return nil, unsupported(pos, "method call requires a declared method on a bound record value")
+	}
+	if l.inlineActive[fn] || len(l.inlineActive) >= 16 {
+		return nil, unsupported(pos, "recursive or deeply nested record method inlining")
+	}
+	if l.inlineActive == nil {
+		l.inlineActive = make(map[*types.Func]bool)
+	}
+	l.inlineActive[fn] = true
+	defer delete(l.inlineActive, fn)
+
+	d := l.calls.defs[fn]
+	if d.hasLoop || l.callerHasLoop {
+		return nil, unsupported(pos, "modular calls require loop-free caller and callee")
+	}
+	sig := fn.Type().(*types.Signature)
+	if sig.Variadic() || sig.Results().Len() != 1 || len(call.Args) != sig.Params().Len() || call.Ellipsis.IsValid() {
+		return nil, unsupported(pos, "method call requires scalar arguments and one result")
+	}
+	if d.raw == nil || d.fn.Body == nil || len(d.raw.clauses) != 0 || len(d.fn.Body.List) != 1 {
+		return nil, unsupported(pos, "method inlining requires a contract-free single-return method body")
+	}
+	ret, ok := d.fn.Body.List[0].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) != 1 {
+		return nil, unsupported(pos, "method inlining requires a single return expression")
+	}
+	result := sig.Results().At(0)
+	shape, ok := scalarWidth(result.Type(), l.intWidth)
+	if !ok || result.Name() == "_" {
+		return nil, unsupported(pos, "method call requires one scalar result")
+	}
+	recv := sig.Recv()
+	if recv == nil || recv.Name() == "" {
+		return nil, unsupported(pos, "method call requires a named value receiver")
+	}
+	ev := l.evaluation(*s)
+	var src map[types.Object]*Expr
+	switch recvExpr := ast.Unparen(sel.X).(type) {
+	case *ast.Ident:
+		bound, ok := l.records[l.info.Uses[recvExpr]]
+		if !ok || bound == nil {
+			return nil, unsupported(pos, "method call receiver is not a bound record value")
+		}
+		src = bound
+	case *ast.CompositeLit:
+		// A literal receiver: every field is the checked source term of
+		// its element expression, evaluated before the method body.
+		if _, isNamed := l.info.TypeOf(recvExpr).(*types.Named); !isNamed {
+			return nil, unsupported(pos, "method call receiver literal must be a declared record")
+		}
+		declared, actuals, err := ev.recordLiteral(recvExpr, structOf(l.info.TypeOf(recvExpr)))
+		if err != nil {
+			return nil, err
+		}
+		src = make(map[types.Object]*Expr, len(declared))
+		for k, f := range declared {
+			src[f] = actuals[k]
+		}
+	default:
+		return nil, unsupported(pos, "method call receiver must be a named record value or a record literal")
+	}
+	fields, ok := rawRecordFields(structOf(recv.Type()), l.intWidth)
+	if !ok {
+		return nil, unsupported(pos, "method receiver type is not a supported record")
+	}
+	if l.records == nil {
+		l.records = make(map[types.Object]map[types.Object]*Expr)
+	}
+	// Bind the callee's receiver object to the caller's actual field terms
+	// in this lowerer, so x.f inside the inlined body reads the actual.
+	callee := make(map[types.Object]*Expr, len(fields))
+	for _, f := range fields {
+		v := src[f]
+		if v == nil {
+			return nil, unsupported(pos, "method call receiver field %q is not bound", f.Name())
+		}
+		callee[f] = v
+	}
+	// The callee's receiver object is bound only for the duration of this
+	// inlining: the same object may already be bound by this lowerer (when
+	// lowering the method itself, or an earlier call with other actuals).
+	savedRecv, hadRecv := l.records[recv]
+	l.records[recv] = callee
+	defer func() {
+		if hadRecv {
+			l.records[recv] = savedRecv
+		} else {
+			delete(l.records, recv)
+		}
+	}()
+	values := make(map[types.Object]*Expr, len(fields)+len(call.Args))
+	for _, f := range fields {
+		values[f] = callee[f]
+	}
+	for i, arg := range call.Args {
+		param := sig.Params().At(i)
+		if st, isRecord := rawRecord(param.Type()); isRecord {
+			// A record argument binds the callee's record parameter to the
+			// actual's field terms, in place, for the inlined body.
+			lit, ok := ast.Unparen(arg).(*ast.CompositeLit)
+			if !ok || param.Name() == "" || param.Name() == "_" {
+				return nil, unsupported(l.position(arg.Pos()), "record argument requires a record literal")
+			}
+			declared, actuals, err := ev.recordLiteral(lit, st)
+			if err != nil {
+				return nil, err
+			}
+			if l.records == nil {
+				l.records = make(map[types.Object]map[types.Object]*Expr)
+			}
+			bound := make(map[types.Object]*Expr, len(declared))
+			for k, f := range declared {
+				bound[f] = actuals[k]
+			}
+			// Restore the caller's own binding of this record parameter
+			// after the inlined body has been lowered.
+			saved, had := l.records[param]
+			l.records[param] = bound
+			defer func() {
+				if had {
+					l.records[param] = saved
+				} else {
+					delete(l.records, param)
+				}
+			}()
+			for k, f := range declared {
+				values[f] = actuals[k]
+			}
+			continue
+		}
+		v, err := ev.expr(arg, s.path)
+		if err != nil {
+			return nil, err
+		}
+		want, ok := scalarWidth(param.Type(), l.intWidth)
+		if !ok || v.shape() != want || param.Name() == "" || param.Name() == "_" {
+			return nil, unsupported(l.position(arg.Pos()), "method call requires named scalar parameters with matching argument shapes")
+		}
+		values[param] = v
+	}
+	l.dependencies[l.methodName(fn)] = true
+	l.function.HasInlinePureCalls = true
+	l.function.HasInlinedMethods = true
+	name := l.methodName(fn)
+	record := func(path *Expr, g Goal) error {
+		g.InlinedCallee = name
+		return l.goal(path, g)
+	}
+	body := evaluation{intWidth: l.intWidth, info: l.info, values: values, rawChecked: l.rawChecked, records: l.records, path: s.path, position: l.position, record: record,
+		methodCall: func(call *ast.CallExpr, path *Expr) (*Expr, error) {
+			return l.methodCall(call, &state{path: path, values: values})
+		}}
+	out, err := body.expr(ret.Results[0], s.path)
+	if err != nil {
+		return nil, err
+	}
+	if out.shape() != shape {
+		return nil, unsupported(pos, "method result shape mismatch")
+	}
+	return out, nil
+}
+
+// methodName is the qualified dependency name of a method.
+func (l *lowerer) methodName(fn *types.Func) string {
+	sig := fn.Type().(*types.Signature)
+	if r := sig.Recv(); r != nil {
+		if n, ok := r.Type().(*types.Named); ok {
+			return n.Obj().Name() + "." + fn.Name()
+		}
+	}
+	return fn.Name()
 }

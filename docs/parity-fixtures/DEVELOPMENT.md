@@ -7,7 +7,7 @@ neither update a release nor initialize the historical verifier.
 Run `scripts/check-native-development.sh` for the pure-Go test gate. Add
 `--strict` to run the pinned compatibility matrix and obtain its real exit
 status and JSON output. The tool still exits 1: 23 of the 25 included
-ordinary-functional rows match, one is unsupported, and one is an explicit non-proof. The matrix is not the
+ordinary-functional rows match and two are explicit non-proofs. The matrix is not the
 entire upstream suite. A matching adapted case is evidence for its stated
 subset; it does not clear the raw original's compatibility gate.
 
