@@ -54,6 +54,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	if at, ok := rawQuantifiedRecordStart(ts); ok {
+		return loadRawQuantifiedRecords(name, src, ts, options, at)
+	}
 	ghostLoop := false
 	for i := range ts {
 		if rawGhostLoopKeyword(ts, i) {

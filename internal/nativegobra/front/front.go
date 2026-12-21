@@ -95,6 +95,8 @@ type Function struct {
 	Goals       []Goal
 	Heap        *HeapLayout
 	Opaque      *OpaqueVerification
+	// Each closed universal requires is validated exactly before checking the body.
+	EntryUniversals []Function
 
 	Dependencies       []string // All direct callees whose bodies must be proved first.
 	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.

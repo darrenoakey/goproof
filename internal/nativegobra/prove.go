@@ -41,6 +41,24 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 }
 
 func proveBody(ctx context.Context, f front.Function) Outcome {
+	for _, entry := range f.EntryUniversals {
+		if len(entry.Goals) != 1 || len(entry.EntryUniversals) > 0 || len(entry.Dependencies) > 0 {
+			return Outcome{Status: "unknown", Position: entry.Position, Reason: "invalid closed universal entry obligation"}
+		}
+		r := proveBody(ctx, entry)
+		if r.Status == "proved" {
+			continue
+		}
+		r.Position = entry.Goals[0].Position
+		if r.Status == "counterexample" {
+			r.Reason = "requires clauses have no satisfying input: false closed universal (replayed bound-variable model)"
+			r.AbstractModelKind = "universal-requires"
+		} else {
+			r.Reason = "closed universal requires not decided: " + r.Reason
+		}
+		r.Status = "unknown"
+		return r
+	}
 	if f.Opaque != nil {
 		return proveOpaque(ctx, f)
 	}

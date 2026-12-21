@@ -36,12 +36,15 @@ func (p position) validFor(file string) bool {
 }
 
 type functionResult struct {
-	Function            string   `json:"function"`
-	Verdict             string   `json:"verdict"`
-	Position            position `json:"position"`
-	Reason              string   `json:"reason,omitempty"`
-	Callee              string   `json:"callee,omitempty"`
-	InfeasiblePureEntry bool     `json:"infeasible_pure_entry,omitempty"`
+	Function            string                  `json:"function"`
+	Verdict             string                  `json:"verdict"`
+	Position            position                `json:"position"`
+	Reason              string                  `json:"reason,omitempty"`
+	Callee              string                  `json:"callee,omitempty"`
+	InfeasiblePureEntry bool                    `json:"infeasible_pure_entry,omitempty"`
+	Parameters          []nativegobra.Parameter `json:"parameters,omitempty"`
+	AbstractModel       []nativegobra.Parameter `json:"abstract_model,omitempty"`
+	AbstractModelKind   string                  `json:"abstract_model_kind,omitempty"`
 }
 
 type nativeDiagnostic struct {
@@ -138,7 +141,7 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		if pos.File == name {
 			pos.File = f.Path
 		}
-		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry})
+		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind})
 	}
 	for _, out := range r.Observed {
 		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample

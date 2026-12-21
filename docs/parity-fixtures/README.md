@@ -75,6 +75,10 @@ The [checked heap and array increment](checked-storage.md) matches all four
 source diagnostics in `subexpression_overflow.gobra` and proves both safe
 original bodies.
 
+The [quantified record controls](raw-record-quantifiers.md) prove the
+original interval assertion but keep the original impossible universal
+precondition as a non-proof. That row is not counted as matched.
+
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and
 assertions, and input-only `old(x)` in postconditions. Dynamic integer code
