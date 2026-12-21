@@ -80,6 +80,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if mode.ghostLoop.active {
 		return loadRawGhostLoop(fset, file, specs, assertions, &mode, options, width)
 	}
+	if mode.fieldPerm && !options.Overflow {
+		return loadRawFieldPerm(fset, file, specs, assertions, options, width, arch)
+	}
 	if mode.heap {
 		return loadRawHeap(fset, file, specs, assertions, options, width, arch)
 	}
@@ -233,6 +236,13 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 	for i, t := range ts {
 		hasConst = hasConst || t.tok == token.CONST
 		mode.heap = mode.heap || t.tok == token.IDENT && t.lit == "acc" || rawQuestion(t)
+		// Record-field lane dispatch: field selectors, address-of inside
+		// acc(...), and fresh record allocations never occur in the scalar
+		// heap or bitwise fragments, so they select the field loader. A
+		// bare & (bitwise and) deliberately does not.
+		mode.fieldPerm = mode.fieldPerm || t.tok == token.PERIOD ||
+			(t.tok == token.AND && i > 1 && ts[i-2].tok == token.IDENT && ts[i-2].lit == "acc" && ts[i-1].tok == token.LPAREN) ||
+			(t.tok == token.AND && i+2 < len(ts) && ts[i+1].tok == token.IDENT && ts[i+2].tok == token.LBRACE)
 		if rawGhostLoopKeyword(ts, i) && !mode.ghostLoop.active {
 			mode.ghostLoop = rawGhostLoopScan{active: true, first: t.pos, decls: make(map[int]token.Position), invariants: make(map[int][]specification)}
 		}
@@ -273,6 +283,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 				allowed := gobraTermToken(x, checkedInteger, hasConst || mode.opaque)
 				if mode.heap && !isAssert {
 					allowed = rawHeapContractToken(x, t.lit)
+				}
+				if mode.fieldPerm && (x.tok == token.AND || x.tok == token.PERIOD || x.tok == token.INT) {
+					allowed = true
 				}
 				if x.pos.Line != t.pos.Line || !allowed {
 					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
@@ -321,6 +334,12 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			}
 			specs[t.pos.Offset] = pending
 			pending = nil
+		}
+		if mode.fieldPerm {
+			switch t.tok {
+			case token.TYPE, token.STRUCT, token.PERIOD, token.AND:
+				continue
+			}
 		}
 		switch t.tok {
 		case token.LBRACE:

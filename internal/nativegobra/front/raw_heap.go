@@ -10,6 +10,7 @@ import (
 
 type rawScanMode struct {
 	heap, opaque bool
+	fieldPerm    bool // record-field lane: acc(&ptr.field, ...) or field selectors in heap mode
 	ghostLoop    rawGhostLoopScan
 }
 

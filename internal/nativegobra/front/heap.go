@@ -10,11 +10,12 @@ type HeapLayout struct {
 	Mathematical bool
 	Pointers     []string
 	Scalars      []string
-	Layouts      [][]int // 0 denotes nil; positive numbers identify cells
+	Fields       []string // record field names when Pointers are record cells
+	Layouts      [][]int  // 0 denotes nil; positive numbers identify cells
 }
 
 func translateHeap(src heap.Function) Function {
-	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Mathematical: src.Mathematical, Scalars: src.Scalars}}
+	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Mathematical: src.Mathematical, Scalars: src.Scalars, Fields: src.Fields}}
 	for _, l := range src.Layouts {
 		f.Heap.Layouts = append(f.Heap.Layouts, l.References)
 	}

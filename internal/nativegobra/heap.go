@@ -3,7 +3,9 @@ package nativegobra
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra/front"
 )
@@ -56,6 +58,47 @@ func heapWitnessWithMath(h *front.HeapLayout, values map[string]uint64, exact ma
 			return nil, err
 		}
 		entries = append(entries, Parameter{Name: name, Value: v})
+	}
+	// Record-field countermodels identify the exact field paths and the
+	// captured entry values behind them. Havoc variables are values from
+	// a modular call summary, never a concrete execution witness.
+	for i, name := range h.Pointers {
+		cell := h.Layouts[which][i]
+		if cell == 0 {
+			continue
+		}
+		for fi, field := range h.Fields {
+			key := "$fieldperm-entry-" + strconv.Itoa(cell) + "-" + field
+			if fi == 0 {
+				key = "$heap-entry-" + strconv.Itoa(cell)
+			}
+			v, err := render(key)
+			if err != nil {
+				return nil, err
+			}
+			entries = append(entries, Parameter{Name: name + "." + field + " (entry)", Value: v})
+		}
+	}
+	var havocKeys []string
+	source := values
+	if h.Mathematical {
+		source = make(map[string]uint64, len(exact))
+		for k := range exact {
+			source[k] = 1
+		}
+	}
+	for k := range source {
+		if strings.HasPrefix(k, "$fieldperm-havoc-") {
+			havocKeys = append(havocKeys, k)
+		}
+	}
+	slices.Sort(havocKeys)
+	for _, k := range havocKeys {
+		v, err := render(k)
+		if err != nil {
+			return nil, err
+		}
+		entries = append(entries, Parameter{Name: k + " (post-call module summary, not concrete execution)", Value: v})
 	}
 	return entries, nil
 }
