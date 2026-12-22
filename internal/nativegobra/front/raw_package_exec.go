@@ -52,6 +52,7 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 	walk(p)
 	slices.Reverse(order)
 	out := &Program{Package: p.name, Files: []string{}, Functions: []Function{}, Imports: []PackageImport{}, Outside: []OutsideFunction{}}
+	owner := map[string]*pkgPackage{} // of each function name, PACKAGE.NAME
 	for _, q := range order {
 		if q != p {
 			out.Imports = append(out.Imports, PackageImport{Path: importPath(L, q), Name: q.name, Dir: q.dir, Files: fileNames(q)})
@@ -60,15 +61,22 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 		}
 		for _, name := range slices.Sorted(maps.Keys(q.funcs)) {
 			for _, fn := range q.funcs[name] {
+				// The verifier knows a function by its name only: a second one of
+				// that name would be proved in place of the first.
+				if o := owner[fn.name]; o != nil && o != q {
+					return nil, fmt.Errorf("native front: two packages named %s define %s", q.name, name)
+				}
+				owner[fn.name] = q
 				if fn.outside != "" {
 					// Never lowered, never proved; a caller of it is outside too.
-					out.Outside = append(out.Outside, OutsideFunction{Name: fn.name, Package: q.name, File: fn.file.name, Position: q.fset.PositionFor(fn.outsideAt, false), Reason: fn.outside})
+					out.Outside = append(out.Outside, OutsideFunction{Name: fn.name, Imported: q != p, Package: q.name, File: fn.file.name, Position: q.fset.PositionFor(fn.outsideAt, false), Reason: fn.outside})
 					continue
 				}
 				g, err := fn.lower()
 				if err != nil {
 					return nil, err
 				}
+				g.Imported = q != p
 				out.Functions = append(out.Functions, g)
 			}
 		}

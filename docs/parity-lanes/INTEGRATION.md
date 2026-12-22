@@ -95,8 +95,16 @@ failure the path ends after that one point.
 
 ## 6. Errors
 
-A lane reports Gobra's id through the obligation's `Reason` and the table in
-`V/gobra_error.go`, which is the integrator's: list new pairs in REQUESTS.md.
+A lane names Gobra's id itself, with `failure(site, why)` as the reason of its
+obligation. `site` is an id such as `fold_error`, or the reason that `exhale` was
+given; `why` is the last part, such as `permission_error`. No table is needed.
+
+An expression that may have no value, such as an index or a read, records
+`r.defined(s, goal, why, at)` before the value is used. The executor knows the
+site: `assignment_error`, `conditional_error`, `for_loop_error`, `assert_error`,
+`contract_not_well_formed` or `invariant_not_well_formed`. Where it does not know
+one, as in the arguments of a call, the function is left undecided. A lane that
+runs a statement of its own sets `r.site` before it evaluates.
 
 ## 7. Merging
 

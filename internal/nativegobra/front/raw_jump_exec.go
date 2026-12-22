@@ -88,6 +88,43 @@ type jumpRun struct {
 	lowering jumpLowering
 	builder  *logic.Builder // made by logic, on first use
 	entry    jumpState      // what old means: the parameters and what requires says
+	site     string         // Gobra's id of the construct whose expressions are evaluated, "" if not known
+}
+
+// jumpSites gives the id that Gobra reports for each assertion that the executor
+// checks, by the reason that it passes to exhale.
+var jumpSites = map[string]string{
+	"assertion":                         "assert_error",
+	"loop function postcondition":       "postcondition_error",
+	"loop invariant is not established": "invariant_establishment_error",
+	"loop invariant is not preserved":   "invariant_preservation_error",
+	"package call precondition":         "precondition_error",
+}
+
+const gobraReason = "gobra: "
+
+// failure is the reason of an obligation whose failure Gobra reports as SITE:WHY.
+// A site is an id such as fold_error, or a reason that exhale was given.
+func failure(site, why string) string {
+	if id := jumpSites[site]; id != "" {
+		site = id
+	}
+	return gobraReason + site + ":" + why
+}
+
+// GobraID is the id in the reason of an obligation that a lane named itself.
+func GobraID(reason string) (string, bool) { return strings.CutPrefix(reason, gobraReason) }
+
+// defined records that an expression has a value, such as an index in range or
+// permission to read. Gobra reports a failure as SITE:WHY, SITE being that of the
+// statement or clause that is evaluated. If the site is not known, nothing is
+// decided.
+func (r *jumpRun) defined(s jumpState, goal sliceBool, why string, at token.Position) (jumpState, bool) {
+	if r.site == "" {
+		r.stop(unsupported(at, "an expression that may have no value, in a place without a known error"))
+		return s, false
+	}
+	return r.check(s, goal, failure(r.site, why), at)
 }
 
 // jumpLowering gives the meaning of what the executor does not know. Each
@@ -109,6 +146,10 @@ type jumpLowering interface {
 
 // assume adds an assertion to the state.
 func (r *jumpRun) assume(q jumpClause, s jumpState) jumpState {
+	r.site = "contract_not_well_formed"
+	if q.kind == "invariant" {
+		r.site = "invariant_not_well_formed"
+	}
 	if r.lowering != nil && len(q.parts) == 1 {
 		if out, own := r.lowering.inhale(r, q.parts[0], s); own {
 			return out
@@ -119,6 +160,14 @@ func (r *jumpRun) assume(q jumpClause, s jumpState) jumpState {
 
 // demand records an assertion as an obligation and takes it out of the state.
 func (r *jumpRun) demand(q jumpClause, s jumpState, reason string) (jumpState, bool) {
+	switch q.kind {
+	case "invariant":
+		r.site = "invariant_not_well_formed"
+	case "ensures":
+		r.site = "contract_not_well_formed"
+	default:
+		r.site = jumpSites[reason]
+	}
 	if r.lowering != nil && len(q.parts) == 1 {
 		if out, ok, own := r.lowering.exhale(r, q.parts[0], s, reason, q.pos); own {
 			return out, ok && r.err == nil
@@ -267,7 +316,7 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 		final.ints, final.bools, final.values = maps.Clone(entry.ints), maps.Clone(entry.bools), maps.Clone(entry.values)
 		for i, p := range results {
 			var v any
-			if ret != nil && len(ret.Results) != 0 {
+			if r.site = "assignment_error"; ret != nil && len(ret.Results) != 0 {
 				v = r.value(ret.Results[i], end)
 			} else if n, ok := end.ints[p.name]; ok {
 				v = n
@@ -407,7 +456,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 			return
 		}
 		var to any
-		if len(v.Values) == 1 {
+		if r.site = "assignment_error"; len(v.Values) == 1 {
 			to = r.value(v.Values[0], s)
 		} else {
 			to = r.zero(v.Type)
@@ -434,6 +483,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		if r.pkg != nil && x.Tok != token.ADD_ASSIGN && x.Tok != token.SUB_ASSIGN {
 			if call, ok := x.Rhs[0].(*ast.CallExpr); ok {
 				name := id.Name
+				r.site = ""
 				r.pkg.call(call, s, func(s jumpState, v any) {
 					if v != nil {
 						s = s.with(name, v)
@@ -443,6 +493,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 				return
 			}
 		}
+		r.site = "assignment_error"
 		name, v := id.Name, r.value(x.Rhs[0], s)
 		if x.Tok != token.ASSIGN && x.Tok != token.DEFINE {
 			by, isInt := v.(sliceInt)
@@ -469,6 +520,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 			})
 			return
 		}
+		r.site = "conditional_error"
 		cond := r.bool(x.Cond, s)
 		if cond.op != "false" {
 			r.block(x.Body.List, s.knowing(cond), loops, func(end jumpState) { next(end.within(s)) })
@@ -484,6 +536,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 	case *ast.ExprStmt:
 		if r.pkg != nil {
 			if call, ok := x.X.(*ast.CallExpr); ok {
+				r.site = ""
 				r.pkg.call(call, s, func(s jumpState, _ any) { next(s) })
 				return
 			}
@@ -569,9 +622,13 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		if x.Cond == nil {
 			return sliceTrue
 		}
+		r.site = "for_loop_error"
 		return r.bool(x.Cond, s)
 	}
-	size := func(s jumpState) sliceInt { return r.int(measure.parts[0], s) }
+	size := func(s jumpState) sliceInt {
+		r.site = ""
+		return r.int(measure.parts[0], s)
+	}
 	leave := func(end jumpState) { next(end.within(outside)) }
 	again := func(end jumpState) {
 		round := func(end jumpState) {
@@ -624,6 +681,7 @@ func (r *jumpRun) unrolled(x *ast.ForStmt, label string, outside, s jumpState, l
 		}
 		cond := sliceTrue
 		if x.Cond != nil {
+			r.site = "for_loop_error"
 			cond = r.bool(x.Cond, cur)
 		}
 		switch cond.op {
