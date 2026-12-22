@@ -27,3 +27,19 @@ Unknown and unsupported are non-matches. `gobra`'s `@` shared-marker syntax
 and `acc(&a[i])` pointwise footprint are in scope for this suite; sequence
 conversion (`seq`), ghost declarations, nested pointer arrays and slice
 literals are not part of these six rows unless a row itself needs them.
+
+## Current native result
+
+2 of 6 rows match: `array-index-fail5` and `array-index-simple3`. The other
+four are refused as unsupported. `cmd/goproof-parity/arrays_test.go` pins this
+inventory, and `internal/nativegobra/raw_array_local_test.go` refutes one-line
+falsifications of the unchanged `simple3` source.
+
+The by-value array lane follows these rules, taken from Gobra's desugaring at
+the pinned commit:
+
+- A clause belongs only to the declaration directly after it.
+- Contracts read the input parameters. Stores in the body change local copies.
+- A call's `ensures` holds only after that call, and only if the callee is
+  itself proved. A callee's internal `assert` is never visible to a caller.
+- A failure that depends on an abstract call result is `unknown`.

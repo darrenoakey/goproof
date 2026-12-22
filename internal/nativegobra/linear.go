@@ -140,6 +140,12 @@ func mathematicalFailure(f front.Function, g front.Goal, values map[string]uint6
 		out.Reason += ": not proved from the loop invariants"
 		return out
 	}
+	if len(usedCallResults(f, g.Condition)) != 0 {
+		out.Status = "unknown"
+		out.Reason += "; abstract call model, not a concrete counterexample"
+		out.AbstractModelKind = ""
+		return out
+	}
 	for _, in := range f.Inputs {
 		if strings.Contains(in.Name, "#") {
 			continue // loop-head values are not source parameters

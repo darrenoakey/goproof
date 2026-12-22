@@ -7,6 +7,8 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -194,7 +196,8 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	snapshot := func(l []ast.Stmt) []ast.Stmt { return append([]ast.Stmt(nil), l...) }
 	var restore []saved
 	undo := func() {
-		for _, r := range restore {
+		// Newest first: each snapshot of a block includes the earlier edits.
+		for _, r := range slices.Backward(restore) {
 			r.block.List = r.list
 		}
 	}
@@ -266,30 +269,26 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	})
 	info := typeInfo()
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
-	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
+	_, err = cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
 	undo()
 	if err != nil {
 		return nil, err
 	}
-	decls := map[types.Object]*calleeDecl{}
-	for _, d := range file.Decls {
-		fn := d.(*ast.FuncDecl)
-		site := pos(fn.Pos())
-		decls[info.Defs[fn.Name]] = &calleeDecl{clauses: annotationsBetween(annotations, site.Offset, int(fn.End())), info: info}
+	decls, err := attachContracts(file, annotations, info, pos)
+	if err != nil {
+		return nil, err
 	}
 	p := &Program{Package: file.Name.Name, Files: []string{name}}
 	for _, d := range file.Decls {
 		fn := d.(*ast.FuncDecl)
-		site := pos(fn.Pos())
-		contracts := annotationsBetween(annotations, site.Offset, int(fn.End()))
-		f, err := lowerArrayLocalFunction(fn, contracts, assertionAt, info, pkg, fset, width, decls)
+		f, err := lowerArrayLocalFunction(fn, assertionAt, info, fset, width, decls)
 		if err != nil {
 			return nil, err
 		}
 		p.Functions = append(p.Functions, f)
 	}
-	for offset := range assertionAt {
-		return nil, unsupported(fset.PositionFor(fset.File(token.Pos(0)).Pos(offset), false), "assertion is not a statement in a supported function")
+	for _, q := range assertionAt {
+		return nil, unsupported(q.pos, "assertion is not a statement in a supported function")
 	}
 	if len(p.Functions) == 0 {
 		return nil, unsupported(pos(file.Pos()), "no functions to verify")
@@ -297,18 +296,32 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	return p, nil
 }
 
-// annotationsBetween returns the clauses attached immediately before a
-// function declaration and the assertions inside its body.
-func annotationsBetween(all []localAnnotation, start, end int) []localAnnotation {
-	var out []localAnnotation
-	for _, q := range all {
-		if q.kind != "assert" && q.pos.Offset < start {
-			out = append(out, q)
-		} else if q.kind == "assert" && q.pos.Offset > start && q.pos.Offset < end {
-			out = append(out, q)
+// attachContracts gives each declaration only the clauses written directly
+// before it. A clause that belongs to no declaration is an error, never a
+// silently dropped or borrowed obligation.
+func attachContracts(file *ast.File, all []localAnnotation, info *types.Info, pos func(token.Pos) token.Position) (map[types.Object][]localAnnotation, error) {
+	out := make(map[types.Object][]localAnnotation, len(file.Decls))
+	next := 0
+	for _, d := range file.Decls {
+		fn := d.(*ast.FuncDecl)
+		start, end := pos(fn.Pos()).Offset, pos(fn.End()).Offset
+		var own []localAnnotation
+		for ; next < len(all) && all[next].pos.Offset < end; next++ {
+			q := all[next]
+			if q.kind == "assert" {
+				continue // checked where it stands in the body, never a contract
+			}
+			if q.pos.Offset >= start {
+				return nil, unsupported(q.pos, "%s clause inside a declaration", q.kind)
+			}
+			own = append(own, q)
 		}
+		out[info.Defs[fn.Name]] = own
 	}
-	return out
+	if next < len(all) {
+		return nil, unsupported(all[next].pos, "%s clause has no function declaration", all[next].kind)
+	}
+	return out, nil
 }
 
 // assertionNames lists the Go identifiers an assertion reads, so Go's
@@ -328,7 +341,7 @@ func assertionNames(arg string) []string {
 	return out
 }
 
-func lowerArrayLocalFunction(fn *ast.FuncDecl, contracts []localAnnotation, assertions map[int]localAnnotation, info *types.Info, pkg *types.Package, fset *token.FileSet, width int, decls map[types.Object]*calleeDecl) (Function, error) {
+func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotation, info *types.Info, fset *token.FileSet, width int, decls map[types.Object][]localAnnotation) (Function, error) {
 	pos := func(p token.Pos) token.Position { return fset.PositionFor(p, false) }
 	fail := func(p token.Pos, format string, a ...any) (Function, error) {
 		return Function{}, unsupported(pos(p), format, a...)
@@ -341,7 +354,7 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, contracts []localAnnotation, asse
 		return fail(fn.Pos(), "variadic functions are unsupported")
 	}
 	f := Function{Name: fn.Name.Name, Position: pos(fn.Pos()), Mathematical: true}
-	st := &arrayLocalState{f: &f, fset: fset, info: info, cells: map[types.Object][]*Expr{}, scalars: map[types.Object]*Expr{}, results: sig.Results(), width: width, decls: decls, pkg: pkg, scopePos: fn.Body.Lbrace}
+	st := &arrayLocalState{f: &f, fset: fset, info: info, cells: map[types.Object][]*Expr{}, scalars: map[types.Object]*Expr{}, sig: sig, assumed: truth(true), width: width, decls: decls}
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
 		if !validQuantName(v.Name()) {
@@ -370,33 +383,36 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, contracts []localAnnotation, asse
 			return Function{}, err
 		}
 	}
-	entry := st.snapshot()
-	// `requires` names parameters at entry; lower those now, before the
-	// body rebinds anything.
+	// Contracts name the immutable input parameters. The body works on local
+	// copies, so a store to a parameter is invisible to `ensures`.
+	entry := newLocalNames()
+	for i := 0; i < sig.Params().Len(); i++ {
+		entry.add(st, sig.Params().At(i))
+	}
 	var ensures []localAnnotation
-	for _, q := range contracts {
-		switch q.kind {
-		case "requires":
-			y, err := st.clause(q, entry)
-			if err != nil {
-				return Function{}, err
-			}
-			f.Assumptions = append(f.Assumptions, y)
-		case "ensures":
+	for _, q := range decls[info.Defs[fn.Name]] {
+		if q.kind == "ensures" {
 			ensures = append(ensures, q)
+			continue
 		}
+		y, err := entry.lower(q, width)
+		if err != nil {
+			return Function{}, err
+		}
+		f.Assumptions = append(f.Assumptions, y)
 	}
 	if err := st.stmts(fn.Body.List, assertions); err != nil {
 		return Function{}, err
 	}
-	// `ensures` names results (and parameters) as bound at return; the
-	// state now holds those bindings.
+	for i := 0; i < sig.Results().Len(); i++ {
+		entry.add(st, sig.Results().At(i))
+	}
 	for _, q := range ensures {
-		y, err := st.clause(q, nil)
+		y, err := entry.lower(q, width)
 		if err != nil {
 			return Function{}, err
 		}
-		f.Goals = append(f.Goals, Goal{Condition: y, Reason: "postcondition", Position: q.pos})
+		st.goal(y, "postcondition", q.pos, "")
 	}
 	if len(f.Goals) == 0 {
 		return fail(fn.Pos(), "array local function has no verification conditions")
@@ -415,32 +431,56 @@ func arrayLength(t types.Type) int64 {
 // function. cells maps an array variable to its element terms and scalars
 // maps int variables to their terms. Bindings are replaced, never mutated.
 type arrayLocalState struct {
-	f              *Function
-	fset           *token.FileSet
-	info           *types.Info
-	cells          map[types.Object][]*Expr
-	scalars        map[types.Object]*Expr
-	results        *types.Tuple
-	width          int
-	decls          map[types.Object]*calleeDecl
-	lastCallResult *callResult
-	pkg            *types.Package
-	scopePos       token.Pos
+	f       *Function
+	fset    *token.FileSet
+	info    *types.Info
+	cells   map[types.Object][]*Expr
+	scalars map[types.Object]*Expr
+	sig     *types.Signature
+	width   int
+	decls   map[types.Object][]localAnnotation
+	assumed *Expr // callee postconditions established before this point
 }
 
-// snapshot records the entry binding of every parameter, which contracts
-// continue to name after the body has rebound the variables.
-func (s *arrayLocalState) snapshot() *arrayLocalState {
-	out := *s
-	out.cells = make(map[types.Object][]*Expr, len(s.cells))
-	for k, v := range s.cells {
-		out.cells[k] = v
+// goal records an obligation under exactly the callee postconditions that
+// precede it. They are not function-wide assumptions: a call's own `ensures`
+// must never help discharge its `requires` or anything earlier.
+func (s *arrayLocalState) goal(y *Expr, reason string, at token.Position, callee string) {
+	s.f.Goals = append(s.f.Goals, Goal{Condition: implies(s.assumed, y), Reason: reason, Position: at, Callee: callee})
+}
+
+// localNames is what one clause may mention, by source name.
+type localNames struct {
+	scalars map[string]*Expr
+	cells   map[string][]*Expr
+}
+
+func newLocalNames() localNames {
+	return localNames{scalars: map[string]*Expr{}, cells: map[string][]*Expr{}}
+}
+
+// add binds a variable's current value in s.
+func (n localNames) add(s *arrayLocalState, v types.Object) {
+	if xs, ok := s.cells[v]; ok {
+		n.cells[v.Name()] = xs
+	} else if x, ok := s.scalars[v]; ok {
+		n.scalars[v.Name()] = x
 	}
-	out.scalars = make(map[types.Object]*Expr, len(s.scalars))
-	for k, v := range s.scalars {
-		out.scalars[k] = v
+}
+
+func (n localNames) lower(q localAnnotation, width int) (*Expr, error) {
+	x, err := parser.ParseExpr(q.arg)
+	if err != nil {
+		return nil, unsupported(q.pos, "array contract syntax: %v", err)
 	}
-	return &out
+	y, err := lowerLocalClauseExpr(x, n.scalars, n.cells, width)
+	if err != nil {
+		return nil, unsupported(q.pos, "array contract: %v", err)
+	}
+	if y.Width != 0 {
+		return nil, unsupported(q.pos, "%s needs a Boolean expression", q.kind)
+	}
+	return y, nil
 }
 
 func (s *arrayLocalState) position(p token.Pos) token.Position { return s.fset.PositionFor(p, false) }
@@ -543,10 +583,7 @@ func (s *arrayLocalState) cellsAt(idx *ast.IndexExpr) ([]*Expr, int64, error) {
 
 func (s *arrayLocalState) recordBounds(n, length int64, at token.Pos) {
 	index, limit := initializerNumber(n), initializerNumber(length)
-	s.f.Goals = append(s.f.Goals, Goal{
-		Condition: and(boolean("ge", index, initializerNumber(0)), boolean("lt", index, limit)),
-		Reason:    "array index bounds", Position: s.position(at),
-	})
+	s.goal(and(boolean("ge", index, initializerNumber(0)), boolean("lt", index, limit)), "array index bounds", s.position(at), "")
 }
 
 // store performs `x[k] = v`: the whole binding is replaced by an updated
@@ -568,30 +605,24 @@ func (s *arrayLocalState) store(idx *ast.IndexExpr, rhs ast.Expr) error {
 }
 
 // bind assigns a whole array value (literal, same-length array, or scalar).
-func (s *arrayLocalState) bind(v types.Object, rhs ast.Expr) error {
+func (s *arrayLocalState) bind(v types.Object, rhs ast.Expr) error { return s.bindIn(s, v, rhs) }
+
+// bindIn reads rhs in s and assigns it in out.
+func (s *arrayLocalState) bindIn(out *arrayLocalState, v types.Object, rhs ast.Expr) error {
 	if a, ok := v.Type().(*types.Array); ok && a.Elem() == types.Typ[types.Int] {
-		if lit, ok := ast.Unparen(rhs).(*ast.CompositeLit); ok {
-			cells, err := s.literalCells(lit, a.Len())
-			if err != nil {
-				return err
-			}
-			s.cells[v] = cells
-			return nil
+		cells, err := s.arrayValue(rhs, a.Len())
+		if err != nil {
+			return err
 		}
-		if id, ok := ast.Unparen(rhs).(*ast.Ident); ok {
-			if src := s.cells[s.info.Uses[id]]; int64(len(src)) == a.Len() {
-				s.cells[v] = append([]*Expr(nil), src...)
-				return nil
-			}
-		}
-		return s.fail(rhs.Pos(), "array assignment needs an array literal or same-length array value")
+		out.cells[v] = cells
+		return nil
 	}
 	if v.Type() == types.Typ[types.Int] {
 		x, err := s.valueTerm(rhs)
 		if err != nil {
 			return err
 		}
-		s.scalars[v] = x
+		out.scalars[v] = x
 		return nil
 	}
 	return s.fail(v.Pos(), "unsupported assignment type %s", v.Type())
@@ -624,9 +655,12 @@ func (s *arrayLocalState) stmts(list []ast.Stmt, assertions map[int]localAnnotat
 				continue
 			}
 			if obj.Type() == types.Typ[types.Int] {
-				x := initializerVariable(v.Names[0].Name)
-				s.f.Inputs = append(s.f.Inputs, x)
-				s.scalars[obj] = x
+				s.scalars[obj] = initializerNumber(0)
+				if len(v.Values) == 1 {
+					if err := s.bind(obj, v.Values[0]); err != nil {
+						return err
+					}
+				}
 				continue
 			}
 			return s.fail(st.Pos(), "unsupported local type %s", obj.Type())
@@ -682,14 +716,19 @@ func (s *arrayLocalState) stmts(list []ast.Stmt, assertions map[int]localAnnotat
 				return err
 			}
 		case *ast.ReturnStmt:
-			if len(x.Results) != 0 && len(x.Results) != s.results.Len() {
+			if len(x.Results) != 0 && len(x.Results) != s.sig.Results().Len() {
 				return s.fail(st.Pos(), "return arity mismatch")
 			}
+			// Every operand is read before any result is assigned.
+			next := *s
+			next.cells, next.scalars = map[types.Object][]*Expr{}, map[types.Object]*Expr{}
 			for k, r := range x.Results {
-				if err := s.bind(s.results.At(k), r); err != nil {
+				if err := s.bindIn(&next, s.sig.Results().At(k), r); err != nil {
 					return err
 				}
 			}
+			maps.Copy(s.cells, next.cells)
+			maps.Copy(s.scalars, next.scalars)
 			if i != len(list)-1 {
 				return s.fail(st.Pos(), "statements after return are unsupported")
 			}
@@ -718,9 +757,11 @@ func (s *arrayLocalState) call(call *ast.CallExpr) error {
 	if sig.Variadic() || sig.Results().Len() > 1 || len(call.Args) != sig.Params().Len() {
 		return s.fail(call.Pos(), "only calls with at most one result and matching arguments are supported")
 	}
-	// Resolve argument terms against the *caller's* current bindings.
-	args := map[types.Object]*Expr{}
-	argCells := map[types.Object][]*Expr{}
+	clauses, ok := s.decls[fn]
+	if !ok {
+		return s.fail(call.Pos(), "callee %q has no declaration in this file", id.Name)
+	}
+	names := newLocalNames()
 	for i, a := range call.Args {
 		v := sig.Params().At(i)
 		if arr, ok := v.Type().(*types.Array); ok && arr.Elem() == types.Typ[types.Int] {
@@ -728,7 +769,7 @@ func (s *arrayLocalState) call(call *ast.CallExpr) error {
 			if err != nil {
 				return err
 			}
-			argCells[v] = src
+			names.cells[v.Name()] = src
 			continue
 		}
 		if v.Type() == types.Typ[types.Int] {
@@ -736,101 +777,58 @@ func (s *arrayLocalState) call(call *ast.CallExpr) error {
 			if err != nil {
 				return err
 			}
-			args[v] = t
+			names.scalars[v.Name()] = t
 			continue
 		}
 		return s.fail(a.Pos(), "unsupported argument type %s", v.Type())
 	}
-	decl := s.decls[fn]
-	if decl == nil {
-		// A callee with no declaration here has no contract we can use.
-		return s.fail(call.Pos(), "callee %q has no declaration in this file", id.Name)
-	}
-	// Bind the callee result to fresh cells, check its requires, and
-	// assume its ensures for the caller only. The callee body is proved
-	// separately; Dependencies records that this caller needs it.
-	// Read a result slot only through the production guard: a void callee
-	// has an empty result tuple, and indexing it is the nil dereference
-	// this guard exists to prevent.
-	index, ok := guard.ResultIndex(sig.Results().Len())
-	var res *types.Var
-	if ok {
-		res = sig.Results().At(index)
-	}
-	var resultCells []*Expr
-	if res != nil {
-		if a, ok := res.Type().(*types.Array); ok && a.Elem() == types.Typ[types.Int] {
-			for i := int64(0); i < a.Len(); i++ {
-				resultCells = append(resultCells, initializerVariable(res.Name()+"#"+strconv.Itoa(int(i))))
-			}
-		} else if res.Type() == types.Typ[types.Int] {
-			resultCells = []*Expr{initializerVariable(res.Name())}
-		} else {
-			return s.fail(call.Pos(), "unsupported callee result type %s", res.Type())
-		}
-	}
-	scalars := map[string]*Expr{}
-	cells := map[string][]*Expr{}
-	for i, a := range call.Args {
-		v := sig.Params().At(i)
-		if arr, ok := v.Type().(*types.Array); ok && arr.Elem() == types.Typ[types.Int] {
-			src, err := s.arrayValue(a, arr.Len())
-			if err != nil {
-				return err
-			}
-			cells[v.Name()] = src
+	for _, q := range clauses {
+		if q.kind != "requires" {
 			continue
 		}
-		t, err := s.valueTerm(a)
+		y, err := names.lower(q, s.width)
 		if err != nil {
 			return err
 		}
-		scalars[v.Name()] = t
+		s.goal(y, "callee precondition: "+id.Name, s.position(call.Pos()), id.Name)
 	}
-	if res != nil {
-		if len(resultCells) == 1 && resultCells[0].Width == 0 {
-			scalars[res.Name()] = resultCells[0]
-		} else {
-			cells[res.Name()] = resultCells
+	// Read a result slot only through the production guard: a void callee
+	// has an empty result tuple, and indexing it is the nil dereference
+	// this guard exists to prevent.
+	if index, ok := guard.ResultIndex(sig.Results().Len()); ok {
+		res := sig.Results().At(index)
+		a, ok := res.Type().(*types.Array)
+		if !ok || a.Elem() != types.Typ[types.Int] || a.Len() < 1 || a.Len() > maxRawArray {
+			return s.fail(call.Pos(), "unsupported callee result type %s", res.Type())
 		}
+		names.cells[res.Name()] = s.freshResult(id.Name, a.Len())
 	}
-	for _, q := range decl.clauses {
-		x, err := parser.ParseExpr(q.arg)
-		if err != nil {
-			return unsupported(q.pos, "callee clause syntax: %v", err)
-		}
-		y, err := lowerLocalClauseExpr(x, scalars, cells, s.width)
-		if err != nil {
-			return unsupported(q.pos, "callee clause: %v", err)
-		}
-		if q.kind == "requires" {
-			s.f.Goals = append(s.f.Goals, Goal{Condition: y, Reason: "callee precondition: " + id.Name, Position: s.position(call.Pos()), Callee: id.Name})
+	// The body is proved separately; the Prover refuses this caller's proof
+	// until it is, whether or not the callee returns a value.
+	s.f.Dependencies = append(s.f.Dependencies, id.Name)
+	for _, q := range clauses {
+		if q.kind != "ensures" {
 			continue
 		}
-		// The ensures is a premise for this caller only once the callee is
-		// itself proved; the Prover enforces that via Dependencies.
-		s.f.Assumptions = append(s.f.Assumptions, y)
-	}
-	if res != nil {
-		s.f.Dependencies = append(s.f.Dependencies, id.Name)
-		if len(resultCells) == 1 && resultCells[0].Width == 0 {
-			s.scalars[res] = resultCells[0]
-			s.lastCallResult = &callResult{scalar: resultCells[0]}
-		} else {
-			s.cells[res] = resultCells
-			s.lastCallResult = &callResult{cells: resultCells}
+		y, err := names.lower(q, s.width)
+		if err != nil {
+			return err
 		}
-	} else {
-		s.lastCallResult = nil
+		s.assumed = and(s.assumed, y)
 	}
 	return nil
 }
 
-// callResult is the value a just-lowered call bound, so `x := f(...)`
-// can alias the defined name to it.
-type callResult struct {
-	scalar *Expr
-	cells  []*Expr
+// freshResult declares unconstrained cells for one call. The names are unique
+// per call, so two calls can never share or contradict each other's result.
+func (s *arrayLocalState) freshResult(callee string, n int64) []*Expr {
+	base := fmt.Sprintf("$call%d:%s#", len(s.f.CallResults)+1, callee)
+	xs := make([]*Expr, n)
+	for i := range xs {
+		xs[i] = initializerVariable(base + strconv.Itoa(i))
+	}
+	s.f.CallResults = append(s.f.CallResults, xs...)
+	return xs
 }
 
 // arrayValue reads an argument that must be an array of exactly n cells.
@@ -843,58 +841,7 @@ func (s *arrayLocalState) arrayValue(a ast.Expr, n int64) ([]*Expr, error) {
 			return append([]*Expr(nil), src...), nil
 		}
 	}
-	return nil, s.fail(a.Pos(), "array argument must be a literal or same-length array value")
-}
-
-// calleeDecl is the parsed contract of a function in the same file.
-type calleeDecl struct {
-	clauses []localAnnotation
-	info    *types.Info
-}
-
-// clause lowers a contract clause. `entry` supplies the parameter bindings a
-// `requires` names; `ensures` and `assert` see the current bindings.
-//
-// The clause is re-parsed from source text, so its AST carries positions
-// from a fresh FileSet and `types.CheckExpr` could not resolve locals in
-// the function's scope. Instead of re-checking, we lower the expression
-// directly against the *file's* type information: every identifier in the
-// clause text is also an identifier in the file (it names a parameter, a
-// local, or a builtin), so we resolve each by name to the object the file
-// already typed. This keeps positions and object identity exact.
-func (s *arrayLocalState) clause(q localAnnotation, entry *arrayLocalState) (*Expr, error) {
-	x, err := parser.ParseExpr(q.arg)
-	if err != nil {
-		return nil, unsupported(q.pos, "array contract syntax: %v", err)
-	}
-	target := s
-	if q.kind == "requires" && entry != nil {
-		target = entry
-	}
-	// Resolve clause identifiers to the file's objects by name, restricted
-	// to what the clause may name: parameters and body locals of this
-	// function. A name the function does not bind is a genuine error.
-	byName := map[types.Object]*Expr{}
-	for o, v := range target.scalars {
-		byName[o] = v
-	}
-	_ = byName
-	// Build an evaluation whose `values` and `arrays` are keyed by the
-	// objects the clause will resolve to. Because the clause AST is not in
-	// `info.Uses`, we lower it with a name-keyed resolver instead.
-	terms := map[string]*Expr{}
-	for o, v := range target.scalars {
-		terms[o.Name()] = v
-	}
-	cells := map[string][]*Expr{}
-	for o, xs := range target.cells {
-		cells[o.Name()] = xs
-	}
-	y, err := lowerLocalClauseExpr(x, terms, cells, s.width)
-	if err != nil {
-		return nil, unsupported(q.pos, "array contract: %v", err)
-	}
-	return y, nil
+	return nil, s.fail(a.Pos(), "array value must be a literal or same-length named array")
 }
 
 // lowerLocalClauseArray resolves a whole array by name for equality; ok is
@@ -925,12 +872,8 @@ func lowerLocalClauseExpr(e ast.Expr, scalars map[string]*Expr, cells map[string
 		if v, ok := scalars[x.Name]; ok {
 			return v, nil
 		}
-		// A bare array name: yield its first cell so a whole-array
-		// equality (which resolves both arrays by name before recursing)
-		// can proceed. Any other use of a bare array fails the shape
-		// check rather than being silently treated as one cell.
-		if xs := cells[x.Name]; len(xs) > 0 {
-			return xs[0], nil
+		if len(cells[x.Name]) > 0 {
+			return nil, fmt.Errorf("array %q is only supported in an equality", x.Name)
 		}
 		return nil, fmt.Errorf("undefined name %q", x.Name)
 	case *ast.BasicLit:
@@ -1045,11 +988,18 @@ func lowerLocalClauseExpr(e ast.Expr, scalars map[string]*Expr, cells map[string
 }
 
 func (s *arrayLocalState) assertion(q localAnnotation) error {
-	y, err := s.clause(q, nil)
+	now := newLocalNames()
+	for v := range s.cells {
+		now.add(s, v)
+	}
+	for v := range s.scalars {
+		now.add(s, v)
+	}
+	y, err := now.lower(q, s.width)
 	if err != nil {
 		return err
 	}
-	s.f.Goals = append(s.f.Goals, Goal{Condition: y, Reason: "assertion", Position: q.pos})
+	s.goal(y, "assertion", q.pos, "")
 	return nil
 }
 
