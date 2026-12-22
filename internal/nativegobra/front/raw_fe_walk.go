@@ -69,6 +69,7 @@ func (c *feCheck) typ(sc *feScope, e ast.Expr) *feType {
 	if t, ok := c.types[e]; ok {
 		return t
 	}
+	c.asType[e] = true
 	t := c.typeExpr(sc, e)
 	c.types[e] = t
 	return t
@@ -165,7 +166,7 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 	for _, f := range x.Fields.List {
 		ft := c.typ(sc, f.Type)
 		kids = append(kids, ft)
-		if len(f.Names) == 0 {
+		if len(f.Names) == 0 && feTypes["type:struct"] == nil {
 			c.refuse(f.Pos(), "an embedded field")
 		}
 		for _, id := range f.Names {
@@ -178,6 +179,13 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 	}
 	if bad := feWorst(kids...); bad != nil {
 		return bad
+	}
+	key := "type:struct"
+	if ghost {
+		key = "type:ghost struct"
+	}
+	if f := feTypes[key]; f != nil { // a lane may take structs over
+		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
 	}
 	return t
 }
@@ -338,7 +346,7 @@ func (c *feCheck) literalType(sc *feScope, x *ast.CompositeLit) *feType {
 				return bad
 			}
 			t := &feType{Kind: "array", Elem: elem, Len: feNum(len(x.Elts))}
-			c.types[a] = t
+			c.types[a], c.asType[a] = t, true
 			return t
 		}
 	}
@@ -462,6 +470,9 @@ func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
 	base := c.expr(sc, x.X, nil)
 	if base == feUnknown {
 		return base
+	}
+	if f := feExprs["sel"]; f != nil { // a lane may take members over
+		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
 	}
 	if m := c.member(base, x.Sel.Name); m != nil {
 		t := c.signature(m)
