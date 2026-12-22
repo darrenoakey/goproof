@@ -1,7 +1,8 @@
 # Receipt protocol: no decision is paired with inputs it was not made from
 
-**Status: draft. `receipt_demo.py` has not been run, and no stage or test in
-this repository follows the protocol yet.**
+**Status: written, not run.** The control-flow oracle writes receipts and
+`TestControlProgramsAgreeWithOracle` requires them, but neither has been
+compiled or run since that change, nor has `receipt_demo.py`.
 
 Two stages of the control-flow oracle were interrupted on a loaded host. One
 left `programs.json` empty. The other left a `decisions.json` from an earlier
@@ -66,13 +67,28 @@ last line is `accepted 1 refused 10 as expected 11`, with exit status 0.
 
 Run it once in a quiet window: `python3 -I receipt_demo.py`.
 
-## Still to do
+## In the control-flow oracle
 
-- `oracle/decisions.json` does not belong to the current `programs.json`. Do
-  not use it. Regenerate both under this protocol.
-- `control_oracle.py` prints to standard output and writes no receipt.
-- `TestControlProgramsAgreeWithOracle` in `internal/nativegobra/raw_package_control_test.go` reads
-  `decisions.json` without checking one.
+`control_oracle.py decide PROGRAMS DECISIONS` is the stage. An input is one
+program: its label is its position, its digest the sha256 of its JSON with
+sorted keys and no spaces. The oracle has no options, so their digest is that
+of `{}`. The decider is the script itself. `consumeDecisions` in
+`internal/nativegobra/decision_receipt_test.go` is the consumer.
+
+`oracle/decisions.json` has no receipt and does not belong to the current
+`programs.json`. The test therefore fails, saying so, and uses none of it. It
+still compares each package with its single-file twin. The checks that never
+used the oracle are unaffected.
+
+## Verifying it, once the hold is lifted
+
+    scripts/check-control-flow.sh code
+    scripts/check-control-flow.sh oracle
+
+`code` compiles and runs everything that does not need the oracle; it changes no
+tracked file. `oracle` decides the 75 programs again, which replaces
+`decisions.json` and writes its receipt, then runs the test that needs them. Run
+it only after `code` passes. Each step is stopped after five minutes.
 
 The protocol changes no verifier or solver code, parity total, test label or
 CI.

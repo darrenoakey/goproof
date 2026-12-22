@@ -15,8 +15,20 @@ import (
 type jumpState struct {
 	ints     map[string]sliceInt
 	bools    map[string]sliceBool
+	values   map[string]jumpValue // variables of every other type
+	stores   map[string]jumpStore // what is not a variable, such as the heap, by lane
 	facts    []sliceBool
 	abstract bool // past a loop head: any state that the invariants allow
+}
+
+// jumpValue is an immutable value that is neither a sliceInt nor a sliceBool.
+type jumpValue interface {
+	key() string // values with equal keys are equal in every execution
+}
+
+// jumpStore is one lane's immutable part of the state outside the variables.
+type jumpStore interface {
+	key() string // stores with equal keys are equal in every execution
 }
 
 func (s jumpState) knowing(b sliceBool) jumpState {
@@ -32,15 +44,22 @@ func (s jumpState) with(name string, v any) jumpState {
 	case sliceBool:
 		s.bools = maps.Clone(s.bools)
 		s.bools[name] = v
+	case jumpValue:
+		values := make(map[string]jumpValue, len(s.values)+1)
+		maps.Copy(values, s.values)
+		values[name] = v
+		s.values = values
 	}
 	return s
 }
 
-// within forgets the variables that are not in scope at outer.
+// within forgets the variables that are not in scope at outer. The stores stay.
 func (s jumpState) within(outer jumpState) jumpState {
 	s.ints, s.bools = maps.Clone(s.ints), maps.Clone(s.bools)
 	maps.DeleteFunc(s.ints, func(n string, _ sliceInt) bool { _, ok := outer.ints[n]; return !ok })
 	maps.DeleteFunc(s.bools, func(n string, _ sliceBool) bool { _, ok := outer.bools[n]; return !ok })
+	s.values = maps.Clone(s.values)
+	maps.DeleteFunc(s.values, func(n string, _ jumpValue) bool { _, ok := outer.values[n]; return !ok })
 	return s
 }
 
@@ -127,7 +146,7 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 	r.block(list, s, nil, func(end jumpState) {
 		// Contracts name the parameters' original values and the results.
 		final := end
-		final.ints, final.bools = maps.Clone(entry.ints), maps.Clone(entry.bools)
+		final.ints, final.bools, final.values = maps.Clone(entry.ints), maps.Clone(entry.bools), maps.Clone(entry.values)
 		for i, p := range results {
 			var v any
 			if ret != nil && len(ret.Results) != 0 {
@@ -339,7 +358,13 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		// by running it. While the condition is certainly true, one more iteration
 		// from the state it produced; when it is certainly false, that state leaves.
 		// A condition that cannot be decided, or the step budget, leaves it undecided.
-		r.unrolled(x, label, s, loops, next)
+		r.unrolled(x, label, outside, s, loops, next)
+		return
+	}
+	if len(s.values) != 0 || len(s.stores) != 0 {
+		// The head below forgets written integers and Booleans only. Any other
+		// value or a heap would keep what it was before the loop.
+		r.stop(r.fail(x.Pos(), "a loop with an invariant over more than integers and Booleans"))
 		return
 	}
 	s, ok := keep(s, "loop invariant is not established")
@@ -400,18 +425,19 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 }
 
 // unrolled runs a loop that has neither invariants nor a measure, exactly, by
-// executing it as long as its condition is certainly true. A break hands the
-// current state to next; a continue starts the next round. The loop counter
-// keeps its value after the loop, as Go has it.
-func (r *jumpRun) unrolled(x *ast.ForStmt, label string, s jumpState, loops []jumpTarget, next func(jumpState)) {
+// executing it as long as its condition is certainly true. A name declared in
+// the body ends with its round and one of the init statement with the loop, on
+// every way out: a later variable of that name is another one.
+func (r *jumpRun) unrolled(x *ast.ForStmt, label string, outside, s jumpState, loops []jumpTarget, next func(jumpState)) {
+	leave := func(end jumpState) { next(end.within(outside)) }
 	seen := map[string]bool{}
 	var round func(cur jumpState, depth int)
 	// post runs the post statement and then the next round
-	post := func(end jumpState, depth int, to func(jumpState, int)) {
-		if x.Post != nil {
-			r.statement(x.Post, "", end, nil, func(end jumpState) { to(end, depth) })
+	post := func(end jumpState, depth int) {
+		if end = end.within(s); x.Post != nil {
+			r.statement(x.Post, "", end, nil, func(end jumpState) { round(end, depth) })
 		} else {
-			to(end, depth)
+			round(end, depth)
 		}
 	}
 	round = func(cur jumpState, depth int) {
@@ -435,11 +461,11 @@ func (r *jumpRun) unrolled(x *ast.ForStmt, label string, s jumpState, loops []ju
 				return
 			}
 			seen[key] = true
-			inside := append(slices.Clip(loops), jumpTarget{label, next, func(end jumpState) { post(end, depth+1, round) }})
-			r.block(x.Body.List, cur, inside, func(end jumpState) { post(end, depth+1, round) })
+			inside := append(slices.Clip(loops), jumpTarget{label, leave, func(end jumpState) { post(end, depth+1) }})
+			r.block(x.Body.List, cur, inside, func(end jumpState) { post(end, depth+1) })
 			delete(seen, key)
 		case "false":
-			next(cur.within(s))
+			leave(cur)
 		default:
 			// The condition depends on a value this path does not fix: a loop
 			// with a symbolic bound and no invariant is outside what running
@@ -450,8 +476,8 @@ func (r *jumpRun) unrolled(x *ast.ForStmt, label string, s jumpState, loops []ju
 	round(s, 0)
 }
 
-// stateKey names a state by the values of its variables: two states with the
-// same key run a loop the same way.
+// stateKey names a state by its variables and stores: two states with the same
+// key run a loop the same way.
 func stateKey(s jumpState) string {
 	var b strings.Builder
 	for _, n := range slices.Sorted(maps.Keys(s.ints)) {
@@ -459,6 +485,12 @@ func stateKey(s jumpState) string {
 	}
 	for _, n := range slices.Sorted(maps.Keys(s.bools)) {
 		fmt.Fprintf(&b, "%s=%s;", n, boolKey(s.bools[n]))
+	}
+	for _, n := range slices.Sorted(maps.Keys(s.values)) {
+		fmt.Fprintf(&b, "%s=%q;", n, s.values[n].key())
+	}
+	for _, n := range slices.Sorted(maps.Keys(s.stores)) {
+		fmt.Fprintf(&b, "store %s=%q;", n, s.stores[n].key())
 	}
 	return b.String()
 }
