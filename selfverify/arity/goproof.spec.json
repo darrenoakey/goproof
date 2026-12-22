@@ -1,0 +1,51 @@
+{
+  "package": "arity",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "b254abc9a9fa40c68880bfcbbce63e0e039bdbf3faa81205344494ebe99cf0a4",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "ARITY-1",
+      "func": "ResultArity",
+      "requirement": "ARITY-1",
+      "contract_sha256": "cde09c2047ec16aab0686cf9833491d6774a1b4f8888858c89ee49e1d04203e2"
+    },
+    {
+      "id": "ARITY-2",
+      "func": "MayReadResult",
+      "requirement": "ARITY-2",
+      "contract_sha256": "dc29046f9539cdb28a04c8cb06c9006876153c4472cc8e508cd27ffafad2aa5c"
+    },
+    {
+      "id": "ARITY-3",
+      "func": "ResultCellCount",
+      "requirement": "ARITY-3",
+      "contract_sha256": "e8491d1f20b6a7d2b4cbbcc14cde0d8aa4f83f5f4bde9acf1db12186e0d0e57b"
+    },
+    {
+      "id": "ARITY-4",
+      "func": "MoreThanOne",
+      "requirement": "ARITY-4",
+      "contract_sha256": "19532c31871d0ec1099adbd8569babae6133ed691d726208780e54d31a4e14d1"
+    },
+    {
+      "id": "INDEX-1",
+      "func": "InBounds",
+      "requirement": "INDEX-1",
+      "contract_sha256": "146ce375c73a0e9cbd315b97ed2b3a538308eee8686fcc64e491036182bf036f"
+    },
+    {
+      "id": "INDEX-2",
+      "func": "CellFor",
+      "requirement": "INDEX-2",
+      "contract_sha256": "e325e21c4c31a4a04356d70b2bbd265dcb0762eeec2a450cf30573ef6841cfde"
+    },
+    {
+      "id": "VOID-1",
+      "func": "BindDefineFromCall",
+      "requirement": "VOID-1",
+      "contract_sha256": "5c2ca1811036253d84b5cd30bd8bb7945b20ca6e44361e10c03aa9148595c573"
+    }
+  ],
+  "assumptions": []
+}

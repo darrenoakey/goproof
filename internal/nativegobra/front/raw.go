@@ -54,6 +54,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	if !options.Overflow && hasRawArrayType(ts) && rawArrayLocalStart(ts) && !arrayInitializerStart(ts) && !rawArraySearchStart(ts) {
+		return loadRawArrayLocals(name, src, ts, options, width, arch)
+	}
 	if hasRawArrayType(ts) && rawArraySearchStart(ts) {
 		return loadRawArraySearch(name, src, ts, options)
 	}

@@ -1,0 +1,39 @@
+{
+  "package": "mutations",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "cc0d4290e3b3f3dc2873cae057db0e6bae18c423446931417889d9e09141e7bd",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "ARITY-1-WRONG",
+      "func": "ResultArityWrong",
+      "requirement": "ARITY-1",
+      "contract_sha256": "3e004f1c02e4c7c4ad408877a94a1dfb51ccce308dcf075750718ca0b8af2fa7"
+    },
+    {
+      "id": "ARITY-2-WRONG",
+      "func": "MayReadResultWrong",
+      "requirement": "ARITY-2",
+      "contract_sha256": "dc29046f9539cdb28a04c8cb06c9006876153c4472cc8e508cd27ffafad2aa5c"
+    },
+    {
+      "id": "INDEX-1-WRONG",
+      "func": "InBoundsWrong",
+      "requirement": "INDEX-1",
+      "contract_sha256": "146ce375c73a0e9cbd315b97ed2b3a538308eee8686fcc64e491036182bf036f"
+    },
+    {
+      "id": "INDEX-2-WRONG",
+      "func": "CellForWrong",
+      "requirement": "INDEX-2",
+      "contract_sha256": "e325e21c4c31a4a04356d70b2bbd265dcb0762eeec2a450cf30573ef6841cfde"
+    },
+    {
+      "id": "VOID-1-WRONG",
+      "func": "BindVoidWrong",
+      "requirement": "VOID-1",
+      "contract_sha256": "5c2ca1811036253d84b5cd30bd8bb7945b20ca6e44361e10c03aa9148595c573"
+    }
+  ],
+  "assumptions": []
+}
