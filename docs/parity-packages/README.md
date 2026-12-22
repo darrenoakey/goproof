@@ -78,7 +78,8 @@ with sha256.
 when every function it could lower was proved, even if it had refused others.
 In `features/no_semicolons/examples/tour/Test1.gobra` it proved `init` and
 refused `max`, `sort` and `client1`. A refused function now leaves the package
-undecided. The other verified files have not been checked again.
+undecided. The functions of the other 18 verified files are all of forms that
+build could lower, by reading its source.
 
 The two disagreements are `issues/000004.gobra` and `issues/000019.gobra`. Both
 use `:=` on a parameter or a named result, which Go rejects and Gobra, by its

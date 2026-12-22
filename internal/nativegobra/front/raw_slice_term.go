@@ -5,6 +5,8 @@ import (
 	"math/big"
 	"slices"
 	"strings"
+
+	"github.com/darrenoakey/goproof/solver/logic"
 )
 
 // Terms of the slice lane. An integer is a linear form over named atoms. An
@@ -76,9 +78,10 @@ func (a sliceInt) String() string {
 // sliceBool is a condition: a constant, a comparison of x with 0, or a
 // combination. Constant comparisons are decided when they are built.
 type sliceBool struct {
-	op   string // true, false, eq, ne, le, and, or
+	op   string // true, false, eq, ne, le, and, or, term, not-term
 	x    sliceInt
 	args []sliceBool
+	term *logic.Term // of term and not-term, which only the jump executor makes
 }
 
 var sliceTrue, sliceFalse = sliceBool{op: "true"}, sliceBool{op: "false"}
@@ -141,6 +144,12 @@ func sliceNot(a sliceBool) sliceBool {
 	case "le": // not x <= 0 is 1-x <= 0
 		return sliceBool{op: "le", x: sliceNum(1).minus(a.x)}
 	}
+	switch a.op {
+	case "term":
+		return sliceBool{op: "not-term", term: a.term}
+	case "not-term":
+		return sliceBool{op: "term", term: a.term}
+	}
 	flipped := make([]sliceBool, len(a.args))
 	for i, x := range a.args {
 		flipped[i] = sliceNot(x)
@@ -159,6 +168,9 @@ func (a sliceBool) atoms(visit func(string)) {
 	}
 	for _, x := range a.args {
 		x.atoms(visit)
+	}
+	if a.term != nil {
+		termConstants(a.term, visit)
 	}
 }
 
@@ -332,6 +344,9 @@ func sliceQuery(formulas []sliceBool) (Query, error) {
 				args[i] = convert(a)
 			}
 			return boolean(b.op, args...)
+		case "term", "not-term": // not linear: nothing may be decided about it here
+			ok = false
+			return truth(false)
 		}
 		if !b.x.c.IsInt64() {
 			ok = false
