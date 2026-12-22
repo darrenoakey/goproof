@@ -7,6 +7,9 @@ error. `RESOURCES.md` is the contract these support.
 
 ## To `solver`: `Min` over `RatSort`
 
+**Answered.** `Builder.Min` exists on lane/solver (`6736570`) as the abbreviation; heap keeps `Ite(Le(x, y), x, y)` and requests nothing more here. Kept for the record of why `min` must be a term with its facts.
+
+
 `RESOURCES.md` §4 rule 5 (`UpdateShare`, from `review/FINDINGS.md` F3) gives
 each chunk the share `Ite(m = l, min(amount(m), still wanted), 0)`. There is
 no `min` on `logic.Builder` at `66958f9`, and F3's formula cannot be written
@@ -49,6 +52,9 @@ on exactly that.
 
 ## To `integrator`: reason keys for the heap sites
 
+**Answered.** Not needed. INTEGRATION.md section 6 (`d49f688`): a lane names the id itself with `failure(site, why)`, which gives the full id such as `postcondition_error:permission_error`. Heap uses that; the table below is the site each construct passes to `failure`. Kept for that mapping.
+
+
 `INTEGRATION.md` §5: a lane reports Gobra's id through the obligation's
 `Reason` and `V/gobra_error.go`, which is the integrator's. Heap records its
 demands under these keys; each needs a row.
@@ -86,6 +92,9 @@ must be in `jumpSites` too, or `demand` reports the wrong site kind.
 
 ## To `integrator`: the entry store
 
+**Answered.** Taken (`d49f688`): `jumpLowering` has `entry(r, s) jumpState`, called before parameters and requires, and the frontend passes it on. Heap implements it in `raw_heap_entry.go`.
+
+
 `RESOURCES.md` §8a (F8): heap puts `HeapEmpty()` into
 `jumpState.stores["heap"]` at the entry state of every function it lowers.
 That needs one hook, since the entry state is made in `lowerFunction` before
@@ -119,6 +128,9 @@ store on entry, as it must, and a missing store is a bug rather than
 "nothing is held". Control `sum-above-full` and every loop control need it.
 
 ## To `integrator`: loops, the two operations
+
+**Answered.** Taken (`d49f688`): the executor frames stores itself, in `loop` and `framed`. It needs `empty() jumpStore` and `add(r, other) (sum, facts)`, both in the store (`8529c41`). No `Fresh` is needed: the head has fresh values from the invariants. The four steps below are what the executor now does.
+
 
 `INTEGRATION.md` §4 and `RESOURCES.md` §6. Heap provides `HeapEmpty()` and
 `Add`. At `e628f43` the executor's `loop` still refuses a loop with an
