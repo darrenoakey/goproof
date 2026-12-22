@@ -149,3 +149,21 @@ path then decides the file alone. A type error from the package lane stays final
 `loadSharedPackage(sources []PackageSource, options PackageOptions, refused error)
 (*Program, error)` is this lane's, in `raw_fe_load.go`. It returns `refused` for
 more than one file, for any import and for anything it does not model.
+
+## 3. Integrator: assignments in `loopWrites`
+
+`jumpWrites.statement` takes an assignment to anything but a name for a statement
+whose writes are not known, so a loop with `p.f = 1` or `a[i]++` is refused.
+`feLowered.writes` now answers for these: the variable for a part of a struct or
+an array, nothing for what is behind a pointer or in a slice or map. In `set`:
+
+```diff
+ 			if id, ok := e.(*ast.Ident); ok {
+ 				w.names[id.Name] = true
++			} else if w.lowering != nil {
++				w.asks(st, st)
+ 			} else {
+```
+
+An assignment to a part has the lowering keys `assign:index:slice`,
+`assign:sel:pointer`, `assign:un:*:pointer` and so on, in `feLowering.Stmts`.

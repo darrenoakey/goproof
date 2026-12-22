@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -134,4 +135,100 @@ func TestLocalsGetNamesOfTheirOwn(t *testing.T) {
 		}
 		return true
 	})
+}
+
+// TestArithmeticErrors: the lines that say "error" have one, and no other.
+func TestArithmeticErrors(t *testing.T) {
+	src := frontendDoc(t, "own", "arithmetic_errors.gobra")
+	var want []int
+	for i, line := range strings.Split(string(src), "\n") {
+		if strings.HasSuffix(line, "// error") {
+			want = append(want, i+1)
+		}
+	}
+	if lines, _, err := sharedLines("a.gobra", src); !slices.Equal(lines, want) {
+		t.Fatalf("type errors on lines %v, want %v (%v)", lines, want, err)
+	}
+}
+
+// TestInvalidWithoutAReason: a rule that says no and does not say why refuses the
+// file (finding F28).
+func TestInvalidWithoutAReason(t *testing.T) {
+	c, err := checkOnly("h.gobra", frontendDoc(t, "own", "hiding.gobra"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.unexplained(); err != nil {
+		t.Fatalf("a file without errors: %v", err)
+	}
+	for _, d := range c.f.file.Decls {
+		c.valid[d] = false
+	}
+	if c.unexplained() == nil {
+		t.Error("a function that is not well-defined was accepted")
+	}
+	for _, d := range c.f.file.Decls {
+		c.valid[d] = true
+	}
+	c.types[ast.NewIdent("x")] = feInvalid
+	if c.unexplained() == nil {
+		t.Error("an expression without a type was accepted")
+	}
+}
+
+// TestMembersAreCounted: a predicate has to be in a function of the program
+// (finding F29).
+func TestMembersAreCounted(t *testing.T) {
+	f, err := parseGobra(token.NewFileSet(), "p.gobra", []byte("package p\n\npred abstract(x int)\n\npred P(x int) {\n\tx > 0\n}\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &feCheck{f: f, covered: map[ast.Node][]string{}}
+	if c.uncovered(map[string]bool{"P.formed()": true}) == nil {
+		t.Error("a predicate that no lane named was accepted")
+	}
+	c.covers(f.file.Decls[1], "P.formed()")
+	if c.uncovered(map[string]bool{}) == nil {
+		t.Error("a predicate whose function is missing was accepted")
+	}
+	if err := c.uncovered(map[string]bool{"P.formed()": true}); err != nil {
+		t.Error(err)
+	}
+}
+
+// TestSameLinearCondition: a condition with a term is never the same (finding F27).
+func TestSameLinearCondition(t *testing.T) {
+	x, y := sliceRel("le", sliceAtom("x"), sliceNum(1)), sliceRel("le", sliceAtom("y"), sliceNum(1))
+	for _, row := range []struct {
+		a, b sliceBool
+		same bool
+	}{
+		{x, x, true}, {x, y, false}, {sliceTrue, sliceTrue, true}, {sliceTrue, sliceFalse, false},
+		{sliceAll(x, y), sliceAll(x, y), true}, {sliceAll(x, y), sliceAny(x, y), false},
+		{sliceBool{op: "term"}, sliceBool{op: "term"}, false},
+	} {
+		if feSameLinear(row.a, row.b) != row.same {
+			t.Errorf("%v and %v: want %v", row.a, row.b, row.same)
+		}
+	}
+}
+
+// TestUnreadNameRefuses: a name that a rule forgot to read is noticed (finding F30).
+func TestUnreadNameRefuses(t *testing.T) {
+	c, err := checkOnly("h.gobra", frontendDoc(t, "own", "hiding.gobra"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.f.feWalk(c.f.file, func(n ast.Node) bool {
+		if x, ok := n.(*ast.BinaryExpr); ok {
+			if id, ok := x.X.(*ast.Ident); ok {
+				delete(c.types, id)
+				delete(c.uses, id)
+			}
+		}
+		return true
+	})
+	if c.separate(); c.refused == nil {
+		t.Error("a name without a meaning was accepted")
+	}
 }

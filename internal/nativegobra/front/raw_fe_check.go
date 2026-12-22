@@ -48,9 +48,10 @@ type feCheck struct {
 	types   map[ast.Expr]*feType
 	within  map[ast.Node]bool // expressions, types and statements in ghost code
 	inside  map[*ast.ReturnStmt]*ast.FuncDecl
-	asType  map[ast.Expr]bool // expressions that were read as types
-	data    map[string]any    // of each lane
-	meaning map[ast.Node]any  // see record
+	asType  map[ast.Expr]bool     // expressions that were read as types
+	covered map[ast.Node][]string // see covers
+	data    map[string]any        // of each lane
+	meaning map[ast.Node]any      // see record
 	values  map[*feEntity]*big.Int
 	want    map[ast.Expr]*feType // see context
 	pending string               // the label of the statement that comes next
@@ -135,7 +136,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {
@@ -178,10 +179,40 @@ func feCheckFile(f *feFile) (c *feCheck, err error) {
 	if c.refused != nil {
 		return nil, c.refused
 	}
+	if len(c.issues) == 0 {
+		if err := c.unexplained(); err != nil {
+			return nil, err
+		}
+	}
 	slices.SortStableFunc(c.issues, func(a, b RawTypeDiagnostic) int { return cmp.Compare(a.Position.Offset, b.Position.Offset) })
 	// One annotation upstream stands for every error of its line.
 	c.issues = slices.CompactFunc(c.issues, func(a, b RawTypeDiagnostic) bool { return a.Position.Line == b.Position.Line })
 	return c, nil
+}
+
+// unexplained refuses a file in which a node is not well-defined although no error
+// was reported and nothing was refused: some rule kept its reason to itself.
+func (c *feCheck) unexplained() error {
+	var at token.Pos
+	note := func(p token.Pos) {
+		if !at.IsValid() || p < at {
+			at = p
+		}
+	}
+	for e, t := range c.types {
+		if feBad(t) {
+			note(e.Pos())
+		}
+	}
+	for n, ok := range c.valid {
+		if !ok {
+			note(n.Pos())
+		}
+	}
+	if !at.IsValid() {
+		return nil
+	}
+	return unsupported(c.f.at(at), "this was found invalid without a reason")
 }
 
 // feCore are the constructs that this file and its neighbours type. Any other
@@ -191,11 +222,14 @@ var feCore = func() map[string]bool {
 	for _, k := range []string{
 		"name", "sel", "call", "bin:==>", "bin:===", "bin:!==", "form:?:", "form:old", "form:forall", "form:exists", "form:let",
 		"form:reveal", "form:writePerm", "form:noPerm", "type:name", "type:struct", "type:ghost struct",
-		"stmt:block", "stmt:empty", "stmt:declaration", "stmt:expression", "stmt::=", "stmt:if", "stmt:for", "stmt:return",
+		"stmt:++", "stmt:--", "stmt:block", "stmt:empty", "stmt:declaration", "stmt:expression", "stmt::=", "stmt:if", "stmt:for", "stmt:return",
 		"stmt:break", "stmt:continue", "stmt:label", "stmt:ghost", "stmt:assert", "stmt:refute", "stmt:assume", "stmt:inhale",
 		"stmt:exhale", "stmt::|", "stmt:assert by", "stmt:assert by contra",
 	} {
 		m[k] = true
+	}
+	for op := range feAssigns {
+		m["stmt:"+op] = true
 	}
 	return m
 }()

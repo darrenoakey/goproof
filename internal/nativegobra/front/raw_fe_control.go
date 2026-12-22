@@ -247,7 +247,7 @@ func (c *feCheck) pure(e ast.Expr, strong bool) bool {
 		switch feExprStem(x) {
 		case "call:len", "call:cap":
 			return all(x.Args...)
-		case "call:new", "call:make":
+		case "call:new", "call:make", "call:close":
 			return false
 		}
 		if c.asType[feUnparen(x.Fun)] {
@@ -256,7 +256,7 @@ func (c *feCheck) pure(e ast.Expr, strong bool) bool {
 		}
 		n := c.callee(x)
 		if n == nil {
-			if p := c.predicate(x); p != nil {
+			if c.predicate(x) != nil || feUnder(c.typeOf(x.Fun)).Kind == "pred" {
 				return !strong
 			}
 			c.refuse(x.Pos(), "whether this call is pure")

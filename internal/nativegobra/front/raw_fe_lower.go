@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/token"
 	"math/big"
+	"slices"
 )
 
 // feLowering is what one lane adds to the executor. The keys are those of
@@ -391,6 +392,28 @@ func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) an
 	return l.stop(r, x, x.Op, kind)
 }
 
+// feSameLinear reports whether two conditions are the same linear condition. With a
+// term in either, the answer is no.
+func feSameLinear(a, b sliceBool) bool {
+	if a.op != b.op || a.term != nil || b.term != nil || len(a.args) != len(b.args) {
+		return false
+	}
+	switch a.op {
+	case "true", "false":
+		return true
+	case "eq", "ne", "le":
+		return sliceRel("eq", a.x, b.x).op == "true"
+	case "and", "or":
+		for i := range a.args {
+			if !feSameLinear(a.args[i], b.args[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
 // changed reports whether e names a parameter that has not its first value.
 func (l feLowered) changed(r *jumpRun, e ast.Expr, s jumpState) (yes bool) {
 	l.c.f.feWalk(e, func(n ast.Node) bool {
@@ -403,7 +426,7 @@ func (l feLowered) changed(r *jumpRun, e ast.Expr, s jumpState) (yes bool) {
 			yes = yes || !now || sliceRel("eq", a, b).op != "true"
 		} else if a, had := r.entry.bools[id.Name]; had {
 			b, now := s.bools[id.Name]
-			yes = yes || !now || boolKey(a) != boolKey(b)
+			yes = yes || !now || !feSameLinear(a, b)
 		} else {
 			yes = true
 		}
@@ -487,6 +510,15 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 		f(r, st, s, next)
 		return true
 	}
+	if keys := l.assignKeys(st); len(keys) != 0 {
+		f, ok := feFind(feLowerings.Stmts, keys)
+		if !ok {
+			r.stop(r.fail(st.Pos(), "%s has no meaning in the shared executor", keys[0]))
+			return true
+		}
+		f(r, st, s, next)
+		return true
+	}
 	switch x := st.(type) {
 	case *ast.ReturnStmt:
 		// Gobra assigns the results one after the other, Go all at once.
@@ -530,19 +562,14 @@ func (l feLowered) writes(n ast.Node) (names []string, known bool) {
 		switch x := n.(type) {
 		case *ast.AssignStmt:
 			for _, e := range x.Lhs {
-				id, ok := feUnparen(e).(*ast.Ident)
-				if !ok {
+				name, ok := l.c.assignedVariable(e)
+				if names = append(names, name); !ok {
 					known = false
-					continue
 				}
-				names = append(names, id.Name)
 			}
 		case *ast.IncDecStmt:
-			id, ok := feUnparen(x.X).(*ast.Ident)
-			if ok {
-				names = append(names, id.Name)
-			}
-			known = known && ok
+			name, ok := l.c.assignedVariable(x.X)
+			names, known = append(names, name), known && ok
 		case *ast.ReturnStmt:
 			fn := l.c.inside[x]
 			known = known && fn != nil
@@ -585,5 +612,5 @@ func (l feLowered) writes(n ast.Node) (names []string, known bool) {
 	}); u != nil {
 		known = false
 	}
-	return names, known
+	return slices.DeleteFunc(names, func(n string) bool { return n == "" || n == "_" }), known
 }

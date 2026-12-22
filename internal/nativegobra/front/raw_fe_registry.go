@@ -108,7 +108,7 @@ func feExprStem(e ast.Expr) string {
 	case *ast.CallExpr:
 		if id, ok := feUnparen(x.Fun).(*ast.Ident); ok {
 			switch id.Name {
-			case "len", "cap", "new", "make":
+			case "len", "cap", "new", "make", "close":
 				return "call:" + id.Name
 			}
 		}

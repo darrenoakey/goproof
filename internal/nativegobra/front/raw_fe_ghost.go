@@ -20,7 +20,9 @@ type feSeparation struct {
 // separate reports the errors of ghost separation in the whole file.
 func (c *feCheck) separate() {
 	s := &feSeparation{c, map[ast.Node]bool{}, map[*ast.IfStmt]bool{}}
+	plain := map[*ast.Ident]bool{} // names in a place where a name is no expression
 	unknown := c.f.feWalk(c.f.file, func(n ast.Node) bool {
+		c.plainNames(n, plain)
 		switch x := n.(type) {
 		case *ast.TypeSpec:
 			s.declaration(x)
@@ -32,7 +34,11 @@ func (c *feCheck) separate() {
 		case ast.Expr:
 			if _, read := c.types[x]; read {
 				s.holds(x)
-			} else if _, name := x.(*ast.Ident); !name {
+			} else if id, name := x.(*ast.Ident); name {
+				if c.uses[id] == nil && !plain[id] {
+					c.refuse(x.Pos(), "a name that the checker did not read")
+				}
+			} else {
 				if _, sig := x.(*ast.FuncType); !sig {
 					c.refuse(x.Pos(), "an expression that the checker did not read")
 				}
@@ -42,6 +48,50 @@ func (c *feCheck) separate() {
 	})
 	if unknown != nil {
 		c.refuse(unknown.Pos(), "this construct")
+	}
+}
+
+// plainNames adds the names below n that are no expressions and that no rule has to
+// read: selected members, fields and what a type or a proof declares.
+func (c *feCheck) plainNames(n ast.Node, into map[*ast.Ident]bool) {
+	switch x := n.(type) {
+	case *ast.SelectorExpr:
+		into[x.Sel] = true
+	case *ast.CallExpr:
+		if id, ok := feUnparen(x.Fun).(*ast.Ident); ok && feExprStem(x) != "call" {
+			into[id] = true // len and its like
+		}
+	case *ast.CompositeLit:
+		if k := feUnder(c.typeOf(x)).Kind; k == "struct" || k == "adt" {
+			for _, e := range x.Elts {
+				if kv, ok := e.(*ast.KeyValueExpr); ok {
+					if id, ok := kv.Key.(*ast.Ident); ok {
+						into[id] = true
+					}
+				}
+			}
+		}
+	case *ast.Field:
+		for _, id := range x.Names {
+			into[id] = true
+		}
+	case *feMember:
+		for _, a := range x.Aliases {
+			into[a.name] = true
+		}
+	case *feForm:
+		switch extra := x.Extra.(type) {
+		case []feAdtClause:
+			for _, k := range extra {
+				into[k.name] = true
+			}
+		case []feDomainClause:
+			for _, k := range extra {
+				if k.name != nil {
+					into[k.name] = true
+				}
+			}
+		}
 	}
 }
 
@@ -166,7 +216,7 @@ func (s *feSeparation) exprGhost(e ast.Expr) bool {
 		if n := s.callee(x); n != nil {
 			return n.ghost || s.implicit(x, n)
 		}
-		if s.predicate(x) != nil {
+		if s.predicate(x) != nil || feUnder(s.typeOf(x.Fun)).Kind == "pred" {
 			return true
 		}
 		s.refuse(x.Pos(), "whether this call is ghost")

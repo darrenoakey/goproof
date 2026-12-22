@@ -1,0 +1,24 @@
+package arithmetic
+
+type Small int8
+
+// Each line with "error" has a type error in Gobra, no other line has one.
+func f(a int8, b int, s string, ok bool) (r int) {
+	var c int8 = 128 // error
+	var d int8 = -128
+	var e Small = 127
+	d = a + 1
+	d = a + b      // error
+	d += 200       // error
+	b += b         // fine
+	s += "x"       // fine
+	s -= "x"       // error
+	ok = !b        // error
+	ok = ok && 1   // error
+	_, _ = 1       // error
+	f(1, 2, s, ok) = 3 // error
+	b++
+	ok++           // error
+	r = 0x10 + 'a' - 0b1
+	return r % 7
+}

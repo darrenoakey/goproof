@@ -15,7 +15,13 @@ import (
 // untyped constant takes it (getTypeFromCtxt in ExprTyping.scala). It is set by
 // a declaration, an assignment, a return, a parameter, a literal of a sequence,
 // set, slice or array, and by any other statement, where it is int.
-func (c *feCheck) context(e ast.Expr) *feType { return c.want[feUnparen(e)] }
+func (c *feCheck) context(e ast.Expr) *feType {
+	want := c.want[feUnparen(e)]
+	if one := feSingle(want); one != nil { // such as the element m[k] of a map
+		return one
+	}
+	return want
+}
 
 // rule runs the most specific handler of a construct: stem:kind, then stem.
 func (c *feCheck) rule(sc *feScope, stem, kind string, e ast.Expr) (t *feType, found bool) {
@@ -172,7 +178,7 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 			c.refuse(f.Pos(), "an embedded field")
 		}
 		for _, id := range f.Names {
-			if id.Name != "_" && seen[id.Name] {
+			if id.Name != "_" && seen[id.Name] && feTypes["type:struct"] == nil {
 				c.refuse(id.Pos(), "two fields with one name")
 			}
 			seen[id.Name] = true
@@ -590,6 +596,10 @@ func (c *feCheck) call(sc *feScope, x *ast.CallExpr, reveal bool) *feType {
 		if bad := feWorst(kids...); bad != nil {
 			return bad
 		}
+		if len(kids) == 0 && stem == "call:close" {
+			c.report(x.Pos(), "close needs a channel")
+			return feInvalid
+		}
 		if len(kids) == 0 {
 			c.refuse(x.Pos(), "%s without an operand", stem)
 			return feUnknown
@@ -970,17 +980,38 @@ func (c *feCheck) stmt(sc *feScope, s ast.Stmt) bool {
 			case len(x.Rhs) == 1 && i < len(several):
 				left[i] = several[i]
 			default:
-				left[i] = feInvalid
+				if good(right...) && len(x.Rhs) == 1 {
+					c.report(x.Pos(), "one value for %d variables", len(x.Lhs))
+				} else if good(right...) {
+					c.refuse(x.Pos(), "%d values for %d variables", len(x.Rhs), len(x.Lhs))
+				}
+				return false
 			}
 			c.types[feUnparen(l)] = left[i]
 		}
 		if !good(append(left, right...)...) {
 			return false
 		}
+		var value ast.Expr
+		if x.Tok != token.ASSIGN {
+			value = x.Rhs[0]
+		}
+		c.guarded(x.Pos(), func() *feType {
+			c.assigned(x.Pos(), x.Tok, x.Lhs, value, left, right)
+			return feNoResult
+		})
+		return true
 	case *ast.IncDecStmt:
-		if !good(c.expr(sc, x.X, nil)) {
+		t := c.expr(sc, x.X, nil)
+		if !good(t) {
 			return false
 		}
+		tok := token.ADD_ASSIGN
+		if x.Tok == token.DEC {
+			tok = token.SUB_ASSIGN
+		}
+		c.assigned(x.Pos(), tok, []ast.Expr{x.X}, nil, []*feType{t}, nil)
+		return true
 	case *ast.ExprStmt:
 		t := c.expr(sc, x.X, feInt)
 		if !good(t) {
@@ -991,7 +1022,7 @@ func (c *feCheck) stmt(sc *feScope, s ast.Stmt) bool {
 			e = f.Args[0]
 		}
 		call, ok := e.(*ast.CallExpr)
-		if ok = ok && c.callee(call) != nil; !ok {
+		if ok = ok && (c.callee(call) != nil || feExprStem(call) == "call:close"); !ok {
 			if u, receive := e.(*ast.UnaryExpr); !receive || u.Op != token.ARROW {
 				c.report(x.Pos(), "this expression is not executable")
 			}
