@@ -59,7 +59,7 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			return out
 		}
 	}
-	if f.HasModularRecordCalls || f.Slices != nil && len(f.Dependencies) != 0 {
+	if f.PackageCalls || f.HasModularRecordCalls || f.Slices != nil && len(f.Dependencies) != 0 {
 		// A refutation never needs the callees; a proof still waits for them.
 		if out := proveBody(ctx, f); out.Status == "counterexample" || out.Status == "abstract-counterexample" {
 			return out

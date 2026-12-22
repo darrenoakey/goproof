@@ -71,6 +71,19 @@ type jumpLane struct {
 	loops   map[int][]jumpClause // by the offset of `for`
 	specs   map[int][]jumpClause // by the offset of `func`
 	issues  []RawTypeDiagnostic
+	// names is set by the package lane only: it gives the kind of a constant
+	// of a package, and of a call, which the jump lane never meets.
+	names pkgKinds
+	// exact is set by the package lane only: clause expressions are then
+	// parsed into this file set, so that a name in a clause has the position
+	// it has in the source.
+	exact *token.FileSet
+}
+
+// pkgKinds types what only the package lane has: package constants and calls.
+type pkgKinds interface {
+	constantKind(e ast.Expr) (string, bool)
+	callKind(x *ast.CallExpr) (string, bool)
 }
 
 func (l *jumpLane) at(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
@@ -171,7 +184,7 @@ func (l *jumpLane) scan(src []byte, ts []rawToken) ([]byte, error) {
 				return nil, unsupported(ts[j].pos, "%s must be on one line", t.lit)
 			}
 		}
-		q, err := parseJumpClause(src, t, ts[i+1:j], ts[j].pos.Offset)
+		q, err := parseJumpClause(l.exact, src, t, ts[i+1:j], ts[j].pos.Offset)
 		if err != nil {
 			return nil, err
 		}
@@ -198,7 +211,10 @@ func (l *jumpLane) scan(src []byte, ts []rawToken) ([]byte, error) {
 	return body, nil
 }
 
-func parseJumpClause(src []byte, t rawToken, ts []rawToken, end int) (jumpClause, error) {
+// parseJumpClause reads one clause. With exact, the file set of the lane, the
+// expressions have the positions they have in the source; the package lane
+// needs that to report a name in a clause at its site.
+func parseJumpClause(exact *token.FileSet, src []byte, t rawToken, ts []rawToken, end int) (jumpClause, error) {
 	q := jumpClause{kind: t.lit, pos: t.pos}
 	if len(ts) == 0 {
 		if t.lit != "decreases" {
@@ -208,7 +224,13 @@ func parseJumpClause(src []byte, t rawToken, ts []rawToken, end int) (jumpClause
 	}
 	from, depth := ts[0].pos.Offset, 0
 	add := func(to int) error {
-		e, err := parser.ParseExpr(string(src[from:to]))
+		var e ast.Expr
+		var err error
+		if exact != nil {
+			e, err = parser.ParseExprFrom(exact, t.pos.Filename, src[from:to], 0)
+		} else {
+			e, err = parser.ParseExpr(string(src[from:to]))
+		}
 		if err != nil {
 			return unsupported(t.pos, "%s: %v", t.lit, err)
 		}
@@ -363,6 +385,23 @@ func (l *jumpLane) kind(e ast.Expr, scope jumpScope) (string, error) {
 		}
 		if x.Name == "true" || x.Name == "false" {
 			return "bool", nil
+		}
+		if l.names != nil {
+			if k, ok := l.names.constantKind(x); ok {
+				return k, nil
+			}
+		}
+	case *ast.SelectorExpr:
+		if l.names != nil {
+			if k, ok := l.names.constantKind(x); ok {
+				return k, nil
+			}
+		}
+	case *ast.CallExpr:
+		if l.names != nil {
+			if k, ok := l.names.callKind(x); ok {
+				return k, nil
+			}
 		}
 	case *ast.UnaryExpr:
 		k, err := l.kind(x.X, scope)

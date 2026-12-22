@@ -1,0 +1,682 @@
+package front
+
+import (
+	"fmt"
+	"go/ast"
+	"go/token"
+	"maps"
+	"math/big"
+	"slices"
+)
+
+// pkgCheck resolves every name of one package as Gobra v26.09 does
+// (NameResolution.scala, IdTyping.scala, PackageResolver.scala):
+//
+//   - locals first, then the package's own names and the file's import
+//     qualifiers, then unqualified imports; an import counts only in its file;
+//   - a name the package defines twice is an error at each definition and at
+//     each use;
+//   - a qualifier two imports of a file share is an error at both lines; so is
+//     an unqualified import of one package twice;
+//   - a name that two unqualified imports define is an error only where it is
+//     used; an unqualified import never hides or clashes with a name of the
+//     package itself.
+//
+// Every issue is collected; the loader returns them together, in source order.
+type pkgCheck struct {
+	p  *pkgPackage
+	at token.Position // the clause being checked, if one is
+}
+
+// issue reports a type error at pos, or at c.at while a clause is checked: the
+// expressions of a clause were parsed outside the file set of its file.
+func (c *pkgCheck) issue(pos token.Pos, format string, a ...any) {
+	at := c.at
+	if !at.IsValid() {
+		at = c.p.at(pos)
+	}
+	c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: at, Message: fmt.Sprintf(format, a...)})
+}
+
+func (c *pkgCheck) run() {
+	for _, f := range c.p.files {
+		c.imports(f)
+	}
+	c.duplicates()
+	for _, name := range slices.Sorted(maps.Keys(c.p.consts)) {
+		c.value(c.p.consts[name], nil)
+	}
+	// every signature before any body: a call may name a function checked later
+	for _, fs := range c.p.funcs {
+		for _, q := range fs {
+			c.signature(q)
+		}
+	}
+	for _, fs := range c.p.funcs {
+		for _, q := range fs {
+			c.function(q)
+		}
+	}
+}
+
+// duplicates reports a package-level name that is defined more than once at
+// every definition, as Gobra does.
+func (c *pkgCheck) duplicates() {
+	for _, name := range slices.Sorted(maps.Keys(c.p.own)) {
+		for _, o := range c.p.own[name] {
+			if len(c.p.own[name]) > 1 {
+				c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: c.p.at(o.pos), Message: fmt.Sprintf("%s redeclared in this package", name)})
+			}
+		}
+	}
+}
+
+// done says whether a constant was evaluated, successfully or not.
+func (k *pkgConst) done() bool { return k.kind != "" }
+
+// signature reads the parameters and results of q.
+func (c *pkgCheck) signature(q *pkgFunc) {
+	fn := q.decl
+	q.kinds = map[string]string{}
+	lane := q.file.lane
+	if _, err := jumpFields(lane, fn.Type.Params, q.kinds); err != nil {
+		c.issue(fn.Pos(), "%v", err)
+		return
+	}
+	if _, err := jumpFields(lane, fn.Type.Results, q.kinds); err != nil {
+		c.issue(fn.Pos(), "%v", err)
+		return
+	}
+	q.params, q.results = pkgFieldNames(fn.Type.Params), pkgFieldNames(fn.Type.Results)
+}
+
+// imports reports a qualifier that two imports of f share, at both lines, as
+// Gobra does. The qualifier of an import without one is the package clause of
+// the imported package. Two unqualified imports of one package are not an
+// error by themselves: a name they could provide is ambiguous where it is used.
+func (c *pkgCheck) imports(f *pkgFile) {
+	for _, name := range slices.Sorted(maps.Keys(f.named)) {
+		if imps := f.named[name]; len(imps) > 1 {
+			for _, imp := range imps {
+				c.issue(imp.pos, "import %q is not unique in this file", name)
+			}
+		}
+	}
+}
+
+// value evaluates a constant over literals and the constants of its package,
+// in any declaration order. path holds the constants being evaluated: a cycle
+// is an error at each name of it.
+func (c *pkgCheck) value(k *pkgConst, path []*pkgConst) {
+	file := k.file
+	if k.done() || k.bad || len(c.p.own[k.name]) > 1 {
+		return
+	}
+	for _, q := range path {
+		if q == k {
+			for _, e := range path {
+				c.issue(e.pos, "constant %s is defined in terms of itself", e.name)
+				e.kind = "cycle"
+			}
+			return
+		}
+	}
+	if k.expr == nil {
+		k.bad = true
+		c.issue(k.pos, "constant %s has no value", k.name)
+		return
+	}
+	v, bad := c.eval(k.expr, file, append(slices.Clip(path), k))
+	if len(bad) != 0 {
+		return // the cycle was reported where it closes
+	}
+	if v.kind == "" {
+		k.bad = true
+		c.issue(k.pos, "constant %s is not a supported constant expression", k.name)
+		return
+	}
+	if k.typ != "" && k.typ != v.kind {
+		k.bad = true
+		c.issue(k.pos, "constant %s has type %s but its value is %s", k.name, k.typ, v.kind)
+		return
+	}
+	k.kind, k.num, k.b = v.kind, v.num, v.b
+}
+
+type pkgValue struct {
+	kind string // int or bool, "" when unsupported
+	num  *big.Int
+	b    bool
+}
+
+// eval is the value of a constant expression of file. Every name is a constant
+// of the package, which must be defined once, or of a package that file
+// imports by a qualifier. bad lists the sites of a cycle.
+func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) (v pkgValue, bad []token.Pos) {
+	switch x := e.(type) {
+	case *ast.ParenExpr:
+		return c.eval(x.X, file, path)
+	case *ast.SelectorExpr:
+		id, ok := x.X.(*ast.Ident)
+		if !ok {
+			return pkgValue{}, nil
+		}
+		imps := file.named[id.Name]
+		if len(imps) != 1 {
+			return pkgValue{}, nil
+		}
+		return c.importedConst(imps[0].pkg, x.Sel.Name), nil
+	case *ast.BasicLit:
+		if x.Kind == token.INT && rawConstantLiteral(x.Value) {
+			if n, ok := new(big.Int).SetString(x.Value, 10); ok {
+				return pkgValue{"int", n, false}, nil
+			}
+		}
+	case *ast.Ident:
+		switch x.Name {
+		case "true":
+			return pkgValue{"bool", nil, true}, nil
+		case "false":
+			return pkgValue{"bool", nil, false}, nil
+		}
+		if owners := c.p.own[x.Name]; len(owners) > 0 {
+			if len(owners) != 1 || owners[0].c == nil {
+				return pkgValue{}, nil
+			}
+			k := owners[0].c
+			c.value(k, path)
+			if k.kind == "" || k.kind == "cycle" {
+				return pkgValue{}, []token.Pos{x.Pos()}
+			}
+			return pkgValue{k.kind, k.num, k.b}, nil
+		}
+		// else: the one package the file imports without a qualifier that has it
+		return c.imported(file, x.Name), nil
+	case *ast.UnaryExpr:
+		v, bad := c.eval(x.X, file, path)
+		if len(bad) != 0 || v.kind == "" {
+			return v, bad
+		}
+		switch {
+		case x.Op == token.SUB && v.kind == "int":
+			return pkgValue{"int", new(big.Int).Neg(v.num), false}, nil
+		case x.Op == token.NOT && v.kind == "bool":
+			return pkgValue{"bool", nil, !v.b}, nil
+		}
+	case *ast.BinaryExpr:
+		a, bad := c.eval(x.X, file, path)
+		if len(bad) != 0 {
+			return pkgValue{}, bad
+		}
+		b, bad := c.eval(x.Y, file, path)
+		if len(bad) != 0 {
+			return pkgValue{}, bad
+		}
+		if a.kind == "" || b.kind == "" || a.kind != b.kind {
+			return pkgValue{}, nil
+		}
+		if a.kind == "bool" {
+			switch x.Op {
+			case token.LAND:
+				return pkgValue{"bool", nil, a.b && b.b}, nil
+			case token.LOR:
+				return pkgValue{"bool", nil, a.b || b.b}, nil
+			case token.EQL:
+				return pkgValue{"bool", nil, a.b == b.b}, nil
+			case token.NEQ:
+				return pkgValue{"bool", nil, a.b != b.b}, nil
+			}
+			return pkgValue{}, nil
+		}
+		if x.Op == token.QUO || x.Op == token.REM {
+			if b.num.Sign() == 0 {
+				return pkgValue{}, nil
+			}
+			if x.Op == token.QUO {
+				return pkgValue{"int", new(big.Int).Quo(a.num, b.num), false}, nil
+			}
+			return pkgValue{"int", new(big.Int).Rem(a.num, b.num), false}, nil
+		}
+		cmp := a.num.Cmp(b.num)
+		switch x.Op {
+		case token.ADD, token.SUB, token.MUL:
+			r := new(big.Int)
+			switch x.Op {
+			case token.ADD:
+				r.Add(a.num, b.num)
+			case token.SUB:
+				r.Sub(a.num, b.num)
+			default:
+				r.Mul(a.num, b.num)
+			}
+			return pkgValue{"int", r, false}, nil
+		case token.LSS:
+			return pkgValue{"bool", nil, cmp < 0}, nil
+		case token.LEQ:
+			return pkgValue{"bool", nil, cmp <= 0}, nil
+		case token.GTR:
+			return pkgValue{"bool", nil, cmp > 0}, nil
+		case token.GEQ:
+			return pkgValue{"bool", nil, cmp >= 0}, nil
+		case token.EQL:
+			return pkgValue{"bool", nil, cmp == 0}, nil
+		case token.NEQ:
+			return pkgValue{"bool", nil, cmp != 0}, nil
+		}
+	}
+	return pkgValue{}, nil
+}
+
+// importedConst is the value of the constant name of home, when home defines
+// it once and its value is known.
+func (c *pkgCheck) importedConst(home *pkgPackage, name string) pkgValue {
+	owners := home.own[name]
+	if len(owners) != 1 || owners[0].c == nil {
+		return pkgValue{}
+	}
+	k := owners[0].c
+	c.value(k, nil)
+	if k.kind == "" || k.kind == "cycle" {
+		return pkgValue{}
+	}
+	return pkgValue{k.kind, k.num, k.b}
+}
+
+// imported is the value of the constant name as the file sees it without a
+// qualifier: the one package it imports without a qualifier that defines it.
+func (c *pkgCheck) imported(file *pkgFile, name string) pkgValue {
+	var found *pkgPackage
+	for _, imp := range file.dots {
+		if len(imp.pkg.own[name]) > 0 {
+			if found != nil && found != imp.pkg {
+				return pkgValue{}
+			}
+			found = imp.pkg
+		}
+	}
+	if found == nil {
+		return pkgValue{}
+	}
+	return c.importedConst(found, name)
+}
+
+// function checks the clauses and the body of q, after its signature.
+func (c *pkgCheck) function(q *pkgFunc) {
+	fn := q.decl
+	entry := map[string]string{}
+	for n, k := range q.kinds {
+		if slices.Contains(q.params, n) {
+			entry[n] = k
+		}
+	}
+	for _, k := range q.spec {
+		scope := q.kinds
+		if k.kind == "requires" {
+			scope = entry
+		}
+		want := "bool"
+		if k.kind == "decreases" {
+			want = "int"
+		}
+		for _, e := range k.parts {
+			c.at = k.pos // a name of a clause is reported at the clause
+			got := c.expr(q, e, scope)
+			c.at = token.Position{}
+			if got != "" && got != want {
+				c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: fmt.Sprintf("%s needs a %s expression", k.kind, want)})
+			}
+		}
+	}
+	c.body(q, fn.Body.List, map[string]string{}, false)
+}
+
+func pkgFieldNames(l *ast.FieldList) []string {
+	var out []string
+	if l != nil {
+		for _, f := range l.List {
+			for _, n := range f.Names {
+				out = append(out, n.Name)
+			}
+		}
+	}
+	return out
+}
+
+// body resolves the names in the statements of a function. locals are the
+// variables declared so far; ret says whether a return was met, after which
+// nothing is reachable. A statement outside the fragment is reported once so
+// that the loader refuses the function; a type error elsewhere still wins.
+func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, ret bool) {
+	lane := q.file.lane
+	for _, st := range list {
+		scope := func() map[string]string {
+			s := maps.Clone(locals)
+			for n, k := range q.kinds {
+				s[n] = k
+			}
+			return s
+		}
+		switch x := st.(type) {
+		case *ast.EmptyStmt:
+			continue
+		case *ast.DeclStmt:
+			d, ok := x.Decl.(*ast.GenDecl)
+			if !ok || d.Tok != token.VAR || len(d.Specs) != 1 {
+				q.outside = true
+				return
+			}
+			v := d.Specs[0].(*ast.ValueSpec)
+			if len(v.Names) != 1 || len(v.Values) > 1 || v.Type == nil && len(v.Values) == 0 {
+				q.outside = true
+				return
+			}
+			kind := ""
+			if v.Type != nil {
+				if !identNamed(v.Type, "int") && !identNamed(v.Type, "bool") {
+					q.outside = true
+					return
+				}
+				kind = v.Type.(*ast.Ident).Name
+			}
+			if len(v.Values) == 1 {
+				if got := c.expr(q, v.Values[0], scope()); got == "" {
+					continue
+				} else if kind != "" && kind != got {
+					c.issue(v.Values[0].Pos(), "cannot use a %s value as %s in the declaration of %s", got, kind, v.Names[0].Name)
+					continue
+				} else {
+					kind = got
+				}
+			}
+			name := v.Names[0]
+			if !stableLocalName(name.Name) || locals[name.Name] != "" || q.kinds[name.Name] != "" {
+				c.issue(name.Pos(), "%s is redeclared in this block", name.Name)
+				continue
+			}
+			locals[name.Name] = kind
+		case *ast.AssignStmt:
+			if k, ok := lane.asserts[lane.at(st.Pos()).Offset]; ok {
+				for _, e := range k.parts {
+					c.at = k.pos // a name of a clause is reported at the clause
+					got := c.expr(q, e, scope())
+					c.at = token.Position{}
+					if got != "" && got != "bool" {
+						c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: "assert needs a bool expression"})
+					}
+				}
+				continue
+			}
+			if x.Tok != token.ASSIGN && x.Tok != token.DEFINE || len(x.Lhs) != 1 || len(x.Rhs) != 1 {
+				q.outside = true
+				return
+			}
+			id, ok := x.Lhs[0].(*ast.Ident)
+			if !ok {
+				q.outside = true
+				return
+			}
+			got := c.expr(q, x.Rhs[0], scope())
+			if got == "" {
+				continue
+			}
+			switch x.Tok {
+			case token.DEFINE:
+				if !stableLocalName(id.Name) || locals[id.Name] != "" || q.kinds[id.Name] != "" {
+					c.issue(id.Pos(), "%s is redeclared in this block", id.Name)
+					continue
+				}
+				locals[id.Name] = got
+			case token.ASSIGN:
+				if locals[id.Name] == "" && q.kinds[id.Name] == "" {
+					c.issue(id.Pos(), "undefined: %s", id.Name)
+				} else if kind := locals[id.Name]; kind != "" && kind != got || q.kinds[id.Name] != "" && q.kinds[id.Name] != got {
+					c.issue(x.Rhs[0].Pos(), "cannot use a %s value as %s in assignment to %s", got, locals[id.Name]+q.kinds[id.Name], id.Name)
+				}
+			}
+		case *ast.ReturnStmt:
+			if len(x.Results) != 0 && len(x.Results) != len(q.results) || ret {
+				q.outside = true
+				return
+			}
+			for i, e := range x.Results {
+				if got := c.expr(q, e, scope()); got != "" && got != q.kinds[q.results[i]] {
+					c.issue(e.Pos(), "cannot use a %s value as %s in return", got, q.kinds[q.results[i]])
+				}
+			}
+			ret = true
+		case *ast.ExprStmt:
+			call, ok := x.X.(*ast.CallExpr) // a bare call statement
+			if !ok {
+				q.outside = true
+				return
+			}
+			if callee := c.callee(q, call, scope()); callee == nil {
+				continue
+			} else if callee.outside || len(callee.results) > 1 {
+				q.outside = true
+				return
+			}
+			c.call(q, call, scope())
+		default:
+			q.outside = true
+			return
+		}
+	}
+}
+
+// expr returns the kind of an expression, int or bool, or "" when a name of it
+// is not defined exactly once, in which case an issue was reported at its site.
+func (c *pkgCheck) expr(q *pkgFunc, e ast.Expr, scope map[string]string) string {
+	switch x := e.(type) {
+	case *ast.ParenExpr:
+		return c.expr(q, x.X, scope)
+	case *ast.BasicLit:
+		if x.Kind == token.INT && rawConstantLiteral(x.Value) {
+			if _, ok := new(big.Int).SetString(x.Value, 10); ok {
+				return "int"
+			}
+		}
+	case *ast.Ident:
+		if k := scope[x.Name]; k != "" {
+			return k
+		}
+		if x.Name == "true" || x.Name == "false" {
+			return "bool"
+		}
+		return c.name(q, x.Pos(), nil, x.Name)
+	case *ast.SelectorExpr:
+		if id, ok := x.X.(*ast.Ident); ok && scope[id.Name] == "" {
+			return c.name(q, x.Sel.Pos(), id, x.Sel.Name)
+		}
+	case *ast.UnaryExpr:
+		k := c.expr(q, x.X, scope)
+		if k == "" || (x.Op == token.SUB && k == "int" || x.Op == token.NOT && k == "bool") {
+			return k
+		}
+	case *ast.BinaryExpr:
+		a, b := c.expr(q, x.X, scope), c.expr(q, x.Y, scope)
+		if a == "" || b == "" {
+			return ""
+		}
+		if a != b {
+			c.issue(x.Pos(), "invalid operation: mismatched types %s and %s", a, b)
+			return ""
+		}
+		switch x.Op {
+		case token.LAND, token.LOR:
+			if a == "bool" {
+				return a
+			}
+		case token.EQL, token.NEQ:
+			return "bool"
+		case token.LSS, token.LEQ, token.GTR, token.GEQ:
+			if a == "int" {
+				return "bool"
+			}
+		case token.ADD, token.SUB, token.MUL, token.QUO, token.REM:
+			if a == "int" {
+				return a
+			}
+		}
+	case *ast.CallExpr:
+		return c.call(q, x, scope)
+	}
+	c.issue(e.Pos(), "unsupported expression %T", e)
+	return ""
+}
+
+// name resolves one package-level name of the file of q: through qualifier
+// qualifier (an *ast.Ident naming an import of the file) when given, else the
+// package's own names, then its unqualified imports. An issue is reported at
+// pos for every way the name can fail.
+func (c *pkgCheck) name(q *pkgFunc, pos token.Pos, qualifier *ast.Ident, name string) string {
+	if qualifier != nil {
+		imps := q.file.named[qualifier.Name]
+		if len(imps) == 0 {
+			c.issue(pos, "undefined: %s.%s", qualifier.Name, name)
+			return ""
+		}
+		if len(imps) > 1 {
+			// Both lines are errors already; so is each use, as in Gobra.
+			c.issue(pos, "import %q is not unique in this file", qualifier.Name)
+			return ""
+		}
+		return c.ownerKind(q, pos, imps[0].pkg, name, true)
+	}
+	if owners := c.p.own[name]; len(owners) > 0 {
+		return c.ownerKind(q, pos, c.p, name, false)
+	}
+	// An unqualified import counts once per import line: the same package
+	// imported twice without a qualifier makes each of its names ambiguous.
+	var found *pkgPackage
+	for _, imp := range q.file.dots {
+		if len(imp.pkg.own[name]) > 0 {
+			if found != nil {
+				c.issue(pos, "%s is ambiguous: %s is imported more than once without a qualifier", name, found.name)
+				return ""
+			}
+			found = imp.pkg
+		}
+	}
+	if found == nil {
+		c.issue(pos, "undefined: %s", name)
+		return ""
+	}
+	return c.ownerKind(q, pos, found, name, true)
+}
+
+// ownerKind is the kind of a name in package home: int or bool for a constant,
+// func for a function, "" after an issue.
+func (c *pkgCheck) ownerKind(q *pkgFunc, pos token.Pos, home *pkgPackage, name string, imported bool) string {
+	owners := home.own[name]
+	if len(owners) == 0 {
+		c.issue(pos, "undefined: %s in package %s", name, home.name)
+		return ""
+	}
+	if len(owners) > 1 {
+		if imported {
+			return ""
+		}
+		c.issue(pos, "%s redeclared in this package", name)
+		return ""
+	}
+	if imported && len(home.issues) != 0 {
+		return ""
+	}
+	switch o := owners[0]; {
+	case o.c != nil:
+		c.value(o.c, nil)
+		return o.c.kind
+	default:
+		return "func"
+	}
+}
+
+// call types a call: the one result of a function called with arguments of its
+// parameter kinds, or "" for a statement. A callee with more than one result is
+// outside the fragment.
+func (c *pkgCheck) call(q *pkgFunc, x *ast.CallExpr, scope map[string]string) string {
+	callee := c.callee(q, x, scope)
+	if callee == nil {
+		return ""
+	}
+	if callee.outside || len(callee.results) > 1 {
+		q.outside = true
+		return ""
+	}
+	if len(x.Args) != len(callee.params) {
+		c.issue(x.Pos(), "too %s arguments in call to %s", map[bool]string{true: "many", false: "few"}[len(x.Args) > len(callee.params)], callee.decl.Name.Name)
+		return ""
+	}
+	for i, a := range x.Args {
+		if got := c.expr(q, a, scope); got != "" && got != callee.kinds[callee.params[i]] {
+			c.issue(a.Pos(), "cannot use a %s value as %s in argument to %s", got, callee.kinds[callee.params[i]], callee.decl.Name.Name)
+		}
+	}
+	if len(callee.results) == 1 {
+		return callee.kinds[callee.results[0]]
+	}
+	return "" // a statement: no value
+}
+
+// callee resolves the function that a call names. It is nil after an issue at
+// the call, or when the callee is a constant or has not been checked yet.
+func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) *pkgFunc {
+	var home *pkgPackage
+	var name string
+	switch f := x.Fun.(type) {
+	case *ast.Ident:
+		if scope[f.Name] != "" {
+			c.issue(f.Pos(), "cannot call non-function %s", f.Name)
+			return nil
+		}
+		name = f.Name
+		if owners := c.p.own[name]; len(owners) > 0 {
+			home = c.p
+		} else {
+			var found []*pkgPackage
+			for _, imp := range q.file.dots {
+				if len(imp.pkg.funcs[name]) > 0 && !slices.Contains(found, imp.pkg) {
+					found = append(found, imp.pkg)
+				}
+			}
+			if len(found) != 1 {
+				c.issue(f.Pos(), "undefined: %s", name)
+				return nil
+			}
+			home = found[0]
+		}
+	case *ast.SelectorExpr:
+		id, ok := f.X.(*ast.Ident)
+		if !ok || scope[id.Name] != "" {
+			c.issue(f.Pos(), "unsupported callee %T", f.X)
+			return nil
+		}
+		imps := q.file.named[id.Name]
+		if len(imps) == 0 {
+			c.issue(f.Sel.Pos(), "undefined: %s.%s", id.Name, f.Sel.Name)
+			return nil
+		}
+		if len(imps) > 1 {
+			// Both lines are errors already; so is each use, as in Gobra.
+			c.issue(f.Sel.Pos(), "import %q is not unique in this file", id.Name)
+			return nil
+		}
+		home, name = imps[0].pkg, f.Sel.Name
+	default:
+		c.issue(f.Pos(), "unsupported callee %T", f)
+		return nil
+	}
+	fns := home.funcs[name]
+	if len(fns) == 1 {
+		return fns[0]
+	}
+	if len(fns) == 0 && len(home.own[name]) == 0 {
+		c.issue(x.Pos(), "undefined: %s in package %s", name, home.name)
+	} else if len(fns) == 0 {
+		c.issue(x.Pos(), "cannot call non-function %s", name)
+	} else {
+		c.issue(x.Pos(), "%s redeclared in package %s", name, home.name)
+	}
+	return nil
+}

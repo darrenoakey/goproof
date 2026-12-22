@@ -167,11 +167,15 @@ type Function struct {
 	// Array initializer VCs have independent cut assumptions in their terms.
 	IndependentLinearGoals bool
 
-	Dependencies       []string // All direct callees whose bodies must be proved first.
-	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.
-	RawPureBoolean     bool     // Validated side-effect-free raw Boolean return.
-	HasDeferredCalls   bool     // Deferred callees are independently checked before reporting outcomes.
-	HasInlinePureCalls bool     // No modular summary is used if CallResults is empty.
+	Dependencies []string // All direct callees whose bodies must be proved first.
+	// PackageCalls marks a function of the package lane: its own obligations
+	// are checked before its callees, so that a call precondition that fails
+	// refutes the caller even when the callee is itself refuted.
+	PackageCalls       bool
+	CallResults        []*Expr // Fresh unconstrained variables; ensures are guard-local.
+	RawPureBoolean     bool    // Validated side-effect-free raw Boolean return.
+	HasDeferredCalls   bool    // Deferred callees are independently checked before reporting outcomes.
+	HasInlinePureCalls bool    // No modular summary is used if CallResults is empty.
 
 	// HasModularMethods: some method call was checked against declared
 	// clauses only. Its caller goals never contain callee body terms.
@@ -200,6 +204,9 @@ type Program struct {
 	Package   string
 	Files     []string
 	Functions []Function
+	// Imports are the packages the verified package imported; only the
+	// package lane sets it.
+	Imports []PackageImport
 }
 
 // Load selects ordinary host Go files under the running toolchain's default

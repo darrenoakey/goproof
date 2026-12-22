@@ -57,6 +57,21 @@ type jumpRun struct {
 	points   []slicePoint
 	steps    int
 	err      error
+	// pkg is set by the package lane only: it names the package constants
+	// and functions that an identifier can mean, and lowers calls. nil keeps
+	// every other lane as it was.
+	pkg  pkgNames
+	deps map[string]bool // callees met, package lane only
+}
+
+// pkgNames is what the package lane adds to the executor of the jump lane.
+type pkgNames interface {
+	// constant is the value of a package constant named by qualifier (nil
+	// for none) and name in the file of the function being lowered.
+	constant(pos token.Pos, qualifier *ast.Ident, name string) (kind string, num *big.Int, b bool)
+	// call lowers one call statement. The any is the result of the call,
+	// nil for a call without a result.
+	call(x *ast.CallExpr, s jumpState, next func(jumpState, any))
 }
 
 const (
@@ -67,9 +82,13 @@ const (
 func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 	f := Function{Name: fn.Name.Name, Position: l.at(fn.Pos()), Mathematical: true}
 	r := &jumpRun{jumpLane: l, quotient: map[string]sliceInt{}, meaning: map[string]sliceBool{}}
+	return r.lowerFunction(fn, f)
+}
+
+func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) {
 	s := jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
 	kinds := jumpScope{}
-	params, err := jumpFields(l, fn.Type.Params, kinds)
+	params, err := jumpFields(r.jumpLane, fn.Type.Params, kinds)
 	if err != nil {
 		return f, err
 	}
@@ -77,7 +96,7 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 		s = r.unknown(s, p, kinds[p])
 	}
 	var ensures []jumpClause
-	for _, q := range l.specs[l.at(fn.Pos()).Offset] {
+	for _, q := range r.specs[r.at(fn.Pos()).Offset] {
 		switch q.kind {
 		case "requires":
 			s = s.knowing(r.clause(q, s))
@@ -86,7 +105,7 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 		}
 	}
 	entry := s
-	results, err := jumpFields(l, fn.Type.Results, kinds)
+	results, err := jumpFields(r.jumpLane, fn.Type.Results, kinds)
 	if err != nil {
 		return f, err
 	}
@@ -131,7 +150,7 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 	}
 	out := &LoopVerification{}
 	if out.Entry, err = r.query(entry.facts, sliceFalse); err != nil {
-		return f, l.fail(fn.Pos(), "%v", err)
+		return f, r.fail(fn.Pos(), "%v", err)
 	}
 	for _, p := range r.points {
 		facts := make([]sliceBool, len(p.facts))
@@ -240,6 +259,18 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 			}
 			return
 		}
+		if r.pkg != nil && len(x.Lhs) == 1 && len(x.Rhs) == 1 && x.Tok != token.ADD_ASSIGN && x.Tok != token.SUB_ASSIGN {
+			if call, ok := x.Rhs[0].(*ast.CallExpr); ok {
+				name := x.Lhs[0].(*ast.Ident).Name
+				r.pkg.call(call, s, func(s jumpState, v any) {
+					if v != nil {
+						s = s.with(name, v)
+					}
+					next(s)
+				})
+				return
+			}
+		}
 		name, v := x.Lhs[0].(*ast.Ident).Name, r.value(x.Rhs[0], s)
 		if by, ok := v.(sliceInt); ok && x.Tok == token.ADD_ASSIGN {
 			v = s.ints[name].plus(by, 1)
@@ -260,6 +291,14 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		} else {
 			next(s)
 		}
+	case *ast.ExprStmt:
+		if r.pkg != nil {
+			if call, ok := x.X.(*ast.CallExpr); ok {
+				r.pkg.call(call, s, func(s jumpState, _ any) { next(s) })
+				return
+			}
+		}
+		r.stop(r.fail(st.Pos(), "unsupported statement in a function with loops"))
 	case *ast.ForStmt:
 		if x.Init == nil {
 			r.loop(x, label, s, s, loops, next)
@@ -466,6 +505,19 @@ func (r *jumpRun) int(e ast.Expr, s jumpState) sliceInt {
 		if v, ok := s.ints[x.Name]; ok {
 			return v
 		}
+		if r.pkg != nil {
+			if kind, n, _ := r.pkg.constant(x.Pos(), nil, x.Name); kind == "int" {
+				return sliceInt{c: new(big.Int).Set(n)}
+			}
+		}
+	case *ast.SelectorExpr:
+		if id, ok := x.X.(*ast.Ident); ok && r.pkg != nil {
+			if _, local := s.ints[id.Name]; !local {
+				if kind, n, _ := r.pkg.constant(x.Sel.Pos(), id, x.Sel.Name); kind == "int" {
+					return sliceInt{c: new(big.Int).Set(n)}
+				}
+			}
+		}
 	case *ast.UnaryExpr:
 		return sliceNum(0).minus(r.int(x.X, s))
 	case *ast.BinaryExpr:
@@ -528,6 +580,17 @@ func (r *jumpRun) bool(e ast.Expr, s jumpState) sliceBool {
 		}
 		if x.Name == "true" || x.Name == "false" {
 			return sliceBool{op: x.Name}
+		}
+		if r.pkg != nil {
+			if kind, _, b := r.pkg.constant(x.Pos(), nil, x.Name); kind == "bool" {
+				return map[bool]sliceBool{true: sliceTrue, false: sliceFalse}[b]
+			}
+		}
+	case *ast.SelectorExpr:
+		if id, ok := x.X.(*ast.Ident); ok && r.pkg != nil {
+			if kind, _, b := r.pkg.constant(x.Sel.Pos(), id, x.Sel.Name); kind == "bool" {
+				return map[bool]sliceBool{true: sliceTrue, false: sliceFalse}[b]
+			}
 		}
 	case *ast.UnaryExpr:
 		return sliceNot(r.bool(x.X, s))
