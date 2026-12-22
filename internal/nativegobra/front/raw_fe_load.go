@@ -101,6 +101,9 @@ func (c *feCheck) program() (*Program, error) {
 			p.Functions = append(p.Functions, f)
 		}
 	}
+	if err := c.uncovered(names); err != nil {
+		return nil, err
+	}
 	return p, nil
 }
 
@@ -151,6 +154,47 @@ func (c *feCheck) clauses(lane *jumpLane, fn *ast.FuncDecl) error {
 			err = unsupported(c.f.at(x.Pos()), "a loop without a measure in a function with one")
 		}
 		lane.loops[c.f.at(x.Pos()).Offset] = qs
+		return true
+	})
+	return err
+}
+
+// covers says that the function of this name has the checks of a member: a predicate,
+// an implementation proof, or the *ast.Field of an interface method. The lane that
+// returns the function from feLowering.Functions calls it.
+func (c *feCheck) covers(member ast.Node, function string) {
+	c.covered[member] = append(c.covered[member], function)
+}
+
+// uncovered refuses a file with a member whose checks are in no function of the
+// program. A predicate without a body and a method without a contract have none.
+func (c *feCheck) uncovered(functions map[string]bool) (err error) {
+	need := func(n ast.Node, what string) {
+		if err != nil {
+			return
+		}
+		if len(c.covered[n]) == 0 {
+			err = unsupported(c.f.at(n.Pos()), "%s was not turned into a check", what)
+		}
+		for _, name := range c.covered[n] {
+			if !functions[name] {
+				err = unsupported(c.f.at(n.Pos()), "%s relies on %s, which is not in the program", what, name)
+			}
+		}
+	}
+	c.f.feWalk(c.f.file, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *feMember:
+			if x.Op != "pred" || x.Body != nil {
+				need(x, "a member of kind "+x.Op)
+			}
+		case *ast.InterfaceType:
+			for _, m := range x.Methods.List {
+				if s := c.f.specs[m]; s != nil && !s.empty() {
+					need(m, "the contract of an interface method")
+				}
+			}
+		}
 		return true
 	})
 	return err

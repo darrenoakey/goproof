@@ -15,7 +15,13 @@ import (
 // untyped constant takes it (getTypeFromCtxt in ExprTyping.scala). It is set by
 // a declaration, an assignment, a return, a parameter, a literal of a sequence,
 // set, slice or array, and by any other statement, where it is int.
-func (c *feCheck) context(e ast.Expr) *feType { return c.want[feUnparen(e)] }
+func (c *feCheck) context(e ast.Expr) *feType {
+	want := c.want[feUnparen(e)]
+	if one := feSingle(want); one != nil { // such as the element m[k] of a map
+		return one
+	}
+	return want
+}
 
 // rule runs the most specific handler of a construct: stem:kind, then stem.
 func (c *feCheck) rule(sc *feScope, stem, kind string, e ast.Expr) (t *feType, found bool) {
@@ -172,7 +178,7 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 			c.refuse(f.Pos(), "an embedded field")
 		}
 		for _, id := range f.Names {
-			if id.Name != "_" && seen[id.Name] {
+			if id.Name != "_" && seen[id.Name] && feTypes["type:struct"] == nil {
 				c.refuse(id.Pos(), "two fields with one name")
 			}
 			seen[id.Name] = true
@@ -211,18 +217,32 @@ func (c *feCheck) fieldOf(t *feType, name string) (feFieldType, bool) {
 	return feFieldType{}, false
 }
 
-// member finds a method declared on a named type or on a pointer to it.
+// member finds a method of a named type or of a pointer to it.
 func (c *feCheck) member(t *feType, name string) *feEntity {
-	if t = feSingle(t); t == nil {
-		return nil
+	n, _ := c.method(t, name)
+	return n
+}
+
+// method is member with the embedded fields that lead to the method.
+func (c *feCheck) method(t *feType, name string) (n *feEntity, path []string) {
+	if t = feSingle(t); feBad(t) {
+		return nil, nil
 	}
 	if feIsPointer(t) {
 		t = t.Elem
 	}
 	if t.Kind != "named" {
-		return nil
+		return nil, nil
 	}
-	return c.methods[t.Decl][name]
+	if n = c.methods[t.Decl][name]; n != nil {
+		return n, nil
+	}
+	feEach(func(h *feTyping) {
+		if n == nil && h.Member != nil {
+			n, path = h.Member(c, t, name)
+		}
+	})
+	return n, path
 }
 
 // isType reports whether an expression in the place of an operand is a type.
@@ -518,23 +538,36 @@ func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
 	if t := ask(base); t != nil {
 		return t
 	}
-	if f := feExprs["sel"]; f != nil { // a lane may take members over
-		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
-	}
-	if m := c.member(base, x.Sel.Name); m != nil {
+	if m, path := c.method(base, x.Sel.Name); m != nil {
+		if m.fn.Recv == nil {
+			c.refuse(x.Pos(), "a method of an embedded interface")
+			return feUnknown
+		}
 		t := c.signature(m)
-		_, pointer := feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
+		_, wants := feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
+		has := feIsPointer(feSingle(base))
 		switch {
-		case !pointer && feIsPointer(feSingle(base)) || feIsPointer(feSingle(base)) && c.shared(x.X):
+		case len(path) != 0 && wants != (has || c.shared(x.X)):
+			c.refuse(x.Pos(), "this way to call a method of an embedded field")
+			return feUnknown
+		case len(path) != 0:
+		case has && (!wants || c.shared(x.X)):
 			c.refuse(x.Pos(), "this way to call a method on a pointer")
 			return feUnknown
-		case pointer && !feIsPointer(feSingle(base)) && !c.shared(x.X):
+		case wants && !has && !c.shared(x.X):
 			c.report(x.Sel.Pos(), "%s requires a shared receiver", x.Sel.Name)
 			return feInvalid
 		}
 		c.uses[x.Sel] = m
+		if len(path) != 0 {
+			c.promoted[x.Sel] = path
+		}
 		return t
 	}
+	if f := feExprs["sel"]; f != nil { // a lane may take members over
+		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
+	}
+
 	if f, ok := c.fieldOf(base, x.Sel.Name); ok {
 		c.uses[x.Sel] = &feEntity{kind: "field", id: x.Sel, typ: f.Type, ghost: f.Ghost}
 		return f.Type
@@ -589,6 +622,10 @@ func (c *feCheck) call(sc *feScope, x *ast.CallExpr, reveal bool) *feType {
 		}
 		if bad := feWorst(kids...); bad != nil {
 			return bad
+		}
+		if len(kids) == 0 && stem == "call:close" {
+			c.report(x.Pos(), "close needs a channel")
+			return feInvalid
 		}
 		if len(kids) == 0 {
 			c.refuse(x.Pos(), "%s without an operand", stem)
@@ -970,17 +1007,38 @@ func (c *feCheck) stmt(sc *feScope, s ast.Stmt) bool {
 			case len(x.Rhs) == 1 && i < len(several):
 				left[i] = several[i]
 			default:
-				left[i] = feInvalid
+				if good(right...) && len(x.Rhs) == 1 {
+					c.report(x.Pos(), "one value for %d variables", len(x.Lhs))
+				} else if good(right...) {
+					c.refuse(x.Pos(), "%d values for %d variables", len(x.Rhs), len(x.Lhs))
+				}
+				return false
 			}
 			c.types[feUnparen(l)] = left[i]
 		}
 		if !good(append(left, right...)...) {
 			return false
 		}
+		var value ast.Expr
+		if x.Tok != token.ASSIGN {
+			value = x.Rhs[0]
+		}
+		c.guarded(x.Pos(), func() *feType {
+			c.assigned(x.Pos(), x.Tok, x.Lhs, value, left, right)
+			return feNoResult
+		})
+		return true
 	case *ast.IncDecStmt:
-		if !good(c.expr(sc, x.X, nil)) {
+		t := c.expr(sc, x.X, nil)
+		if !good(t) {
 			return false
 		}
+		tok := token.ADD_ASSIGN
+		if x.Tok == token.DEC {
+			tok = token.SUB_ASSIGN
+		}
+		c.assigned(x.Pos(), tok, []ast.Expr{x.X}, nil, []*feType{t}, nil)
+		return true
 	case *ast.ExprStmt:
 		t := c.expr(sc, x.X, feInt)
 		if !good(t) {
@@ -991,7 +1049,7 @@ func (c *feCheck) stmt(sc *feScope, s ast.Stmt) bool {
 			e = f.Args[0]
 		}
 		call, ok := e.(*ast.CallExpr)
-		if ok = ok && c.callee(call) != nil; !ok {
+		if ok = ok && (c.callee(call) != nil || feExprStem(call) == "call:close"); !ok {
 			if u, receive := e.(*ast.UnaryExpr); !receive || u.Op != token.ARROW {
 				c.report(x.Pos(), "this expression is not executable")
 			}

@@ -28,6 +28,10 @@ type feTyping struct {
 	// a type.
 	Select  func(c *feCheck, sc *feScope, x *ast.SelectorExpr, base *feType) *feType
 	Literal func(c *feCheck, sc *feScope, x *ast.CompositeLit) *feType
+	// Member finds a method that a type has from an embedded field, with the names
+	// of the fields that lead to it. It is asked if a named type, given without a
+	// pointer, declares no method of that name itself. nil if there is none.
+	Member func(c *feCheck, t *feType, name string) (method *feEntity, path []string)
 }
 
 // feHooks are the lanes in the order in which they registered.
@@ -108,7 +112,7 @@ func feExprStem(e ast.Expr) string {
 	case *ast.CallExpr:
 		if id, ok := feUnparen(x.Fun).(*ast.Ident); ok {
 			switch id.Name {
-			case "len", "cap", "new", "make":
+			case "len", "cap", "new", "make", "close":
 				return "call:" + id.Name
 			}
 		}
@@ -118,6 +122,9 @@ func feExprStem(e ast.Expr) string {
 	case *feForm:
 		if _, ok := feBinaries[x.Op]; ok && len(x.Args) == 2 {
 			return "bin:" + x.Op
+		}
+		if label, _ := x.Extra.(*ast.Ident); x.Op == "old" && label != nil {
+			return "form:old[]"
 		}
 		return "form:" + x.Op
 	}

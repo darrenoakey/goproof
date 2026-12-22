@@ -1,0 +1,765 @@
+{
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "rows": [
+  {
+   "file": "features/globals/globals-type-fail02.gobra",
+   "sha256": "4283d3c2793b44f7758cf71919f4f8d11a01a79e4dc7f93cdeff7ac558834cc2",
+   "group": "open",
+   "type_error_lines": [
+    13,
+    15,
+    17,
+    20,
+    25,
+    27
+   ]
+  },
+  {
+   "file": "features/options/options-fail1.gobra",
+   "sha256": "1c695cd17aef7379bbeeaf1aa31f736d366463693fbc56e653afb3436cfb61b2",
+   "group": "open",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/options/options-fail2.gobra",
+   "sha256": "11e06fe568f869f1a87647b6df0b792acf299a451cf0de3eaf2846eb6102c276",
+   "group": "open",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/options/options-fail3.gobra",
+   "sha256": "ef2df31120833a2a8aaaf024018355b2950b5bb794fd694095f5ba3b015f9f05",
+   "group": "open",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/no_semicolons/ternary_operator/ternary-operator2.gobra",
+   "sha256": "6de64df507a29a703b3ca08fb412e3f5c81c4abdea10ff3d1aedb707382b19f9",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/strings/string-slice-fail0.gobra",
+   "sha256": "b08fd7194fe23839b476d7071f60d555a62c12374015418ec320c111d9390084",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    10,
+    12,
+    14
+   ]
+  },
+  {
+   "file": "features/strings/string-slice-fail2.gobra",
+   "sha256": "c2d63965b583428ec0e6e42fe7ae9170f9f41f3a8a0961ff1edbea240cd548a3",
+   "group": "decided",
+   "type_error_lines": [
+    12,
+    14,
+    16,
+    19,
+    22,
+    25
+   ]
+  },
+  {
+   "file": "features/refute/refute-fail-01.gobra",
+   "sha256": "09bf76720e395519e2e3b145bf28ff887f2cc7dddfd9c0d4dc54746e2295399e",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    14,
+    23
+   ]
+  },
+  {
+   "file": "features/assign-such-that/ghost-only.gobra",
+   "sha256": "c731ca0822b34d9cb196fc5135fb2879aba5ed9ad3f113b0f59470d4ea9521c4",
+   "group": "decided",
+   "type_error_lines": [
+    13
+   ]
+  },
+  {
+   "file": "features/assign-such-that/non-bool.gobra",
+   "sha256": "c65c7284cc979d30db0eed78d9fe838dee68a304c316e81692ba1d84c4079352",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/assign-such-that/redeclare.gobra",
+   "sha256": "748d6914a5eb21749ebac73357bb4a48f5cc5ef414564d2b08c7c4e7fd72c03b",
+   "group": "decided",
+   "type_error_lines": [
+    12
+   ]
+  },
+  {
+   "file": "features/assign-such-that/rhs-string.gobra",
+   "sha256": "f7fae32b0e7938732c529740b492534be893fff25e3c6cd8956d1d354f032208",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/assign-such-that/undeclared-in-rhs.gobra",
+   "sha256": "5e65c851dc5422ad2d07bd561fbdd1e682322011a2e0d4b6ea70038dcc979103",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/slices/slice-cap-fail1.gobra",
+   "sha256": "862a6b07888216343a6092439d066db5793970f2c02988a744d91f8decf24482",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/slices/slice-length-fail1.gobra",
+   "sha256": "d63aa54b2d5c8dfe948e56b80bec8ecbd7d404bb40358c0b2c2200724940e6be",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/floats/floats-fail-01.gobra",
+   "sha256": "904e52f512cda0a7b2190f001629ba393267cc02247a3bd75c51da50dfde2b16",
+   "group": "decided",
+   "type_error_lines": [
+    7,
+    10,
+    14,
+    17
+   ]
+  },
+  {
+   "file": "features/integers/bitwise-operators-const-fail1.gobra",
+   "sha256": "e7ee34b325766cff230fea4029d8e688e042e956e75e31053b367165819d2ebc",
+   "group": "decided",
+   "type_error_lines": [
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39,
+    43,
+    49
+   ]
+  },
+  {
+   "file": "features/integers/int-assign-fail1.gobra",
+   "sha256": "6f265b2dddd4b9e9384909ee3bfcef19224b1841dc4307966c7c9b165ccc7430",
+   "group": "decided",
+   "type_error_lines": [
+    10,
+    14,
+    22,
+    29
+   ]
+  },
+  {
+   "file": "features/integers/int-assign-fail2.gobra",
+   "sha256": "cb7cbeb63bc1e6f9df835f8be08458acbb1acce6849457b7a61d17fd54697800",
+   "group": "decided",
+   "type_error_lines": [
+    10,
+    19
+   ]
+  },
+  {
+   "file": "features/integers/int-bounds1.gobra",
+   "sha256": "584d2266a71778bd4b464197af0950b5b8e16f1ce36b00457628603a3fa3b422",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    14,
+    19
+   ]
+  },
+  {
+   "file": "features/integers/int-bounds2.gobra",
+   "sha256": "815bbea5dca163d0c30347ebeafed6911d745202b7428c324a8c1e3bd6f56c64",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail1.gobra",
+   "sha256": "6bb05d0e98635a37dc9560b6897761f1a6597f39ce3b1d1c2d47f95f940c0adf",
+   "group": "decided",
+   "type_error_lines": [
+    9,
+    17
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail6.gobra",
+   "sha256": "c911650c0884faad3b4702f6d84b3293a96434a3c400189f0ab0d25ab09f374e",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/integers/int-sizes1.gobra",
+   "sha256": "3cb42bc028441dc02ee68af5b937eca91385f4556d8b51c57fbb411f8b759782",
+   "group": "decided",
+   "type_error_lines": [
+    109,
+    112
+   ]
+  },
+  {
+   "file": "features/integers/int-sizes2.gobra",
+   "sha256": "08ae97e6d898818dd54ed5539a479a9b5aa212d89966877bad28ad396950a8fe",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/integers/integer_bitwise_rejected.gobra",
+   "sha256": "26d20423bb77eb64e073f84c9a6c190a94aa318ae53ac09f7faa7066693b54b4",
+   "group": "decided",
+   "type_error_lines": [
+    10,
+    17,
+    24,
+    31,
+    38,
+    45,
+    52
+   ]
+  },
+  {
+   "file": "features/integers/integer_ghost_type_fail1.gobra",
+   "sha256": "28e005966b6ad12d297fe5f1958d128fc99507e5666052d0ae4f274914ef067e",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/quantifiers/exists-fail4.gobra",
+   "sha256": "890ece2106fb43449cebbc2f25d91b5ac1d295a8f45e3a0a4c7fa521362fdfd3",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/quantifiers/exists-trigger-fail3.gobra",
+   "sha256": "c4dd5da8c1a780a24390cedc40e3f92448b7cb822eb10bd290ecc363108bbfc8",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail3.gobra",
+   "sha256": "978da60eeecd360dbb3a9a555de218236bb1cbf5dc0caa03e50fd4408db770ed",
+   "group": "decided",
+   "type_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail6.gobra",
+   "sha256": "8f61a77151db85827572aef1e83f3f55800d545dc328141e0c1c4f1616626993",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-trigger-fail3.gobra",
+   "sha256": "8bde6d768200fac828734ff5ba6658ec22f4cc1a5bb7bf32c1f2e04a57a2e98f",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/blank_identifier/blank-identifier-fail1.gobra",
+   "sha256": "b983b6e17a04213ad9bfe6b59cba63e58fab1d6a7142df316c253ed1dff915c7",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/blank_identifier/blank-identifier-fail2.gobra",
+   "sha256": "152e28b447a98dc6871cb4079ae5944476b6db65a020f8d55b8e027c85b05642",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/labels/duplicate-labels.gobra",
+   "sha256": "1c9686fe19321ed2147026ff71a525b15a77dace42bb80b6e8b7b8a11c61c9f4",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    10
+   ]
+  },
+  {
+   "file": "features/labels/ghost-label.gobra",
+   "sha256": "45f6fece612af40615163d1280ecf84c718d687f75c3ed50ec758c0be483423a",
+   "group": "decided",
+   "type_error_lines": [
+    14
+   ]
+  },
+  {
+   "file": "features/ternary_operator/ternary-operator2.gobra",
+   "sha256": "76a08f02540a71a5b1be2328b97061f5daa075bbb6c1cdc7272b8c30836776e4",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/sequences/seq-index-fail2.gobra",
+   "sha256": "158e2dcebf4795defdd94aff11a9b9f2cd6f8595f1bf080f0d02ffe2d05adc93",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/sequences/seq-length-fail1.gobra",
+   "sha256": "f77b2d859a37549faa012ef686301130733e2d74de44343a96ddf7c06f910b5d",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/sequences/seq-multiplicity-fail2.gobra",
+   "sha256": "73f0256955de9f9b03b37d2ab351391ee386440c202e5a9633c3d7e38113f13b",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/sequences/seq-update-fail1.gobra",
+   "sha256": "31e8d1b3d34c9d35e460d7657863ad76a7ff702a4c156550736c28a4c0687455",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/sets/set-cardinality-fail1.gobra",
+   "sha256": "69f0c3781cebf152740774e5a11468bc9804d3d47e46b46e0d3e2697fe60859a",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/arrays/array-type-fail1.gobra",
+   "sha256": "29062bbc48aded629f2a0092462c788ada06a95bc571f2d8eace56c3a14a9924",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/opaque/opaque-function-fail1.gobra",
+   "sha256": "23769be3d55d33ae243cef5dd963aca275d840f97fc33cf7101f80b7c0f22831",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/opaque/opaque-method-fail1.gobra",
+   "sha256": "13e04efa307cc43f9b1b53184165efaf23eb3db3b43e6060aecee8eef081a68b",
+   "group": "decided",
+   "type_error_lines": [
+    10
+   ]
+  },
+  {
+   "file": "features/opaque/reveal-conversion-fail1.gobra",
+   "sha256": "993f5222515a77b512a85a82082b08115a61119e8c3ec188a1b6a99bca4a9056",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/opaque/reveal-fail1.gobra",
+   "sha256": "1d3c2116f087d33d1e1a369f84d20dfeb930513cef2c9139bd13ff2ce2d875eb",
+   "group": "decided",
+   "type_error_lines": [
+    14
+   ]
+  },
+  {
+   "file": "features/opaque/reveal-fail2.gobra",
+   "sha256": "1ad64c97786dc1350457156ccac8d1237fef52aeeefee7b09e41cfe432b6b1a7",
+   "group": "decided",
+   "type_error_lines": [
+    16
+   ]
+  },
+  {
+   "file": "features/let/let_fail1.gobra",
+   "sha256": "0fe0afee50fc4b9e0f86b192fb1e6b16ffa2fd421bdd2d2f17591b88eb8a4a9c",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    13,
+    18,
+    23
+   ]
+  },
+  {
+   "file": "features/ghost_type/ghost-struct-comparison-fail01.gobra",
+   "sha256": "23f10e42044e3bcfbf8e17e5dfa58d20b1ac18caab2073e1576c326ec4468733",
+   "group": "decided",
+   "type_error_lines": [
+    18,
+    20,
+    46,
+    48
+   ]
+  },
+  {
+   "file": "features/ghost_type/ghost-struct-comparison-fail02.gobra",
+   "sha256": "ddb0cfdfe7ae39841ee8f19f93ee7568f28bf16064255f49198b3256fc99a103",
+   "group": "decided",
+   "type_error_lines": [
+    14,
+    17
+   ]
+  },
+  {
+   "file": "features/ghost_type/ghost-struct-embedding-fail01.gobra",
+   "sha256": "4ee17ea5cad4b61525c3e861dcc72e2cc2acab9c655ce29d4e026d67ccddc8cf",
+   "group": "open",
+   "type_error_lines": [
+    16,
+    25
+   ]
+  },
+  {
+   "file": "features/ghost_type/ghost-struct-type-fail01.gobra",
+   "sha256": "d3201e43a6812db0411b389b9685dcca33d1b9bb40b15a6ea07e406a897c3879",
+   "group": "decided",
+   "type_error_lines": [
+    9,
+    14,
+    19,
+    24
+   ]
+  },
+  {
+   "file": "features/ghost_type/ghost-struct-type-fail02.gobra",
+   "sha256": "ad444f72fc383cb883371cc197e70b1a1be178e64738d72e5581bf8db88b8282",
+   "group": "decided",
+   "type_error_lines": [
+    15
+   ]
+  },
+  {
+   "file": "features/loops/loops-break-fail1.gobra",
+   "sha256": "227d93f5e6f75de4618a28a44211098612e7e05d0e6fd21e47e2f672efb03305",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/loops/loops-break-label-fail1.gobra",
+   "sha256": "da8e5521989f436589fbd029f783ea41907ccad50b9666bdf80351c06c9d6698",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/loops/loops-continue-fail1.gobra",
+   "sha256": "87ffe7f0e1f5cf603c7ab8f43c700ccd7f6c2bd31f94a5bb7d42fe529073227b",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/loops/loops-continue-label-fail1.gobra",
+   "sha256": "013e31bd492b42b36d02cb53ef0dcfdf0375cdc81a2e60ac9adcba15a7413945",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/loops/loops-ghost-fail1.gobra",
+   "sha256": "5809d70ed9c38cbb2415bf34250de55fc5a2f6dd6cc1ee1873879524ecc163ec",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/ghost_members/ghost-method-fail01.gobra",
+   "sha256": "3272d1cf6a97a6284cbedde9e013ee286603ac7c55bd87b33b01508a44e85649",
+   "group": "decided",
+   "type_error_lines": [
+    14,
+    20
+   ]
+  },
+  {
+   "file": "features/errors/error-fail1.gobra",
+   "sha256": "78677687c3c1af8df244c4fb9b12dbd003451f740cd4bafd4ab4c4ca1ff99994",
+   "group": "open",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/ghost_pointer/ghost-reference-fail01.gobra",
+   "sha256": "23c70c5e42d7bf678216b68995e0f6dedd1b2b7151aa7386b643454fee5fba03",
+   "group": "decided",
+   "type_error_lines": [
+    12
+   ]
+  },
+  {
+   "file": "features/import/import3.gobra",
+   "sha256": "d5b4fb4c7d992fc6bb89af0352442b3977c1c133839b8424edf1949644a48ee9",
+   "group": "decided",
+   "type_error_lines": [
+    13
+   ]
+  },
+  {
+   "file": "features/import/error_reporting_import/bar/bar.gobra",
+   "sha256": "5a3442dcc2a0a5056e93fcd2f556cb2aa3a53661c29fc93cb8516feed2446cc5",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/global_consts/global-const-2.gobra",
+   "sha256": "8ac78f9a5bad2bb1a7b0d9496fc66b496588b6719959a6dbb3ac5ec89b8aba1c",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/global_consts/global-const-3.gobra",
+   "sha256": "be623af80b6c908b6c1c94a73153634f8aa43a7dd5712c56f702beacdac8a8f6",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/global_consts/global-const-6.gobra",
+   "sha256": "b49e61602ffb3877ba9a13397a02798c0fe7fed421ed9ccce665e99265641a03",
+   "group": "decided",
+   "type_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/global_consts/global-const-7.gobra",
+   "sha256": "408eb07469e9b5fb32fab883a6b2a9da8fe0130252de7da507152088579ddde8",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    10,
+    12
+   ]
+  },
+  {
+   "file": "features/global_consts/global-const-9.gobra",
+   "sha256": "01e89c6f45b149f0e3b3dcb7baf504823cf4bcf7c776a4ca251ad15e55132436",
+   "group": "open",
+   "type_error_lines": [
+    7,
+    11
+   ]
+  },
+  {
+   "file": "issues/000037-1.gobra",
+   "sha256": "aeaab485e8003b5468e0745afa8b92c6c3e767a44b3e501d4196d92274aadcd3",
+   "group": "decided",
+   "type_error_lines": [
+    23
+   ]
+  },
+  {
+   "file": "issues/000037-2.gobra",
+   "sha256": "cd6a47103224ba8d30c3507a6c675fde4a7e3fa247590473e716c304b36b399f",
+   "group": "decided",
+   "type_error_lines": [
+    19
+   ]
+  },
+  {
+   "file": "issues/000043.gobra",
+   "sha256": "8a2bd8d3d0cf0ab77c87a5a8601cdbf561eb5ba4b04823424815bc949bc6961e",
+   "group": "decided",
+   "type_error_lines": [
+    7,
+    13,
+    19,
+    24,
+    39,
+    44
+   ]
+  },
+  {
+   "file": "issues/000044.gobra",
+   "sha256": "b49e61602ffb3877ba9a13397a02798c0fe7fed421ed9ccce665e99265641a03",
+   "group": "decided",
+   "type_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "issues/000126.gobra",
+   "sha256": "3a71bc78342430563e6659f6921a51e5c8c88b5b571908dc896d625b73967053",
+   "group": "decided",
+   "type_error_lines": [
+    7,
+    12
+   ]
+  },
+  {
+   "file": "issues/000128-2.gobra",
+   "sha256": "890cc85442e32cc523a285d9cbc12c1cdceb6e8dfd76855689412dde9bfe7d7b",
+   "group": "decided",
+   "type_error_lines": [
+    9,
+    37,
+    46,
+    54,
+    57,
+    64,
+    67
+   ]
+  },
+  {
+   "file": "issues/000133-2.gobra",
+   "sha256": "64c5d8202a9fb9060a4c83c964dbf820d70bd380a0fd57811b8b6582ac255feb",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "issues/000185.gobra",
+   "sha256": "4eac352b35482da5c06c433a6d0450c8da53fb2f9951f50c10a2bd7be80b44ad",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "issues/000249.gobra",
+   "sha256": "e19b72dbc3ba85288d2eb71474ee49ff001ab778150dc086144ebc13eb123243",
+   "group": "decided",
+   "type_error_lines": [
+    18
+   ]
+  },
+  {
+   "file": "issues/000420.gobra",
+   "sha256": "90cc517f3b3cd7aba8601ab082bf60f6b49390d27c9cd65f9cd2cef3afef654d",
+   "group": "decided",
+   "type_error_lines": [
+    11,
+    14
+   ]
+  },
+  {
+   "file": "issues/000475-2.gobra",
+   "sha256": "87e0208794d945a50b1609ce09cdbccd3a6e6e9d623b5ccd496cf5643113bba6",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "issues/000783-1.gobra",
+   "sha256": "2fb3613d06ee63a559266b105266e4931b925b1cb9140f949fe05b724fc7c048",
+   "group": "decided",
+   "type_error_lines": [
+    7,
+    9
+   ]
+  },
+  {
+   "file": "issues/000783-2.gobra",
+   "sha256": "cd923bb0e2b865d91d7d0f95ad04368a587a9590571618bfb1f74b1bccefc6c0",
+   "group": "decided",
+   "type_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "issues/000783-3.gobra",
+   "sha256": "23afee1057a0d9cf4b145dcf4e4978e5cb08efbc654ee652dfc5737696ed0d90",
+   "group": "decided",
+   "type_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "issues/000796.gobra",
+   "sha256": "0f72d6d2deee3ebc02613ebacbda703419473abde28015fee66b3c4f1156f3b5",
+   "group": "decided",
+   "type_error_lines": [
+    8,
+    16
+   ]
+  },
+  {
+   "file": "issues/000861-1.gobra",
+   "sha256": "d83e1c1ef5d586b202d29e5d6d4b90fe40e6b861e4948fd2cd49ca5dd9cadfbd",
+   "group": "decided",
+   "type_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "issues/000861-2.gobra",
+   "sha256": "6cb25dd94cce8b5927f680b1b7e6ef2f2f03cb55124176a52978c49e2e9ea67a",
+   "group": "decided",
+   "type_error_lines": [
+    11
+   ]
+  }
+ ]
+}

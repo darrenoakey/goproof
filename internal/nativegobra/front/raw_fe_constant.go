@@ -43,6 +43,12 @@ func (c *feCheck) constant(n *feEntity) bool {
 	}
 	if c.cycle(value, map[*feEntity]bool{n: true}) {
 		c.report(value.Pos(), "got cyclic structure")
+		c.f.feWalk(value, func(x ast.Node) bool { // it cannot be read
+			if e, ok := x.(ast.Expr); ok && c.types[e] == nil {
+				c.types[e] = feInvalid
+			}
+			return true
+		})
 		return false
 	}
 	env, ghost, pre, in, iota := c.env, c.ghost, c.pre, c.inConst, c.iota

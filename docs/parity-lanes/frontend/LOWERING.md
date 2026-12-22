@@ -97,25 +97,24 @@ the existing `RawTypeErrors` and `RawTypeDiagnostic`.
 ## Lowering: `F/raw_fe_lower.go`
 
 The executor is the integrator's `jumpRun`. It keeps paths, loops, jumps, blocks
-and calls. Lanes add only what a construct means:
+and frames. Lanes add what a construct means, with `feAddLowering(lane,
+feLowering{..})`. The fields are in the source; these are the rules:
 
-```go
-type feLowering struct {
-	// Values gives a sliceInt, a sliceBool, or the lane's own immutable value.
-	Values map[string]func(r *jumpRun, e ast.Expr, s jumpState) any
-	// Stmts runs one statement and hands on each state that follows it.
-	Stmts map[string]func(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState))
-	// Inhale and Exhale are for assertions that are more than a Boolean, such as
-	// acc and predicate instances. Exhale records its points with r.check.
-	Inhale map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState
-	Exhale map[string]func(r *jumpRun, e ast.Expr, s jumpState, reason string, at token.Position) (jumpState, bool)
-	// Fresh is an arbitrary value of a type, by feType.Kind; Zero its zero value.
-	Fresh map[string]func(r *jumpRun, name string, t *feType, s jumpState) (any, jumpState)
-	Zero  map[string]func(r *jumpRun, t *feType) any
-}
-func feAddLowering(lane string, l feLowering)
-func (r *jumpRun) value(e ast.Expr, s jumpState) any // exists; asks Values first
-```
+- `Values`, `Stmts`, `Inhale` and `Exhale` use the keys of the typing registry:
+  `stem:kind` of the first operand, then `stem`. A conversion is
+  `call:conversion:KIND` of its target, a literal `lit:KIND`, a call of a predicate
+  `call:pred`, and `acc` of one `form:acc:pred`.
+- `Exhale(r, e, read, s, reason, at)` reads values in `read` and takes permissions
+  out of `s`. For a conjunction, the facts of the left side are in `read` on the right.
+- `Fresh` and `Zero` go by `feType.Kind`. `int`, `integer` and `bool` are the
+  executor's. Sized integers, permissions and strings have no meaning until a lane
+  registers one.
+- `Members` and `Functions`: predicates, implementation proofs, interface types
+  (`"interface"`) and shared variables (`"@"`) refuse a file until a lane names
+  them, because the checks that they need would be missing from the result.
+- `feTypeOf(r, e)`, `feConstOf(r, e)` and `r.resolved(node)` read what the checker
+  found out. A node that was not checked has the type `feUnknown` and is refused. A
+  pass that makes new nodes has the result checked again.
 
 - **State.** Variables of other types are in `jumpState.values`, and what is not a
   variable, such as the heap, in `jumpState.stores`, one per lane. Both are
@@ -134,6 +133,27 @@ func (r *jumpRun) value(e ast.Expr, s jumpState) any // exists; asks Values firs
   `smt.Check` in the second form that the integrator adds; any other keeps `Query`.
 - **Loops** with an invariant are refused while the state has a value or a store,
   until framing exists.
+
+## What is final
+
+Changes to these are announced to every lane first: `feType` and its kinds,
+`feSame`, `feMergeType`, `feAssignable`, `feComparable`, `feGhostComparable`,
+`feConvertible`; `feAddTyping`, `feTyping` and the key functions; `report`,
+`refuse`, `typeOf`, `context`, `record`, `define` and `declare` of `feCheck`;
+`feConstInt`, `fePureExpr`; `feAddLowering`, `feLowering`, `feTypeOf`, `feConstOf`
+and `resolved`. Everything else may change.
+
+**Names.** `uniqueLocals` runs between checking and lowering and gives each local
+of a function a name of its own, so a hidden variable is never overwritten. A lane
+that declares names does so with `define` or `declare`, and reads `id.Name` only
+when it lowers.
+
+**Order of assignment.** Gobra assigns several results one after the other. A
+return whose operand reads a result that an earlier operand is assigned to is
+refused (F21). Several values in one `:=`, `var` or `=` are refused by the executor.
+
+**Not lowered yet:** calls, methods, functions without a body, `assume`, `inhale`,
+`exhale`, `refute`, `:|`, quantifiers, labelled `old`, closures, ADTs, domains.
 
 ## What stays with whom
 

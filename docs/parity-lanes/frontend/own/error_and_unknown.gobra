@@ -1,0 +1,8 @@
+package mixed
+
+// The type error is real, but goto is not understood, so the file is refused.
+func f() {
+	var b bool = 1
+	goto end
+end:
+}
