@@ -254,6 +254,14 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		return
 	}
 	p, err := front.LoadGobraPackage(sources, front.PackageOptions{Include: rep.Options.Includes})
+	var parsed *front.RawParseErrors
+	if errors.As(err, &parsed) && len(parsed.Diagnostics()) != 0 {
+		for _, d := range parsed.Diagnostics() {
+			rep.Errors = append(rep.Errors, packageError{Kind: "parser_error", File: filepath.Base(d.Position.Filename), Line: d.Position.Line, Column: d.Position.Column, Message: strings.TrimSpace(d.Message)})
+		}
+		rep.Verdict, rep.ExitCode = "refuted", 1
+		return
+	}
 	var typed *front.RawTypeErrors
 	if errors.As(err, &typed) && len(typed.Diagnostics()) != 0 {
 		for _, d := range typed.Diagnostics() {

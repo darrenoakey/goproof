@@ -97,8 +97,9 @@ func (r *jumpRun) termInt(t *logic.Term) sliceInt {
 
 // define says what is known of the constant c, which the caller made with Fresh
 // while it evaluated an expression. It joins every query that mentions c, so an
-// evaluation needs no new state for it. The facts must follow, for some value of
-// c, from what is known where c was made.
+// evaluation needs no new state for it. Other paths may have such queries too. So
+// there must be a value of c that satisfies the facts WHATEVER all other terms are:
+// 0 < h ==> 0 < c && c < h is right, and 0 < c && c < h is not, since it says 0 < h.
 func (r *jumpRun) define(c *logic.Term, facts ...*logic.Term) {
 	if c == nil || c.Op() != logic.OpConst || !strings.HasPrefix(c.Name(), "!") {
 		r.stop(fmt.Errorf("native front: only a fresh constant can be defined"))

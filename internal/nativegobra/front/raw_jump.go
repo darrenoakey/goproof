@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"math/big"
 	"slices"
 	"strings"
 )
@@ -114,6 +115,10 @@ func loadRawJumps(name string, src []byte, ts []rawToken, arch string) (*Program
 		if err := l.checkFunction(fn); err != nil {
 			return nil, err
 		}
+	}
+	// Go checks the constants of the code below, but not those of the clauses.
+	if err := l.inRange(nil, func(ast.Expr) *big.Int { return nil }); err != nil {
+		return nil, err
 	}
 	// Go's own complaints about jumps repeat the issues found above. An unused
 	// variable is accepted by Gobra, and so is falling off the end of a function

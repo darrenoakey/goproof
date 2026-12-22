@@ -353,19 +353,25 @@ func TestPackageNamesFollowGoBlocks(t *testing.T) {
 		{"nested := hides a local", "func f(x int) {\n\ta := 1\n\tif x > 0 {\n\t\ta := 2\n\t}\n}\n", "undecided"},
 		{"nested var hides a parameter", "func f(x int) {\n\tif x > 0 {\n\t\tvar x int = 2\n\t}\n}\n", "undecided"},
 		{"loop variable hides a bool", "func f(x bool) {\n\tfor x := 0; x < 2; x++ {\n\t}\n}\n", "undecided"},
-		{"name of an if statement", "func f(x int) (r int) {\n\tif y := x; y > 0 {\n\t\tr = y\n\t}\n}\n", "undecided"},
+		{"name of an if statement", "func f(x int) (r int) {\n\tif y := x; y > 0 {\n\t\tr = y\n\t}\n}\n", "proved"},
 		{"results forwarded", "func two() (a, b int) {\n\ta = 1\n\tb = 2\n}\n\nfunc add(a, b int) (r int) {\n\tr = a + b\n}\n\nfunc f() (r int) {\n\tr = add(two())\n}\n", "undecided"},
 		// In the next two r is 1. A name of the loop that is kept after it would hide the later one.
 		{"name of a loop body used again", "func f() (r int) {\n\tfor true {\n\t\tb := true\n\t\tbreak\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:10 assert_error:assertion_error"},
 		{"loop variable used again", "func f() (r int) {\n\tfor b := true; b; {\n\t\tb = false\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:9 assert_error:assertion_error"},
-		{"two variables in one declaration", "func f() (r int) {\n\tvar a, b = 5, 7\n\tr = a + b\n}\n", "undecided"},
-		{"two variables defined at once", "func f() (r int) {\n\ta, b := 5, 7\n\tr = a + b\n}\n", "undecided"},
+		{"two variables in one declaration", "func f() (r int) {\n\tvar a, b = 5, 7\n\tr = a + b\n}\n", "proved"},
+		{"two variables defined at once", "func f() (r int) {\n\ta, b := 5, 7\n\tr = a + b\n}\n", "proved"},
 		{"local constant", "func f() (r int) {\n\tconst a = 5\n\tr = a\n}\n", "undecided"},
 		{"variable of another type", "func f() (r int) {\n\tvar a int8\n\tif a == 0 {\n\t\tr = 1\n\t}\n}\n", "undecided"},
 		{"call as a statement", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tif true {\n\t\tg(1)\n\t}\n}\n", "proved"},
 		{"call as a statement, wrong argument", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tg(0)\n}\n", "f.gobra:8 precondition_error:assertion_error"},
 		{"results returned in order", "ensures a == x && b == x + 1\nfunc f(x int) (a, b int) {\n\treturn x, x + 1\n}\n", "proved"},
 		{"results swapped by a return", "func f(x int) (a, b int) {\n\ta = x\n\treturn b, a\n}\n", "undecided"},
+		// Go and Gobra reject these. Calculating with unbounded numbers proved them.
+		{"constant too large for int", "const c int = 99999999999999999999\n\nfunc f() {\n\tassert c > 0\n}\n", "undecided"},
+		{"constant calculated too large", "func f() {\n\tx := 999999999 * 999999999 * 999999999\n\tassert x > 0\n}\n", "undecided"},
+		{"clause with a constant too large", "func f() {\n\tassert 999999999 * 999999999 * 999999999 > 0\n}\n", "undecided"},
+		{"named constants multiplied", "const c = 999999999\n\nfunc f() {\n\tassert c * c * c > 0\n}\n", "undecided"},
+		{"largest int", "const c int = 9223372036854775807\n\nfunc f() {\n\tassert c > 0\n}\n", "proved"},
 		{"one name in two blocks", "func f(x int) (r int) {\n\tif x > 0 {\n\t\ty := 1\n\t\tr = y\n\t} else {\n\t\ty := 1\n\t\tr = y\n\t}\n\tassert r == 1\n}\n", "proved"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

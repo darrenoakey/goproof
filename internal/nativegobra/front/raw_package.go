@@ -112,7 +112,8 @@ func GobraPackageClause(name string, src []byte) (string, error) {
 // Type errors of the package are returned as *RawTypeErrors, one at the site
 // of every definition and every use, as Gobra reports them. Anything else that
 // stops the verification, including a type error in an imported package, is an
-// ordinary error. Every function the verifier knows is named PACKAGE.NAME.
+// ordinary error. An import that names no package is returned as *RawParseErrors
+// where Gobra calls it a parser error. Every function the verifier knows is named PACKAGE.NAME.
 func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program, error) {
 	if len(sources) == 0 {
 		return nil, fmt.Errorf("native front: package has no file")
@@ -131,10 +132,18 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 		return orShared(sources, options, nil, err)
 	}
 	if err := L.link(main); err != nil {
+		var broken *pkgBroken
+		if errors.As(err, &broken) {
+			return nil, broken.rejected()
+		}
 		return orShared(sources, options, nil, err)
 	}
 	main.loading = false
 	if len(main.issues) != 0 {
+		// What was refused may have more errors, so the list is not complete.
+		if at, what, ok := main.refused(); ok {
+			return orShared(sources, options, nil, unsupported(main.at(at), "%s", what))
+		}
 		return nil, &RawTypeErrors{issues: slices.Clone(main.issues)}
 	}
 	p, err := L.lower(main)
@@ -181,10 +190,10 @@ type pkgConst struct {
 	file *pkgFile
 	pos  token.Pos
 	name string
-	expr ast.Expr // nil for a constant without a value
-	typ  string   // int or bool, or "" when untyped
-	kind string   // int or bool, once evaluated; "cycle" for a member of a cycle
-	bad  bool     // reported: no value, not a constant, or of another type
+	expr ast.Expr
+	typ  string // int or bool, or "" when untyped
+	kind string // int or bool, once evaluated, or what pkgCheck.value says
+	bad  bool   // its value is not modelled
 	num  *big.Int
 	b    bool
 }
@@ -201,6 +210,13 @@ type pkgFunc struct {
 	outside   string // why the function is outside the fragment, when it is; set once
 	outsideAt token.Pos
 	run       *jumpRun // set while the function is lowered
+	signed    bool     // its parameters and results were read
+	// raw_flow_forms.go sets the rest: the variables that := declares, the body
+	// that is run, the functions that it calls and where the results of a call go.
+	declared map[*ast.Ident]bool
+	body     *ast.BlockStmt
+	calls    []*pkgFunc
+	targets  map[*ast.CallExpr][]*ast.Ident
 }
 
 type pkgFile struct {
@@ -275,10 +291,14 @@ func (L *pkgLoader) parse(p *pkgPackage, name string, src []byte) (*pkgFile, err
 	}
 	for _, t := range ts {
 		switch t.tok {
-		case token.IMPORT, token.CONST, token.PERIOD, token.STRING, token.EOF:
+		case token.IMPORT, token.CONST, token.PERIOD, token.STRING, token.EOF, token.SWITCH, token.CASE, token.DEFAULT,
+			token.MUL_ASSIGN, token.QUO_ASSIGN, token.REM_ASSIGN:
 			continue
 		}
-		if !jumpTokens[t.tok] || t.tok == token.IDENT && !jumpClauses[t.lit] && t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) {
+		if t.tok == token.IDENT && strings.HasPrefix(t.lit, flowPrefix) {
+			return nil, unsupported(t.pos, "name %s is reserved", t.lit)
+		}
+		if !jumpTokens[t.tok] || t.tok == token.IDENT && !jumpClauses[t.lit] && t.lit != "true" && t.lit != "false" && t.lit != "_" && !gobraIdentifier(t.lit) {
 			return nil, unsupported(t.pos, "token %s is outside the package fragment", t.tok)
 		}
 	}
@@ -324,39 +344,11 @@ func (L *pkgLoader) parse(p *pkgPackage, name string, src []byte) (*pkgFile, err
 	return f, nil
 }
 
-// gobraImportPath admits a relative import path of plain identifiers separated
-// by single slashes, as the upstream tests use them.
-func gobraImportPath(text string) bool {
-	if len(text) < 3 || text[0] != '"' || text[len(text)-1] != '"' {
-		return false
-	}
-	for _, e := range strings.Split(text[1:len(text)-1], "/") {
-		if !gobraIdentifier(e) {
-			return false
-		}
-	}
-	return true
-}
-
 // link resolves every import of p and of every package it reaches, then
 // collects the names of p and resolves every use of them.
 func (L *pkgLoader) link(p *pkgPackage) error {
-	for _, f := range p.files {
-		for _, imp := range f.imports {
-			q, err := L.imported(imp.path)
-			if err != nil {
-				return err
-			}
-			imp.pkg = q
-			if imp.name == "" {
-				imp.name = q.name
-			}
-			if imp.name == "." {
-				f.dots = append(f.dots, imp)
-			} else {
-				f.named[imp.name] = append(f.named[imp.name], imp)
-			}
-		}
+	if err := L.resolve(p); err != nil {
+		return err
 	}
 	p.own, p.consts, p.funcs = map[string][]pkgOwner{}, map[string]*pkgConst{}, map[string][]*pkgFunc{}
 	for _, f := range p.files {
@@ -368,17 +360,14 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 				}
 				for _, s := range x.Specs {
 					v := s.(*ast.ValueSpec)
-					if len(v.Values) > 1 {
-						return unsupported(f.lane.at(v.Pos()), "a constant has one value")
+					if len(v.Values) != 1 || len(v.Names) != 1 { // without a value, it repeats the one above
+						return unsupported(f.lane.at(v.Pos()), "a constant declaration without exactly one name and one value")
 					}
 					for _, n := range v.Names {
 						if !gobraIdentifier(n.Name) {
 							return unsupported(f.lane.at(n.Pos()), "constant name %q", n.Name)
 						}
-						c := &pkgConst{file: f, pos: n.Pos(), name: n.Name}
-						if len(v.Values) == 1 {
-							c.expr = v.Values[0]
-						}
+						c := &pkgConst{file: f, pos: n.Pos(), name: n.Name, expr: v.Values[0]}
 						if v.Type != nil {
 							id, ok := v.Type.(*ast.Ident)
 							if !ok || id.Name != "int" && id.Name != "bool" {
@@ -405,11 +394,9 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 		return fmt.Errorf("native front: package %s has more than %d functions", p.name, maxPkgFunctions)
 	}
 	(&pkgCheck{p: p}).run()
-	for _, f := range p.files {
-		for _, imp := range f.imports {
-			if imp.pkg != p && len(imp.pkg.issues) != 0 {
-				return fmt.Errorf("import %q: package %s has type errors: %s", imp.path, imp.pkg.name, (&RawTypeErrors{issues: imp.pkg.issues}).Error())
-			}
+	for _, f := range p.files { // before any error is reported: Gobra has one here too
+		if err := f.lane.inRange(f.file, func(e ast.Expr) *big.Int { return f.constantNamed(p, e) }); err != nil {
+			return err
 		}
 	}
 	slices.SortStableFunc(p.issues, func(a, b RawTypeDiagnostic) int { return a.Position.Offset - b.Position.Offset })
@@ -439,27 +426,37 @@ func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 			}
 			gobra = gobra || strings.HasSuffix(n, ".gobra")
 		}
+		if strings.Contains("/"+filepath.ToSlash(d)+"/", "/testdata/") {
+			return nil, fmt.Errorf("import %q: Gobra ignores files below testdata", ipath)
+		}
 		if !gobra {
-			return nil, fmt.Errorf("import %q: %s has no .gobra file", ipath, d)
+			return nil, &pkgUnresolved{fmt.Sprintf("import %q: %s has no file of a package", ipath, d)}
 		}
 		dir = d
 		break
 	}
 	if dir == "" {
-		return nil, fmt.Errorf("import %q: no package below the include directories", ipath)
+		if slices.Contains(gobraStubs, ipath) {
+			return nil, fmt.Errorf("import %q: a stub of Gobra's, which is not read", ipath)
+		}
+		return nil, &pkgUnresolved{fmt.Sprintf("import %q: no directory of this name below the include directories", ipath)}
 	}
 	if p, ok := L.pkgs[dir]; ok {
 		if p.loading {
-			return nil, fmt.Errorf("import %q: import cycle", ipath)
+			return nil, &pkgBroken{} // a cycle
 		}
 		return p, nil
 	}
 	p := &pkgPackage{dir: dir, loading: true}
 	L.pkgs[dir] = p
-	sources, _, err := ReadGobraDir(dir)
+	sources, clauses, err := ReadGobraDir(dir)
 	if err != nil {
 		delete(L.pkgs, dir)
 		return nil, fmt.Errorf("import %q: %v", ipath, err)
+	}
+	if slices.ContainsFunc(clauses, func(c string) bool { return c != clauses[0] }) {
+		delete(L.pkgs, dir)
+		return nil, &pkgUnresolved{fmt.Sprintf("import %q: %s has files of different packages", ipath, dir)}
 	}
 	if err := L.read(p, sources); err != nil {
 		delete(L.pkgs, dir)
@@ -467,7 +464,7 @@ func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 	}
 	if err := L.link(p); err != nil {
 		delete(L.pkgs, dir)
-		return nil, fmt.Errorf("import %q: %v", ipath, err)
+		return nil, fmt.Errorf("import %q: %w", ipath, err)
 	}
 	p.loading = false
 	return p, nil
