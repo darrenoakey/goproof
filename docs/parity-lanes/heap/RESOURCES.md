@@ -2,20 +2,23 @@
 
 **Status: written, not compiled.** Nothing here has run. Every signature is
 this lane's commitment, kept exactly in `F/raw_heap_*.go` after the hold.
-Where a signature differs from `../INTEGRATION.md` (`60ab695`),
+Where a rule differs from `../INTEGRATION.md` (`bc71592`, §3 and §4),
 `../frontend/LOWERING.md` (`86ff7b4`) or `../solver/API.md` (`6e21d97`),
-those hold and this page is wrong: tell this lane.
+those hold and this page is wrong: tell this lane. This revision replaces
+five rules of `32d33c2` that would have proved false programs; each is marked
+**[corrected]** and pinned by a control.
 
 Semantics are read from upstream `d2c5af5` `src/main/scala/viper/gobra`:
 `frontend/Desugar.scala`; `translator/encodings/combinators/{LeafTypeEncoding,
 TypeEncoding}.scala`, `typeless/MemoryEncoding.scala`,
 `structs/SharedStructComponent.scala`, `preds/PredEncoding.scala`;
 `reporting/{VerifierError,DefaultErrorBackTranslator}.scala`. Earlier finished
-work is reused, not redone: `docs/parity-permissions`, `72390f7`
-(per-field accounting and havoc), `V/heap/amount.go`.
+work is reused, not redone: `docs/parity-permissions`, `72390f7`,
+`V/heap/amount.go`.
 
-Package `front`, files `raw_heap_*.go`. `heap` owns amounts, locations and
-access; `abstraction` owns what a predicate means and uses §7.
+Package `front`, files `raw_heap_*.go`. `heap` owns amounts, locations,
+chunks and the loop operations. `abstraction` owns what a predicate means
+and builds its own chunks (§7).
 
 ## 1. Amounts
 
@@ -24,343 +27,305 @@ A permission amount is an exact rational plus an unknown positive part.
 ```go
 // raw_heap_amount.go
 type HeapAmount struct { // immutable
-	r    *logic.Term // RatSort term: Σ coeff·param + const; nil only for the wildcard
-	wild bool
+	t    *logic.Term // RatSort term: the exact part
+	wild *logic.Term // RatSort constant for `_`: nil when there is no wildcard part
 }
 
-func HeapFull() HeapAmount                            // 1, writePerm
-func HeapNone() HeapAmount                            // 0, noPerm
-func HeapFraction(b *logic.Builder, n, d int64) HeapAmount // n/d as a closed term
-func HeapOfTerm(t *logic.Term) (HeapAmount, error)    // a RatSort term from typing; error if the sort is wrong
-func HeapWildcard() HeapAmount                        // `_`: unknown positive part, no number
+func HeapFull() HeapAmount                                 // 1, writePerm
+func HeapNone() HeapAmount                                 // 0, noPerm
+func HeapFraction(b *logic.Builder, n, d int64) HeapAmount // n/d, a closed term; d must not be 0
+func HeapOfTerm(t *logic.Term) (HeapAmount, error)         // a RatSort term from typing; error on the wrong sort
 
-func (a HeapAmount) Term() *logic.Term                // the exact part; for a wildcard, its lower bound (see below)
-func (a HeapAmount) IsZero() bool
-func (a HeapAmount) IsPositive() bool                 // exact > 0, or wild
-func (a HeapAmount) IsFull() bool                     // exact == 1 and not wild, decided syntactically
-func (a HeapAmount) Add(b HeapAmount) HeapAmount      // terms added; wild if either is
-func (a HeapAmount) Sub(d HeapAmount) HeapAmount      // what is left after giving away d (§4 rule 3)
+// HeapWildcardPart is `_` taken from a location that holds h: a fresh
+// RatSort constant c with the fact 0 < c < h recorded where it is created.
+// h is the amount held before the wildcard was taken, so the remainder is
+// known to be h - c > 0 only when h has a positive exact part. [corrected]
+func HeapWildcardPart(b *logic.Builder, h HeapAmount) (HeapAmount, *logic.Term /* the fact 0 < c < h */)
+
+func (a HeapAmount) Term() *logic.Term  // the whole amount as one RatSort term (exact + wild)
+func (a HeapAmount) IsZero() bool       // decided only when closed
+func (a HeapAmount) IsPositive() bool   // decided only when closed
+func (a HeapAmount) IsFull() bool       // decided only when closed
+func (a HeapAmount) Add(b HeapAmount) HeapAmount
+func (a HeapAmount) Sub(d HeapAmount) HeapAmount
 func (a HeapAmount) String() string
 ```
 
 - An amount that mentions a ghost `perm` parameter is a **linear term over
-  `RatSort`** (`p`, `p/2`, `1/2 + q`), exactly what the solver lane defines.
-  `heap` never evaluates it; comparisons of open amounts are obligations
-  (§4, `REQUESTS.md`).
-- `HeapFraction(n, 0)` is **not** an amount and not an error value: typing
-  reports `contract_not_well_formed:division_by_zero` at the clause before an
-  amount exists. `HeapFraction` must not be called with `d == 0`; doing so
-  panics, which is a bug in this lane.
-- **Closed amounts are decided now; open ones are obligations.**
-  `closed := a.wild == false && len(params) == 0`. For a closed amount,
-  `IsPositive`, `IsFull` and `Covers` are exact over the rationals. For an
-  open amount they return `false`, and the caller must discharge the
-  obligation instead (§4).
-- A wildcard's `Term()` is a fresh `RatSort` constant `c` with the fact
-  `0 < c` recorded where the wildcard was inhaled; `Sub` of an exact `d` from
-  a wildcard leaves `{exact: 0, wild: true}`, an unknown remainder of which
-  nothing of known size is left. This is `72390f7`'s rule and upstream
-  `fields/wildcard-simple2`.
+  `RatSort`**, as `solver/API.md` defines. `heap` never evaluates it.
+- **Closed means decided now; open means an obligation.** An amount is closed
+  when `Term()` has no free constant that stands for a parameter or a
+  wildcard. `IsZero`, `IsPositive`, `IsFull` are exact for closed amounts and
+  return `false` for open ones; the caller must then record the obligation
+  (§4).
+- `HeapFraction(n, 0)` must not be called. Typing reports
+  `contract_not_well_formed:division_by_zero` at the clause first.
+- There is **no `Covers` and no `Possible` on amounts**: whether a demand can
+  be met is a question about the whole store (§3, §4), because what is held
+  is a sum over every chunk that may be the same location.
 
-```go
-// Covers: can d be taken from a? Decided only for closed a and d.
-func (a HeapAmount) Covers(d HeapAmount) bool
-// Possible: may one location hold this much at all? Closed only; false for open.
-func (a HeapAmount) Possible() bool // exact < 1, or exact == 1 and not wild
-```
-
-`Covers` follows `guard.PermissionCovers`: an exact `d` is covered iff
-`a.exact >= d.exact`; a wildcard `d` is covered iff `a.IsPositive()`. So `1/2`
-covers `_`, and `_` never covers `1/2`. **Named resources have no `Possible`**
-(§7): upstream predicate instances are unbounded.
-
-## 2. Locations and the store
+## 2. Locations
 
 ```go
 // raw_heap_loc.go
-type HeapRef struct { // immutable: a pointer value as a term
-	t *logic.Term // Opaque sort (Ref) when the solver lane has it; else an IntSort cell id
-}
+type HeapRef struct { t *logic.Term } // Opaque("Ref"); nil is HeapNilRef()
 func HeapNilRef() HeapRef
 func (r HeapRef) Term() *logic.Term
-func (r HeapRef) IsNil() bool // syntactic nil only; `p == nil` for a formal is an obligation
+func (r HeapRef) IsNil() bool // syntactic nil only; `p == nil` for a formal is a term
 
-type HeapLoc struct { // immutable; one addressable cell. Equality: all three fields equal.
+type HeapLoc struct { // immutable
 	Ref   HeapRef
-	Field string    // "" for *p and a[i]; a field name for p.f
+	Field string      // "" for *p and a[i]; a field name for p.f
 	Index *logic.Term // nil, or an IntSort term for a[i]
 }
-
-// HeapStore is the heap lane's jumpStore under key "heap". Immutable: every
-// operation returns a new *HeapStore; none mutates.
-type HeapStore struct { /* unexported */ }
-func (s *HeapStore) key() string // every location, named resource, value symbol and havoc, in a canonical order
 ```
 
-Aliasing is not a property of a `HeapLoc`. Two formals may be the same cell,
-so `p` and `q` are distinct `HeapLoc`s with `Ref` terms that the solver may
-prove equal. `HeapStore` keeps one entry per syntactic `HeapLoc` and records,
-per exhale, the obligation `ref_a != ref_b ==> held_a >= d` **for each pair
-that may alias**. That is the existing engine's per-layout enumeration,
-expressed as solver obligations instead of a fixed partition, so it is not
-limited to three pointers.
+Equality of two locations is **equality of their terms**, never of syntax
+(`INTEGRATION.md` §3). `p` and `q` are different `HeapLoc` values whose `Ref`
+terms the facts may prove equal. The store never enumerates aliasing
+layouts; it records one obligation per demand that ranges over every chunk
+(§3).
 
-## 3. Holding, inhaling, exhaling
-
-Each returns the new store. A failure carries the Gobra id (§6); nothing is
-mutated on failure.
+## 3. The store: a list of chunks
 
 ```go
 // raw_heap_store.go
-
-// Hold is what the store currently holds at loc. A location never mentioned
-// holds HeapNone().
-func (s *HeapStore) Hold(loc HeapLoc) HeapAmount
-
-// Value is the value term at loc, for a read. ok is false when the value is
-// not known (permission was lost and never re-established): the read is then
-// a permission failure at Load, never a made-up constant.
-func (s *HeapStore) Value(loc HeapLoc) (t *logic.Term, ok bool)
-
-// Inhale adds amount to loc and, if the amount is positive, sets its value
-// to v (a nil v keeps the current value; a fresh havoc symbol when there is
-// none). Total: it never fails. What requires, inhale, fold, allocation and
-// a callee's ensures acc do.
-func (s *HeapStore) Inhale(loc HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore
-
-// Exhale removes amount from loc, in the order of §4. On failure it returns
-// the store unchanged and a failure whose GobraID is set from site. The
-// caller records it with r.check / r.stop. What ensures, exhale, unfold and
-// a call's requires do.
-func (s *HeapStore) Exhale(loc HeapLoc, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
-
-// Split takes amount out of loc and returns it as a resource to hand on.
-// It is Exhale followed by wrapping; it fails as Exhale does.
-func (s *HeapStore) Split(loc HeapLoc, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapResource, *HeapFailure)
-
-// Join puts a resource back: Inhale of its amount at its location, keeping
-// the current value (a value is never restored by a join, §5).
-func (s *HeapStore) Join(r *HeapResource) *HeapStore
-
-type HeapResource struct { /* opaque */ }
-func (r *HeapResource) Loc() HeapLoc
-func (r *HeapResource) Amount() HeapAmount
-
-// Checked reports whether every location's total is Possible. A store with
-// a location over full permission is inconsistent (§8): nothing proved from
-// it counts and no refutation from it is a witness.
-func (s *HeapStore) Checked() (ok bool, at HeapLoc)
-```
-
-### Through the frontend's registry
-
-The `Inhale` and `Exhale` of `LOWERING.md` are what `heap` registers for
-`acc`. The executor hands each conjunct from left to right; `heap` does the
-rest.
-
-```go
-// raw_heap_lower.go — registered by feAddLowering("heap", ...) for the keys
-// "call:acc", "form:&" (address), "sel:field", "index:array", "index:slice",
-// "star:deref", "lit:pointer" (new / &T{}), "stmt:acc".
-Inhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState
-Exhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState, reason string, at token.Position) (jumpState, bool)
-```
-
-- `acc(&x.f, p)` exhales `Exhale(HeapLoc{ref(x), "f", nil}, p, site, at)`.
-  `acc(&x.f)` is `p = 1`. `acc(p)` for a pointer formal is `acc(&*p)`.
-- The `reason` string the integrator passes is the `V/gobra_error.go` key for
-  the site (`"assertion: acc requires positive permission"`); `heap` records
-  the obligation under exactly that reason, so the table stays the
-  integrator's. New pairs are listed in `REQUESTS.md`.
-- `Values["call:acc"]` does not exist: `acc` is never a Boolean value. An
-  `acc` in a place the executor does not route through `Exhale`/`Inhale` is
-  refused by typing.
-
-## 4. Exhale: the exact rule, in this order
-
-For `Exhale(loc, d)` at site `S`:
-
-1. **Well-formedness of `d`** was checked by typing (`p >= 0`; a possibly
-   negative amount is `contract_not_well_formed:negative_permission_error` at
-   the clause, `HeapSiteContract`). Not repeated here.
-2. **Nil.** Obligation `!loc.Ref.IsNil()` under the path's facts, reason
-   `S.nil` of §6. A failure ends the path with `…:assertion_error`.
-   Upstream: `Deref` of a shared location asserts `null != Ref` before any
-   permission is looked at.
-3. **Permission.** For closed `d` and a closed held amount: `Covers`. For
-   every open amount, or every other location `m` whose `Ref` may equal
-   `loc.Ref` (same `Field`, equal `Index`), the obligation is
-   `ref_loc == ref_m ==> held_m_after >= d`, reason `S.perm`. Permission is
-   removed from a **working copy** left to right, so a second demand on the
-   same cell sees the first's remainder: `acc(x,1/2) && acc(x,1/2)` from a
-   full `x` succeeds and leaves nothing (`fields-fail1`).
-4. **Havoc.** When the remainder is not positive, the value becomes a fresh
-   symbol (§5). A remainder that is a wildcard stays positive.
-
-`Exhale(HeapNone())` succeeds and havocs nothing: `acc(x, noPerm)` is `true`.
-`Exhale(_)` from exactly `0` fails permission (`wildcard-fail1` is the write
-case). **A write needs `IsFull` or the obligation `held == 1`**, because
-upstream's shared assignment is `exhale Footprint[loc](FullPerm)` with
-`AssignmentError`: `_` never allows a write, and neither does a full amount
-inhaled after the value was havocked.
-
-## 5. What is havocked when permission is lost
-
-`72390f7`, which is Silicon's executor semantics:
-
-- A value is known **only while some permission is held**. An exhale that
-  leaves `!IsPositive()` replaces the value by a fresh unconstrained symbol
-  `$heap-havoc-N`. A later inhale does **not** restore it: `fields-fail1`
-  reads `x.val` after two calls taking `1/2` each and fails
-  `permission_error`; getting permission back never gives back the value.
-- **Read**: `IsPositive()` suffices (`1/2`, `1/4`, `_`). **Write**: full.
-- **A wildcard keeps reading across a havoc**, and what it reads is the havoc
-  symbol: `wildcard-simple2` keeps `x.val == 42` over a loop only because the
-  invariant re-states it.
-- **Fold** havocs nothing (it exhales body locations *to* the instance, whose
-  value it keeps in the named resource's snapshot, §7). **Unfold** havocs
-  only what its exhale of the instance lost.
-- **A modular call** havocs each location whose kept amount is not positive,
-  *before* the callee's pure ensures are assumed, and inhales the callee's
-  `ensures acc` after. Old-state values are captured before the havoc (§9).
-- **A loop with invariants** havocs what §10's `Forget` says, never more.
-- Countermodels print havoc symbols as `$heap-havoc-N (module summary, not
-  concrete execution)`; they are never a concrete witness.
-
-## 6. What a failed exhale reports
-
-The Gobra id is `<localId of the site>:<reason id>`, from
-`VerifierError.id = (localId :: reasons.map(_.id)).mkString(":")` and
-`DefaultErrorBackTranslator` (`InsufficientPermission` → `permission_error`,
-`AssertionFalse` → `assertion_error`).
-
-```go
-// raw_heap_failure.go
-type HeapSite uint8
-const (
-	HeapSiteAssert HeapSite = iota + 1 // assert, and the assert of an rvalue read
-	HeapSiteAssign                     // *p = v, p.f = v, a[i] = v
-	HeapSiteLoad                       // *p, p.f, a[i] as an rvalue
-	HeapSitePre                        // a call's requires, at the call
-	HeapSitePost                       // ensures, at the function
-	HeapSiteExhaleStmt                 // exhale (...)
-	HeapSiteFold
-	HeapSiteUnfold
-	HeapSiteInvariant                  // loop invariant: well-formed, established, preserved
-)
-type HeapSitePhase uint8
-const (
-	HeapPhaseNil        HeapSitePhase = iota + 1 // the nil check failed
-	HeapPhasePermission                          // not enough held
-)
-type HeapFailure struct {
-	Site   HeapSite
-	Phase  HeapSitePhase
-	At     token.Position
-	Held   HeapAmount
-	Wanted HeapAmount
+type HeapChunk struct { // immutable
+	Loc    HeapLoc     // a location; or
+	Inst   *HeapInst   // a predicate instance; exactly one of Loc, Inst is set
+	Amount HeapAmount
+	Value  *logic.Term // nil when no value is known
 }
-// GobraID is what upstream prints, or "" for a combination it never reports.
-func (f *HeapFailure) GobraID() string
-// Reason is the V/gobra_error.go key the obligation was recorded under.
-func (f *HeapFailure) Reason() string
-```
-
-| Site | localId | `Phase == Permission` | `Phase == Nil` |
-|---|---|---|---|
-| `Assign` | `assignment_error` | `assignment_error:permission_error` | `assignment_error:assertion_error` |
-| `Load` | `load_error` | `load_error:permission_error` | `load_error:assertion_error` |
-| `Assert` | `assert_error` | `assert_error:permission_error` | `assert_error:assertion_error` |
-| `Pre` | `precondition_error` | `precondition_error:permission_error` | `precondition_error:assertion_error` |
-| `Post` | `postcondition_error` | `postcondition_error:permission_error`* | `postcondition_error:assertion_error` |
-| `ExhaleStmt` | `exhale_error` | `exhale_error:permission_error` | `exhale_error:assertion_error` |
-| `Fold` | `fold_error` | `fold_error:permission_error` | `fold_error:assertion_error` |
-| `Unfold` | `unfold_error` | `unfold_error:permission_error` | — |
-| `Invariant` | `invariant_not_well_formed` / `invariant_establishment_error` / `invariant_preservation_error` | `…:permission_error` | `…:assertion_error` |
-
-\* The corpus is inconsistent here: `perm-fail1` test1 annotates a bare
-`postcondition_error` for `ensures acc(i, 1)` against `3/4` held, while
-`fields-fail1` and `wildcard-simple1` annotate `assert_error:permission_error`
-for the same reason at an `assert`. **The annotation wins**: for `Post` the
-reason is dropped only when the fixture's annotation says so; `GobraID`
-returns the full id and the review lane compares against the annotation. If a
-fixture disagrees, `REQUESTS.md` records it for `review`.
-
-Deciding fixtures: `fields-fail1` line 33 `assert false` is
-`assert_error:assertion_error`; line 16, after permission is gone, is
-`assert_error:permission_error`. A nil dereference is always
-`…:assertion_error`, never `…:permission_error`. A **pure** false clause is
-`…:assertion_error`. A contract amount that divides by zero is
-`contract_not_well_formed:division_by_zero` at the clause (line exact,
-column not); a Boolean operand is a `type_error` (`fields-fail2`); these come
-from typing, never from `HeapFailure`.
-
-## 7. Opaque named resources (predicate instances)
-
-The same accounting under a different key. `abstraction` builds the key and
-owns what it means; `heap` never looks inside.
-
-```go
-// raw_heap_named.go
-type HeapNamed struct { // immutable; equality: name and syntactically equal args
+type HeapInst struct { // built by abstraction; heap treats it as opaque
 	Name string
 	Args []*logic.Term
 }
-func (s *HeapStore) HoldNamed(n HeapNamed) HeapAmount
-func (s *HeapStore) InhaleNamed(n HeapNamed, amount HeapAmount, body *HeapSnapshot) *HeapStore
-func (s *HeapStore) ExhaleNamed(n HeapNamed, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
-func (s *HeapStore) SplitNamed(n HeapNamed, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapResource, *HeapFailure)
-func (s *HeapStore) JoinNamed(r *HeapResource) *HeapResource
+
+type HeapStore struct { /* unexported: an ordered list of chunks */ }
+func (s *HeapStore) key() string        // every chunk, in a canonical order; nothing left out
+func (s *HeapStore) Chunks() []HeapChunk // for a consumer's own obligations
+func HeapEmpty() *HeapStore             // holds nothing
+
+// Held is the amount held at l: Σ over chunks Ite(same(m, l), amount(m), 0),
+// where same(m, l) is equality of the Ref terms, equal Field, and equal
+// Index terms. [corrected]
+func (s *HeapStore) Held(l HeapLoc) *logic.Term
+func (s *HeapStore) HeldInst(i HeapInst) *logic.Term // equality of Name and of every argument term
+
+// Add returns a store with one more chunk. It never merges, never checks and
+// never fails: an amount over one is recorded, and §8 reports it.
+func (s *HeapStore) Add(c HeapChunk) *HeapStore
+
+// Remove returns the store without every chunk whose location is term-equal
+// to l, for a write (§3 of INTEGRATION.md: a write removes every chunk equal
+// to l and adds one with the new value).
+func (s *HeapStore) Remove(l HeapLoc) (*HeapStore, []HeapChunk /* removed, with their amounts */)
 ```
 
-- `fold acc(P(e), p)`: abstraction exhales the body's locations, each with
-  amount `p·(body amount)` at `HeapSiteFold`; then `InhaleNamed(P(e), p,
-  snapshot-of-those-values)`. `unfold` is the reverse: `ExhaleNamed` at
-  `HeapSiteUnfold`, then inhale each body location with its snapshot value.
-  A value is restored by an unfold **only** from the instance's snapshot,
-  which is why fold-then-unfold with some instance held throughout gives back
-  the same cell values, and with all of it given up gives only the body's
-  own facts (`abstraction/SEMANTICS.md`, "Facts survive in a held instance").
-- **No upper bound.** `Checked` ignores named resources: folding twice
-  succeeds when the body holds no permission and leaves two instances
-  (`SEMANTICS.md`, "Instances have no upper bound").
-- `P(x)` and `P(y)` are one instance when `x == y`. `HeapNamed` equality is
-  syntactic; the obligation `x == y ==> same key` is abstraction's to
-  record (it knows the args' sorts). `heap` treats distinct keys as distinct.
-- A named resource and a location never mix: the parameter types differ.
+A consumer never edits a chunk. It reads `Held` to build an obligation and
+`Add`/`Remove` to change the store.
+
+**Facts the store records with every exhale and inhale** (reason strings are
+the integrator's, `V/gobra_error.go`; new pairs are in `REQUESTS.md`):
+
+- `held(l) <= 1` for every location `l` the store has a chunk for.
+- `held(l) > 0 ==> !l.Ref.IsNil()`: every chunk with a positive amount at a
+  location carries the fact that its reference is not nil.
+- **Values.** For every two chunks with term-equal locations and positive
+  amounts: `value(m) == value(n)`. A fact, never something to forget.
+  [corrected]
+- Instances have **no upper bound** (`abstraction/SEMANTICS.md`: folding
+  twice with no permission in the body leaves two instances).
+
+## 4. Inhale and exhale
+
+Each returns a new store; nothing is mutated on failure.
+
+```go
+// Inhale adds one chunk: amount at l, with value v (nil keeps "no value"
+// known). Total. What requires, inhale, fold, allocation and a callee's
+// ensures acc do.
+func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore
+func (s *HeapStore) InhaleInst(i HeapInst, amount HeapAmount, body *HeapSnapshot) *HeapStore
+
+// Exhale removes amount from l. On failure the store is unchanged and the
+// failure carries the Gobra id. What ensures, exhale, unfold and a call's
+// requires do. write selects the write rule (held >= 1).
+func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
+func (s *HeapStore) ExhaleWrite(l HeapLoc, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
+func (s *HeapStore) ExhaleInst(i HeapInst, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
+```
+
+The exact rule for `Exhale(l, d)`, in this order:
+
+1. **Well-formedness of `d`** was checked by typing: `d >= 0`
+   (`contract_not_well_formed:negative_permission_error` at the clause) and
+   no division by zero.
+2. **Nil. [corrected]** `held(l) > 0 ==> !IsNil(l.Ref)` is a fact of every
+   chunk. So exhaling any positive `d` at a location whose reference is nil
+   can never be met: it is a **permission** failure, never a separate nil
+   check. Upstream: `acc(&c.val)` of a nil `c` is `fold_error:permission_error`
+   (`predicates/mpredicates-nil-receiver.gobra:35`), and Gobra's encoding of
+   `c.val` is a bare `FieldAccess(c, val)` with no null assert
+   (`enc/combinators/LeafTypeEncoding.scala:68-71`), so Viper fails it for
+   insufficient permission. **No fixture annotates a plain `*p` or `p.f`
+   through nil**, so this lane claims no id for that case beyond what rule
+   2 gives: `…:permission_error`. The one exception is an interface call on a
+   nil interface, `precondition_error:receiver_is_nil_error`
+   (`mpredicates-nil-receiver.gobra:99`, `issues/000408`), which is
+   `abstraction`'s.
+3. **Permission. One obligation, not one per pair.** [corrected]
+   `held(l) >= d`, with `held(l)` the §3 sum over every chunk that is
+   term-equal to `l`. With `acc(x,1/2) && acc(y,1/2) && x == y` the write
+   `*x = 1` is allowed, since `held(x) = 1/2 + 1/2 = 1`; and when `x` is held
+   fully, exhaling `acc(x)` does not fail because some `y` with nothing held
+   might equal `x`. `ExhaleWrite` is `held(l) >= 1`.
+4. **Working copy, left to right.** The exhale of a conjunction takes each
+   conjunct in order from a copy, so a second demand on the same location
+   sees the first's remainder: `acc(x,1/2) && acc(x,1/2)` from a full `x`
+   succeeds and leaves nothing (`fields-fail1`).
+5. **Removal.** Every chunk that is term-equal to `l` gives up its share,
+   in chunk order, until `d` is taken. A chunk that gives up everything
+   is removed; one that keeps a positive part keeps its value.
+6. **Havoc.** When no chunk for `l` is left with a positive amount, the
+   value of `l` is gone: a later `Inhale` without a value leaves it unknown
+   (§5).
+
+`Exhale(l, HeapNone())` succeeds and havocs nothing: `acc(x, noPerm)` is
+`true`. `Exhale(l, _)` from `held(l) == 0` fails permission
+(`fields-wildcard-fail1`, the write). **A wildcard demand `d = _` is the
+obligation `held(l) > 0`**, and what it removes is a fresh `c` with
+`0 < c < held(l)` (§1); what is left is `held(l) - c`, positive only if
+`held(l)` had a positive exact part. So `_` taken from `_` leaves nothing of
+known size but still reads (§5).
+
+## 5. Values and havoc
+
+`72390f7`, which is Silicon's executor semantics:
+
+- A value is known **only while some chunk at the location is positive**. An
+  exhale that leaves `held(l)` not positive removes every chunk's value; a
+  later inhale does **not** restore it. `fields-fail1` reads `x.val` after
+  two calls taking `1/2` each and fails `permission_error`; getting
+  permission back never gives back the value.
+- **Read**: `held(l) > 0`. **Write**: `held(l) >= 1`, then `Remove(l)` and
+  `Add({l, 1, new value})`.
+- **Two chunks, one value.** When frame and invariant both hold a positive
+  part of one location, their values are equal: a fact (§3), recorded
+  rather than forgotten. [corrected] This is `wildcard-simple2`: the
+  invariant re-states `x.val == 42`, and the frame's chunk for `x.val` is
+  related to it, so the loop keeps the value.
+- **A wildcard keeps reading across a havoc**, and reads the havoc symbol.
+- **A modular call** removes every given-away location's chunks with the
+  callee's requires, left to right, then inhales the callee's `ensures acc`
+  chunks with fresh values where nothing was kept. **There is no "never more
+  than was transferred" rule** [corrected]: that was a limit of the old
+  engine. A constructor's `ensures acc(&r, 1)` for a fresh result returns
+  new permission, and a callee may return more than a particular caller
+  gave. The old engine's `record call returned permissions exceed the
+  transferred permissions` goal is dropped from this lane; `fields-fail1`
+  and `wildcard-fail1` never needed it.
+- **A loop** havocs exactly what §6 step 2 says.
+- Countermodels print a havoc symbol as `$heap-havoc-N (module summary, not
+  concrete execution)`; it is never a concrete witness.
+
+## 6. Loops with invariants
+
+`INTEGRATION.md` §4, which holds. The executor calls these; each is pure.
+
+```go
+// raw_heap_loop.go
+func HeapEmpty() *HeapStore
+
+// Add returns a store with, at every location, the sum of what s and t hold,
+// and at every instance likewise. Values: where both have a chunk for one
+// location with positive amount, the rule on values (§3) is a fact and s's
+// value is kept; where only one has, that amount and value are kept; where
+// neither, nothing. Used ONLY to put the frame and the invariants together:
+// at the head, after the loop, and for a break's exit. [corrected]
+func (s *HeapStore) Add(t *HeapStore) *HeapStore
+
+// Fresh returns the store with every value replaced by a fresh symbol, every
+// amount kept. For the invariants when they are inhaled after the loop
+// (INTEGRATION.md §4 step 4: "inhaled with fresh values") and nowhere else.
+func (s *HeapStore) Fresh(b *logic.Builder, prefix string) *HeapStore
+```
+
+**No `Forget`, and no join of two paths.** [corrected] The executor forgets
+written variables and keeps paths apart; the store has nothing to forget
+because the body never sees the frame.
+
+The rule, with `S` the entry state, `F` the frame and `I` the invariants:
+
+1. **Establish.** `F, fail := S.Exhale(invariants…)`; a failure is
+   `invariant_establishment_error` at the invariant.
+2. **Body.** Starts from `I` alone: `HeapEmpty()` with the invariants
+   inhaled, values fresh. **Without `F`.** [corrected] A body that needs a
+   permission the invariants do not mention fails. With `x` held fully and
+   `*x == 1`, `for i := 0; i < n; i++ { *x = 2 }` whose invariant does not
+   mention `x` fails the write with `assignment_error:permission_error`.
+   Control `control-loop-without-frame`.
+3. **Preserve.** At the end of the body, **exhale the invariants from that
+   state alone**. [corrected] Not from `B.Add(I)`, which would always
+   succeed by adding what it then checks. A failure is
+   `invariant_preservation_error`.
+4. **After the loop.** The store is `F.Add(I.Fresh())`: the frame plus the
+   invariants with fresh values. The rule on values relates `F`'s chunk and
+   `I`'s chunk for one location, so a value the invariant states is known.
+   A `break` instead leaves with `F.Add(what it held at the break)`.
+
+**Two paths that meet are never added.** [corrected] Each held the
+permission in a different execution. With `requires acc(x, 1/2)`,
+`if b {} else {}`, then `*x = 1`: adding the paths would hold 1 and prove
+the write, which is false. The executor keeps paths apart; the store offers
+no path join. Control `control-paths-not-joined`.
+
+## 7. Predicate instances
+
+```go
+// raw_heap_named.go
+func (s *HeapStore) HeldInst(i HeapInst) *logic.Term
+func (s *HeapStore) InhaleInst(i HeapInst, amount HeapAmount, body *HeapSnapshot) *HeapStore
+func (s *HeapStore) ExhaleInst(i HeapInst, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
+func (s *HeapStore) SplitInst(i HeapInst, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapResource, *HeapFailure)
+func (s *HeapStore) JoinInst(r *HeapResource) *HeapStore // returns the store [corrected]
+```
+
+- An instance is held under **equality of its argument terms**, in this
+  store, not syntactic keys. [corrected] `requires holds(x) && x == y`,
+  `unfold holds(y)` succeeds: `HeldInst(holds(y))` sums the chunk for
+  `holds(x)` because `x == y` is a fact. The equality obligation is
+  `heap`'s; `abstraction` only names the instance.
+- `fold acc(P(e), p)`: `abstraction` exhales the body's locations, each with
+  `p·(body amount)` at `HeapSiteFold`, then `InhaleInst(P(e), p, snapshot of
+  those values)`. `unfold` is the reverse: `ExhaleInst` at `HeapSiteUnfold`,
+  then inhale each body location with its snapshot's value.
+- A value is restored by an unfold **only** from the instance's snapshot:
+  fold-then-unfold with some instance held throughout gives back the same
+  cell values; with all of it given up, only the body's own facts are known.
+- Instances have no upper bound (§3). A nil receiver is a permission
+  failure (§4 rule 2), except an interface call's `receiver_is_nil_error`,
+  which is `abstraction`'s.
 
 ## 8. Inconsistent stores
 
-`Inhale` past `Possible` is recorded, never truncated. `Checked` then fails
-at that location. From such a store no goal is proved (a contradiction proves
-everything), a refutation is not a counterexample, and the function is
-`unknown` with the heap's infeasible-entry flag set, as
-`Outcome.InfeasiblePureEntry` does for pure entries. An unsatisfiable
-`requires` is reported by the integrator's entry check
-(`INTEGRATION.md` §1), not by `heap`.
+`Add` past one is recorded, never truncated. The facts `held(l) <= 1` then
+make the path's assumptions unsatisfiable. From such a state no goal is
+proved, a refutation is not a counterexample, and the function is `unknown`.
+The integrator's entry check reports it (`INTEGRATION.md` §1: contradictory
+assumptions are never a proof); `heap` adds the `held(l) <= 1` facts and
+nothing more. Control `control-sum-above-full`.
 
 ## 9. Old and labelled states
 
 ```go
 // raw_heap_old.go
-type HeapSnapshot struct { /* immutable: per location, its value term if it was readable; per named key, its body snapshot */ }
-
-// Label captures the current values of every location and named resource that
-// is held with positive amount. The executor takes one at function entry (the
-// implicit label that `old` means in a postcondition), at `label L:`, and at
-// a loop head before its havoc.
+type HeapSnapshot struct { /* immutable: per location, its value if readable; per instance, its body snapshot */ }
 func (s *HeapStore) Label() *HeapSnapshot
-
-// Old reads loc's value as the snapshot saw it. ok is false when loc was not
-// readable then: `old(e)` needs permission from the requires only, so the
-// check is against the snapshot's amounts, not the current ones.
-func (o *HeapSnapshot) Old(loc HeapLoc) (t *logic.Term, ok bool)
-func (o *HeapSnapshot) OldNamed(n HeapNamed) (body *HeapSnapshot, held bool)
-
-// ReadOld is the rvalue `old(*p)` / `old(p.f)`: it records the nil and
-// permission obligations of the snapshot's state under reason, then gives
-// the term. The integrator's executor calls it for the feForm "old".
-func (s *HeapStore) ReadOld(o *HeapSnapshot, loc HeapLoc, reason string, at token.Position) (*logic.Term, *HeapFailure)
+func (o *HeapSnapshot) Old(l HeapLoc) (t *logic.Term, ok bool) // ok is false when held(l) was not positive in the snapshot
+func (o *HeapSnapshot) OldInst(i HeapInst) (body *HeapSnapshot, held bool)
+// ReadOld records the snapshot's held(l) > 0 obligation under reason, then gives the term.
+func (s *HeapStore) ReadOld(o *HeapSnapshot, l HeapLoc, reason string, at token.Position) (*logic.Term, *HeapFailure)
 ```
 
 Upstream desugars `old` in a postcondition to `LabeledOld(fresh, e)` with the
@@ -368,91 +333,118 @@ label placed before the proof body (`Desugar.functionMemberOrLitD`), so `old`
 in `ensures` always means function entry, also inside a loop's invariant.
 `old[L](e)` reads the snapshot taken at `label L:`. `old` in a `requires` is
 a `type_error` upstream; typing refuses it. A snapshot copies no amounts
-forward: after `Exhale` to zero, `Old` still gives the entry value if entry
-permission was positive, and the current `Hold` is unchanged.
+forward: after an exhale to zero, `Old` still gives the entry value if entry
+permission was positive.
 
-## 10. Loops with invariants: empty, join, forget
+## 10. What a failed exhale reports
 
-`INTEGRATION.md` §3. Viper's rule: exhale the invariants, keep what is left
-as the **frame**, run the body from an **empty** store plus the invariants,
-and continue from the **frame plus the invariants**. The executor calls these
-three; each is pure and total.
+The Gobra id is `<localId of the site>:<reason id>`
+(`VerifierError.id = (localId :: reasons.map(_.id)).mkString(":")`;
+`InsufficientPermission` → `permission_error`, `AssertionFalse` →
+`assertion_error`).
 
 ```go
-// raw_heap_loop.go
-
-// HeapEmpty is the store holding nothing, every value unknown.
-func HeapEmpty() *HeapStore
-
-// Join returns a store that holds, at each location, the amounts both hold
-// (summed), and knows a value only where both know it and the two agree.
-// Used for two purposes by the executor:
-//   - frame ⊔ invariants at the head, and at every exit;
-//   - two paths of the body that meet.
-// Locations or named keys present in one and absent in the other keep the
-// one amount and lose the value.
-func (s *HeapStore) Join(t *HeapStore) *HeapStore
-
-// Forget returns the store for the head of a loop whose condition and body
-// may assign the variables in written (by name, as loopWrites gives them)
-// and may write the locations in locs. For every location whose Ref, Field
-// base or Index is a written variable, the amount is kept and the value
-// becomes a fresh havoc symbol; every other location is unchanged. Named
-// resources are unchanged. Amounts are never forgotten: only what a write
-// can change is a value.
-func (s *HeapStore) Forget(written map[string]bool, locs []HeapLoc) *HeapStore
+// raw_heap_failure.go
+type HeapSite uint8
+const (
+	HeapSiteAssert HeapSite = iota + 1 // assert
+	HeapSiteAssign                     // *p = v, p.f = v, a[i] = v
+	HeapSiteLoad                       // seq(s), a read that is itself a permission check
+	HeapSitePre                        // a call's requires, at the call
+	HeapSitePost                       // ensures, at the function
+	HeapSiteExhaleStmt                 // exhale (...)
+	HeapSiteFold
+	HeapSiteUnfold
+	HeapSiteInvariant                  // an invariant: well-formed, established, preserved
+)
+type HeapFailure struct {
+	Site      HeapSite
+	At        token.Position
+	Held, Wanted HeapAmount
+}
+func (f *HeapFailure) GobraID() string // "" for a combination upstream never reports
+func (f *HeapFailure) Reason() string  // the V/gobra_error.go key
 ```
 
-Exact meaning, with `F` the frame (the entry store after exhaling the
-invariants), `I` the invariants inhaled into `HeapEmpty()`, `H` the head
-state, `B` a body exit state:
+| Site | id |
+|---|---|
+| `Assign` | `assignment_error:permission_error` |
+| `Load` | `load_error:permission_error` (`slices/slice-to-seq-fail1:8`) |
+| `Assert` | `assert_error:permission_error` (`fields-fail1:16,26`) |
+| `Pre` | `precondition_error:permission_error` |
+| `Post` | `postcondition_error:permission_error`* |
+| `ExhaleStmt` | `exhale_error:permission_error` |
+| `Fold` | `fold_error:permission_error` (`mpredicates-nil-receiver:35`) |
+| `Unfold` | `unfold_error:permission_error` |
+| `Invariant` | `invariant_not_well_formed:permission_error`, `invariant_establishment_error:…`, `invariant_preservation_error:…` |
 
-1. **Establish.** `F, fail := S.Exhale(invariants…)`; a failure is
-   `invariant_establishment_error` at the invariant.
-2. **Head.** `H = F.Join(I)`, then `H = H.Forget(loopWrites(x), locations the
-   body writes)`. `Forget` happens *after* the join, so an invariant's
-   `acc(&x.val, _) && x.val == 42` keeps the value 42 at the head: `I`
-   knows `x.val == 42`, `F` either knows 42 too or has lost permission, and
-   the join knows the value where both agree. This is `wildcard-simple2`:
-   the invariant re-states the value, so the loop keeps it.
-3. **Body.** Runs from `H` with the condition known. Its exits are `B`.
-4. **Preserve.** `B.Join(HeapEmpty().Inhale(invariants))` must cover the
-   invariants: the executor exhales them from `B` and the failure is
-   `invariant_preservation_error`.
-5. **Continue.** The exit state is `F.Join(I)`, not `B`: what the body
-   gained beyond the frame is dropped, what the frame kept is back. `B`'s
-   values for frame locations are *not* taken, which is why a caller after
-   the loop knows a value only through the invariant.
+Every failure of `Exhale` is `…:permission_error`: nil is a permission
+failure (§4 rule 2) [corrected]. A **pure** false clause is `…:assertion_error`
+(`fields-fail1:33`, `wildcard-simple1:22`). \* `perm-fail1` test1 annotates a
+bare `postcondition_error` for `ensures acc(i, 1)` against `3/4`; the
+annotation wins, and `REQUESTS.md` records it for `review`.
 
-`Join` is the only place where two stores meet, and it is **sound by
-construction for values**: it never invents a value a side did not know, and
-when the two sides disagree it forgets. It is *incomplete* for amounts: two
-paths holding `1/2` of the same cell each give `1` after the join, which is
-what Viper's join does; and two paths where one holds `_` and the other `1/2`
-give `1/2 + _`, which no write can use, as upstream.
+A contract amount that divides by zero is
+`contract_not_well_formed:division_by_zero` at the clause (`fields-fail3`); a
+Boolean operand is a `type_error` (`fields-fail2`). Both come from typing,
+never from `HeapFailure`.
 
-## 11. What consumers must do
+## 11. Through the frontend's registry
 
-- **Prove per layout** is no longer the consumer's job: `HeapStore` records
-  the aliasing obligations itself (§2). A consumer never enumerates layouts.
-- **Exhale a callee's requires in source order**, once per actual, from a
-  working copy. Two actuals that alias are charged twice, and the second
-  demand's obligation sees the first's remainder.
+The `Inhale` and `Exhale` of `LOWERING.md`, registered by
+`feAddLowering("heap", …)` for `"call:acc"`, `"form:&"`, `"sel:field"`,
+`"index:array"`, `"index:slice"`, `"star:deref"`, `"lit:pointer"`,
+`"stmt:acc"`:
+
+```go
+Inhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState
+Exhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState, reason string, at token.Position) (jumpState, bool)
+```
+
+- `acc(&x.f, p)` calls `Exhale` with the site the `reason` names; `heap`
+  records its obligation under exactly the `reason` the integrator passes,
+  so `V/gobra_error.go` stays the integrator's.
+- `acc` is never a Boolean value: there is no `Values["call:acc"]`.
+- The store is `jumpState.stores["heap"]`. It is put there by `heap`'s
+  `Inhale` of a `requires` and read by every later operation.
+
+## 12. What consumers must do
+
+- **Never add two paths.** The executor keeps them apart (§6).
+- **Never give the loop body the frame** (§6 step 2).
+- **Exhale a callee's requires in source order** from a working copy; two
+  actuals that alias are charged by the one `held >= d` obligation each.
 - **A `HeapFailure` at `Pre` refutes the caller** even when the callee is
   itself refuted, and the caller is proved again without the callee's pure
   ensures (`Function.WithoutEnsures`).
-- **Never inhale a callee's `ensures acc` before havocking the given-away
-  locations**, and never more than was transferred.
-- **Never substitute a constant for `Value(loc)` when `ok` is false.**
-- **Never use `Term()` of a wildcard to decide anything**: it is for the
-  solver's benefit under its recorded `0 < c` fact, and for printing.
-- **`key()` must leave nothing out.** The executor ends a path when a state
-  repeats, so a key that omits a location, a havoc symbol or a named key
-  makes a false proof. `raw_heap_loop_test.go` pins this with two stores
-  that differ in one havoc symbol and must have different keys.
+- **Never substitute a constant for an unknown value.**
+- **`key()` must leave nothing out**: every chunk, amount, value symbol and
+  instance argument. A key that omits one makes a false proof when the
+  executor ends a path at a repeated state. `raw_heap_loop_test.go` pins
+  this with two stores that differ in one havoc symbol.
 
-## 12. Lowering to the solver
+## 13. Controls
 
-The store's obligations are `*logic.Term` over `RatSort` and `Opaque` refs,
-sent through `smt.Check` whole (`INTEGRATION.md` §1). The exact obligations
-`heap` generates, each from a named fixture, are in `REQUESTS.md`.
+`controls/` holds this lane's own programs, each one rule, base
+`fields/simple1` unless said. Their expected outcome is this lane's reading
+of upstream; **no upstream run confirms them**, and the README says so.
+
+| Control | Rule | Expected |
+|---|---|---|
+| `alias-charge-once` | §4 rule 3: charged per cell, by term equality | `client` refuted, `assert_error:permission_error` at 18, only when `p == q` |
+| `nil-deref` | §4 rule 2 **[corrected]** | `read` refuted with `…:permission_error` at 16 (was `assertion_error`) |
+| `charged-twice` | §4 rule 4 | `client` refuted, `precondition_error:permission_error` at 17 |
+| `sum-above-full` | §8 | `over` unknown: inconsistent precondition |
+| `read-after-giveaway` | §5 | line 14 holds; line 17 `assert_error:permission_error` |
+| `loop-without-frame` **[new]** | §6 step 2 | the write `*x = 2` refuted, `assignment_error:permission_error` |
+| `paths-not-joined` **[new]** | §6 | the write after the `if` refuted, `assignment_error:permission_error` |
+| `frame-invariant-values` **[new]** | §3 values, §6 step 4 | `x.val == 1` known after the loop; the assert holds |
+| `wildcard-from-h` **[new]** | §1, §4 | after `acc(x, _)` from a full `x`, a write fails and a read holds |
+| `alias-sum-write` **[new]** | §4 rule 3 | with `acc(x,1/2) && acc(y,1/2) && x == y`, `*x = 1` is allowed |
+| `instance-args-equal` **[new]** | §7 | `requires holds(x) && x == y`; `unfold holds(y)` succeeds |
+
+## 14. Lowering to the solver
+
+Obligations are `*logic.Term` over `RatSort` and `Opaque` refs, sent through
+`smt.Check` whole (`INTEGRATION.md` §1). The exact obligations, each from a
+named fixture or control, are in `REQUESTS.md`.

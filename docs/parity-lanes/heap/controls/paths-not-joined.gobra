@@ -1,0 +1,13 @@
+// heap lane control (not an upstream file). Rule: INTEGRATION.md s4, two
+// paths that meet are never added. Each branch holds 1/2 in its own
+// execution; adding them would hold 1 and prove the write at line 11,
+// which is false. The write is refuted with assignment_error:permission_error.
+package pkg
+
+requires acc(x, 1/2)
+func join(x *int, b bool) {
+	if b {
+	} else {
+	}
+	*x = 1
+}

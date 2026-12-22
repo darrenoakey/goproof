@@ -1,0 +1,19 @@
+// heap lane control (not an upstream file). Rule: INTEGRATION.md s3 values
+// and s4 step 4. The frame keeps 1/2 of x.val and the invariant re-states
+// x.val == 1 for its own wildcard. After the loop the store is frame plus
+// invariants; the rule on values relates the two chunks, so x.val == 1 is
+// known and line 15 proves. Forgetting the value would leave it unknown.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+func loop(n int) {
+	x := &cell{1};
+	invariant 0 <= i && i <= n
+	invariant acc(&x.val, _) && x.val == 1
+	for i := 0; i < n; i++ {
+	}
+	assert x.val == 1
+}

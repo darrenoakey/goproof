@@ -1,0 +1,16 @@
+// heap lane control (not an upstream file). Rule: INTEGRATION.md s3, held is
+// a sum over term-equal locations. With 1/2 of x and 1/2 of y and x == y,
+// held(x) == 1 and the write *x = 1 is ALLOWED: line 12 must prove. A
+// verifier with pairwise obligations per name fails it; one that ignores
+// the equality allows the write without x == y (control alias-sum-write-noeq).
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(x, 1/2) && acc(y, 1/2)
+requires x == y
+func write(x *int, y *int) {
+	*x = 1
+}

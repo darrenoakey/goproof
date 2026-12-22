@@ -1,0 +1,10 @@
+// heap lane control (not an upstream file). Twin of alias-sum-write without
+// x == y. held(x) is 1/2 alone, so the write at line 9 is refuted with
+// assignment_error:permission_error. Together the two show the decision
+// turns on the equality fact, not on the names.
+package pkg
+
+requires acc(x, 1/2) && acc(y, 1/2)
+func write(x *int, y *int) {
+	*x = 1
+}

@@ -1,9 +1,10 @@
 // heap lane control (not an upstream file). Base: fields/simple1.
-// Two pointer formals that MAY alias; each callee demands 1/2 of a different
-// formal. When p == q the second demand must see the first's remainder, so
-// the call sequence fails with assert_error:permission_error at line 18 in
-// the aliased layout only, and holds when p != q. A verifier that charges per
-// name instead of per cell proves the aliased case falsely.
+// Two pointer formals that MAY alias. half takes 1/2 of p. When p == q the
+// chunks for p.val and q.val are one location, so held(q.val) is 1/2 after
+// the call: the read at line 19 is still allowed. Calling half on q too
+// (see alias-sum-write) is where the sum decides. A verifier that charges
+// per name and then reasons per name may either lose this or prove
+// alias-sum-write falsely.
 package pkg
 
 type cell struct{
