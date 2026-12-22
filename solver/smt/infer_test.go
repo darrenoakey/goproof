@@ -202,3 +202,22 @@ func TestQuantifiersAgainstEveryInterpretation(t *testing.T) {
 		t.Errorf("verdicts are one-sided or often unknown: %v", seen)
 	}
 }
+
+// Finding F24: matching went into a quantifier within a trigger, met its bound
+// variable, and left the builder with an error for every later query.
+func TestQuantifierWithinATrigger(t *testing.T) {
+	k := newKit()
+	i, j := k.Var("i", k.z), k.Var("j", k.z)
+	g := k.Func("g", []*logic.Sort{logic.BoolSort()}, k.z)
+	h := k.Func("h", []*logic.Sort{k.z, k.z}, k.z)
+	inner := func(i *logic.Term) *logic.Term {
+		return k.Apply(g, k.Forall([]*logic.Term{j}, nil, k.Le(k.Apply(h, i, j), k.Int(0))))
+	}
+	positive := k.Forall([]*logic.Term{i}, [][]*logic.Term{{inner(i)}}, k.Lt(k.Int(0), inner(i)))
+	a := ask(t, k.Builder, k.Lt(k.Int(0), inner(k.Int(3))), positive)
+	want(t, "no instance is found", a, smt.Unknown)
+	if a.Cause == smt.CauseInternal || a.Cause == smt.CauseInput {
+		t.Errorf("matching broke the query: %s: %s", a.Cause, a.Reason)
+	}
+	want(t, "the builder still serves other queries", ask(t, k.Builder, k.True()), smt.Holds)
+}

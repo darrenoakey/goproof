@@ -113,9 +113,10 @@ func (e *engine) match(p, g *logic.Term, by map[*logic.Term]*logic.Term) []map[*
 	return out
 }
 
-// matchTerm matches an application against exactly g.
+// matchTerm matches an application against exactly g. A quantifier matches
+// nothing: its body would bind variables to open terms.
 func (e *engine) matchTerm(p, g *logic.Term, by map[*logic.Term]*logic.Term) []map[*logic.Term]*logic.Term {
-	if p.Op() != g.Op() || p.Name() != g.Name() || !p.Sort().Equal(g.Sort()) || len(p.Args()) != len(g.Args()) {
+	if p.Op() == logic.OpForall || p.Op() != g.Op() || p.Name() != g.Name() || !p.Sort().Equal(g.Sort()) || len(p.Args()) != len(g.Args()) {
 		return nil
 	}
 	found := []map[*logic.Term]*logic.Term{by}
