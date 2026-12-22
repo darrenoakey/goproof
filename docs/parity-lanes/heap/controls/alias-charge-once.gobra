@@ -1,0 +1,22 @@
+// heap lane control (not an upstream file). Base: fields/simple1.
+// Two pointer formals that MAY alias; each callee demands 1/2 of a different
+// formal. When p == q the second demand must see the first's remainder, so
+// the call sequence fails with assert_error:permission_error at line 18 in
+// the aliased layout only, and holds when p != q. A verifier that charges per
+// name instead of per cell proves the aliased case falsely.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(&p.val, 1/2) && acc(&q.val, 1/2)
+requires p.val == 42 && q.val == 42
+func client(p *cell, q *cell) {
+	half(p)
+	assert q.val == 42
+}
+
+requires acc(&x.val, 1/2) && x.val == 42
+ensures acc(&x.val, 1/2)
+func half(x *cell) {}

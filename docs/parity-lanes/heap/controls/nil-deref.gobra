@@ -1,0 +1,15 @@
+// heap lane control (not an upstream file). Base: fields/simple1.
+// A pointer formal with no non-null requirement may be nil. Reading x.val
+// through nil fails the null check FIRST, so the id is
+// assert_error:assertion_error (line 16), never permission_error. A verifier
+// that only checks permission reports the wrong reason or proves it.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(&x.val, 1/2)
+func read(x *cell) {
+	assert x.val == 42
+}

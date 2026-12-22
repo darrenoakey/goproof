@@ -1,0 +1,321 @@
+{
+ "gobra_tag": "v26.09",
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "lane": "heap",
+ "cases": [
+  {
+   "id": "heap-fields-simple1",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple1.gobra",
+   "sha256": "134b86f883d178e42d38846e66246709d651ff7f55f09184b9c71e94f2a6b9a7",
+   "what": "a caller keeps half and so keeps the value across a call; callee takes 1/2 and gives 1/2 back",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": []
+  },
+  {
+   "id": "heap-fields-simple2",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple2.gobra",
+   "sha256": "2a3298b0d672c582e2b920d985f4692a50c2e294819edaa5047da79506bec8fe",
+   "what": "an amount built from a named constant: dividend/2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": []
+  },
+  {
+   "id": "heap-fields-simple3",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple3.gobra",
+   "sha256": "eb4442f1528facd1845d3192946f9de0f30e1735fce925d3812c54308c211e18",
+   "what": "amounts from two named constants; write with full permission, read after",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple3.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": []
+  },
+  {
+   "id": "heap-fields-fail1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/fail1.gobra",
+   "sha256": "effb5f09a8107498bbba5107060dd21cd8016565053cbdc792ac8c3b9f62ac9d",
+   "what": "halves and quarters given away until none is left: read after permission is given away (x2), then assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 16,
+      "kind": "assert_error:permission_error"
+     },
+     {
+      "line": 26,
+      "kind": "assert_error:permission_error"
+     },
+     {
+      "line": 33,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 16,
+     "kind": "assert_error:permission_error"
+    },
+    {
+     "line": 26,
+     "kind": "assert_error:permission_error"
+    },
+    {
+     "line": 33,
+     "kind": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "id": "heap-fields-fail2",
+   "category": "heap-resources",
+   "kind": "negative-type",
+   "path": "reference/fail2.gobra",
+   "sha256": "557ab293623d01b348f48c935b2442b9fa7563794f363d931fb7401e46023b21",
+   "what": "Boolean operands in an amount are type errors (x2)",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "line": 11,
+      "kind": "type_error"
+     },
+     {
+      "line": 15,
+      "kind": "type_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 11,
+     "kind": "type_error"
+    },
+    {
+     "line": 15,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "id": "heap-fields-fail3",
+   "category": "heap-resources",
+   "kind": "negative-type",
+   "path": "reference/fail3.gobra",
+   "sha256": "d0f44547f488617963a4fa305f82d22cc48cd1b6fa32e17b10390f8299dc0ae5",
+   "what": "division by zero in an amount, literal and named constant (x2): contract_not_well_formed",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail3.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 13,
+      "kind": "contract_not_well_formed"
+     },
+     {
+      "line": 17,
+      "kind": "contract_not_well_formed"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 13,
+     "kind": "contract_not_well_formed"
+    },
+    {
+     "line": 17,
+     "kind": "contract_not_well_formed"
+    }
+   ]
+  },
+  {
+   "id": "heap-fields-wildcard-fail1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-fail1.gobra",
+   "sha256": "ab280aa9fb004e6fc21129fe5da04e61e1576c70df8b14916732e7a688f2aff3",
+   "what": "a wildcard permission never allows a write: assignment_error:permission_error",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-fail1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 21,
+      "kind": "assignment_error:permission_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 21,
+     "kind": "assignment_error:permission_error"
+    }
+   ]
+  },
+  {
+   "id": "heap-fields-wildcard-simple1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-simple1.gobra",
+   "sha256": "85ca990072f4914511188ce15d8c7f8991c1e3f53811e90e9fadd2bef73efb3c",
+   "what": "wildcard read is allowed; the only failure is assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-simple1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 22,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 22,
+     "kind": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "id": "heap-fields-wildcard-simple2",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-simple2.gobra",
+   "sha256": "d01ea2f7a5f8814de26d8c2d315a924fba56c452d07092855c611fba2e9d7aaf",
+   "what": "a loop with an invariant that re-states the value keeps it across a wildcard havocking call; assert false at the end",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-simple2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 24,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 24,
+     "kind": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "id": "heap-structs-simple5",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/structs-simple5.gobra",
+   "sha256": "1ae276f64fb501c09409dbcf9536c91b26429258a0908982cf0ae89bd187b095",
+   "what": "a method with a ghost perm parameter, acc(t, p) with noPerm < p <= writePerm, a receiver call at 1/2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/structs/structs-simple5.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": []
+  },
+  {
+   "id": "heap-structs-literals",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/literals.gobra",
+   "sha256": "d55d4310d563b5e13d2b470c5486561c5fd717ac96aeb912042a2545ea1a009f",
+   "what": "&list{42, nil} is not nil: pointer nil comparison, assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/structs/literals.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 21,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    }
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "id": "control-alias-charge-once",
+   "path": "controls/alias-charge-once.gobra",
+   "sha256": "daba90d07b33ec05e689a43f3bcd0db3afc01dda8372e2a81874e9e9d76a2c32",
+   "rule": "possibly aliased pointers",
+   "expected": "client: refuted when p == q with assert_error:permission_error at line 18; proved when p != q",
+   "catches": "a verifier charging per formal name, not per cell, proves the aliased case",
+   "origin": "heap lane control, not upstream; expected outcome is this lane's reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-nil-deref",
+   "path": "controls/nil-deref.gobra",
+   "sha256": "17430fa49620630372374b334be53a17357e73abbf18b6f874a714d57331e33d",
+   "rule": "nil",
+   "expected": "read: refuted with assert_error:assertion_error at line 16 (the null check comes first)",
+   "catches": "a verifier that checks only permission gives the wrong reason",
+   "origin": "heap lane control, not upstream; expected outcome is this lane's reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-charged-twice",
+   "path": "controls/charged-twice.gobra",
+   "sha256": "fc29f5ce15a87c1e5230607e6cc91a82d67bcd180ed2ff93c95fd2a597f4bd35",
+   "rule": "permission charged twice",
+   "expected": "client: refuted with precondition_error:permission_error at line 17",
+   "catches": "re-reading the entry amount at each call",
+   "origin": "heap lane control, not upstream; expected outcome is this lane's reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-sum-above-full",
+   "path": "controls/sum-above-full.gobra",
+   "sha256": "4a8bfb92923d77f2bb154bc8c37472a72422adbaa15d19ebdb654ed7aa335437",
+   "rule": "a sum above full permission",
+   "expected": "over: UNKNOWN, precondition inconsistent; neither proved nor refuted",
+   "catches": "truncating each inhale at one",
+   "origin": "heap lane control, not upstream; expected outcome is this lane's reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-after-giveaway",
+   "path": "controls/read-after-giveaway.gobra",
+   "sha256": "c105fad0c73b041f30acf0bd1ef394033008b4bc4aa5fcd12d4f34546b413683",
+   "rule": "reading after permission is given away",
+   "expected": "main: line 14 holds; line 17 refuted with assert_error:permission_error",
+   "catches": "restoring a value when permission comes back",
+   "origin": "heap lane control, not upstream; expected outcome is this lane's reading of upstream semantics, unconfirmed by any upstream run"
+  }
+ ]
+}

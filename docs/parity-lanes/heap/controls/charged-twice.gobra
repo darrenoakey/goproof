@@ -1,0 +1,17 @@
+// heap lane control (not an upstream file). Base: fields/fail1, narrowed.
+// A callee takes 1/2 and gives nothing back. Called twice on one cell, the
+// second call's precondition is no longer met: precondition_error:permission_error
+// at line 17. A verifier that re-reads the entry amount per call proves it.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+func client(x *cell) {
+	take(x)
+	take(x)
+}
+
+requires acc(&x.val, 1/2)
+func take(x *cell) {}

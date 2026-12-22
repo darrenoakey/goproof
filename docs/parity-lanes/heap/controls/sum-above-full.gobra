@@ -1,0 +1,17 @@
+// heap lane control (not an upstream file). Base: perm-fail1 test1.
+// The requires give 1/2 + 1/2 + 1/4 of one cell: 5/4 > 1. Such a precondition
+// is inconsistent, so the body proves nothing and the function is UNKNOWN,
+// never proved and never refuted. A verifier that truncates each inhale at 1
+// treats this as a valid state.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(&x.val, 1/2)
+requires acc(&x.val, 1/2)
+requires acc(&x.val, 1/4)
+func over(x *cell) {
+	assert x.val == 42
+}
