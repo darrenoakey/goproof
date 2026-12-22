@@ -1,0 +1,198 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "matched-arrays-array-capacity-fail1",
+      "category": "arrays",
+      "path": "reference/arrays-array-capacity-fail1.gobra",
+      "sha256": "898742513a54077d1aac98fe4316cb3a208b3691bb57fa3d6bcae88d7986b679",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-capacity-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-arrays-array-index-fail8",
+      "category": "arrays",
+      "path": "reference/arrays-array-index-fail8.gobra",
+      "sha256": "97faf4aa0078f2006645fd8b233981da462e72e293fec186babc8c007bb2b576",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-fail8.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-arrays-array-length-fail1",
+      "category": "arrays",
+      "path": "reference/arrays-array-length-fail1.gobra",
+      "sha256": "aa3408eab143289a0c9acd5831b02ade2fa1944ffd697516402018e5d2b6829a",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-length-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-fields-wildcard-simple1",
+      "category": "fields",
+      "path": "reference/fields-wildcard-simple1.gobra",
+      "sha256": "85ca990072f4914511188ce15d8c7f8991c1e3f53811e90e9fadd2bef73efb3c",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-simple1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-global_consts-global-const-1",
+      "category": "global_consts",
+      "path": "reference/global_consts-global-const-1.gobra",
+      "sha256": "93df9fb5f8bc1618a1e60b31eb0c0b11a5393b9199ce94eedcbc1a05f35a2ea9",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/global_consts/global-const-1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-global_consts-global-const-5",
+      "category": "global_consts",
+      "path": "reference/global_consts-global-const-5.gobra",
+      "sha256": "2a4349804252cb05522188e7d241c382f128d51224e867e3a22247a06c5ef073",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/global_consts/global-const-5.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "matched-global_consts-global-const-6",
+      "category": "global_consts",
+      "path": "reference/global_consts-global-const-6.gobra",
+      "sha256": "b49e61602ffb3877ba9a13397a02798c0fe7fed421ed9ccce665e99265641a03",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/global_consts/global-const-6.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-integers-int-lit-bases-fail6",
+      "category": "integers",
+      "path": "reference/integers-int-lit-bases-fail6.gobra",
+      "sha256": "c911650c0884faad3b4702f6d84b3293a96434a3c400189f0ab0d25ab09f374e",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/integers/int-lit-bases-fail6.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-loops-loops-continue4",
+      "category": "loops",
+      "path": "reference/loops-loops-continue4.gobra",
+      "sha256": "03addc3239e3f5a767d29ecdabcafe70759e7ceb8382d7f7efb24c98e6487f13",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue4.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "matched-no_semicolons-structs-structs-simple3",
+      "category": "structs",
+      "path": "reference/no_semicolons-structs-structs-simple3.gobra",
+      "sha256": "f0031deaa40bf9f0d72eb77a60ca3abc09848bc2616235aa7d0e30daa13a63be",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/no_semicolons/structs/structs-simple3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-slices-slice-index-fail1",
+      "category": "slices",
+      "path": "reference/slices-slice-index-fail1.gobra",
+      "sha256": "79541b93630646893da81111df97ed7d6c02e3e7ee5a85e9f98a62f1481b0a9c",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/slices/slice-index-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assignment_error:permission_error",
+            "line": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "matched-issues-000044",
+      "category": "issues",
+      "path": "reference/issues-000044.gobra",
+      "sha256": "b49e61602ffb3877ba9a13397a02798c0fe7fed421ed9ccce665e99265641a03",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/issues/000044.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 7
+          }
+        ]
+      }
+    }
+  ]
+}

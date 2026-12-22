@@ -1,0 +1,2633 @@
+{
+ "cases": [
+  {
+   "name": "parity-fixtures/silicon.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/silicon.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "names": [
+    "--backend"
+   ]
+  },
+  {
+   "name": "parity-fixtures/carbon.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/carbon.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "names": [
+    "--backend"
+   ]
+  },
+  {
+   "name": "parity-fixtures/bitwise-operators-const-simple1.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/bitwise-operators-const-simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/bitwise-operators-const-fail1.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/bitwise-operators-const-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 11
+    },
+    {
+     "kind": "type_error",
+     "line": 15
+    },
+    {
+     "kind": "type_error",
+     "line": 19
+    },
+    {
+     "kind": "type_error",
+     "line": 23
+    },
+    {
+     "kind": "type_error",
+     "line": 27
+    },
+    {
+     "kind": "type_error",
+     "line": 31
+    },
+    {
+     "kind": "type_error",
+     "line": 35
+    },
+    {
+     "kind": "type_error",
+     "line": 39
+    },
+    {
+     "kind": "type_error",
+     "line": 43
+    },
+    {
+     "kind": "type_error",
+     "line": 49
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/integer_bitwise_rejected.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/integer_bitwise_rejected.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 10
+    },
+    {
+     "kind": "type_error",
+     "line": 17
+    },
+    {
+     "kind": "type_error",
+     "line": 24
+    },
+    {
+     "kind": "type_error",
+     "line": 31
+    },
+    {
+     "kind": "type_error",
+     "line": 38
+    },
+    {
+     "kind": "type_error",
+     "line": 45
+    },
+    {
+     "kind": "type_error",
+     "line": 52
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/bitwise-operators-fail1.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/bitwise-operators-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 12
+    },
+    {
+     "kind": "shift_precondition_error",
+     "line": 20
+    },
+    {
+     "kind": "shift_precondition_error",
+     "line": 28
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/bitwise-or-assign.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/bitwise-or-assign.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/overflow_int32.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/overflow_int32.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 22
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 31
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 43
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 49
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 62
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 67
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 77
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 89
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 96
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 103
+    }
+   ],
+   "options": {
+    "overflow": true,
+    "int32": true
+   }
+  },
+  {
+   "name": "parity-fixtures/overflow_int64.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/overflow_int64.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 18
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 25
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 32
+    }
+   ],
+   "options": {
+    "overflow": true,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/subexpression_overflow.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/subexpression_overflow.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 12
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 19
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 27
+    },
+    {
+     "kind": "integer_overflow_error",
+     "line": 41
+    }
+   ],
+   "options": {
+    "overflow": true,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/simple1.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/loops-ghost-simple1.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/loops-ghost-simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/forall-simple2.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/forall-simple2.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": []
+  },
+  {
+   "name": "parity-fixtures/unused-result.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/unused-result.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "precondition_error",
+     "line": 15
+    },
+    {
+     "kind": "precondition_error",
+     "line": 21
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-fixtures/defer-simple-01.gobra",
+   "args": [
+    "{docs}/parity-fixtures/reference/defer-simple-01.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/loops-break1.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/loops-break1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 11
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/loops-continue1.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/loops-continue1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/array-index-simple7.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/array-index-simple7.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/array-index-fail7.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/array-index-fail7.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assignment_error:seq_index_exceeds_length_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/loops-break2.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/loops-break2.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-expanded/loops-break-fail2.gobra",
+   "args": [
+    "{docs}/parity-expanded/reference/loops-break-fail2.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 25
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-index-simple4.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-index-simple4.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-ownership-simple1.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-ownership-simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-index-simple8.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-index-simple8.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-index-simple3.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-index-simple3.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-index-fail5.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-index-fail5.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-arrays/array-ownership-fail1.gobra",
+   "args": [
+    "{docs}/parity-arrays/reference/array-ownership-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-simple1.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-simple2.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-simple2.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-simple3.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-simple3.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-fail1.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:permission_error",
+     "line": 16
+    },
+    {
+     "kind": "assert_error:permission_error",
+     "line": 26
+    },
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 33
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-fail2.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-fail2.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 11
+    },
+    {
+     "kind": "type_error",
+     "line": 15
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-fail3.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-fail3.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "contract_not_well_formed",
+     "line": 13
+    },
+    {
+     "kind": "contract_not_well_formed",
+     "line": 17
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/fields-wildcard-fail1.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/fields-wildcard-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assignment_error:permission_error",
+     "line": 21
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/perm-simple1.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/perm-simple1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/perm-fail1.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/perm-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "postcondition_error",
+     "line": 9
+    },
+    {
+     "kind": "assignment_error",
+     "line": 19
+    },
+    {
+     "kind": "assignment_error",
+     "line": 27
+    },
+    {
+     "kind": "assignment_error",
+     "line": 35
+    },
+    {
+     "kind": "assignment_error",
+     "line": 42
+    },
+    {
+     "kind": "assert_error",
+     "line": 48
+    },
+    {
+     "kind": "assert_error",
+     "line": 54
+    },
+    {
+     "kind": "assert_error",
+     "line": 60
+    },
+    {
+     "kind": "assert_error",
+     "line": 68
+    },
+    {
+     "kind": "assert_error",
+     "line": 74
+    },
+    {
+     "kind": "assert_error",
+     "line": 79
+    },
+    {
+     "kind": "assert_error",
+     "line": 84
+    },
+    {
+     "kind": "assert_error",
+     "line": 89
+    },
+    {
+     "kind": "assert_error",
+     "line": 94
+    },
+    {
+     "kind": "postcondition_error",
+     "line": 105
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/structs-simple3.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/structs-simple3.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 21
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/tutorial-permissions.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/tutorial-permissions.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/shared-index-simple.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/shared-index-simple.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/shared-index-impl-error.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/shared-index-impl-error.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assignment_error:permission_error",
+     "line": 17
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-permissions/shared-index-spec-error.gobra",
+   "args": [
+    "{docs}/parity-permissions/reference/shared-index-spec-error.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "invariant_not_well_formed:permission_error",
+     "line": 15
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue2.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue2.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue3.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue3.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue5.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue5.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label2.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label2.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label3.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label3.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label4.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label4.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label5.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label5.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-break-label1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-break-label1.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-fail2.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-fail2.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "invariant_preservation_error",
+     "line": 14
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-fail3.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-fail3.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 24
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-fail4.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-fail4.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 20
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-break-label-fail2.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-break-label-fail2.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 15
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label-fail2.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label-fail2.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error",
+     "line": 28
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-break-fail1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-break-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 8
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-fail1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 8
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-break-label-fail1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-break-label-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/loops-continue-label-fail1.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/loops-continue-label-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-loops/duplicate-labels.gobra",
+   "args": [
+    "{docs}/parity-loops/reference/duplicate-labels.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 8
+    },
+    {
+     "kind": "type_error",
+     "line": 10
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/arrays-array-capacity-fail1.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/arrays-array-capacity-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/arrays-array-index-fail8.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/arrays-array-index-fail8.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 10
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/arrays-array-length-fail1.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/arrays-array-length-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 9
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/fields-wildcard-simple1.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/fields-wildcard-simple1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 22
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/global_consts-global-const-1.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/global_consts-global-const-1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 11
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/global_consts-global-const-5.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/global_consts-global-const-5.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/global_consts-global-const-6.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/global_consts-global-const-6.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 7
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/integers-int-lit-bases-fail6.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/integers-int-lit-bases-fail6.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 8
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/loops-loops-continue4.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/loops-loops-continue4.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/no_semicolons-structs-structs-simple3.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/no_semicolons-structs-structs-simple3.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assert_error:assertion_error",
+     "line": 21
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/slices-slice-index-fail1.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/slices-slice-index-fail1.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assignment_error:permission_error",
+     "line": 8
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "parity-matched/issues-000044.gobra",
+   "args": [
+    "{docs}/parity-matched/reference/issues-000044.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 7
+    }
+   ],
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "proof",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "functions": {
+    "next": "proved"
+   },
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "proof with CRLF line ends",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\r\n\r\nrequires n >= 0\r\nensures r == n + 1\r\nfunc next(n int) (r int) {\r\n\tfor i := 0; i < 1; i++ {\r\n\t}\r\n\treturn n + 1\r\n}\r\n"
+   }
+  },
+  {
+   "name": "proof of a file with a space in its name",
+   "args": [
+    "{tmp}/my file.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "files": {
+    "my file.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "refuted postcondition",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "postcondition_error",
+     "line": 4
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 2\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "functions": {
+    "next": "refuted"
+   }
+  },
+  {
+   "name": "refuted callee and undecided caller",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "assignment_error:permission_error",
+     "line": 8
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\ntype cell struct { val int }\n\nrequires acc(&x.val, _)\nensures acc(&x.val, _)\nfunc bad(x *cell) {\n\tx.val = 0\n}\n\nfunc main() {\n\tx := &cell{4}\n\tbad(x)\n\tassert x.val == 4\n}\n"
+   },
+   "functions": {
+    "bad": "refuted",
+    "main": "undecided"
+   }
+  },
+  {
+   "name": "type error",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "type_error",
+     "line": 4
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\nfunc f(n int) {\n\tcontinue\n}\n"
+   }
+  },
+  {
+   "name": "requires that cannot hold",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n < 0 && n > 0\nensures false\nfunc f(n int) {\n\tfor i := 0; i < n; i++ {\n\t}\n}\n"
+   },
+   "functions": {
+    "f": "undecided"
+   }
+  },
+  {
+   "name": "no time to decide",
+   "args": [
+    "-solve-timeout",
+    "1ns",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "integers are unbounded by default",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "options": {
+    "overflow": false,
+    "int32": false
+   }
+  },
+  {
+   "name": "overflow by option",
+   "args": [
+    "-overflow",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 5
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "options": {
+    "overflow": true,
+    "int32": false
+   }
+  },
+  {
+   "name": "overflow with two dashes",
+   "args": [
+    "--overflow",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 5
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   }
+  },
+  {
+   "name": "overflow asked for in the file",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 6
+    }
+   ],
+   "files": {
+    "a.gobra": "// ##(--overflow)\npackage p\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "options": {
+    "overflow": true,
+    "int32": false
+   }
+  },
+  {
+   "name": "in-file option at the end of a line",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 5
+    }
+   ],
+   "files": {
+    "a.gobra": "package p // see ##(--overflow)\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   }
+  },
+  {
+   "name": "64-bit int holds it",
+   "args": [
+    "-overflow",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 0,
+   "verdict": "proved",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires x <= 2147483647\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   }
+  },
+  {
+   "name": "32-bit int does not",
+   "args": [
+    "-overflow",
+    "-int32",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 6
+    }
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires x <= 2147483647\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "options": {
+    "overflow": true,
+    "int32": true
+   }
+  },
+  {
+   "name": "options of file and command line are joined",
+   "args": [
+    "-int32",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "kind": "integer_overflow_error",
+     "line": 7
+    }
+   ],
+   "files": {
+    "a.gobra": "// ##(--overflow)\npackage p\n\nrequires x <= 2147483647\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "options": {
+    "overflow": true,
+    "int32": true
+   }
+  },
+  {
+   "name": "int32 alone",
+   "args": [
+    "-int32",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "int32"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file -I ./",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "-I"
+   ],
+   "files": {
+    "a.gobra": "// ##(-I ./)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --backend SILICON",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--backend"
+   ],
+   "files": {
+    "a.gobra": "// ##(--backend SILICON)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --hyperMode on",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--hyperMode"
+   ],
+   "files": {
+    "a.gobra": "// ##(--hyperMode on)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --disableNL",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--disableNL"
+   ],
+   "files": {
+    "a.gobra": "// ##(--disableNL)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --nooverflow",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--nooverflow"
+   ],
+   "files": {
+    "a.gobra": "// ##(--nooverflow)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --overflow=true",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--overflow=true"
+   ],
+   "files": {
+    "a.gobra": "// ##(--overflow=true)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file --int32 --chop 3",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--chop"
+   ],
+   "files": {
+    "a.gobra": "// ##(--int32 --chop 3)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "in-file -i b.gobra",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "-i"
+   ],
+   "files": {
+    "a.gobra": "// ##(-i b.gobra)\npackage p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "option --backend SILICON",
+   "args": [
+    "--backend",
+    "SILICON",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "backend"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -I .",
+   "args": [
+    "-I",
+    ".",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "I"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --include .",
+   "args": [
+    "--include",
+    ".",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "include"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --z3Exe z3",
+   "args": [
+    "--z3Exe",
+    "z3",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "z3Exe"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --hyperMode on",
+   "args": [
+    "--hyperMode",
+    "on",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "hyperMode"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --packageTimeout 9s",
+   "args": [
+    "--packageTimeout",
+    "9s",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "packageTimeout"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --parseOnly",
+   "args": [
+    "--parseOnly",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "parseOnly"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --noVerify",
+   "args": [
+    "--noVerify",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "noVerify"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --config gobra.json",
+   "args": [
+    "--config",
+    "gobra.json",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "config"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --chop 2",
+   "args": [
+    "--chop",
+    "2",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "chop"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --eraseGhost",
+   "args": [
+    "--eraseGhost",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "eraseGhost"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option --disableNL",
+   "args": [
+    "--disableNL",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "disableNL"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -dir .",
+   "args": [
+    "-dir",
+    ".",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "dir"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -spec goproof.spec.json",
+   "args": [
+    "-spec",
+    "goproof.spec.json",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "spec"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -tags x",
+   "args": [
+    "-tags",
+    "x",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "tags"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -goos linux",
+   "args": [
+    "-goos",
+    "linux",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "goos"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -goarch arm64",
+   "args": [
+    "-goarch",
+    "arm64",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "goarch"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -cache x",
+   "args": [
+    "-cache",
+    "x",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "cache"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -mode report",
+   "args": [
+    "-mode",
+    "report",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "mode"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -precision full",
+   "args": [
+    "-precision",
+    "full",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "precision"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -frobnicate",
+   "args": [
+    "-frobnicate",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "frobnicate"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option -i",
+   "args": [
+    "-i",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "-i"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "option after the file",
+   "args": [
+    "{tmp}/a.gobra",
+    "-overflow"
+   ],
+   "exit": 2,
+   "names": [
+    "-overflow"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nensures r == x + 1\nfunc bump(x int) (r int) {\n\treturn x + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "solve-timeout 0s",
+   "args": [
+    "-solve-timeout",
+    "0s",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "solve-timeout"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "solve-timeout -1s",
+   "args": [
+    "-solve-timeout",
+    "-1s",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "solve-timeout"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "solve-timeout 61s",
+   "args": [
+    "-solve-timeout",
+    "61s",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "solve-timeout"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "solve-timeout soon",
+   "args": [
+    "-solve-timeout",
+    "soon",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "solve-timeout"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "no file",
+   "args": [],
+   "exit": 2,
+   "no_report": true
+  },
+  {
+   "name": "two files",
+   "args": [
+    "{tmp}/a.gobra",
+    "{tmp}/b.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "b.gobra"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n",
+    "b.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "missing file",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "a.gobra"
+   ]
+  },
+  {
+   "name": "a directory",
+   "args": [
+    "{tmp}"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "a directory named like a file",
+   "args": [
+    "{tmp}/d.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "d.gobra"
+   ],
+   "files": {
+    "d.gobra/a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "a Go file",
+   "args": [
+    "{tmp}/a.go"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "files": {
+    "a.go": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "a locked manifest",
+   "args": [
+    "{tmp}/goproof.spec.json"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "files": {
+    "goproof.spec.json": "{\"package\": \"p\", \"obligations\": []}"
+   },
+   "no_report": true
+  },
+  {
+   "name": "a Gobra job file",
+   "args": [
+    "{tmp}/gobra.json"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "files": {
+    "gobra.json": "{}"
+   },
+   "no_report": true
+  },
+  {
+   "name": "standard input",
+   "args": [
+    "-"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "no_report": true
+  },
+  {
+   "name": "a member by line",
+   "args": [
+    "{tmp}/a.gobra@5"
+   ],
+   "exit": 2,
+   "names": [
+    ".gobra"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "empty file",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": ""
+   }
+  },
+  {
+   "name": "no package clause",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "requires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "no functions",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n"
+   }
+  },
+  {
+   "name": "missing brace",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n"
+   }
+  },
+  {
+   "name": "cut-off clause",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == \nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "clause without a function",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n\nrequires true\n"
+   }
+  },
+  {
+   "name": "open comment",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n/* "
+   }
+  },
+  {
+   "name": "not text",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\u0000\u0001\u0002\n"
+   }
+  },
+  {
+   "name": "two statements run together",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1 n\n}\n"
+   }
+  },
+  {
+   "name": "an import",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nimport \"sync\"\n\nfunc f(m *sync.Mutex) { }\n"
+   }
+  },
+  {
+   "name": "a channel",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nfunc f(c chan int) {\n\tc <- 1\n}\n"
+   }
+  },
+  {
+   "name": "a map",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nfunc f() {\n\tm := map[int]int{1: 2}\n\tassert m[1] == 2\n}\n"
+   }
+  },
+  {
+   "name": "a goroutine",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n\nfunc g(n int) {\n\tgo next(n)\n}\n"
+   }
+  },
+  {
+   "name": "a predicate",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n\npred q(x *int) { acc(x) }\n"
+   }
+  },
+  {
+   "name": "assume",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\tassume false\n\treturn n + 1\n}\n"
+   }
+  },
+  {
+   "name": "one supported and one unsupported function",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n\nfunc g(s string) {\n}\n"
+   }
+  },
+  {
+   "name": "a function without a body",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n\nensures r == 0\nfunc g(n int) (r int)\n"
+   }
+  },
+  {
+   "name": "a promise without a body",
+   "args": [
+    "-overflow",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "errors": [],
+   "files": {
+    "a.gobra": "package p\n\nensures r == x + 1\npure func h(x int) (r int)\n\nensures r == x + 1\nfunc g(x int) (r int) {\n\treturn h(x)\n}\n"
+   }
+  },
+  {
+   "name": "a file above the size limit",
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "files": {
+    "a.gobra": {
+     "repeat": "// filler\n",
+     "times": 200000,
+     "then": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+    }
+   }
+  },
+  {
+   "name": "report over the input",
+   "args": [
+    "-report",
+    "{tmp}/a.gobra",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "report"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "report over the input by another path",
+   "args": [
+    "-report",
+    "{tmp}/./a.gobra",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "report"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "report that cannot be written",
+   "args": [
+    "-report",
+    "{tmp}/none/r.json",
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "names": [
+    "report"
+   ],
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "not raw: a.gobra",
+   "command": [],
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "not raw: check a.gobra",
+   "command": [
+    "check"
+   ],
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "not raw: gate a.gobra",
+   "command": [
+    "gate"
+   ],
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  },
+  {
+   "name": "not raw: lock a.gobra",
+   "command": [
+    "lock"
+   ],
+   "args": [
+    "{tmp}/a.gobra"
+   ],
+   "exit": 2,
+   "files": {
+    "a.gobra": "package p\n\nrequires n >= 0\nensures r == n + 1\nfunc next(n int) (r int) {\n\tfor i := 0; i < 1; i++ {\n\t}\n\treturn n + 1\n}\n"
+   },
+   "no_report": true
+  }
+ ]
+}
