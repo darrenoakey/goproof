@@ -674,13 +674,30 @@
   {
    "id": "control-two-fields-apart",
    "path": "controls/two-fields-apart.gobra",
-   "sha256": "b0112bb566529b05d1f37b11950251e5bbda02827247304051fd6ecdee3d491d",
-   "rule": "s3 one form for each cell with rev(field(p)) == p; integrator F22",
-   "expected": "POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds",
+   "sha256": "78e9e475fb456fdb631404fd20f9c6d12ddcd1ed9d1421e5e8cec4c37ff950a2",
+   "rule": "s3 one form for each cell; integrator F22",
+   "expected": "POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds. The fields differ through held <= 1 with 1 at each, not through the inverses",
    "catches": "a store that treats the two fields as one cell, or that forgets p.b on the write to p.a",
    "sites": {
     "write": 19,
     "assert": 20
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-slice-element-is-array-element",
+   "path": "controls/slice-element-is-array-element.gobra",
+   "sha256": "24f1108bb6da883cf40cf26d1a9be0cc0da3ac11117af7d9f9392f6d09822740",
+   "rule": "s3 a is always an array, never a slice; integrator fifth review",
+   "expected": "t := s[1:] at line 14 and t[0] = 5 at line 15 write s[1]: assert s[1] == 5 at line 16 PROVED; assert s[1] == 3 at line 17 (the old value) REFUTED: assert_error:assertion_error",
+   "catches": "elem over the slice itself: first(elem(t,0)) == t and first(elem(s,1)) == s prove the two cells different and prove the old value",
+   "sites": {
+    "make": 12,
+    "old": 13,
+    "t": 14,
+    "write": 15,
+    "new": 16,
+    "stale": 17
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }

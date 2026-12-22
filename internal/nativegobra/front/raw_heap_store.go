@@ -14,6 +14,7 @@ package front
 import (
 	"go/token"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/darrenoakey/goproof/solver/logic"
@@ -52,73 +53,96 @@ func (r HeapRef) IsNil() bool {
 
 // HeapLoc is one addressable cell: ONE reference term and the sort of the
 // cell's value. There is no field name and no index (INTEGRATION.md
-// section 3, "one form for each cell"; FINDINGS.md F22). `&p.f` is
-// Apply(field(T, f), p) and `&a[i]` is Apply(elem, a, i), functions into
-// Ref as in Gobra (SharedStructComponentImpl.scala, ArraysImpl.scala), so
-// `*x` and `p.f` are one cell when x == &p.f. HeapField and HeapElement
-// make those terms and return the facts that come with them.
+// section 3, "one form for each cell"; FINDINGS.md F22). Every pointer term
+// has sort Ref, and so do structs and arrays in memory: every function below
+// is over Ref. `&p.f` is Apply(field_i, p) and `&a[i]` is Apply(elem, a, i),
+// as in Gobra (SharedStructComponentImpl.scala, ArraysImpl.scala), so `*x`
+// and `p.f` are one cell when x == &p.f. HeapField and HeapElement make
+// those terms and return the facts that come with them.
 type HeapLoc struct {
 	Ref  HeapRef
 	Sort *logic.Sort // the sort of the cell's value; never nil
 }
 
-// heapFieldFunc is field_T_f: the reference of the f-th field of a struct
-// at p. Declared once per (sort arity, index) by Builder.Func, which fails
-// a second declaration with another signature, so the name is stable.
-func heapFieldFunc(b *logic.Builder, structSort *logic.Sort, index int) *logic.Func {
-	return b.Func("heap:field:"+structSort.String()+":"+itoa(index), []*logic.Sort{structSort}, heapRefSort())
+// heapFieldFunc is field_i: the reference of the i-th field of a struct at
+// p. One function for all struct types: every pointer has sort Ref, so one
+// is sound, and it is right for conversions between struct types. Declared
+// by Builder.Func, which fails a second declaration with another signature,
+// so the name is stable.
+func heapFieldFunc(b *logic.Builder, index int) *logic.Func {
+	return b.Func("heap:field:"+strconv.Itoa(index), []*logic.Sort{heapRefSort()}, heapRefSort())
 }
 
-// heapRevFunc is rev_T_f: the struct whose f-th field is at r.
-func heapRevFunc(b *logic.Builder, structSort *logic.Sort, index int) *logic.Func {
-	return b.Func("heap:rev:"+structSort.String()+":"+itoa(index), []*logic.Sort{heapRefSort()}, structSort)
+// heapRevFunc is rev_i: the struct whose i-th field is at r.
+func heapRevFunc(b *logic.Builder, index int) *logic.Func {
+	return b.Func("heap:rev:"+strconv.Itoa(index), []*logic.Sort{heapRefSort()}, heapRefSort())
 }
 
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var d []byte
-	for n > 0 {
-		d = append([]byte{byte('0' + n%10)}, d...)
-		n /= 10
-	}
-	return string(d)
-}
-
-// HeapField is `&p.f`: the reference of the f-th field of the struct at p.
+// HeapField is `&p.f`: the reference of the i-th field of the struct at p.
 // The facts returned are true of Gobra's encoding and are added where the
 // term is made (INTEGRATION.md section 3):
-//   - rev_T_f(field_T_f(p)) == p;
-//   - field_T_f(nil) == nil.
-func HeapField(b *logic.Builder, p HeapRef, structSort *logic.Sort, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term) {
-	ref := b.Apply(heapFieldFunc(b, structSort, index), p.t)
+//   - rev_i(field_i(p)) == p;
+//   - field_i(nil) == nil.
+func HeapField(b *logic.Builder, p HeapRef, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term) {
+	ref := b.Apply(heapFieldFunc(b, index), p.t)
+	nilRef := HeapNilRef(b).t
 	facts := []*logic.Term{
-		b.Eq(b.Apply(heapRevFunc(b, structSort, index), ref), p.t),
-		b.Implies(b.Eq(p.t, HeapNilRef(b).t), b.Eq(ref, HeapNilRef(b).t)),
+		b.Eq(b.Apply(heapRevFunc(b, index), ref), p.t),
+		b.Implies(b.Eq(p.t, nilRef), b.Eq(ref, nilRef)),
 	}
 	return HeapLoc{Ref: HeapRef{t: ref}, Sort: fieldSort}, facts
 }
 
-// HeapElement is `&a[i]`: the reference of the i-th element of the array or
-// slice a. The facts returned hold only within the bounds:
-//   - 0 <= i < len(a) ==> first(elem(a, i)) == a;
-//   - 0 <= i < len(a) ==> second(elem(a, i)) == i.
+// heapElemFunc, heapFirstFunc and heapSecondFunc are elem, first and second
+// over Ref, with elem taking an Int index. a is ALWAYS AN ARRAY in memory,
+// never a slice: s[i] is elem(sarray(s), soffset(s) + i) with the bounds of
+// the array (SlicesImpl.scala). s[1] and s[1:][0] are one cell; with the
+// slice itself in elem, first would prove them different, and writing one
+// then asserting the old value of the other would be proved (the
+// integrator's fifth review). Control slice-element-is-array-element.
+func heapElemFunc(b *logic.Builder) *logic.Func {
+	return b.Func("heap:elem", []*logic.Sort{heapRefSort(), logic.IntSort()}, heapRefSort())
+}
+
+func heapFirstFunc(b *logic.Builder) *logic.Func {
+	return b.Func("heap:first", []*logic.Sort{heapRefSort()}, heapRefSort())
+}
+
+func heapSecondFunc(b *logic.Builder) *logic.Func {
+	return b.Func("heap:second", []*logic.Sort{heapRefSort()}, logic.IntSort())
+}
+
+// HeapElement is `&a[i]` for an array a in memory: Apply(elem, a, i). The
+// facts returned hold only within the bounds, and a nil array has nil
+// elements; without the nil case the two together would be contradictory
+// for a == nil (INTEGRATION.md section 3):
+//   - a != nil && 0 <= i < len(a)  ==>  first(e) == a && second(e) == i;
+//   - a == nil                     ==>  e == nil.
 //
-// len is a term the caller supplies, since only it knows the collection.
-func HeapElement(b *logic.Builder, a, i, length *logic.Term, elemSort *logic.Sort, at token.Position) (HeapLoc, []*logic.Term, error) {
-	elem := b.Func("heap:elem", []*logic.Sort{a.Sort(), logic.IntSort()}, heapRefSort())
-	first := b.Func("heap:first", []*logic.Sort{heapRefSort()}, a.Sort())
-	second := b.Func("heap:second", []*logic.Sort{heapRefSort()}, logic.IntSort())
-	if length == nil || !length.Sort().Equal(logic.IntSort()) {
-		return HeapLoc{}, nil, unsupported(at, "an element needs the length of its array or slice")
+// length is len(a), a term the caller supplies since only it knows the array.
+// For a slice, the caller passes sarray(s), soffset(s) + i and the array's
+// length: HeapSliceElement does that.
+func HeapElement(b *logic.Builder, a HeapRef, i, length *logic.Term, elemSort *logic.Sort, at token.Position) (HeapLoc, []*logic.Term, error) {
+	if length == nil || !length.Sort().Equal(logic.IntSort()) || i == nil || !i.Sort().Equal(logic.IntSort()) {
+		return HeapLoc{}, nil, unsupported(at, "an element needs an Int index and the Int length of its array")
 	}
-	ref := b.Apply(elem, a, i)
-	inBounds := b.And(b.Le(b.Int(0), i), b.Lt(i, length))
-	return HeapLoc{Ref: HeapRef{t: ref}, Sort: elemSort}, []*logic.Term{
-		b.Implies(inBounds, b.Eq(b.Apply(first, ref), a)),
-		b.Implies(inBounds, b.Eq(b.Apply(second, ref), i)),
+	e := b.Apply(heapElemFunc(b), a.t, i)
+	nilRef := HeapNilRef(b).t
+	notNil := b.Not(b.Eq(a.t, nilRef))
+	inBounds := b.And(notNil, b.Le(b.Int(0), i), b.Lt(i, length))
+	return HeapLoc{Ref: HeapRef{t: e}, Sort: elemSort}, []*logic.Term{
+		b.Implies(inBounds, b.Eq(b.Apply(heapFirstFunc(b), e), a.t)),
+		b.Implies(inBounds, b.Eq(b.Apply(heapSecondFunc(b), e), i)),
+		b.Implies(b.Eq(a.t, nilRef), b.Eq(e, nilRef)),
 	}, nil
+}
+
+// HeapSliceElement is `&s[i]` for a slice s: the element of the ARRAY s is a
+// view of, at the offset plus i. sarray and soffset are the slice's array
+// and offset as Ref and Int terms; arrayLength is len(sarray(s)). It is
+// HeapElement on those, so s[1] and s[1:][0] are one cell.
+func HeapSliceElement(b *logic.Builder, sarray HeapRef, soffset, i, arrayLength *logic.Term, elemSort *logic.Sort, at token.Position) (HeapLoc, []*logic.Term, error) {
+	return HeapElement(b, sarray, b.Add(soffset, i), arrayLength, elemSort, at)
 }
 
 // HeapChunk is immutable: a location, an amount and a value. Value is nil
@@ -150,9 +174,16 @@ func (s *HeapStore) with(c []HeapChunk) *HeapStore { return &HeapStore{chunks: c
 
 // Goals are the obligations a caller must record, in order, before it uses
 // what an operation returned (FINDINGS.md F20: a duty that is only a
-// comment is a duty one forgotten call breaks). Each goal is a *logic.Term
-// of sort Bool; record them with r.check under the facts of the path.
+// comment is a duty one forgotten call breaks). Each is a *logic.Term of
+// sort Bool: record them with r.check under the facts of the path.
 type Goals []*logic.Term
+
+// HeapFacts are what an operation lets the caller ASSUME, because it made
+// them so (a fresh constant it chose, a term it built). They are never
+// checked: nothing proves `0 < c < h` of a fresh c. A fact recorded with
+// r.check would refute every wildcard, so Goals and HeapFacts are returned
+// separately and never in one list (INTEGRATION.md section 3, Amounts).
+type HeapFacts []*logic.Term
 
 // Inhale adds one chunk: amount at l, with value v. A chunk ALWAYS has a
 // value: v, or when v is nil one fresh constant of the cell's sort, made
@@ -160,12 +191,12 @@ type Goals []*logic.Term
 // chunk is negative, and everything rests on that. What requires, inhale,
 // fold, allocation and a callee's ensures acc do. (Not Add: Go has no
 // overloading, and add is the store's join for a loop's frame.)
-func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) (*HeapStore, Goals) {
+func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) (*HeapStore, Goals, HeapFacts) {
 	if v == nil {
 		v = s.freshValue(l)
 	}
 	out := s.with(append(slices.Clip(s.chunks), HeapChunk{Loc: l, Amount: amount, Value: v}))
-	return out, Goals{s.NonNegative(amount)}
+	return out, Goals{s.NonNegative(amount)}, nil
 }
 
 // heapOf is the store under "heap" in s, and whether it is there. A missing
@@ -237,7 +268,7 @@ func alive(c *HeapChunk) bool {
 // acc(x, 3/4), leaves exactly 1/4. (A first draft matched chunks by location
 // and set both to 1/4, then both to 0: 1/2 was left. Integrator's review;
 // F3.) The site names the Gobra error, for failure(site, "permission_error").
-func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goals Goals) {
+func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goals Goals, facts HeapFacts) {
 	goals = Goals{s.NonNegative(amount), s.b.Le(amount.t, s.Held(l).t)}
 	out := make([]HeapChunk, 0, len(s.chunks))
 	still := amount.t
@@ -249,7 +280,7 @@ func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal
 			out = append(out, nc)
 		}
 	}
-	return s.with(out), goals
+	return s.with(out), goals, nil
 }
 
 // Write is a store through l: every chunk at l gets amount 0 and keeps its
@@ -257,7 +288,7 @@ func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal
 // with the new value, so held(l) is exactly 1 afterwards, whatever else was
 // at l. The goals, in order, are `0 <= 1` (trivial, for uniformity) and the
 // write rule held(l) >= 1, evaluated before the write. [F3]
-func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goals Goals) {
+func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goals Goals, facts HeapFacts) {
 	full := HeapFull(s.b)
 	goals = Goals{s.NonNegative(full), s.b.Le(full.t, s.Held(l).t)}
 	out := make([]HeapChunk, 0, len(s.chunks)+1)
@@ -272,7 +303,7 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goals
 	if value == nil {
 		value = s.freshValue(l)
 	}
-	return s.with(append(out, HeapChunk{Loc: l, Amount: full, Value: value})), goals
+	return s.with(append(out, HeapChunk{Loc: l, Amount: full, Value: value})), goals, nil
 }
 
 // Read gives the value at l for a read. It makes ONE fresh constant v of
@@ -396,25 +427,32 @@ func (s *HeapStore) key() string {
 // empty is the store that holds nothing (jumpStore).
 func (s *HeapStore) empty() jumpStore { return HeapEmpty(s.b) }
 
-// add is the store that holds what both s and other do, and the facts that
-// follow from holding both in one execution (jumpStore). Only a frame is
-// added, never another path (INTEGRATION.md section 4). The sum is the two
-// lists: Held ranges over every chunk by term equality, so a location both
-// hold is already summed. The facts are section 3 for the result, with the
-// value rule on each chunk's OWN amount: the frame's chunk for a location
-// the loop gave away has amount 0 and keeps its old value only for the
-// frame, so it is related to nothing.
+// Sum is the store that holds what both s and other do, and the facts that
+// follow from holding both in one execution. Only a frame is added, never
+// another path (INTEGRATION.md section 4). The sum is the two lists: Held
+// ranges over every chunk by term equality, so a location both hold is
+// already summed. The facts are section 3 for the result, with the value
+// rule on each chunk's OWN amount: the frame's chunk for a location the
+// loop gave away has amount 0 and keeps its old value only for the frame,
+// so it is related to nothing. This is the whole of add, with no executor:
+// the tests call it, and add is its jumpStore face.
+func (s *HeapStore) Sum(b *logic.Builder, other *HeapStore) (*HeapStore, []*logic.Term) {
+	sum := s.with(append(slices.Clip(s.chunks), other.chunks...))
+	return sum, sum.Facts(b)
+}
+
+// add is jumpStore's join of a frame with what a body leaves. The facts
+// come back as conditions for the executor to know.
 func (s *HeapStore) add(r *jumpRun, other jumpStore) (jumpStore, []sliceBool) {
 	o, ok := other.(*HeapStore)
 	if !ok {
 		r.stop(unsupported(token.NoPos, "the heap store was added to a store of another lane"))
 		return s, nil
 	}
-	sum := s.with(append(slices.Clip(s.chunks), o.chunks...))
-	b := r.logic()
-	var facts []sliceBool
-	for _, f := range sum.Facts(b) {
-		facts = append(facts, termBool(f))
+	sum, facts := s.Sum(r.logic(), o)
+	var known []sliceBool
+	for _, f := range facts {
+		known = append(known, termBool(f))
 	}
-	return sum, facts
+	return sum, known
 }
