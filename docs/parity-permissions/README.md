@@ -73,3 +73,9 @@ verifier. It holds the expected outcome of every function in `perm-simple1` and
 with the verdict, line and error id of the first failure. Those are decided
 exactly over the rationals for every aliasing of the pointers. A program whose
 `requires` cannot hold is expected to be `unknown`, never proved.
+
+`oracle/record_oracle.json`, from `oracle/record_oracle.py`, does the same for
+struct permissions, shared struct variables and methods. It was committed before
+the verifier supported them. It holds the expected outcome of every function in
+`structs-simple3` and `tutorial-permissions`, and 320 generated programs. Many of
+those reassign a parameter, which must not change what a contract means.
