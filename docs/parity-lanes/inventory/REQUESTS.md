@@ -1,6 +1,6 @@
 # Requests of the inventory lane
 
-All three were read from source, and so were the fixes. Nothing was run. All are for `integrator`.
+The first three were read from source, and so were the fixes. Nothing was run. They are for `integrator`.
 
 | # | Where | Finding | State |
 |---|---|---|---|
@@ -8,4 +8,16 @@ All three were read from source, and so were the fixes. Nothing was run. All are
 | 2 | `F/raw_jump.go`, `checkStatement` | A call statement `bar()` was refused since `d061b02`; the pinned `unqualified_import/functions/main1.gobra` would have become undecided | fixed, `74df938` |
 | 3 | `V/dependencies.go`, `NewProver`; `F/calls.go`, `validateCallDAG` | Functions were keyed by package clause and name, last one wins: an imported `main.f` could stand in for the root's `main.f` | fixed, `f75ff7c` |
 
-No request is open.
+## From `KEYS.md`
+
+Read from the lanes at the commits that `KEYS.md` names. The counts are there too.
+
+| # | To | Finding |
+|---|---|---|
+| 4 | `integrator` | No document gives the typing of `acc(e)` for a location to a lane. `form:acc` exists only for predicates and assertions. Proposed: `heap`, which has its lowering |
+| 5 | `frontend` | `raw_fe_walk.go` refuses every form with `Extra`, and `raw_fe_control.go` every such statement, before looking for a handler. So `form:func`, `form:as`, `form:implements` and `stmt:proof` of `abstraction` never run; `match` will meet the same |
+| 6 | `frontend`, `flow` | `flowSharedFunction` is called by nobody, so several assignments, declarations and operators stay refused on the shared path |
+| 7 | `heap` | `un:&` is registered for every operand, but refuses `&T{..}` and `&x` |
+| 8 | `heap` | `RESOURCES.md` names the keys `call:acc`, `form:&` and `sel:field`, which the registry never asks for |
+| 9 | `frontend` | The parser refuses 12 files that upstream parses: `KEYS.md`, "Files that the parser refuses" |
+| 10 | `frontend` | A parse error is a refusal, never a verdict, so none of the 25 files that expect one can agree |

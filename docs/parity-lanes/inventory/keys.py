@@ -7,7 +7,7 @@ Reads only; writes KEYS.md. Standard library only. About a minute.
 NATIVE holds the lane-* worktrees and upstream/. Nothing is compiled or run: what this
 says about a file is a PREDICTION from the sources, not a verdict. KEYS.md says how.
 """
-import collections, json, pathlib, re, subprocess, sys
+import collections, io, json, pathlib, re, subprocess, sys, tarfile
 
 OWNER = {"fe": "frontend", "abs": "abstraction", "coll": "collections", "flow": "flow", "heap": "heap", "ty": "types", "th": "solver"}
 FRONT = "internal/nativegobra/front"
@@ -26,21 +26,24 @@ class Stop(Exception):
 # ---------------------------------------------------------------- the Go sources
 
 class Sources:
-    """Each raw_PREFIX_*.go file as the lane that owns the prefix has it now."""
+    """Each raw_PREFIX_*.go file as the lane that owns the prefix has committed it."""
     def __init__(self, native):
-        self.native, self.files, self.read = native, {}, {}
+        self.files, self.read = {}, {}
         for d in sorted(native.glob("lane-*")):
-            for p in sorted((d / FRONT).glob("raw_*.go")):
-                m = re.match(r"raw_([a-z]+)_", p.name)
-                if p.name.endswith("_test.go") or not m: continue
-                lane = OWNER.get(m[1])
-                if lane is None and re.search(r"^\s*feAdd(Typing|Lowering)\(\"", p.read_text(), re.M): raise SystemExit(f"{p}: registers keys, but no lane owns its prefix")
-                if lane == d.name[5:]: self.files[p.name] = (lane, p.read_text())
+            if not (d / FRONT).is_dir(): continue
+            lane = d.name[5:]
+            git = lambda *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, check=True).stdout
+            head = git("rev-parse", "--short", "HEAD").decode().strip()
+            tar = tarfile.open(fileobj=io.BytesIO(git("archive", head, FRONT)))
+            for m in tar:
+                name = m.name.rsplit("/", 1)[-1]; pre = re.match(r"raw_([a-z]+)_", name)
+                if not pre or not name.endswith(".go") or name.endswith("_test.go"): continue
+                own = OWNER.get(pre[1])
+                if own not in (lane, None): continue
+                text = tar.extractfile(m).read().decode()
+                if own is None and re.search(r"^\s*feAdd(Typing|Lowering)\(\"", text, re.M): raise SystemExit(f"{d.name}/{name} registers keys, but no lane owns its prefix")
+                if own == lane: self.files[name] = (lane, text); self.read[lane] = head
         self.registry, self.check = self.of("raw_fe_registry.go"), self.of("raw_fe_check.go")
-        for lane in sorted({l for l, _ in self.files.values()}):
-            d = native / ("lane-" + lane)
-            git = lambda *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True).stdout.strip()
-            self.read[lane] = git("log", "-1", "--format=%h") + (" with changes not committed" if git("status", "--short", "--", FRONT) else "")
 
     def of(self, name):
         if name not in self.files: raise SystemExit(f"{name} is in no worktree of its owner")
@@ -49,6 +52,8 @@ class Sources:
     def cite(self, name, pattern):
         """A fact that this script states by hand holds only while the source has this text."""
         if not re.search(pattern, self.of(name), re.S): raise SystemExit(f"{name} has no {pattern!r}: read it again and correct keys.py")
+
+    def has(self, name, text): return name in self.files and text in self.files[name][1]
 
     def table(self, name, var):
         """The entries "key": .. of a Go map or list literal."""
@@ -776,22 +781,21 @@ class Registry:
         self.builtin = set(re.findall(r'"(\w+)"', re.search(r"switch id\.Name \{\s*case ([^:]*):", S.registry)[1]))
         # Facts that the code below states by itself.
         for name, pattern in (
-            ("raw_fe_check.go", r'bad\(n, "an import"\)'), ("raw_fe_check.go", r'bad\(f\.file, "an option comment"\)'),
-            ("raw_fe_check.go", r"s\.mayInit \|\| s\.opensInv \|\| s\.atomic \|\| s\.backend"),
-            ("raw_fe_check.go", r"global variables are outside the shared checker"), ("raw_fe_check.go", r"ghost constants are outside"),
-            ("raw_fe_check.go", r'c\.refuse\(s\.Pos\(\), "several constants on one line"\)'), ("raw_fe_check.go", r'x\.Name\.Name == "init"'),
-            ("raw_fe_check.go", r'c\.refuse\(s\.pos, "several termination measures"\)'),
-            ("raw_fe_walk.go", r'x\.Extra\.\(\*feSpecUse\); ok \|\| x\.Extra != nil'), ("raw_fe_control.go", r"f == nil \|\| x\.Extra != nil"),
-            ("raw_fe_walk.go", r"a call of something other than a declared function"),
-            ("raw_fe_load.go", r"case fn\.Recv != nil:\s*return unsupported\(at, \"a method\"\)"), ("raw_fe_load.go", r"a function without a body"),
-            ("raw_fe_load.go", r"a termination measure with an expression"), ("raw_fe_load.go", r"a loop measure that is not one integer"),
-            ("raw_fe_load.go", r"a loop without a measure in a function with one"),
-            ("raw_fe_load.go", r"f, err := parseGobra\([^\n]*\n\s*if err != nil \{\s*return nil, refused"),
-            ("raw_fe_lower.go", r'"assert":\s'), ("raw_fe_lower.go", r'case "===", "!=="'), ("raw_fe_arith.go", r'out = append\(out, "assign:"\+k\)')): S.cite(name, pattern)
+            ("raw_fe_registry.go", r'x\.Op == "old" && label != nil \{\s*return "form:old\[\]"'), ("raw_fe_load.go", r"f, err := parseGobra\([^\n]*\n\s*if err != nil \{\s*return nil, refused"),
+            ("raw_fe_lower.go", r'case "===", "!=="'), ("raw_fe_arith.go", r'out = append\(out, "assign:"\+k\)'), ("raw_fe_call.go", r"func \(l feLowered\) callStatement"),
+            ("raw_fe_lower.go", r"l\.callStatement\("), ("raw_fe_lower.go", r"l\.pureCall\(")): S.cite(name, pattern)
+        # A stem without a kind says less than its handler does: these are read from the handlers.
+        self.go = set(re.findall(r'"(\w+)"', re.search(r"func tyGoKind\(.*?\n\}", S.of("raw_ty_expr.go"), re.S)[0]))
+        for text, name in (("case *ast.CompositeLit", "& of a literal"), ("case *ast.Ident", "& of a variable")):
+            if name in REFUSALS and text in re.search(r"func heapAddressOf\(.*?\n\}", S.of("raw_heap_cells.go"), re.S)[0]: REFUSALS[name] = ("raw_heap_cells.go", "\0")
+        self.gone = [g for g, (name, text) in REFUSALS.items() if not S.has(name, text)]
+        self.extra = {"form": S.has("raw_fe_walk.go", "ok || x.Extra != nil && f == nil"), "stmt": S.has("raw_fe_control.go", "f == nil || x.Extra != nil")}
         self.cases = "CaseClause" in S.registry or "CaseClause" in S.check
-        flow = "".join(t for n, (l, t) in S.files.items() if n != "raw_flow_shared.go")
+        code = {n: "\n".join(re.sub(r"(^|\s)//.*", "", x) for x in t.splitlines()) for n, (l, t) in S.files.items()}  # a comment sets and calls nothing
+        flow = "".join(t for n, t in code.items() if n != "raw_flow_shared.go")
         self.rewritten = "flowSharedFunction(" in flow
-        self.covers = bool(re.search(r"\.covers\(", "".join(t for n, (l, t) in S.files.items() if n != "raw_fe_load.go")))
+        self.cells = bool(re.search(r"\babsLocations(\s+absCells)?\s*=[^=]", "".join(code.values())))
+        self.covers = bool(re.search(r"\bc\.covers\(", "".join(t for n, t in code.items() if n != "raw_fe_load.go")))
 
     def missing(self, table, stem, kind, exact=False):
         """None if there is a handler, else the key that is wanted."""
@@ -802,24 +806,49 @@ class Registry:
         return f"{stem}:{kind}" if related or exact else stem
 
 
+# What the sources refuse whatever is registered: the text by which each refusal is found.
+# One whose text is gone is no longer counted, and the report names it.
+REFUSALS = {
+    "an import": ("raw_fe_check.go", 'bad(n, "an import")'), "an option comment": ("raw_fe_check.go", '"an option comment"'),
+    "a mayInit, opensInvariants, atomic or backend specification": ("raw_fe_check.go", "a mayInit, opensInvariants, atomic or backend specification"),
+    "a global variable": ("raw_fe_check.go", "global variables are outside the shared checker"), "a ghost constant": ("raw_fe_check.go", "ghost constants are outside"),
+    "several constants on one line": ("raw_fe_check.go", '"several constants on one line"'), "a function named init or _": ("raw_fe_check.go", 'x.Name.Name == "init"'),
+    "several termination measures": ("raw_fe_check.go", '"several termination measures"'), "old[#lhs]": ("raw_fe_walk.go", '"old[#lhs]"'),
+    "a call of a function value": ("raw_fe_walk.go", "a call of something other than a declared function"),
+    "a termination measure with a condition": ("raw_fe_load.go", "a termination measure with a condition"), "a loop measure that is not one integer": ("raw_fe_load.go", "a loop measure that is not one integer"),
+    "a loop without a measure in a function with one": ("raw_fe_load.go", "a loop without a measure in a function with one"),
+    "a call that is not pure, inside an expression": ("raw_fe_lower.go", "a call that is not pure, inside an expression"), "a call of a recursive pure function": ("raw_fe_call.go", "a call of a recursive pure function"),
+    "a call of a pure function that needs a permission": ("raw_fe_call.go", "a pure function that needs a permission"), "a call that forwards results, has a variadic parameter or names a method by its type": ("raw_fe_call.go", "or has a variadic parameter"),
+    "an argument of another form than the parameter": ("raw_fe_call.go", "an argument whose value has another form than the parameter"),
+    "len of a type that is not Go's": ("raw_ty_expr.go", '"len of a %s"'), "cap of a type that is not Go's": ("raw_ty_expr.go", '"cap of a %s"'),
+    "* of a ghost pointer": ("raw_ty_expr.go", '"a ghost pointer"'),
+    "& of a literal": ("raw_heap_cells.go", '"& of %s, which is not a heap location"'), "& of a variable": ("raw_heap_cells.go", '"& of %s, which is not a heap location"'),
+    "memory that holds a value of this kind": ("raw_heap_cells.go", '"a cell of type %s is not in this slice"'), "memory that holds a slice": ("raw_heap_cells.go", '"a slice stored in a cell is not in this slice"'),
+    "a product, quotient or remainder of two unknowns": ("raw_fe_lower.go", "token.ADD, token.SUB, token.MUL, token.QUO, token.REM"),
+}
+
+
 class File:
     """One upstream file: the keys it needs (T typing, L lowering) and what refuses it without a key (GT, GL)."""
     def __init__(self, R, tree, src, shared):
         self.R, self.src, self.f = R, src, tree
-        self.T, self.L, self.GT, self.GL, self.used = {}, {}, {}, {}, set()
+        self.T, self.L, self.GT, self.GL, self.used, self.calls, self.inside, self.todo, self.bodies = {}, {}, {}, {}, set(), {}, None, [], []
         self.pkg, self.methods, self.env, self.unsure = {}, {}, [{}], 0
-        if "##(" in src: self.GT["an option comment"] = 1
+        if "##(" in src: self.gate(tree, "an option comment")
         self.collect()
         for d in tree.Decls: self.decl(d)
-        if shared and "@" not in R.lowering["Members"]: self.L["member:@"] = shared[0].line
+        for d, env in self.bodies:
+            self.env = env; [self.store("Fresh", self.tval(f.Type), f) for f in (d.Recv or []) + (d.Args or [])]; self.walked(d.Body)
+        for d, env in self.todo: self.env = env; self.lowered(d)
+        if shared and "@" not in R.lowering["Members"]: self.L["member @"] = shared[0].line
 
     # ---- typing
     def need(self, stem, kind, n, exact=False):
-        self.used.add(stem)
+        self.used |= {stem, f"{stem}:{kind}"}
         k = self.R.missing(self.R.typing, stem, kind, exact)
         if k and k not in self.R.core and stem not in self.R.core: self.T.setdefault(k, n.line)
         elif kind is None: self.unsure += 1
-    def gate(self, n, what): self.GT.setdefault(what, n.line)
+    def gate(self, n, what): what in self.R.gone or self.GT.setdefault(what, n.line)
     def look(self, name):
         for s in reversed(self.env):
             if name in s: return s[name]
@@ -922,7 +951,7 @@ class File:
         elif e.k == "StructType": key = "struct"; self.fields(e.Fields)
         elif e.k == "InterfaceType":
             key = "interface"
-            if "interface" not in self.R.lowering["Members"]: self.L.setdefault("member:interface", e.line)
+            if "interface" not in self.R.lowering["Members"]: self.L.setdefault("member interface", e.line)
             for f in e.Methods:
                 t = f.Type
                 if t.Op == "predicate": self.need("type:predicate", "", t); t = t.Type
@@ -947,12 +976,14 @@ class File:
     def result(self, d):
         ts = [self.tval(f.Type) for f in d.Type.Results for _ in (f.Names or [0])]
         return ts[0] if len(ts) == 1 else ("tuple", ts)
-    def constant(self, s, depth=0):
+    def constant(self, s):
         s = s.like or s
         if s.Type: return self.tval(s.Type)
-        if not s.Values or depth > 9: return UNTYPED
+        if not s.Values or s.open: return UNTYPED
+        s.open = True  # one defined in terms of itself
         e = unparen(s.Values[0]); had = self.T, self.GT, self.unsure, self.used
         self.T, self.GT, self.used = {}, {}, set(); t = self.expr(e); self.T, self.GT, self.unsure, self.used = had
+        s.open = False
         return t or UNTYPED
 
     def expr(self, e):
@@ -989,7 +1020,9 @@ class File:
             if e.Op == "<-": u = self.under(t); return u[1] if u and u[0] == "chan" else None
             return BOOL if e.Op == "!" else t
         if k == "StarExpr":
-            t = ex(e.X); self.need("un:*", self.kind(t), e); u = self.under(t); return u[1] if u and u[0] in ("pointer", "gpointer") else None
+            t = ex(e.X); self.need("un:*", self.kind(t), e)
+            if self.kind(t) == "gpointer": self.gate(e, "* of a ghost pointer")
+            u = self.under(t); return u[1] if u and u[0] in ("pointer", "gpointer") else None
         if k == "SelectorExpr": return self.select(e)
         if k == "IndexExpr":
             t = ex(e.X); ex(e.Index); self.need("index", self.kind(t), e); u = self.under(t)
@@ -1049,7 +1082,8 @@ class File:
         if f.k == "Ident" and f.Name in self.R.builtin and not self.look(f.Name):
             types = f.Name in ("new", "make")
             ts = [self.typ(a) if i == 0 and types else self.expr(a) for i, a in enumerate(e.Args)]
-            e.stem = "call:" + f.Name; self.need(e.stem, self.kind(ts[0]) if ts else "", e)
+            e.stem = "call:" + f.Name; k = self.kind(ts[0]) if ts else ""; self.need(e.stem, k, e)
+            if f.Name in ("len", "cap") and k and k not in self.R.go and f"{e.stem}:{k}" not in self.R.typing["Exprs"]: self.gate(e, f"{f.Name} of a type that is not Go's")
             return UNTYPED if f.Name in ("len", "cap") else ("pointer", ts[0]) if f.Name == "new" else ts[0] if f.Name == "make" and ts else ("tuple", [])
         if self.istype(f):
             t = self.typ(f); [self.expr(a) for a in e.Args]; e.stem = "call:conversion"; self.need(e.stem, self.kind(t), e); return t
@@ -1057,7 +1091,7 @@ class File:
         if t and t[0] == "pred": e.stem = "call:pred"; self.need(e.stem, "", e); return ASSERT
         e.stem = "call"; self.used.add("call"); m = f.m if f.k == "SelectorExpr" else None; n = self.look(f.Name) if f.k == "Ident" else None
         if n and n[0] == "func" or m and m[0] == "method":
-            d = n[1] if n else m[1]; e.callee = d; return self.result(d)
+            d = n[1] if n else m[1]; e.callee = d; self.calls.setdefault(id(self.inside), []).append(d); return self.result(d)
         if n and n[0] in ("param", "local") or m or f.k not in ("Ident", "SelectorExpr"): self.gate(e, "a call of a function value")
         u = self.under(t); return self.result(N("X", 0, Type=u[1])) if u and u[0] == "func" else None
 
@@ -1088,7 +1122,7 @@ class File:
         return t
 
     def form(self, e):
-        op, stem = e.Op, "bin:" + e.Op if e.Op in self.R.binary and len(e.Args) == 2 else "form:" + e.Op
+        op, stem = e.Op, "bin:" + e.Op if e.Op in self.R.binary and len(e.Args) == 2 else "form:" + e.Op + ("[]" if e.label else "")
         e.stem = stem; self.env.append({}); t0 = None
         for v in e.Vars or []: t = self.typ(v.Type); [self.env[-1].__setitem__(x.Name, ["param", t]) for x in v.Names]
         for x in e.triggers or []: self.expr(x)
@@ -1107,7 +1141,7 @@ class File:
         self.env.pop()
         if stem not in self.R.core: self.need(stem, self.kind(t0) if ts else "", e)
         else: self.used.add(stem)
-        if op in ("match", "func", "as", "implements") and not self.T.keys() & {stem}: self.gate(e, f"{stem} is registered, but the walk refuses a form with more than operands")
+        if self.R.extra["form"] and op in ("match", "func", "as", "implements") and not self.T.keys() & {stem}: self.gate(e, f"{stem} is registered, but raw_fe_walk.go refuses it before its handler runs (Extra)")
         if op == "old" and e.label == "#lhs": self.gate(e, "old[#lhs]")
         if op in ("forall", "exists", "let", "unfolding", "asserting", "==>"): return ts[-1]
         if op == "?:": return ts[2] if ts[1] in (UNTYPED, NIL, None) else ts[1]
@@ -1149,24 +1183,27 @@ class File:
         elif d.k == "FuncDecl": self.function(d)
         else:
             if d.Op not in self.R.typing["Members"]: self.T.setdefault("member:" + d.Op, d.line)
-            if d.Op not in self.R.lowering["Members"]: self.L.setdefault("member:" + d.Op, d.line)
+            if d.Op not in self.R.lowering["Members"]: self.L.setdefault("member " + d.Op, d.line)
             elif d.Op == "pred" and d.Body and not self.R.covers: self.GL.setdefault("a predicate or proof that no lane says it has checked (covers)", d.line)
             [self.typ(t) for t in d.Types or [] if t.k != "BasicLit"]
             self.env.append({}); fs = (d.Recv or []) + (d.Args or []); self.fields(fs); self.bind(fs)
-            if d.Body: self.expr(d.Body)
+            if d.Body:
+                self.expr(d.Body)
+                if d.Op == "pred": self.bodies.append((d, [dict(x) for x in self.env]))
             for _, v in d.Aliases or []: self.expr(v)
             for m in d.Methods or []: self.function(m, True)
             self.env.pop()
 
     def function(self, d, inner=False):
+        if not inner: self.inside = d
         self.env.append({}); fs = (d.Recv or []) + d.Type.Params + d.Type.Results
         self.fields(fs); self.bind(fs)
         if d.Name is not None and inner: self.env[-1][d.Name.Name] = ["func", d]
         self.spec(d.spec, d)
         if "trusted" in d.spec.flags: d.Body = None
         if d.Body: self.block(d.Body.List)
-        self.env.pop()
-        if not inner: self.lowered(d)
+        env = [dict(x) for x in self.env]; self.env.pop()
+        if not inner: self.todo.append((d, env))  # when every function has its types
 
     # ---- statements, typing
     def block(self, ss):
@@ -1221,7 +1258,7 @@ class File:
     def special(self, s, key):
         op = s.Op
         if op == ":|": t = self.typ(s.Args[1]); self.env[-1][s.Args[0].Name] = ["local", t]; self.expr(s.Args[2]); return
-        if op in ("match", "proof") and key not in self.T: self.gate(s, f"{key} is registered, but the walk refuses a statement with more than operands")
+        if self.R.extra["stmt"] and op in ("match", "proof") and key not in self.T: self.gate(s, f"{key} is registered, but raw_fe_control.go refuses it before its handler runs (Extra)")
         if op != "share": [self.expr(e) for e in s.Args]
         if s.spec: self.spec(s.spec, s)
         if s.use: self.use(s.use)
@@ -1230,41 +1267,76 @@ class File:
         else: self.block(s.Body)
 
     # ---- lowering, over the same nodes once they have kinds
-    def low(self, key, n): self.L.setdefault(key, n.line)
-    def hold(self, n, what): self.GL.setdefault(what, n.line)
+    def low(self, key, n):
+        """key, written after the table of feLowering that lacks it."""
+        head = key.split(":")[0]
+        if head in ("fresh", "zero"): key = key.replace(":", " ", 1)
+        elif head in ("stmt", "assign"): key = "statement " + key
+        elif key.startswith("!"): key = "inhale, exhale " + key[1:]
+        else: key = "value " + key
+        self.L.setdefault(key, n.line)
+    def hold(self, n, what): what in self.R.gone or self.GL.setdefault(what, n.line)
     def scalar(self, t): u = self.under(t); return SCALAR.get(u[0]) if u else None
     def lowered(self, d):
-        if d.Recv: self.hold(d, "a method")
-        if not d.Body: self.hold(d, "a function without a body")
-        for what, fs in (("Fresh", (d.Recv or []) + d.Type.Params), ("Zero", d.Type.Results)):
-            for f in fs: self.store(what, self.tval(f.Type), f)
+        self.fn = d
+        for f in (d.Recv or []) + d.Type.Params + d.Type.Results: self.store("Fresh", self.tval(f.Type), f)
+        for f in d.Type.Results if d.Body else []: self.store("Zero", self.tval(f.Type), f)
         self.measured(d.spec, d)
         for kind, _, e in d.spec.clauses: self.assertion(e)
         if d.Body: self.lblock(d.Body.List, bool(d.spec.measures))
     def measured(self, s, d):
         for m in s.measures:
-            if m.tuple or m.cond: self.hold(d, "a termination measure with an expression")
+            if m.cond: self.hold(d, "a termination measure with a condition")
     def store(self, what, t, n):
         k = self.kind(t)
         if self.scalar(t) or k in self.R.lowering[what]: return
         if k: self.low(f"{what.lower()}:{k}", n)
         else: self.unsure += 1
     def lblock(self, ss, total): [self.lstmt(s, total) for s in ss]
+    def called(self, e):
+        """The declared function that e calls, also behind reveal."""
+        e = unparen(e); e = unparen(e.Args[0]) if e.Op == "reveal" else e
+        return e if e.k == "CallExpr" and e.stem == "call" and e.callee and not e.callee.interface else None
+    def calling(self, x, inside):
+        d = x.callee; pure = d.spec and "pure" in d.spec.flags; f = unparen(x.Fun)
+        if inside and not pure: self.hold(x, "a call that is not pure, inside an expression")
+        params = [self.tval(p.Type) for p in d.Type.Params for _ in (p.Names or [0])]
+        if pure and self.reaches(d, d, set()): self.hold(x, "a call of a recursive pure function")
+        if pure and any(k == "requires" and self.kind(e.t) == "assertion" for k, _, e in d.spec.clauses): self.hold(x, "a call of a pure function that needs a permission")
+        if len(params) != len(x.Args) or params and params[-1] and params[-1][0] == "variadic": self.hold(x, "a call that forwards results, has a variadic parameter or names a method by its type")
+        for a, t in zip(x.Args, params):
+            u, v = self.kind(unparen(a).t), self.kind(t)
+            if u and v and SCALAR.get(u, u) != SCALAR.get(v, v): self.hold(x, "an argument of another form than the parameter")
+        if d.Recv and f.k == "SelectorExpr": self.value(f.X)
+        self.args(x)
+        if not pure: [self.store("Fresh", self.tval(p.Type), x) for p in d.Type.Results]
+    def reaches(self, a, b, seen):
+        """Whether calls of a, in its body or contract, lead to b."""
+        if id(a) in seen: return False
+        seen.add(id(a))
+        return any(c is b or self.reaches(c, b, seen) for c in self.calls.get(id(a), []))
     def several(self, s, what):
-        if not self.R.rewritten: self.low(f"stmt:{what}", s)
+        if not self.R.rewritten: self.hold(s, what + ": flowSharedFunction, which rewrites it, is called by nobody")
     def lstmt(self, s, total):
         k, key = s.k, "stmt:" + self.key(s); do = lambda x: x and self.lstmt(x, total)
         if k == "BlockStmt": return self.lblock(s.List, total)
         if key in self.R.lowering["Stmts"]:
+            if k == "FStmt" and s.Op in ("fold", "unfold"): [self.held(unparen(a)) for a in s.Args]
+            elif k == "FStmt" and s.Op in ("assume", "inhale", "exhale"): [self.walked(a) for a in s.Args]
+            elif k == "FStmt": [self.value(a) for a in s.Args if self.kind(unparen(a).t) != "assertion"]
+            elif k == "SendStmt": self.value(s.Chan); self.value(s.Value)
             for b in s.Body if isinstance(s.Body, list) else []: do(b)
             return
         if k in ("EmptyStmt",): return
         if k == "LabeledStmt": return do(s.Stmt)
         if k == "BranchStmt": return self.low(key, s) if s.Tok in ("goto", "fallthrough") else None
+        v = [s.X] if k == "ExprStmt" else s.Rhs if k == "AssignStmt" and s.Tok in ("=", ":=") and all(unparen(e).k == "Ident" for e in s.Lhs) else s.Decl.Specs[0].Values if k == "DeclStmt" and len(s.Decl.Specs) == 1 else None
+        x = self.called(v[0]) if v and len(v) == 1 else None
+        if x and (k == "ExprStmt" or not (x.callee.spec and "pure" in x.callee.spec.flags)): return self.calling(x, False)
         if k == "ReturnStmt": return [self.value(e) for e in s.Results]
         if k == "DeclStmt":
             vs = s.Decl.Specs
-            if len(vs) != 1 or len(vs[0].Names or [0]) != 1: self.several(s, "declaration of several variables")
+            if len(vs) != 1 or len(vs[0].Names or [0]) != 1: self.several(s, "a declaration of several variables")
             for v in vs:
                 [self.value(e) for e in v.Values or []]
                 if v.Type and not v.Values and v.Names: self.store("Zero", self.tval(v.Type), v)
@@ -1273,12 +1345,13 @@ class File:
             left = [unparen(e) for e in (s.Lhs or [s.X])]
             if k == "AssignStmt":
                 [self.value(e) for e in s.Rhs]
-                if len(left) != 1: self.several(s, "assignment of several values")
-                elif s.Tok not in ("=", ":=", "+=", "-="): self.several(s, "assignment with another operator")
+                if len(left) != 1: self.several(s, "an assignment of several values")
+                elif s.Tok not in ("=", ":=", "+=", "-="): self.several(s, "an assignment with another operator")
             for x in left:
                 if x.k != "Ident":
                     ks = self.keys(x)
                     if not any("assign:" + y in self.R.lowering["Stmts"] for y in ks): self.low("assign:" + ks[0], s)
+                    else: self.cell(x); self.below(x)
                 elif k == "IncDecStmt" and self.scalar(x.t) != "int" and x.t: self.low(f"{key} of {self.kind(x.t)}", s)
             return
         if k == "IfStmt": do(s.Init); self.value(s.Cond); do(s.Body); do(s.Else); return
@@ -1288,7 +1361,7 @@ class File:
                 if m.cond or not m.wildcard and not (len(m.tuple) == 1 and self.scalar(unparen(m.tuple[0]).t) == "int"): self.hold(s, "a loop measure that is not one integer")
             if total and not s.spec.measures: self.hold(s, "a loop without a measure in a function with one")
             return do(s.Body)
-        if k == "ExprStmt": x = unparen(s.X); return self.args(x) if self.R.rewritten and x.k == "CallExpr" and "call" in self.R.lowering["Values"] else (self.low("stmt:expression", s), self.args(x))[0]
+        if k == "ExprStmt": self.low("stmt:expression", s); return self.args(unparen(s.X))
         if k == "FStmt" and s.Op in ("ghost", "assert"):
             [self.assertion(e) for e in s.Args]; return self.lblock(s.Body, total)
         if k == "SwitchStmt" and self.R.rewritten: s.Tag and self.value(s.Tag); return [self.lblock(c.Body, total) for c in s.Cases]
@@ -1317,7 +1390,7 @@ class File:
             return first(e.stem, e.Args[0]) if e.Args and e.Op != "?name" else [e.stem or "form:" + e.Op]
         return [{"Ident": "name", "BasicLit": "literal", "TypeAssertExpr": "assert type"}.get(k, k)]
     def has(self, field, ks):
-        table = self.R.lowering[field]
+        table = self.R.lowering[field]; self.used |= set(ks)
         return any(k in table for k in ks) or ks[0].endswith(":?") and any(k.startswith(ks[0][:-1]) for k in table)
 
     def folded(self, e):
@@ -1335,7 +1408,8 @@ class File:
             elif e.t and e.t[0] in ("func", "pred") and self.look(e.Name) and self.look(e.Name)[0] == "func": self.low("name:func", e)
             elif e.t and not self.scalar(e.t) and (self.pkg.get(e.Name) or [0])[0] == "const": self.low(f"name:{self.kind(e.t)}", e)
             return
-        if self.has("Values", ks): return self.below(e)
+        if self.has("Values", ks): self.cell(e); return self.below(e)
+        if x := self.called(e): return self.calling(x, True)
         if self.scalar(e.t) == "int" and self.folded(e): return
         if e.k == "BasicLit": return self.low("literal", e)
         if e.k == "BinaryExpr" and (e.t is None or self.scalar(e.t)):
@@ -1350,6 +1424,22 @@ class File:
             return [self.value(a) for a in e.Args][0]
         related = any(k.startswith(ks[-1] + ":") for k in self.R.lowering["Values"]) or e.k in ("BinaryExpr", "UnaryExpr") or e.Op in ("===", "?:", "let", "old")
         self.low(ks[0] if related and not ks[0].endswith(":?") else ks[-1], e); self.below(e)
+    def cell(self, e):
+        """heapAddressOf and heapElemSort, for &x, a read, a store or an acc that the heap lane handles."""
+        k = e.k
+        if k == "UnaryExpr" and e.Op == "&":
+            x = unparen(e.X)
+            if x.k == "CompositeLit": self.hold(e, "& of a literal")
+            if x.k == "Ident": self.hold(e, "& of a variable")
+            return
+        if k == "Form" and e.Op == "acc":
+            x = unparen(e.Args[0]); self.cell(x) if x.k == "UnaryExpr" else None
+            u = self.under(x.t); t = u[1] if u and u[0] == "pointer" else None
+        elif k == "StarExpr" or k == "SelectorExpr" and self.kind(unparen(e.X).t) == "pointer" or k == "IndexExpr" and self.kind(unparen(e.X).t) in ("slice", "pointer"): t = e.t
+        else: return
+        kind = self.kind(t)
+        if kind in ("slice", "ghostslice"): self.hold(e, "memory that holds a slice")
+        elif kind and not self.scalar(t) and kind not in ("pointer", "gpointer", "array", "struct"): self.hold(e, "memory that holds a value of this kind")
     def below(self, e):
         k = e.k
         if k in ("BinaryExpr",): self.value(e.X); self.value(e.Y)
@@ -1366,15 +1456,191 @@ class File:
             if e.Op == "unfolding": return self.value(e.Args[1])
             if e.Op not in ("acc", "func", "?name"): [self.value(a) for a in e.Args]
             for c in e.cases or []: self.value(c.value)
+    def held(self, e):
+        """The values that a permission or an instance reads: arguments, amount, and what an address starts from."""
+        if e.Op == "acc":
+            [self.value(a) for a in e.Args[1:] if unparen(a).Name != "_"]; x = unparen(e.Args[0])
+            if x.stem == "call:pred": return self.held(x)
+            x = unparen(x.X) if x.k == "UnaryExpr" and x.Op == "&" else x
+            if x.k == "IndexExpr": self.value(x.Index)
+            return self.value(x.X if x.k in ("SelectorExpr", "IndexExpr") else x)
+        if e.k == "CallExpr":
+            f = unparen(e.Fun)
+            if f.k == "SelectorExpr" and not self.istype(f.X) and (f.X.k != "Ident" or (self.look(f.X.Name) or [0])[0] != "import"): self.value(f.X)
+            elif f.k == "CompositeLit": self.below(f)
+            self.args(e)
+    def walked(self, e):
+        """absWalk.walk: an assertion inside a predicate, assume, inhale or exhale."""
+        e = unparen(e)
+        if e.t is not None and self.kind(e.t) != "assertion": return self.value(e)
+        if e.k == "BinaryExpr" and e.Op == "&&": self.walked(e.X); return self.walked(e.Y)
+        if e.Op == "==>": self.value(e.Args[0]); return self.walked(e.Args[1])
+        if e.Op == "?:": self.value(e.Args[0]); self.walked(e.Args[1]); return self.walked(e.Args[2])
+        if e.Op == "acc":
+            if unparen(e.Args[0]).stem != "call:pred" and not self.R.cells: self.hold(e, "acc of a location in a predicate, assume, inhale or exhale: absLocations is not set")
+            elif unparen(e.Args[0]).stem != "call:pred": self.cell(e)
+            return self.held(e)
+        if e.stem == "call:pred": return self.held(e)
+        self.hold(e, "another assertion in a predicate, assume, inhale or exhale")
     def assertion(self, e):
         e = unparen(e); ks = self.keys(e)
-        if self.has("Inhale", ks) and self.has("Exhale", ks): return
+        if self.has("Inhale", ks) and self.has("Exhale", ks):
+            if ks[0] != "form:acc:pred" and e.Op == "acc": self.cell(e)
+            return self.held(e)
         if e.t is not None and self.kind(e.t) != "assertion" or e.t is None and e.Op not in ("acc", "--*"): return self.value(e)
         if e.k == "BinaryExpr" and e.Op == "&&": self.assertion(e.X); return self.assertion(e.Y)
         if e.Op == "==>": self.value(e.Args[0]); return self.assertion(e.Args[1])
-        self.low(ks[0] + " as an assertion" if e.Op not in ("acc",) and e.stem != "call:pred" and e.Op != "--*" else ks[0], e)
+        self.low("!" + ks[0], e); self.held(e)
 
 
 BASIC = set("bool string perm integer int int8 int16 int32 int64 rune uint uint8 byte uint16 uint32 uint64 uintptr float32 float64".split())
 STMT = {"BlockStmt": "block", "EmptyStmt": "empty", "DeclStmt": "declaration", "ExprStmt": "expression", "IfStmt": "if", "ForStmt": "for", "RangeStmt": "range",
         "ReturnStmt": "return", "LabeledStmt": "label", "SendStmt": "send", "GoStmt": "go", "DeferStmt": "defer", "SwitchStmt": "switch", "TypeSwitchStmt": "type switch", "SelectStmt": "select"}
+
+
+# ---------------------------------------------------------------- report
+
+CORE_FORMS = ("form:reveal", "bin:==>", "form:?:", "bin:===", "bin:!==", "form:old", "form:old[]", "form:writePerm", "form:noPerm", "form:forall", "form:exists", "form:let", "name", "call")
+COLL, ABS, THEORY = ("seq", "set", "mset", "dict", "option"), ("chan", "interface", "pred", "func", "assertion"), ("adt", "domain")
+
+
+def owner(key, lowering):
+    """The lane that CONTRACT.md gives a construct to. A star marks a key that no document names."""
+    table, _, k = key.partition(" ") if lowering else ("", "", key)
+    if table == "inhale,": k = k.split(" ", 1)[1]
+    parts = k.split(":"); kind = parts[-1]
+    if table == "member" or parts[0] == "member":
+        return {"@": "heap", "pkgInvariant": "integrator", "importRequires": "integrator", "friendPkg": "integrator"}.get(kind, "abstraction")
+    if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:type switch", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
+    if k.startswith(("form:match", "form:?name", "stmt:match", "type:adt", "type:domain", "form:forall", "form:exists")) or kind in THEORY: return "solver"
+    if k.startswith(("form:domain of", "form:range of")) or kind in COLL: return "collections"
+    if k.startswith(("form:low", "form:rel", "stmt:outline", "stmt:openDupPkgInv")): return "integrator"
+    if k.startswith(("stmt:range", "stmt:switch", "stmt:defer", "stmt:goto", "stmt:fallthrough")): return "flow"
+    if k == "stmt::|": return "types"
+    if k.startswith("form:acc"): return "abstraction" if kind in ("pred", "assertion") else "heap *"
+    if k.startswith(("stmt:share", "type:gpointer", "type:ghost slice")): return "heap" if k == "stmt:share" else "types"
+    if kind in ABS: return "abstraction"
+    if not lowering: return "types"
+    if k in ("call", "stmt:expression", "form:reveal", "literal") or k.startswith(("form:?:", "form:let", "form:old", "name:func", "bin:===", "bin:!==")): return "frontend"
+    if k.startswith("call:conversion") or kind in SIZES or k.startswith("call:len:string"): return "types *"
+    return "heap"
+
+
+SIZES = set("string int8 int16 int32 int64 rune uint uint8 byte uint16 uint32 uint64 uintptr float32 float64 untypedfloat perm type".split())
+
+
+def gate_owner(g):
+    for text, lane in (("(Extra)", "frontend"), ("import", "flow"), ("option", "integrator"), ("function value", "abstraction"), ("parse error", "frontend"), ("mayInit", "integrator"), ("any", "abstraction"), ("error", "abstraction"),
+                       ("Invariant", "abstraction"), ("PredTrue", "abstraction"), ("append", "types *"), ("copy", "types *"), ("flowSharedFunction", "flow"), ("case clause", "frontend"),
+                       ("a call ", "frontend"), ("argument", "frontend"), ("measure", "frontend"), ("product", "solver"), ("covers", "abstraction"), ("not Go's", "collections"), ("ghost pointer", "types"), ("& of", "heap"), ("memory", "heap"), ("absLocations", "abstraction"), ("another assertion", "abstraction"), ("(Extra)", "frontend")):
+        if text in g: return lane
+    return "frontend"
+
+
+def main(native, out):
+    native = pathlib.Path(native).resolve(); sys.setrecursionlimit(5000)
+    S = Sources(native); G = Grammar(S); R = Registry(S); R.binary = set(G.prec)
+    here = pathlib.Path(__file__).resolve().parent
+    root = native / "upstream/gobra-d2c5af5/src/test/resources/regressions"
+    rows = json.loads((here / "blockers.json").read_text())["rows"]
+    C, w, res, used = collections.Counter, [], {}, set()
+    code = lambda ks: ", ".join(f"`{k}`" for k in ks)
+    def table(head, body):
+        w.extend(["", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(str(x).replace("|", "\\|") for x in b) + " |" for b in body] + [""])
+    for r in rows:
+        src = (root / r["path"]).read_bytes().decode("utf-8")
+        try: P = Parser(G, src); tree = P.source()
+        except Stop as e: res[r["path"]] = str(e); continue
+        f = res[r["path"]] = File(R, tree, src, P.shared); used |= f.used
+        if r["expected"] == "parser-error": f.GT["an expected parse error, which the shared route never reports"] = 1
+    F = {p: f for p, f in res.items() if isinstance(f, File)}
+    want = {r["path"]: r["expected"] for r in rows}; agrees = {r["path"] for r in rows if r["last_native"]["agrees"]}
+    verify = [p for p in F if want[p] in ("verified", "verification-failure")]
+    typed = {p for p, f in F.items() if not f.T and not f.GT}
+    ready = {p for p in typed if want[p] == "type-error" or p in verify and not F[p].L and not F[p].GL}
+
+    w += ["# Registry keys that the upstream files need", "", "Generated by `keys.py`; do not edit. **This is a prediction read from the sources, not a",
+          "result.** Nothing was compiled or run. A file without a missing key has no known",
+          "obstacle; whether native then gives the right verdict is a different question.", "", "Read from each lane's own worktree: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
+          "A file `raw_PREFIX_*.go` counts only in the worktree of the lane that owns the prefix.", "", "## Keys registered twice", ""]
+    seen = collections.defaultdict(list)
+    for what, lane, field, key, at in R.rows: seen[what, field, key].append((lane, at))
+    twice = {k: v for k, v in seen.items() if len(v) > 1}
+    w += [f"- {what} {field} `{key}`: " + ", ".join(f"{l} ({at})" for l, at in v) for (what, field, key), v in sorted(twice.items())] or ["None. `feAddTyping` and `feMerge` would panic at start on one."]
+    w += ["", f"{len(seen)} keys are registered: " + ", ".join(f"{l} {n}" for l, n in sorted(C(l for _, l, _, _, _ in R.rows).items())) + "."]
+    dead = sorted(k for w_, f_, k in seen if w_ == "typing" and f_ == "Exprs" and k in CORE_FORMS)
+    if dead: w += ["", "Typing handlers that never run, because the core types these itself first: " + code(dead) + "."]
+    idle = sorted({k for (_, field, k) in seen if field in ("Types", "Exprs", "Values") and k not in used})
+    w += ["", "Registered, but needed by no upstream file: " + (code(idle) or "none") + "."]
+
+    if R.gone: w += ["", "Refusals that `keys.py` knew and that are no longer in the source, so not counted: " + "; ".join(R.gone) + "."]
+    w += ["", "## How to read this", "",
+          "- `keys.py` ports the lexer, the parser and the walk of `lane/frontend`, and gives operands a kind",
+          "  (`pointer`, `seq`, ..) as `kindOf` does. A key is found as `stem:kind`, then as `stem`.",
+          "- Facts that it states by itself are tied to a piece of source text. It stops, or lists the refusal as",
+          "  gone, when the text changes. A registration that it cannot read stops it too.",
+          "- A handler may still refuse a case. Only a few such refusals are modelled: those of `len`, `cap`,",
+          "  `*` and `&`, of memory cells, and of calls. So the candidates below are an upper bound.",
+          "- Not seen: an implicit conversion to an interface, what the ghost pass refuses, the values that a lane",
+          "  cannot compare or store, and whether the solver answers.",
+          "- 56 files were compared with their rows by hand, see README.md."]
+    w += ["", "## Files that need nothing more", "", "The first candidates for a verdict: **a prediction, not a result.**"]
+    table(["expected", "files", "read by the parser", "typing complete", "nothing more needed", "of these new"],
+          [[k, sum(e == k for e in want.values()), sum(want[p] == k for p in F), sum(want[p] == k for p in typed), sum(want[p] == k for p in ready), sum(want[p] == k and p not in agrees for p in ready)]
+           for k in ("verified", "verification-failure", "type-error", "parser-error")])
+    w += ["*New* are those that did not agree in the survey at `3be3e69`. ? marks a file with an operand",
+          "whose kind was not inferred, so a key with a kind may be missing there.", ""]
+    for k in ("verified", "verification-failure", "type-error"):
+        w += [f"**{k}**: " + (", ".join(f"`{p}`" + ("?" if F[p].unsure else "") for p in sorted(ready) if want[p] == k) or "none") + ".", ""]
+
+    def by_key(title, text, files, get, others, lowering):
+        need = C(k for p in files for k in get(F[p])); only = collections.defaultdict(list)
+        for p in files:
+            if len(get(F[p])) == 1 and not others(p): only[next(iter(get(F[p])))].append(p)
+        w.extend(["## " + title, ""] + text)
+        head = ["key", "lane", "files", "only this"] + ([] if lowering else ["of these type errors"])
+        table(head, [[f"`{k}`", owner(k, lowering), n, len(only[k]) or ""] + ([] if lowering else [sum(want[p] == "type-error" for p in only[k]) or ""]) for k, n in sorted(need.items(), key=lambda x: (-x[1], x[0]))])
+        return need
+    by_key("Missing typing keys", ["For every file that the parser reads. *Only this*: with the key, the typing of the file is", "complete. For a file with a type error that is all a verdict needs."],
+           list(F), lambda f: f.T, lambda p: F[p].GT, False)
+    by_key("Missing lowering keys", [f"For the {len(verify)} files to verify. The word before the key is the table of `feLowering`. *Only", "this*: the typing is complete, and with the key the lowering is too."],
+           verify, lambda f: f.L, lambda p: F[p].T or F[p].GT or F[p].GL, True)
+    w += ["A lane is the one that `CONTRACT.md` gives the construct to. \\* marks a construct that no", "document gives to anyone; the lane is then a proposal.", ""]
+
+    w += ["## What refuses a file without a key", "", "Refusals written into the checker, the loader and the executor. No registration removes them."]
+    ids, n = {}, C(g for p, f in F.items() for g in [*f.GT, *(f.GL if p in verify else [])])
+    for g, _ in sorted(n.items(), key=lambda x: (-x[1], x[0])): ids[g] = f"r{len(ids) + 1}"
+    table(["id", "refusal", "lane", "files"], [[i, g, gate_owner(g), n[g]] for g, i in ids.items()])
+
+    w += ["## Order that completes most files", "", "Greedy over keys and refusals together: each step adds what completes most further files", "per item. It weighs every item the same, so it shows where files are, not effort."]
+    def all_of(p): f = F[p]; return frozenset([("typing", k) for k in f.T] + [("refusal", g) for g in f.GT] + ([] if p not in verify else [("lowering", k) for k in f.L] + [("refusal", g) for g in f.GL]))
+    left, done, total, steps = [(p, all_of(p)) for p in F if p not in ready and want[p] != "parser-error"], set(), len(ready), []
+    while left and len(steps) < 30:
+        cand = C(x - done for _, x in left); best = None
+        for m in sorted(cand, key=lambda m: (len(m), sorted(m))):
+            if len(m) > 14: break
+            gain = sum(v for x, v in cand.items() if x <= m)
+            if best is None or gain / len(m) > best[0]: best = gain / len(m), m
+        if best is None: break
+        m = best[1]; done |= m; got = [p for p, x in left if x <= done]; left = [(p, x) for p, x in left if not x <= done]; total += len(got)
+        steps.append([len(steps) + 1, "; ".join(f"{t} `{k}`" if t != "refusal" else f"{ids[k]}" for t, k in sorted(m)), len(got), sum(want[p] == "type-error" for p in got), total])
+    table(["step", "add", "files", "type errors", "total"], steps)
+
+    bad = sorted((p, e) for p, e in res.items() if isinstance(e, str))
+    w += ["## Files that the parser refuses", "", "By a port of `raw_fe_parse.go`. A refusal gives no verdict, so also not for a file that", "expects a parse error."]
+    table(["file", "expected", "why"], [[f"`{p}`", want[p], e.replace("\n", "end of line")] for p, e in bad])
+    w += ["## Every file", "", "Missing keys for typing and for lowering, and the refusals by id. Lowering is empty for a file", "that expects an error of the parser or the checker."]
+    def row(r):
+        f = F.get(r["path"])
+        if f is None: return [f"`{r['path']}`", r["expected"], "not read by the parser", "", ""]
+        low = r["path"] in verify
+        return [f"`{r['path']}`" + ("?" if f.unsure else ""), r["expected"], code(f.T) or "-", (code(f.L) or "-") if low else "", " ".join(ids[g] for g in [*f.GT, *(f.GL if low else [])])]
+    table(["file", "expected", "typing", "lowering", "refusals"], [row(r) for r in rows])
+    pathlib.Path(out).write_text("\n".join(w).replace("\n\n\n", "\n\n").rstrip() + "\n")
+    print("read", len(F), "typing complete", len(typed), "nothing more needed", dict(C(want[p] for p in ready)), "registered twice", len(twice))
+    return F, R, want, verify, ready
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3: raise SystemExit(__doc__)
+    main(*sys.argv[1:])
