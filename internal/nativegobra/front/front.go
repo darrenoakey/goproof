@@ -100,6 +100,17 @@ type Obligation struct {
 	Instances []Query
 	// Terms, when set, replaces Proof, which is then empty and says nothing.
 	Terms *TermQuery
+	// Refute is 0, or the number, from 1, of the entry of Refutes that this point
+	// belongs to. Such a point is expected to fail somewhere.
+	Refute int
+}
+
+// RefuteSite is one refute statement. It succeeds if at least one of its points
+// has a counterexample. If all of them hold, or it has none because no path
+// reaches it, it fails with Reason.
+type RefuteSite struct {
+	Position token.Position
+	Reason   string
 }
 
 // SliceVerification lists the points of a function in the order they are met.
@@ -116,8 +127,11 @@ type SliceVerification struct {
 // path, in the order Gobra's backend meets them. Each Proof query is exact: its
 // solution is a counterexample. Entry states what requires says.
 type LoopVerification struct {
-	Entry       Query
-	EntryTerms  *TermQuery // when set, replaces Entry
+	Entry      Query
+	EntryTerms *TermQuery // when set, replaces Entry
+	// Refutes lists every refute statement of the function, also one that no
+	// path reaches.
+	Refutes     []RefuteSite
 	Obligations []Obligation
 }
 

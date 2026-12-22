@@ -1,6 +1,8 @@
 package front
 
 import (
+	"go/ast"
+	"go/token"
 	"math/big"
 	"testing"
 
@@ -86,5 +88,25 @@ func TestTermsSurviveInConditions(t *testing.T) {
 	}
 	if q, terms, err := r.query(nil, sliceRel("ge", sliceAtom("n"), sliceNum(1))); err != nil || terms != nil || len(q.Assumptions) != 1 {
 		t.Errorf("a linear goal became %+v, %+v, %v", q, terms, err)
+	}
+}
+
+// The points of a refute statement carry its number, and nothing after it does.
+// One that was not declared stops the run.
+func TestRefuteMarksItsPoints(t *testing.T) {
+	r := termRun()
+	at := token.Position{Filename: "f.gobra", Line: 3}
+	r.refutes = []RefuteSite{{Position: at}}
+	s := jumpState{}.with("b", sliceRel("eq", sliceAtom("b"), sliceNum(1)))
+	q := jumpClause{kind: "refute", pos: at, parts: []ast.Expr{ast.NewIdent("b")}}
+	r.refute(q, s)
+	q.kind = "assert"
+	r.demand(q, nil, s, "assertion")
+	if r.err != nil || len(r.points) != 2 || r.points[0].Refute != 1 || r.points[1].Refute != 0 {
+		t.Fatalf("got %+v, %v; want a marked point and a plain one", r.points, r.err)
+	}
+	q.pos.Line = 4
+	if r.refute(q, s); r.err == nil {
+		t.Error("an undeclared refute statement was accepted")
 	}
 }
