@@ -146,6 +146,10 @@ ToRat(x)                             // Int to Rat
 Le(x, y) Lt(x, y)
 ```
 
+`Eq`, `Distinct` and `Ite` accept every sort, `Opaque` included, so references
+can be compared and chosen between: `Ite(Eq(m, l), amount, zero)` with `m` and
+`l` of `Opaque("Ref")` is an ordinary Rat term.
+
 There is no product of two unknowns, no division and no remainder yet
 (planned). Go's fixed-width wrapping is the caller's to express, or use `bv`.
 
@@ -160,7 +164,10 @@ SeqUpdate(s, i, v)                   // s itself when i is out of range
 SeqHas(s, x)
 ```
 
-Gobra's `s[a:b]` is `SeqDrop(SeqTake(s, b), a)`. `SeqAt` out of range is some
+Gobra's `s[a:b]` is `SeqTake(SeqDrop(s, a), Sub(b, a))`, in that order
+(`Desugar.scala:2886-2891`): with a negative `a` nothing is dropped and `b - a`
+items are taken. `s[a:]` is `SeqDrop(s, a)` and `s[:b]` is `SeqTake(s, b)`.
+ `SeqAt` out of range is some
 fixed but unspecified value depending only on `s` and `i`.
 
 ### Sets and multisets
@@ -225,8 +232,8 @@ Exists(vars []*Term, triggers [][]*Term, body *Term)
 
 Each trigger is a group of patterns; all patterns of one group must match, and
 together they must mention every variable. Groups are alternatives. No trigger is
-invented; a pattern is an `Apply` or a collection operation. With an empty list an assumed `Forall` is never instantiated, which can
-only lead to Unknown. A quantifier to be proved gets a fresh witness and needs
+invented; a pattern is an `Apply` or a collection operation. With an empty list
+an assumed `Forall` is never instantiated, which can only lead to Unknown. A quantifier to be proved gets a fresh witness and needs
 no trigger. Running out of `Instances` gives Unknown. A counterexample is given
 in the presence of a true `Forall` only if replay can check it completely: that
 is, each variable is Bool, or Int with explicit bounds in the body, written as
@@ -280,7 +287,8 @@ Each of these can give Unknown, and none can give a wrong answer by design:
 - Constant arrays: that two of them differ at some unnamed key is not derived.
 - Models: elements that nothing constrains are filled by a heuristic. If the
   result does not replay, the answer is Unknown, though a model may exist.
-- Quantifiers: triggers are incomplete by nature.
+- Quantifiers: triggers are incomplete by nature. In a pattern, a sum is matched
+  only if one variable is open in it, with factor 1 or -1: `s[i+1]`, not `s[2*i]`.
 
 ## Earlier packages, unchanged
 
@@ -289,10 +297,6 @@ Their results are `SAT`, `UNSAT` and `Unknown`; `UNSAT` of the negated goal is
 what `Holds` means here.
 
 ## Status
-
-Until a row below says otherwise, `Check` answers Unknown with cause
-`unsupported` and the name of the term for every operation of a planned row,
-wherever in the query it occurs.
 
 | Part | Status |
 |---|---|
@@ -303,5 +307,5 @@ wherever in the query it occurs.
 | sequences, sets, multisets, options | written, not compiled |
 | rational permission amounts, `ToRat` | written, not compiled |
 | arrays and dictionaries | written, not compiled |
-| quantifiers by trigger | planned |
+| quantifiers by trigger | written, not compiled |
 | products, division, remainder, trigger inference | planned |
