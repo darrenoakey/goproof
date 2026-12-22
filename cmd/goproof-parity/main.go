@@ -30,6 +30,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	permissions := fs.Bool("permissions", false, "select the separate pinned fractional permission and shared index matrix")
 	loops := fs.Bool("loops", false, "select the separate pinned loop jump matrix")
 	matchedFiles := fs.Bool("matched", false, "select the separate pinned matrix of other matched files")
+	packages := fs.Bool("packages", false, "select the pinned matrix of multi-file packages and imports")
 	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
 	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
 	if err := fs.Parse(args); err != nil {
@@ -42,7 +43,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	load, selected := loadCorpus, 0
+	load, selected, rootSet := loadCorpus, 0, false
 	for _, m := range []struct {
 		on   bool
 		load func(iofs.FS) (corpus, error)
@@ -59,7 +60,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		selected++
 		load = m.load
-		rootSet := false
 		fs.Visit(func(f *flag.Flag) { rootSet = rootSet || f.Name == "fixtures" })
 		if !rootSet {
 			*root = m.root
@@ -69,13 +69,37 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
+	if *packages {
+		selected++
+		if !rootSet {
+			*root = "docs/parity-packages"
+		}
+	}
+	if selected > 1 {
+		fs.Usage()
+		return 2
+	}
+	if *packages {
+		rows, err := loadPackagesCorpus(os.DirFS(*root))
+		if err != nil {
+			_, _ = fmt.Fprintln(stderr, "goproof-parity: invalid corpus:", err)
+			return 2
+		}
+		r := replayPackages(ctx, rows, *root)
+		return write(stdout, stderr, r, *jsonOutput)
+	}
 	c, err := load(os.DirFS(*root))
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "goproof-parity: invalid corpus:", err)
 		return 2
 	}
 	r := replay(ctx, c, *budget)
-	if *jsonOutput {
+	return write(stdout, stderr, r, *jsonOutput)
+}
+
+func write(stdout, stderr io.Writer, r report, jsonOutput bool) int {
+	var err error
+	if jsonOutput {
 		e := json.NewEncoder(stdout)
 		e.SetIndent("", "  ")
 		err = e.Encode(r)

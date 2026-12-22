@@ -99,7 +99,7 @@ func TestRawReferenceDiagnosticMustMatch(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := fixture{Path: "reference/case.gobra", source: []byte("package p\nfunc F() {assert " + tc.value + ";}\n"),
-				Reference: &reference{Verdict: "verification-failure", Flags: tc.flags, Diagnostics: []diagnostic{{tc.kind, tc.line, tc.column}}}}
+				Reference: &reference{Verdict: "verification-failure", Flags: tc.flags, Diagnostics: []diagnostic{{Kind: tc.kind, Line: tc.line, Column: tc.column}}}}
 			got := replayCase(ctx, f)
 			if len(tc.flags) > 0 && !supportedReferenceFlags(tc.flags) {
 				if got.Status != unported || len(got.Observed) != 0 {

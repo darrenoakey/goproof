@@ -53,6 +53,7 @@ type diagnostic struct {
 	Kind   string `json:"kind"`
 	Line   int    `json:"line"`
 	Column int    `json:"column,omitempty"`
+	File   string `json:"file,omitempty"` // set by the packages matrix: a row has several files
 }
 
 func verifiedRead(root fs.FS, name, sha string) ([]byte, error) {
