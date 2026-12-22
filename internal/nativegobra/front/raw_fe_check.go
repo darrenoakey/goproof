@@ -45,6 +45,8 @@ type feCheck struct {
 	pkg     map[string]*feEntity
 	env     *feEnv
 	types   map[ast.Expr]*feType
+	want    map[ast.Expr]*feType // see context
+	pending string               // the label of the statement that comes next
 	uses    map[*ast.Ident]*feEntity
 	valid   map[ast.Node]bool // of every node that is not an expression
 	methods map[*feDecl]map[string]*feEntity
@@ -126,7 +128,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {
@@ -170,19 +172,13 @@ func feCheckFile(f *feFile) (c *feCheck, err error) {
 var feCore = func() map[string]bool {
 	m := map[string]bool{}
 	for _, k := range []string{
-		"name", "literal", "sel", "index", "slice", "call", "call:len", "call:cap", "call:new", "lit", "un:+", "un:-", "un:!", "un:^", "un:&", "un:*",
-		"bin:+", "bin:-", "bin:*", "bin:/", "bin:%", "bin:&", "bin:|", "bin:^", "bin:&^", "bin:<<", "bin:>>", "bin:==", "bin:!=", "bin:<", "bin:<=",
-		"bin:>", "bin:>=", "bin:&&", "bin:||", "bin:==>", "bin:===", "bin:!==", "form:?:", "form:old", "form:forall", "form:exists", "form:let",
-		"form:reveal", "form:writePerm", "form:noPerm",
-		"type:name", "type:pointer", "type:slice", "type:array", "type:struct", "type:ghost struct", "type:gpointer", "type:ghost slice",
-		"stmt:block", "stmt:empty", "stmt:declaration", "stmt:expression", "stmt:=", "stmt::=", "stmt:++", "stmt:--", "stmt:if", "stmt:for",
-		"stmt:return", "stmt:break", "stmt:continue", "stmt:label", "stmt:ghost", "stmt:assert", "stmt:refute", "stmt:assume", "stmt:inhale",
+		"name", "sel", "call", "bin:==>", "bin:===", "bin:!==", "form:?:", "form:old", "form:forall", "form:exists", "form:let",
+		"form:reveal", "form:writePerm", "form:noPerm", "type:name", "type:struct", "type:ghost struct",
+		"stmt:block", "stmt:empty", "stmt:declaration", "stmt:expression", "stmt::=", "stmt:if", "stmt:for", "stmt:return",
+		"stmt:break", "stmt:continue", "stmt:label", "stmt:ghost", "stmt:assert", "stmt:refute", "stmt:assume", "stmt:inhale",
 		"stmt:exhale", "stmt::|", "stmt:assert by", "stmt:assert by contra",
 	} {
 		m[k] = true
-	}
-	for op := range feAssigns {
-		m["stmt:"+op] = true
 	}
 	return m
 }()
