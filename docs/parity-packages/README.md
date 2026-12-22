@@ -54,7 +54,10 @@ oracle has this rule, and 44 of the 215 generated programs exercise it.
 With `goproof-native package` at the commit this was written, every one of the
 1182 active files under `src/test/resources/regressions` of Gobra v26.09 was
 submitted once, unmodified, each file alone with its directory as the only
-include directory, as upstream's regressions harness verifies a file. Expected
+include directory. **Upstream's harness sets no include directory**
+(`docs/parity-lanes/review/COMPARISON.md` on `lane/review`), so these counts are
+not a comparison under upstream's configuration and must be measured again.
+Expected
 outcomes come only from each file's own `ExpectedOutput` annotations (19 files
 marked `IgnoreFile` upstream are not run). The evidence holds the per-file list
 with sha256.
