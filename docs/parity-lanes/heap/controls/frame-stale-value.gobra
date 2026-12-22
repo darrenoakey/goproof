@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file), the integrator's review of the
+// store's add. Rule: INTEGRATION.md s3, the rule on values is about chunks
+// whose OWN amounts are positive, never about held(l).
+// The frame keeps x with amount 0 and the old value 1; the loop gives x back
+// with a fresh value v. add() must not state v == 1: it would prove the final
+// assert, which is false for n > 0. A read after the loop sees only the
+// chunk with the positive amount, so the value is v, not 1. The assert is
+// REFUTED: assert_error:assertion_error.
+package pkg
+
+requires acc(x) && *x == 1
+func loop(x *int, n int) {
+	invariant acc(x)
+	for i := 0; i < n; i++ {
+		*x = 2
+	}
+	assert *x == 1
+}

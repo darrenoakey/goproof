@@ -1,0 +1,16 @@
+// heap lane control (not an upstream file), the integrator's review of the
+// store's exhale. Rule: every amount owes 0 <= amount before it is inhaled
+// or exhaled. With p == -1/2, Le(p, held) passes, min(amount, p) is negative,
+// and the share SUBTRACTS a negative amount: the store would gain permission
+// and prove the write. It must not be proved. The site is the contract, and
+// the reason is negative_permission_error (VerifierError.scala).
+// Expected: not proved; contract_not_well_formed:negative_permission_error at
+// the exhale, as this lane reads upstream. No upstream fixture has the id.
+package pkg
+
+requires acc(x, 1/2)
+requires p == -1/2
+func f(x *int, ghost p perm) {
+	exhale acc(x, p)
+	*x = 1
+}

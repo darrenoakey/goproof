@@ -33,9 +33,10 @@ Needed by: `UpdateShare`, hence every `Exhale`. Controls `alias-sum-write`
 (takes from two chunks that are one location), `charged-twice` (the second
 demand sees the first's remainder), `read-after-giveaway`.
 
-Also requested, smaller, same file: **F1 of `FINDINGS.md`**, `Fresh`'s
-colliding names. Heap avoids it with its own `"!heap-havoc:N"` names until
-that is fixed; no heap file calls `Builder.Fresh` with a program name.
+**Answered.** `Builder.Min` exists (`6736570`) as the abbreviation; heap
+keeps its own `Ite(Le(x, y), x, y)` and calls nothing for it. F1 is closed
+(`c1f6936`), so every heap unknown is `Builder.Fresh`; and `Const` refuses a
+name starting with `!`, which is why no lane may name an unknown itself.
 
 ## To `solver`: `Opaque("Ref")` must be non-empty and admit `Eq`
 

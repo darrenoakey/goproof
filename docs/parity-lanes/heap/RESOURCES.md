@@ -150,11 +150,13 @@ the integrator's, `V/gobra_error.go`; new pairs are in `REQUESTS.md`):
 - `held(l) <= 1` for every location `l` the store has a chunk for.
 - `held(l) > 0 ==> !l.Ref.IsNil()`: every chunk with a positive amount at a
   location carries the fact that its reference is not nil.
-- **Values.** For every two chunks with term-equal locations and positive
-  amounts: `value(m) == value(n)`. A fact, never something to forget.
-  [corrected] After an update the fact is stated on the *updated* amounts,
-  so a chunk whose amount became `Ite(…, 0, …)` has no value to relate.
-  [F3]
+- **Values.** For every two chunks with term-equal locations **whose own
+  amounts are both positive**: `value(m) == value(n)`. A fact, never
+  something to forget. [corrected] The premise is each chunk's own amount,
+  **never `held(l)`**: after `add` a frame chunk with amount 0 and the
+  loop's chunk with amount 1 share one `held(l) == 1`, and on `held(l)` the
+  rule would relate the stale frame value to the loop's new one.
+  [F3; integrator's second review]
 - Instances have **no upper bound** (`abstraction/SEMANTICS.md`: folding
   twice with no permission in the body leaves two instances).
 
@@ -179,9 +181,17 @@ func (s *HeapStore) ExhaleInst(i HeapInst, amount HeapAmount, site HeapSite, at 
 
 The exact rule for `Exhale(l, d)`, in this order:
 
-1. **Well-formedness of `d`** was checked by typing: `d >= 0`
-   (`contract_not_well_formed:negative_permission_error` at the clause) and
-   no division by zero.
+1. **Well-formedness of `d`.** Every amount owes `0 <= d` before it is
+   inhaled or exhaled, and the obligation is recorded by `heap`
+   (`NonNegative`), not left to typing: with `p == -1/2`, `Le(p, held)`
+   passes, `min(amount, p)` is negative, and the share would make the store
+   **gain** permission. The id is `failure("contract_not_well_formed",
+   "negative_permission_error")` for a clause and
+   `failure("invariant_not_well_formed", "negative_permission_error")` for
+   an invariant: the reason is `NegativePermissionReason`
+   (`VerifierError.scala:537`). **No upstream fixture carries the id**; it is
+   taken from the source. Division by zero is typing's. Control
+   `control-negative-amount`.
 2. **Nil. [corrected]** `held(l) > 0 ==> !IsNil(l.Ref)` is a fact of every
    chunk. So exhaling any positive `d` at a location whose reference is nil
    can never be met: it is a **permission** failure, never a separate nil
@@ -234,10 +244,18 @@ known size but still reads (§5).
   later inhale does **not** restore it. `fields-fail1` reads `x.val` after
   two calls taking `1/2` each and fails `permission_error`; getting
   permission back never gives back the value.
-- **Read**: `held(l) > 0`. **Write**: `held(l) >= 1`, then
-  `Update(l, HeapNone(), nil)` so every chunk at `l` has amount
-  `Ite(same, 0, amount)` [F3], then `Add({l, 1, new value})`. The held of
-  `l` is then exactly 1, whatever else was at `l`.
+- **Read**: the value comes only from a chunk that is at `l` **and whose
+  own amount is positive**; if there is none the value is unknown, never a
+  constant. The read's obligation is `held(l) > 0`. A chunk whose amount an
+  exhale or a write made `Ite(same, 0, amount)` keeps its value in the list
+  for the frame, and that value is not readable. **Integrator's second
+  review:** with `requires acc(x) && *x == 1`, a loop with invariant `acc(x)`
+  and body `*x = 2`, then `assert *x == 1`, the frame holds `{x, 0, 1}` and
+  the loop `{x, 1, v}`; a read or a value rule that looked at `held(l)`
+  would see 1 and use the stale 1. Control `control-frame-stale-value`.
+- **Write**: `held(l) >= 1`, then every chunk at `l` gets amount
+  `Ite(same, 0, amount)` [F3] and keeps its old value for the frame only,
+  then one chunk `{l, 1, new value}`. `held(l)` is then exactly 1.
 - **Two chunks, one value.** When frame and invariant both hold a positive
   part of one location, their values are equal: a fact (§3), recorded
   rather than forgotten. [corrected] This is `wildcard-simple2`: the
@@ -263,7 +281,7 @@ known size but still reads (§5).
 
 ```go
 // raw_heap_loop.go
-func HeapEmpty() *HeapStore
+func HeapEmpty(b *logic.Builder) *HeapStore
 
 // Add returns a store with, at every location, the sum of what s and t hold,
 // and at every instance likewise. Values: where both have a chunk for one
@@ -273,10 +291,6 @@ func HeapEmpty() *HeapStore
 // at the head, after the loop, and for a break's exit. [corrected]
 func (s *HeapStore) Add(t *HeapStore) *HeapStore
 
-// Fresh returns the store with every value replaced by a fresh symbol, every
-// amount kept. For the invariants when they are inhaled after the loop
-// (INTEGRATION.md §4 step 4: "inhaled with fresh values") and nowhere else.
-func (s *HeapStore) Fresh(b *logic.Builder, prefix string) *HeapStore
 ```
 
 **No `Forget`, and no join of two paths.** [corrected] The executor forgets
@@ -297,10 +311,12 @@ The rule, with `S` the entry state, `F` the frame and `I` the invariants:
    state alone**. [corrected] Not from `B.Add(I)`, which would always
    succeed by adding what it then checks. A failure is
    `invariant_preservation_error`.
-4. **After the loop.** The store is `F.Add(I.Fresh())`: the frame plus the
-   invariants with fresh values. The rule on values relates `F`'s chunk and
-   `I`'s chunk for one location, so a value the invariant states is known.
-   A `break` instead leaves with `F.Add(what it held at the break)`.
+4. **After the loop.** The executor's `framed` calls `add(frame, held)`: the
+   frame plus what the body leaves. No `Fresh` is needed: the head already
+   has fresh values from inhaling the invariants. `add` returns the facts of
+   §3 for the result, so two chunks at one location with positive own
+   amounts have equal values. A `break` leaves with the frame added to what
+   it held at the break.
 
 **Two paths that meet are never added.** [corrected] Each held the
 permission in a different execution. With `requires acc(x, 1/2)`,
@@ -490,9 +506,12 @@ store into `out.stores["heap"]`.
   differ in one havoc symbol and must have different keys.
 - **Never select chunks by syntax** [F3]: every change to amounts is an
   `Ite` over term equality. `raw_heap_store_test.go` pins F3's program.
-- **Never build a havoc name from a program name through `Builder.Fresh`**
-  until F1 is closed (`"!"+hint+counter` collides for `x` and `x1`). Heap
-  havoc names are `"!heap-havoc:" + N` with N a counter of this lane's own.
+- **Every unknown is `Builder.Fresh(hint, sort)`.** F1 is closed
+  (`c1f6936`: `"!" + counter + ":" + hint`, so a name cannot repeat), and
+  `Const` **refuses a name that starts with `!`**, after which every query
+  on that builder is undecided (`solver/API.md`). So no lane names an
+  unknown itself, and none keeps a counter: a counter makes a result depend
+  on what ran before.
 
 ## 13. Controls
 

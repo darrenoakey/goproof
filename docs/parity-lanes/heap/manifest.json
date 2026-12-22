@@ -591,6 +591,32 @@
     "assert": 14
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-frame-stale-value",
+   "path": "controls/frame-stale-value.gobra",
+   "sha256": "eb655354b8fc2a665799f8dab420435e44aa41c32ca491242b6e0318fcb49cde",
+   "rule": "s3 values on each chunk own amount; integrator second review",
+   "expected": "write at line 15 proves; assert at line 17 REFUTED: assert_error:assertion_error (proved by a store that states the value rule on held(l))",
+   "catches": "stating the rule on held(l) after add, which relates the stale frame value to the loop new value",
+   "sites": {
+    "write": 15,
+    "assert": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-negative-amount",
+   "path": "controls/negative-amount.gobra",
+   "sha256": "7689b77b1d165bf0f09c772916667523b9e39ff300b45f399dd7d488139ade12",
+   "rule": "0 <= amount before inhale or exhale; integrator third review",
+   "expected": "exhale at line 14 fails: contract_not_well_formed:negative_permission_error; the write at line 15 is never proved (id from VerifierError.scala, no fixture)",
+   "catches": "gaining permission from a negative share",
+   "sites": {
+    "exhale": 14,
+    "write": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {

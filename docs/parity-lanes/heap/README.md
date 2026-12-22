@@ -82,6 +82,8 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `wildcard-from-h` | 0 < c < h [corrected] | read at line 12 allowed; write at line 13 refuted: assignment_error:permission_error; assert at line 14 refuted: assert_error:permission_error |
 | `instance-args-equal` | instances by argument equality [corrected] | unfold at line 17 succeeds; write at line 18 proves |
 | `instance-args-notequal` | instances by argument equality [corrected] | unfold at line 12 refuted: unfold_error:permission_error |
+| `frame-stale-value` | s3 values on each chunk's own amount; integrator review | write at line 15 proves; assert at line 17 REFUTED: assert_error:assertion_error (proved by a store that states the value rule on held(l)) |
+| `negative-amount` | 0 <= amount before every inhale and exhale; integrator review | exhale at line 14 fails: contract_not_well_formed:negative_permission_error; the write at line 15 is never proved (id from VerifierError.scala, no fixture) |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

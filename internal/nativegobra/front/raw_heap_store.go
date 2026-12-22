@@ -153,9 +153,22 @@ func alive(c *HeapChunk) bool {
 	return !(ok && n.Sign() == 0)
 }
 
+// NonNegative is the obligation every amount owes before it is inhaled or
+// exhaled: 0 <= amount. Without it acc(x, p) with p == -1/2 passes
+// Le(p, held), the share min(amount, p) is negative, and the store GAINS
+// permission (the integrator's third review). The amount comes from a
+// contract or an invariant, so its site is contract_not_well_formed or
+// invariant_not_well_formed and the reason is negative_permission_error
+// (VerifierError.scala: NegativePermissionReason): failure(site,
+// "negative_permission_error"). No upstream fixture carries the id; it is
+// taken from the source. Control control-negative-amount.
+func (s *HeapStore) NonNegative(amount HeapAmount) *logic.Term {
+	return s.b.Le(heapZero(s.b), amount.t)
+}
+
 // Exhale takes amount from l in Viper's order (RESOURCES.md section 4). The
 // demand is the one obligation held(l) >= amount, evaluated on the store
-// before the exhale. The new store is built in ONE pass over the chunks by
+// before the exhale. The caller records NonNegative(amount) first. The new store is built in ONE pass over the chunks by
 // position: chunk m gives up Ite(same(m, l), min(amount(m), still wanted),
 // 0), still wanted being amount less what the chunks before m gave. Two
 // chunks written at the same location are two entries and are never matched
@@ -163,7 +176,7 @@ func alive(c *HeapChunk) bool {
 // 1/4. (The first draft matched chunks by location and set both to 1/4,
 // then both to 0: 1/2 was left. Integrator's review; F3.)
 func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal *logic.Term) {
-	goal = s.b.Le(amount.t, s.Held(l).t)
+	goal = s.b.Le(amount.t, s.Held(l).t) // after NonNegative(amount)
 	out := make([]HeapChunk, 0, len(s.chunks))
 	still := amount.t
 	for _, c := range s.chunks {
@@ -184,10 +197,11 @@ func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal
 func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal *logic.Term) {
 	goal = s.b.Le(HeapFull(s.b).t, s.Held(l).t)
 	out := make([]HeapChunk, 0, len(s.chunks)+1)
-	zero := HeapNone(s.b)
 	for _, c := range s.chunks {
 		same := s.same(c.Loc, l)
-		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Ite(same, zero.t, c.Amount.t)}, Value: c.Value}
+		// The old value stays on the chunk for the frame, but its amount is
+		// now Ite(same, 0, amount), so Read and Facts never use it at l.
+		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Ite(same, HeapNone(s.b).t, c.Amount.t)}, Value: c.Value}
 		if alive(&nc) {
 			out = append(out, nc)
 		}
@@ -195,49 +209,69 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal 
 	return s.with(append(out, HeapChunk{Loc: l, Amount: HeapFull(s.b), Value: value})), goal
 }
 
-// Value is the value at l when it is known: the value of a chunk at l. ok
-// is false when no chunk at l has a value; the read is then refused, never
-// given a made-up constant. The caller records held(l) > 0 first.
-func (s *HeapStore) Value(l HeapLoc) (t *logic.Term, ok bool) {
+// Read is the value at l for a read. It is the value of a chunk that is at l
+// AND whose own amount is positive; ok is false when there is none, and the
+// read is then unknown, never a made-up constant. A chunk whose amount an
+// exhale made 0 keeps its value in the list (the frame needs it), and that
+// value must not be read: RESOURCES.md section 5, corrected by the
+// integrator's second review. heldGoal is the read's obligation,
+// 0 < held(l), for the caller to record before using the value.
+func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, heldGoal *logic.Term, ok bool) {
+	held := s.Held(l)
+	heldGoal = s.b.Lt(heapZero(s.b), held.t)
 	for k := range s.chunks {
-		if s.chunks[k].Value != nil && s.same(s.chunks[k].Loc, l).Op() == logic.OpTrue {
-			return s.chunks[k].Value, true
+		c := &s.chunks[k]
+		if c.Value == nil || c.Amount.IsPositive() != HeapYes {
+			continue
 		}
-	}
-	// Chunks at l by fact, not by syntax: the values of all of them are
-	// equal when their amounts are positive (the section 3 fact), so the
-	// first with a value is the value wherever that fact holds.
-	for k := range s.chunks {
-		if s.chunks[k].Value != nil && !isFalse(s.same(s.chunks[k].Loc, l)) {
-			return s.chunks[k].Value, true
+		same := s.same(c.Loc, l)
+		if isFalse(same) {
+			continue
 		}
+		return s.b.Ite(same, c.Value, s.freshValue(l)), heldGoal, true
 	}
-	return nil, false
+	return nil, heldGoal, false
 }
+
+// freshValue is an unknown value of the cell's sort.
+func (s *HeapStore) freshValue(l HeapLoc) *logic.Term { return s.b.Fresh("heap-havoc", l.Sort) }
 
 func isFalse(t *logic.Term) bool { return t.Op() == logic.OpFalse }
 
-// Facts are the facts INTEGRATION.md section 3 states for a store: for every
-// chunk, held(l) <= 1 and 0 < held(l) ==> the reference is not nil; and for
-// every two chunks at term-equal locations with positive amounts, their
-// values are equal. Each is true in every execution, which is what makes
-// them safe to assume (FINDINGS.md F7). They are stated once per store the
-// executor builds, by entry, inhale and add.
+// Facts are the facts INTEGRATION.md section 3 states for a store:
+//
+//   - for every location of a chunk, held(l) <= 1;
+//   - 0 < held(l) implies the reference of l is not nil;
+//   - two chunks at term-equal locations WHOSE OWN AMOUNTS ARE BOTH
+//     POSITIVE have equal values.
+//
+// Each is true in every execution, which is what makes them safe to assume
+// (FINDINGS.md F7). The value rule is stated on each chunk's own amount,
+// never on held(l): a chunk whose amount an exhale made 0 keeps its value
+// for the frame, and after add() held(l) is positive again through the
+// other chunk. On held(l) the rule would relate the frame's stale value to
+// the loop's new one and prove `assert *x == 1` after a loop that wrote 2
+// (the integrator's review). Control control-frame-stale-value.
 func (s *HeapStore) Facts(b *logic.Builder) []*logic.Term {
 	var out []*logic.Term
 	one := HeapFull(b)
+	nilRef := HeapNilRef(b).t
+	positive := func(a HeapAmount) *logic.Term { return b.Lt(heapZero(b), a.t) }
 	for k := range s.chunks {
 		l := s.chunks[k].Loc
 		held := s.Held(l).t
 		out = append(out, b.Le(held, one.t))
-		out = append(out, b.Implies(b.Lt(heapZero(b), held), b.Not(b.Eq(l.Ref.t, HeapNilRef(b).t))))
+		out = append(out, b.Implies(b.Lt(heapZero(b), held), b.Not(b.Eq(l.Ref.t, nilRef))))
+		if s.chunks[k].Value == nil || s.chunks[k].Amount.IsPositive() == HeapNo {
+			continue
+		}
 		for j := range s.chunks {
-			if j == k || s.chunks[j].Value == nil || s.chunks[k].Value == nil {
+			if j == k || s.chunks[j].Value == nil || s.chunks[j].Amount.IsPositive() == HeapNo {
 				continue
 			}
 			m := s.chunks[j].Loc
-			both := b.And(b.Lt(heapZero(b), held), b.Lt(heapZero(b), s.Held(m).t))
-			out = append(out, b.Implies(b.And(both, s.same(m, l)), b.Eq(s.chunks[k].Value, s.chunks[j].Value)))
+			premise := b.And(positive(s.chunks[k].Amount), positive(s.chunks[j].Amount), s.same(m, l))
+			out = append(out, b.Implies(premise, b.Eq(s.chunks[k].Value, s.chunks[j].Value)))
 		}
 	}
 	return out
@@ -269,8 +303,10 @@ func (s *HeapStore) empty() jumpStore { return HeapEmpty(s.b) }
 // follow from holding both in one execution (jumpStore). Only a frame is
 // added, never another path (INTEGRATION.md section 4). The sum is the two
 // lists: Held ranges over every chunk by term equality, so a location both
-// hold is already summed. The facts are the rule on values across the two
-// lists, and section 3 for the result.
+// hold is already summed. The facts are section 3 for the result, with the
+// value rule on each chunk's OWN amount: the frame's chunk for a location
+// the loop gave away has amount 0 and keeps its old value only for the
+// frame, so it is related to nothing.
 func (s *HeapStore) add(r *jumpRun, other jumpStore) (jumpStore, []sliceBool) {
 	o, ok := other.(*HeapStore)
 	if !ok {
