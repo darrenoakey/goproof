@@ -193,9 +193,10 @@ func (p *Prover) proveCycle(ctx context.Context, name string, cycle []string) Ou
 		}
 	}
 	for member, out := range bodies {
+		out.Reason += "; the function is in a cycle of calls, so this is about calls that return"
 		p.proved[member] = out
 	}
-	return own
+	return p.proved[name]
 }
 
 // ownObligations discharges exactly the goals that belong to the caller,
