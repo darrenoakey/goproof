@@ -24,6 +24,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.PrintDefaults()
 	}
 	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources")
+	expanded := fs.Bool("expanded", false, "select the separate pinned expanded upstream matrix")
 	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
 	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
 	if err := fs.Parse(args); err != nil {
@@ -36,7 +37,20 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	c, err := loadCorpus(os.DirFS(*root))
+	load := loadCorpus
+	if *expanded {
+		load = loadExpandedCorpus
+		rootSet := false
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name == "fixtures" {
+				rootSet = true
+			}
+		})
+		if !rootSet {
+			*root = "docs/parity-expanded"
+		}
+	}
+	c, err := load(os.DirFS(*root))
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "goproof-parity: invalid corpus:", err)
 		return 2

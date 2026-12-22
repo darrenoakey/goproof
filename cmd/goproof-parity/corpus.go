@@ -12,6 +12,8 @@ import (
 // adaptation expectations as one change. Deleting a row cannot shrink the gate.
 const manifestSHA256 = "6bdcef4cd245bf02e2c4ac346828bfc8f2f633649d8643da355a3990d8bfb345"
 
+const expandedManifestSHA256 = "c9974cc4efe717929c16c6317ad7045d7d41065e0c846aa8009043c4bb1d5000"
+
 type corpus struct {
 	GobraTag    string    `json:"gobra_tag"`
 	GobraCommit string    `json:"gobra_commit"`
@@ -57,16 +59,30 @@ func verifiedRead(root fs.FS, name, sha string) ([]byte, error) {
 }
 
 func loadCorpus(root fs.FS) (corpus, error) {
+	return loadPinnedCorpus(root, manifestSHA256, true)
+}
+
+func loadExpandedCorpus(root fs.FS) (corpus, error) {
+	return loadPinnedCorpus(root, expandedManifestSHA256, false)
+}
+
+func loadPinnedCorpus(root fs.FS, pin string, historical bool) (corpus, error) {
 	var c corpus
-	b, err := verifiedRead(root, "manifest.json", manifestSHA256)
+	b, err := verifiedRead(root, "manifest.json", pin)
 	if err != nil {
 		return c, err
 	}
 	if err := json.Unmarshal(b, &c); err != nil {
 		return c, err
 	}
-	if _, err := verifiedRead(root, "historical-smoke.txt", c.HistorySHA); err != nil {
-		return c, err
+	dirs := []string{"reference"}
+	if historical {
+		if _, err := verifiedRead(root, "historical-smoke.txt", c.HistorySHA); err != nil {
+			return c, err
+		}
+		dirs = append(dirs, "native")
+	} else if c.HistorySHA != "" {
+		return c, fmt.Errorf("unexpected historical evidence in expanded manifest")
 	}
 	if err := c.validate(); err != nil {
 		return c, err
@@ -74,13 +90,16 @@ func loadCorpus(root fs.FS) (corpus, error) {
 	inventory := make(map[string]bool)
 	for i := range c.Cases {
 		f := &c.Cases[i]
+		if !historical && f.Reference == nil {
+			return c, fmt.Errorf("expanded matrix requires unmodified reference fixtures: %s", f.ID)
+		}
 		inventory[f.Path] = true
 		f.source, err = verifiedRead(root, f.Path, f.SHA)
 		if err != nil {
 			return c, err
 		}
 	}
-	for _, dir := range []string{"native", "reference"} {
+	for _, dir := range dirs {
 		entries, err := fs.ReadDir(root, dir)
 		if err != nil {
 			return c, err

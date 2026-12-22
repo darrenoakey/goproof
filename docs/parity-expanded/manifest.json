@@ -1,0 +1,90 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "expanded-loops-break1",
+      "category": "early-exit",
+      "path": "reference/loops-break1.gobra",
+      "sha256": "06eab0e26d917a68df4a5fa6b8e2baeb00a2489750975edfd0f4ef373d5a6fa0",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "expanded-loops-continue1",
+      "category": "early-exit",
+      "path": "reference/loops-continue1.gobra",
+      "sha256": "5d4c7d4e7c9ec1c9edd1f3f511891818505ea003804bb747ad69325e71009248",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "expanded-array-index-simple7",
+      "category": "symbolic-array-bounds",
+      "path": "reference/array-index-simple7.gobra",
+      "sha256": "bd99089e6a420bf9d13e18f8ef593c59d8ca46b65d4a24b3a0559cc018ace950",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-simple7.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "expanded-array-index-fail7",
+      "category": "symbolic-array-bounds",
+      "path": "reference/array-index-fail7.gobra",
+      "sha256": "28000cf49216668c90ccae4884e1bb27fec86080c2e779603c4290d401064350",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-fail7.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assignment_error:seq_index_exceeds_length_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "expanded-loops-break2",
+      "category": "loop-invariants",
+      "path": "reference/loops-break2.gobra",
+      "sha256": "38b04d89d9e4c4a5e4b6d25151efda7bc6a77a92135f140414eefe246e56701d",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break2.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "expanded-loops-break-fail2",
+      "category": "loop-invariants",
+      "path": "reference/loops-break-fail2.gobra",
+      "sha256": "067a849677fa2a8e8b371eb8222c9ac205af911d2420e8416e28353e302fd4da",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break-fail2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 25
+          }
+        ]
+      }
+    }
+  ]
+}

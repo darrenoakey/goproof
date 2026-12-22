@@ -25,5 +25,6 @@ PATH="$tmp/empty-bin" "$tmp/goproof-native" version
 case "${1-}" in
     '') ;;
     --strict) PATH="$tmp/empty-bin" "$tmp/goproof-parity" -fixtures docs/parity-fixtures -json ;;
-    *) printf 'usage: %s [--strict]\n' "$0" >&2; exit 2 ;;
+    --expanded) PATH="$tmp/empty-bin" "$tmp/goproof-parity" -expanded -json ;;
+    *) printf 'usage: %s [--strict|--expanded]\n' "$0" >&2; exit 2 ;;
 esac

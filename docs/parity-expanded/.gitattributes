@@ -1,0 +1,2 @@
+# Exact pinned upstream fixture bytes, including formatting.
+/reference/*.gobra -text whitespace=-blank-at-eol
