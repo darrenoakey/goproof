@@ -37,22 +37,24 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 
 | Control | Rule | Expected |
 |---|---|---|
-| `alias-charge-once` | charged per cell by term equality | client proves: the read through q at line 18 is allowed, also when p == q |
-| `alias-sum-write` | held is a sum | write proves: *x = 1 at line 15 with acc(x,1/2) && acc(y,1/2) && x == y |
-| `alias-sum-write-noeq` | held is a sum | write refuted at line 9: assignment_error:permission_error |
-| `nil-deref` | nil is a permission failure [corrected] | read refuted at line 17: permission_error |
+| `alias-charge-once` | charged per cell by term equality | client PROVES: half gives back what it takes, so the read through q at line 18 holds also when p == q |
+| `alias-sum-write` | held is a sum | write at line 15 proves with acc(x,1/2) && acc(y,1/2) && x == y |
+| `alias-sum-write-noeq` | held is a sum | write at line 9 refuted: assignment_error:permission_error |
+| `alias-write-then-false` | removal updates every chunk by term [F3] | write at line 16 allowed; assert false at line 17 REFUTED: assert_error:assertion_error |
+| `nil-deref` | nil is a permission failure [corrected] | read at line 17 refuted: permission_error |
 | `charged-twice` | working copy | client refuted at line 13: precondition_error:permission_error |
-| `sum-above-full` | inconsistent store | over unknown; the assert is at line 16 |
+| `sum-above-full` | inconsistent entry | over unknown; the assert is at line 16 |
 | `read-after-giveaway` | a value is not restored | line 17 holds; line 19 refuted: assert_error:permission_error |
-| `loop-without-frame` | body from invariants alone [corrected] | write refuted at line 14: assignment_error:permission_error; the assert at line 16 is not reached |
-| `paths-not-joined` | two paths are never added [corrected] | write refuted at line 12: assignment_error:permission_error |
+| `loop-without-frame` | body from invariants alone [corrected] | write at line 14 refuted: assignment_error:permission_error |
+| `paths-not-joined` | two paths are never added [corrected] | write at line 12 refuted: assignment_error:permission_error |
 | `frame-invariant-values` | s3 values, s6 step 4 [corrected] | assert at line 18 proves |
 | `wildcard-from-h` | 0 < c < h [corrected] | read at line 12 allowed; write at line 13 refuted: assignment_error:permission_error; assert at line 14 refuted: assert_error:permission_error |
 | `instance-args-equal` | instances by argument equality [corrected] | unfold at line 17 succeeds; write at line 18 proves |
 | `instance-args-notequal` | instances by argument equality [corrected] | unfold at line 12 refuted: unfold_error:permission_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
-store's rule and wait for that lane.
+store's rule and wait for that lane. `alias-write-then-false` is the program
+of `review/FINDINGS.md` F3: a false proof the first `RESOURCES.md` allowed.
 
 `nil-deref`'s id is this lane's claim, from `predicates/mpredicates-nil-receiver.gobra:35`
 and the encoding of `c.val` as a bare field access. No upstream fixture

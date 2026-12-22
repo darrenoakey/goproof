@@ -5,8 +5,10 @@ this lane's commitment, kept exactly in `F/raw_heap_*.go` after the hold.
 Where a rule differs from `../INTEGRATION.md` (`46e58d9`, §3 and §4),
 `../frontend/LOWERING.md` (`86ff7b4`) or `../solver/API.md` (`6e21d97`),
 those hold and this page is wrong: tell this lane. This revision follows
-§3 and §4: the five rules of `32d33c2` that would have proved false programs
-are corrected, each marked **[corrected]** and pinned by a control in §13.
+§3 and §4 and `../review/FINDINGS.md` (`fc9dcaa`): the five rules of
+`32d33c2` that would have proved false programs are corrected, each marked
+**[corrected]** and pinned by a control in §13; F3 and F8 are marked
+**[F3]**, **[F8]**.
 
 The bridge exists (`46e58d9`): `F/raw_jump_terms.go` gives `r.logic()`,
 `termBool`, and the solver's `b.Rat`, `b.Add`, `b.Sub`, `b.Le`, `b.Ite`,
@@ -108,7 +110,11 @@ type HeapInst struct { // built by abstraction; heap treats it as opaque
 }
 
 type HeapStore struct { /* unexported: an ordered list of chunks */ }
-func (s *HeapStore) key() string        // every chunk, in a canonical order; nothing left out
+// key is built from logic.Term.Key() of every part: each chunk's location
+// terms, amount terms, value term and instance arguments, and every
+// snapshot a chunk holds. Never from ID() or a Go pointer across builders.
+// Two stores with equal keys are equal in every execution. [F8]
+func (s *HeapStore) key() string
 func (s *HeapStore) Chunks() []HeapChunk // for a consumer's own obligations
 func HeapEmpty() *HeapStore             // holds nothing
 
@@ -122,11 +128,18 @@ func (s *HeapStore) HeldInst(i HeapInst) *logic.Term // equality of Name and of 
 // never fails: an amount over one is recorded, and §8 reports it.
 func (s *HeapStore) Add(c HeapChunk) *HeapStore
 
-// Remove returns the store without every chunk whose location is term-equal
-// to l, for a write (§3 of INTEGRATION.md: a write removes every chunk equal
-// to l and adds one with the new value).
-func (s *HeapStore) Remove(l HeapLoc) (*HeapStore, []HeapChunk /* removed, with their amounts */)
-```
+// Update returns the store in which every chunk's amount is
+// Ite(same(m, l), to, amount(m)), and every chunk's value is
+// Ite(same(m, l), v, value(m)). [F3] Nothing is removed by syntax: which
+// chunks are at l depends on the facts of the path, so the update is a
+// term and stays one. A chunk is dropped only when its new amount is the
+// numeral 0 and it has no value left to give.
+func (s *HeapStore) Update(l HeapLoc, to HeapAmount, v *logic.Term) *HeapStore
+
+// UpdateShare returns the store after exhaling d from l: each chunk gives up
+// Ite(same(m, l), min(amount(m), still wanted), 0), where "still wanted" is
+// what is left of d after the chunks before m. [F3] Exhale is built on it.
+func (s *HeapStore) UpdateShare(l HeapLoc, d HeapAmount) (out *HeapStore, taken []*logic.Term /* per chunk */)
 
 A consumer never edits a chunk. It reads `Held` to build an obligation and
 `Add`/`Remove` to change the store.
@@ -139,7 +152,9 @@ the integrator's, `V/gobra_error.go`; new pairs are in `REQUESTS.md`):
   location carries the fact that its reference is not nil.
 - **Values.** For every two chunks with term-equal locations and positive
   amounts: `value(m) == value(n)`. A fact, never something to forget.
-  [corrected]
+  [corrected] After an update the fact is stated on the *updated* amounts,
+  so a chunk whose amount became `Ite(…, 0, …)` has no value to relate.
+  [F3]
 - Instances have **no upper bound** (`abstraction/SEMANTICS.md`: folding
   twice with no permission in the body leaves two instances).
 
@@ -190,9 +205,14 @@ The exact rule for `Exhale(l, d)`, in this order:
    conjunct in order from a copy, so a second demand on the same location
    sees the first's remainder: `acc(x,1/2) && acc(x,1/2)` from a full `x`
    succeeds and leaves nothing (`fields-fail1`).
-5. **Removal.** Every chunk that is term-equal to `l` gives up its share,
-   in chunk order, until `d` is taken. A chunk that gives up everything
-   is removed; one that keeps a positive part keeps its value.
+5. **Removal is an update of every chunk.** [F3] `UpdateShare`: chunk `m`
+   gives up `Ite(same(m, l), min(amount(m), still wanted), 0)`, in chunk
+   order, `still wanted` being `d` minus what the chunks before `m` gave.
+   A chunk is dropped only when its amount is the numeral 0. Nothing is
+   selected by syntax: with `acc(x,1/2)`, `acc(y,1/2)`, `x == y`, a write
+   that removed "the chunk written x" and kept "the chunk written y" would
+   make `held(x) = 3/2`, contradict `held(x) <= 1` and prove
+   `assert false`. Control `control-alias-write-then-false`.
 6. **Havoc.** When no chunk for `l` is left with a positive amount, the
    value of `l` is gone: a later `Inhale` without a value leaves it unknown
    (§5).
@@ -214,8 +234,10 @@ known size but still reads (§5).
   later inhale does **not** restore it. `fields-fail1` reads `x.val` after
   two calls taking `1/2` each and fails `permission_error`; getting
   permission back never gives back the value.
-- **Read**: `held(l) > 0`. **Write**: `held(l) >= 1`, then `Remove(l)` and
-  `Add({l, 1, new value})`.
+- **Read**: `held(l) > 0`. **Write**: `held(l) >= 1`, then
+  `Update(l, HeapNone(), nil)` so every chunk at `l` has amount
+  `Ite(same, 0, amount)` [F3], then `Add({l, 1, new value})`. The held of
+  `l` is then exactly 1, whatever else was at `l`.
 - **Two chunks, one value.** When frame and invariant both hold a positive
   part of one location, their values are equal: a fact (§3), recorded
   rather than forgotten. [corrected] This is `wildcard-simple2`: the
@@ -322,12 +344,25 @@ func (s *HeapStore) JoinInst(r *HeapResource) *HeapStore // returns the store [c
 
 ## 8. Inconsistent stores
 
-`Add` past one is recorded, never truncated. The facts `held(l) <= 1` then
-make the path's assumptions unsatisfiable. From such a state no goal is
-proved, a refutation is not a counterexample, and the function is `unknown`.
-The integrator's entry check reports it (`INTEGRATION.md` §1: contradictory
-assumptions are never a proof); `heap` adds the `held(l) <= 1` facts and
-nothing more. Control `control-sum-above-full`.
+`Add` past one is recorded, never truncated, and the facts `held(l) <= 1`
+then contradict the path. There is **no general check for a contradictory
+path**, and there must not be one: a path that contradicts itself is normal
+and upstream proves it (`FINDINGS.md` F7). The rule that keeps this sound is
+that **every fact `heap` adds is true in every execution**; F3 is the case
+where an update by syntax added one that was not. The integrator's entry
+check covers only the entry state. Control `control-sum-above-full` is
+decided by that entry check: 5/4 at one location is unsatisfiable at entry.
+
+## 8a. The store exists from the function's entry
+
+A lane that makes its store on first use passes the executor's "has a store"
+check with none, and a loop body can then create one that `leave` drops
+(`FINDINGS.md` F8). So **`heap` puts `HeapEmpty()` into
+`jumpState.stores["heap"]` at the entry state of every function it lowers**,
+before any clause is read, whether or not the function mentions a pointer.
+A missing store can then never mean "nothing is held" by default: it is a
+bug in this lane. The entry state is `r.entry`, which `old` reads (§9).
+[F8]
 
 ## 9. Old and labelled states
 
@@ -435,30 +470,41 @@ Exhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState, reason string, at t
   itself refuted, and the caller is proved again without the callee's pure
   ensures (`Function.WithoutEnsures`).
 - **Never substitute a constant for an unknown value.**
-- **`key()` must leave nothing out**: every chunk, amount, value symbol and
-  instance argument. A key that omits one makes a false proof when the
-  executor ends a path at a repeated state. `raw_heap_loop_test.go` pins
-  this with two stores that differ in one havoc symbol.
+- **`key()` must leave nothing out**: every chunk, amount, value symbol,
+  instance argument and snapshot, each through `logic.Term.Key()`. [F8] A
+  key that omits one makes a false proof when the executor ends a path at a
+  repeated state. `raw_heap_store_test.go` pins this with two stores that
+  differ in one havoc symbol and must have different keys.
+- **Never select chunks by syntax** [F3]: every change to amounts is an
+  `Ite` over term equality. `raw_heap_store_test.go` pins F3's program.
+- **Never build a havoc name from a program name through `Builder.Fresh`**
+  until F1 is closed (`"!"+hint+counter` collides for `x` and `x1`). Heap
+  havoc names are `"!heap-havoc:" + N` with N a counter of this lane's own.
 
 ## 13. Controls
 
-`controls/` holds this lane's own programs, each one rule, base
-`fields/simple1` unless said. Their expected outcome is this lane's reading
-of upstream; **no upstream run confirms them**, and the README says so.
+`controls/` holds this lane's own programs, each isolating one rule. Their
+expected outcome is this lane's reading of upstream; **no upstream run
+confirms them**. `manifest.json` holds the sha256 of each and the exact
+line of every cited site, computed from the code; `README.md` prints that
+table. **This page does not repeat the lines**, so it cannot go stale
+against them. `FINDINGS.md` F3 found two rows here that had.
 
-| Control | Rule | Expected |
-|---|---|---|
-| `alias-charge-once` | §4 rule 3: charged per cell, by term equality | `client` refuted, `assert_error:permission_error` at 18, only when `p == q` |
-| `nil-deref` | §4 rule 2 **[corrected]** | `read` refuted with `…:permission_error` at 16 (was `assertion_error`) |
-| `charged-twice` | §4 rule 4 | `client` refuted, `precondition_error:permission_error` at 17 |
-| `sum-above-full` | §8 | `over` unknown: inconsistent precondition |
-| `read-after-giveaway` | §5 | line 14 holds; line 17 `assert_error:permission_error` |
-| `loop-without-frame` **[new]** | §6 step 2 | the write `*x = 2` refuted, `assignment_error:permission_error` |
-| `paths-not-joined` **[new]** | §6 | the write after the `if` refuted, `assignment_error:permission_error` |
-| `frame-invariant-values` **[new]** | §3 values, §6 step 4 | `x.val == 1` known after the loop; the assert holds |
-| `wildcard-from-h` **[new]** | §1, §4 | after `acc(x, _)` from a full `x`, a write fails and a read holds |
-| `alias-sum-write` **[new]** | §4 rule 3 | with `acc(x,1/2) && acc(y,1/2) && x == y`, `*x = 1` is allowed |
-| `instance-args-equal` **[new]** | §7 | `requires holds(x) && x == y`; `unfold holds(y)` succeeds |
+| Control | Rule |
+|---|---|
+| `alias-charge-once` | §4 rule 3: **proves**. `half` gives back what it takes, so the read through `q` holds also when `p == q` |
+| `alias-sum-write` | §4 rule 3: `acc(x,1/2) && acc(y,1/2) && x == y` allows `*x = 1` |
+| `alias-sum-write-noeq` | §4 rule 3: without `x == y` the write is refuted |
+| `alias-write-then-false` **[F3]** | §4 rule 5: the same write, then `assert false`, is **refuted**. A store that removes by syntax proves it |
+| `nil-deref` | §4 rule 2 **[corrected]**: a permission failure |
+| `charged-twice` | §4 rule 4: the second call's precondition fails |
+| `sum-above-full` | §8: unknown, an inconsistent entry |
+| `read-after-giveaway` | §5: a value is not restored |
+| `loop-without-frame` | §6 step 2 **[corrected]** |
+| `paths-not-joined` | §6 **[corrected]** |
+| `frame-invariant-values` | §3 values, §6 step 4 **[corrected]** |
+| `wildcard-from-h` | §1, §4 **[corrected]** |
+| `instance-args-equal` / `-notequal` | §7 **[corrected]**, twins |
 
 ## 14. Lowering to the solver
 

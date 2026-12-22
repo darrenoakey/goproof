@@ -277,8 +277,8 @@
    "path": "controls/alias-charge-once.gobra",
    "sha256": "f8a19d865e662d17708c28b2a0fb252b664cd66ec87889e18416a98ed35cadee",
    "rule": "s4 rule 3: charged per cell by term equality",
-   "expected": "client proves: the read through q at line 18 is allowed, also when p == q",
-   "catches": "charging per name and reasoning per name",
+   "expected": "client PROVES: half gives back what it takes, so the read through q at line 18 holds also when p == q",
+   "catches": "charging per name, or (as this table once said) refuting it",
    "sites": {
     "read through q": 18
    },
@@ -289,7 +289,7 @@
    "path": "controls/alias-sum-write.gobra",
    "sha256": "dc3b4538286428c04acfcd37d6d429ba68e0c66e9756f617b2d7855019ce76ee",
    "rule": "s4 rule 3: held is a sum",
-   "expected": "write proves: *x = 1 at line 15 with acc(x,1/2) && acc(y,1/2) && x == y",
+   "expected": "write at line 15 proves with acc(x,1/2) && acc(y,1/2) && x == y",
    "catches": "pairwise obligations per name",
    "sites": {
     "write": 15
@@ -301,10 +301,23 @@
    "path": "controls/alias-sum-write-noeq.gobra",
    "sha256": "3163c052cf437f5505d13cbf65ad9e50d77f2a80c462133526c27f25e68caaa5",
    "rule": "s4 rule 3: held is a sum",
-   "expected": "write refuted at line 9: assignment_error:permission_error",
+   "expected": "write at line 9 refuted: assignment_error:permission_error",
    "catches": "ignoring the equality fact",
    "sites": {
     "write": 9
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-alias-write-then-false",
+   "path": "controls/alias-write-then-false.gobra",
+   "sha256": "23f3f4eaef09e2dbf7db658ca503e16408642d7f35675537830dbd17b0609725",
+   "rule": "s4 rule 5: removal updates every chunk by term [F3]",
+   "expected": "write at line 16 allowed; assert false at line 17 REFUTED: assert_error:assertion_error",
+   "catches": "a store that removes the chunk written x and keeps the chunk written y proves the assert",
+   "sites": {
+    "write": 16,
+    "assert": 17
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
@@ -313,7 +326,7 @@
    "path": "controls/nil-deref.gobra",
    "sha256": "a7be93a8e40ef71515e8d0e8aa6212e70c39403acb3a13c8b16f8e5ab36783ea",
    "rule": "s4 rule 2: nil is a permission failure [corrected]",
-   "expected": "read refuted at line 17: permission_error",
+   "expected": "read at line 17 refuted: permission_error",
    "catches": "a separate nil check, or reporting assertion_error",
    "sites": {
     "read": 17
@@ -336,7 +349,7 @@
    "id": "control-sum-above-full",
    "path": "controls/sum-above-full.gobra",
    "sha256": "4a8bfb92923d77f2bb154bc8c37472a72422adbaa15d19ebdb654ed7aa335437",
-   "rule": "s8: inconsistent store",
+   "rule": "s8: inconsistent entry",
    "expected": "over unknown; the assert is at line 16",
    "catches": "truncating each inhale at one",
    "sites": {
@@ -362,7 +375,7 @@
    "path": "controls/loop-without-frame.gobra",
    "sha256": "b363294f61916756ecbb25961a44c08167768ac18a19987a918587bd42221956",
    "rule": "s6 step 2: body from invariants alone [corrected]",
-   "expected": "write refuted at line 14: assignment_error:permission_error; the assert at line 16 is not reached",
+   "expected": "write at line 14 refuted: assignment_error:permission_error",
    "catches": "giving the body the frame",
    "sites": {
     "write": 14,
@@ -375,7 +388,7 @@
    "path": "controls/paths-not-joined.gobra",
    "sha256": "2966dd7990a400df710e9834e8cda7deccd7aee2ddb5043e22741776c9997052",
    "rule": "s6: two paths are never added [corrected]",
-   "expected": "write refuted at line 12: assignment_error:permission_error",
+   "expected": "write at line 12 refuted: assignment_error:permission_error",
    "catches": "adding the two branch states",
    "sites": {
     "write": 12
