@@ -356,7 +356,7 @@ func TestDocumentedDivergences(t *testing.T) {
 func TestPackageNamesFollowGoBlocks(t *testing.T) {
 	for _, c := range []struct {
 		name, src string
-		want      string // proved, undecided, or the one type error
+		want      string // proved, undecided, or the one error
 	}{
 		{"parameter again", "func f(x int) {\n\tx := 1\n}\n", "f.gobra:4 type_error"},
 		{"result again", "func f() (r int) {\n\tr := 1\n}\n", "f.gobra:4 type_error"},
@@ -368,6 +368,9 @@ func TestPackageNamesFollowGoBlocks(t *testing.T) {
 		{"loop variable hides a bool", "func f(x bool) {\n\tfor x := 0; x < 2; x++ {\n\t}\n}\n", "undecided"},
 		{"name of an if statement", "func f(x int) (r int) {\n\tif y := x; y > 0 {\n\t\tr = y\n\t}\n}\n", "undecided"},
 		{"results forwarded", "func two() (a, b int) {\n\ta = 1\n\tb = 2\n}\n\nfunc add(a, b int) (r int) {\n\tr = a + b\n}\n\nfunc f() (r int) {\n\tr = add(two())\n}\n", "undecided"},
+		// The next two are false when run: r is 1. A name of the loop kept after it hid the later one.
+		{"name of a loop body used again", "func f() (r int) {\n\tfor true {\n\t\tb := true\n\t\tbreak\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:10 assert_error:assertion_error"},
+		{"loop variable used again", "func f() (r int) {\n\tfor b := true; b; {\n\t\tb = false\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:9 assert_error:assertion_error"},
 		{"one name in two blocks", "func f(x int) (r int) {\n\tif x > 0 {\n\t\ty := 1\n\t\tr = y\n\t} else {\n\t\ty := 1\n\t\tr = y\n\t}\n\tassert r == 1\n}\n", "proved"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
