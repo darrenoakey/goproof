@@ -49,6 +49,42 @@ itself proved, also in an imported package. A caller of a function that was
 refuted, or that could not be decided, is **undecided**, never proved. The
 oracle has this rule, and 44 of the 215 generated programs exercise it.
 
+## Measured against every upstream regressions file
+
+With `goproof-native package` at the commit this was written, every one of the
+1182 active files under `src/test/resources/regressions` of Gobra v26.09 was
+submitted once, unmodified, each file alone with its directory as the only
+include directory, as upstream's regressions harness verifies a file. Expected
+outcomes come only from each file's own `ExpectedOutput` annotations (19 files
+marked `IgnoreFile` upstream are not run). The evidence holds the per-file list
+with sha256.
+
+| | Files |
+|---|--:|
+| run | 1182 |
+| decided, agreeing with upstream | 34 |
+| · verified, every function proved | 19 |
+| · type errors, every annotated site and kind exact | 13 |
+| · verification failures, site and kind exact | 2 |
+| undecided (unsupported, malformed, or not decided) | 1146 |
+| decided, disagreeing with upstream | 2 |
+| proved although upstream says the file fails | 0 |
+| crashed | 0 |
+
+The two disagreements are `issues/000004.gobra` and `issues/000019.gobra`.
+Upstream's harness expects Gobra to accept a file without an annotation; both
+files redeclare a parameter or a named result with `:=`, which Go rejects, and
+native reports that as a type error. Which verdict Gobra v26.09 gives them was
+not established here: it needs the JVM, which this route does not use. They are
+counted as disagreements, not hidden.
+
+This does not replace the measurement of `raw`. `raw` decides a file with the
+lane that fits it, loops, slices, permissions and checked integers among them;
+`package` proves straight-line functions with unbounded integers only and
+refuses `-overflow`. Of the 34 files `package` decides, most were refused by
+`raw` because they import another package. The earlier matrices (82 rows) and
+the raw gate (160 cases) are unchanged.
+
 ## Boundaries
 
 - The verifier reads nothing outside the directory it is given and the include
