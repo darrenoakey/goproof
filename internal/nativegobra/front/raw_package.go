@@ -190,10 +190,10 @@ type pkgConst struct {
 	file *pkgFile
 	pos  token.Pos
 	name string
-	expr ast.Expr // nil for a constant without a value
-	typ  string   // int or bool, or "" when untyped
-	kind string   // int or bool, once evaluated; "cycle" for a member of a cycle
-	bad  bool     // reported: no value, not a constant, or of another type
+	expr ast.Expr
+	typ  string // int or bool, or "" when untyped
+	kind string // int or bool, once evaluated, or what pkgCheck.value says
+	bad  bool   // its value is not modelled
 	num  *big.Int
 	b    bool
 }
@@ -240,7 +240,6 @@ type pkgPackage struct {
 	funcs   map[string][]*pkgFunc
 	issues  []RawTypeDiagnostic
 	loading bool
-	halted  bool // an import has type errors: what uses it cannot be judged
 }
 
 // pkgOwner is where a package-level name is defined.
@@ -299,7 +298,7 @@ func (L *pkgLoader) parse(p *pkgPackage, name string, src []byte) (*pkgFile, err
 		if t.tok == token.IDENT && strings.HasPrefix(t.lit, flowPrefix) {
 			return nil, unsupported(t.pos, "name %s is reserved", t.lit)
 		}
-		if !jumpTokens[t.tok] || t.tok == token.IDENT && !jumpClauses[t.lit] && t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) {
+		if !jumpTokens[t.tok] || t.tok == token.IDENT && !jumpClauses[t.lit] && t.lit != "true" && t.lit != "false" && t.lit != "_" && !gobraIdentifier(t.lit) {
 			return nil, unsupported(t.pos, "token %s is outside the package fragment", t.tok)
 		}
 	}
@@ -361,17 +360,14 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 				}
 				for _, s := range x.Specs {
 					v := s.(*ast.ValueSpec)
-					if len(v.Values) > 1 {
-						return unsupported(f.lane.at(v.Pos()), "a constant has one value")
+					if len(v.Values) != 1 || len(v.Names) != 1 { // without a value, it repeats the one above
+						return unsupported(f.lane.at(v.Pos()), "a constant declaration without exactly one name and one value")
 					}
 					for _, n := range v.Names {
 						if !gobraIdentifier(n.Name) {
 							return unsupported(f.lane.at(n.Pos()), "constant name %q", n.Name)
 						}
-						c := &pkgConst{file: f, pos: n.Pos(), name: n.Name}
-						if len(v.Values) == 1 {
-							c.expr = v.Values[0]
-						}
+						c := &pkgConst{file: f, pos: n.Pos(), name: n.Name, expr: v.Values[0]}
 						if v.Type != nil {
 							id, ok := v.Type.(*ast.Ident)
 							if !ok || id.Name != "int" && id.Name != "bool" {

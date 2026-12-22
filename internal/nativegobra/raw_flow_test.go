@@ -146,6 +146,11 @@ func TestFlowControls(t *testing.T) {
 		{"invariants are not checked at a return", "func f(n int) (r int) {\n\tx := 0\n\tinvariant x == 0\n\tfor i := 0; i < n; i++ {\n\t\tx = 1\n\t\treturn x\n\t}\n}\n", "proved"},
 		{"return of another kind", "func f() (r int) {\n\tif true {\n\t\treturn true\n\t}\n\treturn 1\n}\n", "f.gobra:5 type_error"},
 
+		{"return in nested loops", "ensures r == 0 || r == 7\nfunc f(n int) (r int) {\n\tfor i := 0; i < n; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tif i + j == 7 {\n\t\t\t\treturn i + j\n\t\t\t}\n\t\t}\n\t}\n\treturn 0\n}\n", "proved"},
+		{"return in nested loops, wrong", "ensures r == 0\nfunc f(n int) (r int) {\n\tfor i := 0; i < n; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tif i + j == 7 {\n\t\t\t\treturn i + j\n\t\t\t}\n\t\t}\n\t}\n\treturn 0\n}\n", "f.gobra:3" + ensures},
+		{"a loop around a loop with a return forgets", "func f(n int) (r int) {\n\tr = 7\n\tfor i := 0; i < n; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\treturn 1\n\t\t}\n\t}\n\tassert r == 7\n}\n", "f.gobra:10" + assertion},
+		{"only the early return is wrong", "ensures r == x + 1\nfunc f(x int) (r int) {\n\tif x == 9 {\n\t\treturn 9\n\t}\n\treturn x + 1\n}\n", "f.gobra:3" + ensures},
+
 		// several assignments
 		{"swap", "func f(x, y int) {\n\ta, b := x, y\n\ta, b = b, a\n\tassert a == y && b == x\n}\n", "proved"},
 		{"swap is not a sequence", "func f(x, y int) {\n\ta, b := x, y\n\ta, b = b, a\n\tassert a == y && b == y\n}\n", "f.gobra:6" + assertion},
@@ -180,6 +185,9 @@ func TestFlowControls(t *testing.T) {
 		{"constants", "const a = b + 1\n\nconst b int = 2\n", "proved"},
 		{"undefined name in a constant", "const a = b + 1\n", "f.gobra:3 type_error"},
 		{"a constant of its own", "const a = a + 1\n", "f.gobra:3 type_error"},
+		{"a constant that leads to a cycle", "const a = b\nconst b = c\nconst c = b\n", "f.gobra:3 type_error, f.gobra:4 type_error, f.gobra:5 type_error"},
+		{"a use of a constant with an error", "const a = z\n\nfunc f() (r int) {\n\treturn a\n}\n", "f.gobra:3 type_error"},
+		{"a constant that repeats the one above", "const (\n\ta = 1\n\tb\n)\n", "undecided"},
 		{"a constant that is not modelled", "const a = \"x\"\n", "undecided"},
 		{"such a constant next to a function", "const a = \"x\"\n\nfunc f() {\n}\n", "undecided"},
 		{"a name of the rewriting", "func f() {\n\tgoproof_1 := 1\n}\n", "undecided"},
@@ -188,6 +196,9 @@ func TestFlowControls(t *testing.T) {
 		{"a contract that no call meets", "ensures false\nfunc f() {\n\tf()\n}\n", "proved"},
 		{"a cycle of two", "ensures false\nfunc f() {\n\tg()\n}\n\nensures false\nfunc g() {\n\tf()\n}\n", "proved"},
 		{"a cycle with one bad body", "ensures false\nfunc f() {\n\tg()\n}\n\nensures false\nfunc g() {\n}\n", "f.gobra:8" + ensures},
+		{"recursion with a wrong contract", "requires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tif n == 0 {\n\t\treturn 0\n\t}\n\treturn f(n - 1) + 1\n}\n", "f.gobra:4" + ensures},
+		{"a bare measure calls one with a measure", "decreases\nfunc f() {\n\tg(3)\n}\n\ndecreases n\nfunc g(n int) {\n\tf()\n}\n", "f.gobra:10" + ends + ", f.gobra:5" + ends},
+		{"a measure of a bool", "decreases b\nfunc f(b bool) {\n}\n", "undecided"},
 		{"requires of a recursive call", "requires x > 0\nfunc f(x int) {\n\tf(x - 1)\n}\n", "f.gobra:5" + requires},
 		{"a measure that decreases", "requires n >= 0\nensures r == n\ndecreases n\nfunc f(n int) (r int) {\n\tif n == 0 {\n\t\treturn 0\n\t}\n\treturn f(n - 1) + 1\n}\n", "proved"},
 		{"a measure without a bound", "decreases n\nfunc f(n int) {\n\tif n != 0 {\n\t\tf(n - 1)\n\t}\n}\n", "f.gobra:6" + ends},
@@ -196,7 +207,7 @@ func TestFlowControls(t *testing.T) {
 		{"a bare measure in a cycle", "decreases\nfunc f() {\n\tf()\n}\n", "f.gobra:5" + ends},
 		{"a callee that promises nothing", "func g() {\n}\n\ndecreases\nfunc f() {\n\tg()\n}\n", "f.gobra:8" + ends},
 		{"a callee that promises to end", "decreases\nfunc g() {\n}\n\ndecreases\nfunc f() {\n\tg()\n}\n", "proved"},
-		{"termination comes before requires", "requires x > 0\ndecreases x\nfunc f(x int) {\n\tf(0 - x + 1)\n}\n", "f.gobra:6" + ends},
+		{"termination comes before requires", "requires x == 1\ndecreases x\nfunc f(x int) {\n\tf(2)\n}\n", "f.gobra:6" + ends},
 		{"a cycle through a function that is refused", "ensures false\nfunc f() {\n\tg()\n}\n\nensures false\nfunc g() {\n\tvar x int8\n\tf()\n}\n", "undecided"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

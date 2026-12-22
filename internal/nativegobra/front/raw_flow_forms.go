@@ -323,7 +323,7 @@ func flowSettle(p *pkgPackage) {
 // refused is a function or a constant of p that is not modelled, if there is one.
 func (p *pkgPackage) refused() (at token.Pos, what string, ok bool) {
 	for _, name := range slices.Sorted(maps.Keys(p.consts)) {
-		if c := p.consts[name]; c.kind == "" && len(p.own[name]) == 1 {
+		if c := p.consts[name]; c.bad {
 			return c.pos, "constant " + name + ", whose value is not modelled", true
 		}
 	}

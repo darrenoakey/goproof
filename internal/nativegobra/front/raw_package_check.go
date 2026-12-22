@@ -7,7 +7,6 @@ import (
 	"maps"
 	"math/big"
 	"slices"
-	"strings"
 )
 
 // predeclared reports a name Go predeclares: a type, a constant, a builtin, or
@@ -74,6 +73,18 @@ func (c *pkgCheck) run() {
 			c.function(q)
 		}
 	}
+	// A form that is not modelled is looked for only if there is no type error:
+	// every name and type was checked above, so the list of errors is complete.
+	if len(c.p.issues) != 0 {
+		return
+	}
+	for _, name := range slices.Sorted(maps.Keys(c.p.funcs)) {
+		for _, q := range c.p.funcs[name] {
+			if q.outside == "" {
+				flowForms(q)
+			}
+		}
+	}
 	flowSettle(c.p)
 }
 
@@ -123,148 +134,151 @@ func (c *pkgCheck) imports(f *pkgFile) {
 }
 
 // value evaluates a constant over literals and the constants of its package,
-// in any declaration order. path holds the constants being evaluated: a cycle
-// is an error at each name of it.
+// in any declaration order. path holds the constants being evaluated. A constant
+// that reaches a cycle is an error at its name, also if it is not on the cycle.
+// After a reported error the kind is pkgCycle or pkgUnknown, and bad says that the
+// value is not modelled: a use of it is outside the fragment.
 func (c *pkgCheck) value(k *pkgConst, path []*pkgConst) {
-	file := k.file
 	if k.done() || k.bad || len(c.p.own[k.name]) > 1 {
 		return
 	}
-	for _, q := range path {
-		if q == k {
-			for _, e := range path {
-				c.issue(e.pos, "constant %s is defined in terms of itself", e.name)
-				e.kind = "cycle"
-			}
-			return
+	cyclic := func(e *pkgConst) {
+		if e.kind != pkgCycle {
+			c.issue(e.pos, "constant %s is defined in terms of itself", e.name)
+			e.kind = pkgCycle
 		}
 	}
-	if k.expr == nil {
+	if slices.Contains(path, k) {
+		for _, e := range path {
+			cyclic(e)
+		}
+		return
+	}
+	v := c.eval(k.expr, k.file, append(slices.Clip(path), k))
+	switch {
+	case v.kind == "" && k.kind == "":
 		k.bad = true
-		c.issue(k.pos, "constant %s has no value", k.name)
-		return
-	}
-	v, bad := c.eval(k.expr, file, append(slices.Clip(path), k))
-	if len(bad) != 0 {
-		return // the cycle was reported where it closes
-	}
-	if v.kind == pkgUnknown {
-		k.kind = pkgUnknown // the error was reported at the name
-		return
-	}
-	if v.kind == "" {
-		k.bad = true // of a type or form the lane does not model: a use of it is outside the fragment
-		return
-	}
-	if k.typ != "" && k.typ != v.kind {
-		k.bad = true
+	case v.kind == pkgCycle:
+		cyclic(k)
+	case k.kind != "": // on a cycle that was just reported
+	case v.kind == pkgUnknown:
+		k.kind = pkgUnknown
+	case k.typ != "" && k.typ != v.kind:
+		k.kind = pkgUnknown
 		c.issue(k.pos, "constant %s has type %s but its value is %s", k.name, k.typ, v.kind)
-		return
+	default:
+		k.kind, k.num, k.b = v.kind, v.num, v.b
 	}
-	k.kind, k.num, k.b = v.kind, v.num, v.b
 }
 
+// pkgUnknown is the kind of a value, a constant or a variable whose error was
+// reported, and pkgCycle that of a constant that reaches a cycle.
+const (
+	pkgUnknown = "?"
+	pkgCycle   = "cycle"
+)
+
+// known reports whether a kind is one of a value.
+func pkgKnown(kind string) bool { return kind == "int" || kind == "bool" }
+
 type pkgValue struct {
-	kind string // int or bool, "" when unsupported
+	kind string // int or bool, "" when unsupported, else pkgUnknown or pkgCycle
 	num  *big.Int
 	b    bool
 }
 
 // eval is the value of a constant expression of file. Every name is a constant
 // of the package, which must be defined once, or of a package that file
-// imports by a qualifier. bad lists the sites of a cycle.
-func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) (v pkgValue, bad []token.Pos) {
+// imports by a qualifier.
+func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) pkgValue {
 	switch x := e.(type) {
 	case *ast.ParenExpr:
 		return c.eval(x.X, file, path)
 	case *ast.SelectorExpr:
 		id, ok := x.X.(*ast.Ident)
 		if !ok {
-			return pkgValue{}, nil
+			return pkgValue{}
 		}
 		imps := file.named[id.Name]
 		if len(imps) != 1 {
-			return pkgValue{}, nil
+			return pkgValue{}
 		}
-		return c.importedConst(imps[0].pkg, x.Sel.Name), nil
+		return c.importedConst(imps[0].pkg, x.Sel.Name)
 	case *ast.BasicLit:
 		if x.Kind == token.INT && rawConstantLiteral(x.Value) {
 			if n, ok := new(big.Int).SetString(x.Value, 10); ok {
-				return pkgValue{"int", n, false}, nil
+				return pkgValue{"int", n, false}
 			}
 		}
 	case *ast.Ident:
 		switch x.Name {
 		case "true":
-			return pkgValue{"bool", nil, true}, nil
+			return pkgValue{"bool", nil, true}
 		case "false":
-			return pkgValue{"bool", nil, false}, nil
+			return pkgValue{"bool", nil, false}
 		}
 		if owners := c.p.own[x.Name]; len(owners) > 0 {
 			if len(owners) > 1 {
 				c.issue(x.Pos(), "%s redeclared in this package", x.Name) // a use of a duplicate is an error too
-				return pkgValue{}, nil
+				return pkgValue{kind: pkgUnknown}
 			}
 			if owners[0].c == nil {
-				return pkgValue{}, nil
+				return pkgValue{}
 			}
 			k := owners[0].c
 			c.value(k, path)
-			if k.kind == "" || k.kind == "cycle" {
-				return pkgValue{}, []token.Pos{x.Pos()}
-			}
-			return pkgValue{k.kind, k.num, k.b}, nil
+			return pkgValue{k.kind, k.num, k.b}
 		}
-		if !predeclared(x.Name) && !slices.ContainsFunc(file.dots, func(i *pkgImport) bool { return len(i.pkg.own[x.Name]) != 0 || len(i.pkg.issues) != 0 }) {
-			c.issue(x.Pos(), "undefined: %s", x.Name)
-			return pkgValue{kind: pkgUnknown}, nil
+		if !predeclared(x.Name) && !slices.ContainsFunc(file.dots, func(i *pkgImport) bool { return len(i.pkg.own[x.Name]) != 0 }) {
+			if !file.unsure() {
+				c.issue(x.Pos(), "undefined: %s", x.Name)
+			}
+			return pkgValue{kind: pkgUnknown}
 		}
 		// else: the one package the file imports without a qualifier that has it
-		return c.imported(file, x.Name), nil
+		return c.imported(file, x.Name)
 	case *ast.UnaryExpr:
-		v, bad := c.eval(x.X, file, path)
-		if len(bad) != 0 || v.kind == "" {
-			return v, bad
+		v := c.eval(x.X, file, path)
+		if !pkgKnown(v.kind) {
+			return v
 		}
 		switch {
 		case x.Op == token.SUB && v.kind == "int":
-			return pkgValue{"int", new(big.Int).Neg(v.num), false}, nil
+			return pkgValue{"int", new(big.Int).Neg(v.num), false}
 		case x.Op == token.NOT && v.kind == "bool":
-			return pkgValue{"bool", nil, !v.b}, nil
+			return pkgValue{"bool", nil, !v.b}
 		}
 	case *ast.BinaryExpr:
-		a, bad := c.eval(x.X, file, path)
-		if len(bad) != 0 {
-			return pkgValue{}, bad
+		a, b := c.eval(x.X, file, path), c.eval(x.Y, file, path)
+		for _, kind := range []string{"", pkgCycle, pkgUnknown} {
+			if a.kind == kind || b.kind == kind {
+				return pkgValue{kind: kind}
+			}
 		}
-		b, bad := c.eval(x.Y, file, path)
-		if len(bad) != 0 {
-			return pkgValue{}, bad
-		}
-		if a.kind == "" || b.kind == "" || a.kind != b.kind {
-			return pkgValue{}, nil
+		if a.kind != b.kind {
+			return pkgValue{}
 		}
 		if a.kind == "bool" {
 			switch x.Op {
 			case token.LAND:
-				return pkgValue{"bool", nil, a.b && b.b}, nil
+				return pkgValue{"bool", nil, a.b && b.b}
 			case token.LOR:
-				return pkgValue{"bool", nil, a.b || b.b}, nil
+				return pkgValue{"bool", nil, a.b || b.b}
 			case token.EQL:
-				return pkgValue{"bool", nil, a.b == b.b}, nil
+				return pkgValue{"bool", nil, a.b == b.b}
 			case token.NEQ:
-				return pkgValue{"bool", nil, a.b != b.b}, nil
+				return pkgValue{"bool", nil, a.b != b.b}
 			}
-			return pkgValue{}, nil
+			return pkgValue{}
 		}
 		if x.Op == token.QUO || x.Op == token.REM {
 			if b.num.Sign() == 0 {
-				return pkgValue{}, nil
+				return pkgValue{}
 			}
 			if x.Op == token.QUO {
-				return pkgValue{"int", new(big.Int).Quo(a.num, b.num), false}, nil
+				return pkgValue{"int", new(big.Int).Quo(a.num, b.num), false}
 			}
-			return pkgValue{"int", new(big.Int).Rem(a.num, b.num), false}, nil
+			return pkgValue{"int", new(big.Int).Rem(a.num, b.num), false}
 		}
 		cmp := a.num.Cmp(b.num)
 		switch x.Op {
@@ -278,36 +292,36 @@ func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) (v pkgValue
 			default:
 				r.Mul(a.num, b.num)
 			}
-			return pkgValue{"int", r, false}, nil
+			return pkgValue{"int", r, false}
 		case token.LSS:
-			return pkgValue{"bool", nil, cmp < 0}, nil
+			return pkgValue{"bool", nil, cmp < 0}
 		case token.LEQ:
-			return pkgValue{"bool", nil, cmp <= 0}, nil
+			return pkgValue{"bool", nil, cmp <= 0}
 		case token.GTR:
-			return pkgValue{"bool", nil, cmp > 0}, nil
+			return pkgValue{"bool", nil, cmp > 0}
 		case token.GEQ:
-			return pkgValue{"bool", nil, cmp >= 0}, nil
+			return pkgValue{"bool", nil, cmp >= 0}
 		case token.EQL:
-			return pkgValue{"bool", nil, cmp == 0}, nil
+			return pkgValue{"bool", nil, cmp == 0}
 		case token.NEQ:
-			return pkgValue{"bool", nil, cmp != 0}, nil
+			return pkgValue{"bool", nil, cmp != 0}
 		}
 	}
-	return pkgValue{}, nil
+	return pkgValue{}
 }
 
 // importedConst is the value of the constant name of home, when home defines
 // it once and its value is known.
 func (c *pkgCheck) importedConst(home *pkgPackage, name string) pkgValue {
+	if len(home.issues) != 0 {
+		return pkgValue{kind: pkgUnknown} // reported at the import
+	}
 	owners := home.own[name]
 	if len(owners) != 1 || owners[0].c == nil {
 		return pkgValue{}
 	}
 	k := owners[0].c
 	c.value(k, nil)
-	if k.kind == "" || k.kind == "cycle" {
-		return pkgValue{}
-	}
 	return pkgValue{k.kind, k.num, k.b}
 }
 
@@ -362,6 +376,10 @@ func (c *pkgCheck) function(q *pkgFunc) {
 			if q.outside != "" {
 				return
 			}
+			if got != "" && got != want && k.kind == "decreases" {
+				q.refuse(fn.Pos(), "a termination measure that is not one int") // legal in Gobra
+				return
+			}
 			if got != "" && got != want {
 				c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: fmt.Sprintf("%s needs a %s expression", k.kind, want)})
 			}
@@ -390,9 +408,6 @@ func (c *pkgCheck) function(q *pkgFunc) {
 		return
 	}
 	c.p.issues = append(c.p.issues, flowJumps(q)...)
-	if len(c.p.issues) == before && q.outside == "" && !c.p.halted {
-		flowForms(q)
-	}
 }
 
 func pkgFieldNames(l *ast.FieldList) []string {
@@ -783,7 +798,9 @@ func (c *pkgCheck) name(q *pkgFunc, pos token.Pos, qualifier *ast.Ident, name st
 		}
 	}
 	if found == nil {
-		c.issue(pos, "undefined: %s", name)
+		if !q.file.unsure() {
+			c.issue(pos, "undefined: %s", name)
+		}
 		return ""
 	}
 	return c.ownerKind(q, pos, found, name, true)
@@ -792,6 +809,9 @@ func (c *pkgCheck) name(q *pkgFunc, pos token.Pos, qualifier *ast.Ident, name st
 // ownerKind is the kind of a name in package home: int or bool for a constant,
 // func for a function, "" after an issue.
 func (c *pkgCheck) ownerKind(q *pkgFunc, pos token.Pos, home *pkgPackage, name string, imported bool) string {
+	if imported && len(home.issues) != 0 {
+		return "" // reported at the import
+	}
 	owners := home.own[name]
 	if len(owners) == 0 {
 		c.issue(pos, "undefined: %s in package %s", name, home.name)
@@ -804,13 +824,10 @@ func (c *pkgCheck) ownerKind(q *pkgFunc, pos token.Pos, home *pkgPackage, name s
 		c.issue(pos, "%s redeclared in this package", name)
 		return ""
 	}
-	if imported && len(home.issues) != 0 {
-		return ""
-	}
 	switch o := owners[0]; {
 	case o.c != nil:
 		c.value(o.c, nil)
-		if o.c.kind == "" || o.c.kind == "cycle" {
+		if !pkgKnown(o.c.kind) {
 			if o.c.bad {
 				q.refuse(pos, "it uses the constant "+name+", whose value the lane does not model")
 			}
@@ -821,9 +838,6 @@ func (c *pkgCheck) ownerKind(q *pkgFunc, pos token.Pos, home *pkgPackage, name s
 		return "func"
 	}
 }
-
-// pkgUnknown is the kind of a value or a variable whose error was reported.
-const pkgUnknown = "?"
 
 // called types a call and returns its callee, or nil if the call has an error
 // that was reported or is outside the fragment.
@@ -886,7 +900,9 @@ func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) 
 				return nil
 			}
 			if len(found) == 0 {
-				c.issue(f.Pos(), "undefined: %s", name)
+				if !q.file.unsure() {
+					c.issue(f.Pos(), "undefined: %s", name)
+				}
 				return nil
 			}
 			home = found[0]

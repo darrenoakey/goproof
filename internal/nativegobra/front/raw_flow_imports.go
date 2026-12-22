@@ -79,7 +79,6 @@ func (L *pkgLoader) resolve(p *pkgPackage) error {
 				f.named[imp.name] = append(f.named[imp.name], imp)
 			}
 			if len(q.issues) != 0 {
-				p.halted = true
 				p.issues = append(p.issues, RawTypeDiagnostic{Position: p.at(imp.pos), Message: fmt.Sprintf("import %q: package %s has type errors: %s", imp.path, q.name, q.issues[0].Message)})
 			}
 		}
@@ -88,6 +87,12 @@ func (L *pkgLoader) resolve(p *pkgPackage) error {
 		return broken
 	}
 	return nil
+}
+
+// unsure reports whether a package that f imports without a qualifier has errors.
+// They are reported at the import, and a name that is not found may be one of its.
+func (f *pkgFile) unsure() bool {
+	return slices.ContainsFunc(f.dots, func(i *pkgImport) bool { return len(i.pkg.issues) != 0 })
 }
 
 // gobraStubs are the directories of src/main/resources/stubs in Gobra v26.09. It

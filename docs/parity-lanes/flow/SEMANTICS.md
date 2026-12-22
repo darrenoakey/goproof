@@ -48,7 +48,7 @@ is a type error at the expression (`T:133`).
 
 **`defer f(e)`** (`D:1871`, `translator/encodings/typeless/DeferEncoding.scala`): evaluates the arguments and sets a flag. After the
 body, where every return leads, the calls whose flag is set run once each, in reverse *source* order, before
-`ensures`. Not Go's meaning in a loop: refused there.
+`ensures`. Not Go's meaning in a loop, nor for two on one line, which run in source order: both refused.
 
 **`outline (..)`** (`D:1928`, `translator/library/outlines/OutlinesImpl.scala:43`): a method of its own. The body knows only
 its `requires`. Around it, it is a call: check `requires`, forget what the body assigns, assume `ensures`. No

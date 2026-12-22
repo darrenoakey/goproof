@@ -81,9 +81,14 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 			}
 		}
 	}
-	if err := p.members(out); err != nil {
-		return nil, err
+	for _, q := range order {
+		for _, name := range slices.Sorted(maps.Keys(q.consts)) {
+			if c := q.consts[name]; !pkgKnown(c.kind) {
+				return nil, unsupported(q.at(c.pos), "constant %s, whose value is not modelled", name)
+			}
+		}
 	}
+	p.members(out)
 	if err := out.validateCallDAG(); err != nil {
 		return nil, err
 	}
@@ -120,7 +125,9 @@ func (q *pkgFunc) lower() (Function, error) {
 	g, err := r.lowerFunction(&decl, Function{Name: q.name, Position: lane.at(q.decl.Pos()), Mathematical: true})
 	q.run, lane.names = nil, nil
 	g.Dependencies = slices.Sorted(maps.Keys(r.deps))
-	g.PackageCalls = true
+	// No function here is pure, a call uses nothing of its callee but the contract,
+	// and ends checks the measure at every call.
+	g.PackageCalls, g.CycleRule = true, true
 	return g, err
 }
 
@@ -130,7 +137,7 @@ func (q *pkgFunc) lower() (Function, error) {
 // false when e names none.
 func (q *pkgFunc) constantKind(e ast.Expr) (string, bool) {
 	k, ok := q.constantOf(e)
-	if !ok || k.kind == "" || k.kind == "cycle" {
+	if !ok || !pkgKnown(k.kind) {
 		return "", false
 	}
 	return k.kind, true
@@ -246,7 +253,7 @@ func (q *pkgFunc) call(x *ast.CallExpr, s jumpState, next func(jumpState, any)) 
 		q.run.stop(q.run.fail(x.Pos(), "call to a name that is not one function"))
 		return
 	}
-	(&pkgRun{run: q.run, callee: callee}).lower(x, s, func(s jumpState, results []any) {
+	(&pkgRun{run: q.run, caller: q, callee: callee}).lower(x, s, func(s jumpState, results []any) {
 		for i, id := range q.targets[x] {
 			s = s.with(id.Name, results[i])
 		}
@@ -266,6 +273,7 @@ func (q *pkgFunc) call(x *ast.CallExpr, s jumpState, next func(jumpState, any)) 
 // constant of that package.
 type pkgRun struct {
 	run    *jumpRun
+	caller *pkgFunc
 	callee *pkgFunc
 	bound  map[string]any // the parameters and the result of the callee, by name
 }
@@ -294,6 +302,12 @@ func (r *pkgRun) lower(x *ast.CallExpr, s jumpState, next func(jumpState, []any)
 		results = append(results, r.bound[n])
 	}
 	at := run.at(x.Pos())
+	if goal, promised := r.ends(); promised {
+		var ok bool
+		if s, ok = run.check(s, goal, gobraReason+"function_termination_error", at); !ok {
+			return
+		}
+	}
 	for _, k := range c.spec {
 		if k.kind == "requires" {
 			var ok bool
