@@ -9,6 +9,8 @@ import (
 	"go/types"
 	"strconv"
 	"strings"
+
+	"github.com/darrenoakey/goproof/internal/guard"
 )
 
 // This lane admits straight-line fixed int array *values*: a fresh local
@@ -697,9 +699,13 @@ func (s *arrayLocalState) call(call *ast.CallExpr) error {
 	// Bind the callee result to fresh cells, check its requires, and
 	// assume its ensures for the caller only. The callee body is proved
 	// separately; Dependencies records that this caller needs it.
+	// Read a result slot only through the production guard: a void callee
+	// has an empty result tuple, and indexing it is the nil dereference
+	// this guard exists to prevent.
+	index, ok := guard.ResultIndex(sig.Results().Len())
 	var res *types.Var
-	if sig.Results().Len() == 1 {
-		res = sig.Results().At(0)
+	if ok {
+		res = sig.Results().At(index)
 	}
 	var resultCells []*Expr
 	if res != nil {

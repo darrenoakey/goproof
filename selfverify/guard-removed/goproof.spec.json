@@ -1,0 +1,15 @@
+{
+  "package": "guard",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "80678e61eaea08fdfdf302eb28764bc9cbec12cde0f84c12404e06322ec61e34",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "GUARD-RESULT-INDEX",
+      "func": "ResultIndex",
+      "requirement": "GUARD-RESULT-INDEX",
+      "contract_sha256": "c69227d5492e772988fa2c4d3ac5d2ca106291014d2ccecd9b632cb7630555c1"
+    }
+  ],
+  "assumptions": []
+}
