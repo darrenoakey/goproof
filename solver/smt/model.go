@@ -11,7 +11,7 @@ import (
 // that for the operations excluded here.
 func observes(t *logic.Term) bool {
 	switch t.Op() {
-	case logic.OpLin, logic.OpIte, logic.OpToRat:
+	case logic.OpLin, logic.OpIte, logic.OpToRat, logic.OpMul:
 		return false
 	}
 	return headOf(t) != ""
@@ -218,7 +218,8 @@ func (e *engine) model() (*logic.Model, error) {
 			m.SetWitness(t, values)
 		}
 		switch op {
-		case logic.OpConst, logic.OpApp, logic.OpSeqAt, logic.OpGet, logic.OpDictGet:
+		case logic.OpConst, logic.OpApp, logic.OpSeqAt, logic.OpGet, logic.OpDictGet,
+			logic.OpTruncDiv, logic.OpTruncMod, logic.OpRatDiv:
 		default:
 			continue
 		}

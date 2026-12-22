@@ -82,6 +82,14 @@ func (b *Builder) rebuild(t *Term, xs []*Term) *Term {
 			l.add(t.coef[i], x)
 		}
 		return b.sum(l, t.sort)
+	case OpMul:
+		p := xs[0]
+		for _, x := range xs[1:] {
+			p = b.Mul(p, x)
+		}
+		return p
+	case OpTruncDiv, OpTruncMod, OpRatDiv:
+		return b.divide(t.op, t.sort, xs[0], xs[1])
 	case OpToRat:
 		return b.ToRat(xs[0])
 	case OpLe, OpLt:
