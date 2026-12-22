@@ -53,7 +53,10 @@ moved, typing and lowering together: quantifiers, ADTs, `match` and domains to
 specifications, `assume`, `inhale`, `exhale`, `refute`, labelled `old`, `asserting`
 and `assert by` to `abstraction` (`F/raw_abs_*.go`). A core key that moves is removed
 by `frontend` when the new owner registers it. Typing of a Go type is `types`', its
-lowering `heap`'s where memory is involved. `inventory` also checks which registered keys are missing or taken twice (`keys.py`).
+lowering `heap`'s where memory is involved. `types` also has the typing of `acc(e)` for
+memory (`form:acc:KIND`), and the lowering of structs and arrays that are values and
+not in memory (new files `F/raw_ty_lower_*.go`): literals, fields, elements, equality,
+zero and arbitrary values, assignment to a part. `inventory` also checks which registered keys are missing or taken twice (`keys.py`).
 
 A change needed in someone else's file is a request: write the exact hunk and
 the reason to `docs/parity-lanes/NAME/REQUESTS.md` and say so in the report.
