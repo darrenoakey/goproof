@@ -63,6 +63,14 @@ type packageFunction struct {
 	ModelKind string      `json:"model_kind,omitempty"`
 }
 
+// packageMember is a member that was checked and needs no proof.
+type packageMember struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+	File string `json:"file"`
+	Line int    `json:"line"`
+}
+
 type packageError struct {
 	Kind     string `json:"kind"` // Gobra's error id
 	File     string `json:"file"`
@@ -84,6 +92,7 @@ type packageReport struct {
 	Imports    []packageImport   `json:"imports"`
 	Options    packageOptions    `json:"options"`
 	Functions  []packageFunction `json:"functions"`
+	Members    []packageMember   `json:"members,omitempty"`
 	Errors     []packageError    `json:"errors"`
 	Error      string            `json:"error"`
 	Boundaries []string          `json:"soundness_boundaries"`
@@ -264,7 +273,10 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		}
 		rep.Imports = append(rep.Imports, packageImport{Path: i.Path, Dir: i.Dir, Files: files})
 	}
-	if len(p.Functions)+len(p.Outside) == 0 {
+	for _, m := range p.Members {
+		rep.Members = append(rep.Members, packageMember{Kind: m.Kind, Name: m.Name, File: filepath.Base(m.Position.Filename), Line: m.Position.Line})
+	}
+	if len(p.Functions)+len(p.Outside) == 0 && !p.NoFunction {
 		rep.Error = "the package has no function to prove"
 		return
 	}
@@ -313,12 +325,21 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		}
 		rep.Functions = append(rep.Functions, r)
 	}
+	rep.Verdict, rep.ExitCode = packageVerdict(len(rep.Errors), own, ownTotal, len(p.Outside), p.NoFunction)
+}
+
+// packageVerdict is proved only if every function of the package is. A package
+// without one needs the word of the loader that it checked all the rest, and
+// nothing may have been refused, not even in an import.
+func packageVerdict(errors, proved, own, outside int, noFunction bool) (string, int) {
 	switch {
-	case len(rep.Errors) != 0:
-		rep.Verdict, rep.ExitCode = "refuted", 1
-	case own == ownTotal && ownTotal != 0:
-		rep.Verdict, rep.ExitCode = "proved", 0
+	case errors != 0:
+		return "refuted", 1
+	case proved != own:
+	case own != 0, noFunction && outside == 0:
+		return "proved", 0
 	}
+	return "undecided", 2
 }
 
 // sourceSHA is the sha256 of one file of an imported package, read again after
