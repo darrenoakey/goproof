@@ -71,10 +71,13 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			if !pos.IsValid() {
 				pos = f.Position
 			}
-			return Outcome{
-				Status: "unknown", Position: pos, BlockedBy: dep, Callee: out.Callee,
-				Reason: fmt.Sprintf("dependency %s not proved (%s): %s", dep, out.Status, out.Reason),
+			blocked := Outcome{Status: "unknown", Position: pos, BlockedBy: dep, Callee: out.Callee,
+				Reason: fmt.Sprintf("dependency %s not proved (%s): %s", dep, out.Status, out.Reason)}
+			if early != nil && early.BlockedBy == dep && early.AbstractModelKind == "inlined-operation" {
+				blocked.AbstractModelKind = early.AbstractModelKind
+				blocked.AbstractModel = early.AbstractModel
 			}
+			return blocked
 		}
 	}
 	var out Outcome

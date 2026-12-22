@@ -45,6 +45,14 @@ type functionResult struct {
 	Parameters          []nativegobra.Parameter `json:"parameters,omitempty"`
 	AbstractModel       []nativegobra.Parameter `json:"abstract_model,omitempty"`
 	AbstractModelKind   string                  `json:"abstract_model_kind,omitempty"`
+	UniversalEntries    []universalEntryResult  `json:"universal_entries,omitempty"`
+}
+
+type universalEntryResult struct {
+	Position position                `json:"position"`
+	Status   string                  `json:"status"`
+	Reason   string                  `json:"reason"`
+	Witness  []nativegobra.Parameter `json:"witness,omitempty"`
 }
 
 type nativeDiagnostic struct {
@@ -141,7 +149,15 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		if pos.File == name {
 			pos.File = f.Path
 		}
-		r.Observed = append(r.Observed, functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind})
+		got := functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind}
+		for _, q := range out.UniversalEntries {
+			p := position{File: q.Position.Filename, Line: q.Position.Line, Column: q.Position.Column}
+			if p.File == name {
+				p.File = f.Path
+			}
+			got.UniversalEntries = append(got.UniversalEntries, universalEntryResult{p, q.Status, q.Reason, q.Witness})
+		}
+		r.Observed = append(r.Observed, got)
 	}
 	for _, out := range r.Observed {
 		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample

@@ -26,6 +26,15 @@ type Outcome struct {
 	Callee              string // Callee whose requires failed, if applicable.
 	BlockedBy           string // Immediate dependency preventing proof.
 	InfeasiblePureEntry bool   // Solver-established inconsistency, never proof.
+	UniversalEntries    []UniversalEntryCheck
+}
+
+// UniversalEntryCheck records the independent truth check of a closed
+// requires clause. Its verdict is not the verdict of the function body.
+type UniversalEntryCheck struct {
+	Position       token.Position
+	Status, Reason string
+	Witness        []Parameter
 }
 
 // Parameter is an input assignment in the source type's interpretation.
@@ -41,23 +50,8 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 }
 
 func proveBody(ctx context.Context, f front.Function) Outcome {
-	for _, entry := range f.EntryUniversals {
-		if len(entry.Goals) != 1 || len(entry.EntryUniversals) > 0 || len(entry.Dependencies) > 0 {
-			return Outcome{Status: "unknown", Position: entry.Position, Reason: "invalid closed universal entry obligation"}
-		}
-		r := proveBody(ctx, entry)
-		if r.Status == "proved" {
-			continue
-		}
-		r.Position = entry.Goals[0].Position
-		if r.Status == "counterexample" {
-			r.Reason = "requires clauses have no satisfying input: false closed universal (replayed bound-variable model)"
-			r.AbstractModelKind = "universal-requires"
-		} else {
-			r.Reason = "closed universal requires not decided: " + r.Reason
-		}
-		r.Status = "unknown"
-		return r
+	if len(f.EntryUniversals) > 0 {
+		return proveUniversalEntries(ctx, f)
 	}
 	if f.Opaque != nil {
 		return proveOpaque(ctx, f)
@@ -108,11 +102,11 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		switch r.Status {
 		case solver.UNSAT:
 		case solver.SAT:
-			if g.InlinedCallee != "" {
-				return blockedMethod(g)
-			}
 			if err := replay(f, g, r.Values); err != nil {
 				return unknown(fmt.Errorf("model replay: %w", err), g.Position)
+			}
+			if g.InlinedCallee != "" && !g.ModelBoundary {
+				return blockedMethod(f, g, r.Values)
 			}
 			if g.ModelBoundary {
 				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
@@ -131,8 +125,53 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 
 // A failed inlined operation provides no execution witness for a later
 // caller goal. Preserve the blocker rather than continuing on wrapped values.
-func blockedMethod(g front.Goal) Outcome {
-	return Outcome{Status: "unknown", Position: g.Position, Reason: g.Reason, BlockedBy: g.InlinedCallee, Callee: g.InlinedCallee}
+func blockedMethod(f front.Function, g front.Goal, values map[string]uint64) Outcome {
+	out := Outcome{Status: "unknown", Position: g.Position, Reason: g.Reason, BlockedBy: g.InlinedCallee, Callee: g.InlinedCallee}
+	// Retain a replayed inlined-operation witness separately from actual
+	// caller counterexamples; a failed enclosing body is not proved either.
+	if !g.Abstract && len(f.CallResults) == 0 {
+		out.AbstractModelKind = "inlined-operation"
+		for _, x := range f.Inputs {
+			out.AbstractModel = append(out.AbstractModel, Parameter{Name: x.Name, Value: format(x, values[x.Name])})
+		}
+	}
+	return out
+}
+
+// Keep the independently replayed diagnostic for each closed entry clause.
+// An impossible clause cannot be used to discard later clauses or make
+// the body green. No closed quantified assumption flows into body checking.
+func proveUniversalEntries(ctx context.Context, f front.Function) Outcome {
+	var entries []UniversalEntryCheck
+	var first *Outcome
+	for _, entry := range f.EntryUniversals {
+		if len(entry.Goals) != 1 || len(entry.EntryUniversals) > 0 || len(entry.Dependencies) > 0 {
+			return Outcome{Status: "unknown", Position: entry.Position, Reason: "invalid closed universal entry obligation", UniversalEntries: entries}
+		}
+		r := proveBody(ctx, entry)
+		position := entry.Goals[0].Position
+		entries = append(entries, UniversalEntryCheck{Position: position, Status: r.Status, Reason: r.Reason, Witness: r.AbstractModel})
+		if r.Status == "proved" || first != nil {
+			continue
+		}
+		r.Position = position
+		if r.Status == "counterexample" {
+			r.Reason = "requires clauses have no satisfying input: false closed universal (replayed bound-variable model)"
+			r.AbstractModelKind = "universal-requires"
+		} else {
+			r.Reason = "closed universal requires not decided: " + r.Reason
+		}
+		r.Status = "unknown"
+		first = &r
+	}
+	if first != nil {
+		first.UniversalEntries = entries
+		return *first
+	}
+	f.EntryUniversals = nil
+	out := proveBody(ctx, f)
+	out.UniversalEntries = entries
+	return out
 }
 
 func convert(m map[*front.Expr]*bv.Expr, e *front.Expr) *bv.Expr {

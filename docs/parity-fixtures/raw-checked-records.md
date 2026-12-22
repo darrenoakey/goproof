@@ -10,11 +10,8 @@ inlined obligation blocks the caller; a later caller goal is not checked
 as a concrete continuation on wrapped values. Boolean short-circuit paths
 retain their guards at the call site.
 
-The original `overflow_int32.gobra` now lowers. The independently checked
-record slice matches eight of its ten pinned overflow sites, including
-`rect.area` at `62:9` and `rect.perim` at `67:9`, and proves three original
-functions. It is **not** a full fixture match: the composite-argument
-arithmetic diagnostic is at `103:29` instead of the pinned `103:20`;
-`rect.smallerArea` is blocked by the failed dependency; and `whileCheck`
-remains unknown under the current loop-head abstraction. No diagnostic
-is relocated, suppressed, or counted as success to mask these gaps.
+The original `overflow_int32.gobra` lowers. Nine of its ten pinned overflow
+sites now agree, including `rect.area` at `62:9`, `rect.perim` at `67:9`, and
+the composite argument at `103:20`. The verifier still does not count the
+whole fixture as matched. The [replay follow-up](record-replay.md) documents
+the two non-proofs and upstream-vs-native distinction.

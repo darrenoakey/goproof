@@ -298,7 +298,7 @@ func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
 		if _, isNamed := l.info.TypeOf(recvExpr).(*types.Named); !isNamed {
 			return nil, unsupported(pos, "method call receiver literal must be a declared record")
 		}
-		declared, actuals, err := ev.recordLiteral(recvExpr, structOf(l.info.TypeOf(recvExpr)))
+		declared, actuals, err := ev.recordCallArgument(recvExpr, structOf(l.info.TypeOf(recvExpr)))
 		if err != nil {
 			return nil, err
 		}
@@ -351,7 +351,7 @@ func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
 			if !ok || param.Name() == "" || param.Name() == "_" {
 				return nil, unsupported(l.position(arg.Pos()), "record argument requires a record literal")
 			}
-			declared, actuals, err := ev.recordLiteral(lit, st)
+			declared, actuals, err := ev.recordCallArgument(lit, st)
 			if err != nil {
 				return nil, err
 			}

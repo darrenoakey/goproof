@@ -66,9 +66,6 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		if r.Status != solver.SAT {
 			return unknown(fmt.Errorf("no decision"))
 		}
-		if g.InlinedCallee != "" {
-			return blockedMethod(g)
-		}
 		if g.ModelBoundary {
 			return unknown(fmt.Errorf("logical conversion outside known range"))
 		}
@@ -87,6 +84,9 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 		}
 		if err := replayWithMath(f, g, values, true, mathValues); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))
+		}
+		if g.InlinedCallee != "" {
+			return blockedMethod(f, g, values)
 		}
 		if f.Heap != nil && f.Heap.Mathematical {
 			model, err := heapWitnessWithMath(f.Heap, values, mathValues)

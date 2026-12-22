@@ -7,6 +7,7 @@ import (
 	"go/types"
 	"maps"
 	"slices"
+	"strings"
 )
 
 // Checked raw records are by-value aggregates of checked integer fields.
@@ -212,6 +213,26 @@ func (ev evaluation) recordLiteral(x *ast.CompositeLit, s *types.Struct) ([]*typ
 		return nil, nil, unsupported(ev.position(x.Pos()), "record literal must initialize every field")
 	}
 	return fields, values, nil
+}
+
+// recordCallArgument implements the source-site rule for MethodCall's
+// aggregate arguments in Gobra v26.09 OverflowChecksTransform:
+// genOverflowChecksExprs anchors the emitted assertion at expr.info, even
+// when a checked subexpression supplies the witness. StructLit receives
+// the literal-value position (the opening brace), not its type name. Do not relocate nil,
+// divide-by-zero or other checks, or change direct local literal sites.
+func (ev evaluation) recordCallArgument(x *ast.CompositeLit, s *types.Struct) ([]*types.Var, []*Expr, error) {
+	record := ev.record
+	if record == nil {
+		return nil, nil, unsupported(ev.position(x.Pos()), "record call argument requires a checked call site")
+	}
+	ev.record = func(path *Expr, g Goal) error {
+		if strings.HasPrefix(g.Reason, "integer overflow:") && !g.ModelBoundary {
+			g.Position = ev.position(x.Lbrace)
+		}
+		return record(path, g)
+	}
+	return ev.recordLiteral(x, s)
 }
 
 // selectField reads one record field as an ordinary checked term.

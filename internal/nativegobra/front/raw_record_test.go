@@ -64,12 +64,15 @@ func TestRawCheckedRecordPinnedOverflowInt32(t *testing.T) {
 			if r.Status != "unknown" {
 				t.Errorf("%s: want unknown (blocked/abstract), got %+v", fn.Name, r)
 			}
+			if fn.Name == "rect.smallerArea" && (r.BlockedBy != "rect.area" || r.AbstractModelKind != "inlined-operation" || len(r.AbstractModel) != 4 || len(r.Parameters) != 0) {
+				t.Errorf("want independent field witness with blocked status: %+v", r)
+			}
 		case "methodCallMayOverflow":
 			// A concrete counterexample of the caller's own argument
-			// obligation. The native site is the overflowing factor
-			// (103:29); the pinned Gobra column 20 is the literal start.
-			if r.Status != "counterexample" || r.Position.Line != 103 || r.Position.Column != 29 {
-				t.Errorf("methodCallMayOverflow: want own counterexample at 103:29, got %+v", r)
+			// obligation. The source diagnostic is anchored to the
+			// literal, not its overflowing field subexpression.
+			if r.Status != "counterexample" || r.Position.Line != 103 || r.Position.Column != 20 {
+				t.Errorf("methodCallMayOverflow: want own counterexample at 103:20, got %+v", r)
 			}
 		}
 	}
@@ -81,7 +84,7 @@ func TestRawCheckedRecordPinnedOverflowInt32(t *testing.T) {
 			sites[fn.Name] = r.Position.Filename[:len("reference")] + ":" + itoa(r.Position.Line) + ":" + itoa(r.Position.Column)
 		}
 	}
-	for _, site := range []string{"22:8", "31:9", "43:9", "49:9", "62:9", "67:9", "77:5", "96:13"} {
+	for _, site := range []string{"22:8", "31:9", "43:9", "49:9", "62:9", "67:9", "77:5", "96:13", "103:20"} {
 		found := false
 		for _, s := range sites {
 			found = found || strings.HasSuffix(s, ":"+site)
@@ -194,5 +197,44 @@ func TestRawCheckedRecordRefused(t *testing.T) {
 			}
 			t.Log(err)
 		})
+	}
+}
+
+// The diagnostic origin is chosen by statement semantics, not the text
+// of overflow_int32.gobra or a comparison-time column adjustment.
+func TestRawCheckedRecordCallArgumentOrigin(t *testing.T) {
+	const program = `package stock
+ type quantities struct { cases int8 }
+ func (q quantities) keep(other quantities) int8 {
+   return other.cases - other.cases
+ }
+ func ship(n int8) int8 {
+   q := quantities{cases: 0}
+   return q.keep(quantities{cases: 2*n})
+ }
+ func local(n int8) int8 {
+   q := quantities{cases: 2*n}
+   return q.cases - q.cases
+ }
+`
+	p, err := front.LoadGobraSnapshot("record-positions.gobra", []byte(program), front.RawOptions{Overflow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pr := nativegobra.NewProver(p.Functions)
+	for _, tc := range []struct{ name, line, start string }{
+		{"ship", "   return q.keep(quantities{cases: 2*n})", "{"},
+		{"local", "   q := quantities{cases: 2*n}", "2*n"},
+	} {
+		r := pr.Prove(context.Background(), tc.name)
+		var sourceLine int
+		for i, text := range strings.Split(program, "\n") {
+			if text == tc.line {
+				sourceLine = i + 1
+			}
+		}
+		if r.Status != "counterexample" || r.Reason != "integer overflow: mul" || r.Position.Line != sourceLine || r.Position.Column != strings.Index(tc.line, tc.start)+1 || len(r.Parameters) != 1 {
+			t.Fatalf("wrong origin or replayed value: %+v", r)
+		}
 	}
 }
