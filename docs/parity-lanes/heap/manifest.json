@@ -1,0 +1,726 @@
+{
+ "gobra_tag": "v26.09",
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "lane": "heap",
+ "cases": [
+  {
+   "id": "heap-fields-simple1",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple1.gobra",
+   "sha256": "134b86f883d178e42d38846e66246709d651ff7f55f09184b9c71e94f2a6b9a7",
+   "what": "a caller keeps half and so keeps the value across a call; callee takes 1/2 and gives 1/2 back",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-simple2",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple2.gobra",
+   "sha256": "2a3298b0d672c582e2b920d985f4692a50c2e294819edaa5047da79506bec8fe",
+   "what": "an amount built from a named constant: dividend/2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-simple3",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/simple3.gobra",
+   "sha256": "eb4442f1528facd1845d3192946f9de0f30e1735fce925d3812c54308c211e18",
+   "what": "amounts from two named constants; write with full permission, read after",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple3.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-fail1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/fail1.gobra",
+   "sha256": "effb5f09a8107498bbba5107060dd21cd8016565053cbdc792ac8c3b9f62ac9d",
+   "what": "halves and quarters given away until none is left: read after permission is given away (x2), then assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 16,
+      "kind": "assert_error:permission_error"
+     },
+     {
+      "line": 26,
+      "kind": "assert_error:permission_error"
+     },
+     {
+      "line": 33,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 16,
+     "kind": "assert_error:permission_error"
+    },
+    {
+     "line": 26,
+     "kind": "assert_error:permission_error"
+    },
+    {
+     "line": 33,
+     "kind": "assert_error:assertion_error"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-fail2",
+   "category": "heap-resources",
+   "kind": "negative-type",
+   "path": "reference/fail2.gobra",
+   "sha256": "557ab293623d01b348f48c935b2442b9fa7563794f363d931fb7401e46023b21",
+   "what": "Boolean operands in an amount are type errors (x2)",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "line": 11,
+      "kind": "type_error"
+     },
+     {
+      "line": 15,
+      "kind": "type_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 11,
+     "kind": "type_error"
+    },
+    {
+     "line": 15,
+     "kind": "type_error"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "frontend"
+  },
+  {
+   "id": "heap-fields-fail3",
+   "category": "heap-resources",
+   "kind": "negative-type",
+   "path": "reference/fail3.gobra",
+   "sha256": "d0f44547f488617963a4fa305f82d22cc48cd1b6fa32e17b10390f8299dc0ae5",
+   "what": "division by zero in an amount, literal and named constant (x2): contract_not_well_formed",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail3.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 13,
+      "kind": "contract_not_well_formed"
+     },
+     {
+      "line": 17,
+      "kind": "contract_not_well_formed"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 13,
+     "kind": "contract_not_well_formed"
+    },
+    {
+     "line": 17,
+     "kind": "contract_not_well_formed"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-wildcard-fail1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-fail1.gobra",
+   "sha256": "ab280aa9fb004e6fc21129fe5da04e61e1576c70df8b14916732e7a688f2aff3",
+   "what": "a wildcard permission never allows a write: assignment_error:permission_error",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-fail1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 21,
+      "kind": "assignment_error:permission_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 21,
+     "kind": "assignment_error:permission_error"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-wildcard-simple1",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-simple1.gobra",
+   "sha256": "85ca990072f4914511188ce15d8c7f8991c1e3f53811e90e9fadd2bef73efb3c",
+   "what": "wildcard read is allowed; the only failure is assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-simple1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 22,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 22,
+     "kind": "assert_error:assertion_error"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-fields-wildcard-simple2",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/wildcard-simple2.gobra",
+   "sha256": "d01ea2f7a5f8814de26d8c2d315a924fba56c452d07092855c611fba2e9d7aaf",
+   "what": "a loop with an invariant that re-states the value keeps it across a wildcard havocking call; assert false at the end",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-simple2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 24,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 24,
+     "kind": "assert_error:assertion_error"
+    }
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-structs-simple5",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/structs-simple5.gobra",
+   "sha256": "1ae276f64fb501c09409dbcf9536c91b26429258a0908982cf0ae89bd187b095",
+   "what": "a method with a ghost perm parameter, acc(t, p) with noPerm < p <= writePerm, a receiver call at 1/2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/structs/structs-simple5.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "ghost",
+    "method",
+    "named-type",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-structs-literals",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/literals.gobra",
+   "sha256": "d55d4310d563b5e13d2b470c5486561c5fd717ac96aeb912042a2545ea1a009f",
+   "what": "&list{42, nil} is not nil: pointer nil comparison, assert false",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/structs/literals.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 21,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    }
+   ],
+   "inventory_blockers": [
+    "address-of",
+    "nil",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-issue-000008",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000008.gobra",
+   "sha256": "bdcf60041670d52749b61bc3a0a3f5bde45f32c1e5ecd98ff96b7a056f53e90d",
+   "what": "the smallest heap file: requires acc(p) and an empty body",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000008.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "inventory_blockers": [
+    "acc",
+    "pointer"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-issue-000026-2",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000026-2.gobra",
+   "sha256": "b6a44b9314972ae8caa85014cd0c4f6c46aae4d4e8b7414344f40ee5e04c40cf",
+   "what": "two fields, one a pointer: acc(&l.val), acc(&l.next), acc(&l.next.val), then a read through the path",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000026-2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  }
+ ],
+ "controls": [
+  {
+   "id": "control-alias-charge-once",
+   "path": "controls/alias-charge-once.gobra",
+   "sha256": "f8a19d865e662d17708c28b2a0fb252b664cd66ec87889e18416a98ed35cadee",
+   "rule": "s4 rule 3: charged per cell by term equality",
+   "expected": "client PROVES: half gives back what it takes, so the read through q at line 18 holds also when p == q",
+   "catches": "charging per name, or (as this table once said) refuting it",
+   "sites": {
+    "read through q": 18
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-alias-sum-write",
+   "path": "controls/alias-sum-write.gobra",
+   "sha256": "dc3b4538286428c04acfcd37d6d429ba68e0c66e9756f617b2d7855019ce76ee",
+   "rule": "s4 rule 3: held is a sum",
+   "expected": "write at line 15 proves with acc(x,1/2) && acc(y,1/2) && x == y",
+   "catches": "pairwise obligations per name",
+   "sites": {
+    "write": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-alias-sum-write-noeq",
+   "path": "controls/alias-sum-write-noeq.gobra",
+   "sha256": "3163c052cf437f5505d13cbf65ad9e50d77f2a80c462133526c27f25e68caaa5",
+   "rule": "s4 rule 3: held is a sum",
+   "expected": "write at line 9 refuted: assignment_error:permission_error",
+   "catches": "ignoring the equality fact",
+   "sites": {
+    "write": 9
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-alias-write-then-false",
+   "path": "controls/alias-write-then-false.gobra",
+   "sha256": "23f3f4eaef09e2dbf7db658ca503e16408642d7f35675537830dbd17b0609725",
+   "rule": "s4 rule 5: removal updates every chunk by term [F3]",
+   "expected": "write at line 16 allowed; assert false at line 17 REFUTED: assert_error:assertion_error",
+   "catches": "a store that removes the chunk written x and keeps the chunk written y proves the assert",
+   "sites": {
+    "write": 16,
+    "assert": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-nil-deref",
+   "path": "controls/nil-deref.gobra",
+   "sha256": "a7be93a8e40ef71515e8d0e8aa6212e70c39403acb3a13c8b16f8e5ab36783ea",
+   "rule": "s4 rule 2: nil is a permission failure [corrected]",
+   "expected": "read at line 17 refuted: permission_error",
+   "catches": "a separate nil check, or reporting assertion_error",
+   "sites": {
+    "read": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-charged-twice",
+   "path": "controls/charged-twice.gobra",
+   "sha256": "c1911e875d539ac1ac9b91569a8d5192c2349ccc2149982d29ecca810cc10b26",
+   "rule": "s4 rule 4: working copy",
+   "expected": "client refuted at line 13: precondition_error:permission_error",
+   "catches": "re-reading the entry amount at each call",
+   "sites": {
+    "second take": 13
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-sum-above-full",
+   "path": "controls/sum-above-full.gobra",
+   "sha256": "4a8bfb92923d77f2bb154bc8c37472a72422adbaa15d19ebdb654ed7aa335437",
+   "rule": "s8: inconsistent entry",
+   "expected": "over unknown; the assert is at line 16",
+   "catches": "truncating each inhale at one",
+   "sites": {
+    "assert": 16
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-after-giveaway",
+   "path": "controls/read-after-giveaway.gobra",
+   "sha256": "e26be20eb541c83a0e5bc17a0e9edabb76e154008597c1f3b809c6cc24285a0e",
+   "rule": "s5: a value is not restored",
+   "expected": "line 17 holds; line 19 refuted: assert_error:permission_error",
+   "catches": "restoring a value when permission comes back",
+   "sites": {
+    "before": 17,
+    "after": 19
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-loop-without-frame",
+   "path": "controls/loop-without-frame.gobra",
+   "sha256": "b363294f61916756ecbb25961a44c08167768ac18a19987a918587bd42221956",
+   "rule": "s6 step 2: body from invariants alone [corrected]",
+   "expected": "write at line 14 refuted: assignment_error:permission_error",
+   "catches": "giving the body the frame",
+   "sites": {
+    "write": 14,
+    "assert": 16
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-paths-not-joined",
+   "path": "controls/paths-not-joined.gobra",
+   "sha256": "2966dd7990a400df710e9834e8cda7deccd7aee2ddb5043e22741776c9997052",
+   "rule": "s6: two paths are never added [corrected]",
+   "expected": "write at line 12 refuted: assignment_error:permission_error",
+   "catches": "adding the two branch states",
+   "sites": {
+    "write": 12
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-frame-invariant-values",
+   "path": "controls/frame-invariant-values.gobra",
+   "sha256": "0c1a1cab9aefa87b256abd2302f5a0bb12d478a905ed7fb0ee10b7469af188ce",
+   "rule": "s3 values, s6 step 4 [corrected]",
+   "expected": "assert at line 18 proves",
+   "catches": "forgetting the value when frame and invariant both hold",
+   "sites": {
+    "assert": 18
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-wildcard-from-h",
+   "path": "controls/wildcard-from-h.gobra",
+   "sha256": "45cfafa1cceb94b269fc0ae5310d3e36be8ed79eb01d201a9d6f1764c3ea1458",
+   "rule": "s1, s4: 0 < c < h [corrected]",
+   "expected": "read at line 12 allowed; write at line 13 refuted: assignment_error:permission_error; assert at line 14 refuted: assert_error:permission_error",
+   "catches": "a wildcard with no upper bound, or a restored value",
+   "sites": {
+    "read": 12,
+    "write": 13,
+    "assert": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-instance-args-equal",
+   "path": "controls/instance-args-equal.gobra",
+   "sha256": "c036b617e635a94fa935ca7b992836389a9e648b44edc12c0a4874bb0ad899e1",
+   "rule": "s7: instances by argument equality [corrected]",
+   "expected": "unfold at line 17 succeeds; write at line 18 proves",
+   "catches": "syntactic instance keys",
+   "sites": {
+    "unfold": 17,
+    "write": 18
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-instance-args-notequal",
+   "path": "controls/instance-args-notequal.gobra",
+   "sha256": "9a68d477b0bc48083cc495f695817ea0406d723957efd85e0fb02feb8704f49b",
+   "rule": "s7: instances by argument equality [corrected]",
+   "expected": "unfold at line 12 refuted: unfold_error:permission_error",
+   "catches": "ignoring which argument is held",
+   "sites": {
+    "unfold": 12
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-two-chunks-one-cell",
+   "path": "controls/two-chunks-one-cell.gobra",
+   "sha256": "d75fb1aeb999912819fc8671eb701025084593075a8782633e949d9bd47c208d",
+   "rule": "s4: removal is one pass by position (integrator review of the first store draft)",
+   "expected": "the exhale at line 13 succeeds and leaves 1/4; assert acc(x, 1/2) at line 14 is REFUTED: assert_error:permission_error",
+   "catches": "a store that matches two chunks by written location leaves 1/2 and proves the assert",
+   "sites": {
+    "exhale": 13,
+    "assert": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-frame-stale-value",
+   "path": "controls/frame-stale-value.gobra",
+   "sha256": "eb655354b8fc2a665799f8dab420435e44aa41c32ca491242b6e0318fcb49cde",
+   "rule": "s3 values on each chunk own amount; integrator second review",
+   "expected": "write at line 15 proves; assert at line 17 REFUTED: assert_error:assertion_error (proved by a store that states the value rule on held(l))",
+   "catches": "stating the rule on held(l) after add, which relates the stale frame value to the loop new value",
+   "sites": {
+    "write": 15,
+    "assert": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-negative-amount",
+   "path": "controls/negative-amount.gobra",
+   "sha256": "7689b77b1d165bf0f09c772916667523b9e39ff300b45f399dd7d488139ade12",
+   "rule": "0 <= amount before inhale or exhale; integrator third review",
+   "expected": "exhale at line 14 fails: contract_not_well_formed:negative_permission_error; the write at line 15 is never proved (id from VerifierError.scala, no fixture)",
+   "catches": "gaining permission from a negative share",
+   "sites": {
+    "exhale": 14,
+    "write": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-alias-order",
+   "path": "controls/read-alias-order.gobra",
+   "sha256": "23269f7d8ce82a0fb11cfae7914eff1af2dd37e11274ad52ceda6b44f79e24d5",
+   "rule": "s5 Read: one constant, a fact per chunk that may be at l; integrator fourth review",
+   "expected": "PROVED: the read n := *x at line 11 and assert n == 1 at line 12; y's chunk comes first and may be x",
+   "catches": "a read returning the first chunk value under an Ite, refuting a true assert",
+   "sites": {
+    "read": 11,
+    "assert": 12
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-after-exhale",
+   "path": "controls/read-after-exhale.gobra",
+   "sha256": "1205460dfa393030482ec6d8d4b48638ea9719b19e70135740e31e489ccfcb4a",
+   "rule": "s5 Read: no numeral amount needed; integrator fourth review",
+   "expected": "PROVED: the assert *x == 1 at line 13 after take(x) at line 12; x kept half throughout",
+   "catches": "a read that needs a positive numeral, unknown after an exhale by a term",
+   "sites": {
+    "call": 12,
+    "assert": 13
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-same-twice",
+   "path": "controls/read-same-twice.gobra",
+   "sha256": "55b1e21695b8457ef137da5fab68fa313975db2220b91e6f2c15cb4f2e891789",
+   "rule": "s5 Inhale always stores a value; integrator fourth review",
+   "expected": "PROVED: a == b at line 13 over the two reads at lines 11 and 12; acc(x) is inhaled with no value known",
+   "catches": "a read making a new unknown each time, refuting a true assert",
+   "sites": {
+    "a": 11,
+    "b": 12,
+    "assert": 13
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-field-pointer-plain-pointer",
+   "path": "controls/field-pointer-plain-pointer.gobra",
+   "sha256": "95508e6d06f1075f2529ccf34d6a5e6a4f100115d69ea691bcc9591b64ce8424",
+   "rule": "s3 one form for each cell: &p.f is field(p); FINDINGS F22",
+   "expected": "POSITIVE, PROVED: set(&p.val) at line 16 passes acc(x) in set at line 21; p.val and *x are one cell when x == &p.val (the program of F22)",
+   "catches": "a location with a field name and an index, which never equates p.val with *x and refutes f",
+   "sites": {
+    "call": 16,
+    "set": 21
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-two-fields-apart",
+   "path": "controls/two-fields-apart.gobra",
+   "sha256": "78e9e475fb456fdb631404fd20f9c6d12ddcd1ed9d1421e5e8cec4c37ff950a2",
+   "rule": "s3 one form for each cell; integrator F22",
+   "expected": "POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds. The fields differ through held <= 1 with 1 at each, not through the inverses",
+   "catches": "a store that treats the two fields as one cell, or that forgets p.b on the write to p.a",
+   "sites": {
+    "write": 19,
+    "assert": 20
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-slice-element-is-array-element",
+   "path": "controls/slice-element-is-array-element.gobra",
+   "sha256": "24f1108bb6da883cf40cf26d1a9be0cc0da3ac11117af7d9f9392f6d09822740",
+   "rule": "s3 a is always an array, never a slice; integrator fifth review",
+   "expected": "t := s[1:] at line 14 and t[0] = 5 at line 15 write s[1]: assert s[1] == 5 at line 16 PROVED; assert s[1] == 3 at line 17 (the old value) REFUTED: assert_error:assertion_error",
+   "catches": "elem over the slice itself: first(elem(t,0)) == t and first(elem(s,1)) == s prove the two cells different and prove the old value",
+   "sites": {
+    "make": 12,
+    "old": 13,
+    "t": 14,
+    "write": 15,
+    "new": 16,
+    "stale": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  }
+ ],
+ "inventory_cross_check": {
+  "blockers_json": "lane-inventory df741de",
+  "rule": "CONTRACT.md: blockers.json is the source of files once it exists",
+  "heap_constructs_in_slice": [
+   "acc",
+   "address-of",
+   "permission-amount",
+   "pointer",
+   "nil"
+  ],
+  "frontend_constructs_every_slice_file_needs": [
+   "struct-type",
+   "blank-identifier"
+  ],
+  "not_pinned": {
+   "features/import/struct_import/main.gobra": "value struct b.BarCell{5} and a package import; only & is heap; package lane and frontend",
+   "issues/000016.gobra, issues/000022.gobra, issues/000042-1.gobra": "value structs: var a Cell, Cell{}, embedded fields, whole-struct literals; frontend struct-type",
+   "issues/000018.gobra": "a loop with an invariant; refused while the state has a store (REQUESTS.md)"
+  },
+  "note": "A file without a blocker is not a file that agrees (inventory README). The inventory set acc,address-of,permission-amount,pointer,nil,struct-type,blank-identifier reaches 29 files; ten of this slice are among them."
+ }
+}

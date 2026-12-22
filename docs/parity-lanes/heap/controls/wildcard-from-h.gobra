@@ -1,0 +1,19 @@
+// heap lane control (not an upstream file). Rule: s1, a wildcard taken from
+// h is a fresh c with 0 < c < h. x is held fully; the callee takes _ and
+// returns _, so held(x) is 1 - c + c' with 0 < c, c' < 1: positive, so the
+// read n := *x is allowed; not known to be 1, so the write *x = 1 fails with
+// assignment_error:permission_error. The value read is a havoc symbol: the
+// final assert is REFUTED with assert_error:permission_error.
+package pkg
+
+requires acc(x) && *x == 7
+func client(x *int) {
+	take(x)
+	n := *x
+	*x = 1
+	assert n == 7
+}
+
+requires acc(x, _)
+ensures acc(x, _)
+func take(x *int) {}

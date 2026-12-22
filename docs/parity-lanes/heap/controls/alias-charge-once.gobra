@@ -1,0 +1,22 @@
+// heap lane control (not an upstream file). Base: fields/simple1.
+// Two pointer formals that MAY alias. half takes 1/2 of p. When p == q the
+// chunks for p.val and q.val are one location, so held(q.val) is 1/2 after
+// the call: the read through q afterwards is still allowed. A verifier that
+// charges per name, then reasons per name, either loses this or proves
+// alias-sum-write falsely.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(&p.val, 1/2) && acc(&q.val, 1/2)
+requires p.val == 42 && q.val == 42
+func client(p *cell, q *cell) {
+	half(p)
+	assert q.val == 42
+}
+
+requires acc(&x.val, 1/2) && x.val == 42
+ensures acc(&x.val, 1/2)
+func half(x *cell) {}

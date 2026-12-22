@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file), the integrator's fifth review.
+// Rule: INTEGRATION.md s3, a is always an array, never a slice. s[i] is
+// elem(sarray(s), soffset(s) + i) with the bounds of the ARRAY. So t := s[1:]
+// and t[0] is the cell elem(sarray(s), 1 + 0), which is s[1]. Writing t[0]
+// writes s[1]: assert s[1] == 5 is PROVED, and the old value of s[1] is
+// REFUTED. With the slice itself in elem, first(elem(t, 0)) == t and
+// first(elem(s, 1)) == s would prove the two cells different and prove the
+// old value, which is false.
+package pkg
+
+func f() {
+	s := make([]int, 2)
+	s[1] = 3
+	t := s[1:]
+	t[0] = 5
+	assert s[1] == 5
+	assert s[1] == 3
+}

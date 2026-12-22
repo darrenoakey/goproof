@@ -1,0 +1,21 @@
+// heap lane control (not an upstream file), the integrator's second F22
+// control. Rule: INTEGRATION.md s3, one form for each cell. The permission
+// to p.a and to p.b are held separately, 1 at each cell. Writing p.a takes
+// the full permission of THAT cell only, so p.b keeps its permission and its
+// value: the final assert is PROVED. That the two fields differ is not a
+// fact in Gobra either: the inverses rev_i(field_i(p)) == p do not make two
+// fields differ. It follows from held <= 1 while 1 is held at each: if
+// field_0(p) == field_1(p) then held there would be 2.
+package pkg
+
+type pair struct {
+	a int
+	b int
+}
+
+requires acc(&p.a) && acc(&p.b)
+requires p.b == 7
+func f(p *pair) {
+	p.a = 1
+	assert p.b == 7
+}

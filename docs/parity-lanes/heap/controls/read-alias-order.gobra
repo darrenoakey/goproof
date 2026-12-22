@@ -1,0 +1,13 @@
+// heap lane control (not an upstream file), the integrator's fourth review
+// of Read, case 1. Rule: a read makes one constant and states, for every
+// chunk that may be at l, same && 0 < amount ==> v == value. No chunk is
+// preferred. acc(y) is inhaled before acc(x), so y's chunk comes first; a
+// read of *x that returned y's value under an Ite(y == x, vy, fresh) would
+// refute the assert, which is true. It must be PROVED.
+package pkg
+
+requires acc(y) && acc(x) && *x == 1
+func f(x *int, y *int) {
+	n := *x
+	assert n == 1
+}

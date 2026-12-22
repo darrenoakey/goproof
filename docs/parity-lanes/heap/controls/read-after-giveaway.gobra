@@ -1,0 +1,27 @@
+// heap lane control (not an upstream file). Base: fields/fail1, one step.
+// main owns x fully, gives 1/2 to take and keeps 1/2, so it still knows the
+// value: the read after take holds. It then gives the other 1/2 to giveBack,
+// which returns 1/2: permission is positive again but the value was havocked,
+// so the read after giveBack fails with assert_error:permission_error.
+// A verifier that restores a value on inhale proves that read falsely.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+func main() {
+	x := &cell{42};
+	assert x.val == 42
+	take(x)
+	assert x.val == 42
+	giveBack(x)
+	assert x.val == 42
+}
+
+requires acc(&x.val, 1/2)
+func take(x *cell) {}
+
+requires acc(&x.val, 1/2)
+ensures acc(&x.val, 1/2)
+func giveBack(x *cell) {}

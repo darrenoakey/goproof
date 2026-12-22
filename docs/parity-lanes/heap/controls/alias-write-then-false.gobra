@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file), the program of
+// review/FINDINGS.md F3. Rule: RESOURCES.md s4 rule 5, removal is an update
+// of every chunk by term, never a selection by syntax.
+// With 1/2 of x and 1/2 of y and x == y, held(x) is 1 and the write *x = 1 is
+// allowed. The write must set the amount of EVERY chunk at x to 0 by
+// Ite(m = x, 0, amount(m)): that is the chunk written x and the chunk written
+// y, which are the same location. A store that removes the chunk written x
+// and keeps the one written y leaves held(x) == 3/2 after the new chunk is
+// added, the fact held(x) <= 1 contradicts the path, and the final
+// assert false is PROVED. It must be refuted: assert_error:assertion_error.
+package pkg
+
+requires acc(x, 1/2) && acc(y, 1/2)
+requires x == y
+func f(x *int, y *int) {
+	*x = 1
+	assert false
+}

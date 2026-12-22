@@ -1,0 +1,14 @@
+// heap lane control (not an upstream file). Twin of instance-args-equal
+// without x == y. Nothing is held at holds(y), so the unfold is refuted with
+// unfold_error:permission_error.
+package pkg
+
+pred holds(p *int) {
+	acc(p)
+}
+
+requires holds(x)
+func client(x *int, y *int) {
+	unfold holds(y)
+	*y = 1
+}

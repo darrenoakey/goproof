@@ -1,0 +1,15 @@
+// heap lane control (not an upstream file), the integrator's review of the
+// first store draft. Rule: RESOURCES.md s4, removal is one pass over the
+// chunks by position. Two chunks are written at one cell, acc(x, 1/2) twice.
+// Exhaling 3/4 takes min(1/2, 3/4) = 1/2 from the first and min(1/2, 1/4) =
+// 1/4 from the second, leaving exactly 1/4. A store that matches chunks to
+// each other by their written location sets both to 1/4 and then both to 0,
+// leaving 1/2: the final assert would be proved, which is false.
+package pkg
+
+requires acc(x, 1/2)
+requires acc(x, 1/2)
+func f(x *int) {
+ exhale acc(x, 3/4)
+ assert acc(x, 1/2)
+}

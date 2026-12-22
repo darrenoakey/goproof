@@ -1,0 +1,14 @@
+// heap lane control (not an upstream file), the integrator's fourth review
+// of Read, case 3. Rule: an inhaled chunk always has a value: one fresh
+// constant of the cell's sort, made when it is inhaled. acc(x) is inhaled
+// with no value known. A read that made a new unknown each time gave two
+// different constants for *x and refuted the assert, which is true.
+// It must be PROVED.
+package pkg
+
+requires acc(x)
+func f(x *int) {
+	a := *x
+	b := *x
+	assert a == b
+}

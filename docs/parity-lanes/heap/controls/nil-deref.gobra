@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file). Base: fields/simple1.
+// A pointer formal with no non-null requirement may be nil. Holding a
+// positive amount implies the reference is not nil (INTEGRATION.md s3), so
+// exhaling acc(&x.val, 1/2) at a nil x can never be met: a PERMISSION
+// failure. predicates/mpredicates-nil-receiver.gobra:35 annotates
+// fold_error:permission_error for acc of a nil pointer, and Gobra encodes
+// c.val as a bare FieldAccess with no null assert. Upstream has no fixture
+// for a plain read through nil, so this lane claims only the reason.
+package pkg
+
+type cell struct{
+	val int;
+}
+
+requires acc(&x.val, 1/2)
+func read(x *cell) {
+	assert x.val == 42
+}

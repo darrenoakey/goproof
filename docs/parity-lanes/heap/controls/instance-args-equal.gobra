@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file). Rule: s7: an instance is held
+// under equality of its argument terms. holds(x) is required and x == y, so
+// HeldInst(holds(y)) sums the chunk for holds(x): the unfold succeeds, giving
+// acc(y), and the write *y = 1 proves. A store keyed by syntax fails the
+// unfold with unfold_error:permission_error. Twin: instance-args-notequal.
+// Needs abstraction's "pred"; heap pins the store rule only.
+package pkg
+
+pred holds(p *int) {
+	acc(p)
+}
+
+requires holds(x)
+requires x == y
+func client(x *int, y *int) {
+	unfold holds(y)
+	*y = 1
+}
