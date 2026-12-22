@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/darrenoakey/goproof/internal/guard"
 	"github.com/darrenoakey/goproof/internal/nativegobra/front"
 	"github.com/darrenoakey/goproof/solver"
 	"github.com/darrenoakey/goproof/solver/bv"
@@ -71,6 +72,22 @@ func Prove(ctx context.Context, f front.Function) Outcome {
 	return proveBody(ctx, f)
 }
 
+// solverOutcome maps the solver's real Status to the three-value domain the
+// verdict guard is proved over. This one mapping is the trust boundary of
+// the verdict slice: it is reviewable here but is not itself machine-checked,
+// because the guard package must stay import-free to be provable. An
+// unrecognised status is Undecided, so it can never pass.
+func solverOutcome(status solver.Status) int {
+	switch status {
+	case solver.UNSAT:
+		return guard.Discharged
+	case solver.SAT:
+		return guard.Refuted
+	default:
+		return guard.Undecided
+	}
+}
+
 func proveBody(ctx context.Context, f front.Function) Outcome {
 	if len(f.EntryUniversals) > 0 {
 		return proveUniversalEntries(ctx, f)
@@ -129,22 +146,28 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		if err != nil {
 			return unknown(err, g.Position)
 		}
-		switch r.Status {
-		case solver.UNSAT:
-		case solver.SAT:
-			if err := replay(f, g, r.Values); err != nil {
-				return unknown(fmt.Errorf("model replay: %w", err), g.Position)
+		// A goal is discharged only through the production verdict guard:
+		// UNSAT alone counts. SAT and Unknown fall through to their own
+		// handling and can never reach the "proved" return.
+		if guard.GoalDecision(solverOutcome(r.Status)) {
+			// discharged; continue to the next goal
+		} else {
+			switch r.Status {
+			case solver.SAT:
+				if err := replay(f, g, r.Values); err != nil {
+					return unknown(fmt.Errorf("model replay: %w", err), g.Position)
+				}
+				if g.ModelBoundary {
+					return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
+				}
+				out, err := failureModel(f, g, r.Values)
+				if err != nil {
+					return unknown(err, g.Position)
+				}
+				return out
+			default:
+				return unknown(fmt.Errorf("no solver decision"), g.Position)
 			}
-			if g.ModelBoundary {
-				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
-			}
-			out, err := failureModel(f, g, r.Values)
-			if err != nil {
-				return unknown(err, g.Position)
-			}
-			return out
-		default:
-			return unknown(fmt.Errorf("no solver decision"), g.Position)
 		}
 	}
 	return Outcome{Status: "proved", Reason: fmt.Sprintf("%d verification condition(s)", len(f.Goals)), Position: f.Position}

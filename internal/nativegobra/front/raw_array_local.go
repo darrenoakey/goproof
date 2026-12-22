@@ -28,15 +28,62 @@ func rawArrayLocalStart(ts []rawToken) bool {
 	if !arrayType {
 		return false
 	}
-	for _, t := range ts {
+	for i, t := range ts {
 		switch {
 		case t.tok == token.ILLEGAL, t.tok == token.IDENT && gobraReservedWord(t.lit):
 			return false
-		case t.tok == token.IDENT && (t.lit == "requires" || t.lit == "ensures"), t.tok == token.VAR, t.tok == token.DEFINE:
+		case t.tok == token.VAR:
 			return true
+		case t.tok == token.IDENT && (t.lit == "requires" || t.lit == "ensures"):
+			// A contract clause alone must NOT select this lane: a file whose
+			// only array use is a symbolic read (`n := a[i]`) may carry a
+			// `requires` and still belong to the mathematical array lane.
+			// Defer the decision; only an array binding or store below
+			// claims the file.
+			continue
+		case t.tok == token.ASSIGN:
+			// A plain `=` store (`a[0] = 1`, `x = a`) is a local-lane
+			// operation: it writes a by-value array the lane owns.
+			return true
+		case t.tok == token.DEFINE:
+			// A `:=` claims this lane only when it binds a WHOLE array
+			// (`x := a` or `x := [N]int{...}`). A define from a cell read
+			// (`n := a[i]`, including a parenthesized literal being indexed)
+			// is a symbolic read, which the mathematical array lane proves;
+			// claiming it here would route it away from the lane that
+			// handles it. The distinction is the operator: `=` is a store
+			// (this lane), `:=` reading a cell is the math lane.
+			if definesWholeArray(ts, i) {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// definesWholeArray reports whether the `:=` at ts[i] is followed by an array
+// value: an array-literal type `[N]int{...}` or a bare name that is not
+// immediately indexed. A following `[` that is a constant index means a cell
+// read, not an array binding. Indexing the slice directly avoids comparing
+// position structs, which is fragile when two tokens share an offset.
+func definesWholeArray(ts []rawToken, i int) bool {
+	if i+1 >= len(ts) {
+		return false
+	}
+	next := ts[i+1]
+	// `[N]int{...}` literal: `[` then INT then `]`.
+	if next.tok == token.LBRACK {
+		return i+3 < len(ts) && ts[i+2].tok == token.RBRACK
+	}
+	if next.tok != token.IDENT {
+		return false
+	}
+	// A bare name is a whole-array binding unless it is indexed straight
+	// away (`a[i]`), which is a cell read.
+	if i+2 < len(ts) && ts[i+2].tok == token.LBRACK {
+		return false
+	}
+	return true
 }
 
 const maxLocalArray = 1024
