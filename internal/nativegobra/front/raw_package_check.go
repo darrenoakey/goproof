@@ -9,6 +9,22 @@ import (
 	"slices"
 )
 
+// predeclared reports a name Go predeclares: a type, a constant, a builtin, or
+// a Gobra builtin type. A call of one is a conversion or a builtin, which the
+// package lane does not model; it is outside the fragment, not an undefined name.
+func predeclared(name string) bool {
+	switch name {
+	case "bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "uintptr",
+		"float32", "float64", "complex64", "complex128", "string", "byte", "rune", "any", "error",
+		"true", "false", "iota", "nil",
+		"append", "cap", "clear", "close", "complex", "copy", "delete", "imag", "len", "make", "max", "min", "new",
+		"panic", "print", "println", "real", "recover", "unsafeAdd", "unsafeAlignof", "unsafePointer", "unsafeSizeof", "unsafeSlice", "unsafeSliceData", "unsafeString", "unsafeStringData",
+		"seq", "set", "mset", "dict", "option", "gpointer", "elem", "domain":
+		return true
+	}
+	return false
+}
+
 // pkgCheck resolves every name of one package as Gobra v26.09 does
 // (NameResolution.scala, IdTyping.scala, PackageResolver.scala):
 //
@@ -80,11 +96,11 @@ func (c *pkgCheck) signature(q *pkgFunc) {
 	q.kinds = map[string]string{}
 	lane := q.file.lane
 	if _, err := jumpFields(lane, fn.Type.Params, q.kinds); err != nil {
-		c.issue(fn.Pos(), "%v", err)
+		q.refuse(fn.Pos(), "its parameters or results are not named int or bool values")
 		return
 	}
 	if _, err := jumpFields(lane, fn.Type.Results, q.kinds); err != nil {
-		c.issue(fn.Pos(), "%v", err)
+		q.refuse(fn.Pos(), "its parameters or results are not named int or bool values")
 		return
 	}
 	q.params, q.results = pkgFieldNames(fn.Type.Params), pkgFieldNames(fn.Type.Results)
@@ -131,8 +147,7 @@ func (c *pkgCheck) value(k *pkgConst, path []*pkgConst) {
 		return // the cycle was reported where it closes
 	}
 	if v.kind == "" {
-		k.bad = true
-		c.issue(k.pos, "constant %s is not a supported constant expression", k.name)
+		k.bad = true // of a type or form the lane does not model: a use of it is outside the fragment
 		return
 	}
 	if k.typ != "" && k.typ != v.kind {
@@ -180,7 +195,11 @@ func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) (v pkgValue
 			return pkgValue{"bool", nil, false}, nil
 		}
 		if owners := c.p.own[x.Name]; len(owners) > 0 {
-			if len(owners) != 1 || owners[0].c == nil {
+			if len(owners) > 1 {
+				c.issue(x.Pos(), "%s redeclared in this package", x.Name) // a use of a duplicate is an error too
+				return pkgValue{}, nil
+			}
+			if owners[0].c == nil {
 				return pkgValue{}, nil
 			}
 			k := owners[0].c
@@ -312,6 +331,9 @@ func (q *pkgFunc) refuse(pos token.Pos, what string) {
 // function checks the clauses and the body of q, after its signature.
 func (c *pkgCheck) function(q *pkgFunc) {
 	fn := q.decl
+	if q.outside != "" {
+		return // its signature is not of the fragment: nothing more can be said of it
+	}
 	entry := map[string]string{}
 	for n, k := range q.kinds {
 		if slices.Contains(q.params, n) {
@@ -331,10 +353,16 @@ func (c *pkgCheck) function(q *pkgFunc) {
 			c.at = k.pos // a name of a clause is reported at the clause
 			got := c.expr(q, e, scope)
 			c.at = token.Position{}
+			if q.outside != "" {
+				return
+			}
 			if got != "" && got != want {
 				c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: fmt.Sprintf("%s needs a %s expression", k.kind, want)})
 			}
 		}
+	}
+	if q.outside != "" {
+		return
 	}
 	c.body(q, fn.Body.List, map[string]string{}, false)
 }
@@ -389,6 +417,9 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 			}
 			if len(v.Values) == 1 {
 				if got := c.expr(q, v.Values[0], scope()); got == "" {
+					if q.outside != "" {
+						return
+					}
 					continue
 				} else if kind != "" && kind != got {
 					c.issue(v.Values[0].Pos(), "cannot use a %s value as %s in the declaration of %s", got, kind, v.Names[0].Name)
@@ -409,6 +440,9 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 					c.at = k.pos // a name of a clause is reported at the clause
 					got := c.expr(q, e, scope())
 					c.at = token.Position{}
+					if q.outside != "" {
+						return
+					}
 					if got != "" && got != "bool" {
 						c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: "assert needs a bool expression"})
 					}
@@ -426,6 +460,9 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 			}
 			got := c.expr(q, x.Rhs[0], scope())
 			if got == "" {
+				if q.outside != "" {
+					return
+				}
 				continue
 			}
 			switch x.Tok {
@@ -533,7 +570,7 @@ func (c *pkgCheck) expr(q *pkgFunc, e ast.Expr, scope map[string]string) string 
 	case *ast.CallExpr:
 		return c.call(q, x, scope)
 	}
-	c.issue(e.Pos(), "unsupported expression %T", e)
+	q.refuse(e.Pos(), fmt.Sprintf("a %T expression", e))
 	return ""
 }
 
@@ -598,6 +635,12 @@ func (c *pkgCheck) ownerKind(q *pkgFunc, pos token.Pos, home *pkgPackage, name s
 	switch o := owners[0]; {
 	case o.c != nil:
 		c.value(o.c, nil)
+		if o.c.kind == "" || o.c.kind == "cycle" {
+			if o.c.bad {
+				q.refuse(pos, "it uses the constant "+name+", whose value the lane does not model")
+			}
+			return ""
+		}
 		return o.c.kind
 	default:
 		return "func"
@@ -656,7 +699,17 @@ func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) 
 					found = append(found, imp.pkg)
 				}
 			}
-			if len(found) != 1 {
+			if len(found) > 1 {
+				c.issue(f.Pos(), "%s is ambiguous: it is imported by more than one unqualified import", name)
+				return nil
+			}
+			if len(found) == 0 && predeclared(name) {
+				// A conversion (int8(x)) or a builtin (len(s)): outside the
+				// fragment. It is not an undefined name.
+				q.refuse(x.Pos(), fmt.Sprintf("a call of the predeclared %s, a conversion or builtin", name))
+				return nil
+			}
+			if len(found) == 0 {
 				c.issue(f.Pos(), "undefined: %s", name)
 				return nil
 			}
@@ -665,7 +718,7 @@ func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) 
 	case *ast.SelectorExpr:
 		id, ok := f.X.(*ast.Ident)
 		if !ok || scope[id.Name] != "" {
-			c.issue(f.Pos(), "unsupported callee %T", f.X)
+			q.refuse(f.Pos(), fmt.Sprintf("a call through a %T", f.X))
 			return nil
 		}
 		imps := q.file.named[id.Name]
@@ -680,14 +733,17 @@ func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) 
 		}
 		home, name = imps[0].pkg, f.Sel.Name
 	default:
-		c.issue(f.Pos(), "unsupported callee %T", f)
+		q.refuse(f.Pos(), fmt.Sprintf("a call of a %T", f))
 		return nil
 	}
 	fns := home.funcs[name]
 	if len(fns) == 1 {
 		return fns[0]
 	}
-	if len(fns) == 0 && len(home.own[name]) == 0 {
+	if len(fns) == 0 && len(home.own[name]) == 0 && predeclared(name) {
+		// A conversion (int8(x)) or a builtin (len(s)): outside the fragment.
+		q.refuse(x.Pos(), fmt.Sprintf("a call of the predeclared %s, a conversion or builtin", name))
+	} else if len(fns) == 0 && len(home.own[name]) == 0 {
 		c.issue(x.Pos(), "undefined: %s in package %s", name, home.name)
 	} else if len(fns) == 0 {
 		c.issue(x.Pos(), "cannot call non-function %s", name)
