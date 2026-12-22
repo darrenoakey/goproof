@@ -364,6 +364,8 @@ func TestPackageNamesFollowGoBlocks(t *testing.T) {
 		{"variable of another type", "func f() (r int) {\n\tvar a int8\n\tif a == 0 {\n\t\tr = 1\n\t}\n}\n", "undecided"},
 		{"call as a statement", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tif true {\n\t\tg(1)\n\t}\n}\n", "proved"},
 		{"call as a statement, wrong argument", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tg(0)\n}\n", "f.gobra:8 precondition_error:assertion_error"},
+		{"results returned in order", "ensures a == x && b == x + 1\nfunc f(x int) (a, b int) {\n\treturn x, x + 1\n}\n", "proved"},
+		{"results swapped by a return", "func f(x int) (a, b int) {\n\ta = x\n\treturn b, a\n}\n", "undecided"},
 		{"one name in two blocks", "func f(x int) (r int) {\n\tif x > 0 {\n\t\ty := 1\n\t\tr = y\n\t} else {\n\t\ty := 1\n\t\tr = y\n\t}\n\tassert r == 1\n}\n", "proved"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
