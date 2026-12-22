@@ -249,3 +249,7 @@ func (b *Builder) apart(x, y *Term) (equal, known bool) {
 	}
 	return false, false
 }
+
+// Min is the lesser of two numbers of one sort. It is an abbreviation, so no
+// procedure needs to know it.
+func (b *Builder) Min(x, y *Term) *Term { return b.Ite(b.Le(x, y), x, y) }

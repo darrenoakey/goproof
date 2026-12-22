@@ -191,7 +191,9 @@ func (l *lowerer) applyCallClauses(s *state, callee string, pos token.Position, 
 }
 
 // validateCallDAG runs on all lowered definitions, including syntactically
-// present calls on unreachable branches. It never permits recursive summaries.
+// present calls on unreachable branches. It permits a cycle of
+// calls only between functions with the CycleRule. The prover checks that again,
+// for every function of the cycle.
 func (p *Program) validateCallDAG() error {
 	byName := make(map[string]Function, len(p.Functions))
 	for _, fn := range p.Functions {
@@ -211,6 +213,9 @@ func (p *Program) validateCallDAG() error {
 			dep, ok := byName[name]
 			if !ok {
 				return unsupported(fn.Position, "missing local definition %s", name)
+			}
+			if active[name] && fn.CycleRule && dep.CycleRule {
+				continue
 			}
 			if active[name] {
 				return unsupported(fn.Position, "recursive scalar call dependency %s -> %s", fn.Name, name)

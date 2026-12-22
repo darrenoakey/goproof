@@ -6,9 +6,6 @@ import (
 	"github.com/darrenoakey/goproof/solver/logic"
 )
 
-// treated reports whether some procedure or lemma treats the operation.
-func treated(t *logic.Term) bool { return t.Op() != logic.OpForall }
-
 // observes reports whether equal operands of the term must be seen to be
 // equal before a model can be read off. The simplex and the lemmas for Ite do
 // that for the operations excluded here.
@@ -209,6 +206,17 @@ func (e *engine) model() (*logic.Model, error) {
 	m.Elements = e.lim.Elements
 	for _, t := range e.old() {
 		op := t.Op()
+		if names := e.refuters[t]; names != nil && !e.truth(t) {
+			values := make([]logic.Value, len(names))
+			for i, x := range names {
+				v, err := e.value(x)
+				if err != nil {
+					return nil, err
+				}
+				values[i] = v
+			}
+			m.SetWitness(t, values)
+		}
 		switch op {
 		case logic.OpConst, logic.OpApp, logic.OpSeqAt, logic.OpGet, logic.OpDictGet:
 		default:
