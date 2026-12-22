@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"maps"
 )
 
 // callCatalog holds definitions from the exact, type-checked snapshot. A
@@ -238,11 +239,16 @@ func (l *lowerer) method(sel *ast.SelectorExpr) *types.Func {
 	return fn
 }
 
-// methodCall inlines the checked source of a single-return method whose
-// receiver fields and parameters are bound to the call's actuals. No summary
-// is trusted: each overflow obligation is recorded at the method's own source
-// position, exactly where the pinned reference reports it. The callee's own
-// proof stays separately checked as a function of fresh inputs.
+// methodCall checks a call on a bound record value modularly. Upstream
+// Gobra verifies a method call against the callee's declared contract; a
+// contract-free method has the empty contract, not an inlined body. Native
+// now does the same: every raw checked method call is lowered to a fresh
+// result constrained only by the instantiated requires (checked here, as
+// the caller's own goals) and ensures (assumed on this path). No callee
+// body term, and no arithmetic fact about the callee's result, enters the
+// caller. Receiver and argument expressions are still checked at the call
+// site in source order. The callee's body is a separately proved dependency
+// and its failure blocks the caller; nothing is transferred or trusted.
 func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
 	pos := l.position(call.Pos())
 	sel, _ := call.Fun.(*ast.SelectorExpr)
@@ -251,15 +257,15 @@ func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
 		return nil, unsupported(pos, "method call requires a declared method on a bound record value")
 	}
 	if l.inlineActive[fn] || len(l.inlineActive) >= 16 {
-		return nil, unsupported(pos, "recursive or deeply nested record method inlining")
+		return nil, unsupported(pos, "recursive or deeply nested record method calls")
 	}
 	if l.inlineActive == nil {
 		l.inlineActive = make(map[*types.Func]bool)
 	}
-	l.inlineActive[fn] = true
-	defer delete(l.inlineActive, fn)
-
 	d := l.calls.defs[fn]
+	if d.raw == nil || d.fn.Body == nil {
+		return nil, unsupported(pos, "method call requires a raw checked method with a body")
+	}
 	if d.hasLoop || l.callerHasLoop {
 		return nil, unsupported(pos, "modular calls require loop-free caller and callee")
 	}
@@ -267,147 +273,150 @@ func (l *lowerer) methodCall(call *ast.CallExpr, s *state) (*Expr, error) {
 	if sig.Variadic() || sig.Results().Len() != 1 || len(call.Args) != sig.Params().Len() || call.Ellipsis.IsValid() {
 		return nil, unsupported(pos, "method call requires scalar arguments and one result")
 	}
-	if d.raw == nil || d.fn.Body == nil || len(d.raw.clauses) != 0 || len(d.fn.Body.List) != 1 {
-		return nil, unsupported(pos, "method inlining requires a contract-free single-return method body")
-	}
-	ret, ok := d.fn.Body.List[0].(*ast.ReturnStmt)
-	if !ok || len(ret.Results) != 1 {
-		return nil, unsupported(pos, "method inlining requires a single return expression")
-	}
 	result := sig.Results().At(0)
 	shape, ok := scalarWidth(result.Type(), l.intWidth)
-	if !ok || result.Name() == "_" {
-		return nil, unsupported(pos, "method call requires one scalar result")
+	requires, ensures, err := l.calls.clauses(d, sig.Params())
+	if err != nil {
+		return nil, err
 	}
+	// An ensures clause names its result; without one the fresh result is
+	// only ever an opaque value and need not be named.
+	if !ok || result.Name() == "_" || (len(ensures) != 0 && result.Name() == "") {
+		return nil, unsupported(pos, "method call requires one scalar result, named when ensured")
+	}
+	values, records, err := l.methodActuals(call, s, fn)
+	if err != nil {
+		return nil, err
+	}
+	name := l.methodName(fn)
+	l.dependencies[name] = true
+	l.function.HasModularMethods = true
+	if err := l.applyMethodClauses(s, name, pos, values, records, requires, true); err != nil {
+		return nil, err
+	}
+	out := term("var", shape)
+	// Same unforgeable prefix as ordinary modular calls; a distinct result
+	// for every symbolic evaluation, so no two calls share a value.
+	out.Name = fmt.Sprintf("$call%d:%s", len(l.function.CallResults)+1, name)
+	l.function.CallResults = append(l.function.CallResults, out)
+	values[result] = out
+	if err := l.applyMethodClauses(s, name, pos, values, records, ensures, false); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// methodActuals resolves the receiver fields and scalar arguments of a
+// method call to the caller's checked source terms. A literal receiver or
+// record argument records its element obligations at the literal's source
+// anchor before anything else. The returned records map is the caller's
+// records extended with the callee's receiver and record parameters bound to
+// those actuals, for the duration of the call only.
+func (l *lowerer) methodActuals(call *ast.CallExpr, s *state, fn *types.Func) (map[types.Object]*Expr, map[types.Object]map[types.Object]*Expr, error) {
+	pos := l.position(call.Pos())
+	sel := call.Fun.(*ast.SelectorExpr)
+	sig := fn.Type().(*types.Signature)
 	recv := sig.Recv()
-	if recv == nil || recv.Name() == "" {
-		return nil, unsupported(pos, "method call requires a named value receiver")
-	}
 	ev := l.evaluation(*s)
 	var src map[types.Object]*Expr
 	switch recvExpr := ast.Unparen(sel.X).(type) {
 	case *ast.Ident:
 		bound, ok := l.records[l.info.Uses[recvExpr]]
 		if !ok || bound == nil {
-			return nil, unsupported(pos, "method call receiver is not a bound record value")
+			return nil, nil, unsupported(pos, "method call receiver is not a bound record value")
 		}
 		src = bound
 	case *ast.CompositeLit:
-		// A literal receiver: every field is the checked source term of
-		// its element expression, evaluated before the method body.
 		if _, isNamed := l.info.TypeOf(recvExpr).(*types.Named); !isNamed {
-			return nil, unsupported(pos, "method call receiver literal must be a declared record")
+			return nil, nil, unsupported(pos, "method call receiver literal must be a declared record")
 		}
 		declared, actuals, err := ev.recordCallArgument(recvExpr, structOf(l.info.TypeOf(recvExpr)))
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		src = make(map[types.Object]*Expr, len(declared))
 		for k, f := range declared {
 			src[f] = actuals[k]
 		}
 	default:
-		return nil, unsupported(pos, "method call receiver must be a named record value or a record literal")
+		return nil, nil, unsupported(pos, "method call receiver must be a named record value or a record literal")
 	}
 	fields, ok := rawRecordFields(structOf(recv.Type()), l.intWidth)
 	if !ok {
-		return nil, unsupported(pos, "method receiver type is not a supported record")
+		return nil, nil, unsupported(pos, "method receiver type is not a supported record")
 	}
-	if l.records == nil {
-		l.records = make(map[types.Object]map[types.Object]*Expr)
+	records := maps.Clone(l.records)
+	if records == nil {
+		records = make(map[types.Object]map[types.Object]*Expr)
 	}
-	// Bind the callee's receiver object to the caller's actual field terms
-	// in this lowerer, so x.f inside the inlined body reads the actual.
+	// The callee's receiver object is bound only for this call: the same
+	// object may be bound by this lowerer when lowering the method itself.
 	callee := make(map[types.Object]*Expr, len(fields))
+	values := make(map[types.Object]*Expr, len(fields)+len(call.Args))
 	for _, f := range fields {
 		v := src[f]
 		if v == nil {
-			return nil, unsupported(pos, "method call receiver field %q is not bound", f.Name())
+			return nil, nil, unsupported(pos, "method call receiver field %q is not bound", f.Name())
 		}
 		callee[f] = v
+		values[f] = v
 	}
-	// The callee's receiver object is bound only for the duration of this
-	// inlining: the same object may already be bound by this lowerer (when
-	// lowering the method itself, or an earlier call with other actuals).
-	savedRecv, hadRecv := l.records[recv]
-	l.records[recv] = callee
-	defer func() {
-		if hadRecv {
-			l.records[recv] = savedRecv
-		} else {
-			delete(l.records, recv)
-		}
-	}()
-	values := make(map[types.Object]*Expr, len(fields)+len(call.Args))
-	for _, f := range fields {
-		values[f] = callee[f]
-	}
+	records[recv] = callee
 	for i, arg := range call.Args {
 		param := sig.Params().At(i)
 		if st, isRecord := rawRecord(param.Type()); isRecord {
-			// A record argument binds the callee's record parameter to the
-			// actual's field terms, in place, for the inlined body.
 			lit, ok := ast.Unparen(arg).(*ast.CompositeLit)
 			if !ok || param.Name() == "" || param.Name() == "_" {
-				return nil, unsupported(l.position(arg.Pos()), "record argument requires a record literal")
+				return nil, nil, unsupported(l.position(arg.Pos()), "record argument requires a record literal")
 			}
 			declared, actuals, err := ev.recordCallArgument(lit, st)
 			if err != nil {
-				return nil, err
-			}
-			if l.records == nil {
-				l.records = make(map[types.Object]map[types.Object]*Expr)
+				return nil, nil, err
 			}
 			bound := make(map[types.Object]*Expr, len(declared))
 			for k, f := range declared {
 				bound[f] = actuals[k]
-			}
-			// Restore the caller's own binding of this record parameter
-			// after the inlined body has been lowered.
-			saved, had := l.records[param]
-			l.records[param] = bound
-			defer func() {
-				if had {
-					l.records[param] = saved
-				} else {
-					delete(l.records, param)
-				}
-			}()
-			for k, f := range declared {
 				values[f] = actuals[k]
 			}
+			records[param] = bound
 			continue
 		}
 		v, err := ev.expr(arg, s.path)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		want, ok := scalarWidth(param.Type(), l.intWidth)
 		if !ok || v.shape() != want || param.Name() == "" || param.Name() == "_" {
-			return nil, unsupported(l.position(arg.Pos()), "method call requires named scalar parameters with matching argument shapes")
+			return nil, nil, unsupported(l.position(arg.Pos()), "method call requires named scalar parameters with matching argument shapes")
 		}
 		values[param] = v
 	}
-	l.dependencies[l.methodName(fn)] = true
-	l.function.HasInlinePureCalls = true
-	l.function.HasInlinedMethods = true
-	name := l.methodName(fn)
-	record := func(path *Expr, g Goal) error {
-		g.InlinedCallee = name
-		return l.goal(path, g)
+	return values, records, nil
+}
+
+// applyMethodClauses instantiates a method's declared clauses with the
+// caller's actuals. A clause may read the receiver's fields, so its
+// evaluation sees the callee's receiver bound to the call's actual terms.
+func (l *lowerer) applyMethodClauses(s *state, callee string, pos token.Position, values map[types.Object]*Expr, records map[types.Object]map[types.Object]*Expr, clauses []clause, requires bool) error {
+	for _, c := range clauses {
+		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: values, records: records, logical: true, position: func(token.Pos) token.Position { return c.pos }}
+		cond, err := ev.expr(c.expr, s.path)
+		if err != nil {
+			return err
+		}
+		l.function.ExactCallContracts = l.function.ExactCallContracts || HasExactTerms([]*Expr{cond})
+		if requires {
+			if err := l.goal(s.path, Goal{Condition: cond, Position: pos, Reason: "callee precondition: " + callee, Callee: callee}); err != nil {
+				return err
+			}
+		} else if s.premises != nil {
+			// Nested in an expression: offer the postcondition to the goals
+			// of this evaluation that follow the call, not to earlier ones.
+			*s.premises = append(*s.premises, cond)
+		}
+		s.path = and(s.path, cond)
 	}
-	body := evaluation{intWidth: l.intWidth, info: l.info, values: values, rawChecked: l.rawChecked, records: l.records, path: s.path, position: l.position, record: record,
-		methodCall: func(call *ast.CallExpr, path *Expr) (*Expr, error) {
-			return l.methodCall(call, &state{path: path, values: values})
-		}}
-	out, err := body.expr(ret.Results[0], s.path)
-	if err != nil {
-		return nil, err
-	}
-	if out.shape() != shape {
-		return nil, unsupported(pos, "method result shape mismatch")
-	}
-	return out, nil
+	return nil
 }
 
 // methodName is the qualified dependency name of a method.

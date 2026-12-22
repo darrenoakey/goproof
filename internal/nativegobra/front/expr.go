@@ -190,11 +190,16 @@ type evaluation struct {
 	// its obligations are recorded in source order before the enclosing
 	// expression. It is never set for specification clauses.
 	methodCall func(*ast.CallExpr, *Expr) (*Expr, error)
-	path       *Expr
-	intWidth   int
-	info       *types.Info
-	values     map[types.Object]*Expr
-	position   func(token.Pos) token.Position
+	// assumed collects the instantiated ensures of modular method calls
+	// lowered inside one expression evaluation, in source order. The
+	// recorder conjuncts what has accumulated so far into each later goal,
+	// so a premise is never offered to an obligation that precedes it.
+	assumed  *[]*Expr
+	path     *Expr
+	intWidth int
+	info     *types.Info
+	values   map[types.Object]*Expr
+	position func(token.Pos) token.Position
 	// A nil recorder is used for exact preconditions, which have no earlier
 	// premises on which to justify a finite arithmetic representation.
 	record  func(path *Expr, goal Goal) error
@@ -222,13 +227,26 @@ func (ev evaluation) check(path *Expr, op string, p token.Pos, args ...*Expr) er
 	if ev.logical {
 		reason = "outside finite specification arithmetic: " + op
 	}
-	return ev.record(path, Goal{
+	return ev.record(ev.premises(path), Goal{
 		Condition: boolean(op+"fits", args...), Reason: reason, Position: ev.position(p), ModelBoundary: ev.logical,
 	})
 }
 
 // checkBinary records the same partial-operation and overflow obligations
 // for a binary expression and its compound-assignment equivalent.
+// premises extends a path with every call-site postcondition established so
+// far in this expression evaluation. Nothing is added to a clause or
+// precondition evaluation, which never sets assumed.
+func (ev evaluation) premises(path *Expr) *Expr {
+	if ev.assumed == nil {
+		return path
+	}
+	for _, c := range *ev.assumed {
+		path = and(path, c)
+	}
+	return path
+}
+
 func (ev evaluation) checkBinary(path *Expr, op string, loc token.Pos, a, b *Expr) error {
 	if ev.mathematical && (op == "div" || op == "mod") {
 		return unsupported(ev.position(loc), "unchecked mathematical %s is unsupported", op)
@@ -238,7 +256,7 @@ func (ev evaluation) checkBinary(path *Expr, op string, loc token.Pos, a, b *Exp
 		if ev.record == nil {
 			return unsupported(ev.position(loc), "dynamic division and remainder in requires")
 		}
-		if err := ev.record(path, Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(loc)}); err != nil {
+		if err := ev.record(ev.premises(path), Goal{Condition: boolean("ne", b, term("const", b.shape())), Reason: "division by zero", Position: ev.position(loc)}); err != nil {
 			return err
 		}
 		if op == "div" {

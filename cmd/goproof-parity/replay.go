@@ -46,6 +46,15 @@ type functionResult struct {
 	AbstractModel       []nativegobra.Parameter `json:"abstract_model,omitempty"`
 	AbstractModelKind   string                  `json:"abstract_model_kind,omitempty"`
 	UniversalEntries    []universalEntryResult  `json:"universal_entries,omitempty"`
+	BlockedBy           string                  `json:"blocked_by,omitempty"`
+	CallerObligations   *callerObligations      `json:"caller_obligations,omitempty"`
+}
+
+type callerObligations struct {
+	Kind       string   `json:"kind"`
+	Discharged int      `json:"discharged"`
+	Modular    bool     `json:"modular"`
+	Callees    []string `json:"callees"`
 }
 
 type universalEntryResult struct {
@@ -149,7 +158,10 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		if pos.File == name {
 			pos.File = f.Path
 		}
-		got := functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind}
+		got := functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind, BlockedBy: out.BlockedBy}
+		if c := out.CallerObligations; c != nil {
+			got.CallerObligations = &callerObligations{Kind: c.Kind, Discharged: c.Discharged, Modular: c.Modular, Callees: c.Callees}
+		}
 		for _, q := range out.UniversalEntries {
 			p := position{File: q.Position.Filename, Line: q.Position.Line, Column: q.Position.Column}
 			if p.File == name {
@@ -163,7 +175,8 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample
 		infeasibleNegative := isObservedInfeasibleCall(f.Reference, out, r.Observed)
 		conditionalOracle := f.Reference != nil && f.Reference.Verdict == "verified" && verifiedConditional(out, f.Path)
-		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle && !infeasibleNegative && !conditionalOracle {
+		modularOracle := verifiedCallerWithPinnedDependency(f, out, r.Observed)
+		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle && !infeasibleNegative && !conditionalOracle && !modularOracle {
 			return finish(unknown, fmt.Sprintf("%s: %s (%s)", out.Function, out.Verdict, out.Reason))
 		}
 	}
@@ -211,13 +224,13 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 	}
 	remaining := append([]diagnostic(nil), r.Diagnostics...)
 	for _, got := range observed {
-		if got.Verdict == proved || isObservedInfeasibleCall(r, got, observed) {
+		if got.Verdict == proved || isObservedInfeasibleCall(r, got, observed) || verifiedCallerWithPinnedDependency(f, got, observed) {
 			continue
 		}
 		idx := -1
 		if (got.Verdict == counterexample || got.Verdict == abstractCounterexample) && got.Position.validFor(f.Path) {
 			for i, want := range remaining {
-				if actualDiagnostic(got) == want.Kind && want.Line == got.Position.Line &&
+				if referenceDiagnostic(r, got) == want.Kind && want.Line == got.Position.Line &&
 					(want.Column == 0 || want.Column == got.Position.Column) &&
 					(idx < 0 || want.Column != 0) {
 					idx = i
@@ -239,6 +252,52 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 // A checked raw conditional implication can match the pinned upstream
 // "verified" contract verdict, not a native unconditional proof or any
 // negative oracle. Require the separately retained refutation evidence.
+// An independently checked modular caller is only accounted for on a
+// negative raw checked oracle that also expects the callee's *separate*
+// diagnostic. This does not reclassify the caller as unconditional proof,
+// excuse missing exact errors, or accept any generic blocked outcome.
+func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []functionResult) bool {
+	r := f.Reference
+	evidence := out.CallerObligations
+	if r == nil || r.Verdict != "verification-failure" || !slices.Contains(r.Flags, "--overflow") || out.Verdict != unknown || out.BlockedBy == "" ||
+		evidence == nil || !evidence.Modular || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, callee := range evidence.Callees {
+		if seen[callee] || callee == out.Function {
+			return false
+		}
+		seen[callee] = true
+		accounted := false
+		for _, actual := range all {
+			if actual.Function != callee || !actual.Position.validFor(f.Path) {
+				continue
+			}
+			if actual.Verdict == proved && callee != out.BlockedBy {
+				accounted = true
+				break
+			}
+			if actual.Verdict != counterexample || len(actual.Parameters)+len(actual.AbstractModel) == 0 {
+				continue
+			}
+			for _, d := range r.Diagnostics {
+				if actualDiagnostic(actual) == d.Kind && actual.Position.Line == d.Line && (d.Column == 0 || actual.Position.Column == d.Column) {
+					accounted = true
+					break
+				}
+			}
+			if accounted {
+				break
+			}
+		}
+		if !accounted {
+			return false
+		}
+	}
+	return true
+}
+
 func verifiedConditional(out functionResult, path string) bool {
 	if out.Verdict != nativegobra.ConditionalProof || out.AbstractModelKind != "universal-requires" || !out.Position.validFor(path) || len(out.AbstractModel) == 0 {
 		return false
@@ -300,6 +359,25 @@ func supportedReferenceFlags(flags []string) bool {
 		return flags[1] == "SILICON" || flags[1] == "CARBON"
 	}
 	return (flags[0] == "--overflow" && flags[1] == "--int32") || (flags[1] == "--overflow" && flags[0] == "--int32")
+}
+
+// A replayed mathematical cut refutes Gobra's checked-loop obligation,
+// not an actual Go execution. This mapping is confined to the raw pinned
+// --overflow oracle; the exact source site and multiplicity are still
+// compared by compareReference. Other abstract results are not upgraded.
+func referenceDiagnostic(r *reference, got functionResult) string {
+	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-checked-loop-head" {
+		if !slices.Contains(r.Flags, "--overflow") || len(got.Parameters) != 0 || len(got.AbstractModel) == 0 || got.Callee != "" || !strings.HasPrefix(got.Reason, "integer overflow:") {
+			return ""
+		}
+		for _, p := range got.AbstractModel {
+			if strings.Contains(p.Name, "#") && p.Value != "" {
+				return "integer_overflow_error"
+			}
+		}
+		return ""
+	}
+	return actualDiagnostic(got)
 }
 
 func actualDiagnostic(got functionResult) string {

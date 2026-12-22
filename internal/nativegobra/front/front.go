@@ -83,9 +83,6 @@ type Goal struct {
 	// state admitted by a weak invariant, not a source-level execution.
 	Abstract bool
 	Callee   string // Set for a call-site requires goal.
-	// InlinedCallee names the method whose in-place lowered body recorded
-	// this goal. Its failure belongs to that method, never to the caller.
-	InlinedCallee string
 }
 
 // Inputs lists the parameters, then any fresh loop-head values; the latter
@@ -106,10 +103,10 @@ type Function struct {
 	RawPureBoolean     bool     // Validated side-effect-free raw Boolean return.
 	HasDeferredCalls   bool     // Deferred callees are independently checked before reporting outcomes.
 	HasInlinePureCalls bool     // No modular summary is used if CallResults is empty.
-	// HasInlinedMethods: some method body was lowered in place. A goal
-	// recorded inside that body carries InlinedCallee so the prover never
-	// reports the callee's failure as the caller's own counterexample.
-	HasInlinedMethods bool
+
+	// HasModularMethods: some method call was checked against declared
+	// clauses only. Its caller goals never contain callee body terms.
+	HasModularMethods bool
 
 	ExactCallContracts bool // Requires exact evaluation of instantiated clauses.
 	Mathematical       bool // Unchecked Gobra int as Viper Int; exact backend only, no Go overflow guarantee.

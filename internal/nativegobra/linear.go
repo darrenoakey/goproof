@@ -94,9 +94,6 @@ func proveLinearEntry(ctx context.Context, f front.Function, boundary Outcome, c
 		if err := replayWithMath(f, g, values, true, mathValues); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))
 		}
-		if g.InlinedCallee != "" {
-			return blockedMethod(f, g, values)
-		}
 		if f.Heap != nil && f.Heap.Mathematical {
 			model, err := heapWitnessWithMath(f.Heap, values, mathValues)
 			if err != nil {

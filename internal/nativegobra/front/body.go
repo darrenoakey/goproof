@@ -18,6 +18,9 @@ type state struct {
 	path     *Expr
 	values   map[types.Object]*Expr
 	deferred []deferredCall
+	// premises, when set, collects call-site postconditions established
+	// inside one expression evaluation so later goals in it may use them.
+	premises *[]*Expr
 }
 
 type lowerer struct {
@@ -138,7 +141,9 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	}
 	l.ensures = ensures
 	for _, c := range requires {
-		ev := evaluation{intWidth: l.intWidth, info: c.info, values: l.entry, logical: true, position: func(token.Pos) token.Position { return c.pos }}
+		// A method's declared precondition may read its receiver's fields;
+		// they are bound to the receiver's fresh field inputs.
+		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: l.entry, records: l.records, logical: true, position: func(token.Pos) token.Position { return c.pos }}
 		e, err := ev.expr(c.expr, initial.path)
 		if err != nil {
 			return Function{}, err
@@ -170,10 +175,18 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 func (l *lowerer) position(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
 
 func (l *lowerer) evaluation(s state) evaluation {
-	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, mathematical: l.mathematical, arrays: l.arrays, records: l.records, path: s.path, position: l.position, record: l.goal,
+	return l.evaluationRecording(s, l.goal)
+}
+
+// evaluationRecording evaluates an expression whose obligations are recorded
+// through record. Each evaluation has its own premise accumulator.
+func (l *lowerer) evaluationRecording(s state, record func(path *Expr, goal Goal) error) evaluation {
+	var assumed []*Expr
+	return evaluation{intWidth: l.intWidth, info: l.info, values: s.values, rawChecked: l.rawChecked, mathematical: l.mathematical, arrays: l.arrays, records: l.records, path: s.path, position: l.position, record: record, assumed: &assumed,
 		methodCall: func(call *ast.CallExpr, path *Expr) (*Expr, error) {
 			sub := s
 			sub.path = path
+			sub.premises = &assumed
 			return l.methodCall(call, &sub)
 		}}
 }
@@ -371,6 +384,17 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 		if value.shape() != want {
 			return unsupported(l.position(x.Pos()), "return value shape mismatch")
 		}
+		if l.function.HasModularMethods {
+			// A modular caller has a default postcondition at every return,
+			// as an ordinary checked function with an empty ensures has.
+			// It is a real checked obligation of the caller on the path
+			// extended by its callees' postconditions; it is discharged
+			// vacuously if that context is inconsistent, which the callee's
+			// own postcondition proof reports.
+			if err := l.goal(s.path, Goal{Condition: truth(true), Reason: "default postcondition", Position: l.position(x.Pos())}); err != nil {
+				return err
+			}
+		}
 		if l.function.RawPureBoolean && len(l.ensures) == 0 {
 			// Its return is a checked, total Boolean term, not a guessed
 			// value. Nonvacuity is still checked before this obligation.
@@ -384,7 +408,7 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 		return err
 	}
 	for _, c := range l.ensures {
-		ev := evaluation{intWidth: l.intWidth, info: c.info, values: post, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
+		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: post, records: l.records, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
 		cond, err := ev.expr(c.expr, s.path)
 		if err != nil {
 			return err

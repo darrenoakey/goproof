@@ -3,6 +3,7 @@ package nativegobra
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra/front"
 )
@@ -46,6 +47,18 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 	active[name] = true
 	defer delete(active, name)
 	var early *Outcome
+	// A modular method caller's failing own goal is a concrete
+	// counterexample when it mentions no abstract call result: its
+	// call-site requires, or an obligation recorded before the call (an
+	// argument or receiver expression). Such a goal depends on no callee
+	// body and is returned before dependencies. A goal that rests on a
+	// $call result stays an abstract model and blocks on the dependency.
+	if f.HasModularMethods && len(f.Goals) != 0 && !f.HasDeferredCalls {
+		out := proveBody(ctx, f)
+		if out.Status == "counterexample" && len(out.AbstractModel) == 0 {
+			return out
+		}
+	}
 	if f.HasInlinePureCalls && len(f.CallResults) == 0 && !f.HasDeferredCalls {
 		// All calls in this body use checked source expressions, not
 		// modular summaries. The first failed ordered obligation is safe
@@ -53,13 +66,6 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 		// counterexample is returned early. Success is still dependency-gated.
 		out := proveBody(ctx, f)
 		if out.Status == "counterexample" && out.Callee != "" {
-			return out
-		}
-		// A caller whose own obligations fail has a concrete counterexample
-		// that depends on no summary; report it even if an inlined callee
-		// also fails. A failure located inside the inlined callee keeps the
-		// caller blocked on that dependency.
-		if out.Status == "counterexample" && f.HasInlinedMethods {
 			return out
 		}
 		early = &out
@@ -73,10 +79,10 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			}
 			blocked := Outcome{Status: "unknown", Position: pos, BlockedBy: dep, Callee: out.Callee,
 				Reason: fmt.Sprintf("dependency %s not proved (%s): %s", dep, out.Status, out.Reason)}
-			if early != nil && early.BlockedBy == dep && early.AbstractModelKind == "inlined-operation" {
-				blocked.AbstractModelKind = early.AbstractModelKind
-				blocked.AbstractModel = early.AbstractModel
-			}
+			// Conditional evidence only: the caller's own obligations are
+			// checked once, independently of every callee body. It never
+			// changes the verdict above.
+			blocked.CallerObligations = ownObligations(ctx, f)
 			return blocked
 		}
 	}
@@ -90,4 +96,20 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 		p.proved[name] = out
 	}
 	return out
+}
+
+// ownObligations discharges exactly the goals that belong to the caller,
+// independently of every callee body. A modular caller has no goal inside a
+// callee body, so every goal is its own and this is a proof of the caller
+// under its callees' declared contracts. The result is nil unless the
+// caller has at least one own goal and every one is proved; a failing own
+// goal, or no goal at all, leaves no evidence.
+func ownObligations(ctx context.Context, f front.Function) *CallerObligations {
+	if len(f.Goals) == 0 || (len(f.CallResults) != 0 && !f.HasModularMethods) {
+		return nil // abstract call results of a non-method summary
+	}
+	if proveBody(ctx, f).Status != "proved" {
+		return nil
+	}
+	return &CallerObligations{Kind: "proved-under-callee-contracts", Discharged: len(f.Goals), Modular: f.HasModularMethods, Callees: slices.Clone(f.Dependencies)}
 }

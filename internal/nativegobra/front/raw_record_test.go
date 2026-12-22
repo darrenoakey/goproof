@@ -56,16 +56,29 @@ func TestRawCheckedRecordPinnedOverflowInt32(t *testing.T) {
 				t.Errorf("%s: want concrete overflow counterexample, got %+v", fn.Name, r)
 			}
 		case "rect.smallerArea", "whileCheck":
-			// Honest nonmatch receipts. smallerArea has no obligation of its
-			// own that fails; every failing goal is inside the inlined
-			// rect.area body, so it is blocked, never proved and never a
-			// counterexample of its own. whileCheck's failing obligation is
-			// its loop guard under an unconstrained head: a non-proof.
+			// Honest non-proof receipts. smallerArea is checked modularly
+			// against rect.area's declared (empty) contract: none of its own
+			// goals contains a callee body term, and every one is proved.
+			// It is still not proved, because the rect.area body fails; it
+			// is blocked on that dependency and is never a counterexample of
+			// its own. No diagnostic is pinned for 70-72, exactly as
+			// upstream reports none. whileCheck's failing obligation is its
+			// loop guard under an unconstrained head: a non-proof.
 			if r.Status != "unknown" {
 				t.Errorf("%s: want unknown (blocked/abstract), got %+v", fn.Name, r)
 			}
-			if fn.Name == "rect.smallerArea" && (r.BlockedBy != "rect.area" || r.AbstractModelKind != "inlined-operation" || len(r.AbstractModel) != 4 || len(r.Parameters) != 0) {
-				t.Errorf("want independent field witness with blocked status: %+v", r)
+			if fn.Name == "rect.smallerArea" {
+				area := pr.Prove(context.Background(), "rect.area")
+				o := r.CallerObligations
+				if r.BlockedBy != "rect.area" || area.Status != "counterexample" || area.Position.Line != 62 || area.Position.Column != 9 {
+					t.Errorf("want smallerArea blocked on the failing rect.area body at 62:9: %+v", r)
+				}
+				if o == nil || o.Kind != "proved-under-callee-contracts" || !o.Modular || o.Discharged == 0 || len(o.Callees) != 1 || o.Callees[0] != "rect.area" {
+					t.Errorf("want nonzero own goals proved under the rect.area contract: %+v", r)
+				}
+				if len(r.Parameters) != 0 || len(r.AbstractModel) != 0 {
+					t.Errorf("a blocked caller must carry no witness of its own: %+v", r)
+				}
 			}
 		case "methodCallMayOverflow":
 			// A concrete counterexample of the caller's own argument
@@ -113,22 +126,23 @@ func itoa(n int) string {
 func TestRawCheckedRecordGuarded(t *testing.T) {
 	for _, tc := range []struct{ name, code, fn, verdict, detail string }{
 		{"guarded method", rawRecordPrelude + "func (b box) sum() int {\n\tif b.w >= 0 && b.w < 100 && b.h >= 0 && b.h < 100 {\n\t\treturn b.w + b.h\n\t}\n\treturn 0\n}", "box.sum", "proved", ""},
-		// Only the inlined callee body fails here. The caller is blocked on
-		// that dependency: never proved, and never a counterexample of its
-		// own. The callee holds the concrete diagnostic.
-		{"inlined-only failure blocks caller", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc f(n int) int {\n\treturn box{w: n, h: n}.sum()\n}", "f", "unknown", "dependency box.sum not proved"},
+		// Only the callee body fails here. The caller is checked against the
+		// callee's declared (empty) contract and is blocked on that
+		// dependency: never proved, and never a counterexample of its own.
+		// The callee holds the concrete diagnostic.
+		{"callee-only failure blocks caller", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc f(n int) int {\n\treturn box{w: n, h: n}.sum()\n}", "f", "unknown", "dependency box.sum not proved"},
 		// A one-sided guard does not bound the operands: the negative
 		// receiver-field model is a genuine counterexample, not a proof.
 		{"one-sided guard is not a bound", rawRecordPrelude + "func (b box) sum() int {\n\tif b.w < 100 && b.h < 100 {\n\t\treturn b.w + b.h\n\t}\n\treturn 0\n}", "box.sum", "counterexample", "integer overflow: add"},
 		{"unguarded method", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}", "box.sum", "counterexample", "integer overflow: add"},
 		{"guarded field product", rawRecordPrelude + "func area(b box) int {\n\tif b.w >= 0 && b.w <= 100 && b.h >= 0 && b.h <= 100 {\n\t\treturn b.w * b.h\n\t}\n\treturn 0\n}", "area", "proved", ""},
 		{"unguarded field product", rawRecordPrelude + "func area(b box) int {\n\treturn b.w * b.h\n}", "area", "counterexample", "integer overflow: mul"},
-		// The receiver literal's element obligations are recorded before the
-		// inlined body's, in source order.
+		// The receiver literal's element obligations are the caller's own
+		// and are recorded before the call, in source order.
 		{"literal receiver element overflows first", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc build(n int) int {\n\treturn box{w: 2 * n, h: n}.sum()\n}", "build", "counterexample", "integer overflow: mul"},
 		// The caller's own argument obligation is its concrete counterexample
-		// even though the inlined callee body also fails.
-		{"caller own obligation before inlined callee", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc build(n int) int {\n\treturn box{w: 2 * n, h: 0}.sum()\n}", "build", "counterexample", "integer overflow: mul"},
+		// even though the callee body also fails.
+		{"caller own obligation before failing callee", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc build(n int) int {\n\treturn box{w: 2 * n, h: 0}.sum()\n}", "build", "counterexample", "integer overflow: mul"},
 		{"loop body obligation is abstract", "package inventory\nfunc f(x int) {\n\tx = 0\n\tfor x + 1 > 0 {\n\t\tx += 1\n\t}\n}", "f", "unknown", "not proved from the loop invariants"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -146,8 +160,8 @@ func TestRawCheckedRecordGuarded(t *testing.T) {
 			if r.Status != tc.verdict || (tc.detail != "" && !strings.Contains(r.Reason, tc.detail)) {
 				t.Fatalf("want %s (%s): %+v", tc.verdict, tc.detail, r)
 			}
-			if tc.name == "inlined-only failure blocks caller" && (r.BlockedBy != "box.sum" || out["box.sum"].Status != "counterexample") {
-				t.Fatalf("caller must be blocked by the failing callee: %+v / %+v", r, out["box.sum"])
+			if tc.name == "callee-only failure blocks caller" && (r.BlockedBy != "box.sum" || out["box.sum"].Status != "counterexample" || r.CallerObligations == nil || r.CallerObligations.Discharged == 0) {
+				t.Fatalf("caller must be blocked by the failing callee with its own goals proved: %+v / %+v", r, out["box.sum"])
 			}
 		})
 	}
@@ -179,11 +193,12 @@ func TestRawCheckedRecordRefused(t *testing.T) {
 		{"call to abstract", "pure func ab(x int) (int)\nfunc f(x int) int {\n\treturn ab(x)\n}"},
 		{"abstract method", "pure func (b box) sum() (int)"},
 		{"record in contract", "requires b.w < 5\nfunc f(b box) int {\n\treturn b.w\n}"},
-		// A method with control flow is not inlined: fail closed at the call.
-		{"call to non-single-return method", "func (b box) sum() int {\n\tif b.w > 0 {\n\t\treturn b.w + b.h\n\t}\n\treturn 0\n}\nfunc f(b box) int {\n\treturn b.sum()\n}"},
-		// A contracted method may be proved alone, but its body is never
-		// inlined at a call site and no summary is trusted there.
-		{"call to contracted method", "ensures true\nfunc (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc f(b box) int {\n\treturn b.sum()\n}"},
+		// A modular call yields exactly one constrained result; a method
+		// without a result has nothing to constrain at the call site.
+		{"call to method without result", "func (b box) show() int {\n\treturn b.w\n}\nfunc f(b box) {\n\tb.show()\n}"},
+		// A record argument is passed by value at the call site; only a
+		// literal has source terms for every field.
+		{"record argument must be a literal", "func (b box) same(o box) bool {\n\treturn b.w == o.w\n}\nfunc f(b, o box) bool {\n\treturn b.same(o)\n}"},
 		{"address of record", "func f() int {\n\tb := box{w: 1, h: 2}\n\treturn use(&b)\n}\nfunc use(p *box) int {\n\treturn 0\n}"},
 		{"compound on record", "func f(b box) int {\n\treturn b.w\n}\nfunc g(b box) {\n\tb += 1\n}"},
 	} {

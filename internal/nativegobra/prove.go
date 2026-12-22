@@ -27,6 +27,28 @@ type Outcome struct {
 	BlockedBy           string // Immediate dependency preventing proof.
 	InfeasiblePureEntry bool   // Solver-established inconsistency, never proof.
 	UniversalEntries    []UniversalEntryCheck
+	// CallerObligations is structured conditional evidence, set only when
+	// every obligation that is the caller's own is discharged while a callee
+	// dependency is not. Status stays unknown: this is a conditional proof
+	// under the callees' obligations, never an unconditional proof, and it
+	// must not satisfy a proof gate by itself. See CallerObligations.Kind
+	// for the exact strength that was established.
+	CallerObligations *CallerObligations
+}
+
+// CallerObligations records a caller's own verification conditions that were
+// discharged independently of its callees' bodies.
+type CallerObligations struct {
+	// Kind is "proved-under-callee-contracts": no goal of this caller
+	// contains a callee body term.
+	Kind string
+	// Discharged counts the caller's own goals that were proved.
+	Discharged int
+	// Modular is true when a method call was checked against declared
+	// clauses only (no callee body in the caller at all).
+	Modular bool
+	// Callees are the dependency names this evidence is conditional on.
+	Callees []string
 }
 
 // UniversalEntryCheck records the independent truth check of a closed
@@ -105,9 +127,6 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 			if err := replay(f, g, r.Values); err != nil {
 				return unknown(fmt.Errorf("model replay: %w", err), g.Position)
 			}
-			if g.InlinedCallee != "" && !g.ModelBoundary {
-				return blockedMethod(f, g, r.Values)
-			}
 			if g.ModelBoundary {
 				return proveLinear(ctx, f, unknown(fmt.Errorf("%s", g.Reason), g.Position))
 			}
@@ -121,21 +140,6 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 		}
 	}
 	return Outcome{Status: "proved", Reason: fmt.Sprintf("%d verification condition(s)", len(f.Goals)), Position: f.Position}
-}
-
-// A failed inlined operation provides no execution witness for a later
-// caller goal. Preserve the blocker rather than continuing on wrapped values.
-func blockedMethod(f front.Function, g front.Goal, values map[string]uint64) Outcome {
-	out := Outcome{Status: "unknown", Position: g.Position, Reason: g.Reason, BlockedBy: g.InlinedCallee, Callee: g.InlinedCallee}
-	// Retain a replayed inlined-operation witness separately from actual
-	// caller counterexamples; a failed enclosing body is not proved either.
-	if !g.Abstract && len(f.CallResults) == 0 {
-		out.AbstractModelKind = "inlined-operation"
-		for _, x := range f.Inputs {
-			out.AbstractModel = append(out.AbstractModel, Parameter{Name: x.Name, Value: format(x, values[x.Name])})
-		}
-	}
-	return out
 }
 
 // Keep the independently replayed diagnostic for each closed entry clause.
