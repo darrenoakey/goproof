@@ -165,12 +165,15 @@ type engine struct {
 	known   map[*logic.Term]bool // lemmas already added
 	defined int                  // terms[:defined] have their definitions
 	leaves  map[*logic.Term]int  // simplex variables
-	sx      *simplex
+	// witnessed terms already have the fresh constant which explains them.
+	witnessed map[*logic.Term]bool
+	sx        *simplex
 
 	// The present candidate.
 	sat  solver.Model
 	cc   *closure
 	vals []*big.Rat
+	memo map[int]logic.Value // values of collections by class
 }
 
 func newEngine(ctx context.Context, b *logic.Builder, lim Limits) *engine {
@@ -178,7 +181,8 @@ func newEngine(ctx context.Context, b *logic.Builder, lim Limits) *engine {
 		ctx: ctx, b: b, lim: lim,
 		node: make(map[*logic.Term]int), lits: make(map[*logic.Term]solver.Literal),
 		known: make(map[*logic.Term]bool), leaves: make(map[*logic.Term]int),
-		sx: newSimplex(lim.Pivots, lim.Bits, ctx.Err),
+		witnessed: make(map[*logic.Term]bool),
+		sx:        newSimplex(lim.Pivots, lim.Bits, ctx.Err),
 	}
 }
 
@@ -240,7 +244,10 @@ func (e *engine) solve(q Query) (*logic.Model, error) {
 // refine adds facts that the candidate lacks, cheapest first, and reports
 // whether there were any.
 func (e *engine) refine() (bool, error) {
-	for _, stage := range []func() error{e.branch, e.agree} {
+	for _, stage := range []func() error{
+		e.branch, e.witnesses, e.options, e.positions, e.absences, e.elements,
+		e.materialise, e.counts, e.sizes, e.agree,
+	} {
 		terms, lemmas := len(e.terms), len(e.known)
 		if err := stage(); err != nil {
 			return false, err
@@ -366,21 +373,6 @@ func (e *engine) assertAll(ts ...*logic.Term) error {
 	return nil
 }
 
-// define adds what is true of a term by its outermost operation alone.
-func (e *engine) define(t *logic.Term) error {
-	b, xs := e.b, t.Args()
-	switch t.Op() {
-	case logic.OpIte:
-		return e.assertAll(b.Implies(xs[0], b.Eq(t, xs[1])), b.Or(xs[0], b.Eq(t, xs[2])))
-	case logic.OpEq:
-		if xs[0].Sort().Numeric() {
-			le, ge := b.Le(xs[0], xs[1]), b.Le(xs[1], xs[0])
-			return e.assertAll(b.Implies(t, le), b.Implies(t, ge), b.Or(t, b.Not(le), b.Not(ge)))
-		}
-	}
-	return nil
-}
-
 // truth is the value of a registered proposition in the candidate.
 func (e *engine) truth(t *logic.Term) bool {
 	v, _ := e.sat.Value(e.literal(t))
@@ -391,6 +383,7 @@ func (e *engine) truth(t *logic.Term) bool {
 // excludes it, or nil if both accept it.
 func (e *engine) refute() ([]solver.Literal, error) {
 	e.cc = newClosure(e.args, e.heads)
+	e.memo = make(map[int]logic.Value)
 	yes, no := e.node[e.b.True()], e.node[e.b.False()]
 	for i, t := range e.terms {
 		if t.Sort().Kind() != logic.KindBool {
@@ -568,12 +561,6 @@ func (e *engine) branch() error {
 // applications whose arguments have equal values, but which the closure does
 // not know to be equal.
 func (e *engine) agree() error {
-	value := func(i int) string {
-		if t := e.terms[i]; t.Sort().Numeric() {
-			return e.number(t).RatString()
-		}
-		return "#" + strconv.Itoa(e.cc.root[i])
-	}
 	first := make(map[string]int)
 	for i, n := 0, len(e.cc.root); i < n; i++ {
 		if !observes(e.terms[i]) {
@@ -581,7 +568,11 @@ func (e *engine) agree() error {
 		}
 		key := e.heads[i]
 		for _, a := range e.args[i] {
-			key += "," + value(a)
+			v, err := e.value(e.terms[a])
+			if err != nil {
+				return err
+			}
+			key += "," + strconv.Quote(v.Key())
 		}
 		j, seen := first[key]
 		if !seen {

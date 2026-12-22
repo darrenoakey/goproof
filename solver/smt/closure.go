@@ -27,6 +27,7 @@ type closure struct {
 	root    []int
 	members [][]int
 	uses    [][]int
+	reads   [][]int // by first operand, never changed by merging
 	table   map[string]int
 	next    []int // proof forest
 	why     []edge
@@ -37,12 +38,15 @@ func newClosure(args [][]int, heads []string) *closure {
 	n := len(args)
 	c := &closure{
 		args: args, heads: heads, root: make([]int, n), members: make([][]int, n),
-		uses: make([][]int, n), table: make(map[string]int, n), next: make([]int, n), why: make([]edge, n),
+		uses: make([][]int, n), reads: make([][]int, n), table: make(map[string]int, n), next: make([]int, n), why: make([]edge, n),
 	}
 	for i := range args {
 		c.root[i], c.members[i], c.next[i] = i, []int{i}, -1
 	}
 	for i := range args {
+		if len(args[i]) > 0 {
+			c.reads[args[i][0]] = append(c.reads[args[i][0]], i)
+		}
 		if heads[i] == "" {
 			continue
 		}

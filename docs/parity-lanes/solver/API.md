@@ -205,6 +205,8 @@ under those keys. A Gobra option turns into a collection with, for a sequence,
 because terms are total. They do not raise an error. Whether the access was
 allowed is a separate query the caller must issue. `SeqUpdate` out of range
 behaves the same way: prove the bound first.
+They never cause Unknown by themselves: the value is arbitrary but fixed, so
+`Get(None) == 12` is a counterexample and `Get(None) == Get(None)` holds.
 `Model.Unspecified` lists each such access met during replay.
 
 ### Permission amounts
@@ -272,6 +274,10 @@ Each of these can give Unknown, and none can give a wrong answer by design:
   regions of a Venn diagram.
 - Sequences: equations such as `xs ++ ys == ys ++ xs` between unknowns may
   create positions until a limit stops them.
+- Models: every item is made explicit only for sequences of up to 64 items. In a
+  longer one, items that no term names get a default value.
+- Arrays indexed by a finite sort other than Bool have no model.
+- Constant arrays: that two of them differ at some unnamed key is not derived.
 - Models: elements that nothing constrains are filled by a heuristic. If the
   result does not replay, the answer is Unknown, though a model may exist.
 - Quantifiers: triggers are incomplete by nature.
@@ -294,8 +300,8 @@ wherever in the query it occurs.
 | `logic`: sorts, terms, `Builder`, `Key` | written, not compiled |
 | `logic`: values, models, replay | written, not compiled |
 | `smt`: `Check` with Boolean structure, `Ite`, equality, functions, linear Int | written, not compiled |
-| sequences, sets, multisets, options | planned |
+| sequences, sets, multisets, options | written, not compiled |
 | rational permission amounts, `ToRat` | written, not compiled |
-| arrays and dictionaries | planned |
+| arrays and dictionaries | written, not compiled |
 | quantifiers by trigger | planned |
 | products, division, remainder, trigger inference | planned |
