@@ -256,6 +256,7 @@ func (e *engine) refine() (bool, error) {
 	for _, stage := range []func() error{
 		e.branch, e.witnesses, e.options, e.positions, e.absences, e.elements,
 		e.materialise, e.counts, e.sizes, e.agree, e.instantiate,
+		e.products,
 	} {
 		terms, lemmas := len(e.terms), len(e.known)
 		if err := stage(); err != nil {

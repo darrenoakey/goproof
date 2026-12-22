@@ -42,9 +42,11 @@ func NewModel() *Model {
 // ArgKey is the Funcs key for a list of arguments.
 func ArgKey(args ...Value) string { return strings.Join(keysOf(args), ";") }
 
-// AccessKey is the Partial key for a SeqAt, Get or DictGet on these operands.
+// AccessKey is the Partial key for a SeqAt, Get, DictGet or division on these
+// operands.
 func AccessKey(op Op, args ...Value) string {
-	name := map[Op]string{OpSeqAt: "at", OpGet: "get", OpDictGet: "entry"}[op]
+	name := map[Op]string{OpSeqAt: "at", OpGet: "get", OpDictGet: "entry",
+		OpTruncDiv: "div", OpTruncMod: "mod", OpRatDiv: "ratdiv"}[op]
 	return name + " " + args[0].sort.text + " " + ArgKey(args...)
 }
 
@@ -196,6 +198,25 @@ func (e *evaluator) apply(t *Term, xs []Value) (Value, error) {
 			sum.Add(sum, new(big.Rat).Mul(t.coef[i], x.num))
 		}
 		return NumberValue(t.sort, sum)
+	case OpMul:
+		p := big.NewRat(1, 1)
+		for _, x := range xs {
+			p.Mul(p, x.num)
+		}
+		return NumberValue(t.sort, p)
+	case OpTruncDiv, OpTruncMod, OpRatDiv:
+		x, y := xs[0].num, xs[1].num
+		if y.Sign() == 0 {
+			return e.partial(t, xs)
+		}
+		if t.op == OpRatDiv {
+			return NumberValue(t.sort, new(big.Rat).Quo(x, y))
+		}
+		q, r := new(big.Int).QuoRem(x.Num(), y.Num(), new(big.Int))
+		if t.op == OpTruncDiv {
+			return intValue(q), nil
+		}
+		return intValue(r), nil
 	case OpToRat:
 		return NumberValue(ratSort, xs[0].num)
 	case OpLe:

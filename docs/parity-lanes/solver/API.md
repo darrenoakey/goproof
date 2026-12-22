@@ -151,8 +151,29 @@ Le(x, y) Lt(x, y)
 can be compared and chosen between: `Ite(Eq(m, l), amount, zero)` with `m` and
 `l` of `Opaque("Ref")` is an ordinary Rat term.
 
-There is no product of two unknowns, no division and no remainder yet
-(planned). Go's fixed-width wrapping is the caller's to express, or use `bv`.
+Go's fixed-width wrapping is the caller's to express, or use `bv`.
+
+### Products and division
+
+```go
+Mul(x, y)                            // two Ints or two Rats
+TruncDiv(x, y) TruncMod(x, y)        // Int: / and % of Go and of Gobra
+RatDiv(x, y)                         // Rat: exact
+```
+
+`TruncDiv` rounds towards zero and `TruncMod` has the sign of `x`: -7 and 2 give
+-3 and -1. Gobra uses these everywhere, in code and in specifications: all of
+`in.Div` and `in.Mod` become `goIntDiv` and `goIntMod`
+(`IntEncoding.scala:77-86`, `202-267`), which build Go's meaning from Viper's own
+division. Viper's rounding is therefore not offered. For amounts, `n/d` of two
+integers is `RatDiv(ToRat(n), ToRat(d))`, and `p/n` is `RatDiv(p, ToRat(n))`.
+
+Division by zero has an arbitrary fixed value; the caller proves the divisor
+is not zero, which Gobra requires at every `/` and `%`.
+
+`Mul` multiplies sums out, so equal polynomials are one term. With `--disableNL`
+upstream must fail to prove facts about products (`examples/disableNL.gobra`):
+there, apply an uninterpreted `Func` in place of `Mul`.
 
 ### Sequences
 
@@ -209,7 +230,8 @@ under those keys. A Gobra option turns into a collection with, for a sequence,
 
 ### Unspecified values are your obligation
 
-`SeqAt` out of range, `Get(None)` and `DictGet` of an absent key have a value,
+`SeqAt` out of range, `Get(None)`, `DictGet` of an absent key and division by
+zero have a value,
 because terms are total. They do not raise an error. Whether the access was
 allowed is a separate query the caller must issue. `SeqUpdate` out of range
 behaves the same way: prove the bound first.
@@ -278,6 +300,9 @@ Counterexample rests on replay alone.
 Each of these can give Unknown, and none can give a wrong answer by design:
 
 - Integers: branching may not end on unbounded problems with no integer solution.
+- Products: signs, bounds and replacing equal factors are used until the values
+  fit or a limit stops the search. Bounded problems normally end. Unbounded
+  ones, and those that need an invariant of higher degree, may be Unknown.
 - Set sizes: only listed facts about sizes are used, not full reasoning over all
   regions of a Venn diagram.
 - Sequences: equations such as `xs ++ ys == ys ++ xs` between unknowns may
@@ -309,4 +334,5 @@ what `Holds` means here.
 | rational permission amounts, `ToRat` | written, not compiled |
 | arrays and dictionaries | written, not compiled |
 | quantifiers by trigger | written, not compiled |
-| products, division, remainder, trigger inference | planned |
+| products, `TruncDiv`, `TruncMod`, `RatDiv` | written, not compiled |
+| trigger inference | planned |
