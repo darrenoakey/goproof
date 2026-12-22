@@ -24,22 +24,19 @@ type name at `103:16` or the multiplication at `103:29`. The witness remains a f
 Local literals and non-overflow checks are not relocated. Nine of ten
 pinned overflow diagnostics now match.
 
-- **`rect.smallerArea`**: native checked inlining reaches a replayed overflow
-  in `rect.area` and labels the caller blocked. Under an independent method
-  body/contract translation, the call can be checked modularly without
-  importing a global proof of the callee's body into that caller. This is an
-  encoding/verification-composition difference, not a failed bit-vector
-  calculation. Native cannot count the blocked function as a proof.
+- **`rect.smallerArea`**: the checked raw caller is verified under the declared
+  (here empty) contracts of its calls. It does not substitute unchecked
+  `area` arithmetic into the comparison. `rect.area` retains its separate
+  counterexample; hence this is not an unconditional caller proof. Strict
+  raw replay requires real caller obligations and the exact independently
+  matched callee failure, not a generic blocked status.
 - **`whileCheck`**: the upstream transform checks the condition before the
-  generated `While`, and generates checks for assignments in the body.
-  Native's generic loop cut checks the condition of an arbitrary head as
-  well, so it stops at an abstract `87:6`, before the pinned body diagnostic
-  `89:3`. A head admitted by a weak cut is not a replayable execution.
-  Moreover, when `x` reaches `MaxInt32`, actual Go wraps the expression
-  `x+1` in the guard; the native verifier cannot present the upstream
-  mathematical-body diagnostic as a concrete Go trace. Reproducing that
-  specific oracle needs distinct raw checked-loop obligation placement and
-  provenance, not a relaxed column or a dropped invariant check.
+  generated `While` and checks assignments in the body. At the raw checked
+  loop cut, the guard is read mathematically rather than as wrapped Go
+  arithmetic. An admitted head at `MaxInt32` refutes the body overflow
+  obligation at `89:3`; the result is labeled a replayed abstract loop-head
+  witness, not a Go trace. Go wraps `x+1` at that head, so the concrete Go
+  loop exits rather than taking the body. The native Go mode is unchanged.
 
 ## Quantified records: expected upstream success is not feasibility
 
@@ -51,12 +48,12 @@ establishes conditional verification, not that any call satisfies the
 preconditions. Both clauses at lines 11–12 assert that **every** point
 satisfies `p.x < p.y`; the explicit trigger does not restrict the domain.
 The valid point `(0,0)` refutes each clause independently. Native replay now
-retains both falsifying instances, and `test1` correctly remains a non-proof
-under the non-vacuity policy. `test2` separately proves its universal interval
+retains both falsifying instances, and `test1` is verified only under the
+declared inconsistent assumptions; it is not an executable or unconditional
+proof. `test2` separately proves its universal interval
 implication. This is an explicit acceptance distinction, not missing solver
 theory for these linear formulas.
 
 The 25 fixtures remain a pinned, narrow compatibility gate, not full upstream
-conformance. The immediate remaining gaps are raw checked loop/method
-obligation semantics and the explicit feasibility distinction, ahead of
-broader language, Viper permissions, solver and wrapper conformance.
+conformance. Broader source forms, methods/loops beyond the scoped rules, quantitative
+permissions, solver theories, and wrapper conformance remain separate gates.
