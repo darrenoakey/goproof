@@ -91,7 +91,7 @@ type feTyped interface {
 	constInt(e ast.Expr) *big.Int
 }
 
-func (l feLowered) typeOf(e ast.Expr) *feType     { return l.c.typeOf(e) }
+func (l feLowered) typeOf(e ast.Expr) *feType    { return l.c.typeOf(e) }
 func (l feLowered) constInt(e ast.Expr) *big.Int { return l.c.constInt(e) }
 
 // feTypeOf is the type that the checker gave to e. It is feUnknown for a node that

@@ -435,7 +435,7 @@ func (p *feParser) predicate() *feMember {
 }
 
 // implementation is T implements I { aliases and method proofs }. Extra holds the
-// methods; Args of an alias are not needed by anything yet.
+// methods.
 func (p *feParser) implementation() *feMember {
 	m := &feMember{Op: "implements"}
 	m.From = p.pos()
@@ -446,9 +446,10 @@ func (p *feParser) implementation() *feMember {
 		var methods []*ast.FuncDecl
 		for !p.is("}") {
 			if p.got("pred") {
-				p.name()
+				a := feAlias{name: p.name()}
 				p.want(":=")
-				p.expr()
+				a.value = p.expr()
+				m.Aliases = append(m.Aliases, a)
 				p.separator()
 				continue
 			}

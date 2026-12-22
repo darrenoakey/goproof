@@ -22,6 +22,7 @@ import (
 //	seq set mset option (Elem)  dict gomap (Key, Elem)
 //	struct (Fields, Ghost)  named (Decl)
 //	func (Args, Elem: the result)  tuple (Args)  pred (Args)
+//	interface (Itf)
 //	single (Elem, Args)    one value, or the tuple Args where two are wanted
 //
 // Other lanes may add kinds. A relation that would have to know a kind it does
@@ -36,6 +37,13 @@ type feType struct {
 	Fields []feFieldType
 	Ghost  bool
 	Dir    ast.ChanDir
+	Itf    feInterface // for the kind interface
+}
+
+// feInterface is an interface type as the lane that types interfaces keeps it.
+type feInterface interface {
+	same(other feInterface) bool
+	implemented(t *feType) bool // also records that a proof is needed
 }
 
 type feFieldType struct {
@@ -270,6 +278,10 @@ func feSame(a, b *feType) bool {
 		return a.Dir == b.Dir && feSame(a.Elem, b.Elem)
 	case "dict", "gomap":
 		return feSame(a.Key, b.Key) && feSame(a.Elem, b.Elem)
+	case "interface":
+		if a.Itf != nil && b.Itf != nil {
+			return a.Itf.same(b.Itf)
+		}
 	case "func":
 		return feSameAll(a.Args, b.Args) && feSame(a.Elem, b.Elem)
 	case "pred":
@@ -372,6 +384,8 @@ func feAssignable(source, target *feType) bool {
 		return true
 	case !(defined(l) && defined(r)) && feSame(ul, ur):
 		return true
+	case ur.Kind == "interface" && ur.Itf != nil:
+		return ur.Itf.implemented(l)
 	case ur.Kind == "interface":
 		feOutside("whether a type implements an interface is not modelled")
 	case l.Kind == "chan" && r.Kind == "chan" && l.Dir == ast.SEND|ast.RECV && feSame(l.Elem, r.Elem):

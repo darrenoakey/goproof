@@ -15,6 +15,29 @@ type feTyping struct {
 	Types map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType
 	Exprs map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType
 	Stmts map[string]func(c *feCheck, sc *feScope, st ast.Stmt)
+
+	Members map[string]bool // the feMember.Op that the lane types
+	// Steps for the whole file. Names runs with the other names in collect;
+	// Resolve when all types and methods are known; Bodies after the functions;
+	// Last after ghost separation, also if there are errors.
+	Names   func(c *feCheck, add func(*ast.Ident, *feEntity))
+	Resolve func(c *feCheck)
+	Bodies  func(c *feCheck)
+	Last    func(c *feCheck)
+	// Select and Literal give nil if the node is not theirs. base is nil if x.X is
+	// a type.
+	Select  func(c *feCheck, sc *feScope, x *ast.SelectorExpr, base *feType) *feType
+	Literal func(c *feCheck, sc *feScope, x *ast.CompositeLit) *feType
+}
+
+// feHooks are the lanes in the order in which they registered.
+var feHooks []feTyping
+
+// feEach calls visit for each lane.
+func feEach(visit func(t *feTyping)) {
+	for i := range feHooks {
+		visit(&feHooks[i])
+	}
 }
 
 // feScope is where a node is.
@@ -23,12 +46,11 @@ type feScope struct {
 }
 
 var (
-	feLanes  = map[string]string{} // the lane of each key
-	feTypes  = map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType{}
-	feExprs  = map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType{}
-	feStmts  = map[string]func(c *feCheck, sc *feScope, st ast.Stmt){}
-	feStems  = map[string]bool{} // keys with and without the operand kind
-	feGhosts = map[string]bool{} // forms whose value is ghost, see raw_fe_ghost.go
+	feLanes = map[string]string{} // the lane of each key
+	feTypes = map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType{}
+	feExprs = map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType{}
+	feStmts = map[string]func(c *feCheck, sc *feScope, st ast.Stmt){}
+	feStems = map[string]bool{} // keys with and without the operand kind
 )
 
 // feAddTyping registers the handlers of a lane. Call it from init. A key that is
@@ -46,6 +68,7 @@ func feAddTyping(lane string, t feTyping) {
 		// index:seq and slice:seq have the kind right after the construct.
 		feStems[parts[0]] = true
 	}
+	feHooks = append(feHooks, t)
 	for k, f := range t.Types {
 		add("type", k)
 		feTypes[k] = f
