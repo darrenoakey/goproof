@@ -517,6 +517,10 @@ func feChildren(n ast.Node, visit func(ast.Node)) (known bool) {
 		}
 		list(x.Args)
 		expr(x.Body)
+		for _, a := range x.Aliases {
+			visit(a.name)
+			visit(a.value)
+		}
 		switch methods := x.Extra.(type) {
 		case nil:
 		case []*ast.FuncDecl:

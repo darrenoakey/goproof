@@ -38,6 +38,13 @@ type feMember struct {
 	Body  ast.Expr
 	Types []ast.Expr
 	Extra any
+	// Aliases are the pred P := Q of an implementation proof.
+	Aliases []feAlias
+}
+
+type feAlias struct {
+	name  *ast.Ident
+	value ast.Expr
 }
 
 // feClause is one requires, ensures, preserves or invariant.
