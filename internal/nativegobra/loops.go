@@ -16,9 +16,20 @@ const loopStateModel = "gobra-loop-state"
 // is to decide them, has source.
 const termsUndecided = "it needs a theory that is not available yet"
 
+const notOneQuery = "it is not stated in exactly one form"
+
+// noOneQuery reports that a condition has neither form or both. A linear query
+// always states at least the negated goal, so an empty one says nothing.
+func noOneQuery(q front.Query, terms *front.TermQuery) bool {
+	return (len(q.Assumptions) != 0) == (terms != nil)
+}
+
 // proveLoops checks the points of a function in order and stops at the first
 // that is not proved. Every query is exact, so each answer decides its point.
 func proveLoops(ctx context.Context, f front.Function) Outcome {
+	if noOneQuery(f.Loops.Entry, f.Loops.EntryTerms) {
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: " + notOneQuery}
+	}
 	if f.Loops.EntryTerms != nil {
 		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: " + termsUndecided}
 	}
@@ -27,6 +38,9 @@ func proveLoops(ctx context.Context, f front.Function) Outcome {
 		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: no satisfying input was found"}
 	}
 	for _, o := range f.Loops.Obligations {
+		if noOneQuery(o.Proof, o.Terms) {
+			return Outcome{Status: "unknown", Position: o.Position, Reason: o.Reason + ": " + notOneQuery}
+		}
 		if o.Terms != nil {
 			return Outcome{Status: "unknown", Position: o.Position, Reason: o.Reason + ": " + termsUndecided}
 		}

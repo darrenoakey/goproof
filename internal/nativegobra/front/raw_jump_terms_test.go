@@ -38,7 +38,22 @@ func TestLinearFormsHaveExactTerms(t *testing.T) {
 	}
 }
 
-// A term is never lost in a negation, a key or a query, and never decided by
+// A name has one value, and none after one of no known form.
+func TestAVariableHasOneValue(t *testing.T) {
+	s := jumpState{}.with("x", sliceNum(1)).with("y", sliceNum(2)).with("x", sliceTrue)
+	if _, stale := s.ints["x"]; stale || s.bools["x"].op != "true" {
+		t.Errorf("x kept its integer: %+v", s)
+	}
+	s = s.with("x", nil)
+	if _, stale := s.bools["x"]; stale {
+		t.Errorf("x kept its Boolean: %+v", s)
+	}
+	if n, ok := s.ints["y"].known(); !ok || n != 2 {
+		t.Errorf("y changed: %+v", s)
+	}
+}
+
+// A term is never lost in a negation, a conjunction or a query, and never decided by
 // the linear procedure.
 func TestTermsSurviveInConditions(t *testing.T) {
 	r := termRun()
@@ -49,8 +64,8 @@ func TestTermsSurviveInConditions(t *testing.T) {
 	if not := sliceNot(in); not.op == "true" || not.op == "false" || r.boolTerm(not) != b.Not(in.term) || r.boolTerm(sliceNot(not)) != in.term {
 		t.Errorf("negation of a term is wrong: %+v", not)
 	}
-	if boolKey(in) == boolKey(other) || boolKey(in) == boolKey(sliceNot(in)) {
-		t.Error("different conditions have one key")
+	if r.boolTerm(sliceAll(in, other)) != b.And(in.term, other.term) {
+		t.Error("a conjunction lost a term")
 	}
 	if _, err := sliceQuery([]sliceBool{in}); err == nil {
 		t.Error("the linear procedure accepted a term")

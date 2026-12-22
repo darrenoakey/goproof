@@ -25,12 +25,12 @@ type jumpState struct {
 
 // jumpValue is an immutable value that is neither a sliceInt nor a sliceBool.
 type jumpValue interface {
-	key() string // values with equal keys are equal in every execution
+	key() string // names it in diagnostics; nothing is decided by it
 }
 
 // jumpStore is one lane's immutable part of the state outside the variables.
 type jumpStore interface {
-	key() string // stores with equal keys are equal in every execution
+	key() string // names it in diagnostics; nothing is decided by it
 }
 
 func (s jumpState) knowing(b sliceBool) jumpState {
@@ -38,21 +38,30 @@ func (s jumpState) knowing(b sliceBool) jumpState {
 	return s
 }
 
+// with gives name the value v and no other. After a v of no known form the name
+// has no value at all, and reading it stops the run.
 func (s jumpState) with(name string, v any) jumpState {
+	s.ints, s.bools, s.values = without(s.ints, name), without(s.bools, name), without(s.values, name)
 	switch v := v.(type) {
 	case sliceInt:
-		s.ints = maps.Clone(s.ints)
 		s.ints[name] = v
 	case sliceBool:
-		s.bools = maps.Clone(s.bools)
 		s.bools[name] = v
 	case jumpValue:
-		values := make(map[string]jumpValue, len(s.values)+1)
-		maps.Copy(values, s.values)
-		values[name] = v
-		s.values = values
+		s.values[name] = v
 	}
 	return s
+}
+
+// without copies m, leaving name out.
+func without[V any](m map[string]V, name string) map[string]V {
+	out := make(map[string]V, len(m)+1)
+	for n, v := range m {
+		if n != name {
+			out[n] = v
+		}
+	}
+	return out
 }
 
 // within forgets the variables that are not in scope at outer. The stores stay.
@@ -136,7 +145,9 @@ type jumpLowering interface {
 	statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpTarget, next func(jumpState)) bool
 	value(r *jumpRun, e ast.Expr, s jumpState) (any, bool)
 	inhale(r *jumpRun, e ast.Expr, s jumpState) (jumpState, bool)
-	exhale(r *jumpRun, e ast.Expr, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
+	// exhale takes e out of s. Values are read in read, which has the stores
+	// from before the whole assertion, of which e may be a later part.
+	exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
 	fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (jumpState, bool)
 	zero(r *jumpRun, typ ast.Expr) (any, bool)
 	// writes names every variable that st may assign, st being a statement that
@@ -159,7 +170,11 @@ func (r *jumpRun) assume(q jumpClause, s jumpState) jumpState {
 }
 
 // demand records an assertion as an obligation and takes it out of the state.
-func (r *jumpRun) demand(q jumpClause, s jumpState, reason string) (jumpState, bool) {
+// before is the stores that its values are read in: those from before the first
+// of the clauses that are taken out together.
+func (r *jumpRun) demand(q jumpClause, before map[string]jumpStore, s jumpState, reason string) (jumpState, bool) {
+	read := s
+	read.stores = before
 	switch q.kind {
 	case "invariant":
 		r.site = "invariant_not_well_formed"
@@ -169,11 +184,11 @@ func (r *jumpRun) demand(q jumpClause, s jumpState, reason string) (jumpState, b
 		r.site = jumpSites[reason]
 	}
 	if r.lowering != nil && len(q.parts) == 1 {
-		if out, ok, own := r.lowering.exhale(r, q.parts[0], s, reason, q.pos); own {
+		if out, ok, own := r.lowering.exhale(r, q.parts[0], read, s, reason, q.pos); own {
 			return out, ok && r.err == nil
 		}
 	}
-	return r.check(s, r.clause(q, s), reason, q.pos)
+	return r.check(s, r.clause(q, read), reason, q.pos)
 }
 
 // set gives a variable a value, and refuses one of no known form.
@@ -330,9 +345,10 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 				return
 			}
 		}
+		before := final.stores
 		for _, q := range ensures {
 			var ok bool
-			if final, ok = r.demand(q, final, "loop function postcondition"); !ok {
+			if final, ok = r.demand(q, before, final, "loop function postcondition"); !ok {
 				return
 			}
 		}
@@ -466,8 +482,9 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		}
 	case *ast.AssignStmt:
 		if q, ok := r.asserts[r.at(st.Pos()).Offset]; ok {
-			if s, ok := r.demand(q, s, "assertion"); ok {
-				next(s)
+			if out, ok := r.demand(q, s.stores, s, "assertion"); ok {
+				out.stores = s.stores // an assert gives nothing away
+				next(out)
 			}
 			return
 		}
@@ -485,10 +502,9 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 				name := id.Name
 				r.site = ""
 				r.pkg.call(call, s, func(s jumpState, v any) {
-					if v != nil {
-						s = s.with(name, v)
+					if s, ok := r.set(s, name, v, st.Pos()); ok {
+						next(s)
 					}
-					next(s)
 				})
 				return
 			}
@@ -556,6 +572,9 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 // loop checks the invariants on entry, one iteration from any state that they
 // allow, and then what follows from any such state in which the condition is
 // false. A break brings its own state, of which the invariants need not hold.
+//
+// A loop without an invariant is one whose invariant is true, as in Gobra: what
+// it writes is forgotten, even if it would run no iteration or a known number.
 func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops []jumpTarget, next func(jumpState)) {
 	var invariants []jumpClause
 	var measure *jumpClause
@@ -567,27 +586,19 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		}
 	}
 	keep := func(s jumpState, reason string) (jumpState, bool) {
+		before := s.stores
 		for _, q := range invariants {
 			var ok bool
-			if s, ok = r.demand(q, s, reason); !ok {
+			if s, ok = r.demand(q, before, s, reason); !ok {
 				return s, false
 			}
 		}
 		return s, true
 	}
-	if len(invariants) == 0 && measure == nil {
-		// Without invariants and without a measure nothing ties a written variable
-		// to its entry value, so the loop is decided the only exact way there is:
-		// by running it. While the condition is certainly true, one more iteration
-		// from the state it produced; when it is certainly false, that state leaves.
-		// A condition that cannot be decided, or the step budget, leaves it undecided.
-		r.unrolled(x, label, outside, s, loops, next)
-		return
-	}
 	if len(s.values) != 0 || len(s.stores) != 0 {
 		// The head below forgets written integers and Booleans only. Any other
 		// value or a heap would keep what it was before the loop.
-		r.stop(r.fail(x.Pos(), "a loop with an invariant over more than integers and Booleans"))
+		r.stop(r.fail(x.Pos(), "a loop over more than integers and Booleans"))
 		return
 	}
 	s, ok := keep(s, "loop invariant is not established")
@@ -597,7 +608,7 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	head := s
 	written, unknown := loopWrites(x, label, r.lowering)
 	if unknown != nil {
-		r.stop(r.fail(unknown.Pos(), "a statement in a loop with an invariant whose effect is not known"))
+		r.stop(r.fail(unknown.Pos(), "a statement in a loop whose effect is not known"))
 		return
 	}
 	for _, name := range slices.Sorted(maps.Keys(written)) {
@@ -615,7 +626,7 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		}
 	}
 	if len(head.stores) != 0 {
-		r.stop(r.fail(x.Pos(), "a loop with an invariant over more than integers and Booleans"))
+		r.stop(r.fail(x.Pos(), "a loop over more than integers and Booleans"))
 		return
 	}
 	condition := func(s jumpState) sliceBool {
@@ -657,92 +668,6 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	if cond.op != "true" && r.err == nil {
 		leave(head.knowing(sliceNot(cond)))
 	}
-}
-
-// unrolled runs a loop that has neither invariants nor a measure, exactly, by
-// executing it as long as its condition is certainly true. A name declared in
-// the body ends with its round and one of the init statement with the loop, on
-// every way out: a later variable of that name is another one.
-func (r *jumpRun) unrolled(x *ast.ForStmt, label string, outside, s jumpState, loops []jumpTarget, next func(jumpState)) {
-	leave := func(end jumpState) { next(end.within(outside)) }
-	seen := map[string]bool{}
-	var round func(cur jumpState, depth int)
-	// post runs the post statement and then the next round
-	post := func(end jumpState, depth int) {
-		if end = end.within(s); x.Post != nil {
-			r.statement(x.Post, "", end, nil, func(end jumpState) { round(end, depth) })
-		} else {
-			round(end, depth)
-		}
-	}
-	round = func(cur jumpState, depth int) {
-		if r.err != nil {
-			return
-		}
-		cond := sliceTrue
-		if x.Cond != nil {
-			r.site = "for_loop_error"
-			cond = r.bool(x.Cond, cur)
-		}
-		switch cond.op {
-		case "true":
-			// A round entered with exactly the state of an earlier round never
-			// ends on this path: nothing after the loop is reachable from it.
-			key := stateKey(cur)
-			if seen[key] {
-				return
-			}
-			if depth > maxJumpSteps {
-				r.stop(r.fail(x.Pos(), "too many paths"))
-				return
-			}
-			seen[key] = true
-			inside := append(slices.Clip(loops), jumpTarget{label, leave, func(end jumpState) { post(end, depth+1) }})
-			r.block(x.Body.List, cur, inside, func(end jumpState) { post(end, depth+1) })
-			delete(seen, key)
-		case "false":
-			leave(cur)
-		default:
-			// The condition depends on a value this path does not fix: a loop
-			// with a symbolic bound and no invariant is outside what running
-			// decides, and nothing is claimed about it.
-			r.stop(r.fail(x.Pos(), "loop condition is not decided and the loop has no invariant"))
-		}
-	}
-	round(s, 0)
-}
-
-// stateKey names a state by its variables and stores: two states with the same
-// key run a loop the same way.
-func stateKey(s jumpState) string {
-	var b strings.Builder
-	for _, n := range slices.Sorted(maps.Keys(s.ints)) {
-		fmt.Fprintf(&b, "%s=%s;", n, s.ints[n])
-	}
-	for _, n := range slices.Sorted(maps.Keys(s.bools)) {
-		fmt.Fprintf(&b, "%s=%s;", n, boolKey(s.bools[n]))
-	}
-	for _, n := range slices.Sorted(maps.Keys(s.values)) {
-		fmt.Fprintf(&b, "%s=%q;", n, s.values[n].key())
-	}
-	for _, n := range slices.Sorted(maps.Keys(s.stores)) {
-		fmt.Fprintf(&b, "store %s=%q;", n, s.stores[n].key())
-	}
-	return b.String()
-}
-
-// boolKey names a condition by its parts.
-func boolKey(c sliceBool) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "%s(%s", c.op, c.x)
-	for _, a := range c.args {
-		b.WriteString("," + boolKey(a))
-	}
-	if c.term != nil {
-		b.WriteString(" " + c.term.Key())
-	}
-	b.WriteString(")")
-	return b.String()
 }
 
 // loopWrites is every variable that the loop can assign: by code inside it, as

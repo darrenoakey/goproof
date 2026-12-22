@@ -22,9 +22,14 @@ func termBool(t *logic.Term) sliceBool               // a condition holding t
 
 A query without a term goes to the present procedure. Any other becomes a
 `TermQuery` as a whole, in `Obligation.Terms` or `LoopVerification.EntryTerms`.
-The prover answers unknown to those until `smt.Check` has source; its answers will
-map to proved, counterexample and undecided. Entry conditions are checked too:
-contradictory assumptions are never reported as a proof.
+The prover answers unknown to those until `smt.Check` has source. Then, for an
+obligation, Holds is proved, Counterexample is refuted and Unknown is undecided.
+**The entry is the other way round**: it is asked with `Prove` false, and only
+Counterexample shows that `requires` can be met. A condition in neither form, or
+in both, is undecided.
+
+A path may contradict itself later, and Gobra proves such a path too. So nothing
+checks for it, and **every fact a lane adds must be true in every execution**.
 
 The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
 differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
@@ -44,9 +49,9 @@ type jumpValue interface{ key() string }
 type jumpStore interface{ key() string }
 ```
 
-Equal keys must mean equal in every execution. The executor ends a path when a
-loop without an invariant returns to a state it was in, so a key that leaves
-something out makes a false proof. A lane's value also gives its term:
+A key names the value in diagnostics only; nothing is decided by it. A lane's store
+exists from the function's entry, or its absence means that nothing is held.
+A lane's value also gives its term:
 `term(r *jumpRun) *logic.Term`.
 
 ## 3. Permissions, aliasing and values
@@ -61,16 +66,22 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
 - **Facts.** For every location, `held(l) <= 1`, and `held(l) > 0` implies that
   its reference is not nil. Instances have no upper bound.
 - **Values.** Two chunks with equal locations and positive amounts have equal
-  values: a fact, not something to forget. A write removes every chunk equal to
-  `l` and adds one with the new value. An instance keeps the values of its body;
+  values: a fact, not something to forget. Which chunks are at `l` depends on
+  the path, so removal is by term, not by syntax. A write makes every amount
+  `Ite(m = l, 0, amount(m))` and adds a chunk with the new value. An exhale takes
+  `Ite(m = l, min(amount(m), what is still wanted), 0)` from each. A chunk is
+  dropped only if its amount is the numeral 0. An instance keeps the values of its body;
   giving it up entirely loses them.
 - **Nil.** Exhaling `acc` of a nil pointer is a permission error
   (`mpredicates-nil-receiver.gobra:35`).
 
 ## 4. Loops
 
-A loop with an invariant is refused while the state has a value or a store,
-because the executor forgets integers and Booleans only. The rule to come:
+As in Gobra, a loop without an invariant has the invariant `true`. No loop is run
+or unrolled, even if its bound is known.
+
+Any loop is refused while the state has a value or a store, because the executor
+forgets integers and Booleans only. The rule to come:
 
 1. Exhale the invariants from the state `S`. What is left is the frame `F`.
 2. The body starts from the empty store plus the invariants, **without `F`**.
@@ -88,9 +99,10 @@ A `feStmt` inside a loop that `loopWrites` does not know is refused.
 
 ## 5. Order of a check
 
-`Exhale` takes a conjunction from left to right. Permission is removed from a
-working copy, and values are read in the state before the exhale, as in Viper.
-Well-definedness obligations are recorded before the value is used. On a
+`exhale(r, e, read, s, reason, at)` takes a conjunction from left to right out of
+`s`. Values are read in `read`, which has the stores from before the first of the
+clauses that are taken out together. An `assert` checks in the same way and then
+gives everything back. Well-definedness obligations are recorded before the value is used. On a
 failure the path ends after that one point.
 
 ## 6. Errors

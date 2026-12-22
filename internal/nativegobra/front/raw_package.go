@@ -418,19 +418,32 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 
 // imported returns the package of an import path, loading it once. The package
 // is the first directory DIR/PATH below an include directory, in order, that
-// holds at least one .gobra file.
+// exists, as in Gobra. Gobra also reads its .go files, which this lane does not,
+// so a directory with one is refused.
 func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 	var dir string
 	for _, inc := range L.inc {
 		d := filepath.Join(inc, filepath.FromSlash(ipath))
-		names, _, err := ReadGobraDir(d)
+		entries, err := os.ReadDir(d)
+		if os.IsNotExist(err) {
+			continue
+		}
 		if err != nil {
 			return nil, fmt.Errorf("import %q: %v", ipath, err)
 		}
-		if len(names) != 0 {
-			dir = d
-			break
+		gobra := false
+		for _, e := range entries {
+			n := e.Name()
+			if strings.HasSuffix(n, ".go") && !strings.HasSuffix(n, "_test.go") && !e.IsDir() {
+				return nil, fmt.Errorf("import %q: %s is a Go file of the package, which is not read", ipath, n)
+			}
+			gobra = gobra || strings.HasSuffix(n, ".gobra")
 		}
+		if !gobra {
+			return nil, fmt.Errorf("import %q: %s has no .gobra file", ipath, d)
+		}
+		dir = d
+		break
 	}
 	if dir == "" {
 		return nil, fmt.Errorf("import %q: no package below the include directories", ipath)
