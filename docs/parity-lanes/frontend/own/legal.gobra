@@ -1,0 +1,41 @@
+package legal
+
+// Nothing here is a type error.
+
+type Pair struct {
+	left, right int
+	ghost sum int
+}
+
+type Alias = Pair
+
+const (
+	zero = iota
+	one
+	two
+)
+
+ghost
+decreases
+pure func twice(x int) int {
+	return x + x
+}
+
+func values(p Pair, ghost g int) (r int, ghost s int) {
+	x := p.left
+	ghost y := twice(g)
+	ghost y = y + x
+	var a Alias = p
+	r = a.right + two
+	s = y
+	if x := r; x > one {
+		r = zero
+	}
+outer:
+	for i := 0; i < 3; i++ {
+		for {
+			break outer
+		}
+	}
+	return
+}

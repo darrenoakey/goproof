@@ -1,0 +1,167 @@
+# The shared entry point
+
+Status: accepted by the integrator with the changes in `../INTEGRATION.md`, which
+are included here. `F` is `internal/nativegobra/front`. Nothing has been compiled.
+
+## The obstacle
+
+`LoadGobraSnapshot` looks at the tokens of the whole file and hands the file to
+one of about a dozen loaders (`rawSliceStart`, `rawJumpStart`, `rawPermStart`,
+`hasRawArrayType`, ...). Each loader has its own scanner, checks and lowering,
+and refuses every token that it does not know. So a file with a slice and a
+predicate has no loader, however well each one is supported alone. Clauses are
+cut out of the text and the rest goes to Go's parser, which cannot read
+`seq[int]{1}`, `match`, `x # m` or `ghost var x int`.
+
+## The path of a file
+
+1. The present loaders keep the first try. What they decide does not change. That
+   holds for their type errors too, but such errors are final only if the loader
+   understood the whole file: one that meets a construct it does not know returns
+   a refusal, never the errors it has found so far, and the file goes on to step 2.
+2. If they refuse a file, it is parsed once by one Gobra parser, checked once by
+   one checker and run once by one executor. In each of the last two, a construct
+   goes to the lane that registered it, wherever in a function it occurs.
+3. A construct nobody registered refuses the file with its position. A file with
+   both type errors and a refused construct is refused: its list of errors might
+   not be complete.
+
+**Why no unregistered node can slip through.** Upstream checks a node only if its
+children are well-defined, so the checker also skips nodes. The refusal does not
+depend on what is checked. Before any check, `feAdmit` walks the whole tree with
+`feWalk`, dead code and unused functions included, and refuses each node whose
+construct has no entry. `feWalk` has no default case: a node type it does not
+list is a refusal. Where the key needs the kind of an operand, the check of that
+node refuses. It is skipped only if a child has a reported error, and then
+upstream skips it as well. The executor refuses again: a node without an entry
+in the lowering stops the function.
+
+## Syntax: `F/raw_fe_ast.go`, `F/raw_fe_parse.go`
+
+The parser covers the whole grammar of v26.09, so lanes write no scanner. It
+returns `go/ast` nodes with exact source positions wherever Go has the node.
+Existing code over `ast.Expr` and `ast.Stmt` can be used on them. What Go lacks is
+one of two nodes:
+
+```go
+type feForm struct {      // an expression or type; it is an ast.Expr
+	ast.BadExpr           // From and To: the extent
+	Op    string          // the keyword or operator: "==>", "?:", "forall", "old", "acc", "seq", "#", "unfolding"
+	Args  []ast.Expr      // operands in source order
+	Type  ast.Expr        // none[T], type[T], gpointer[T]
+	Vars  []*ast.Field    // bound variables
+	Extra any             // triggers, match clauses, ADT and domain clauses
+}
+type feStmt struct {      // it is an ast.Stmt
+	ast.BadStmt
+	Op    string          // "fold", "unfold", "assert", "inhale", "apply", "match", "outline", "ghost", ...
+	Args  []ast.Expr
+	Body  []ast.Stmt
+	Extra any
+}
+func parseGobra(fset *token.FileSet, name string, src []byte) (*feFile, error)
+func feWalk(n ast.Node, visit func(ast.Node) bool) // ast.Inspect panics on the two new nodes
+```
+
+`feFile` has the `*ast.File` and, per function and per loop, the clauses as
+`jumpClause{kind, pos, parts}`: `==>` stays inside the one part as a `feForm`.
+
+## Typing: `F/raw_fe_check.go`
+
+```go
+type feType struct {      // compared with feSame, never with ==
+	Kind string           // "int", "uint8", "bool", "perm", "slice", "seq", "pointer", "gpointer", "named", ...
+	Elem, Key *feType
+	Len  *big.Int
+	Decl *feDecl          // the declaration of a named type
+	// parameters, results and fields: see the source
+}
+type feTyping struct {
+	Types map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType
+	Exprs map[string]func(c *feCheck, sc *feScope, e ast.Expr) *feType
+	Stmts map[string]func(c *feCheck, sc *feScope, st ast.Stmt)
+}
+func feAddTyping(lane string, t feTyping)                     // from init; a key taken twice panics
+func (c *feCheck) report(p token.Pos, format string, a ...any) // a Gobra type error, at its site
+func (c *feCheck) refuse(p token.Pos, format string, a ...any) // outside what is modelled
+func (c *feCheck) typeOf(e ast.Expr) *feType                   // recorded for the lowering
+```
+
+A key names the construct and, if its meaning depends on an operand, the kind of
+the first operand after reducing named types: `form:unfolding`, `index:seq`,
+`call:len:dict`, `bin:++:seq`, `sel:pointer`, `stmt:fold`, `type:seq`,
+`lit:seq`. The most specific key wins. Handlers return `feInvalid` after a report
+and `feUnknown` after a refusal; both silence what depends on them. Errors are
+the existing `RawTypeErrors` and `RawTypeDiagnostic`.
+
+## Lowering: `F/raw_fe_lower.go`
+
+The executor is the integrator's `jumpRun`. It keeps paths, loops, jumps, blocks
+and frames. Lanes add what a construct means, with `feAddLowering(lane,
+feLowering{..})`. The fields are in the source; these are the rules:
+
+- `Values`, `Stmts`, `Inhale` and `Exhale` use the keys of the typing registry:
+  `stem:kind` of the first operand, then `stem`. A conversion is
+  `call:conversion:KIND` of its target, a literal `lit:KIND`, a call of a predicate
+  `call:pred`, and `acc` of one `form:acc:pred`.
+- `Exhale(r, e, read, s, reason, at)` reads values in `read` and takes permissions
+  out of `s`. For a conjunction, the facts of the left side are in `read` on the right.
+- `Fresh` and `Zero` go by `feType.Kind`. `int`, `integer` and `bool` are the
+  executor's. Sized integers, permissions and strings have no meaning until a lane
+  registers one.
+- `Members` and `Functions`: predicates, implementation proofs, interface types
+  (`"interface"`) and shared variables (`"@"`) refuse a file until a lane names
+  them, because the checks that they need would be missing from the result.
+- `feTypeOf(r, e)`, `feConstOf(r, e)` and `r.resolved(node)` read what the checker
+  found out. A node that was not checked has the type `feUnknown` and is refused. A
+  pass that makes new nodes has the result checked again.
+
+- **State.** Variables of other types are in `jumpState.values`, and what is not a
+  variable, such as the heap, in `jumpState.stores`, one per lane. Both are
+  immutable. Equal `key()` must mean equal in every execution.
+- **Facts** that integers and Booleans cannot express are `*logic.Term`, held in a
+  `sliceBool` atom by the integrator's bridge (`raw_jump_terms.go`).
+- **Meeting in one function.** The executor evaluates `&&`, `==>` and `?:`
+  itself and hands each conjunct to `Inhale` or `Exhale` from left to right, so
+  `acc(p) && s[*p] in m` passes through heap, then collections. An assertion with
+  no entry there is a value and goes through `Values` and `r.check`.
+- **Well-definedness.** A value that can fail (an index, a division, a read
+  without permission, the precondition of a pure function) records its obligation
+  with `r.check` under the facts of its own path, before the value is used.
+- **Out.** The result is the existing `Function` with `Loops` set to a
+  `LoopVerification` of `Obligation`. An obligation with a term goes to
+  `smt.Check` in the second form that the integrator adds; any other keeps `Query`.
+- **Loops** with an invariant are refused while the state has a value or a store,
+  until framing exists.
+
+## What is final
+
+Changes to these are announced to every lane first: `feType` and its kinds,
+`feSame`, `feMergeType`, `feAssignable`, `feComparable`, `feGhostComparable`,
+`feConvertible`; `feAddTyping`, `feTyping` and the key functions; `report`,
+`refuse`, `typeOf`, `context`, `record`, `define` and `declare` of `feCheck`;
+`feConstInt`, `fePureExpr`; `feAddLowering`, `feLowering`, `feTypeOf`, `feConstOf`
+and `resolved`. Everything else may change.
+
+**Names.** `uniqueLocals` runs between checking and lowering and gives each local
+of a function a name of its own, so a hidden variable is never overwritten. A lane
+that declares names does so with `define` or `declare`, and reads `id.Name` only
+when it lowers.
+
+**Order of assignment.** Gobra assigns several results one after the other. A
+return whose operand reads a result that an earlier operand is assigned to is
+refused (F21). Several values in one `:=`, `var` or `=` are refused by the executor.
+
+**Not lowered yet:** calls, methods, functions without a body, `assume`, `inhale`,
+`exhale`, `refute`, `:|`, quantifiers, labelled `old`, closures, ADTs, domains.
+
+## What stays with whom
+
+The parser, the registries, and the core entries (integers, Booleans, constants,
+strings, structs, ADTs, domains, pure functions, closures) are this lane's.
+`collections` registers typing and lowering of its types, `heap` of `acc`,
+pointers, arrays, slices and records, `abstraction` of `fold`, `unfold`,
+`unfolding`, wands, interfaces, channels and `critical`. Until a lane registers
+a key, a file that uses it stays undecided. The hooks in `raw_jump_exec.go` and
+the call from `LoadGobraPackage` are the integrator's, requested in
+`docs/parity-lanes/frontend/REQUESTS.md`.

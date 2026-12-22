@@ -1,0 +1,10 @@
+package swapped
+
+// Gobra assigns a and then b, which reads the new a. Go reads both first. The
+// file is refused.
+ensures a == 2 && b == 2
+func swap() (a, b int) {
+	a = 1
+	b = 2
+	return b, a
+}
