@@ -517,6 +517,13 @@ func (l *jumpLane) checkStatement(st ast.Stmt, scope jumpScope, loops []jumpLoop
 			l.issues = append(l.issues, RawTypeDiagnostic{l.at(st.Pos()), "label " + x.Label.Name + " does not name an enclosing loop"})
 		}
 		return nil
+	case *ast.ExprStmt:
+		if call, ok := x.X.(*ast.CallExpr); ok && l.names != nil { // package lane only
+			if _, ok := l.names.callKind(call); ok {
+				return nil
+			}
+		}
+		return refuse()
 	case *ast.IncDecStmt:
 		id, ok := x.X.(*ast.Ident)
 		if !ok || scope[id.Name] != "int" {

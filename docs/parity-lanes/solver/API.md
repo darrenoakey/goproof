@@ -1,0 +1,293 @@
+# Solver API
+
+Module `github.com/darrenoakey/goproof/solver`: pure Go, no cgo, no external
+solver, imports nothing from GoProof. Two packages are for consumers:
+
+- `solver/logic`: sorts, terms, values, and replay of a model.
+- `solver/smt`: `Check`, which answers a query.
+
+Status words: **exists** (was in the tree and tested before this lane began),
+**written, not compiled** (source is committed, nothing has run it), **planned**
+(no source). The status table at the end is authoritative.
+
+## The question and its three answers
+
+```go
+package smt
+
+type Query struct {
+	Assume []*logic.Term // all of sort Bool
+	Prove  *logic.Term   // sort Bool
+}
+
+type Verdict string
+
+const (
+	Unknown        Verdict = ""               // the zero value
+	Holds          Verdict = "HOLDS"
+	Counterexample Verdict = "COUNTEREXAMPLE"
+)
+
+type Answer struct {
+	Verdict Verdict
+	Model   *logic.Model // non-nil exactly when Verdict == Counterexample
+	Cause   Cause        // non-empty exactly when Verdict == Unknown
+	Reason  string       // the same in words: which limit, term or part
+	Used    Usage        // work done, for tuning limits
+}
+
+type Cause string
+
+const (
+	CauseInput       Cause = "input"       // ill-formed query or limits
+	CauseUnsupported Cause = "unsupported" // Reason names the term or part
+	CauseLimit       Cause = "limit"       // Reason names the field of Limits
+	CauseCanceled    Cause = "canceled"    // the caller's context ended
+	CauseIncomplete  Cause = "incomplete"  // no lemma left, no model confirmed
+	CauseInternal    Cause = "internal"    // a self-check failed: report it
+)
+
+func Check(ctx context.Context, b *logic.Builder, q Query, lim Limits) Answer
+```
+
+- **Holds**: every interpretation satisfying all of `Assume` satisfies `Prove`.
+  If `Assume` is contradictory this is true for an empty reason. `Check` does
+  not warn. Before you trust a proof, ask `Check` with the same `Assume` and
+  `Prove: b.False()`: only `Counterexample` shows that the assumptions can be
+  met. `Holds` there means they are contradictory; `Unknown` means not known.
+- **Counterexample**: `Model` satisfies every assumption and falsifies `Prove`.
+  `Check` has already replayed it with `logic.Replay`; call that again yourself
+  if you store the model.
+- **Unknown**: anything else, including a limit, cancellation, an ill-formed
+  term, or a candidate model that did not replay. It is never evidence.
+
+```go
+type Limits struct {
+	Time      time.Duration // wall clock, cooperative
+	Rounds    int // SAT candidates examined
+	Terms     int // distinct terms, including those the procedure creates
+	Clauses   int // clauses, including lemmas
+	Pivots    int // simplex pivots, summed over rounds
+	Bits      int // size of any numerator or denominator in the simplex
+	Instances int // quantifier instances, summed over all quantifiers
+	Elements  int // elements of any one collection built for a model
+}
+
+func DefaultLimits() Limits
+```
+
+Every field must be positive; otherwise the answer is Unknown. No limit is
+hidden, except that the SAT backend caps each call at 5 seconds and at its own
+documented input size.
+
+## Terms
+
+```go
+package logic
+
+type Sort struct{ /* immutable */ }
+func BoolSort() *Sort
+func IntSort() *Sort                 // mathematical integers
+func RatSort() *Sort                 // exact rationals: permission amounts
+func Opaque(name string) *Sort       // uninterpreted, unbounded, non-empty
+func SeqOf(elem *Sort) *Sort
+func SetOf(elem *Sort) *Sort         // finite
+func MultisetOf(elem *Sort) *Sort    // finite
+func OptionOf(elem *Sort) *Sort
+func ArrayOf(key, value *Sort) *Sort // total
+func DictOf(key, value *Sort) *Sort  // finite domain
+func (s *Sort) String() string
+func (s *Sort) Equal(t *Sort) bool
+
+func NewBuilder() *Builder
+func (b *Builder) Err() error
+```
+
+Terms are immutable and shared: equal terms from one builder are the same
+pointer. A builder is not safe for concurrent use. Do not mix terms of two
+builders. A badly sorted call records the first error, returned by `Err`, and
+yields a term which `Check` refuses, so calls can be nested without checking
+each one.
+
+```go
+func (t *Term) Key() string
+func (t *Term) Sort() *Sort
+```
+
+Equal keys mean the same term, across builders and runs of one version of this
+module: a key is the SHA-256 of the canonical form, and does not depend on the
+order in which terms were built. A constant from `Fresh` is the exception, since
+its name is a counter. Construction puts terms in a canonical form (sums, `And`,
+`Or`, comparisons, the two sides of `Eq`), so some logically equal terms get one
+key; most do not, and different keys say nothing.
+
+```go
+// Every method below is on *Builder and returns *Term unless shown.
+Const(name string, s *Sort)          // free constant; one sort per name;
+                                     // names starting with "!" are refused
+Fresh(hint string, s *Sort)          // a constant used nowhere else
+Func(name string, in []*Sort, out *Sort) *Func
+Apply(f *Func, args ...*Term)
+
+True() False() Bool(v bool)
+Not(a) And(a...) Or(a...) Implies(a, c) Iff(a, c)
+Ite(cond, then, else_)               // any sort
+Eq(x, y)                             // any sort; extensional
+Distinct(xs...)                      // pairwise
+
+Int(v int64) BigInt(v *big.Int) Rat(v *big.Rat)
+Add(xs...) Sub(x, y) Neg(x)          // two Ints or two Rats, never mixed
+Scale(k *big.Rat, x)                 // on Int, k must be an integer
+ToRat(x)                             // Int to Rat
+Le(x, y) Lt(x, y)
+```
+
+There is no product of two unknowns, no division and no remainder yet
+(planned). Go's fixed-width wrapping is the caller's to express, or use `bv`.
+
+### Sequences
+
+```go
+SeqLit(elem *Sort, items ...*Term)
+SeqRange(lo, hi)                     // lo, lo+1, ..., hi-1; empty if hi <= lo
+SeqLen(s) SeqAt(s, i) SeqConcat(s, t)
+SeqTake(s, n) SeqDrop(s, n)          // n is clamped to 0..len(s)
+SeqUpdate(s, i, v)                   // s itself when i is out of range
+SeqHas(s, x)
+```
+
+Gobra's `s[a:b]` is `SeqDrop(SeqTake(s, b), a)`. `SeqAt` out of range is some
+fixed but unspecified value depending only on `s` and `i`.
+
+### Sets and multisets
+
+```go
+SetLit(elem *Sort, items ...*Term) SetRange(lo, hi)
+SetUnion(s, t) SetInter(s, t) SetMinus(s, t)
+SetSubset(s, t) SetHas(s, x) SetCard(s)
+SeqToSet(s) BagToSet(m)
+
+BagLit(elem *Sort, items ...*Term)   // repetition counts
+BagUnion(m, n)                       // counts add
+BagInter(m, n)                       // minimum of counts
+BagMinus(m, n)                       // difference, never below zero
+BagSubset(m, n) BagCount(m, x) BagCard(m)
+SeqToBag(s) SetToBag(s)
+```
+
+`x elem m` is `Lt(Int(0), BagCount(m, x))`; `x # s` on a sequence is
+`BagCount(SeqToBag(s), x)`. `mset[a..b]` is `SeqToBag(SeqRange(a, b))`.
+
+### Options, dictionaries, arrays
+
+```go
+None(elem *Sort) Some(x) IsSome(o) Get(o) // Get(None) is unspecified
+
+DictEmpty(key, value *Sort) DictPut(d, k, v)
+DictKeys(d)                          // a set; size is SetCard(DictKeys(d))
+DictGet(d, k)                        // unspecified for an absent key
+
+ArrayFill(key *Sort, v)              // every key maps to v
+Select(a, k) Store(a, k, v)
+```
+
+Arrays are compared by all entries, dictionaries by keys and by the entries
+under those keys. A Gobra option turns into a collection with, for a sequence,
+`Ite(IsSome(o), SeqLit(e, Get(o)), SeqLit(e))`.
+
+### Unspecified values are your obligation
+
+`SeqAt` out of range, `Get(None)` and `DictGet` of an absent key have a value,
+because terms are total. They do not raise an error. Whether the access was
+allowed is a separate query the caller must issue. `SeqUpdate` out of range
+behaves the same way: prove the bound first.
+`Model.Unspecified` lists each such access met during replay.
+
+### Permission amounts
+
+An amount is a `RatSort` term. The solver adds no constraint: assert
+`0 <= p` and `p <= 1` where they apply. A wildcard is a fresh constant `w` with
+`0 < w` and `w` below what is held. `IntSort` and `RatSort` meet only in `ToRat`.
+
+### Quantifiers
+
+```go
+Var(name string, s *Sort)            // a bound variable, identified by name
+Forall(vars []*Term, triggers [][]*Term, body *Term)
+Exists(vars []*Term, triggers [][]*Term, body *Term)
+```
+
+Each trigger is a group of patterns; all patterns of one group must match, and
+together they must mention every variable. Groups are alternatives. No trigger is
+invented; a pattern is an `Apply` or a collection operation. With an empty list an assumed `Forall` is never instantiated, which can
+only lead to Unknown. A quantifier to be proved gets a fresh witness and needs
+no trigger. Running out of `Instances` gives Unknown. A counterexample is given
+in the presence of a true `Forall` only if replay can check it completely: that
+is, each variable is Bool, or Int with explicit bounds in the body, written as
+`Implies(And(Le(lo, i), Lt(i, hi), ...), ...)`.
+
+## Models and replay
+
+```go
+type Model struct {
+	Consts      map[string]Value
+	Unspecified []string // filled by Replay
+	// and the interpretation of functions, unspecified accesses and witnesses
+}
+func (m *Model) Eval(t *Term) (Value, error)
+func Replay(assume []*Term, prove *Term, m *Model) error // nil: confirmed
+
+type Value struct{ /* immutable */ }
+func (v Value) Key() string          // equal values have equal keys
+func (v Value) String() string
+func (v Value) Bool() (bool, bool)
+func (v Value) Int() (*big.Int, bool)
+func (v Value) Rat() (*big.Rat, bool)
+func (v Value) Items() ([]Value, bool) // Seq and Set: elements
+```
+
+Replay evaluates each term from its definition over concrete finite values. It
+shares no code with the procedure in `smt`.
+
+## How theories are combined
+
+`Check` refutes `Assume` and the negation of `Prove`. A SAT search proposes
+truth values. Congruence closure and an exact simplex, with integer branching,
+each check them and return a conflict clause. The two exchange equalities
+between numbers. Collections have no solver of their own: their definitions
+are added as valid lemmas, only where the current candidate needs them. So
+Holds rests on each lemma being valid and on those two procedures;
+Counterexample rests on replay alone.
+
+## Incomplete parts
+
+Each of these can give Unknown, and none can give a wrong answer by design:
+
+- Integers: branching may not end on unbounded problems with no integer solution.
+- Set sizes: only listed facts about sizes are used, not full reasoning over all
+  regions of a Venn diagram.
+- Sequences: equations such as `xs ++ ys == ys ++ xs` between unknowns may
+  create positions until a limit stops them.
+- Models: elements that nothing constrains are filled by a heuristic. If the
+  result does not replay, the answer is Unknown, though a model may exist.
+- Quantifiers: triggers are incomplete by nature.
+
+## Earlier packages, unchanged
+
+`solver.Solve`, `lia`, `euf`, `uflia`, `bv` and `idl` keep their signatures.
+Their results are `SAT`, `UNSAT` and `Unknown`; `UNSAT` of the negated goal is
+what `Holds` means here.
+
+## Status
+
+| Part | Status |
+|---|---|
+| `solver.Solve`, `lia`, `euf`, `uflia`, `bv`, `idl` | exists |
+| `logic`: sorts, terms, `Builder`, `Key` | written, not compiled |
+| `logic`: values, models, replay | planned |
+| `smt`: Check, linear integers, combination | planned |
+| sequences, sets, multisets, options | planned |
+| rational permission amounts | planned |
+| arrays and dictionaries | planned |
+| quantifiers by trigger | planned |
+| products, division, remainder, trigger inference | planned |

@@ -74,6 +74,12 @@ with sha256.
 | proved although upstream says the file fails | 0 |
 | crashed | 0 |
 
+**At least one agreement was not earned.** The command then answered `proved`
+when every function it could lower was proved, even if it had refused others.
+In `features/no_semicolons/examples/tour/Test1.gobra` it proved `init` and
+refused `max`, `sort` and `client1`. A refused function now leaves the package
+undecided. The other verified files have not been checked again.
+
 The two disagreements are `issues/000004.gobra` and `issues/000019.gobra`. Both
 use `:=` on a parameter or a named result, which Go rejects and Gobra, by its
 source, treats as an assignment. Native keeps the type error, and they are

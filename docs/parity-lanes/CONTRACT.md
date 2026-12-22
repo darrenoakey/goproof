@@ -5,7 +5,8 @@ Goal: every active file under `src/test/resources/regressions` of Gobra v26.09
 verdict upstream annotates, from Go code only. Last measured, at `3be3e69` with
 `goproof-native package`: 34 agree, 2 disagree, 1146 undecided, but with an
 include directory that upstream does not set, so to be measured again by the
-rules of `review/COMPARISON.md`. Undecided is
+rules of `review/COMPARISON.md`. At least one of the 34 was not earned: a file
+with refused functions was called proved. Undecided is
 never a pass, and nobody claims parity from source reading.
 
 Paths below are relative to `/Volumes/Gumby/worktrees/goproof-public/native`.
