@@ -180,37 +180,47 @@ func decideTexts(t *testing.T, sources []front.PackageSource, include string) (f
 	return "", errors.New("no function f")
 }
 
-// The 75 generated programs decide as the exact oracle says, and the package
-// twin decides as its single-file twin does.
+// The package twin of each of the 75 generated programs decides as its
+// single-file twin does, and both as the exact oracle says. The oracle's
+// decisions count only with a receipt for these programs and this oracle:
+// without one the test fails, and the twins are still compared.
 func TestControlProgramsAgreeWithOracle(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-packages", "control", "oracle", "programs.json"))
+	dir := filepath.Join("..", "..", "docs", "parity-packages", "control", "oracle")
+	b, err := os.ReadFile(filepath.Join(dir, "programs.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var doc struct {
-		Programs []controlProgram `json:"programs"`
+		Programs []json.RawMessage `json:"programs"`
 	}
 	if err := json.Unmarshal(b, &doc); err != nil {
 		t.Fatal(err)
 	}
-	db, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-packages", "control", "oracle", "decisions.json"))
+	if len(doc.Programs) != 75 {
+		t.Fatalf("%d programs, want 75", len(doc.Programs))
+	}
+	programs := make([]controlProgram, len(doc.Programs))
+	inputs := make([]decisionInput, len(doc.Programs))
+	for i, raw := range doc.Programs {
+		if err := json.Unmarshal(raw, &programs[i]); err != nil {
+			t.Fatal(err)
+		}
+		digest, err := canonicalDigest(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inputs[i] = decisionInput{Label: strconv.Itoa(i), SHA256: digest}
+	}
+	decider, err := os.ReadFile(filepath.Join(dir, "control_oracle.py"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	var decisions map[string]struct {
-		F struct {
-			Status  string `json:"status"`
-			Witness *int   `json:"witness"`
-		} `json:"f"`
-	}
-	if err := json.Unmarshal(db, &decisions); err != nil {
-		t.Fatal(err)
-	}
-	if len(doc.Programs) != 75 || len(decisions) != 75 {
-		t.Fatalf("%d programs, %d decisions; want 75, 75", len(doc.Programs), len(decisions))
+	decisions, undecided := consumeDecisions(filepath.Join(dir, "decisions.json"), inputs, []byte("{}"), decider)
+	if undecided != nil {
+		t.Errorf("the oracle's decisions are not used: %v", undecided)
 	}
 	refuted := 0
-	for i, prog := range doc.Programs {
+	for i, prog := range programs {
 		dir := t.TempDir()
 		var sources []front.PackageSource
 		for name, text := range prog.Files {
@@ -241,15 +251,21 @@ func TestControlProgramsAgreeWithOracle(t *testing.T) {
 			t.Errorf("program %d twin: %v", i, err)
 			continue
 		}
-		want := decisions[strconv.Itoa(i)].F.Status
-		if pkg != want || twin != want {
-			t.Errorf("program %d (%v): package %s, twin %s, oracle %s", i, prog.Meta, pkg, twin, want)
+		if pkg != twin {
+			t.Errorf("program %d (%v): package %s, twin %s", i, prog.Meta, pkg, twin)
+		}
+		if undecided != nil {
+			continue
+		}
+		want := decisions[i].Status
+		if pkg != want {
+			t.Errorf("program %d (%v): package %s, oracle %s", i, prog.Meta, pkg, want)
 		}
 		if want == "refuted" {
 			refuted++
 		}
 	}
-	if refuted == 0 || refuted == 75 {
+	if undecided == nil && (refuted == 0 || refuted == 75) {
 		t.Fatalf("oracle has %d refutations: it decides nothing", refuted)
 	}
 }
@@ -294,5 +310,82 @@ func TestLoopRegressionRows(t *testing.T) {
 		case "undecided":
 			t.Errorf("%s: want undecided, got proved=%v %v", c.ID, proved, got)
 		}
+	}
+}
+
+// Two unmodified upstream files that Gobra accepts and Go rejects give exactly
+// the documented type errors, no more: docs/parity-packages/divergences.
+func TestDocumentedDivergences(t *testing.T) {
+	dir := filepath.Join("..", "..", "docs", "parity-packages", "divergences")
+	b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct {
+		Cases []struct {
+			File   string   `json:"file"`
+			SHA256 string   `json:"sha256"`
+			Native []string `json:"native"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Cases) != 2 {
+		t.Fatalf("%d cases, want 2", len(m.Cases))
+	}
+	for _, c := range m.Cases {
+		path := filepath.Join(dir, c.File)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := sha256Hex(src); got != c.SHA256 {
+			t.Errorf("%s was changed: sha256 %s", c.File, got)
+			continue
+		}
+		got, proved, err := decideOneFile(t, path)
+		if err != nil || proved || !slices.Equal(got, c.Native) {
+			t.Errorf("%s: got %v, proved=%v, %v; want %v", c.File, got, proved, err, c.Native)
+		}
+	}
+}
+
+// Declaring a name again in its own block is a type error, as in Go. Legal Go
+// outside the fragment is undecided and never a type error.
+func TestPackageNamesFollowGoBlocks(t *testing.T) {
+	for _, c := range []struct {
+		name, src string
+		want      string // proved, undecided, or the one type error
+	}{
+		{"parameter again", "func f(x int) {\n\tx := 1\n}\n", "f.gobra:4 type_error"},
+		{"result again", "func f() (r int) {\n\tr := 1\n}\n", "f.gobra:4 type_error"},
+		{"local again", "func f() {\n\ta := 1\n\ta := 2\n}\n", "f.gobra:5 type_error"},
+		{"var again", "func f() {\n\ta := 1\n\tvar a int = 2\n}\n", "f.gobra:5 type_error"},
+		{"undefined in a nested block", "func f(x int) (r int) {\n\tif x > 0 {\n\t\tr = z\n\t}\n}\n", "f.gobra:5 type_error"},
+		{"nested := hides a local", "func f(x int) {\n\ta := 1\n\tif x > 0 {\n\t\ta := 2\n\t}\n}\n", "undecided"},
+		{"nested var hides a parameter", "func f(x int) {\n\tif x > 0 {\n\t\tvar x int = 2\n\t}\n}\n", "undecided"},
+		{"loop variable hides a bool", "func f(x bool) {\n\tfor x := 0; x < 2; x++ {\n\t}\n}\n", "undecided"},
+		{"name of an if statement", "func f(x int) (r int) {\n\tif y := x; y > 0 {\n\t\tr = y\n\t}\n}\n", "undecided"},
+		{"results forwarded", "func two() (a, b int) {\n\ta = 1\n\tb = 2\n}\n\nfunc add(a, b int) (r int) {\n\tr = a + b\n}\n\nfunc f() (r int) {\n\tr = add(two())\n}\n", "undecided"},
+		{"one name in two blocks", "func f(x int) (r int) {\n\tif x > 0 {\n\t\ty := 1\n\t\tr = y\n\t} else {\n\t\ty := 1\n\t\tr = y\n\t}\n\tassert r == 1\n}\n", "proved"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "f.gobra")
+			if err := os.WriteFile(path, []byte("package main\n\n"+c.src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			sites, proved, err := decideOneFile(t, path)
+			got := strings.Join(sites, ", ")
+			switch {
+			case err != nil:
+				got = "undecided"
+			case proved:
+				got = "proved"
+			}
+			if got != c.want {
+				t.Errorf("got %s (%v), want %s", got, err, c.want)
+			}
+		})
 	}
 }

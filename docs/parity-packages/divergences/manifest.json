@@ -1,0 +1,19 @@
+{
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "cases": [
+  {
+   "file": "000004.gobra",
+   "upstream_path": "src/test/resources/regressions/issues/000004.gobra",
+   "sha256": "83b749fe7317b5b27ac67477897f6cc6faa5c736134caba09f4d0f43d293b70b",
+   "upstream": "verified",
+   "native": ["000004.gobra:7 type_error"]
+  },
+  {
+   "file": "000019.gobra",
+   "upstream_path": "src/test/resources/regressions/issues/000019.gobra",
+   "sha256": "a4f93427fbd628834c9cfd401b640ee1a02bd9108601ecbd9462610c70508610",
+   "upstream": "verified",
+   "native": ["000019.gobra:17 type_error", "000019.gobra:18 type_error", "000019.gobra:37 type_error"]
+  }
+ ]
+}
