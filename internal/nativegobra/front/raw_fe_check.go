@@ -29,6 +29,7 @@ type feEntity struct {
 	iota  int
 	state int // of a constant or an alias: 0 new, 1 in work, 2 done
 	alias *ast.TypeSpec
+	data  any // of the lane that made the entity
 }
 
 func (n *feEntity) variable() bool {
@@ -48,6 +49,7 @@ type feCheck struct {
 	within  map[ast.Node]bool // expressions, types and statements in ghost code
 	inside  map[*ast.ReturnStmt]*ast.FuncDecl
 	asType  map[ast.Expr]bool // expressions that were read as types
+	data    map[string]any    // of each lane
 	meaning map[ast.Node]any  // see record
 	values  map[*feEntity]*big.Int
 	want    map[ast.Expr]*feType // see context
@@ -133,7 +135,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {
@@ -159,10 +161,20 @@ func feCheckFile(f *feFile) (c *feCheck, err error) {
 			c.function(fn)
 		}
 	}
+	feEach(func(t *feTyping) {
+		if t.Bodies != nil {
+			t.Bodies(c)
+		}
+	})
 	if c.refused != nil {
 		return nil, c.refused
 	}
 	c.separate()
+	feEach(func(t *feTyping) {
+		if t.Last != nil {
+			t.Last(c)
+		}
+	})
 	if c.refused != nil {
 		return nil, c.refused
 	}
@@ -211,7 +223,11 @@ func feAdmit(f *feFile) error {
 				bad(n, "an import")
 			}
 		case *feMember:
-			bad(n, x.Op)
+			typed := false
+			feEach(func(t *feTyping) { typed = typed || t.Members[x.Op] })
+			if !typed {
+				bad(n, x.Op)
+			}
 		case *ast.FuncType: // of a declaration; feTypeKey decides about the others
 		case ast.Stmt:
 			if k := feStmtKey(x); !has(k) {
@@ -297,6 +313,11 @@ func (c *feCheck) collect() {
 			}
 		}
 	}
+	feEach(func(t *feTyping) {
+		if t.Names != nil {
+			t.Names(c, add)
+		}
+	})
 	// Types first, since everything else refers to them.
 	for _, d := range c.f.file.Decls {
 		if g, ok := d.(*ast.GenDecl); ok && g.Tok == token.TYPE {
@@ -339,6 +360,11 @@ func (c *feCheck) collect() {
 		}
 		c.methods[t.Decl][x.Name.Name] = n
 	}
+	feEach(func(t *feTyping) {
+		if t.Resolve != nil {
+			t.Resolve(c)
+		}
+	})
 }
 
 // aliased is the type that an alias stands for.

@@ -224,7 +224,7 @@ func (c *feCheck) pure(e ast.Expr, strong bool) bool {
 	case *ast.BinaryExpr:
 		return all(x.X, x.Y)
 	case *ast.SelectorExpr:
-		return c.asType[x.X] || all(x.X)
+		return c.asType[feUnparen(x.X)] || all(x.X)
 	case *ast.IndexExpr:
 		return all(x.X, x.Index)
 	case *ast.SliceExpr:
@@ -235,6 +235,12 @@ func (c *feCheck) pure(e ast.Expr, strong bool) bool {
 		switch feUnder(c.typeOf(x)).Kind { // the elements do not count, as upstream has it
 		case "slice", "ghostslice", "gomap":
 			return false
+		case "pred":
+			for _, a := range x.Elts {
+				if id, ok := feUnparen(a).(*ast.Ident); !(ok && id.Name == "_") && !all(a) {
+					return false
+				}
+			}
 		}
 		return true
 	case *ast.CallExpr:

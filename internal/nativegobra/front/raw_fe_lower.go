@@ -26,20 +26,31 @@ type feLowering struct {
 	// Writes names what a statement may assign. A statement without an entry
 	// refuses every loop around it.
 	Writes map[string]func(c *feCheck, st ast.Stmt) (names []string, known bool)
+
+	// Members names what else in a file the lane gives a meaning: a feMember.Op,
+	// "interface" for interface types and "@" for shared variables. A file with
+	// one that nobody names is refused, since its obligations would be missing.
+	Members map[string]bool
+	// Functions gives the checks that belong to no function, such as those of a
+	// predicate or a generated proof, each with a name of its own. run makes a
+	// new run. The lane copies the names in its deps to Function.Dependencies.
+	Functions func(c *feCheck, run func() *jumpRun) ([]Function, error)
 }
 
 // feLowerings has the handlers of all lanes.
 var feLowerings = struct {
-	entries []func(r *jumpRun, s jumpState) jumpState
+	entries   []func(r *jumpRun, s jumpState) jumpState
+	functions []func(c *feCheck, run func() *jumpRun) ([]Function, error)
 	feLowering
 }{feLowering: feLowering{
-	Values: map[string]func(*jumpRun, ast.Expr, jumpState) any{},
-	Stmts:  map[string]func(*jumpRun, ast.Stmt, jumpState, func(jumpState)){},
-	Inhale: map[string]func(*jumpRun, ast.Expr, jumpState) jumpState{},
-	Exhale: map[string]func(*jumpRun, ast.Expr, jumpState, jumpState, string, token.Position) (jumpState, bool){},
-	Fresh:  map[string]func(*jumpRun, string, *feType, jumpState) (any, jumpState){},
-	Zero:   map[string]func(*jumpRun, *feType) any{},
-	Writes: map[string]func(*feCheck, ast.Stmt) ([]string, bool){},
+	Values:  map[string]func(*jumpRun, ast.Expr, jumpState) any{},
+	Stmts:   map[string]func(*jumpRun, ast.Stmt, jumpState, func(jumpState)){},
+	Inhale:  map[string]func(*jumpRun, ast.Expr, jumpState) jumpState{},
+	Exhale:  map[string]func(*jumpRun, ast.Expr, jumpState, jumpState, string, token.Position) (jumpState, bool){},
+	Fresh:   map[string]func(*jumpRun, string, *feType, jumpState) (any, jumpState){},
+	Zero:    map[string]func(*jumpRun, *feType) any{},
+	Writes:  map[string]func(*feCheck, ast.Stmt) ([]string, bool){},
+	Members: map[string]bool{},
 }}
 
 func feMerge[V any](lane, space string, into, from map[string]V) {
@@ -64,6 +75,10 @@ func feAddLowering(lane string, l feLowering) {
 	feMerge(lane, "fresh", feLowerings.Fresh, l.Fresh)
 	feMerge(lane, "zero", feLowerings.Zero, l.Zero)
 	feMerge(lane, "writes", feLowerings.Writes, l.Writes)
+	feMerge(lane, "member", feLowerings.Members, l.Members)
+	if l.Functions != nil {
+		feLowerings.functions = append(feLowerings.functions, l.Functions)
+	}
 }
 
 // feLowered is the jumpLowering of one checked file.

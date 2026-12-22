@@ -36,8 +36,26 @@ func loadSharedPackage(sources []PackageSource, options PackageOptions, refused 
 
 // program lowers every function of a file without type errors.
 func (c *feCheck) program() (*Program, error) {
+	var err error
+	needs := func(n ast.Node, what string) {
+		if err == nil && !feLowerings.Members[what] {
+			err = unsupported(c.f.at(n.Pos()), "%s has no meaning in the shared executor", what)
+		}
+	}
+	c.f.feWalk(c.f.file, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *feMember:
+			needs(x, x.Op)
+		case *ast.InterfaceType:
+			needs(x, "interface")
+		}
+		return true
+	})
 	for id := range c.f.shared {
-		return nil, unsupported(c.f.at(id.Pos()), "shared variable %s", id.Name)
+		needs(id, "@")
+	}
+	if err != nil {
+		return nil, err
 	}
 	if err := c.uniqueLocals(); err != nil {
 		return nil, err
@@ -46,6 +64,9 @@ func (c *feCheck) program() (*Program, error) {
 	pkg := c.f.file.Name.Name
 	p := &Program{Package: pkg, Files: []string{c.f.name}}
 	names := map[string]bool{}
+	run := func() *jumpRun {
+		return &jumpRun{jumpLane: lane, quotient: map[string]sliceInt{}, meaning: map[string]sliceBool{}, deps: map[string]bool{}, lowering: feLowered{c}}
+	}
 	for _, d := range c.f.file.Decls {
 		fn, ok := d.(*ast.FuncDecl)
 		if !ok {
@@ -59,13 +80,26 @@ func (c *feCheck) program() (*Program, error) {
 		if err := c.clauses(lane, fn); err != nil {
 			return nil, err
 		}
-		r := &jumpRun{jumpLane: lane, quotient: map[string]sliceInt{}, meaning: map[string]sliceBool{}, deps: map[string]bool{}, lowering: feLowered{c}}
+		r := run()
 		f, err := r.lowerFunction(fn, Function{Name: name, Position: c.f.at(fn.Pos()), Mathematical: true, PackageCalls: true})
 		if err != nil {
 			return nil, err
 		}
 		f.Dependencies = slices.Sorted(maps.Keys(r.deps))
 		p.Functions = append(p.Functions, f)
+	}
+	for _, more := range feLowerings.functions {
+		fs, err := more(c, run)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range fs {
+			if names[f.Name] {
+				return nil, unsupported(f.Position, "two functions named %s", f.Name)
+			}
+			names[f.Name] = true
+			p.Functions = append(p.Functions, f)
+		}
 	}
 	return p, nil
 }

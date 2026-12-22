@@ -106,9 +106,8 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 		} else if c.member(base, x.Sel.Name) != nil || feUnder(base).Kind == "adt" {
 			c.refuse(x.Pos(), "a member where a type is expected")
 			return feUnknown
-		} else if _, field := c.fieldOf(base, x.Sel.Name); field {
-			field = false // a field needs a value before the dot
 		}
+		// A field needs a value before the dot.
 		c.report(x.Sel.Pos(), "got unknown identifier %s", x.Sel.Name)
 		return feInvalid
 	case *ast.StructType:
@@ -300,6 +299,14 @@ func (c *feCheck) typeOperand(sc *feScope, e ast.Expr) *feType {
 	case *ast.CallExpr:
 		return c.call(sc, x, false)
 	case *ast.CompositeLit:
+		if own := c.asked(x.Pos(), func(t *feTyping) *feType {
+			if t.Literal == nil {
+				return nil
+			}
+			return t.Literal(c, sc, x)
+		}); own != nil {
+			return own
+		}
 		t := c.literalType(sc, x)
 		if bad := feWorst(t); bad != nil {
 			return bad
@@ -465,15 +472,51 @@ func (c *feCheck) named(sc *feScope, x *ast.Ident) *feType {
 	return n.typ
 }
 
+// asked is the first type that a lane gives, or nil.
+func (c *feCheck) asked(at token.Pos, ask func(t *feTyping) *feType) (own *feType) {
+	feEach(func(t *feTyping) {
+		if own != nil {
+			return
+		}
+		theirs := true
+		got := c.guarded(at, func() *feType {
+			got := ask(t)
+			if got == nil {
+				theirs = false
+				return feNoResult
+			}
+			return got
+		})
+		if theirs {
+			own = got
+		}
+	})
+	return own
+}
+
 // selection is x.f for a field or a method.
 func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
+	ask := func(base *feType) *feType {
+		return c.asked(x.Pos(), func(t *feTyping) *feType {
+			if t.Select == nil {
+				return nil
+			}
+			return t.Select(c, sc, x, base)
+		})
+	}
 	if c.isType(x.X) {
+		if t := ask(nil); t != nil {
+			return t
+		}
 		c.refuse(x.Pos(), "a member of a type")
 		return feUnknown
 	}
 	base := c.expr(sc, x.X, nil)
 	if base == feUnknown {
 		return base
+	}
+	if t := ask(base); t != nil {
+		return t
 	}
 	if f := feExprs["sel"]; f != nil { // a lane may take members over
 		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
@@ -578,8 +621,8 @@ func (c *feCheck) call(sc *feScope, x *ast.CallExpr, reveal bool) *feType {
 		return fn
 	}
 	var wants []*feType
-	if fn != feInvalid && fn.Kind == "func" {
-		wants = fn.Args
+	if u := feUnder(fn); fn != feInvalid && (u.Kind == "func" || u.Kind == "pred") {
+		wants = u.Args
 	}
 	var args []*feType
 	for i, a := range x.Args {
@@ -594,6 +637,15 @@ func (c *feCheck) call(sc *feScope, x *ast.CallExpr, reveal bool) *feType {
 	}
 	if bad := feWorst(append(args, fn)...); bad != nil {
 		return bad
+	}
+	if c.predicate(x) != nil || feUnder(fn).Kind == "pred" {
+		if reveal {
+			c.report(x.Pos(), "cannot reveal a predicate instance")
+			return feInvalid
+		}
+		if t, ok := c.rule(sc, "call:pred", "", x); ok {
+			return t
+		}
 	}
 	n := c.callee(x)
 	if fn.Kind != "func" || n == nil || x.Ellipsis.IsValid() {
@@ -774,6 +826,11 @@ func (c *feCheck) form(sc *feScope, stem string, x *feForm) *feType {
 		kids = append(kids, c.typ(sc, x.Type))
 	}
 	for i, a := range x.Args {
+		if id, ok := feUnparen(a).(*ast.Ident); ok && id.Name == "_" && x.Op == "acc" && i == 1 {
+			c.types[id], c.within[id] = fePerm, true // a wildcard amount
+			kids = append(kids, fePerm)
+			continue
+		}
 		here := c.ghost
 		c.ghost = here || x.Op == "unfolding" && i == 0
 		kids = append(kids, c.expr(sc, a, nil))

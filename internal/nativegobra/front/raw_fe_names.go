@@ -15,13 +15,7 @@ import (
 // contain. It runs on checked files only: c.uses then has every use of a local.
 func (c *feCheck) uniqueLocals() error {
 	fresh := map[*feEntity]string{}
-	for fn, locals := range c.locals {
-		if fn == nil {
-			for _, n := range locals {
-				return unsupported(c.f.at(n.id.Pos()), "variable %s outside a function", n.id.Name)
-			}
-			continue
-		}
+	for _, locals := range c.locals { // with those of predicates, under nil
 		taken := map[string]bool{}
 		for i, n := range locals {
 			if taken[n.id.Name] || c.pkg[n.id.Name] != nil || feBasic(n.id.Name) != nil || feForeign[n.id.Name] {
