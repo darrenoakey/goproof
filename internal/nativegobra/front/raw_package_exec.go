@@ -115,7 +115,9 @@ func (q *pkgFunc) lower() (Function, error) {
 	lane.names = q
 	r := &jumpRun{jumpLane: lane, quotient: map[string]sliceInt{}, meaning: map[string]sliceBool{}, pkg: q, deps: map[string]bool{}}
 	q.run = r
-	g, err := r.lowerFunction(q.decl, Function{Name: q.name, Position: lane.at(q.decl.Pos()), Mathematical: true})
+	decl := *q.decl
+	decl.Body = q.body
+	g, err := r.lowerFunction(&decl, Function{Name: q.name, Position: lane.at(q.decl.Pos()), Mathematical: true})
 	q.run, lane.names = nil, nil
 	g.Dependencies = slices.Sorted(maps.Keys(r.deps))
 	g.PackageCalls = true
@@ -244,7 +246,16 @@ func (q *pkgFunc) call(x *ast.CallExpr, s jumpState, next func(jumpState, any)) 
 		q.run.stop(q.run.fail(x.Pos(), "call to a name that is not one function"))
 		return
 	}
-	(&pkgRun{run: q.run, callee: callee}).lower(x, s, next)
+	(&pkgRun{run: q.run, callee: callee}).lower(x, s, func(s jumpState, results []any) {
+		for i, id := range q.targets[x] {
+			s = s.with(id.Name, results[i])
+		}
+		var one any
+		if len(results) == 1 {
+			one = results[0]
+		}
+		next(s, one)
+	})
 }
 
 // ---- one call
@@ -260,9 +271,8 @@ type pkgRun struct {
 }
 
 // lower applies the call at x to s: an obligation per requires clause of the
-// callee, at the call, then a result bound by what the callee ensures. The any
-// handed to next is the result, nil for a call without a result.
-func (r *pkgRun) lower(x *ast.CallExpr, s jumpState, next func(jumpState, any)) {
+// callee, at the call, then results bound by what the callee ensures.
+func (r *pkgRun) lower(x *ast.CallExpr, s jumpState, next func(jumpState, []any)) {
 	c, run := r.callee, r.run
 	if len(x.Args) != len(c.params) {
 		run.stop(run.fail(x.Pos(), "call arity mismatch"))
@@ -273,16 +283,15 @@ func (r *pkgRun) lower(x *ast.CallExpr, s jumpState, next func(jumpState, any)) 
 	for i, n := range c.params {
 		r.bound[n] = run.value(x.Args[i], s)
 	}
-	var result any
-	if len(c.results) == 1 {
-		n := c.results[0]
+	var results []any
+	for _, n := range c.results {
 		v := run.terms.fresh(c.name + "." + n)
 		if c.kinds[n] == "bool" {
-			result = sliceRel("eq", v, sliceNum(1))
+			r.bound[n] = sliceRel("eq", v, sliceNum(1))
 		} else {
-			result = v
+			r.bound[n] = v
 		}
-		r.bound[n] = result
+		results = append(results, r.bound[n])
 	}
 	at := run.at(x.Pos())
 	for _, k := range c.spec {
@@ -298,7 +307,7 @@ func (r *pkgRun) lower(x *ast.CallExpr, s jumpState, next func(jumpState, any)) 
 			s = s.knowing(r.claused(k))
 		}
 	}
-	next(s, result)
+	next(s, results)
 }
 
 // claused is e1 ==> .. ==> en of one clause of the callee's contract.

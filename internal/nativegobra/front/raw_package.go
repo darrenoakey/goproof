@@ -201,6 +201,13 @@ type pkgFunc struct {
 	outside   string // why the function is outside the fragment, when it is; set once
 	outsideAt token.Pos
 	run       *jumpRun // set while the function is lowered
+	signed    bool     // its parameters and results were read
+	// raw_flow_forms.go sets the rest: the variables that := declares, the body
+	// that is run, the functions that it calls and where the results of a call go.
+	declared map[*ast.Ident]bool
+	body     *ast.BlockStmt
+	calls    []*pkgFunc
+	targets  map[*ast.CallExpr][]*ast.Ident
 }
 
 type pkgFile struct {
@@ -275,8 +282,12 @@ func (L *pkgLoader) parse(p *pkgPackage, name string, src []byte) (*pkgFile, err
 	}
 	for _, t := range ts {
 		switch t.tok {
-		case token.IMPORT, token.CONST, token.PERIOD, token.STRING, token.EOF:
+		case token.IMPORT, token.CONST, token.PERIOD, token.STRING, token.EOF, token.SWITCH, token.CASE, token.DEFAULT,
+			token.MUL_ASSIGN, token.QUO_ASSIGN, token.REM_ASSIGN:
 			continue
+		}
+		if t.tok == token.IDENT && strings.HasPrefix(t.lit, flowPrefix) {
+			return nil, unsupported(t.pos, "name %s is reserved", t.lit)
 		}
 		if !jumpTokens[t.tok] || t.tok == token.IDENT && !jumpClauses[t.lit] && t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) {
 			return nil, unsupported(t.pos, "token %s is outside the package fragment", t.tok)
