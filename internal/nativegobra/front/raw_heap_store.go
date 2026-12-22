@@ -22,7 +22,7 @@ import (
 // heapLane is the key of this lane's store in jumpState.stores.
 const heapLane = "heap"
 
-// HeapRef is a pointer value as a term of sort Opaque("Ref").
+// HeapRef is a pointer value: a term of sort Opaque("Ref").
 type HeapRef struct{ t *logic.Term }
 
 // HeapNilName is the one name of the nil reference.
@@ -50,20 +50,79 @@ func (r HeapRef) IsNil() bool {
 	return r.t != nil && r.t.Op() == logic.OpConst && r.t.Name() == HeapNilName
 }
 
-// HeapLoc is one addressable cell: a reference, a field name for p.f ("" for
-// *p and a[i]), an index term for a[i], and the sort of the cell's value.
-// The sort is needed when the value is unknown: an unknown is a fresh term
-// of that sort (INTEGRATION.md section 3). Two locations are the same cell
-// when their terms are equal, which is a question for the facts.
+// HeapLoc is one addressable cell: ONE reference term and the sort of the
+// cell's value. There is no field name and no index (INTEGRATION.md
+// section 3, "one form for each cell"; FINDINGS.md F22). `&p.f` is
+// Apply(field(T, f), p) and `&a[i]` is Apply(elem, a, i), functions into
+// Ref as in Gobra (SharedStructComponentImpl.scala, ArraysImpl.scala), so
+// `*x` and `p.f` are one cell when x == &p.f. HeapField and HeapElement
+// make those terms and return the facts that come with them.
 type HeapLoc struct {
-	Ref   HeapRef
-	Field string
-	Index *logic.Term // nil, or a term of sort Int
-	Sort  *logic.Sort // the sort of the cell's value; never nil
+	Ref  HeapRef
+	Sort *logic.Sort // the sort of the cell's value; never nil
+}
+
+// heapFieldFunc is field_T_f: the reference of the f-th field of a struct
+// at p. Declared once per (sort arity, index) by Builder.Func, which fails
+// a second declaration with another signature, so the name is stable.
+func heapFieldFunc(b *logic.Builder, structSort *logic.Sort, index int) *logic.Func {
+	return b.Func("heap:field:"+structSort.String()+":"+itoa(index), []*logic.Sort{structSort}, heapRefSort())
+}
+
+// heapRevFunc is rev_T_f: the struct whose f-th field is at r.
+func heapRevFunc(b *logic.Builder, structSort *logic.Sort, index int) *logic.Func {
+	return b.Func("heap:rev:"+structSort.String()+":"+itoa(index), []*logic.Sort{heapRefSort()}, structSort)
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var d []byte
+	for n > 0 {
+		d = append([]byte{byte('0' + n%10)}, d...)
+		n /= 10
+	}
+	return string(d)
+}
+
+// HeapField is `&p.f`: the reference of the f-th field of the struct at p.
+// The facts returned are true of Gobra's encoding and are added where the
+// term is made (INTEGRATION.md section 3):
+//   - rev_T_f(field_T_f(p)) == p;
+//   - field_T_f(nil) == nil.
+func HeapField(b *logic.Builder, p HeapRef, structSort *logic.Sort, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term) {
+	ref := b.Apply(heapFieldFunc(b, structSort, index), p.t)
+	facts := []*logic.Term{
+		b.Eq(b.Apply(heapRevFunc(b, structSort, index), ref), p.t),
+		b.Implies(b.Eq(p.t, HeapNilRef(b).t), b.Eq(ref, HeapNilRef(b).t)),
+	}
+	return HeapLoc{Ref: HeapRef{t: ref}, Sort: fieldSort}, facts
+}
+
+// HeapElement is `&a[i]`: the reference of the i-th element of the array or
+// slice a. The facts returned hold only within the bounds:
+//   - 0 <= i < len(a) ==> first(elem(a, i)) == a;
+//   - 0 <= i < len(a) ==> second(elem(a, i)) == i.
+//
+// len is a term the caller supplies, since only it knows the collection.
+func HeapElement(b *logic.Builder, a, i, length *logic.Term, elemSort *logic.Sort, at token.Position) (HeapLoc, []*logic.Term, error) {
+	elem := b.Func("heap:elem", []*logic.Sort{a.Sort(), logic.IntSort()}, heapRefSort())
+	first := b.Func("heap:first", []*logic.Sort{heapRefSort()}, a.Sort())
+	second := b.Func("heap:second", []*logic.Sort{heapRefSort()}, logic.IntSort())
+	if length == nil || !length.Sort().Equal(logic.IntSort()) {
+		return HeapLoc{}, nil, unsupported(at, "an element needs the length of its array or slice")
+	}
+	ref := b.Apply(elem, a, i)
+	inBounds := b.And(b.Le(b.Int(0), i), b.Lt(i, length))
+	return HeapLoc{Ref: HeapRef{t: ref}, Sort: elemSort}, []*logic.Term{
+		b.Implies(inBounds, b.Eq(b.Apply(first, ref), a)),
+		b.Implies(inBounds, b.Eq(b.Apply(second, ref), i)),
+	}, nil
 }
 
 // HeapChunk is immutable: a location, an amount and a value. Value is nil
-// when no value is known for the location.
+// never: Inhale always stores one (RESOURCES.md section 5).
 type HeapChunk struct {
 	Loc    HeapLoc
 	Amount HeapAmount
@@ -89,23 +148,29 @@ func (s *HeapStore) Builder() *logic.Builder { return s.b }
 
 func (s *HeapStore) with(c []HeapChunk) *HeapStore { return &HeapStore{chunks: c, b: s.b} }
 
-// Inhale adds one chunk: amount at l. A chunk ALWAYS has a value: v, or
-// when v is nil one fresh constant of the cell's sort, made once here.
-// Without that, a read of an inhaled location would make a different
-// unknown each time and refute `assert *x == *x` (the integrator's fourth
-// review). It is total. What requires, inhale, fold, allocation and a
-// callee's ensures acc do. (Not Add: Go has no overloading, and add is the
-// store's join for a loop's frame.)
-func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore {
+// Goals are the obligations a caller must record, in order, before it uses
+// what an operation returned (FINDINGS.md F20: a duty that is only a
+// comment is a duty one forgotten call breaks). Each goal is a *logic.Term
+// of sort Bool; record them with r.check under the facts of the path.
+type Goals []*logic.Term
+
+// Inhale adds one chunk: amount at l, with value v. A chunk ALWAYS has a
+// value: v, or when v is nil one fresh constant of the cell's sort, made
+// once. It is total. The goals are `0 <= amount` first: no amount in a
+// chunk is negative, and everything rests on that. What requires, inhale,
+// fold, allocation and a callee's ensures acc do. (Not Add: Go has no
+// overloading, and add is the store's join for a loop's frame.)
+func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) (*HeapStore, Goals) {
 	if v == nil {
 		v = s.freshValue(l)
 	}
-	return s.with(append(slices.Clip(s.chunks), HeapChunk{Loc: l, Amount: amount, Value: v}))
+	out := s.with(append(slices.Clip(s.chunks), HeapChunk{Loc: l, Amount: amount, Value: v}))
+	return out, Goals{s.NonNegative(amount)}
 }
 
 // heapOf is the store under "heap" in s, and whether it is there. A missing
 // store is a bug in this lane: entry puts one at the function's entry
-// (RESOURCES.md section 8a; FINDINGS.md F8).
+// (RESOURCES.md section 8a; Findings F8).
 func heapOf(s jumpState) (*HeapStore, bool) {
 	st, ok := s.stores[heapLane]
 	if !ok {
@@ -115,20 +180,13 @@ func heapOf(s jumpState) (*HeapStore, bool) {
 	return h, ok
 }
 
-// same is the term `m = l`: equality of the reference, the field name and
-// the index term.
+// same is the term `m = l`: equality of the two reference terms. Two cells
+// with different value sorts are never the same cell.
 func (s *HeapStore) same(m, l HeapLoc) *logic.Term {
-	if m.Field != l.Field {
+	if !m.Sort.Equal(l.Sort) {
 		return s.b.False()
 	}
-	eq := s.b.Eq(m.Ref.t, l.Ref.t)
-	if (m.Index == nil) != (l.Index == nil) {
-		return s.b.False()
-	}
-	if m.Index == nil {
-		return eq
-	}
-	return s.b.And(eq, s.b.Eq(m.Index, l.Index))
+	return s.b.Eq(m.Ref.t, l.Ref.t)
 }
 
 // Held is what is held at l: the sum over the chunks of
@@ -143,8 +201,18 @@ func (s *HeapStore) Held(l HeapLoc) HeapAmount {
 	return HeapAmount{t: sum}
 }
 
+// NonNegative is 0 <= amount, the obligation every amount owes before it is
+// inhaled or exhaled. With p == -1/2, Le(p, held) passes, the share
+// min(amount, p) is negative, and the store would GAIN permission
+// (the integrator's third review; F20). Its site is the clause or the
+// invariant and its reason negative_permission_error
+// (VerifierError.scala: NegativePermissionReason).
+func (s *HeapStore) NonNegative(amount HeapAmount) *logic.Term {
+	return s.b.Le(heapZero(s.b), amount.t)
+}
+
 // heapMin is the smaller of two RatSort terms: Ite(Le(x, y), x, y). The
-// integrator's answer to REQUESTS.md: the solver adds nothing for it.
+// solver's Builder.Min is the same abbreviation.
 func (s *HeapStore) heapMin(x, y *logic.Term) *logic.Term {
 	return s.b.Ite(s.b.Le(x, y), x, y)
 }
@@ -159,30 +227,18 @@ func alive(c *HeapChunk) bool {
 	return !(ok && n.Sign() == 0)
 }
 
-// NonNegative is the obligation every amount owes before it is inhaled or
-// exhaled: 0 <= amount. Without it acc(x, p) with p == -1/2 passes
-// Le(p, held), the share min(amount, p) is negative, and the store GAINS
-// permission (the integrator's third review). The amount comes from a
-// contract or an invariant, so its site is contract_not_well_formed or
-// invariant_not_well_formed and the reason is negative_permission_error
-// (VerifierError.scala: NegativePermissionReason): failure(site,
-// "negative_permission_error"). No upstream fixture carries the id; it is
-// taken from the source. Control control-negative-amount.
-func (s *HeapStore) NonNegative(amount HeapAmount) *logic.Term {
-	return s.b.Le(heapZero(s.b), amount.t)
-}
-
 // Exhale takes amount from l in Viper's order (RESOURCES.md section 4). The
-// demand is the one obligation held(l) >= amount, evaluated on the store
-// before the exhale. The caller records NonNegative(amount) first. The new store is built in ONE pass over the chunks by
-// position: chunk m gives up Ite(same(m, l), min(amount(m), still wanted),
-// 0), still wanted being amount less what the chunks before m gave. Two
-// chunks written at the same location are two entries and are never matched
-// to each other, so acc(x, 1/2) twice, exhale acc(x, 3/4), leaves exactly
-// 1/4. (The first draft matched chunks by location and set both to 1/4,
-// then both to 0: 1/2 was left. Integrator's review; F3.)
-func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal *logic.Term) {
-	goal = s.b.Le(amount.t, s.Held(l).t) // after NonNegative(amount)
+// goals, in order, are `0 <= amount`, then the one demand held(l) >= amount
+// evaluated on the store before the exhale. The new store is built in ONE
+// pass over the chunks by position: chunk m gives up Ite(same(m, l),
+// min(amount(m), still wanted), 0), still wanted being amount less what the
+// chunks before m gave. Two chunks written at the same location are two
+// entries and are never matched to each other, so acc(x, 1/2) twice, exhale
+// acc(x, 3/4), leaves exactly 1/4. (A first draft matched chunks by location
+// and set both to 1/4, then both to 0: 1/2 was left. Integrator's review;
+// F3.) The site names the Gobra error, for failure(site, "permission_error").
+func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goals Goals) {
+	goals = Goals{s.NonNegative(amount), s.b.Le(amount.t, s.Held(l).t)}
 	out := make([]HeapChunk, 0, len(s.chunks))
 	still := amount.t
 	for _, c := range s.chunks {
@@ -193,21 +249,22 @@ func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal
 			out = append(out, nc)
 		}
 	}
-	return s.with(out), goal
+	return s.with(out), goals
 }
 
-// Write is a store through l: every chunk at l gets amount 0 and a fresh
-// chunk holds the full permission with the new value, so held(l) is exactly
-// 1 afterwards, whatever else was at l. The write rule is the caller's
-// goal, held(l) >= 1, evaluated before the write. [F3]
-func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal *logic.Term) {
-	goal = s.b.Le(HeapFull(s.b).t, s.Held(l).t)
+// Write is a store through l: every chunk at l gets amount 0 and keeps its
+// old value for the frame only, then one chunk holds the full permission
+// with the new value, so held(l) is exactly 1 afterwards, whatever else was
+// at l. The goals, in order, are `0 <= 1` (trivial, for uniformity) and the
+// write rule held(l) >= 1, evaluated before the write. [F3]
+func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goals Goals) {
+	full := HeapFull(s.b)
+	goals = Goals{s.NonNegative(full), s.b.Le(full.t, s.Held(l).t)}
 	out := make([]HeapChunk, 0, len(s.chunks)+1)
+	zero := HeapNone(s.b)
 	for _, c := range s.chunks {
 		same := s.same(c.Loc, l)
-		// The old value stays on the chunk for the frame, but its amount is
-		// now Ite(same, 0, amount), so Read and Facts never use it at l.
-		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Ite(same, HeapNone(s.b).t, c.Amount.t)}, Value: c.Value}
+		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Ite(same, zero.t, c.Amount.t)}, Value: c.Value}
 		if alive(&nc) {
 			out = append(out, nc)
 		}
@@ -215,12 +272,14 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal 
 	if value == nil {
 		value = s.freshValue(l)
 	}
-	return s.with(append(out, HeapChunk{Loc: l, Amount: HeapFull(s.b), Value: value})), goal
+	return s.with(append(out, HeapChunk{Loc: l, Amount: full, Value: value})), goals
 }
 
 // Read gives the value at l for a read. It makes ONE fresh constant v of
 // the cell's sort and returns, for every chunk c that may be at l, the fact
-//     same(c, l) && 0 < amount(c)  ==>  v == c.Value
+//
+//	same(c, l) && 0 < amount(c)  ==>  v == c.Value
+//
 // which the caller adds with knowing, together with the read's own
 // obligation 0 < held(l) (heldGoal), recorded first. The facts are true in
 // every execution and no chunk is preferred, so a read is right wherever
@@ -236,16 +295,11 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal 
 // The one shortcut: exactly one chunk is at l by syntax and every other is
 // syntactically apart, and that chunk's amount is a positive numeral. Its
 // value is the value.
-
 func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, facts []*logic.Term, heldGoal *logic.Term, ok bool) {
 	held := s.Held(l)
 	heldGoal = s.b.Lt(heapZero(s.b), held.t)
-	// The shortcut the integrator allows: exactly one chunk at l, by syntax,
-	// with a positive numeral amount: its value is the value.
-	if c, one := s.onlyChunkAt(l); one {
-		if c.Amount.IsPositive() == HeapYes {
-			return c.Value, nil, heldGoal, true
-		}
+	if c, one := s.onlyChunkAt(l); one && c.Amount.IsPositive() == HeapYes {
+		return c.Value, nil, heldGoal, true
 	}
 	v := s.freshValue(l)
 	any := false
@@ -298,7 +352,7 @@ func isFalse(t *logic.Term) bool { return t.Op() == logic.OpFalse }
 // for the frame, and after add() held(l) is positive again through the
 // other chunk. On held(l) the rule would relate the frame's stale value to
 // the loop's new one and prove `assert *x == 1` after a loop that wrote 2
-// (the integrator's review). Control control-frame-stale-value.
+// (the integrator's second review). Control control-frame-stale-value.
 func (s *HeapStore) Facts(b *logic.Builder) []*logic.Term {
 	var out []*logic.Term
 	one := HeapFull(b)
@@ -330,11 +384,7 @@ func (s *HeapStore) Facts(b *logic.Builder) []*logic.Term {
 func (s *HeapStore) key() string {
 	var sb strings.Builder
 	for _, c := range s.chunks {
-		sb.WriteString("chunk{ref=" + c.Loc.Ref.t.Key() + ";field=" + c.Loc.Field + ";")
-		if c.Loc.Index != nil {
-			sb.WriteString("index=" + c.Loc.Index.Key() + ";")
-		}
-		sb.WriteString("amount=" + c.Amount.t.Key() + ";")
+		sb.WriteString("chunk{ref=" + c.Loc.Ref.t.Key() + ";amount=" + c.Amount.t.Key() + ";")
 		if c.Value != nil {
 			sb.WriteString("value=" + c.Value.Key())
 		}

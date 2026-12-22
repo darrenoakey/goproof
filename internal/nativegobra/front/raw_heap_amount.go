@@ -53,18 +53,24 @@ func HeapOfTerm(t *logic.Term, at token.Position) (HeapAmount, error) {
 }
 
 // HeapWildcardPart is `_` taken from a location that holds h: a fresh
-// RatSort constant c with the fact 0 < c < h, returned so the caller records
-// it where the wildcard is created (RESOURCES.md section 1, corrected).
-// The remainder h - c is positive whenever h > 0. The constant is the
-// builder's own Fresh (c1f6936: a fresh name cannot repeat), so it is
-// distinct from every program name and from every other unknown; nothing in
-// this lane keeps a counter.
-func HeapWildcardPart(b *logic.Builder, h HeapAmount) (HeapAmount, *logic.Term) {
+// RatSort constant c. It returns the goals to record, IN ORDER (FINDINGS.md
+// F20): first `0 < h`, then the fact `0 < c < h`. The order is the point:
+// if h can be 0, `0 < c < h` is a contradiction and everything after it is
+// proved for nothing. So `0 < h` is recorded and known on the path BEFORE
+// the second goal is assumed, and a caller that records them in the order
+// given cannot go wrong. The remainder h - c is positive whenever h > 0.
+// The constant is the builder's own Fresh (c1f6936: a fresh name cannot
+// repeat), so it is distinct from every program name and from every other
+// unknown; nothing in this lane keeps a counter.
+func HeapWildcardPart(b *logic.Builder, h HeapAmount) (part HeapAmount, goals Goals) {
 	if h.t == nil {
 		heapNoAmount()
 	}
 	c := b.Fresh("heap-wild", heapRat())
-	return HeapAmount{t: c}, b.And(b.Lt(heapZero(b), c), b.Lt(c, h.t))
+	return HeapAmount{t: c}, Goals{
+		b.Lt(heapZero(b), h.t),
+		b.And(b.Lt(heapZero(b), c), b.Lt(c, h.t)),
+	}
 }
 
 func heapZero(b *logic.Builder) *logic.Term { return b.Rat(new(big.Rat)) }

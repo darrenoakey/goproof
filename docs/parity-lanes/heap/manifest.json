@@ -657,6 +657,32 @@
     "assert": 13
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-field-pointer-plain-pointer",
+   "path": "controls/field-pointer-plain-pointer.gobra",
+   "sha256": "95508e6d06f1075f2529ccf34d6a5e6a4f100115d69ea691bcc9591b64ce8424",
+   "rule": "s3 one form for each cell: &p.f is field(p); FINDINGS F22",
+   "expected": "POSITIVE, PROVED: set(&p.val) at line 16 passes acc(x) in set at line 21; p.val and *x are one cell when x == &p.val (the program of F22)",
+   "catches": "a location with a field name and an index, which never equates p.val with *x and refutes f",
+   "sites": {
+    "call": 16,
+    "set": 21
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-two-fields-apart",
+   "path": "controls/two-fields-apart.gobra",
+   "sha256": "b0112bb566529b05d1f37b11950251e5bbda02827247304051fd6ecdee3d491d",
+   "rule": "s3 one form for each cell with rev(field(p)) == p; integrator F22",
+   "expected": "POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds",
+   "catches": "a store that treats the two fields as one cell, or that forgets p.b on the write to p.a",
+   "sites": {
+    "write": 19,
+    "assert": 20
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {

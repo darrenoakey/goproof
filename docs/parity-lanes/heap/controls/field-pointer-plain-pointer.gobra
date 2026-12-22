@@ -1,0 +1,22 @@
+// heap lane control (not an upstream file), the program of
+// review/FINDINGS.md F22. Rule: INTEGRATION.md s3, one form for each cell.
+// p.val and *x are ONE cell when x == &p.val: &p.val is the reference term
+// field(p) and *x is the reference x, so acc(x) in set is the permission
+// that acc(&p.val) gave. A store with a field name and an index in its
+// location never equated them and refuted f, which is right. POSITIVE: f
+// and set must be PROVED.
+package pkg
+
+type cell struct {
+	val int
+}
+
+requires acc(&p.val)
+func f(p *cell) {
+	set(&p.val)
+}
+
+requires acc(x)
+func set(x *int) {
+	*x = 1
+}
