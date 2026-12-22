@@ -70,6 +70,10 @@ type feSpec struct {
 	backend  bool
 }
 
+func (s *feSpec) empty() bool {
+	return len(s.clauses) == 0 && len(s.measures) == 0 && !s.pure && !s.trusted && !s.opaque && !s.mayInit && !s.opensInv && !s.atomic && !s.backend
+}
+
 // feClosure is a function literal, which may have a name and a specification.
 type feClosure struct {
 	name *ast.Ident
@@ -121,7 +125,8 @@ type feFile struct {
 	shared map[*ast.Ident]bool
 	// implicit marks a constant that repeats the expression above it.
 	implicit map[*ast.ValueSpec]*ast.ValueSpec
-	options  bool // the file has an option comment, ##(...)
+	with     map[*ast.RangeStmt]*ast.Ident // for .. range e with name
+	options  bool                          // the file has an option comment, ##(...)
 }
 
 func (f *feFile) at(p token.Pos) token.Position { return f.fset.PositionFor(p, false) }
