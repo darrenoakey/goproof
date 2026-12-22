@@ -100,8 +100,10 @@ The executor frames the stores, in `loop` and `framed`:
 A labelled jump or a `return` out of several loops gets back the frame of each.
 `return` is a jump to the target with `returns`, which gets the values of the
 operands: they are read inside the loop, before a frame comes back. A file with an
-early one gets there only through the shared checker. A `switch` adds a target with
-`breaks` only.
+early one gets there only through the shared checker.
+
+A `switch` adds no target. In Gobra an unlabelled `break` in a `switch` leaves the
+enclosing loop, where Go leaves the switch, so such a `break` is refused (`flow`).
 
 **Where Gobra and Go differ in the value of a return.** Gobra assigns the results
 one after the other, so with results `a, b` its `return b, a` gives `b` the new `a`.
@@ -135,7 +137,14 @@ site: `assignment_error`, `conditional_error`, `for_loop_error`, `assert_error`,
 one, as in the arguments of a call, the function is left undecided. A lane that
 runs a statement of its own sets `r.site` before it evaluates.
 
-## 7. Merging
+## 7. Recursion
+
+`Function.CycleRule` allows a function in a cycle of calls; its comment in
+`F/front.go` says what whoever sets it promises. The prover decides the cycle as a
+whole: no member is proved before all are. A cycle with one member without the
+mark is undecided. A pure function never gets the mark.
+
+## 8. Merging
 
 Lanes merge `native-parity-next` when they need an integrator change. The
 integrator merges a lane only after `review` has read it, except for interfaces

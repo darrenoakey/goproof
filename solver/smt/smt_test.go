@@ -51,7 +51,7 @@ func TestIntegersAndRationals(t *testing.T) {
 		{"a rational between 0 and 1", smt.Counterexample, b.False(), []*logic.Term{b.Lt(zero, p), b.Lt(p, one)}},
 		{"order and equality", smt.Holds, b.Eq(x, y), []*logic.Term{b.Le(x, y), b.Le(y, x)}},
 		{"order alone", smt.Counterexample, b.Eq(x, y), []*logic.Term{b.Le(x, y)}},
-		{"parity by branching", smt.Holds, b.False(), []*logic.Term{
+		{"parity by the common factor", smt.Holds, b.False(), []*logic.Term{
 			b.Eq(b.Scale(two, x), b.Add(b.Scale(two, y), b.Int(1)))}},
 		{"halves add up", smt.Holds, b.Eq(b.Add(p, q), one), []*logic.Term{b.Eq(p, half), b.Eq(q, half)}},
 		{"a wildcard is positive, not enough to write", smt.Counterexample, b.Le(one, p), []*logic.Term{b.Lt(zero, p), b.Lt(p, q), b.Le(q, one)}},
@@ -245,4 +245,52 @@ func TestAgainstEveryInterpretation(t *testing.T) {
 	if seen[smt.Holds] < 10 || seen[smt.Counterexample] < 10 {
 		t.Errorf("the random queries are one-sided: %v", seen)
 	}
+}
+
+// No single atom here is impossible, so the constructors cannot decide it: the
+// same query over Rat has a counterexample. Only a split on a fractional value
+// separates the two sorts.
+func TestIntegersNeedBranching(t *testing.T) {
+	build := func(s *logic.Sort) (b *logic.Builder, clash, reach []*logic.Term) {
+		b = logic.NewBuilder()
+		num := func(n int64) *logic.Term {
+			if s.Kind() == logic.KindInt {
+				return b.Int(n)
+			}
+			return b.Rat(big.NewRat(n, 1))
+		}
+		times := func(n int64, x *logic.Term) *logic.Term { return b.Scale(big.NewRat(n, 1), x) }
+		x, y, z := b.Const("x", s), b.Const("y", s), b.Const("z", s)
+		// y is even and odd, within bounds which make the splits end.
+		clash = []*logic.Term{
+			b.Eq(y, times(2, x)), b.Eq(y, b.Add(times(2, z), num(1))),
+			b.Le(num(0), x), b.Le(x, num(5)),
+		}
+		// The least solution with x >= 2 over Rat is not integral.
+		reach = []*logic.Term{b.Eq(times(3, x), b.Add(times(2, y), num(1))), b.Le(num(2), x)}
+		return b, clash, reach
+	}
+	b, clash, reach := build(logic.IntSort())
+	want(t, "even and odd", ask(t, b, b.False(), clash...), smt.Holds)
+	a := ask(t, b, b.False(), reach...)
+	want(t, "a solution past a fractional one", a, smt.Counterexample)
+	if a.Verdict == smt.Counterexample && a.Used.Rounds == 0 {
+		t.Error("the first candidate was already integral: this no longer tests branching")
+	}
+	b, clash, _ = build(logic.RatSort())
+	want(t, "the same over Rat", ask(t, b, b.False(), clash...), smt.Counterexample)
+}
+
+func TestMin(t *testing.T) {
+	b := logic.NewBuilder()
+	p, q := b.Const("p", logic.RatSort()), b.Const("q", logic.RatSort())
+	quarter, half := b.Rat(big.NewRat(1, 4)), b.Rat(big.NewRat(1, 2))
+	if b.Min(half, quarter) != quarter || b.Min(quarter, half) != quarter {
+		t.Error("the lesser of two numerals is not decided at once")
+	}
+	m := b.Min(p, q)
+	want(t, "no more than either", ask(t, b, b.And(b.Le(m, p), b.Le(m, q))), smt.Holds)
+	want(t, "one of the two", ask(t, b, b.Or(b.Eq(m, p), b.Eq(m, q))), smt.Holds)
+	want(t, "symmetric", ask(t, b, b.Eq(m, b.Min(q, p))), smt.Holds)
+	want(t, "not always the first", ask(t, b, b.Eq(m, p)), smt.Counterexample)
 }

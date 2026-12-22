@@ -95,9 +95,9 @@ func Check(ctx context.Context, b *logic.Builder, q Query, lim Limits) Answer {
 	inner, cancel := context.WithTimeout(ctx, lim.Time)
 	defer cancel()
 	e := newEngine(inner, b, lim)
-	m, err := e.solve(q)
+	v, m, err := e.solve(q)
 	if b.Err() != nil {
-		m, err = nil, fmt.Errorf("a lemma was built wrongly: %w", b.Err())
+		v, m, err = Unknown, nil, fmt.Errorf("a lemma was built wrongly: %w", b.Err())
 	}
 	a := Answer{Used: Usage{
 		Rounds: e.rounds, Terms: len(e.terms), Clauses: len(e.clauses),
@@ -105,10 +105,12 @@ func Check(ctx context.Context, b *logic.Builder, q Query, lim Limits) Answer {
 	}}
 	var s *stop
 	switch {
-	case err == nil && m == nil:
+	case err == nil && v == Holds && m == nil:
 		a.Verdict = Holds
-	case err == nil:
+	case err == nil && v == Counterexample && m != nil:
 		a.Verdict, a.Model = Counterexample, m
+	case err == nil:
+		a.Cause, a.Reason = CauseInternal, "the search ended without a verdict"
 	case ctx.Err() != nil:
 		a.Cause, a.Reason = CauseCanceled, ctx.Err().Error()
 	case errors.As(err, &s):
@@ -167,7 +169,10 @@ type engine struct {
 	leaves  map[*logic.Term]int  // simplex variables
 	// witnessed terms already have the fresh constant which explains them.
 	witnessed map[*logic.Term]bool
-	sx        *simplex
+	// refuters are the constants for which the body of a quantifier is false
+	// if the quantifier is.
+	refuters map[*logic.Term][]*logic.Term
+	sx       *simplex
 
 	// The present candidate.
 	sat  solver.Model
@@ -181,63 +186,67 @@ func newEngine(ctx context.Context, b *logic.Builder, lim Limits) *engine {
 		ctx: ctx, b: b, lim: lim,
 		node: make(map[*logic.Term]int), lits: make(map[*logic.Term]solver.Literal),
 		known: make(map[*logic.Term]bool), leaves: make(map[*logic.Term]int),
-		witnessed: make(map[*logic.Term]bool),
-		sx:        newSimplex(lim.Pivots, lim.Bits, ctx.Err),
+		witnessed: make(map[*logic.Term]bool), refuters: make(map[*logic.Term][]*logic.Term),
+		sx: newSimplex(lim.Pivots, lim.Bits, ctx.Err),
 	}
 }
 
-// solve returns nil if the query holds, or a confirmed model against it.
-func (e *engine) solve(q Query) (*logic.Model, error) {
+// solve returns Holds, or Counterexample with a confirmed model, or an error.
+func (e *engine) solve(q Query) (Verdict, *logic.Model, error) {
 	// The closure needs both truth values, and Not(False) is just True, so the
 	// literal of False is fixed by hand.
 	if err := e.register(e.b.False()); err != nil {
-		return nil, err
+		return Unknown, nil, err
 	}
 	if err := e.clause([]solver.Literal{-e.literal(e.b.False())}); err != nil {
-		return nil, err
+		return Unknown, nil, err
 	}
 	for _, t := range append([]*logic.Term{e.b.True(), e.b.Not(q.Prove)}, q.Assume...) {
 		if err := e.assert(t); err != nil {
-			return nil, err
+			return Unknown, nil, err
 		}
 	}
 	for ; ; e.rounds++ {
 		if e.rounds >= e.lim.Rounds {
-			return nil, overLimit("Rounds")
+			return Unknown, nil, overLimit("Rounds")
 		}
 		for ; e.defined < len(e.terms); e.defined++ {
 			if err := e.define(e.terms[e.defined]); err != nil {
-				return nil, err
+				return Unknown, nil, err
 			}
 		}
 		r, err := solver.Solve(e.ctx, solver.CNF{Variables: e.vars, Clauses: e.clauses})
 		if err != nil {
-			return nil, err
+			return Unknown, nil, err
 		}
 		switch r.Status {
 		case solver.UNSAT:
-			return nil, nil
+			return Holds, nil, nil
 		case solver.SAT:
 			e.sat = r.Model
 		default:
-			return nil, errors.New("the SAT solver gave no verdict")
+			return Unknown, nil, errors.New("the SAT solver gave no verdict")
 		}
 		if conflict, err := e.refute(); err != nil {
-			return nil, err
+			return Unknown, nil, err
 		} else if conflict != nil {
 			if err := e.clause(conflict); err != nil {
-				return nil, err
+				return Unknown, nil, err
 			}
 			continue
 		}
 		more, err := e.refine()
 		if err != nil {
-			return nil, err
+			return Unknown, nil, err
 		}
 		if more {
 			continue
 		}
-		return e.confirm(q)
+		m, err := e.confirm(q)
+		if err != nil {
+			return Unknown, nil, err
+		}
+		return Counterexample, m, nil
 	}
 }
 
@@ -246,7 +255,7 @@ func (e *engine) solve(q Query) (*logic.Model, error) {
 func (e *engine) refine() (bool, error) {
 	for _, stage := range []func() error{
 		e.branch, e.witnesses, e.options, e.positions, e.absences, e.elements,
-		e.materialise, e.counts, e.sizes, e.agree,
+		e.materialise, e.counts, e.sizes, e.agree, e.instantiate,
 	} {
 		terms, lemmas := len(e.terms), len(e.known)
 		if err := stage(); err != nil {
@@ -272,11 +281,12 @@ func (e *engine) register(t *logic.Term) error {
 	if _, ok := e.node[t]; ok {
 		return nil
 	}
-	if err := supported(t); err != nil {
-		return err
+	operands := t.Args()
+	if t.Op() == logic.OpForall {
+		operands = nil // the body has free variables; its instances count
 	}
-	args := make([]int, len(t.Args()))
-	for i, a := range t.Args() {
+	args := make([]int, len(operands))
+	for i, a := range operands {
 		if err := e.register(a); err != nil {
 			return err
 		}
@@ -291,14 +301,6 @@ func (e *engine) register(t *logic.Term) error {
 	e.heads = append(e.heads, headOf(t))
 	if t.Sort().Kind() == logic.KindBool && t.Op() != logic.OpNot {
 		return e.connect(t)
-	}
-	return nil
-}
-
-// supported refuses what the procedures do not treat.
-func supported(t *logic.Term) error {
-	if !treated(t) {
-		return &stop{CauseUnsupported, "no procedure yet for " + t.String()}
 	}
 	return nil
 }
