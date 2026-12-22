@@ -1,0 +1,2541 @@
+{
+ "fixtures": {
+  "perm-simple1": {
+   "test1": "proved",
+   "test2": "proved",
+   "test3": "proved",
+   "test4": "proved",
+   "test5": "proved",
+   "test6": "proved",
+   "test7": "proved",
+   "test8": "proved",
+   "getPerm": "proved",
+   "test9": "proved"
+  },
+  "perm-fail1": {
+   "test1": [
+    "postcondition_error",
+    9
+   ],
+   "test2": [
+    "assignment_error",
+    19
+   ],
+   "test3": [
+    "assignment_error",
+    27
+   ],
+   "test4": [
+    "assignment_error",
+    35
+   ],
+   "test5": [
+    "assignment_error",
+    42
+   ],
+   "test6": [
+    "assert_error",
+    48
+   ],
+   "test7": [
+    "assert_error",
+    54
+   ],
+   "test8": [
+    "assert_error",
+    60
+   ],
+   "test9": [
+    "assert_error",
+    68
+   ],
+   "test10": [
+    "assert_error",
+    74
+   ],
+   "test11": [
+    "assert_error",
+    79
+   ],
+   "test12": [
+    "assert_error",
+    84
+   ],
+   "test13": [
+    "assert_error",
+    89
+   ],
+   "test14": [
+    "assert_error",
+    94
+   ],
+   "getPerm": "proved",
+   "test15": [
+    "postcondition_error",
+    105
+   ]
+  }
+ },
+ "programs": [
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, 3/4)\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == 1\nrequires p - 1/4 > p\nrequires acc(x, 1/4)\nrequires acc(x, noPerm)\nrequires acc(y, perm(1/2 + 1/2)/2)\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p\nrequires acc(y, writePerm - 1/8)\nrequires acc(x, p - 1/4)\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p + p >= p - 1/4\nrequires acc(x, 1 - p)\nrequires acc(x, (3/2)/4)\nensures acc(x, writePerm)\nensures perm(p) >= p\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1 - p)\nrequires p > 0\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tassert p + p <= (1/2)/4\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p != 3/4\nrequires p + p <= p - 1/4\nrequires acc(x, p/2)\nrequires acc(x, writePerm - 1/8)\nensures p == int8(3)/int8(8)\nensures p > writePerm\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p == q + 1/8\nrequires acc(x, writePerm - 1/8)\nrequires acc(x, 2 * q)\nensures acc(x, writePerm - 1/8)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == int8(3)/int8(8)\nrequires p < p/2\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, noPerm)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > writePerm - 1/8\nrequires acc(x, 1)\nrequires acc(x, (1/2)/4)\nensures acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 3/4\nrequires p == p + 1/8\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1/4 + 1/8)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q + q <= perm(p)\nrequires acc(x, p - 1/4)\nensures acc(x, (3/2)/4)\nensures acc(y, perm(1/2))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tassert q > writePerm\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > (3/2)/4\nrequires p <= p + 1/8\nrequires acc(x, p/2)\nensures p < int8(3)/int8(8)\nensures p < 1\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != perm(1/2 + 1/2)/2\nrequires p > (1/2)/4\nrequires acc(x, p + 1/8)\nensures p == perm(p)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p\nrequires acc(x, p + 1/8)\nrequires acc(x, 3/4)\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p + p != perm(p)\n\tm1 := *x\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p < 1/2\nrequires writePerm != p + p\nrequires acc(x, p)\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, 2 * q)\nensures acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 13,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == perm(1/2 + 1/2)/2\nrequires p + p != 1\nrequires acc(x, 1 - p)\nrequires acc(x, p + 1/8)\nensures acc(x, (1/2)/4)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p < perm(p)\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q + p == q/2\nrequires acc(x, q)\nrequires acc(x, p/2)\nrequires acc(x, p + 1/8)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p - 1/4\nrequires p > writePerm\nrequires acc(x, p + 1/8)\nensures acc(x, 1/4)\nensures p == p + p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p <= 0\nrequires p == 1 - p\nrequires acc(x, perm(1/2))\nrequires acc(y, int8(3)/int8(8))\nensures acc(x, writePerm)\nensures p + p >= 0\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tassert writePerm == p\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 2 * p\nrequires acc(x, 3/4)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, perm(p))\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires p + p >= perm(p)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1 < p\nrequires noPerm >= p\nrequires acc(x, p/2)\nrequires acc(x, p)\nrequires acc(x, perm(p))\nensures p != 1/4\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires writePerm - 1/8 < p\nrequires acc(x, 2 * p)\nensures acc(x, p/2)\nensures p + p != (3/2)/4\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1/4 + 1/8 == p + p\nrequires acc(y, 3/4)\nrequires acc(x, 2 * p)\nensures acc(x, 0)\nensures p + p <= noPerm\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1 - p)\nrequires acc(x, 1/4)\nrequires acc(x, noPerm)\nensures acc(x, p/2)\nensures p > (1/2)/4\nfunc g(x *int, ghost p perm) {\n\tassert p >= 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p\nrequires p != int8(3)/int8(8)\nrequires acc(x, (3/2)/4)\nrequires acc(x, p + 1/8)\nrequires acc(x, perm(p))\nensures acc(x, perm(p))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, q)\nrequires acc(x, p - 1/4)\nrequires acc(x, 2 * p)\nensures acc(x, perm(q))\nensures p + q != perm(1/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert q <= (3/2)/4\n\tassert q >= (1/2)/4\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > p + p\nrequires p < 2 * p\nrequires acc(x, 3/4)\nrequires acc(y, p + 1/8)\nrequires acc(x, perm(p))\nensures acc(y, 1/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p <= perm(p)\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4 + 1/8\nrequires p < perm(1/2 + 1/2)/2\nrequires acc(x, p - 1/4)\nrequires acc(x, p + 1/8)\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/4)\nrequires acc(x, p)\nrequires acc(x, perm(p))\nensures p > 1\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= (1/2)/4\nrequires acc(x, q)\nensures acc(x, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p == 2 * p\nrequires p > int8(3)/int8(8)\nrequires acc(x, 1/2)\nensures p - 1/4 != p\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p >= perm(1/2 + 1/2)/2\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, 1/4 + 1/8)\nrequires p > 0\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n\tassert (1/2)/4 <= p\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= p/2\nrequires p <= p + 1/8\nrequires acc(x, p/2)\nrequires acc(x, p - 1/4)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires acc(x, 1 - p)\nrequires p > 0\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/4)\nrequires acc(x, writePerm)\nrequires q > 0\nrequires acc(x, 1/4)\nrequires p > 0\nensures acc(x, q + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert q + q != 1/4 + 1/8\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 0\nrequires acc(x, writePerm)\nrequires acc(x, (3/2)/4)\nensures p + p <= p + 1/8\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= writePerm - 1/8\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 1 - p)\nensures acc(x, perm(q))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > writePerm - 1/8\nrequires acc(x, 2 * q)\nensures acc(x, 0)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tassert 1 - q <= p + q\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p\nrequires p + p < 3/4\nrequires acc(x, 0)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, (3/2)/4)\nrequires p > 0\nrequires acc(x, 2 * p)\nensures acc(y, p + 1/8)\nensures acc(x, noPerm)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, perm(1/2))\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p > 1 - p\n\tm1 := *x\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > 1/4\nrequires acc(x, 1/2)\nensures acc(x, perm(p))\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n\tassert p + p <= perm(1/2 + 1/2)/2\n\tassert p > perm(1/2 + 1/2)/2\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p < perm(1/2)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, 2 * p)\nrequires acc(x, writePerm)\nensures acc(x, q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert p - 1/4 <= q\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 2 * p)\nrequires p > 0\nrequires acc(y, writePerm)\nensures acc(y, perm(p))\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p <= 1/4 + 1/8\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p - 1/4)\nrequires p + p <= 1\nrequires p > 0\nrequires p < int8(3)/int8(8)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, p + 1/8)\nrequires p > 0\nensures acc(x, 1/4)\nensures acc(y, 3/4)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert int8(3)/int8(8) == p\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p/2)\nrequires p < writePerm\nrequires acc(x, p + 1/8)\nrequires writePerm - 1/8 > p\nensures p < perm(p)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires q > 0\nrequires p > 0\nrequires p < 3/4\nrequires p + q <= noPerm\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, writePerm)\nensures p <= p\nensures acc(x, 2 * q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1 - p)\nrequires acc(x, 1)\nrequires acc(x, p + 1/8)\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p <= p - 1/4\nrequires acc(y, 2 * p)\nrequires acc(x, perm(p))\nrequires acc(x, p/2)\nensures acc(y, 1/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, (3/2)/4)\nensures acc(x, p - 1/4)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, 2 * p)\nrequires acc(x, p)\nrequires p > 0\nrequires acc(x, 1)\nensures acc(x, writePerm)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p > p/2\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p/2 < p\nrequires p < (1/2)/4\nrequires acc(x, 2 * p)\nrequires acc(x, perm(p))\nensures acc(x, perm(p))\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p + p <= writePerm - 1/8\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, p - 1/4)\nensures acc(y, (3/2)/4)\nensures acc(y, p - 1/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, p/2)\nrequires p > 0\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p\nrequires p < perm(p)\nrequires acc(y, 1 - p)\nrequires acc(y, perm(1/2))\nensures acc(x, 3/4)\nensures p > perm(1/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *y\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1 - q)\nrequires q != writePerm\nrequires p > 0\nrequires p + p >= 1/4\nrequires q > 0\nrequires acc(y, 1)\nensures p <= 1\nensures acc(x, 0)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > p/2\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, noPerm)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n\tassert p >= 1/4 + 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nensures p < p - 1/4\nensures p + p <= 1\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + q < 1/4 + 1/8\nrequires q != p - 1/4\nrequires acc(x, q/2)\nrequires acc(x, 1/2)\nensures acc(x, q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert q > q + 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= 1/2\nrequires p + q > 1\nrequires acc(x, 2 * q)\nrequires acc(x, writePerm - 1/8)\nensures acc(x, q)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "unknown"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, int8(3)/int8(8))\nensures acc(y, p + 1/8)\nensures acc(x, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= perm(p)\nrequires q <= 2 * q\nrequires acc(y, (1/2)/4)\nensures int8(3)/int8(8) != p\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, noPerm)\nrequires acc(x, 0)\nensures acc(x, writePerm)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p != 1/4\nrequires p > 0\nrequires acc(x, p/2)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(y, 1/4 + 1/8)\nrequires acc(x, int8(3)/int8(8))\nensures p >= perm(p)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == p\nrequires p != 3/4\nrequires acc(x, 1/4)\nensures acc(x, noPerm)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n\tassert p <= p/2\n\tassert p + p <= p/2\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires acc(x, perm(p))\nrequires p > 0\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n\tassert p <= p/2\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4\nrequires acc(x, noPerm)\nrequires acc(x, p/2)\nrequires acc(x, 1/2)\nensures acc(x, 1/4 + 1/8)\nensures p != p/2\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, perm(p))\nrequires q > 0\nrequires p > 0\nrequires (3/2)/4 >= q\nensures acc(x, p - 1/4)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert q > q/2\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, p - 1/4)\nrequires acc(y, p + 1/8)\nensures acc(y, p + 1/8)\nensures acc(y, p)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1 - p)\nrequires acc(x, (3/2)/4)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p - 1/4)\nrequires acc(x, 2 * p)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p + 1/8)\nrequires acc(y, p)\nrequires acc(y, 1/2)\nensures q != 1/4 + 1/8\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires 1 - q >= q\nrequires q <= writePerm\nrequires acc(y, perm(1/2 + 1/2)/2)\nrequires acc(x, p - 1/4)\nensures acc(x, q - 1/4)\nensures q <= int8(3)/int8(8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tassert 1 > p\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, p)\nrequires acc(x, 2 * p)\nrequires q > 0\nrequires p > 0\nrequires acc(y, 1/2)\nensures q != 1 - q\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, p + 1/8)\nensures acc(x, (3/2)/4)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 1/4)\nensures acc(x, 2 * p)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p <= p + 1/8\nrequires p <= p\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, writePerm)\nensures acc(x, p - 1/4)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p != writePerm - 1/8\n\tassert p + p == 1/2\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, q/2)\nrequires acc(x, noPerm)\nensures q + p <= perm(1/2)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 2 * p)\nrequires p > 0\nrequires perm(p) >= p\nrequires acc(x, 1/4)\nrequires acc(y, p - 1/4)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 3/4 >= p\nrequires writePerm - 1/8 >= p\nrequires acc(x, 1 - p)\nrequires acc(y, (3/2)/4)\nensures acc(x, int8(3)/int8(8))\nensures acc(y, writePerm)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p != 1 - p\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm - 1/8\nrequires acc(x, p + 1/8)\nensures p > 0\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires writePerm - 1/8 >= p + p\nrequires acc(x, perm(p))\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 1/4 + 1/8\nrequires p < 2 * p\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/4)\nensures p < noPerm\nfunc g(x *int, ghost p perm) {\n\tassert 2 * p <= p\n\tassert p == perm(p)\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p < 1\nrequires acc(y, 1/2)\nrequires p > 0\nrequires acc(x, p/2)\nrequires acc(y, 2 * p)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires acc(x, p/2)\nrequires p > 0\nrequires acc(x, 1/2)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > noPerm\nrequires acc(x, noPerm)\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(y, perm(1/2))\nensures acc(x, writePerm - 1/8)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/4 + 1/8)\nrequires p > 0\nensures acc(x, 1/4)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p != perm(1/2)\nrequires acc(x, 1/2)\nensures acc(x, (1/2)/4)\nensures p >= (3/2)/4\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p <= 1/2\nrequires acc(x, 2 * p)\nrequires p != int8(3)/int8(8)\nrequires acc(x, 0)\nrequires acc(x, perm(1/2))\nrequires p > 0\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p > 1\nrequires p > 0\nrequires p > 0\nrequires acc(y, 1)\nensures acc(x, perm(1/2))\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p != writePerm - 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1 - p)\nrequires acc(x, perm(1/2))\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p >= p + 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 1\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(y, p/2)\nrequires acc(y, 1/2)\nensures acc(y, 2 * p)\nensures acc(y, 1/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 1 - p)\nrequires acc(x, q)\nensures acc(x, 1/4 + 1/8)\nensures acc(y, 0)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p/2)\nensures acc(y, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert (3/2)/4 > p\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == 3/4\nrequires acc(x, 0)\nensures p <= p\nfunc g(x *int, ghost p perm) {\n\tassert 1/4 < p\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p != 1/4\nrequires acc(x, (3/2)/4)\nrequires acc(x, 1/4)\nrequires acc(x, 1/4)\nensures p + p >= 0\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert 1 > p\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1/2)\nensures p + p == 1/4 + 1/8\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nensures p >= 2 * p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires acc(x, p)\nrequires acc(x, perm(1/2))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q < q + 1/8\nrequires 2 * q >= p\nrequires acc(x, p + 1/8)\nensures acc(x, int8(3)/int8(8))\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 1 - p\nrequires acc(x, perm(1/2))\nrequires acc(x, p - 1/4)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p + 1/8\nrequires acc(x, noPerm)\nrequires acc(x, p)\nrequires acc(x, perm(1/2))\nensures acc(x, 1 - p)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert 2 * p != p\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires acc(x, 0)\nrequires acc(x, 1)\nensures acc(x, 1/4)\nensures p >= perm(1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 1 - p)\nrequires acc(x, p - 1/4)\nrequires acc(y, noPerm)\nensures acc(y, writePerm)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + p > perm(1/2)\nrequires acc(x, p/2)\nensures q <= writePerm - 1/8\nensures acc(x, q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/4 + 1/8)\nensures p == p/2\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > (3/2)/4\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, (3/2)/4)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p\nrequires acc(x, p - 1/4)\nrequires acc(x, perm(1/2))\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p != writePerm\nrequires acc(x, 1)\nrequires p > 0\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4 + 1/8\nrequires acc(x, noPerm)\nensures acc(x, writePerm - 1/8)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p <= 2 * p\nrequires (3/2)/4 == p\nrequires p > 0\nrequires acc(y, 1/2)\nensures p > perm(1/2 + 1/2)/2\nensures acc(y, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p == 1 - p\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, writePerm - 1/8)\nensures acc(x, perm(1/2))\nensures p >= 1 - p\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > (1/2)/4\nrequires 1/2 > p\nrequires acc(y, 1/4 + 1/8)\nensures p != 1 - p\nensures acc(y, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p != writePerm - 1/8\n\tm1 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, perm(1/2))\nrequires acc(x, p - 1/4)\nrequires p > 0\nrequires q > 0\nensures acc(x, 3/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tassert p < writePerm - 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 2 * p)\nrequires acc(x, perm(1/2))\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, p - 1/4)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p >= 1/4\nrequires p < 1/4\nrequires acc(x, 1/4)\nensures p > 1 - p\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires acc(x, 2 * p)\nrequires p > 0\nrequires acc(x, p)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires noPerm <= p\nrequires acc(x, 0)\nrequires acc(x, noPerm)\nrequires acc(x, 1/2)\nensures acc(y, p)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, int8(3)/int8(8))\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, 1 - p)\nrequires p < p + 1/8\nensures acc(x, 2 * p)\nensures p <= perm(1/2 + 1/2)/2\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tassert p > 1 - p\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 1/4\nrequires acc(y, 1/2)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 0)\nensures acc(y, writePerm)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\tassert p != 1\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(p) >= p\nrequires acc(x, p - 1/4)\nrequires acc(x, p/2)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 1)\nensures acc(x, writePerm - 1/8)\nensures acc(x, p)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 1/4)\nrequires acc(x, noPerm)\nensures int8(3)/int8(8) <= q + p\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p < p + 1/8\nrequires acc(x, (1/2)/4)\nrequires acc(x, perm(p))\nrequires p > 0\nensures p == int8(3)/int8(8)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q + p > q\nrequires acc(x, q - 1/4)\nrequires acc(y, q - 1/4)\nensures acc(y, 1/2)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1 - p)\nensures acc(x, (3/2)/4)\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm) {\n\tassert p + p <= 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == p\nrequires p - 1/4 < p\nrequires acc(x, p - 1/4)\nrequires acc(x, p + 1/8)\nensures acc(x, 1/4 + 1/8)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > p/2\nrequires q + p <= writePerm\nrequires acc(x, p)\nrequires acc(x, 2 * p)\nrequires acc(x, 2 * p)\nensures p < (1/2)/4\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p < int8(3)/int8(8)\nrequires acc(x, p + 1/8)\nensures acc(x, p)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 0)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert p > perm(1/2 + 1/2)/2\n\tassert p <= (3/2)/4\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p\nrequires acc(x, 2 * p)\nensures acc(x, 1)\nensures p <= writePerm - 1/8\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p <= noPerm\nrequires acc(y, p + 1/8)\nensures acc(y, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, writePerm - 1/8)\nensures p < 0\nensures acc(x, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p + 1/8)\nensures acc(x, q + 1/8)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nensures acc(x, perm(1/2))\nensures acc(x, 1)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1 - p)\nrequires p > 0\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p + p <= perm(p)\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires 1/4 >= p\nrequires acc(x, 3/4)\nrequires p > 0\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tassert perm(p) < p + p\n\tassert p != (3/2)/4\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p < noPerm\nrequires acc(x, int8(3)/int8(8))\nrequires acc(y, 0)\nensures acc(x, int8(3)/int8(8))\nensures writePerm - 1/8 < p\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/2)\nrequires acc(y, p/2)\nrequires acc(y, 1/2)\nensures acc(x, writePerm)\nensures acc(x, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p + 1/8\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p != p\n\tassert (3/2)/4 <= p\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p + 1/8\nrequires p == perm(1/2 + 1/2)/2\nrequires acc(x, writePerm - 1/8)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1/4 + 1/8 < p\nrequires acc(y, writePerm)\nensures acc(y, perm(1/2 + 1/2)/2)\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= 1\nrequires (3/2)/4 != p\nrequires acc(x, 1/2)\nrequires acc(x, 1/2)\nrequires acc(y, q - 1/4)\nensures q <= q - 1/4\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= p + 1/8\nrequires p >= int8(3)/int8(8)\nrequires acc(y, 1/2)\nrequires acc(x, p - 1/4)\nrequires acc(y, 1/4 + 1/8)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tassert p == perm(1/2)\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm)\nrequires p != 3/4\nensures acc(x, 0)\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert perm(1/2 + 1/2)/2 == p + p\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, int8(3)/int8(8))\nrequires q > 0\nrequires q == p - 1/4\nrequires acc(x, 1/2)\nrequires p > 0\nensures acc(x, 1 - q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1)\nrequires p > 0\nensures p < 1/4\nfunc g(x *int, ghost p perm) {\n\tassert p/2 < p\n\tassert p != p\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + p <= q/2\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1 - q)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < perm(1/2 + 1/2)/2\nrequires p <= writePerm - 1/8\nrequires acc(y, 1/4)\nrequires acc(x, p + 1/8)\nensures acc(x, p - 1/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p != p/2\nrequires acc(x, perm(q))\nensures q <= writePerm - 1/8\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert q + q > writePerm\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, perm(1/2))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tassert p >= (1/2)/4\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, perm(p))\nensures acc(y, perm(1/2))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > (1/2)/4\nrequires p < 1/4\nrequires acc(x, p)\nrequires acc(y, 1/4)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1 <= p\nrequires acc(x, (1/2)/4)\nrequires acc(x, writePerm - 1/8)\nensures p + p > 3/4\nensures p <= int8(3)/int8(8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, perm(p))\nensures p == p - 1/4\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tassert p <= (1/2)/4\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, q/2)\nrequires acc(y, 1/4 + 1/8)\nrequires acc(y, (3/2)/4)\nensures q == writePerm\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\tassert p >= perm(q)\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q + p > 1/4 + 1/8\nrequires p + p != (3/2)/4\nrequires acc(x, p)\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, q/2)\nensures acc(x, writePerm)\nensures acc(x, 1)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert q > writePerm\n}\n",
+   "verdict": "counterexample",
+   "line": 13,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p/2\nrequires acc(x, p + 1/8)\nrequires acc(x, 2 * p)\nensures acc(x, 1/2)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 2 * p)\nrequires acc(x, 0)\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p <= perm(p)\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, p)\nrequires p > 0\nensures p + p <= 1 - p\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p - 1/4\nrequires acc(x, 1 - p)\nrequires acc(x, p)\nensures acc(x, (1/2)/4)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p > 1\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 1/4 + 1/8\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, perm(p))\nensures p <= perm(p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p - 1/4)\nrequires acc(x, noPerm)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\tassert p < p\n\tassert p != p - 1/4\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, p - 1/4)\nrequires acc(x, p/2)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p < noPerm\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nrequires acc(x, 3/4)\nrequires acc(x, 2 * p)\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 3/4)\nrequires q > 0\nrequires acc(x, q + 1/8)\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert p + 1/8 >= p\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/2)\nrequires p > 0\nrequires acc(x, 1 - p)\nensures acc(x, p/2)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > 1 - q\nrequires p < q + 1/8\nrequires acc(x, writePerm - 1/8)\nensures acc(x, writePerm)\nensures p <= (1/2)/4\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert q < perm(p)\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, perm(p))\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p < 1/4 + 1/8\nrequires acc(y, 1)\nrequires acc(x, 1 - p)\nensures p/2 < p\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tassert p <= 0\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires acc(x, p - 1/4)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, p)\nrequires acc(x, perm(p))\nensures acc(x, 1/2)\nensures 1 != p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, writePerm - 1/8)\nrequires acc(y, 2 * p)\nensures p <= p\nensures acc(x, p)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1 - q)\nrequires q > 0\nrequires p <= 2 * q\nrequires p > 0\nrequires acc(x, 3/4)\nrequires acc(x, 1 - p)\nensures acc(x, 1/4)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 3,
+   "kind": "contract_not_well_formed:negative_permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nrequires acc(y, 2 * p)\nrequires acc(y, p/2)\nensures acc(y, 1/4)\nensures p != (1/2)/4\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/2)\nensures p + p <= perm(p)\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p <= 1/4\nrequires p != p - 1/4\nrequires acc(x, noPerm)\nensures p + p > perm(1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, 0)\nrequires p > 0\nrequires acc(y, 1/4 + 1/8)\nrequires q > 0\nensures q + p >= perm(1/2)\nensures q + q >= 1 - q\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, p)\nensures acc(x, p)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\tassert (3/2)/4 <= p\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p < 1/4\nrequires acc(x, 1 - p)\nensures p != perm(1/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 1/2)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tassert p != p\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 3/4\nrequires acc(x, perm(p))\nrequires acc(x, p/2)\nrequires acc(x, (3/2)/4)\nensures p == 1/4 + 1/8\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= 3/4\nrequires p == q + 1/8\nrequires acc(y, perm(p))\nrequires acc(y, q/2)\nensures q <= 2 * q\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tassert 3/4 > q\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires q > 0\nrequires p > 0\nrequires acc(x, p)\nensures 0 >= q + q\nensures acc(x, q + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, perm(q))\nrequires acc(x, 0)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, noPerm)\nrequires acc(x, 1/4)\nensures acc(x, p)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tassert p <= (3/2)/4\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p < noPerm\nrequires p > 2 * p\nrequires acc(x, noPerm)\nrequires acc(x, 3/4)\nensures acc(x, 1)\nensures p == perm(p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(1/2 + 1/2)/2 >= p\nrequires acc(x, (1/2)/4)\nrequires acc(x, noPerm)\nensures acc(x, 1 - p)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\tassert p != p + 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1/4 + 1/8 > p\nrequires acc(x, 1/2)\nrequires acc(x, p + 1/8)\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q == writePerm\nrequires acc(x, p + 1/8)\nrequires acc(x, 1/4)\nensures acc(x, (1/2)/4)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires int8(3)/int8(8) != p\nrequires acc(x, 1)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 2 * p\nrequires p == p\nrequires acc(x, 1/4)\nensures acc(y, 1/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires q > 0\nrequires p >= perm(q)\nrequires acc(x, 3/4)\nrequires p > 0\nensures p <= 1 - q\nensures acc(x, q - 1/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tassert 1/2 > p\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, q)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert q > 1/2\n\tassert q > 1 - q\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p + 1/8\nrequires acc(x, p)\nensures p != p/2\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tassert p + p <= p + 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < p + 1/8\nrequires p <= int8(3)/int8(8)\nrequires acc(x, noPerm)\nrequires acc(y, noPerm)\nensures acc(y, p + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nensures acc(y, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == perm(1/2 + 1/2)/2\nrequires p > 1/4 + 1/8\nrequires acc(x, p/2)\nensures acc(x, 1/4)\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 1 - p\nrequires acc(x, (3/2)/4)\nrequires acc(x, 0)\nrequires acc(x, p + 1/8)\nensures acc(x, int8(3)/int8(8))\nensures p <= noPerm\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= perm(p)\nrequires q != (1/2)/4\nrequires acc(x, 2 * p)\nrequires acc(y, p)\nrequires acc(x, 1/4 + 1/8)\nensures acc(y, q)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires 1/4 == p\nrequires acc(x, 1 - p)\nrequires p > 0\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 3/4)\nrequires acc(x, writePerm - 1/8)\nensures acc(x, 3/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 3/4)\nensures acc(x, perm(1/2 + 1/2)/2)\nensures acc(y, 1)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p <= perm(1/2 + 1/2)/2\nrequires p <= perm(p)\nrequires acc(x, 1 - p)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > perm(1/2 + 1/2)/2\nrequires acc(x, 1)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tassert p > p + 1/8\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 1/4 + 1/8)\nrequires acc(y, p + 1/8)\nrequires acc(y, p + 1/8)\nensures acc(x, int8(3)/int8(8))\nensures acc(y, 1)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p + p >= 1/2\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nensures acc(x, writePerm)\nensures p + 1/8 == p + p\nfunc g(x *int, ghost p perm) {\n\tassert p < 0\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, (3/2)/4)\nensures acc(y, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p < p\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p > (3/2)/4\nrequires 1/4 == q + q\nrequires acc(x, perm(p))\nensures acc(x, p/2)\nensures q > p\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1 - p <= p + p\nrequires p >= 1 - p\nrequires acc(x, perm(p))\nrequires acc(x, 1/4)\nensures p >= perm(p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p + p > 1/2\nrequires 1 - p < p\nrequires acc(x, p/2)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, perm(p))\nensures acc(x, 1/2)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires q > q - 1/4\nrequires q > 0\nrequires p > 0\nrequires p != perm(1/2)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, perm(1/2))\nensures acc(x, perm(p))\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= 2 * p\nrequires q == perm(1/2)\nrequires acc(y, 1/2)\nensures acc(x, 3/4)\nensures q > int8(3)/int8(8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p == writePerm - 1/8\nrequires acc(x, 0)\nrequires acc(y, 1/4 + 1/8)\nrequires acc(x, noPerm)\nensures p >= 1/4\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p <= perm(p)\n\tassert p <= noPerm\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > 1/2\nrequires 0 < p + p\nrequires acc(x, p)\nrequires acc(x, (1/2)/4)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\tassert p <= 1 - p\n\tassert p > writePerm - 1/8\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 1/4 + 1/8\nrequires p >= int8(3)/int8(8)\nrequires acc(x, 0)\nrequires acc(y, p)\nrequires acc(y, 1/2)\nensures acc(y, noPerm)\nensures p >= 1/2\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= writePerm\nrequires acc(x, 1/2)\nrequires acc(x, 0)\nrequires acc(x, 2 * p)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p == 1/2\nrequires acc(x, p/2)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 2 * p\nrequires p + 1/8 != p\nrequires acc(x, 1/4)\nrequires acc(x, perm(p))\nrequires acc(y, p)\nensures acc(y, (1/2)/4)\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nensures p > 1/4\nfunc g(x *int, ghost p perm) {\n\tassert p == 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p != p + 1/8\nrequires acc(x, noPerm)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 1 - p\nrequires acc(x, 1)\nensures acc(x, 1/4)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, int8(3)/int8(8))\nrequires p > 0\nrequires q > 0\nensures acc(x, q/2)\nensures acc(x, p)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p == (3/2)/4\nrequires acc(x, p/2)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires (1/2)/4 != p\nrequires acc(x, p + 1/8)\nrequires acc(x, (3/2)/4)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p == p\nrequires acc(x, (1/2)/4)\nrequires acc(x, q)\nrequires acc(x, p/2)\nensures q > 1/4\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tassert 1/4 >= q + p\n}\n",
+   "verdict": "counterexample",
+   "line": 13,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 1/4 + 1/8\nrequires acc(x, p/2)\nrequires acc(x, p + 1/8)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p <= perm(1/2 + 1/2)/2\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p < writePerm - 1/8\nrequires acc(x, 0)\nrequires acc(y, p/2)\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, writePerm)\nensures acc(x, perm(p))\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > noPerm\nrequires acc(x, perm(p))\nrequires p > 0\nensures p == 1/4\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, writePerm)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\tassert p == 1 - p\n\tassert p != 2 * p\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, perm(p))\nensures p <= p\nfunc g(x *int, ghost p perm) {\n\tassert writePerm - 1/8 < p\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q > int8(3)/int8(8)\nrequires p + q > p - 1/4\nrequires acc(x, p)\nrequires acc(x, 1/4 + 1/8)\nensures q > 1/4 + 1/8\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(x, 2 * p)\nrequires acc(x, p + 1/8)\nensures acc(x, p + 1/8)\nensures p > (3/2)/4\nfunc g(x *int, ghost p perm) {\n\tassert p < p + p\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, perm(p))\nrequires acc(x, (3/2)/4)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p <= 3/4\nrequires acc(x, 1/4 + 1/8)\nensures 0 <= p\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nensures p < p/2\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/2)\nrequires acc(x, perm(p))\nrequires acc(x, p/2)\nensures acc(x, 1)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 1/4)\nensures acc(y, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 0)\nrequires acc(x, 0)\nrequires acc(x, 1/2)\nrequires p > 0\nensures perm(p) >= p\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires acc(x, (1/2)/4)\nrequires q <= 2 * p\nrequires q > 0\nrequires p > 0\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires q <= p\nrequires perm(1/2 + 1/2)/2 <= q\nrequires acc(x, noPerm)\nensures acc(x, writePerm - 1/8)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > 1/2\nrequires acc(x, noPerm)\nrequires acc(x, (1/2)/4)\nensures 3/4 >= p + p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, p/2)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tassert p <= 1\n\tassert p < 3/4\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(1/2) <= p\nrequires writePerm - 1/8 == p\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, 1 - p)\nensures p < 2 * p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, 1/4 + 1/8)\nensures p != 1/4\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p - 1/4 != p\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm - 1/8\nrequires acc(x, 1 - p)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, (3/2)/4)\nensures acc(x, int8(3)/int8(8))\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tassert p + p < p/2\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1 - p >= p\nrequires acc(x, 3/4)\nrequires acc(y, 1/2)\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, (1/2)/4)\nrequires p != writePerm\nrequires p > 0\nrequires p <= p\nensures acc(y, 1 - p)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\tassert p <= 2 * p\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires 1/4 > p\nrequires p > 0\nrequires p + p <= 1 - p\nrequires acc(x, 0)\nensures acc(x, writePerm - 1/8)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == int8(3)/int8(8)\nrequires p >= p - 1/4\nrequires acc(x, 1 - p)\nrequires acc(y, noPerm)\nrequires acc(y, (1/2)/4)\nensures acc(x, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= 2 * p\nrequires p <= perm(q)\nrequires acc(x, 0)\nrequires acc(x, p + 1/8)\nensures acc(x, 1/4)\nensures acc(x, q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tassert p > 1\n}\n",
+   "verdict": "counterexample",
+   "line": 13,
+   "kind": "assert_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(y, (1/2)/4)\nrequires acc(x, (1/2)/4)\nensures acc(y, int8(3)/int8(8))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 0\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p - 1/4\nrequires acc(x, perm(1/2))\nrequires acc(x, (3/2)/4)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= 3/4\nrequires q + q > writePerm\nrequires acc(x, (1/2)/4)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert 2 * q > p\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < perm(1/2 + 1/2)/2\nrequires perm(1/2) > p + p\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, (1/2)/4)\nrequires acc(x, 1/4)\nensures p != 0\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + q > 1/4\nrequires acc(x, noPerm)\nrequires acc(x, q/2)\nrequires acc(x, 1/4 + 1/8)\nensures q == 1\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q > 1 - q\nrequires acc(y, perm(1/2 + 1/2)/2)\nrequires acc(y, q/2)\nrequires acc(x, perm(p))\nensures acc(y, 2 * p)\nensures p >= 1\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, q + 1/8)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nrequires acc(y, writePerm)\nensures p <= writePerm\nensures p <= 2 * p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4 + 1/8\nrequires acc(x, 3/4)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p)\nrequires q > 0\nrequires q > 1 - q\nensures q > 1/4 + 1/8\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == p\nrequires acc(y, perm(p))\nrequires acc(y, p)\nrequires acc(x, writePerm - 1/8)\nensures acc(y, p)\nensures acc(x, 0)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p == perm(p)\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 12,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, p/2)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, int8(3)/int8(8))\nensures q <= writePerm - 1/8\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p/2\nrequires 3/4 < p\nrequires acc(x, p/2)\nrequires acc(x, p/2)\nensures acc(x, p + 1/8)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == p\nrequires acc(x, 2 * p)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, (3/2)/4)\nensures acc(x, (1/2)/4)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, (3/2)/4)\nrequires acc(x, int8(3)/int8(8))\nrequires p <= 1/4 + 1/8\nrequires p > 0\nrequires acc(y, 2 * p)\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p > 0\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires p > 0\nensures acc(y, 1)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > perm(p)\nrequires acc(y, noPerm)\nrequires acc(y, p + 1/8)\nensures acc(x, 0)\nensures acc(x, 1 - p)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, writePerm - 1/8)\nrequires acc(x, 0)\nrequires p >= 1/4\nrequires p > 0\nensures acc(x, 1/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/2)\nensures p <= int8(3)/int8(8)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= int8(3)/int8(8)\nrequires acc(x, perm(1/2))\nrequires acc(x, 0)\nrequires acc(x, q)\nensures q > q\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tassert p == 1 - q\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 1/4 + 1/8\nrequires acc(x, 2 * p)\nensures acc(x, (3/2)/4)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p - 1/4\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, perm(p))\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p < 1/4 + 1/8\nrequires acc(x, p + 1/8)\nensures p > p\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p >= p\nrequires acc(x, 1/2)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + q >= noPerm\nrequires p != perm(1/2)\nrequires acc(x, perm(1/2))\nensures p > (3/2)/4\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, q + 1/8)\nrequires acc(y, writePerm - 1/8)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > (3/2)/4\nrequires p != p/2\nrequires p > 0\nrequires acc(y, p + 1/8)\nrequires acc(x, p + 1/8)\nensures p > (3/2)/4\nensures acc(y, perm(1/2 + 1/2)/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires 1 - p < p\nrequires p >= p/2\nrequires acc(x, (1/2)/4)\nensures acc(x, p - 1/4)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + 1/8 >= p + p\nrequires p <= int8(3)/int8(8)\nrequires acc(x, p/2)\nrequires acc(x, p/2)\nensures p <= p - 1/4\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > p - 1/4\nrequires acc(x, 2 * p)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == int8(3)/int8(8)\nrequires acc(x, 2 * p)\nrequires acc(y, p/2)\nensures acc(y, 1/4)\nensures acc(y, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > (1/2)/4\nrequires acc(x, p/2)\nensures acc(x, writePerm)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, (3/2)/4)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures p >= perm(1/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires noPerm != p\nrequires p > 1/4 + 1/8\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, p - 1/4)\nrequires acc(x, 0)\nensures acc(y, p - 1/4)\nensures perm(1/2) == p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > writePerm - 1/8\nrequires acc(x, (3/2)/4)\nensures acc(y, int8(3)/int8(8))\nensures acc(y, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p/2 <= p\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p - 1/4 < p + p\nrequires p >= 0\nrequires acc(x, (3/2)/4)\nrequires acc(y, (3/2)/4)\nensures acc(x, 1)\nensures acc(x, perm(p))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 3/4)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p > 1/4\nrequires acc(x, 3/4)\nrequires acc(x, 0)\nensures acc(x, perm(1/2))\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, perm(p))\nensures p == 1/4 + 1/8\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p == writePerm\nrequires p + p >= 2 * q\nrequires acc(x, q/2)\nensures q + p >= q/2\nensures writePerm != p + q\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 2 * p\nrequires p > 3/4\nrequires acc(x, 1/2)\nrequires acc(x, perm(1/2))\nensures acc(x, 1)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (3/2)/4)\nrequires acc(y, 1/2)\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p\nrequires perm(p) >= p\nrequires acc(x, 2 * p)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures p <= writePerm - 1/8\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p != 1 - p\nrequires p + p > p + 1/8\nrequires acc(x, 1/4)\nrequires acc(x, (1/2)/4)\nensures acc(x, (1/2)/4)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, 2 * p)\nrequires acc(y, perm(p))\nensures acc(y, 0)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 3/4)\nrequires p <= int8(3)/int8(8)\nrequires acc(x, 0)\nensures acc(x, noPerm)\nensures acc(x, writePerm)\nfunc g(x *int, ghost p perm) {\n\tassert p <= perm(p)\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, int8(3)/int8(8))\nrequires p > (1/2)/4\nensures p < p\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires 1/2 >= p + p\nrequires p + p > p + 1/8\nrequires p > 0\nrequires acc(x, p)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, writePerm)\nensures p >= noPerm\nensures acc(y, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 4,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p == 1 - p\nrequires acc(x, perm(1/2))\nrequires acc(y, p - 1/4)\nrequires acc(y, perm(1/2 + 1/2)/2)\nensures acc(y, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > writePerm - 1/8\nrequires acc(x, int8(3)/int8(8))\nensures acc(y, p - 1/4)\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 1 - p\nrequires acc(y, writePerm)\nrequires acc(x, noPerm)\nrequires acc(x, 0)\nensures acc(x, p + 1/8)\nensures p > (1/2)/4\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p\nrequires acc(x, p)\nrequires acc(x, 1/2)\nensures acc(x, 0)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p != p/2\nrequires acc(x, writePerm - 1/8)\nensures p == 1/2\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(y, perm(1/2 + 1/2)/2)\nensures acc(x, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires q > 0\nrequires acc(x, noPerm)\nrequires acc(x, perm(q))\nrequires p > 0\nensures p >= (1/2)/4\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, writePerm - 1/8)\nensures acc(x, 1/4 + 1/8)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > int8(3)/int8(8)\nrequires int8(3)/int8(8) <= p\nrequires acc(x, p/2)\nrequires acc(x, 2 * q)\nensures acc(x, q)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > 1/4 + 1/8\nrequires acc(x, p + 1/8)\nensures p > writePerm - 1/8\nensures acc(x, 1)\nfunc g(x *int, ghost p perm) {\n\tassert p + p > perm(p)\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1)\nrequires p < 2 * p\nrequires p > 1/2\nrequires acc(y, 1/2)\nensures 1/4 > p\nensures acc(x, 2 * p)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, noPerm)\nrequires p > 0\nensures acc(y, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nrequires acc(x, (3/2)/4)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 0)\nrequires acc(x, p + 1/8)\nensures acc(x, q)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 1/4\nrequires acc(y, 0)\nrequires acc(x, p)\nensures acc(y, noPerm)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p == 1 - p\nrequires acc(x, perm(p))\nrequires acc(x, 1/4)\nensures acc(x, q/2)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 0)\nrequires acc(x, perm(p))\nrequires acc(x, p/2)\nensures acc(x, 3/4)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p < 3/4\nrequires acc(y, (1/2)/4)\nrequires p > 0\nensures writePerm - 1/8 > p + p\nensures acc(y, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires 1/4 > p\nrequires acc(x, writePerm - 1/8)\nrequires acc(x, perm(p))\nrequires acc(x, 2 * p)\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p\nrequires acc(x, 2 * p)\nrequires acc(y, 1)\nensures acc(x, 1 - p)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p <= p + 1/8\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 1/2\nrequires acc(x, writePerm)\nensures 1/4 >= p\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p + p != perm(p)\nrequires p <= 1 - p\nrequires acc(x, (1/2)/4)\nrequires acc(x, 1/2)\nensures acc(x, 2 * p)\nensures p + p > 1\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/4)\nrequires acc(y, 2 * p)\nensures p > perm(1/2)\nensures p < 1/4 + 1/8\nfunc g(x *int, y *int, ghost p perm) {\n\t*x = 1\n\tm1 := *y\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 3/4\nrequires acc(x, 1)\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p >= noPerm\nrequires acc(x, p/2)\nrequires acc(x, (3/2)/4)\nensures 1/4 < p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:assertion_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires p > 1 - p\nensures acc(x, p)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, noPerm)\nrequires acc(x, noPerm)\nrequires acc(x, 1)\nensures acc(x, p + 1/8)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q > q - 1/4\nrequires acc(x, 0)\nrequires acc(x, 1/4)\nrequires acc(x, 1/4)\nensures acc(x, 1)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q != q/2\nrequires acc(y, 1/4)\nrequires acc(y, 1/2)\nensures acc(x, p + 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 11,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= writePerm - 1/8\nrequires acc(y, 1/2)\nrequires acc(x, 3/4)\nensures acc(x, 1/4)\nensures acc(x, writePerm)\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\t*x = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 10,
+   "kind": "assignment_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires p < 1 - p\nrequires p + p >= 1/4\nrequires p > 0\nrequires acc(x, perm(p))\nensures acc(x, writePerm - 1/8)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p <= perm(1/2 + 1/2)/2\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > q\nrequires acc(y, perm(1/2 + 1/2)/2)\nrequires q > 0\nrequires p > 0\nrequires 1/4 + 1/8 >= p + p\nensures acc(y, noPerm)\nensures acc(x, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= writePerm\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/2)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == int8(3)/int8(8)\nrequires p >= noPerm\nrequires acc(x, 1/2)\nrequires acc(x, 1/4)\nensures p <= 1/2\nensures acc(x, 1)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p + 1/8)\nrequires acc(x, p + 1/8)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, p/2)\nensures acc(x, 0)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nensures acc(x, 1/4 + 1/8)\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm - 1/8\nrequires p + p != int8(3)/int8(8)\nrequires acc(x, perm(p))\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 0)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p >= noPerm\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + q < perm(1/2)\nrequires acc(x, 1/2)\nensures acc(y, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > (3/2)/4\nrequires acc(y, perm(1/2 + 1/2)/2)\nrequires acc(x, p/2)\nrequires acc(y, perm(p))\nensures acc(x, noPerm)\nensures acc(x, perm(p))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 9,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p >= p\nrequires 1 < p\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, perm(1/2 + 1/2)/2)\nensures writePerm - 1/8 <= p\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p + 1/8\nrequires acc(x, perm(p))\nensures acc(x, (3/2)/4)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "counterexample",
+   "line": 6,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p - 1/4 < p\nrequires acc(x, (1/2)/4)\nrequires acc(x, 2 * q)\nrequires acc(x, 0)\nensures p > 0\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p\nrequires acc(x, p + 1/8)\nensures p + p > p - 1/4\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p/2)\nrequires acc(y, p + 1/8)\nrequires acc(x, 1/4)\nensures acc(y, 1/2)\nensures acc(y, perm(p))\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p + p > noPerm\nrequires q + q <= 1 - q\nrequires acc(y, 1)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\t*y = 1\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires perm(1/2 + 1/2)/2 < p\nrequires acc(x, p/2)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 5,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p\nrequires p <= 3/4\nrequires acc(x, (3/2)/4)\nrequires acc(x, 1/4)\nensures acc(x, writePerm)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p/2)\nrequires acc(x, writePerm - 1/8)\nensures acc(x, 1/2)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > writePerm - 1/8\nrequires q <= 2 * p\nrequires acc(y, noPerm)\nensures acc(y, p - 1/4)\nensures p < p/2\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 8,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > p - 1/4\nrequires acc(y, 0)\nrequires acc(x, 1/4 + 1/8)\nensures acc(y, p)\nensures p < p + 1/8\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "counterexample",
+   "line": 7,
+   "kind": "postcondition_error:permission_error"
+  },
+  {
+   "source": "package main\n\nrequires writePerm > p\nrequires p == 1/4\nrequires acc(x, perm(1/2))\nrequires acc(x, 1/2)\nensures acc(x, 2 * p)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\tassert p + p < 3/4\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, 1/4)\nensures acc(y, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != (1/2)/4\nrequires 1/4 + 1/8 > p\nrequires acc(x, noPerm)\nrequires acc(x, 1)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (3/2)/4)\nrequires p <= p\nrequires p == 1/4 + 1/8\nensures p <= p + 1/8\nensures p + p >= perm(1/2 + 1/2)/2\nfunc g(x *int, ghost p perm) {\n\tassert p <= 1/2\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires p > 0\nrequires perm(1/2 + 1/2)/2 <= p\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, p)\nrequires acc(x, perm(1/2))\nrequires acc(x, noPerm)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p - 1/4\nrequires p <= perm(p)\nrequires acc(y, 1/4)\nrequires acc(x, 3/4)\nrequires acc(y, (1/2)/4)\nensures acc(y, (3/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, p + 1/8)\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, perm(1/2))\nensures acc(x, 1/4)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tassert q == q\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(1/2 + 1/2)/2 == p\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 1/4 + 1/8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p <= 1/4 + 1/8\nrequires p > 0\nrequires acc(x, 3/4)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm) {\n\tassert p <= 1/2\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 2 * p\nrequires acc(x, noPerm)\nrequires acc(x, 0)\nrequires acc(x, perm(p))\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nensures p >= p\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= (1/2)/4\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(y, 1/2)\nrequires acc(x, p)\nensures acc(x, noPerm)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 0\nrequires 1 - p >= p\nrequires acc(x, 2 * p)\nrequires acc(y, perm(1/2 + 1/2)/2)\nensures acc(y, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p == int8(3)/int8(8)\nrequires p > (3/2)/4\nrequires acc(x, 1 - p)\nrequires acc(x, p - 1/4)\nrequires acc(x, 0)\nensures 1/2 != p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p - 1/4 <= p\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm - 1/8\nrequires acc(x, 0)\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm - 1/8\nrequires acc(x, perm(p))\nrequires acc(x, noPerm)\nrequires acc(x, 1/4)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, p)\nensures acc(x, noPerm)\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires q <= writePerm - 1/8\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires q > 0\nrequires p >= q\nensures acc(x, q/2)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tassert q + q > q\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < writePerm\nrequires acc(x, 1 - p)\nrequires acc(x, 0)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, (1/2)/4)\nensures acc(x, 1 - p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires q + p <= q - 1/4\nrequires q > 3/4\nrequires acc(y, 1)\nensures (3/2)/4 >= p\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/4)\nrequires acc(x, p + 1/8)\nrequires acc(x, 0)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 1\nrequires (3/2)/4 < p\nrequires acc(x, 1/2)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, 1/2)\nfunc g(x *int, ghost p perm) {\n\tassert p + p > 1/2\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p <= 1/4 + 1/8\nrequires p <= 1/4\nrequires acc(x, 1)\nrequires acc(x, 0)\nrequires acc(x, noPerm)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, noPerm)\nrequires acc(x, 1/4)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q + 1/8 >= q\nrequires q + p == writePerm\nrequires acc(x, q)\nrequires acc(x, perm(p))\nensures acc(x, p)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= p\nrequires p <= 3/4\nrequires acc(x, perm(p))\nrequires acc(y, 1)\nensures acc(y, 1 - p)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, 1)\nensures acc(y, int8(3)/int8(8))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > 3/4\nrequires acc(x, perm(p))\nrequires acc(x, 1 - p)\nensures acc(x, p - 1/4)\nfunc g(x *int, ghost p perm) {\n\tassert p != p - 1/4\n\tassert p >= p\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == perm(p)\nrequires p + p > 1/2\nrequires acc(x, writePerm)\nensures acc(x, (1/2)/4)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1/4)\nrequires p > 0\nrequires acc(x, p)\nrequires p < p + 1/8\nrequires acc(x, p + 1/8)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= 1/4\nrequires acc(x, (1/2)/4)\nrequires acc(x, 2 * p)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 2 * p\nrequires acc(x, p/2)\nrequires acc(x, perm(p))\nrequires acc(x, perm(p))\nensures acc(x, noPerm)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p - 1/4\nrequires p + p != noPerm\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, perm(p))\nrequires acc(y, (3/2)/4)\nensures p >= p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p < 1/4\nrequires p <= 1/4 + 1/8\nrequires acc(x, 1)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tassert p <= writePerm - 1/8\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p == 1/4\nrequires acc(y, p)\nensures p == p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, (3/2)/4)\nrequires acc(y, 3/4)\nrequires acc(x, 2 * p)\nensures p <= 1 - p\nfunc g(x *int, y *int, ghost p perm) {\n\t*y = 1\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, writePerm - 1/8)\nensures acc(x, noPerm)\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p <= int8(3)/int8(8)\nrequires acc(x, (1/2)/4)\nrequires acc(x, perm(1/2))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(p))\nrequires acc(x, 3/4)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p <= perm(1/2)\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q <= 2 * q\nrequires acc(x, perm(q))\nensures p >= p - 1/4\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires (1/2)/4 < p\nrequires p <= 1 - p\nrequires acc(x, p)\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, p)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p != (1/2)/4\nrequires acc(x, int8(3)/int8(8))\nrequires acc(y, perm(p))\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(p))\nensures acc(x, p/2)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p != p + 1/8\nrequires p == p\nrequires acc(x, int8(3)/int8(8))\nensures p/2 <= p\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, p/2)\nensures p + p > 0\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > (3/2)/4\nrequires p == 1 - p\nrequires acc(x, noPerm)\nrequires acc(x, perm(1/2))\nrequires acc(x, p/2)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, p/2)\nrequires acc(x, perm(1/2))\nrequires acc(x, 2 * q)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tassert q <= 1/2\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > writePerm - 1/8\nrequires acc(x, p)\nrequires acc(x, 1 - p)\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/2)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p <= 2 * p\nrequires p > q + 1/8\nrequires acc(x, 3/4)\nensures acc(x, 1/4 + 1/8)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, writePerm - 1/8)\nrequires acc(x, 2 * p)\nensures p + p >= 2 * p\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires perm(1/2 + 1/2)/2 <= p + p\nrequires p <= int8(3)/int8(8)\nrequires acc(x, (1/2)/4)\nrequires acc(x, perm(1/2))\nrequires acc(y, writePerm - 1/8)\nensures acc(y, p + 1/8)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 1/2)\nrequires acc(x, p)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 1/2\nrequires acc(x, 2 * p)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm) {\n\tassert p + p > perm(p)\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, perm(1/2))\nrequires acc(x, q + 1/8)\nensures acc(x, (3/2)/4)\nensures acc(x, q)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(y, int8(3)/int8(8))\nrequires acc(x, writePerm)\nrequires p > 0\nensures p - 1/4 != p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(y, (3/2)/4)\nrequires p > noPerm\nrequires acc(y, p)\nrequires p < (3/2)/4\nensures p <= (3/2)/4\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2))\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= perm(p)\nrequires acc(x, writePerm)\nrequires acc(y, 1/4)\nensures p != noPerm\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1)\nrequires p == 1/4\nrequires acc(y, p)\nrequires p + p <= 1/2\nrequires acc(y, p + 1/8)\nrequires p > 0\nensures acc(y, 0)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, (1/2)/4)\nensures perm(p) <= p + p\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p > noPerm\nrequires p <= 1\nrequires acc(x, 1 - p)\nrequires acc(x, 1 - p)\nrequires acc(x, p)\nensures acc(x, p/2)\nfunc g(x *int, ghost p perm) {\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, p/2)\nrequires acc(x, perm(1/2))\nrequires acc(y, 1/2)\nensures acc(x, p)\nensures acc(y, 1/2)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(1/2) >= p\nrequires acc(x, 1/2)\nrequires acc(x, 1 - p)\nensures acc(x, p + 1/8)\nfunc g(x *int, ghost p perm) {\n\tassert p <= perm(1/2)\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, perm(1/2))\nrequires acc(x, int8(3)/int8(8))\nrequires p <= perm(1/2)\nrequires p > 0\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, writePerm - 1/8)\nrequires acc(y, p/2)\nrequires acc(x, writePerm)\nensures acc(y, p/2)\nfunc g(x *int, y *int, ghost p perm) {\n\tassert p >= perm(p)\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p + 1/8\nrequires writePerm - 1/8 > p + p\nrequires acc(x, int8(3)/int8(8))\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n\tassert 1 - p >= p\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(y, perm(1/2 + 1/2)/2)\nrequires acc(x, 3/4)\nrequires acc(x, (3/2)/4)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *y\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(y, 1/4)\nrequires acc(x, (3/2)/4)\nensures acc(x, 1/4)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, 3/4)\nrequires acc(x, p)\nrequires acc(x, perm(q))\nensures acc(x, (3/2)/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 1)\nrequires acc(y, 1/4)\nrequires acc(y, int8(3)/int8(8))\nensures acc(y, 1/4 + 1/8)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p == perm(1/2)\nrequires acc(x, p + 1/8)\nensures acc(x, 0)\nensures acc(x, int8(3)/int8(8))\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= perm(1/2)\nrequires p == perm(1/2)\nrequires acc(x, 2 * p)\nensures acc(x, writePerm - 1/8)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p <= 1/4\nrequires acc(x, perm(1/2))\nrequires acc(x, 1/2)\nensures acc(x, int8(3)/int8(8))\nensures p <= writePerm\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires perm(1/2 + 1/2)/2 >= p\nrequires acc(x, p + 1/8)\nrequires acc(x, 1/4 + 1/8)\nensures p < 1\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != 0\nrequires acc(x, 2 * p)\nrequires acc(x, (3/2)/4)\nrequires acc(x, (1/2)/4)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires acc(x, noPerm)\nrequires acc(x, (1/2)/4)\nrequires acc(x, int8(3)/int8(8))\nrequires q + q <= 3/4\nrequires p >= p\nensures writePerm - 1/8 >= q + q\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires writePerm <= p\nrequires acc(x, writePerm)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tassert p > int8(3)/int8(8)\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires p > 0\nensures acc(x, 1/2)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires q > 0\nrequires p > 0\nrequires q + p <= q + 1/8\nrequires acc(y, 1/2)\nrequires acc(x, 1/4 + 1/8)\nensures acc(x, perm(1/2))\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n\tm0 := *y\n\tassert writePerm > p\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires p > 0\nrequires acc(x, 2 * p)\nrequires acc(x, p)\nensures p < perm(1/2 + 1/2)/2\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires q == 1 - p\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, noPerm)\nrequires acc(x, perm(1/2 + 1/2)/2)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\t*x = 1\n\t*x = 1\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p <= 1/4 + 1/8\nrequires p <= (3/2)/4\nrequires acc(x, perm(p))\nrequires acc(x, (3/2)/4)\nrequires acc(x, 1/2)\nensures acc(x, perm(1/2))\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n\tassert p != p + 1/8\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p < 1 - p\nrequires acc(x, 1)\nensures acc(x, noPerm)\nfunc g(x *int, ghost p perm) {\n\tassert p > p - 1/4\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, perm(1/2))\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p > 1/4\nrequires acc(x, perm(1/2))\nensures acc(x, (1/2)/4)\nensures acc(x, 1/4)\nfunc g(x *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires 1 - q < p + p\nrequires p + p > int8(3)/int8(8)\nrequires acc(x, 1/2)\nrequires acc(x, 2 * p)\nensures acc(x, perm(p))\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires q > 0\nrequires p >= perm(1/2)\nrequires p > q + 1/8\nrequires acc(x, q/2)\nensures acc(x, 0)\nfunc g(x *int, ghost p perm, ghost q perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p != p/2\nrequires p <= 1\nrequires acc(x, int8(3)/int8(8))\nrequires acc(x, 1/4 + 1/8)\nrequires acc(x, p/2)\nensures acc(x, perm(1/2 + 1/2)/2)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, writePerm - 1/8)\nrequires acc(y, 1/4 + 1/8)\nrequires acc(x, (1/2)/4)\nensures acc(x, (1/2)/4)\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p > 1 - p\nrequires p + p != p + 1/8\nrequires acc(x, p - 1/4)\nrequires acc(x, p - 1/4)\nensures p + p == 2 * p\nfunc g(x *int, y *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires acc(x, 2 * p)\nensures acc(x, p)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tassert p > p/2\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires acc(x, 0)\nrequires p == perm(p)\nrequires acc(x, 1/2)\nensures acc(x, perm(1/2))\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p + p <= perm(1/2 + 1/2)/2\nrequires acc(y, 1/2)\nrequires acc(x, perm(1/2 + 1/2)/2)\nrequires acc(x, perm(1/2))\nensures acc(y, p)\nfunc g(x *int, y *int, ghost p perm) {\n\tm0 := *y\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires q > 1 - q\nrequires acc(y, 3/4)\nrequires p > 0\nrequires q > 0\nrequires acc(y, 0)\nensures acc(y, int8(3)/int8(8))\nensures acc(y, noPerm)\nfunc g(x *int, y *int, ghost p perm, ghost q perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires (1/2)/4 == p + p\nrequires 1 >= p\nrequires acc(x, 3/4)\nensures acc(x, 2 * p)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= 1/4 + 1/8\nrequires acc(x, (3/2)/4)\nrequires acc(x, 3/4)\nrequires acc(x, 0)\nensures acc(x, 1/4)\nensures acc(x, 3/4)\nfunc g(x *int, ghost p perm) {\n}\n",
+   "verdict": "proved"
+  },
+  {
+   "source": "package main\n\nrequires p > 0\nrequires p >= p - 1/4\nrequires acc(x, perm(p))\nrequires acc(x, (1/2)/4)\nrequires acc(x, writePerm - 1/8)\nensures p != int8(3)/int8(8)\nfunc g(x *int, ghost p perm) {\n\tm0 := *x\n\tm1 := *x\n}\n",
+   "verdict": "proved"
+  }
+ ]
+}
