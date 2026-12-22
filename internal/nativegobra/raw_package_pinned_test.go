@@ -134,3 +134,36 @@ func TestPinnedPackageRowsDecideAsAnnotated(t *testing.T) {
 		}
 	}
 }
+
+// A call of a name that no package defines is a type error at the call, as
+// Gobra reports it. Only a predeclared name, a conversion or a builtin, makes
+// a function outside the fragment instead.
+func TestPackageUndefinedCalleeIsATypeError(t *testing.T) {
+	_, err := front.LoadGobraPackage([]front.PackageSource{{Name: "a.gobra", Src: []byte("package pkg\n\nfunc foo() {\n\tvar x int\n\tx = bar()\n\tassert x == 1\n}\n")}}, front.PackageOptions{})
+	var typed *front.RawTypeErrors
+	if !errors.As(err, &typed) {
+		t.Fatalf("want type errors, got %v", err)
+	}
+	var got []string
+	for _, d := range typed.Diagnostics() {
+		got = append(got, filepath.Base(d.Position.Filename)+":"+strconv.Itoa(d.Position.Line)+" "+d.Message)
+	}
+	if want := []string{"a.gobra:5 undefined: bar"}; !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+// A conversion is outside the fragment: the function is undecided, never
+// refuted and never proved.
+func TestPackageConversionIsOutsideTheFragment(t *testing.T) {
+	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "a.gobra", Src: []byte("package pkg\n\nfunc foo() {\n\tvar x int\n\tx = int8(7)\n\tassert x == 7\n}\n\nfunc ok() {\n\tassert 1 == 1\n}\n")}}, front.PackageOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Outside) != 1 || p.Outside[0].Name != "pkg.foo" || len(p.Functions) != 1 || p.Functions[0].Name != "pkg.ok" {
+		t.Fatalf("outside %+v, functions %+v", p.Outside, p.Functions)
+	}
+	if out := nativegobra.NewProver(p.Functions).Prove(context.Background(), "pkg.ok"); out.Status != "proved" {
+		t.Fatalf("ok: %s %s", out.Status, out.Reason)
+	}
+}

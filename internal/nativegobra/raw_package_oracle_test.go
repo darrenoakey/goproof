@@ -93,7 +93,7 @@ func TestGeneratedPackageProgramsAgreeWithOracle(t *testing.T) {
 			case err != nil:
 				t.Fatalf("load: %v", err)
 			default:
-				status, kinds = map[string]string{}, map[string]string{}
+				status, kinds = map[string]string{}, map[string]string{} // kinds: Gobra's id of each refutation
 				functions = map[string]string{}
 				for _, f := range p.Functions {
 					functions[f.Name] = filepath.Base(f.Position.Filename)
@@ -102,8 +102,8 @@ func TestGeneratedPackageProgramsAgreeWithOracle(t *testing.T) {
 				for _, f := range p.Functions {
 					out := prover.Prove(context.Background(), f.Name)
 					status[f.Name] = oracleStatus(out.Status)
-					if out.Status != "proved" {
-						kinds[f.Name] = out.Reason
+					if out.Status == "counterexample" || out.Status == "abstract-counterexample" {
+						kinds[f.Name] = nativegobra.GobraError(out)
 					}
 				}
 			}
@@ -130,8 +130,17 @@ func TestGeneratedPackageProgramsAgreeWithOracle(t *testing.T) {
 				if !ok || got != want.Status {
 					t.Fatalf("function %s: %s, want %s (all: %v)", name, got, want.Status, status)
 				}
-				if want.Status == "refuted" && nativegobra.GobraError(nativegobra.Outcome{Status: "counterexample", Reason: kinds[name]}) != want.Kind && !strings.HasSuffix(want.Kind, kinds[name]) {
-					t.Fatalf("function %s: kind %q, want %q", name, kinds[name], want.Kind)
+				if want.Status == "refuted" {
+					if kind, ok := func() (string, bool) {
+						for k, v := range kinds {
+							if strings.HasSuffix(k, "."+name) || k == name {
+								return v, true
+							}
+						}
+						return "", false
+					}(); !ok || kind != want.Kind {
+						t.Fatalf("function %s: Gobra error id %q, want exactly %q", name, kind, want.Kind)
+					}
 				}
 			}
 			// exit, as the oracle computes it: 1 for a type error or a refutation,
