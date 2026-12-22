@@ -26,13 +26,19 @@ Read from Gobra's desugaring at the pinned commit and Viper's control flow graph
 - Code after a jump never runs, and what it assigns is not forgotten.
 - `/` truncates towards zero, and `%` takes the sign of the left operand.
 
-Open question: whether a variable that is assigned only on a path out of a loop
-is forgotten. Viper's sources did not settle it. The oracle uses no program whose
-outcome depends on it, and an implementation should refuse or forget.
+A variable that is assigned only on a path out of a loop **is** forgotten. This
+was open when the corpus was pinned. The versions Gobra pins settle it (silver
+`f02e7010`, silicon `6b540aa4`): `CfgGenerator` puts every block between the loop
+head and the label after the loop inside the loop, and `writtenVars` visits each
+one it can reach. No edge reaches code after a jump.
 
-Five files have `decreases` measures. The oracle ignores them. Matching those
-files needs a termination check, or a stated reason why none is needed; it must
-not be dropped in silence.
+`decreases`, from the termination plugin of the same version:
+
+- A loop measure is evaluated when an iteration starts. When the iteration ends,
+  which `continue` also does, and the condition still holds, the measure must be
+  smaller and its old value at least zero. This comes before the invariants.
+- A jump out of a loop skips the check of the loop it leaves.
+- In a function with `decreases`, every loop that is entered needs a measure.
 
 ## Oracle
 
@@ -49,3 +55,8 @@ itself and runs it over sets of concrete states.
 - The programs were also translated to Go and run. No run broke an assertion the
   oracle calls verified. One verified program never ends for one input, which its
   contract allows: without `decreases`, only partial correctness is claimed.
+
+`oracle/termination_oracle.py` adds the rule for `decreases` and agrees with the
+five files that use it. `oracle/termination_oracle.json` has 130 programs: 50
+verified, 60 where a measure can fail, 20 that fail otherwise. Every verified one
+whose loops all have a measure was also run, and ended.
