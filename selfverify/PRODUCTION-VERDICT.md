@@ -32,12 +32,9 @@ verifier ("unsupported import", "unsupported parameter of type string"). The
 sound design keeps the guard package import-free and provable, and moves the
 one-line mapping to the real call site, where the real `solver.Status` lives.
 
-**The mapping is the trust boundary, stated exactly:** `solverOutcome`
-(`prove.go`) maps `solver.UNSAT→Discharged`, `solver.SAT→Refuted`, and
-anything else→`Undecided`. An unrecognised status can never pass. This
-mapping is reviewable at the call site but is **not machine-checked**; it is
-outside the verified subset. It is the one unproved link between the proved
-predicate and the real solver.
+**The mapping is now proved separately.** See `PRODUCTION-STATUS.md`: the
+decision is `guard.SolverOutcome`, and only two equality tests against the
+real solver constants remain outside the proof.
 
 ## Three proofs under ONE frozen contract
 
@@ -71,6 +68,11 @@ This regression predates the verdict edit; the verdict edit merely surfaced it
 by running the first full replay since. Final: **frozen 25/25, expanded 6/6,
 arrays 1/6** — all unchanged from their prior verified values.
 
+**Correction:** that dispatch fix was incomplete. The corpora were restored,
+but a scalar `=` still claimed the array-local lane, so
+`TestRawMathematicalArraySymbolicReadControls` failed at this commit.
+`PRODUCTION-STATUS.md` records the repair.
+
 ## What this does and does not establish
 
 **Established:** the production verdict guard satisfies its contract; the two
@@ -79,8 +81,7 @@ guard is genuinely wired into the goal loop; and the core-path edit changed
 no verdict on any pinned corpus.
 
 **Not established:** the guard is proved, but **the goal loop that calls it
-is not.** The contract covers `GoalDecision`, not `prove.go`. The
-`solverOutcome` mapping is the named unproved link. The SAT backend, encoders,
+is not.** The contract covers `GoalDecision`, not `prove.go`. The status mapping is covered by `PRODUCTION-STATUS.md`. The SAT backend, encoders,
 extractor, contract semantics and verdict plumbing remain trusted (see
 `AUDIT-MATRIX.md`). No independent checker was used.
 

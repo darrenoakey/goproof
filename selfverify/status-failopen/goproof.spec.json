@@ -1,0 +1,27 @@
+{
+  "package": "guard",
+  "requirements": "REQUIREMENTS.md",
+  "requirements_sha256": "0e4ead5b19a19fc66362ad57140330bb3e35a2ac3d950bc847d58a075f717127",
+  "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "obligations": [
+    {
+      "id": "GUARD-RESULT-INDEX",
+      "func": "ResultIndex",
+      "requirement": "GUARD-RESULT-INDEX",
+      "contract_sha256": "c69227d5492e772988fa2c4d3ac5d2ca106291014d2ccecd9b632cb7630555c1"
+    },
+    {
+      "id": "GUARD-VERDICT-DISCHARGED",
+      "func": "GoalDecision",
+      "requirement": "GUARD-VERDICT-DISCHARGED",
+      "contract_sha256": "29bd89f1ed0d9c6d8e396d47068fec11fa2ad37557cab0d547e6b48f7f583ba1"
+    },
+    {
+      "id": "GUARD-STATUS-MAPPING",
+      "func": "SolverOutcome",
+      "requirement": "GUARD-STATUS-MAPPING",
+      "contract_sha256": "3fa13615f906b9245d307ff8ad165601d8f98f87bd46e300fd2dd6d44e2cdc5a"
+    }
+  ],
+  "assumptions": []
+}

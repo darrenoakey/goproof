@@ -19,41 +19,20 @@ import (
 // arrays and pointwise permissions are refused here; the ownership rows of
 // the pinned matrix stay for a dedicated permission lane.
 func rawArrayLocalStart(ts []rawToken) bool {
-	arrayType := false
-	for i := 0; i+3 < len(ts); i++ {
-		if ts[i].tok == token.LBRACK && ts[i+1].tok == token.INT && ts[i+2].tok == token.RBRACK && ts[i+3].tok == token.IDENT && ts[i+3].lit == "int" {
-			arrayType = true
-		}
-	}
-	if !arrayType {
-		return false
-	}
+	arrays := arrayNames(ts)
 	for i, t := range ts {
 		switch {
 		case t.tok == token.ILLEGAL, t.tok == token.IDENT && gobraReservedWord(t.lit):
 			return false
 		case t.tok == token.VAR:
 			return true
-		case t.tok == token.IDENT && (t.lit == "requires" || t.lit == "ensures"):
-			// A contract clause alone must NOT select this lane: a file whose
-			// only array use is a symbolic read (`n := a[i]`) may carry a
-			// `requires` and still belong to the mathematical array lane.
-			// Defer the decision; only an array binding or store below
-			// claims the file.
-			continue
-		case t.tok == token.ASSIGN:
-			// A plain `=` store (`a[0] = 1`, `x = a`) is a local-lane
-			// operation: it writes a by-value array the lane owns.
-			return true
-		case t.tok == token.DEFINE:
-			// A `:=` claims this lane only when it binds a WHOLE array
-			// (`x := a` or `x := [N]int{...}`). A define from a cell read
-			// (`n := a[i]`, including a parenthesized literal being indexed)
-			// is a symbolic read, which the mathematical array lane proves;
-			// claiming it here would route it away from the lane that
-			// handles it. The distinction is the operator: `=` is a store
-			// (this lane), `:=` reading a cell is the math lane.
-			if definesWholeArray(ts, i) {
+		case t.tok == token.ASSIGN && i > 0 && ts[i-1].tok == token.RBRACK:
+			return true // a cell store writes a by-value array this lane owns
+		case t.tok == token.ASSIGN, t.tok == token.DEFINE:
+			// Only a whole-array value claims the lane. A scalar assignment
+			// (`r = 0`) or a cell read (`n := a[i]`) belongs to the
+			// mathematical array lane, as does a contract clause alone.
+			if wholeArrayValue(ts, i+1, arrays) {
 				return true
 			}
 		}
@@ -61,29 +40,53 @@ func rawArrayLocalStart(ts []rawToken) bool {
 	return false
 }
 
-// definesWholeArray reports whether the `:=` at ts[i] is followed by an array
-// value: an array-literal type `[N]int{...}` or a bare name that is not
-// immediately indexed. A following `[` that is a constant index means a cell
-// read, not an array binding. Indexing the slice directly avoids comparing
-// position structs, which is fragile when two tokens share an offset.
-func definesWholeArray(ts []rawToken, i int) bool {
-	if i+1 >= len(ts) {
+// arrayTypeAt reports whether `[N]int` starts at ts[i].
+func arrayTypeAt(ts []rawToken, i int) bool {
+	return i+3 < len(ts) && ts[i].tok == token.LBRACK && ts[i+1].tok == token.INT && ts[i+2].tok == token.RBRACK && ts[i+3].tok == token.IDENT && ts[i+3].lit == "int"
+}
+
+// arrayNames collects the names a source declares with a fixed array type
+// (`a [2]int`, `a, b [2]int`). Locals bound by `:=` need no entry: binding a
+// whole array already claims the lane.
+func arrayNames(ts []rawToken) map[string]bool {
+	names := make(map[string]bool)
+	for i := range ts {
+		if !arrayTypeAt(ts, i) {
+			continue
+		}
+		for j := i - 1; j >= 0 && ts[j].tok == token.IDENT; j -= 2 {
+			names[ts[j].lit] = true
+			if j == 0 || ts[j-1].tok != token.COMMA {
+				break
+			}
+		}
+	}
+	return names
+}
+
+// wholeArrayValue reports whether the expression at ts[i] is an array value,
+// an `[N]int{...}` literal or a declared array name, and not a cell of one.
+func wholeArrayValue(ts []rawToken, i int, arrays map[string]bool) bool {
+	if i >= len(ts) {
 		return false
 	}
-	next := ts[i+1]
-	// `[N]int{...}` literal: `[` then INT then `]`.
-	if next.tok == token.LBRACK {
-		return i+3 < len(ts) && ts[i+2].tok == token.RBRACK
-	}
-	if next.tok != token.IDENT {
+	end := i
+	if arrayTypeAt(ts, i) {
+		end = i + 4
+		for depth := 0; end < len(ts); end++ {
+			if ts[end].tok == token.LBRACE {
+				depth++
+			} else if ts[end].tok == token.RBRACE {
+				depth--
+			}
+			if depth == 0 {
+				break
+			}
+		}
+	} else if ts[i].tok != token.IDENT || !arrays[ts[i].lit] {
 		return false
 	}
-	// A bare name is a whole-array binding unless it is indexed straight
-	// away (`a[i]`), which is a cell read.
-	if i+2 < len(ts) && ts[i+2].tok == token.LBRACK {
-		return false
-	}
-	return true
+	return end+1 >= len(ts) || ts[end+1].tok != token.LBRACK
 }
 
 const maxLocalArray = 1024

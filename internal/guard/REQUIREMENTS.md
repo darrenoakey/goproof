@@ -18,9 +18,24 @@ limit, or error) must NOT count as a proof. The solver's `Status` is a string
 whose only values are `SAT`, `UNSAT` and `Unknown` (the zero value); there is
 no negative or out-of-range status, so the contract is stated over exactly
 those three. The native frontend's verified subset admits only the `time`
-import, so the proved predicate takes a plain three-value domain and the
-production caller maps the real `solver.Status` into it. That mapping
-(`solverOutcome`, in the verifier's own `prove.go`) is the trust boundary
-this slice does not machine-check; an unrecognised status maps to Undecided
-and can never pass. The verifier reports "proved" only when every goal is discharged,
+import, so the proved predicate takes a plain three-value domain. The real
+`solver.Status` is mapped into it by `GUARD-STATUS-MAPPING` below.
+The verifier reports "proved" only when every goal is discharged,
 so this predicate is the gate that keeps unknown/unsupported from passing.
+
+# GUARD-STATUS-MAPPING
+
+The solver's `Status` must be mapped into the verdict domain without ever
+turning a non-proof into a proof. `SolverOutcome` receives whether the status
+equals `UNSAT` and whether it equals `SAT`.
+
+Properties:
+- `UNSAT` alone maps to Discharged.
+- `SAT` alone maps to Refuted, distinct from both other outcomes.
+- neither (Unknown or any unrecognised status) maps to Undecided.
+- both at once is contradictory and maps to Undecided.
+
+The two equality tests against the real solver constants are made by
+`solverOutcome` in `internal/nativegobra/prove.go`. They are outside the
+verified subset (strings, imports) and are covered by a regression test, not
+by this proof.
