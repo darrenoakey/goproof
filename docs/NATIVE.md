@@ -120,6 +120,15 @@ as a concrete counterexample. The native manifest still registers and pins all
 contracts, including helper contracts. The same call mechanism applies to the
 raw Boolean and checked-integer fixture subsets. See the [scalar call compatibility matrix](parity-fixtures/modular-calls.md).
 
+## Check one Gobra file
+
+This development branch adds `goproof-native raw FILE.gobra`. It verifies one
+unmodified Gobra file, without a manifest. Integers are unbounded unless
+`-overflow` is given or the file asks for it. Exit status 0 means that every
+function was proved, 1 that something was refuted or ill-typed, and 2 that
+nothing was established. Options it does not have are refused, never ignored. Most Gobra
+features are still unsupported. See [the contract](raw-cli/CONTRACT.md).
+
 ## Compare proof to tests
 
 Run `go test ./...` in `examples/native-ranking`: tests cover the listed

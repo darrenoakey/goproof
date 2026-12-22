@@ -26,8 +26,8 @@ var jumpTokens = map[token.Token]bool{
 
 var jumpClauses = map[string]bool{"requires": true, "ensures": true, "invariant": true, "decreases": true, "assert": true}
 
-// rawJumpStart selects files of this shape alone. Boolean loops that use none
-// of it stay with the lane that already decides them.
+// rawJumpStart selects files of this shape alone, also those without a loop.
+// Boolean loops that use none of it stay with the lane that already decides them.
 func rawJumpStart(ts []rawToken) bool {
 	loops, jumps, own := false, false, false
 	for i, t := range ts {
@@ -46,7 +46,7 @@ func rawJumpStart(ts []rawToken) bool {
 			own = own || t.lit == "invariant" || t.lit == "int"
 		}
 	}
-	return loops && own || jumps && !loops || slices.ContainsFunc(ts, func(t rawToken) bool { return t.tok == token.COLON })
+	return own || jumps && !loops
 }
 
 // rawJumps reports what no earlier lane gives its full meaning: a jump, a label

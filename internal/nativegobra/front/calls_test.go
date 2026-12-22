@@ -38,7 +38,7 @@ func TestUnsupportedRawCallableSyntax(t *testing.T) {
 		"callee without ensures":   "ensures r\nfunc F() (r bool) { return G() }\nfunc G() (r bool) { assert true; return true }",
 		"effectful pure modifier":  "ensures r\npure func F() (r bool) { r = true; return r }",
 		"discarded result":         "ensures r\nfunc F() (r bool) { G(); return r }\nensures r\nfunc G() (r bool) { return true }",
-		"non-Boolean type":         "ensures r\nfunc F(x int) (r bool) { return true }",
+		"non-scalar type":          "ensures r\nfunc F(x string) (r bool) { return true }",
 		"ordinary call in ensures": "ensures G()\nfunc F() (r bool) { return true }\nensures r\nfunc G() (r bool) { return true }",
 	}
 	for name, src := range cases {

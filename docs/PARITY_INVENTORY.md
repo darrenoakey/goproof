@@ -29,10 +29,10 @@ where upstream has three.
 
 ## Behaviour outside the regression files
 
-**The command does not read `.gobra` files.** `goproof-native` proves annotated Go
-packages with a locked manifest. The loader behind the four suites is reached
-only by the test tool `goproof-parity`. A matched row therefore shows that the
-verifier core handles the source, not that a user can run it.
+**At the time of the survey the command did not read `.gobra` files.** It proved
+annotated Go packages with a locked manifest, and only the test tool
+`goproof-parity` reached the raw loader. Since then `goproof-native raw` verifies
+one Gobra file; `raw-cli/CONTRACT.md` states what it does.
 
 Measured with the built command:
 
@@ -72,8 +72,9 @@ Integer loops with `if`, `break`, `continue` and labels were chosen, as ordinary
 Go that needs no new type, heap or ghost feature. They are now supported; see
 `parity-loops/README.md`. A second survey with the same files and method gives
 71 matches instead of 52. The 19 new ones are exactly that corpus, no earlier
-match was lost, and no file that upstream rejects was proved. The tables here
-are from the first survey. The larger families are further away:
+match was lost, and no file that upstream rejects was proved. A third, after plain
+`int` functions without a loop were admitted, gives 75. The tables here are from
+the first survey. The larger families are further away:
 sequences, sets and multisets account for the most refused files but have no Go
 counterpart, and imports need multi-package loading.
 

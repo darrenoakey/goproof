@@ -280,7 +280,7 @@ func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []fun
 				accounted = true
 				break
 			}
-			if actual.Verdict != counterexample && sliceLoopDiagnostic(actual) == "" || len(actual.Parameters)+len(actual.AbstractModel) == 0 {
+			if actual.Verdict != counterexample && !refutedLoopState(actual) || len(actual.Parameters)+len(actual.AbstractModel) == 0 {
 				continue
 			}
 			for _, d := range r.Diagnostics {
@@ -378,101 +378,30 @@ func referenceKindMatches(want, got string) bool {
 		want == "invariant_preservation_error" && got == "invariant_preservation_error:assertion_error"
 }
 
-// permissionDiagnostics maps the permission lanes' exact failure reasons
-// to Gobra's. A reason missing here matches nothing.
-var permissionDiagnostics = map[string]string{
-	"assertion: record field read requires positive permission":  "assert_error:permission_error",
-	"assignment: record field read requires positive permission": "assignment_error:permission_error",
-	"record field write requires full permission":                "assignment_error:permission_error",
-	"contract is not well-formed: division by zero":              "contract_not_well_formed:division_by_zero",
-	"contract is not well-formed: negative permission":           "contract_not_well_formed:negative_permission_error",
-	"heap read needs positive permission":                        "assignment_error:permission_error",
-	"heap write needs full permission":                           "assignment_error:permission_error",
-	"permission postcondition acc exceeds held permission":       "postcondition_error:permission_error",
-	"loop invariant is not established":                          "invariant_establishment_error:assertion_error",
-	"loop invariant is not preserved":                            "invariant_preservation_error:assertion_error",
-	"loop measure may not decrease":                              "loop_termination_error",
-	"loop function postcondition":                                "postcondition_error:assertion_error",
-	"slice contract is not well-formed: permission":              "contract_not_well_formed:permission_error",
-	"slice invariant is not well-formed: permission":             "invariant_not_well_formed:permission_error",
-	"slice invariant is not established":                         "invariant_establishment_error:assertion_error",
-	"slice invariant is not established: permission":             "invariant_establishment_error:permission_error",
-	"slice invariant is not preserved":                           "invariant_preservation_error:assertion_error",
-	"slice invariant is not preserved: permission":               "invariant_preservation_error:permission_error",
-	"slice access needs permission":                              "assignment_error:permission_error",
-	"slice assertion: permission":                                "assert_error:permission_error",
-	"slice call precondition":                                    "precondition_error:assertion_error",
-	"slice call precondition: permission":                        "precondition_error:permission_error",
-	"slice postcondition":                                        "postcondition_error:assertion_error",
-	"slice postcondition: permission":                            "postcondition_error:permission_error",
-	"permission postcondition":                                   "postcondition_error:assertion_error",
-}
-
-// sliceLoopDiagnostic names a failure met from an arbitrary loop state, which is
-// what Gobra checks. The solution was replayed, but it is not an execution.
-func sliceLoopDiagnostic(got functionResult) string {
-	if got.Verdict != abstractCounterexample || got.AbstractModelKind != "gobra-slice-loop" && got.AbstractModelKind != "gobra-loop-state" || len(got.AbstractModel) == 0 {
-		return ""
+// actualDiagnostic is Gobra's error id for a result, or "".
+func actualDiagnostic(got functionResult) string {
+	if got.Verdict == abstractCounterexample && len(got.AbstractModel) == 0 && got.Reason != "assertion" {
+		return "" // no witness to compare; a reference match asks for more than a verdict
 	}
-	if got.Reason == "assertion" {
-		return "assert_error:assertion_error"
-	}
-	return permissionDiagnostics[got.Reason]
+	return nativegobra.GobraError(nativegobra.Outcome{Status: got.Verdict, Reason: got.Reason, Callee: got.Callee, Parameters: got.Parameters, AbstractModel: got.AbstractModel, AbstractModelKind: got.AbstractModelKind})
 }
 
-func permissionKind(kind string) bool {
-	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "invariant_not_well_formed:permission_error" || kind == "invariant_preservation_error" || kind == "assignment_error" || kind == "postcondition_error"
-}
-
+// referenceDiagnostic accepts two loop models only under the flags of the
+// reference that they were made for.
 func referenceDiagnostic(r *reference, got functionResult) string {
-	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-array-search-exit" {
-		if len(r.Flags) != 0 || got.Reason != "assertion" || len(got.Parameters) != 0 || got.Callee != "" || len(got.AbstractModel) < 3 {
-			return ""
-		}
-		return "assert_error:assertion_error"
-	}
-	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-checked-loop-head" {
-		if !slices.Contains(r.Flags, "--overflow") || len(got.Parameters) != 0 || len(got.AbstractModel) == 0 || got.Callee != "" || !strings.HasPrefix(got.Reason, "integer overflow:") {
-			return ""
-		}
-		for _, p := range got.AbstractModel {
-			if strings.Contains(p.Name, "#") && p.Value != "" {
-				return "integer_overflow_error"
-			}
-		}
+	if got.Verdict == abstractCounterexample &&
+		(got.AbstractModelKind == "gobra-array-search-exit" && len(r.Flags) != 0 || got.AbstractModelKind == "gobra-checked-loop-head" && !slices.Contains(r.Flags, "--overflow")) {
 		return ""
 	}
 	return actualDiagnostic(got)
 }
 
-func actualDiagnostic(got functionResult) string {
-	if kind := sliceLoopDiagnostic(got); kind != "" {
-		return kind
-	}
-	if got.Verdict == counterexample && (got.AbstractModelKind == "heap-mathematical" || got.AbstractModelKind == "mathematical") {
-		if kind := permissionDiagnostics[got.Reason]; kind != "" {
-			return kind
-		}
-	}
-	if got.Verdict == counterexample && got.Reason == "raw array assignment: index exceeds length" && got.AbstractModelKind == "mathematical" && len(got.AbstractModel) > 0 && len(got.Parameters) == 0 {
-		return "assignment_error:seq_index_exceeds_length_error"
-	}
-	if got.Verdict == abstractCounterexample && got.Reason != "assertion" {
-		return ""
-	}
-	if got.Callee != "" {
-		return "precondition_error"
-	}
-	if got.Reason == "shift count may be negative" && got.Verdict == counterexample {
-		return "shift_precondition_error"
-	}
-	if got.Reason == "assertion" {
-		return "assert_error:assertion_error"
-	}
-	if strings.HasPrefix(got.Reason, "integer overflow:") || strings.HasPrefix(got.Reason, "heap integer overflow:") {
-		return "integer_overflow_error"
-	}
-	return ""
+func refutedLoopState(got functionResult) bool {
+	return got.Verdict == abstractCounterexample && (got.AbstractModelKind == "gobra-slice-loop" || got.AbstractModelKind == "gobra-loop-state") && actualDiagnostic(got) != ""
+}
+
+func permissionKind(kind string) bool {
+	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "invariant_not_well_formed:permission_error" || kind == "invariant_preservation_error" || kind == "assignment_error" || kind == "postcondition_error"
 }
 
 // Compare exact multisets of diagnostics. The older reference metadata can

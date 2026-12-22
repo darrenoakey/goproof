@@ -38,7 +38,8 @@ type RawOptions struct {
 }
 
 // LoadGobraSnapshot adds checked scalar integers to the raw Boolean subset.
-// It does not implement Gobra's default *unchecked* integer semantics.
+// Without Overflow integers are unbounded, as in Gobra; each lane that reads them
+// says so, and refuses what it cannot decide exactly.
 func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, error) {
 	if options.Int32 && !options.Overflow {
 		return nil, fmt.Errorf("native front: raw --int32 requires --overflow")
@@ -60,8 +61,8 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	}
 	if !options.Overflow && rawJumpStart(ts) {
 		if !rawJumps(ts) {
-			// Loops without a jump or a measure stay with an earlier lane if one
-			// accepts them, so that what it decides does not change.
+			// Code without a jump or a measure stays with an earlier lane if one
+			// accepts it, so that what it decides does not change.
 			p, err := loadGobraTokens(name, src, ts, options, width, arch)
 			var typed *RawTypeErrors
 			if err == nil || errors.As(err, &typed) {

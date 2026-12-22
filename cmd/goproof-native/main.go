@@ -3,6 +3,7 @@
 //	goproof-native [check] [flags]   prove the locked obligations of -dir PKG
 //	goproof-native gate [flags]      go build the proved snapshot and prove it concurrently
 //	goproof-native lock [flags]      pin the contracts of -dir PKG (not a proof)
+//	goproof-native raw [flags] FILE  prove one unmodified .gobra file
 //
 // There is no JVM, Gobra, Viper or Z3 backend and no fallback to one.
 package main
@@ -78,6 +79,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	command := "check"
 	if len(args) > 0 {
 		switch args[0] {
+		case "raw":
+			return runRaw(args[1:], stdout, stderr)
 		case "check", "gate", "lock":
 			command, args = args[0], args[1:]
 		case "version", "doctor":
@@ -102,10 +105,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("goproof-native "+command, flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: goproof-native [check|gate|lock|doctor|version] [flags]\n"+
+		_, _ = fmt.Fprintln(stderr, "usage: goproof-native [check|gate|lock|raw|doctor|version] [flags]\n"+
 			"  check (default)  prove the locked obligations of -dir\n"+
 			"  gate             go build the proved source snapshot concurrently with the proof\n"+
 			"  lock             pin the contracts (not a proof)\n"+
+			"  raw              prove one Gobra file; see goproof-native raw -help\n"+
 			"  doctor           run built-in pure-Go positive/negative proof controls\n"+
 			"  version          print verifier and solver versions\n"+
 			"Experimental finite scalar proof, with no JVM or native solver executable. Not Gobra parity.\n"+

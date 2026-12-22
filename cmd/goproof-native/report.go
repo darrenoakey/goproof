@@ -274,7 +274,7 @@ func reportDestination(dest string, inputs []string) error {
 }
 
 // writeReport atomically replaces the destination after a successful write.
-func writeReport(path string, r *Report) (err error) {
+func writeReport(path string, r any) (err error) {
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return err

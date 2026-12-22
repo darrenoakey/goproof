@@ -44,6 +44,15 @@ func TestLoopJumps(t *testing.T) {
 		{"break does", "func g(n int) { i := 0\ndecreases n - i\nfor i < n {\nif i == 5 { break }\ni++ } }", "proved", ""},
 		{"no measure claims nothing about the end", "func g(n int) { for true { continue } }", "proved", ""},
 
+		// Without a loop.
+		{"unbounded integers do not overflow", "ensures r == x + 1\nfunc g(x int) (r int) { return x + 1 }", "proved", ""},
+		{"a wrong sum", "ensures r == x + 1\nfunc g(x int) (r int) { return x - 1 }", refuted, post},
+		{"one branch is wrong", "ensures r >= 0\nfunc g(x int) (r int) { if x < 0 { r = -x } else { r = x - 1 } }", refuted, post},
+		{"both are right", "ensures r >= 0 && (r == x || r == -x)\nfunc g(x int) (r int) { if x < 0 { r = -x } else { r = x } }", "proved", ""},
+		{"a parameter that is not used", "ensures r\nfunc g(x int) (r bool) { return true }", "proved", ""},
+		{"contradictory requires without a loop", "requires x < 0 && x > 0\nensures r == 7\nfunc g(x int) (r int) { return x }", undecided, ""},
+		{"nothing is assumed about a call", "ensures r == 2\nfunc g(x int) (r int) { return h(x) }\nensures false\nfunc h(x int) (r int) { return 1 }", "refused", ""},
+
 		// Arithmetic and contracts.
 		{"division truncates", "func g() (r int) { x := -3\ninvariant x == -3 || x == -1\nfor x == -3 { x = x / 2 }\nassert x == -1 }", "proved", ""},
 		{"the remainder has the sign of the left", "func g(n int) {\ninvariant true\nfor i := 0; i < 2; i++ { assert n < 0 || n % 3 >= 0\nassert n >= 0 || n % -3 <= 0 } }", "proved", ""},
@@ -55,6 +64,12 @@ func TestLoopJumps(t *testing.T) {
 		{"contradictory requires prove nothing", "requires n < 0 && n > 0\nensures false\nfunc g(n int) { for i := 0; i < n; i++ { } }", undecided, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.status == "refused" {
+				if p, err := front.LoadGobraFile("p.gobra", []byte("package p\n"+tc.src+"\n")); err == nil {
+					t.Fatalf("admitted: %+v", p)
+				}
+				return
+			}
 			got := proveArraySource(t, "package p\n"+tc.src+"\n")["g"]
 			if got.Status != tc.status || tc.reason != "" && got.Reason != tc.reason {
 				t.Fatalf("want %s %q, got %+v", tc.status, tc.reason, got)
