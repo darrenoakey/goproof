@@ -142,6 +142,7 @@ Distinct(xs...)                      // pairwise
 Int(v int64) BigInt(v *big.Int) Rat(v *big.Rat)
 Add(xs...) Sub(x, y) Neg(x)          // two Ints or two Rats, never mixed
 Scale(k *big.Rat, x)                 // on Int, k must be an integer
+Min(x, y)                            // an abbreviation for Ite(Le(x, y), x, y)
 ToRat(x)                             // Int to Rat
 Le(x, y) Lt(x, y)
 ```

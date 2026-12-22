@@ -280,3 +280,17 @@ func TestIntegersNeedBranching(t *testing.T) {
 	b, clash, _ = build(logic.RatSort())
 	want(t, "the same over Rat", ask(t, b, b.False(), clash...), smt.Counterexample)
 }
+
+func TestMin(t *testing.T) {
+	b := logic.NewBuilder()
+	p, q := b.Const("p", logic.RatSort()), b.Const("q", logic.RatSort())
+	quarter, half := b.Rat(big.NewRat(1, 4)), b.Rat(big.NewRat(1, 2))
+	if b.Min(half, quarter) != quarter || b.Min(quarter, half) != quarter {
+		t.Error("the lesser of two numerals is not decided at once")
+	}
+	m := b.Min(p, q)
+	want(t, "no more than either", ask(t, b, b.And(b.Le(m, p), b.Le(m, q))), smt.Holds)
+	want(t, "one of the two", ask(t, b, b.Or(b.Eq(m, p), b.Eq(m, q))), smt.Holds)
+	want(t, "symmetric", ask(t, b, b.Eq(m, b.Min(q, p))), smt.Holds)
+	want(t, "not always the first", ask(t, b, b.Eq(m, p)), smt.Counterexample)
+}
