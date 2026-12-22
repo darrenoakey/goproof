@@ -98,6 +98,8 @@ type Obligation struct {
 	Abstract  bool
 	Proof     Query
 	Instances []Query
+	// Terms, when set, replaces Proof, which is then empty and says nothing.
+	Terms *TermQuery
 }
 
 // SliceVerification lists the points of a function in the order they are met.
@@ -115,6 +117,7 @@ type SliceVerification struct {
 // solution is a counterexample. Entry states what requires says.
 type LoopVerification struct {
 	Entry       Query
+	EntryTerms  *TermQuery // when set, replaces Entry
 	Obligations []Obligation
 }
 

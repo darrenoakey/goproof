@@ -13,13 +13,13 @@ run_tests() {
     cp go.mod "$tmp/native.mod"
     cp go.sum "$tmp/native.sum"
     go mod edit -replace "github.com/darrenoakey/goproof/solver=$root/solver" "$tmp/native.mod"
-    timeout 300 nice -n 19 go test -modfile "$tmp/native.mod" -p 1 -count=1 -timeout 240s -v -run "$1" ./internal/nativegobra ./cmd/goproof-native
+    timeout 300 nice -n 19 go test -modfile "$tmp/native.mod" -p 1 -count=1 -timeout 240s -v -run "$1" ./internal/nativegobra ./internal/nativegobra/front ./cmd/goproof-native
 }
 
 case "${1-}" in
     code)
         timeout 60 nice -n 19 python3 -I "$control/receipt_demo.py"
-        run_tests '^(TestCanonicalDigestMatchesOracle|TestDecisionReceiptFailsClosed|TestPackageNamesFollowGoBlocks|TestDocumentedDivergences|TestControlFlowRowsDecideAsAnnotated|TestLoopRegressionRows|TestGeneratedPackageProgramsAgreeWithOracle|TestPinnedPackageRowsDecideAsAnnotated|TestPackageUndefinedCalleeIsATypeError|TestPackageConversionIsOutsideTheFragment|TestPackageWithARefusedFunctionIsNotProved)$'
+        run_tests '^(TestCanonicalDigestMatchesOracle|TestDecisionReceiptFailsClosed|TestPackageNamesFollowGoBlocks|TestDocumentedDivergences|TestControlFlowRowsDecideAsAnnotated|TestLoopRegressionRows|TestGeneratedPackageProgramsAgreeWithOracle|TestPinnedPackageRowsDecideAsAnnotated|TestPackageUndefinedCalleeIsATypeError|TestPackageConversionIsOutsideTheFragment|TestPackageWithARefusedFunctionIsNotProved|TestLinearFormsHaveExactTerms|TestTermsSurviveInConditions|TestTermObligationsAreUndecided)$'
         ;;
     oracle)
         timeout 300 nice -n 19 python3 -I "$control/oracle/control_oracle.py" decide "$control/oracle/programs.json" "$control/oracle/decisions.json"

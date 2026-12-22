@@ -10,21 +10,28 @@ against `frontend/LOWERING.md` (`86ff7b4`), `solver/API.md` (`6e21d97`),
 
 A lane's facts and goals are `*logic.Term` from `solver/logic`. Integers and
 Booleans keep `sliceInt` and `sliceBool`, so what the present loaders decide does
-not change. The bridge is the integrator's, in `F/raw_jump_terms.go`, written
-once `solver/logic` has source:
+not change. The bridge is written, in `F/raw_jump_terms.go`:
 
 ```go
 func (r *jumpRun) logic() *logic.Builder            // one per function
 func (r *jumpRun) intTerm(v sliceInt) *logic.Term    // exact
 func (r *jumpRun) boolTerm(v sliceBool) *logic.Term  // exact
-func (r *jumpRun) termInt(t *logic.Term) sliceInt    // a fresh name, defined as t
-func termBool(t *logic.Term) sliceBool               // an atom holding t
+func (r *jumpRun) termInt(t *logic.Term) sliceInt    // a name, defined as t
+func termBool(t *logic.Term) sliceBool               // a condition holding t
 ```
 
-A query without such an atom goes to the present procedure. Any other query goes
-to `smt.Check` as a whole. `Obligation` gets a second form for that; its three
-answers map to proved, counterexample and undecided. Entry conditions are
-checked too: contradictory assumptions are never reported as a proof.
+A query without a term goes to the present procedure. Any other becomes a
+`TermQuery` as a whole, in `Obligation.Terms` or `LoopVerification.EntryTerms`.
+The prover answers unknown to those until `smt.Check` has source; its answers will
+map to proved, counterexample and undecided. Entry conditions are checked too:
+contradictory assumptions are never reported as a proof.
+
+The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
+differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
+loops; `r.entry` is the state that `old` means; and `LoadGobraPackage` calls the
+variable `sharedPackage`, also when the package lane refused only some functions.
+**The executor gives a name one variable.** A file in which a local hides another
+name must be refused or renamed before it is run.
 
 ## 2. State
 
@@ -94,5 +101,7 @@ A lane reports Gobra's id through the obligation's `Reason` and the table in
 ## 7. Merging
 
 Lanes merge `native-parity-next` when they need an integrator change. The
-integrator merges a lane only after `review` has read it, and nothing is called
-working before it has been compiled and tested.
+integrator merges a lane only after `review` has read it, except for interfaces
+that others must write against, such as `solver/logic`. No verdict counts before
+`review` has read what it rests on, and nothing is called working before it has
+been compiled and tested.

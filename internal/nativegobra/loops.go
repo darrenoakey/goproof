@@ -12,14 +12,24 @@ import (
 // invariants allow. It refutes the obligation Gobra checks, not an execution.
 const loopStateModel = "gobra-loop-state"
 
+// termsUndecided is the answer to every query over terms until solver/smt, which
+// is to decide them, has source.
+const termsUndecided = "it needs a theory that is not available yet"
+
 // proveLoops checks the points of a function in order and stops at the first
 // that is not proved. Every query is exact, so each answer decides its point.
 func proveLoops(ctx context.Context, f front.Function) Outcome {
+	if f.Loops.EntryTerms != nil {
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: " + termsUndecided}
+	}
 	status, _, err := decideQuery(ctx, f.Loops.Entry)
 	if err != nil || solverOutcome(status) != guard.Refuted { // no state was found
 		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: no satisfying input was found"}
 	}
 	for _, o := range f.Loops.Obligations {
+		if o.Terms != nil {
+			return Outcome{Status: "unknown", Position: o.Position, Reason: o.Reason + ": " + termsUndecided}
+		}
 		status, model, err := decideQuery(ctx, o.Proof)
 		outcome := solverOutcome(status)
 		switch {

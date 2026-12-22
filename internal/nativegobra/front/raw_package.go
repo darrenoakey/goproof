@@ -1,6 +1,7 @@
 package front
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -127,16 +128,38 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 	L := &pkgLoader{inc: slices.Clone(options.Include), options: options, pkgs: map[string]*pkgPackage{}}
 	main := &pkgPackage{loading: true}
 	if err := L.read(main, sources); err != nil {
-		return nil, err
+		return orShared(sources, options, nil, err)
 	}
 	if err := L.link(main); err != nil {
-		return nil, err
+		return orShared(sources, options, nil, err)
 	}
 	main.loading = false
 	if len(main.issues) != 0 {
 		return nil, &RawTypeErrors{issues: slices.Clone(main.issues)}
 	}
-	return L.lower(main)
+	p, err := L.lower(main)
+	if err != nil || len(p.Outside) != 0 {
+		return orShared(sources, options, p, err)
+	}
+	return p, nil
+}
+
+// sharedPackage reads a package with the one parser, checker and executor that
+// all lanes contribute to (docs/parity-lanes/frontend/LOWERING.md). It returns
+// refused itself for whatever it does not model. The front end lane sets it.
+var sharedPackage func(sources []PackageSource, options PackageOptions, refused error) (*Program, error)
+
+// orShared is the answer of the shared path for a package that the package lane
+// refused, wholly or in some functions, and p and err if that refuses it too.
+func orShared(sources []PackageSource, options PackageOptions, p *Program, err error) (*Program, error) {
+	if sharedPackage == nil {
+		return p, err
+	}
+	refused := errors.New("refused")
+	if q, other := sharedPackage(sources, options, refused); !errors.Is(other, refused) {
+		return q, other
+	}
+	return p, err
 }
 
 type pkgLoader struct {
