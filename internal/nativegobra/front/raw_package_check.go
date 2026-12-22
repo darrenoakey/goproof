@@ -148,6 +148,10 @@ func (c *pkgCheck) value(k *pkgConst, path []*pkgConst) {
 	if len(bad) != 0 {
 		return // the cycle was reported where it closes
 	}
+	if v.kind == pkgUnknown {
+		k.kind = pkgUnknown // the error was reported at the name
+		return
+	}
 	if v.kind == "" {
 		k.bad = true // of a type or form the lane does not model: a use of it is outside the fragment
 		return
@@ -210,6 +214,10 @@ func (c *pkgCheck) eval(e ast.Expr, file *pkgFile, path []*pkgConst) (v pkgValue
 				return pkgValue{}, []token.Pos{x.Pos()}
 			}
 			return pkgValue{k.kind, k.num, k.b}, nil
+		}
+		if !predeclared(x.Name) && !slices.ContainsFunc(file.dots, func(i *pkgImport) bool { return len(i.pkg.own[x.Name]) != 0 || len(i.pkg.issues) != 0 }) {
+			c.issue(x.Pos(), "undefined: %s", x.Name)
+			return pkgValue{kind: pkgUnknown}, nil
 		}
 		// else: the one package the file imports without a qualifier that has it
 		return c.imported(file, x.Name), nil
@@ -362,6 +370,14 @@ func (c *pkgCheck) function(q *pkgFunc) {
 	// Names first: every use of an undefined, ambiguous or duplicated name is a
 	// type error at its site, whatever else the function contains.
 	before := len(c.p.issues)
+	if c.p.dir != "" { // of an imported package, Gobra types the contracts only
+		defer func() {
+			if len(c.p.issues) != before {
+				c.p.issues = c.p.issues[:before]
+				q.refuse(fn.Pos(), "a type error in its body, which Gobra does not look at in an imported package")
+			}
+		}()
+	}
 	block := map[string]bool{} // parameters and results share the block of the body
 	for n := range q.kinds {
 		block[n] = true
@@ -374,7 +390,7 @@ func (c *pkgCheck) function(q *pkgFunc) {
 		return
 	}
 	c.p.issues = append(c.p.issues, flowJumps(q)...)
-	if len(c.p.issues) == before && q.outside == "" {
+	if len(c.p.issues) == before && q.outside == "" && !c.p.halted {
 		flowForms(q)
 	}
 }
@@ -895,6 +911,9 @@ func (c *pkgCheck) callee(q *pkgFunc, x *ast.CallExpr, scope map[string]string) 
 	default:
 		q.refuse(f.Pos(), fmt.Sprintf("a call of a %T", f))
 		return nil
+	}
+	if home != c.p && len(home.issues) != 0 {
+		return nil // reported at the import
 	}
 	fns := home.funcs[name]
 	if len(fns) == 1 {

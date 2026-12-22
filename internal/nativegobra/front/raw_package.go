@@ -112,7 +112,8 @@ func GobraPackageClause(name string, src []byte) (string, error) {
 // Type errors of the package are returned as *RawTypeErrors, one at the site
 // of every definition and every use, as Gobra reports them. Anything else that
 // stops the verification, including a type error in an imported package, is an
-// ordinary error. Every function the verifier knows is named PACKAGE.NAME.
+// ordinary error. An import that names no package is returned as *RawParseErrors
+// where Gobra calls it a parser error. Every function the verifier knows is named PACKAGE.NAME.
 func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program, error) {
 	if len(sources) == 0 {
 		return nil, fmt.Errorf("native front: package has no file")
@@ -131,10 +132,18 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 		return orShared(sources, options, nil, err)
 	}
 	if err := L.link(main); err != nil {
+		var broken *pkgBroken
+		if errors.As(err, &broken) {
+			return nil, broken.rejected()
+		}
 		return orShared(sources, options, nil, err)
 	}
 	main.loading = false
 	if len(main.issues) != 0 {
+		// What was refused may have more errors, so the list is not complete.
+		if at, what, ok := main.refused(); ok {
+			return orShared(sources, options, nil, unsupported(main.at(at), "%s", what))
+		}
 		return nil, &RawTypeErrors{issues: slices.Clone(main.issues)}
 	}
 	p, err := L.lower(main)
@@ -231,6 +240,7 @@ type pkgPackage struct {
 	funcs   map[string][]*pkgFunc
 	issues  []RawTypeDiagnostic
 	loading bool
+	halted  bool // an import has type errors: what uses it cannot be judged
 }
 
 // pkgOwner is where a package-level name is defined.
@@ -335,39 +345,11 @@ func (L *pkgLoader) parse(p *pkgPackage, name string, src []byte) (*pkgFile, err
 	return f, nil
 }
 
-// gobraImportPath admits a relative import path of plain identifiers separated
-// by single slashes, as the upstream tests use them.
-func gobraImportPath(text string) bool {
-	if len(text) < 3 || text[0] != '"' || text[len(text)-1] != '"' {
-		return false
-	}
-	for _, e := range strings.Split(text[1:len(text)-1], "/") {
-		if !gobraIdentifier(e) {
-			return false
-		}
-	}
-	return true
-}
-
 // link resolves every import of p and of every package it reaches, then
 // collects the names of p and resolves every use of them.
 func (L *pkgLoader) link(p *pkgPackage) error {
-	for _, f := range p.files {
-		for _, imp := range f.imports {
-			q, err := L.imported(imp.path)
-			if err != nil {
-				return err
-			}
-			imp.pkg = q
-			if imp.name == "" {
-				imp.name = q.name
-			}
-			if imp.name == "." {
-				f.dots = append(f.dots, imp)
-			} else {
-				f.named[imp.name] = append(f.named[imp.name], imp)
-			}
-		}
+	if err := L.resolve(p); err != nil {
+		return err
 	}
 	p.own, p.consts, p.funcs = map[string][]pkgOwner{}, map[string]*pkgConst{}, map[string][]*pkgFunc{}
 	for _, f := range p.files {
@@ -416,13 +398,6 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 		return fmt.Errorf("native front: package %s has more than %d functions", p.name, maxPkgFunctions)
 	}
 	(&pkgCheck{p: p}).run()
-	for _, f := range p.files {
-		for _, imp := range f.imports {
-			if imp.pkg != p && len(imp.pkg.issues) != 0 {
-				return fmt.Errorf("import %q: package %s has type errors: %s", imp.path, imp.pkg.name, (&RawTypeErrors{issues: imp.pkg.issues}).Error())
-			}
-		}
-	}
 	slices.SortStableFunc(p.issues, func(a, b RawTypeDiagnostic) int { return a.Position.Offset - b.Position.Offset })
 	return nil
 }
@@ -450,27 +425,37 @@ func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 			}
 			gobra = gobra || strings.HasSuffix(n, ".gobra")
 		}
+		if strings.Contains("/"+filepath.ToSlash(d)+"/", "/testdata/") {
+			return nil, fmt.Errorf("import %q: Gobra ignores files below testdata", ipath)
+		}
 		if !gobra {
-			return nil, fmt.Errorf("import %q: %s has no .gobra file", ipath, d)
+			return nil, &pkgUnresolved{fmt.Sprintf("import %q: %s has no file of a package", ipath, d)}
 		}
 		dir = d
 		break
 	}
 	if dir == "" {
-		return nil, fmt.Errorf("import %q: no package below the include directories", ipath)
+		if slices.Contains(gobraStubs, ipath) {
+			return nil, fmt.Errorf("import %q: a stub of Gobra's, which is not read", ipath)
+		}
+		return nil, &pkgUnresolved{fmt.Sprintf("import %q: no directory of this name below the include directories", ipath)}
 	}
 	if p, ok := L.pkgs[dir]; ok {
 		if p.loading {
-			return nil, fmt.Errorf("import %q: import cycle", ipath)
+			return nil, &pkgBroken{} // a cycle
 		}
 		return p, nil
 	}
 	p := &pkgPackage{dir: dir, loading: true}
 	L.pkgs[dir] = p
-	sources, _, err := ReadGobraDir(dir)
+	sources, clauses, err := ReadGobraDir(dir)
 	if err != nil {
 		delete(L.pkgs, dir)
 		return nil, fmt.Errorf("import %q: %v", ipath, err)
+	}
+	if slices.ContainsFunc(clauses, func(c string) bool { return c != clauses[0] }) {
+		delete(L.pkgs, dir)
+		return nil, &pkgUnresolved{fmt.Sprintf("import %q: %s has files of different packages", ipath, dir)}
 	}
 	if err := L.read(p, sources); err != nil {
 		delete(L.pkgs, dir)
@@ -478,7 +463,7 @@ func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 	}
 	if err := L.link(p); err != nil {
 		delete(L.pkgs, dir)
-		return nil, fmt.Errorf("import %q: %v", ipath, err)
+		return nil, fmt.Errorf("import %q: %w", ipath, err)
 	}
 	p.loading = false
 	return p, nil

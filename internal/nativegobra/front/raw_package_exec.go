@@ -81,8 +81,8 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 			}
 		}
 	}
-	if len(out.Functions)+len(out.Outside) == 0 {
-		return nil, fmt.Errorf("native front: package %s has no function to prove", p.name)
+	if err := p.members(out); err != nil {
+		return nil, err
 	}
 	if err := out.validateCallDAG(); err != nil {
 		return nil, err
