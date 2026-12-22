@@ -43,7 +43,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	load, selected, rootSet := loadCorpus, 0, false
+	load, selected := loadCorpus, 0
+	rootSet := false
+	fs.Visit(func(f *flag.Flag) { rootSet = rootSet || f.Name == "fixtures" })
 	for _, m := range []struct {
 		on   bool
 		load func(iofs.FS) (corpus, error)
@@ -60,7 +62,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		selected++
 		load = m.load
-		fs.Visit(func(f *flag.Flag) { rootSet = rootSet || f.Name == "fixtures" })
 		if !rootSet {
 			*root = m.root
 		}
