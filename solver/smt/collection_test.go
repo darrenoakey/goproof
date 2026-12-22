@@ -56,15 +56,18 @@ func TestSequences(t *testing.T) {
 	drop := func(s *logic.Term, n int64) *logic.Term { return k.SeqDrop(s, k.Int(n)) }
 	put := func(s *logic.Term, i, v int64) *logic.Term { return k.SeqUpdate(s, k.Int(i), k.Int(v)) }
 	in := k.And(k.Le(k.Int(0), i), k.Lt(i, j), k.Lt(j, k.SeqLen(xs)))
+	// Gobra's s[a:b], as upstream's Desugar.scala builds it.
+	slice := func(s *logic.Term, a, b int64) *logic.Term { return take(drop(s, a), b-a) }
 	run(t, k.Builder, []obligation{
 		{"range as literal", smt.Holds, k.Eq(r(1, 4), k.seq(1, 2, 3)), nil},
 		{"range has another item", smt.Counterexample, k.Eq(r(1, 4), k.seq(1, 2, 4)), nil},
 		{"empty range", smt.Holds, k.Eq(r(4, 1), k.seq()), nil},
 		{"ranges join", smt.Holds, k.Eq(k.SeqConcat(r(1, 4), r(4, 8)), r(1, 8)), nil},
 		{"order matters", smt.Counterexample, k.Eq(k.seq(1, 2), k.seq(2, 1)), nil},
-		{"take and drop", smt.Holds, k.Eq(drop(take(k.seq(1, 2, 4, 8), 3), 1), k.seq(2, 4)), nil},
-		{"negative bounds", smt.Holds, k.Eq(drop(take(r(0, 9), 100), -100), r(0, 9)), nil},
-		{"crossed bounds", smt.Holds, k.Eq(drop(take(r(0, 9), -100), 100), k.seq()), nil},
+		{"take and drop", smt.Holds, k.Eq(slice(k.seq(1, 2, 4, 8), 1, 3), k.seq(2, 4)), nil},
+		{"a negative start lengthens a slice", smt.Holds, k.Eq(slice(r(0, 3), -1, 2), r(0, 3)), nil},
+		{"negative bounds", smt.Holds, k.Eq(slice(r(0, 9), -100, 100), r(0, 9)), nil},
+		{"crossed bounds", smt.Holds, k.Eq(slice(r(0, 9), 100, -100), k.seq()), nil},
 		{"repeated drop", smt.Holds, k.Eq(drop(drop(drop(r(0, 10), 1), 2), 3), r(6, 10)), nil},
 		{"cut and join", smt.Holds, k.Eq(xs, k.SeqConcat(k.SeqTake(xs, n), k.SeqDrop(xs, n))), nil},
 		{"join in the wrong order", smt.Counterexample, k.Eq(xs, k.SeqConcat(k.SeqDrop(xs, n), k.SeqTake(xs, n))), nil},
