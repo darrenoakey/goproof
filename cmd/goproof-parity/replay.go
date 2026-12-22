@@ -373,6 +373,12 @@ func referenceKindMatches(want, got string) bool {
 }
 
 func referenceDiagnostic(r *reference, got functionResult) string {
+	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-array-search-exit" {
+		if len(r.Flags) != 0 || got.Reason != "assertion" || len(got.Parameters) != 0 || got.Callee != "" || len(got.AbstractModel) < 3 {
+			return ""
+		}
+		return "assert_error:assertion_error"
+	}
 	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-checked-loop-head" {
 		if !slices.Contains(r.Flags, "--overflow") || len(got.Parameters) != 0 || len(got.AbstractModel) == 0 || got.Callee != "" || !strings.HasPrefix(got.Reason, "integer overflow:") {
 			return ""

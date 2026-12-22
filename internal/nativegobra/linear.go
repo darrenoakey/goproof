@@ -97,6 +97,9 @@ func proveLinearEntry(ctx context.Context, f front.Function, boundary Outcome, c
 		// A refuted Gobra loop-head obligation of a raw checked loop. Only a
 		// goal stamped in the loop body with an overflow reason qualifies;
 		// the loop's exit path shares the guard term and never does.
+		if g.SearchExitCut && g.Abstract && g.Reason == "assertion" {
+			return searchExitRefutation(f, g, values, mathValues)
+		}
 		if g.LoopHeadCut && g.Abstract && strings.HasPrefix(g.Reason, "integer overflow:") {
 			if out, ok := loopHeadOutcome(f, g, values); ok {
 				return out
@@ -314,4 +317,48 @@ func atomKey(a affine) string {
 		key.WriteString(a.coeff[id].String())
 	}
 	return key.String()
+}
+
+// The model has already replayed the exact prefix/exit terms. It witnesses
+// the array states admitted by the Gobra loop cut, not execution from the
+// discarded pre-cut array contents. Include only inputs used by this check.
+func searchExitRefutation(f front.Function, g front.Goal, values map[string]uint64, exact map[string]*big.Int) Outcome {
+	out := Outcome{Status: "abstract-counterexample", Reason: g.Reason, Position: g.Position, AbstractModelKind: "gobra-array-search-exit"}
+	for _, v := range f.Inputs {
+		if !conditionUses(g.Condition, v) {
+			continue
+		}
+		text := format(v, values[v.Name])
+		if v.MathInt {
+			text = exact[v.Name].String()
+		}
+		out.AbstractModel = append(out.AbstractModel, Parameter{Name: v.Name, Value: text})
+	}
+	if len(out.AbstractModel) == 0 {
+		out.Status = "unknown"
+		out.Reason = "array search exit replay contained no cut bindings"
+		out.AbstractModelKind = ""
+	}
+	return out
+}
+
+func conditionUses(e, target *front.Expr) bool {
+	seen := map[*front.Expr]bool{}
+	var has func(*front.Expr) bool
+	has = func(x *front.Expr) bool {
+		if x == target {
+			return true
+		}
+		if x == nil || seen[x] {
+			return false
+		}
+		seen[x] = true
+		for _, a := range x.Args {
+			if has(a) {
+				return true
+			}
+		}
+		return false
+	}
+	return has(e)
 }

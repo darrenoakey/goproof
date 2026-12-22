@@ -20,18 +20,37 @@ func TestExpandedKeepsFrozenPinAndExactEarlyExitOutcomes(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	code := run(context.Background(), []string{"-expanded", "-fixtures", expandedRoot, "-json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("expected expanded failures to exit 1; got %d: %s", code, stderr.String())
+	if code != 0 {
+		t.Fatalf("expected exact expanded matrix to exit 0; got %d: %s", code, stderr.String())
 	}
 	var r report
 	if err := json.Unmarshal(stdout.Bytes(), &r); err != nil {
 		t.Fatal(err)
 	}
-	if r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 4 || r.Counts[unsupported] != 2 {
+	if !r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 6 {
 		t.Fatalf("expanded inventory or outcomes changed: %+v", r.Counts)
 	}
 	for _, row := range r.Cases {
 		switch row.ID {
+		case "expanded-loops-break2":
+			if row.Status != matched || len(row.Observed) != 1 || row.Observed[0].Verdict != proved || row.Observed[0].Position != (position{row.Path, 6, 1}) {
+				t.Fatalf("unchanged search body must pass: %+v", row)
+			}
+		case "expanded-loops-break-fail2":
+			if row.Status != matched || len(row.Observed) != 1 {
+				t.Fatalf("unchanged negative must match its source oracle: %+v", row)
+			}
+			got := row.Observed[0]
+			if got.Verdict != abstractCounterexample || got.Position != (position{row.Path, 25, 2}) || got.AbstractModelKind != "gobra-array-search-exit" || len(got.Parameters) != 0 {
+				t.Fatalf("need exact cut witness, not execution failure: %+v", got)
+			}
+			model := map[string]string{}
+			for _, q := range got.AbstractModel {
+				model[q.Name] = q.Value
+			}
+			if model["$current-cell#cut"] != "6" || model["$prefix-has-match#cut"] != "false" || model["$suffix-has-match#cut"] != "true" {
+				t.Fatalf("incorrect early-exit witness: %+v", got)
+			}
 		case "expanded-array-index-simple7":
 			if row.Status != matched || len(row.Observed) != 2 {
 				t.Fatalf("both original bodies must actually verify: %+v", row)

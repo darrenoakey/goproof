@@ -54,6 +54,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	if hasRawArrayType(ts) && rawArraySearchStart(ts) {
+		return loadRawArraySearch(name, src, ts, options)
+	}
 	if hasRawArrayType(ts) && arrayInitializerStart(ts) {
 		return loadRawArrayInitializer(name, src, ts, options)
 	}

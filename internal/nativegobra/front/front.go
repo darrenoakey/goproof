@@ -92,7 +92,9 @@ type Goal struct {
 	// because Go wraps the guard and leaves the loop before the body runs.
 	// Abstract is also set.
 	LoopHeadCut bool
-	Callee      string // Set for a call-site requires goal.
+	// SearchExitCut marks an assertion over a replayable abstract array loop exit.
+	SearchExitCut bool
+	Callee        string // Set for a call-site requires goal.
 }
 
 // Inputs lists the parameters, then any fresh loop-head values; the latter
