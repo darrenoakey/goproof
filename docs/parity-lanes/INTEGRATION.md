@@ -154,7 +154,11 @@ runs a statement of its own sets `r.site` before it evaluates.
 `Function.CycleRule` allows a function in a cycle of calls; its comment in
 `F/front.go` says what whoever sets it promises. The prover decides the cycle as a
 whole: no member is proved before all are. A cycle with one member without the
-mark is undecided. A pure function never gets the mark.
+mark is undecided. A pure function never gets the mark. The prover checks what it
+can see: only a function that the jump executor lowered, in no other form, may be in
+a cycle. `Dependencies` must also name what is called in contracts and, for a call
+through an interface or a closure, the proofs that the implementations keep the
+contract; otherwise the prover cannot see the cycle.
 
 ## 8. Merging
 
