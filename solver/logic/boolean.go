@@ -134,6 +134,9 @@ func (b *Builder) Eq(x, y *Term) *Term {
 
 // Distinct says that no two of the terms are equal.
 func (b *Builder) Distinct(xs ...*Term) *Term {
+	if !b.usable(xs...) {
+		return b.bad
+	}
 	var out []*Term
 	for i, x := range xs {
 		for _, y := range xs[:i] {
