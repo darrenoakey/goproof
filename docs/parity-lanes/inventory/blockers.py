@@ -109,7 +109,7 @@ add("integrator", "option", "option-hyper option-overflow option-backend option-
 add("integrator", "token word", "hyperproperty package-invariant outline")
 add("integrator", "token tokens", "defer", ["raw.go"])
 add("integrator", "token tokens", "switch range-loop goto-or-fallthrough global-variable assign-such-that other-assignment-operator")
-add("integrator", "statement", "early-return multi-assignment if-initializer call-statement multi-variable-declaration")
+add("integrator", "statement", "early-return multi-assignment if-initializer multi-variable-declaration")
 add("integrator", "results", "multi-result-call")
 add("integrator", "recursion", "recursion")
 add("integrator", "constname", "undefined-name-in-constant")
@@ -122,7 +122,11 @@ add("integrator", "clause", "malformed-package-clause")
 
 # Read by the package route. They are listed in a row, never as a blocker.
 SUPPORTED = ("import constant function requires ensures assert loop-invariant loop-measure bare-decreases "
-             "if for label break continue return variable assignment call implication").split()
+             "if for label break continue return variable assignment call call-statement implication").split()
+
+# Files that 3be3e69 called proved although it had refused these functions. Every
+# function of the other files with exit 0 was lowered: README.md, "Unearned".
+UNEARNED = {"features/no_semicolons/examples/tour/Test1.gobra": ["max", "sort", "client1"]}
 
 TOK = re.compile(r'''(?P<ws>[ \t\r]+)|(?P<nl>\n)|(?P<com>//[^\n]*|/\*.*?\*/)|(?P<raw>`[^`]*`)|(?P<str>"(?:\\.|[^"\\\n])*")
  |(?P<rune>'(?:\\[^\n][0-9a-fA-F]*|[^'\\\n])')
@@ -747,14 +751,16 @@ def main(repo, upstream, survey, out):
             need = {k for q in qs for k in P.scan(q).found if k in C and P.scan(q).found[k]} | {k for q in qs for k in P.scans.get("own", {}).get(q, {})}
             if need: imported[name] = sorted(need)
         need = sorted(set(blocked) | {k for v in imported.values() for k in v})
-        agree = old["exit"] != 2 and not old["wrong"]
-        if old["exit"] != 2: state = "disagrees" if not agree else "recheck" if need else "agrees"
+        unearned = UNEARNED.get(rel, [])
+        if unearned and old["exit"] != 0: raise SystemExit(f"{rel}: listed as unearned, but it was not proved")
+        agree = old["exit"] != 2 and not old["wrong"] and not unearned
+        if old["exit"] != 2 and not unearned: state = "disagrees" if not agree else "recheck" if need else "agrees"
         elif need: state = "blocked"
         elif {"if", "for", "label", "break", "continue"} & set(found): state = "remeasure"
         else: state = "unknown"
         rows.append({
             "path": rel, "sha256": sha, "expected": expected, "sites": [{"line": l, "error": e} for l, e in notes],
-            "last_native": {"verdict": {0: "proved", 1: "refuted", 2: "undecided"}[old["exit"]], "agrees": agree, "commit": "3be3e69"},
+            "last_native": {"verdict": "proved, not earned" if unearned else {0: "proved", 1: "refuted", 2: "undecided"}[old["exit"]], "agrees": agree, "commit": "3be3e69"} | ({"refused_functions": unearned} if unearned else {}),
             "constructs": {k: sorted(set(found[k])) for k in sorted(found)},
             "blockers": need, "blocked_imports": imported,
             "state": state, "owner": owner(expected, need) if state == "blocked" else "none" if state in ("agrees", "remeasure") else "unknown" if state == "unknown" else "integrator",
