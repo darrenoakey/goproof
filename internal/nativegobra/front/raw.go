@@ -57,6 +57,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if !options.Overflow && rawPermStart(ts) {
 		return loadRawPerm(name, src, ts, options)
 	}
+	if !options.Overflow && rawSharedRecordStart(ts) {
+		return loadRawSharedRecords(name, src, ts, options, width, arch)
+	}
 	if rawSharingStart(ts) {
 		return loadRawArrayLocals(name, src, ts, options, width, arch)
 	}
@@ -96,7 +99,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		return loadRawGhostLoop(fset, file, specs, assertions, &mode, options, width)
 	}
 	if mode.fieldPerm && !options.Overflow {
-		return loadRawFieldPerm(fset, file, specs, assertions, options, width, arch)
+		return loadRawFieldPerm(fset, file, specs, assertions, nil, options, width, arch)
 	}
 	if mode.heap {
 		return loadRawHeap(fset, file, specs, assertions, options, width, arch)
@@ -337,6 +340,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 				if mode.fieldPerm && (x.tok == token.AND || x.tok == token.PERIOD || x.tok == token.INT) {
 					allowed = true
 				}
+				if mode.fieldPerm && isAssert && (x.tok == token.COMMA || x.tok == token.QUO || x.tok == token.IDENT && x.lit == "acc") {
+					allowed = true
+				}
 				// `_` is a wildcard amount; the record loader accepts it nowhere else.
 				if mode.fieldPerm && !isAssert && x.tok == token.IDENT && x.lit == "_" {
 					allowed = true
@@ -418,7 +424,7 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			if mode.ghostLoop.active && rawGhostLoopExecutableToken(t) {
 				continue
 			}
-			allowedInteger := (checkedInteger || mode.heap || mode.mathArray) && gobraIntToken(t)
+			allowedInteger := (checkedInteger || mode.heap || mode.fieldPerm || mode.mathArray) && gobraIntToken(t)
 			if mode.heap && t.tok == token.VAR {
 				continue
 			}

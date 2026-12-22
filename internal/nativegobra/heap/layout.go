@@ -52,6 +52,7 @@ type goalKey struct {
 type obligations struct {
 	goals []Goal
 	slots map[goalKey]int
+	parts []int // record lane only: the conjunct each goal came from
 }
 
 func (s *source) lower() Function {

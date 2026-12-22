@@ -27,7 +27,8 @@ import (
 type RawFieldContracts struct {
 	ByFunction map[*ast.FuncDecl][]ContractLine
 	Asserts    map[*ast.FuncDecl][]ContractLine
-	TypeErrors []ContractLine // ill-typed contract parts; any one rejects the file
+	TypeErrors []ContractLine     // ill-typed contract parts; any one rejects the file
+	Shared     map[token.Pos]bool // names marked `@`; true once a declaration used the mark
 }
 
 type fieldLoc struct {
@@ -36,14 +37,15 @@ type fieldLoc struct {
 
 type fieldClause struct {
 	pos       token.Pos
-	ptrFormal int // -1 when pure
+	ptrFormal int   // -1 when pure, and in assertions
+	base      *fval // the pointer, in assertions only
 	field     int
 	perm      *amount // nil when pure
 	pure      *fval
 }
 
 type fval struct {
-	op          string // const, scalar, field, oldfield, ptref, add, sub, mul, eq, ne, lt, le, gt, ge, and, or, not, neg
+	op          string // const, scalar, field, oldfield, ptref, recval, add, sub, mul, eq, ne, lt, le, gt, ge, and, or, not, neg
 	bits        uint64
 	obj         types.Object // scalar or pointer variable
 	field       int
@@ -76,7 +78,7 @@ type fieldStep struct {
 	cond   *fval
 	then   []fieldStep
 	other  []fieldStep
-	assert *fval
+	assert []fieldClause
 }
 
 type fieldCall struct {
@@ -123,6 +125,38 @@ func isRecordPtr(l *fieldLowerer, obj types.Object) bool {
 	}
 	named, ok := ptr.Elem().(*types.Named)
 	return ok && named.Obj() == l.structObj
+}
+
+// isShared reports a struct variable marked `@`. It is lowered as a pointer
+// that always names its own fresh cell: `&x` is that pointer, and `x.f` reads
+// through it. A struct variable without the mark has no address and is refused.
+func isShared(l *fieldLowerer, obj types.Object) bool {
+	v, ok := obj.(*types.Var)
+	if !ok {
+		return false
+	}
+	named, ok := v.Type().(*types.Named)
+	_, marked := l.raw.Shared[v.Pos()]
+	return ok && named.Obj() == l.structObj && marked
+}
+
+// formals lists the receiver, if any, and then the parameters.
+func formals(fn *ast.FuncDecl) []*ast.Ident {
+	var out []*ast.Ident
+	if fn.Recv != nil {
+		out = append(out, fn.Recv.List[0].Names...)
+	}
+	for _, f := range fn.Type.Params.List {
+		out = append(out, f.Names...)
+	}
+	return out
+}
+
+func (l *fieldLowerer) functionName(fn *ast.FuncDecl) string {
+	if fn.Recv != nil {
+		return l.structObj.Name() + "." + fn.Name.Name
+	}
+	return fn.Name.Name
 }
 
 func isIntVar(l *fieldLowerer, obj types.Object) bool {
@@ -198,28 +232,26 @@ func (l *fieldLowerer) parse(fn *ast.FuncDecl) (*fieldSource, error) {
 	}
 	src := &fieldSource{lowerer: l, fn: fn}
 	l.cache[fn] = src // cycles are rejected later by the program call-DAG gate
-	if fn.Recv != nil || fn.Type.TypeParams != nil || fn.Body == nil {
-		return nil, l.fail(fn.Pos(), "methods, generics and body-less functions are unsupported")
+	if fn.Type.TypeParams != nil || fn.Body == nil || fn.Recv != nil && len(fn.Recv.List[0].Names) != 1 {
+		return nil, l.fail(fn.Pos(), "unnamed receivers, generics and body-less functions are unsupported")
 	}
 	if fn.Type.Results != nil && fn.Type.Results.NumFields() != 0 {
 		return nil, l.fail(fn.Type.Results.Pos(), "record functions must not return values")
 	}
-	for _, f := range fn.Type.Params.List {
-		for _, name := range f.Names {
-			obj := l.info.Defs[name]
-			if obj == nil {
-				return nil, l.fail(name.Pos(), "parameter is not type-checked")
-			}
-			switch {
-			case isRecordPtr(l, obj):
-				src.ptrFormals = append(src.ptrFormals, obj)
-				src.ptrNames = append(src.ptrNames, name.Name)
-			case isIntVar(l, obj):
-				src.scalars = append(src.scalars, obj)
-				src.scalarName = append(src.scalarName, name.Name)
-			default:
-				return nil, l.fail(name.Pos(), "record parameters must be record pointers or int values")
-			}
+	for _, name := range formals(fn) {
+		obj := l.info.Defs[name]
+		if obj == nil {
+			return nil, l.fail(name.Pos(), "parameter is not type-checked")
+		}
+		switch {
+		case isRecordPtr(l, obj):
+			src.ptrFormals = append(src.ptrFormals, obj)
+			src.ptrNames = append(src.ptrNames, name.Name)
+		case isIntVar(l, obj):
+			src.scalars = append(src.scalars, obj)
+			src.scalarName = append(src.scalarName, name.Name)
+		default:
+			return nil, l.fail(name.Pos(), "record parameters must be record pointers or int values")
 		}
 	}
 	if len(src.ptrFormals) > maxPointers {
@@ -294,6 +326,9 @@ func (l *fieldLowerer) conjunct(src *fieldSource, e ast.Expr, pos token.Pos, pos
 	if err != nil {
 		return err
 	}
+	if v.kind() != "bool" {
+		return l.fail(pos, "a contract clause needs a Boolean expression")
+	}
 	cl := fieldClause{pos: pos, ptrFormal: -1, pure: v}
 	if post {
 		src.ensures = append(src.ensures, cl)
@@ -310,30 +345,38 @@ func (l *fieldLowerer) access(src *fieldSource, call *ast.CallExpr, pos token.Po
 	if call.Ellipsis.IsValid() || len(call.Args) < 1 || len(call.Args) > 2 {
 		return invalid()
 	}
-	un, ok := ast.Unparen(call.Args[0]).(*ast.UnaryExpr)
-	if !ok || un.Op != token.AND {
-		return invalid()
-	}
-	sel, ok := ast.Unparen(un.X).(*ast.SelectorExpr)
+	base, fi, ok := l.fieldAddress(call.Args[0])
 	if !ok {
 		return invalid()
 	}
-	id, ok := ast.Unparen(sel.X).(*ast.Ident)
-	if !ok {
-		return invalid()
-	}
-	fi, found := l.fieldIdx[sel.Sel.Name]
-	pi := -1
-	for i, obj := range src.ptrFormals {
-		if obj.Name() == id.Name {
-			pi = i
-		}
-	}
-	if !found || pi < 0 {
+	pi := slices.IndexFunc(src.ptrFormals, func(o types.Object) bool { return o.Name() == base })
+	if pi < 0 {
 		return invalid()
 	}
 	perm, err := l.amount(src, call, pos, post)
 	return pi, fi, perm, err
+}
+
+// fieldAddress splits `&x.f` into the name x and the index of f.
+func (l *fieldLowerer) fieldAddress(e ast.Expr) (string, int, bool) {
+	un, ok := ast.Unparen(e).(*ast.UnaryExpr)
+	if !ok || un.Op != token.AND {
+		return "", 0, false
+	}
+	sel, ok := ast.Unparen(un.X).(*ast.SelectorExpr)
+	if !ok {
+		return "", 0, false
+	}
+	id, ok := ast.Unparen(sel.X).(*ast.Ident)
+	fi, found := l.fieldIdx[sel.Sel.Name]
+	return identName(id), fi, ok && found
+}
+
+func identName(id *ast.Ident) string {
+	if id == nil {
+		return ""
+	}
+	return id.Name
 }
 
 // amount reads the second argument of acc. As in Gobra, `n/d` is a fraction
@@ -395,7 +438,7 @@ func (l *fieldLowerer) intConst(src *fieldSource, e ast.Expr, pos token.Pos) (*b
 		}
 		return n, nil
 	case *ast.Ident:
-		if l.resolveName(src, x.Name) != nil {
+		if l.declares(src, x.Name) {
 			return unsupported() // a variable, possibly hiding a constant
 		}
 		obj := l.pkg.Scope().Lookup(x.Name)
@@ -490,7 +533,7 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 			// Contract and assertion predicates are parsed separately from
 			// the checked file, so resolve names against the unique checked
 			// variable of that name inside this function; ambiguity refuses.
-			obj = l.resolveName(src, x.Name)
+			obj = l.resolveName(src, x.Name, c != nil)
 		}
 		if obj == nil {
 			return nil, l.fail(l.at(c, x), "unresolved name in record expression: "+x.Name)
@@ -501,14 +544,17 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 		if isIntVar(l, obj) {
 			return &fval{op: "scalar", obj: obj}, nil
 		}
+		if isShared(l, obj) {
+			return &fval{op: "recval", obj: obj}, nil
+		}
 		return nil, l.fail(l.at(c, x), "unsupported name in record expression: "+x.Name)
 	case *ast.SelectorExpr:
 		base, err := l.expr(src, x.X, c)
 		if err != nil {
 			return nil, err
 		}
-		if base.op != "ptref" || base.isNil {
-			return nil, l.fail(l.at(c, x), "field access needs a record pointer variable")
+		if base.op != "ptref" && base.op != "recval" || base.isNil {
+			return nil, l.fail(l.at(c, x), "field access needs a record pointer or shared variable")
 		}
 		fi, ok := l.fieldIdx[x.Sel.Name]
 		if !ok {
@@ -528,7 +574,11 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 		return &fval{op: "field", obj: base.obj, field: fi}, nil
 	case *ast.CallExpr:
 		if c != nil && c.post && named(x.Fun, "old") && len(x.Args) == 1 && !x.Ellipsis.IsValid() {
-			inner, err := l.expr(src, x.Args[0], c)
+			// The entry state is framed by requires alone, whatever this
+			// ensures gives back.
+			entry := *c
+			entry.framed = c.framedReq
+			inner, err := l.expr(src, x.Args[0], &entry)
 			if err != nil {
 				return nil, err
 			}
@@ -553,6 +603,9 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 			if err != nil {
 				return nil, err
 			}
+			if v.kind() != "bool" {
+				return nil, l.fail(l.at(c, x), "! needs a Boolean operand")
+			}
 			return &fval{op: "not", left: v}, nil
 		}
 		if x.Op == token.SUB {
@@ -560,7 +613,20 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 			if err != nil {
 				return nil, err
 			}
+			if v.kind() != "int" {
+				return nil, l.fail(l.at(c, x), "unary - needs an integer operand")
+			}
 			return &fval{op: "neg", left: v}, nil
+		}
+		if x.Op == token.AND {
+			v, err := l.expr(src, x.X, c)
+			if err != nil {
+				return nil, err
+			}
+			if v.op != "recval" {
+				return nil, l.fail(l.at(c, x), "address-of needs a shared variable here")
+			}
+			return &fval{op: "ptref", obj: v.obj}, nil
 		}
 		return nil, l.fail(l.at(c, x), "unsupported unary record expression")
 	case *ast.BinaryExpr:
@@ -599,40 +665,67 @@ func (l *fieldLowerer) expr(src *fieldSource, e ast.Expr, c *exprCtx) (*fval, er
 		default:
 			return nil, l.fail(l.at(c, x), "unsupported binary record expression")
 		}
+		// Assertions and contracts are not seen by Go's type checker.
+		a, b, want := left.kind(), right.kind(), "int"
+		switch op {
+		case "and", "or":
+			want = "bool"
+		case "eq", "ne":
+			want = a
+		}
+		if a != want || b != want || want == "struct" {
+			return nil, l.fail(l.at(c, x), "operands do not suit "+x.Op.String())
+		}
 		return &fval{op: op, left: left, right: right}, nil
 	}
 	return nil, l.fail(l.at(c, e), "unsupported record expression")
 }
 
-// resolveName finds the single record/int variable of a name declared or
-// used inside src's function. Parsed contract/assertion expressions carry
-// no type information, so a name with two candidate objects is ambiguous.
-func (l *fieldLowerer) resolveName(src *fieldSource, name string) types.Object {
-	var found types.Object
-	ambiguous := false
-	consider := func(o types.Object) {
-		if o == nil || o.Name() != name || (!isRecordPtr(l, o) && !isIntVar(l, o)) {
-			return
-		}
-		if o.Pos() < src.fn.Pos() || o.Pos() > src.fn.End() {
-			return
-		}
-		if found == nil {
-			found = o
-		} else if found != o {
-			ambiguous = true
-		}
+func (v *fval) kind() string {
+	switch v.op {
+	case "const", "scalar", "field", "oldfield", "add", "sub", "mul", "neg":
+		return "int"
+	case "ptref":
+		return "pointer"
+	case "recval":
+		return "struct"
 	}
-	for _, o := range l.info.Defs {
-		consider(o)
-	}
-	for _, o := range l.info.Uses {
-		consider(o)
-	}
-	if ambiguous {
+	return "bool"
+}
+
+// resolveName finds the variable a contract or assertion names. Those carry no
+// type information. A contract sees only the receiver and the parameters. An
+// assertion sees the function's variables, and a name with two is refused.
+func (l *fieldLowerer) resolveName(src *fieldSource, name string, contract bool) types.Object {
+	if contract {
+		for _, id := range formals(src.fn) {
+			if id.Name == name {
+				return l.info.Defs[id]
+			}
+		}
 		return nil
 	}
+	var found types.Object
+	for _, o := range l.info.Defs {
+		if o == nil || o.Name() != name || o.Pos() < src.fn.Pos() || o.Pos() > src.fn.End() || o.Pos() == src.fn.Name.Pos() {
+			continue
+		}
+		if found != nil {
+			return nil
+		}
+		found = o
+	}
 	return found
+}
+
+// declares reports whether anything in the function has this name.
+func (l *fieldLowerer) declares(src *fieldSource, name string) bool {
+	for _, o := range l.info.Defs {
+		if o != nil && o.Name() == name && o.Pos() >= src.fn.Pos() && o.Pos() <= src.fn.End() {
+			return true
+		}
+	}
+	return false
 }
 
 func (l *fieldLowerer) block(src *fieldSource, b *ast.BlockStmt) ([]fieldStep, error) {
@@ -694,9 +787,12 @@ func (l *fieldLowerer) block(src *fieldSource, b *ast.BlockStmt) ([]fieldStep, e
 				}
 				steps = append(steps, step)
 			case *ast.EmptyStmt:
-				step, err := l.assertStep(src, x.Pos())
+				step, found, err := l.assertStep(src, x.Pos())
 				if err != nil {
 					return err
+				}
+				if !found {
+					return l.fail(x.Pos(), "record empty statement is not an assertion marker")
 				}
 				steps = append(steps, step)
 			case *ast.ExprStmt:
@@ -751,18 +847,20 @@ func (l *fieldLowerer) allocValues(src *fieldSource, lit *ast.CompositeLit) ([]*
 }
 
 func (l *fieldLowerer) assign(src *fieldSource, x *ast.AssignStmt) (fieldStep, error) {
-	if step, err := l.assertStep(src, x.Pos()); err == nil {
-		return step, nil // `_ = 0` assertion marker inserted by the front loader
+	if step, found, err := l.assertStep(src, x.Pos()); found || err != nil {
+		return step, err // a marker inserted by the front loader
 	}
-	if len(x.Lhs) != 1 || len(x.Rhs) != 1 || (x.Tok != token.ASSIGN && x.Tok != token.DEFINE) {
+	compound := map[token.Token]string{token.ADD_ASSIGN: "add", token.SUB_ASSIGN: "sub"}[x.Tok]
+	if len(x.Lhs) != 1 || len(x.Rhs) != 1 || (x.Tok != token.ASSIGN && x.Tok != token.DEFINE && compound == "") {
 		return fieldStep{}, l.fail(x.Pos(), "record assignments must be single ordinary assignments")
 	}
 	// Fresh allocation: p := &Record{...}
-	if un, ok := ast.Unparen(x.Rhs[0]).(*ast.UnaryExpr); ok && un.Op == token.AND {
-		lit, ok := ast.Unparen(un.X).(*ast.CompositeLit)
-		if !ok {
-			return fieldStep{}, l.fail(x.Pos(), "address-of is supported only for fresh record allocation")
-		}
+	un, address := ast.Unparen(x.Rhs[0]).(*ast.UnaryExpr)
+	if address = address && un.Op == token.AND; address {
+		_, address = ast.Unparen(un.X).(*ast.CompositeLit)
+	}
+	if address {
+		lit := ast.Unparen(un.X).(*ast.CompositeLit)
 		id, ok := x.Lhs[0].(*ast.Ident)
 		if !ok {
 			return fieldStep{}, l.fail(x.Pos(), "allocation target must be a pointer variable")
@@ -780,14 +878,27 @@ func (l *fieldLowerer) assign(src *fieldSource, x *ast.AssignStmt) (fieldStep, e
 		}
 		return fieldStep{pos: x.Pos(), kind: "alloc", obj: obj, values: values}, nil
 	}
+	// Fresh shared variable: x@ := Record{...}
+	if lit, ok := ast.Unparen(x.Rhs[0]).(*ast.CompositeLit); ok {
+		id, ok := x.Lhs[0].(*ast.Ident)
+		if !ok || x.Tok != token.DEFINE || !isShared(l, l.info.Defs[id]) {
+			return fieldStep{}, l.fail(x.Pos(), "a record value can only initialize a new shared variable")
+		}
+		values, err := l.allocValues(src, lit)
+		if err != nil {
+			return fieldStep{}, err
+		}
+		l.raw.Shared[id.Pos()] = true
+		return fieldStep{pos: x.Pos(), kind: "alloc", obj: l.info.Defs[id], values: values}, nil
+	}
 	switch lhs := x.Lhs[0].(type) {
 	case *ast.SelectorExpr:
 		base, err := l.expr(src, lhs.X, nil)
 		if err != nil {
 			return fieldStep{}, err
 		}
-		if base.op != "ptref" || base.isNil {
-			return fieldStep{}, l.fail(x.Pos(), "field store needs a record pointer variable")
+		if base.op != "ptref" && base.op != "recval" || base.isNil {
+			return fieldStep{}, l.fail(x.Pos(), "field store needs a record pointer or shared variable")
 		}
 		fi, ok := l.fieldIdx[lhs.Sel.Name]
 		if !ok {
@@ -800,9 +911,12 @@ func (l *fieldLowerer) assign(src *fieldSource, x *ast.AssignStmt) (fieldStep, e
 		if x.Tok == token.DEFINE {
 			return fieldStep{}, l.fail(x.Pos(), "field store cannot define a variable")
 		}
-		// Compound field assignment reads then writes the same location.
-		if x.Tok != token.ASSIGN {
-			return fieldStep{}, l.fail(x.Pos(), "compound record field assignment is unsupported")
+		if rhs.kind() != "int" {
+			return fieldStep{}, l.fail(x.Pos(), "field store needs an integer value")
+		}
+		// Compound assignment reads and then writes the same location.
+		if compound != "" {
+			rhs = &fval{op: compound, left: &fval{op: "field", obj: base.obj, field: fi}, right: rhs}
 		}
 		return fieldStep{pos: x.Pos(), kind: "fieldstore", obj: base.obj, field: fi, rhs: rhs}, nil
 	case *ast.Ident:
@@ -818,12 +932,15 @@ func (l *fieldLowerer) assign(src *fieldSource, x *ast.AssignStmt) (fieldStep, e
 			return fieldStep{}, err
 		}
 		if isRecordPtr(l, obj) {
-			if rhs.op != "ptref" {
+			if rhs.op != "ptref" || compound != "" {
 				return fieldStep{}, l.fail(x.Pos(), "record pointer assignment needs a pointer variable or nil")
 			}
 			return fieldStep{pos: x.Pos(), kind: "ptr", obj: obj, rhs: rhs}, nil
 		}
-		if isIntVar(l, obj) {
+		if isIntVar(l, obj) && rhs.kind() == "int" {
+			if compound != "" {
+				rhs = &fval{op: compound, left: &fval{op: "scalar", obj: obj}, right: rhs}
+			}
 			return fieldStep{pos: x.Pos(), kind: "scalarstore", obj: obj, rhs: rhs}, nil
 		}
 		return fieldStep{}, l.fail(x.Pos(), "unsupported record assignment target")
@@ -831,29 +948,69 @@ func (l *fieldLowerer) assign(src *fieldSource, x *ast.AssignStmt) (fieldStep, e
 	return fieldStep{}, l.fail(x.Pos(), "unsupported record assignment")
 }
 
-func (l *fieldLowerer) assertStep(src *fieldSource, at token.Pos) (fieldStep, error) {
-	for _, line := range l.raw.Asserts[src.fn] {
-		if line.Pos == at {
-			l.consumed[line.Pos] = true
-			e, err := parseHeapAssertion(strings.TrimSpace(strings.TrimPrefix(line.Text, "assert")))
-			if err != nil {
-				return fieldStep{}, l.fail(line.Pos, "invalid record assertion syntax")
-			}
-			v, err := l.expr(src, e, nil)
-			if err != nil {
-				return fieldStep{}, err
-			}
-			return fieldStep{pos: line.Pos, kind: "assert", assert: v}, nil
-		}
+// assertStep lowers the assertion whose marker is at this position, if any.
+func (l *fieldLowerer) assertStep(src *fieldSource, at token.Pos) (fieldStep, bool, error) {
+	i := slices.IndexFunc(l.raw.Asserts[src.fn], func(line ContractLine) bool { return line.Pos == at })
+	if i < 0 {
+		return fieldStep{}, false, nil
 	}
-	return fieldStep{}, l.fail(at, "record empty statement is not an assertion marker")
+	line := l.raw.Asserts[src.fn][i]
+	l.consumed[line.Pos] = true
+	whole, err := parseHeapAssertion(strings.TrimSpace(strings.TrimPrefix(line.Text, "assert")))
+	if err != nil {
+		return fieldStep{}, false, l.fail(line.Pos, "invalid record assertion syntax")
+	}
+	// Viper takes top-level conjuncts in order, so the first false or
+	// unreadable one is the failure that gets reported.
+	parts := conjuncts(whole, nil)
+	isAcc := func(e ast.Expr) bool {
+		call, ok := e.(*ast.CallExpr)
+		return ok && named(call.Fun, "acc")
+	}
+	step := fieldStep{pos: line.Pos, kind: "assert"}
+	for _, e := range parts {
+		c := fieldClause{pos: line.Pos, ptrFormal: -1}
+		if isAcc(e) {
+			call := e.(*ast.CallExpr)
+			if len(call.Args) < 1 || len(call.Args) > 2 || call.Ellipsis.IsValid() {
+				return fieldStep{}, false, l.fail(line.Pos, "expected acc(&variable.field) or acc(&variable.field, amount)")
+			}
+			name, fi, ok := l.fieldAddress(call.Args[0])
+			obj := l.resolveName(src, name, false)
+			if !ok || !isRecordPtr(l, obj) && !isShared(l, obj) {
+				return fieldStep{}, false, l.fail(line.Pos, "expected acc(&variable.field) or acc(&variable.field, amount)")
+			}
+			c.base, c.field = &fval{op: "ptref", obj: obj}, fi
+			// As in an ensures, a zero divisor is refused.
+			if c.perm, err = l.amount(src, call, line.Pos, true); err != nil {
+				return fieldStep{}, false, err
+			}
+		} else {
+			if c.pure, err = l.expr(src, e, nil); err != nil {
+				return fieldStep{}, false, err
+			}
+			if c.pure.kind() != "bool" {
+				return fieldStep{}, false, l.fail(line.Pos, "an assertion needs a Boolean expression")
+			}
+		}
+		step.assert = append(step.assert, c)
+	}
+	return step, true, nil
+}
+
+func conjuncts(e ast.Expr, out []ast.Expr) []ast.Expr {
+	e = ast.Unparen(e)
+	if b, ok := e.(*ast.BinaryExpr); ok && b.Op == token.LAND {
+		return conjuncts(b.Y, conjuncts(b.X, out))
+	}
+	return append(out, e)
 }
 
 func (l *fieldLowerer) exprStmt(src *fieldSource, x *ast.ExprStmt) (fieldStep, error) {
 	// Body assertion markers can also arrive as `0` expression statements
 	// at the exact offset of the source assert keyword (raw scanner).
-	if step, err := l.assertStep(src, x.Pos()); err == nil {
-		return step, nil
+	if step, found, err := l.assertStep(src, x.Pos()); found || err != nil {
+		return step, err
 	}
 	call, ok := ast.Unparen(x.X).(*ast.CallExpr)
 	if !ok {
@@ -867,9 +1024,18 @@ func (l *fieldLowerer) exprStmt(src *fieldSource, x *ast.ExprStmt) (fieldStep, e
 }
 
 func (l *fieldLowerer) callStep(src *fieldSource, call *ast.CallExpr, pos token.Pos) (fieldStep, error) {
-	id, ok := call.Fun.(*ast.Ident)
-	if !ok || call.Ellipsis.IsValid() {
-		return fieldStep{}, l.fail(pos, "record calls require a direct local function name")
+	id, _ := call.Fun.(*ast.Ident)
+	args := call.Args
+	if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+		// Only a receiver that is already a pointer: Go would otherwise take
+		// an address that Gobra allows for shared variables alone.
+		method := l.info.Selections[sel]
+		if method != nil && method.Kind() == types.MethodVal && isPointerType(l.info.TypeOf(sel.X)) {
+			id, args = sel.Sel, append([]ast.Expr{sel.X}, args...)
+		}
+	}
+	if id == nil || call.Ellipsis.IsValid() {
+		return fieldStep{}, l.fail(pos, "record calls require a local function, or a method and a pointer receiver")
 	}
 	obj := l.info.Uses[id]
 	fnObj, ok := obj.(*types.Func)
@@ -892,36 +1058,38 @@ func (l *fieldLowerer) callStep(src *fieldSource, call *ast.CallExpr, pos token.
 	if callee.illFormed.IsValid() {
 		return fieldStep{}, l.fail(pos, "call to a function with an ill-formed contract")
 	}
-	// Callee formal order interleaves pointer and scalar formals as declared;
-	// rebuild it from the declaration to match call arguments positionally.
-	var formals []types.Object
-	for _, f := range decl.Type.Params.List {
-		for _, n := range f.Names {
-			formals = append(formals, l.info.Defs[n])
-		}
-	}
-	if len(call.Args) != len(formals) {
+	params := formals(decl)
+	if len(args) != len(params) {
 		return fieldStep{}, l.fail(pos, "record call arity does not match callee")
 	}
-	fc := &fieldCall{callee: callee, name: id.Name}
-	for i, arg := range call.Args {
+	name := l.functionName(decl)
+	fc := &fieldCall{callee: callee, name: name}
+	for i, arg := range args {
 		v, err := l.expr(src, arg, nil)
 		if err != nil {
 			return fieldStep{}, err
 		}
-		if isRecordPtr(l, formals[i]) {
+		if isRecordPtr(l, l.info.Defs[params[i]]) {
 			if v.op != "ptref" {
 				return fieldStep{}, l.fail(pos, "record call pointer arguments must be pointer variables or nil")
 			}
 			fc.args = append(fc.args, fieldArg{isPtr: true, ptr: v})
 		} else {
+			if v.kind() != "int" {
+				return fieldStep{}, l.fail(pos, "record call value arguments must be integers")
+			}
 			fc.args = append(fc.args, fieldArg{val: v})
 		}
 	}
-	if !contains(src.deps, id.Name) {
-		src.deps = append(src.deps, id.Name)
+	if !contains(src.deps, name) {
+		src.deps = append(src.deps, name)
 	}
 	return fieldStep{pos: pos, kind: "call", call: fc}, nil
+}
+
+func isPointerType(t types.Type) bool {
+	_, ok := t.(*types.Pointer)
+	return ok
 }
 
 func contains(s []string, v string) bool {
@@ -947,9 +1115,14 @@ type fieldWorld struct {
 	scalars   map[types.Object]*Expr
 	left      map[fieldLoc]amount // not yet claimed by an ensures; set at exit
 	site      string              // prefix naming the statement being evaluated
-	goals     *obligations
-	nextFresh int
-	exited    bool
+	part      int                 // conjunct being checked, to order obligations
+
+	// What contracts name. The body works on copies of the parameters.
+	formalCell    map[types.Object]int
+	formalScalars map[types.Object]*Expr
+	goals         *obligations
+	nextFresh     int
+	exited        bool
 }
 
 func mathVar(name string) *Expr {
@@ -961,7 +1134,7 @@ func mathConst(n uint64) *Expr {
 }
 
 func (l *fieldLowerer) lower(src *fieldSource) Function {
-	f := Function{Name: src.fn.Name.Name, Position: l.fset.PositionFor(src.fn.Pos(), false), Pointers: src.ptrNames, Scalars: src.scalarName, Width: 64, Mathematical: true, Dependencies: src.deps, Fields: append([]string(nil), l.fields...)}
+	f := Function{Name: l.functionName(src.fn), Position: l.fset.PositionFor(src.fn.Pos(), false), Pointers: src.ptrNames, Scalars: src.scalarName, Width: 64, Mathematical: true, Dependencies: src.deps, Fields: append([]string(nil), l.fields...)}
 	f.Layouts = Layouts(len(src.ptrFormals))
 	selector := &Expr{Op: "var", Width: 8, Name: "$heap-layout"}
 	l.inputs = []*Expr{selector}
@@ -1017,16 +1190,43 @@ func (l *fieldLowerer) lower(src *fieldSource) Function {
 				w.cur[loc] = w.entry[loc]
 			}
 		}
+		w.formalCell, w.formalScalars = maps.Clone(w.ptrCell), maps.Clone(w.scalars)
 		pre := w.run()
 		feasible = or(feasible, pre)
 	}
 	f.Inputs = l.inputs
 	f.Assumptions = []*Expr{feasible}
-	f.Goals = goals.goals
+	f.Goals = goals.inOrder(f.Position.Offset)
 	if len(f.Goals) == 0 {
 		f.Goals = []Goal{{Condition: truth(true), Reason: "record postcondition", Position: f.Position}}
 	}
 	return f
+}
+
+// inOrder sorts obligations as the function meets them: its body, then its
+// ensures, which stand before start. Aliasings can end early and so record
+// their obligations in different orders.
+func (o *obligations) inOrder(start int) []Goal {
+	order := make([]int, len(o.goals))
+	for i := range order {
+		order[i] = i
+	}
+	key := func(i int) [3]int {
+		at, contract := o.goals[i].Position.Offset, 0
+		if at < start {
+			contract = 1
+		}
+		return [3]int{contract, at, o.parts[i]}
+	}
+	slices.SortStableFunc(order, func(a, b int) int {
+		x, y := key(a), key(b)
+		return slices.Compare(x[:], y[:])
+	})
+	out := make([]Goal, len(order))
+	for i, k := range order {
+		out[i] = o.goals[k]
+	}
+	return out
 }
 
 func (w *fieldWorld) clone() *fieldWorld {
@@ -1085,6 +1285,7 @@ func (w *fieldWorld) run() *Expr {
 	w.guard = pre
 	for _, end := range w.walk(w.src.steps) {
 		end.left = maps.Clone(end.held)
+		end.ptrCell, end.scalars = end.formalCell, end.formalScalars
 		for _, q := range end.src.ensures {
 			end.ensure(q)
 		}
@@ -1170,8 +1371,25 @@ func (w *fieldWorld) execute(st fieldStep) {
 	case "assert":
 		w.site = "assertion: "
 		defer func() { w.site = "" }()
-		cond := w.eval(st.assert, truth(true), st.pos, true)
-		w.check(st.pos, "assertion", cond)
+		// `&&` adds permissions up; an assertion gives none away.
+		left := maps.Clone(w.held)
+		for i, q := range st.assert {
+			if len(st.assert) > 1 {
+				w.part = i + 1
+			}
+			if q.perm == nil {
+				w.check(st.pos, "assertion", w.eval(q.pure, truth(true), st.pos, true))
+				continue
+			}
+			cell, ok := w.ptrOf(q.base)
+			loc := fieldLoc{cell, q.field}
+			covered := ok && cell != 0 && left[loc].covers(*q.perm)
+			w.check(st.pos, "assertion: acc exceeds held permission", truth(covered))
+			if covered {
+				left[loc] = left[loc].minus(*q.perm)
+			}
+		}
+		w.part = 0
 	case "call":
 		w.invoke(st)
 	}
@@ -1186,7 +1404,7 @@ func (w *fieldWorld) ptrOf(v *fval) (int, bool) {
 }
 
 func (w *fieldWorld) check(pos token.Pos, reason string, condition *Expr) {
-	key := goalKey{pos, 0, reason}
+	key := goalKey{pos, token.Pos(w.part), reason}
 	cond := not(and(w.guard, not(condition)))
 	if i, ok := w.goals.slots[key]; ok {
 		g := &w.goals.goals[i]
@@ -1194,6 +1412,7 @@ func (w *fieldWorld) check(pos token.Pos, reason string, condition *Expr) {
 		return
 	}
 	w.goals.slots[key] = len(w.goals.goals)
+	w.goals.parts = append(w.goals.parts, w.part)
 	w.goals.goals = append(w.goals.goals, Goal{Condition: cond, Reason: reason, Position: w.src.lowerer.fset.PositionFor(pos, false)})
 }
 
@@ -1222,50 +1441,56 @@ func (w *fieldWorld) invoke(st fieldStep) {
 	// Map callee formals to caller cells and scalar values.
 	ptrMap := make(map[types.Object]int)
 	scalarMap := make(map[types.Object]*Expr)
-	i := 0
-	for _, field := range callee.fn.Type.Params.List {
-		for _, name := range field.Names {
-			obj := l.info.Defs[name]
-			a := st.call.args[i]
-			i++
-			if !a.isPtr {
-				scalarMap[obj] = w.eval(a.val, truth(true), st.pos, true)
-				continue
-			}
-			cell, ok := w.ptrOf(a.ptr)
-			if !ok {
-				w.check(st.pos, "record call argument is an unassigned pointer", truth(false))
-				w.exited = true
-				return
-			}
-			ptrMap[obj] = cell
+	for i, name := range formals(callee.fn) {
+		obj := l.info.Defs[name]
+		a := st.call.args[i]
+		if !a.isPtr {
+			scalarMap[obj] = w.eval(a.val, truth(true), st.pos, true)
+			continue
 		}
+		cell, ok := w.ptrOf(a.ptr)
+		if !ok {
+			w.check(st.pos, "record call argument is an unassigned pointer", truth(false))
+			w.exited = true
+			return
+		}
+		ptrMap[obj] = cell
 	}
 
-	// All nil, aliasing and resource checks are discharged before any
-	// callee postcondition is assumed. If one fails, the failure goal is
-	// already recorded and this path ends: no postcondition assumption,
-	// returned permission, or later goal is manufactured on its behalf.
-	failed := false
-	// Demands are given away one conjunct at a time, in order: a wildcard
-	// first leaves too little of known size for a later fraction.
+	// The callee's requires are taken conjunct by conjunct. A wildcard first
+	// leaves too little of known size for a later fraction. The first failure
+	// of a nil, aliasing or resource check ends this path: no postcondition,
+	// returned permission or later goal is manufactured on its behalf.
 	demand, kept := make(map[fieldLoc]amount), maps.Clone(w.held)
 	var given []fieldLoc // first-demand order, so that names are stable
-	for _, q := range callee.requires {
+	inner := w.clone()
+	inner.src, inner.ptrCell, inner.scalars, inner.held = callee, ptrMap, scalarMap, demand
+	stop := func(reason string) {
+		w.check(st.pos, reason, truth(false))
+		w.exited = true
+	}
+	several := len(callee.requires) > 1
+	for i, q := range callee.requires {
+		if several {
+			w.part, inner.part = i+1, i+1
+		}
 		if q.perm == nil {
+			// Read in the transferred view; contracts frame their own reads.
+			inner.guard = w.guard
+			cond := inner.eval(q.pure, truth(true), st.pos, true)
+			w.check(st.pos, "record call precondition", cond)
+			w.guard = and(w.guard, cond)
 			continue
 		}
 		cell, ok := ptrMap[callee.ptrFormals[q.ptrFormal]]
-		if !ok || cell == 0 {
-			w.check(st.pos, "record call requires nonnull cells and feasible aliased permissions", truth(false))
-			failed = true
-			continue
-		}
 		loc := fieldLoc{cell, q.field}
+		if !ok || cell == 0 {
+			stop("record call requires nonnull cells and feasible aliased permissions")
+			return
+		}
 		if !kept[loc].covers(*q.perm) {
-			w.check(st.pos, "record call requires sufficient permission", truth(false))
-			failed = true
-			continue
+			stop("record call requires sufficient permission")
+			return
 		}
 		kept[loc] = kept[loc].minus(*q.perm)
 		if _, seen := demand[loc]; !seen {
@@ -1273,6 +1498,7 @@ func (w *fieldWorld) invoke(st fieldStep) {
 		}
 		demand[loc] = demand[loc].plus(*q.perm)
 	}
+	w.part = len(callee.requires) + 1
 	// Returned permissions may not exceed what was transferred; this is
 	// also established before the transfer is performed.
 	returned, unreturned := make(map[fieldLoc]amount), maps.Clone(demand)
@@ -1283,38 +1509,13 @@ func (w *fieldWorld) invoke(st fieldStep) {
 		cell, ok := ptrMap[callee.ptrFormals[q.ptrFormal]]
 		loc := fieldLoc{cell, q.field}
 		if !ok || cell == 0 || !unreturned[loc].covers(*q.perm) {
-			w.check(st.pos, "record call returned permissions exceed the transferred permissions", truth(false))
-			failed = true
-			continue
+			stop("record call returned permissions exceed the transferred permissions")
+			return
 		}
 		unreturned[loc] = unreturned[loc].minus(*q.perm)
 		returned[loc] = returned[loc].plus(*q.perm)
 	}
-	if failed {
-		w.exited = true
-		return
-	}
-	// Pure preconditions in the transferred view.
-	inner := w.clone()
-	inner.src = callee
-	inner.ptrCell = ptrMap
-	inner.scalars = scalarMap
-	inner.held = demand
-	inner.entry = make(map[fieldLoc]*Expr)
-	for loc := range demand {
-		inner.entry[loc] = w.cur[loc]
-	}
-	for loc, r := range demand {
-		inner.entryHeld[loc] = r.positive()
-	}
-	for _, q := range callee.requires {
-		if q.perm == nil {
-			cond := inner.eval(q.pure, truth(true), st.pos, true)
-			w.check(st.pos, "record call precondition", cond)
-			w.guard = and(w.guard, cond)
-			inner.guard = w.guard
-		}
-	}
+	w.part = 0
 	// Transfer out and back. The caller knows a value afterwards only if it
 	// kept some permission throughout; returning permission does not help.
 	preValues := make(map[fieldLoc]*Expr, len(w.cur))
@@ -1382,12 +1583,12 @@ func (w *fieldWorld) eval(v *fval, path *Expr, pos token.Pos, check bool) *Expr 
 			if v.op == "oldfield" {
 				kind = "record old field read"
 			}
-			w.check(pos, w.site+kind+" requires nonnull pointer", truth(cell != 0))
+			w.check(pos, w.site+kind+" requires nonnull pointer", not(and(path, truth(cell == 0))))
 			positive := w.held[loc].positive()
 			if v.op == "oldfield" {
 				positive = w.entryHeld[loc]
 			}
-			w.check(pos, w.site+kind+" requires positive permission", truth(positive))
+			w.check(pos, w.site+kind+" requires positive permission", not(and(path, truth(!positive))))
 		}
 		if v.op == "oldfield" {
 			if e := w.entry[loc]; e != nil {

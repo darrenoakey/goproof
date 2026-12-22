@@ -1,10 +1,12 @@
 package front
 
 import (
+	"bytes"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"go/types"
+	"slices"
 	"sort"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra/heap"
@@ -57,7 +59,7 @@ func fieldAssertMarker(spec specification, at token.Pos) (ast.Stmt, error) {
 // distinct dispatch in scanGobra; the scalar heap loader is untouched.
 // Checked integer mode belongs to a separate lane and is refused here so
 // the two record fragments cannot silently share semantics.
-func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]specification, assertions map[int]specification, opts RawOptions, width int, arch string) (*Program, error) {
+func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]specification, assertions map[int]specification, shared map[int]token.Position, opts RawOptions, width int, arch string) (*Program, error) {
 	pos := func(p token.Pos) token.Position { return fset.PositionFor(p, false) }
 	name := pos(file.Pos()).Filename
 	if opts.Overflow || opts.Int32 {
@@ -68,6 +70,10 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 	}
 	contracts := &heap.RawFieldContracts{ByFunction: make(map[*ast.FuncDecl][]heap.ContractLine), Asserts: make(map[*ast.FuncDecl][]heap.ContractLine)}
 	positions := fset.File(file.Pos())
+	contracts.Shared = make(map[token.Pos]bool, len(shared))
+	for offset := range shared {
+		contracts.Shared[positions.Pos(offset)] = false
+	}
 	var funcs []*ast.FuncDecl
 	for _, decl := range file.Decls {
 		switch d := decl.(type) {
@@ -155,6 +161,7 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 	}
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
 	info := typeInfo()
+	info.Selections = make(map[*ast.SelectorExpr]*types.Selection)
 	pkg, err := cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
 	if err != nil {
 		return nil, err
@@ -170,6 +177,11 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 	if len(p.Functions) == 0 {
 		return nil, unsupported(pos(file.Pos()), "raw record package has no functions")
 	}
+	for at, used := range contracts.Shared {
+		if !used {
+			return nil, unsupported(shared[pos(at).Offset], "@ does not mark a supported variable declaration")
+		}
+	}
 	// Every function is inside the supported subset, so these are source type
 	// errors and not gaps. The file is never handed to a prover.
 	if len(contracts.TypeErrors) != 0 {
@@ -183,4 +195,42 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 		return nil, err
 	}
 	return p, nil
+}
+
+// rawSharedRecordStart selects files that share struct variables. The array
+// lane owns `@` in every other file.
+func rawSharedRecordStart(ts []rawToken) bool {
+	return slices.ContainsFunc(ts, rawSharedMark) && slices.ContainsFunc(ts, func(t rawToken) bool { return t.tok == token.STRUCT })
+}
+
+// loadRawSharedRecords takes the marks out of the text and hands the file, with
+// their places, to the record lane alone. That lane refuses any it cannot use.
+func loadRawSharedRecords(name string, src []byte, ts []rawToken, opts RawOptions, width int, arch string) (*Program, error) {
+	body, shared := bytes.Clone(src), make(map[int]token.Position)
+	var rest []rawToken
+	for i, t := range ts {
+		if !rawSharedMark(t) {
+			rest = append(rest, t)
+			continue
+		}
+		if i == 0 || ts[i-1].tok != token.IDENT {
+			return nil, unsupported(t.pos, "@ must follow a declared name")
+		}
+		shared[ts[i-1].pos.Offset] = t.pos
+		blank(body, t)
+	}
+	var mode rawScanMode
+	text, specs, assertions, err := scanGobra(name, body, rest, opts.Overflow, &mode)
+	if err != nil {
+		return nil, err
+	}
+	if !mode.fieldPerm || mode.ghostLoop.active {
+		return nil, unsupported(ts[0].pos, "shared struct variables are supported only with record permissions")
+	}
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, name, text, parser.SkipObjectResolution)
+	if err != nil {
+		return nil, err
+	}
+	return loadRawFieldPerm(fset, file, specs, assertions, shared, opts, width, arch)
 }

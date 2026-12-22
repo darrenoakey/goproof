@@ -17,12 +17,14 @@ func TestPermissionMatrixMatchesOnlyDecidedRows(t *testing.T) {
 	}
 	r := replay(context.Background(), c, time.Minute)
 	want := map[string]map[string]string{
-		"permissions-fields-simple1": {"main": proved, "test": proved},
-		"permissions-fields-simple2": {"constPerm": proved},
-		"permissions-fields-simple3": {"exprPerm": proved},
-		"permissions-fields-fail1":   {"main": counterexample, "test": counterexample, "test2": counterexample},
-		"permissions-fields-fail2":   {}, // two type errors
-		"permissions-fields-fail3":   {"zeroDividend1": counterexample, "zeroDividend2": counterexample},
+		"permissions-fields-simple1":       {"main": proved, "test": proved},
+		"permissions-fields-simple2":       {"constPerm": proved},
+		"permissions-fields-simple3":       {"exprPerm": proved},
+		"permissions-fields-fail1":         {"main": counterexample, "test": counterexample, "test2": counterexample},
+		"permissions-fields-fail2":         {}, // two type errors
+		"permissions-fields-fail3":         {"zeroDividend1": counterexample, "zeroDividend2": counterexample},
+		"permissions-structs-simple3":      {"foo": counterexample},
+		"permissions-tutorial-permissions": {"pair.incr": proved, "client1": proved, "client2": proved},
 		"permissions-perm-simple1": {"test1": proved, "test2": proved, "test3": proved, "test4": proved, "test5": proved,
 			"test6": proved, "test7": proved, "test8": proved, "getPerm": proved, "test9": proved},
 		"permissions-perm-fail1": {"test1": counterexample, "test2": counterexample, "test3": counterexample, "test4": counterexample,

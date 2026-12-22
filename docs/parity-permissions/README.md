@@ -29,8 +29,8 @@ Unknown and unsupported are non-matches.
 
 ## Current native result
 
-9 of 14 rows match: every `fields-*` and `perm-*` row. The other five are
-refused as unsupported. `cmd/goproof-parity/permissions_test.go` pins this inventory.
+11 of 14 rows match. The three `shared-index-*` rows are refused as unsupported.
+`SHARED_INDEX.md` stages them. `cmd/goproof-parity/permissions_test.go` pins this inventory.
 
 - An amount is `_` or a constant `n/d`, above zero and at most one. Operands are
   integer constants, literals, `+`, `-` and `*`.
@@ -63,6 +63,23 @@ in `main`. `cmd/goproof-parity/blocked_caller_test.go` checks this.
   constant `ghost pure` function.
 
 Type errors in a contract are located at the clause, so only the line is exact.
+
+Struct variables and methods:
+
+- `x@ := cell{..}` owns a fresh cell. `&x` is its address, and `x.f` reads the
+  cell, so a write through either name is seen by both. A struct variable without
+  `@` is refused.
+- Contracts name the original receiver and arguments. The body works on copies,
+  so assigning to a parameter does not change what `ensures` means. Before this
+  was modelled, such an `ensures` could be proved falsely.
+- `old(x.f)` needs permission from `requires` only.
+- A method is called through a pointer: `p.m()` or `(&x).m()`. `x.m()`, where Go
+  takes the address silently, is refused.
+- `assert` takes its conjuncts in order. `acc` adds up over `&&`, and an
+  assertion gives nothing away.
+- Copying or comparing whole structs is refused, as is `acc(&x)`.
+
+The solver has a work limit. A program that exceeds it is `unknown`.
 
 ## Independent oracle
 
