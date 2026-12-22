@@ -1,7 +1,7 @@
 # The shared entry point
 
-Status: design, with signatures fixed. `F` is `internal/nativegobra/front`.
-Nothing here has been compiled.
+Status: accepted by the integrator with the changes in `../INTEGRATION.md`, which
+are included here. `F` is `internal/nativegobra/front`. Nothing has been compiled.
 
 ## The obstacle
 
@@ -15,13 +15,26 @@ cut out of the text and the rest goes to Go's parser, which cannot read
 
 ## The path of a file
 
-1. The present loaders keep the first try. What they decide does not change.
+1. The present loaders keep the first try. What they decide does not change. That
+   holds for their type errors too, but such errors are final only if the loader
+   understood the whole file: one that meets a construct it does not know returns
+   a refusal, never the errors it has found so far, and the file goes on to step 2.
 2. If they refuse a file, it is parsed once by one Gobra parser, checked once by
    one checker and run once by one executor. In each of the last two, a construct
    goes to the lane that registered it, wherever in a function it occurs.
 3. A construct nobody registered refuses the file with its position. A file with
    both type errors and a refused construct is refused: its list of errors might
    not be complete.
+
+**Why no unregistered node can slip through.** Upstream checks a node only if its
+children are well-defined, so the checker also skips nodes. The refusal does not
+depend on what is checked. Before any check, `feAdmit` walks the whole tree with
+`feWalk`, dead code and unused functions included, and refuses each node whose
+construct has no entry. `feWalk` has no default case: a node type it does not
+list is a refusal. Where the key needs the kind of an operand, the check of that
+node refuses. It is skipped only if a child has a reported error, and then
+upstream skips it as well. The executor refuses again: a node without an entry
+in the lowering stops the function.
 
 ## Syntax: `F/raw_fe_ast.go`, `F/raw_fe_parse.go`
 
@@ -104,9 +117,11 @@ func feAddLowering(lane string, l feLowering)
 func (r *jumpRun) value(e ast.Expr, s jumpState) any // exists; asks Values first
 ```
 
-- **State.** `jumpState` gets one more map, `more map[string]any`: variables that
-  are neither integers nor Booleans, and one store per lane under `heap:`, `abs:`,
-  `coll:`. Values in it are never changed in place. `within` keeps the stores.
+- **State.** Variables of other types are in `jumpState.values`, and what is not a
+  variable, such as the heap, in `jumpState.stores`, one per lane. Both are
+  immutable. Equal `key()` must mean equal in every execution.
+- **Facts** that integers and Booleans cannot express are `*logic.Term`, held in a
+  `sliceBool` atom by the integrator's bridge (`raw_jump_terms.go`).
 - **Meeting in one function.** The executor evaluates `&&`, `==>` and `?:`
   itself and hands each conjunct to `Inhale` or `Exhale` from left to right, so
   `acc(p) && s[*p] in m` passes through heap, then collections. An assertion with
@@ -115,9 +130,10 @@ func (r *jumpRun) value(e ast.Expr, s jumpState) any // exists; asks Values firs
   without permission, the precondition of a pure function) records its obligation
   with `r.check` under the facts of its own path, before the value is used.
 - **Out.** The result is the existing `Function` with `Loops` set to a
-  `LoopVerification` of `Obligation` and `Query`. No new prover form is needed. An
-  uninterpreted application is an atom, and its congruence facts are added like
-  `jumpRun.meaning` adds quotients.
+  `LoopVerification` of `Obligation`. An obligation with a term goes to
+  `smt.Check` in the second form that the integrator adds; any other keeps `Query`.
+- **Loops** with an invariant are refused while the state has a value or a store,
+  until framing exists.
 
 ## What stays with whom
 
