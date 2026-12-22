@@ -110,6 +110,17 @@ func TestRefuteMarksItsPoints(t *testing.T) {
 	if r.refute(q, s); r.err == nil {
 		t.Error("an undeclared refute statement was accepted")
 	}
+	// Only a failure of the assertion itself counts for the statement.
+	for reason, counts := range map[string]bool{
+		"assertion": true, failure("assertion", "permission_error"): true,
+		failure("precondition_error", "assertion_error"): false, "package call precondition": false,
+	} {
+		r := termRun()
+		r.refuting = 1
+		if r.check(s, s.bools["b"], reason, at); (r.err == nil) != counts || (len(r.points) == 1) != counts {
+			t.Errorf("%s: %d points, %v; counts: %v", reason, len(r.points), r.err, counts)
+		}
+	}
 }
 
 // What defines a constant joins the queries that mention it and no others. A fact

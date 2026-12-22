@@ -438,6 +438,12 @@ func (r *jumpRun) check(s jumpState, goal sliceBool, reason string, at token.Pos
 	if goal.op == "true" {
 		return s, true
 	}
+	if r.refuting != 0 && reason != "assertion" && !strings.HasPrefix(reason, gobraReason+"assert_error:") {
+		// Such as the precondition of a function in the assertion. Its failure is an
+		// error of its own in Gobra and no success of the refute statement.
+		r.stop(unsupported(at, "a refute statement with a condition that may fail by itself"))
+		return s, false
+	}
 	if len(r.points) >= maxJumpPoints {
 		r.stop(unsupported(at, "too many paths"))
 		return s, false
