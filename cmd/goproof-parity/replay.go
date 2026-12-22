@@ -419,7 +419,10 @@ func actualDiagnostic(got functionResult) string {
 // omit a column but never a line or kind. Match known columns first so a
 // line-only expectation cannot steal a more specific match.
 func compareTypeErrors(f fixture, observed []nativeDiagnostic) (string, string) {
-	if f.Reference.Verdict != "type-error" || len(f.Reference.Diagnostics) == 0 {
+	// Some pins file an upstream type_error annotation under the broader
+	// "verification-failure" verdict. The diagnostic kinds decide: every pinned
+	// one must be a type error, and their sites must match exactly.
+	if v := f.Reference.Verdict; v != "type-error" && v != "verification-failure" || len(f.Reference.Diagnostics) == 0 {
 		return mismatch, "unexpected native type rejection"
 	}
 	wants := slices.Clone(f.Reference.Diagnostics)

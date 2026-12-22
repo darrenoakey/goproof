@@ -54,6 +54,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	if rawSharingStart(ts) {
+		return loadRawArrayLocals(name, src, ts, options, width, arch)
+	}
 	if !options.Overflow && hasRawArrayType(ts) && rawArrayLocalStart(ts) && !arrayInitializerStart(ts) && !rawArraySearchStart(ts) {
 		return loadRawArrayLocals(name, src, ts, options, width, arch)
 	}
@@ -224,6 +227,11 @@ func lexGobra(name string, src []byte) ([]rawToken, error) {
 		// '?' is a Gobra token but not a Go token. Keep its exact
 		// offset and admit it narrowly during contract token validation.
 		if p.Offset >= 0 && p.Offset < len(src) && src[p.Offset] == '?' && message == "illegal character U+003F '?'" {
+			return
+		}
+		// '@' marks a shared variable. Only the array local lane reads it;
+		// the loader sends every file that contains it there.
+		if p.Offset >= 0 && p.Offset < len(src) && src[p.Offset] == '@' && message == "illegal character U+0040 '@'" {
 			return
 		}
 		if lexErr == nil {

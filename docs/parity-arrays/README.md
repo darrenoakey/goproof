@@ -30,13 +30,16 @@ literals are not part of these six rows unless a row itself needs them.
 
 ## Current native result
 
-3 of 6 rows match: `array-index-fail5`, `array-index-simple3` and
-`array-index-simple4`. The other three are refused as unsupported.
-`cmd/goproof-parity/arrays_test.go` pins this inventory, and
-`internal/nativegobra/raw_array_local_test.go` checks that one-line
-falsifications of the unchanged sources are never proved.
+All 6 rows match. That is this suite only, not full Gobra parity.
+`cmd/goproof-parity/arrays_test.go` pins which functions carry each row, and
+`internal/nativegobra/raw_array_local_test.go` checks that small falsifications
+of the unchanged sources are never proved.
 
-The by-value array lane follows these rules, taken from Gobra's desugaring at
+`array-ownership-fail1` matches by its diagnostic: exactly one type error, on
+line 9. The manifest files that annotation under `verification-failure`; the
+comparison goes by the pinned diagnostic kinds and still needs every site.
+
+The array lane follows these rules, taken from Gobra's desugaring at
 the pinned commit:
 
 - A clause belongs only to the declaration directly after it.
@@ -44,3 +47,14 @@ the pinned commit:
 - A call's `ensures` holds only after that call, and only if the callee is
   itself proved. A callee's internal `assert` is never visible to a caller.
 - A failure that depends on an abstract call result is `unknown`.
+- `x@` and a leading `share x` make a body variable shared. Parameters and
+  results stay exclusive in contracts.
+- Taking the address of an exclusive value is a type error at that value.
+- Reading a shared array copies it. Writes to a copy never reach the original.
+- A function always holds full permission to its own shared variables, because
+  nothing it can do in this subset gives permission away. `acc(&x)` therefore
+  fails only when one assertion demands a cell more than once.
+
+Refused as unsupported: fractional and wildcard permissions, `acc` anywhere but
+a top-level conjunct, symbolic indices with sharing, slices, closures, `inhale`,
+`exhale`, `assume`, and `--overflow` with sharing.

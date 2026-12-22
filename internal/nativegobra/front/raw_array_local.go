@@ -16,9 +16,10 @@ import (
 
 // This lane admits straight-line fixed int array *values*, nested to any
 // depth: a fresh local bound to a literal or zero value, a constant-index
-// store or read, by-value copies, and calls to functions in the same file. It is selected by source shape only. Shared (`@`/`share`)
-// arrays and pointwise permissions are refused here; the ownership rows of
-// the pinned matrix stay for a dedicated permission lane.
+// store or read, by-value copies, and calls to functions in the same file.
+// Variables marked `@` and parameters named by a leading `share` are shared:
+// their cells have locations, so `acc(&a[i])` is meaningful for them. It is
+// selected by source shape only; anything else is refused.
 func rawArrayLocalStart(ts []rawToken) bool {
 	arrays := arrayNames(ts)
 	for i, t := range ts {
@@ -106,17 +107,90 @@ type localAnnotation struct {
 	kind string
 	arg  string
 	pos  token.Position
+	at   token.Position // first byte of arg, on the same line as pos
 }
 
-// rawArrayLocalReads lifts `requires`/`ensures`/`assert` clauses out of the
-// Go text, preserving their source offsets. It is a text rewrite of the
+// localSharing records the sharing syntax removed from the Go text. Lowering
+// deletes each entry as it applies it; a leftover entry is an error.
+type localSharing struct {
+	marked map[int]token.Position // `x@`, by the offset of x
+	params map[int][]rawToken     // `share x, y`, by the offset of the body's `{`
+}
+
+// rawSharingStart selects files with shared variables. `@` has a meaning only
+// in this lane, so no other may see it. `share` is also read by the array
+// initializer lane, which keeps the files it already claims.
+func rawSharingStart(ts []rawToken) bool {
+	if slices.ContainsFunc(ts, rawSharedMark) {
+		return true
+	}
+	return hasRawArrayType(ts) && !arrayInitializerStart(ts) && !rawArraySearchStart(ts) &&
+		slices.ContainsFunc(ts, func(t rawToken) bool { return t.tok == token.IDENT && t.lit == "share" })
+}
+
+func rawSharedMark(t rawToken) bool { return t.tok == token.ILLEGAL && t.lit == "@" }
+
+func blank(body []byte, t rawToken) {
+	for k := range t.lit {
+		body[t.pos.Offset+k] = ' '
+	}
+}
+
+// read removes the sharing syntax at ts[i] and returns the last token used.
+// Lowering checks that each entry names a declaration that may be shared.
+func (h localSharing) read(body []byte, ts []rawToken, i int) (int, error) {
+	if rawSharedMark(ts[i]) {
+		if i == 0 || ts[i-1].tok != token.IDENT {
+			return i, unsupported(ts[i].pos, "@ must follow a declared name")
+		}
+		h.marked[ts[i-1].pos.Offset] = ts[i].pos
+		blank(body, ts[i])
+		return i, nil
+	}
+	if i == 0 || ts[i-1].tok != token.LBRACE {
+		return i, unsupported(ts[i].pos, "share must be the first statement of a function body")
+	}
+	brace := ts[i-1].pos.Offset
+	blank(body, ts[i])
+	for {
+		if ts[i+1].tok != token.IDENT {
+			return i, unsupported(ts[i+1].pos, "share needs parameter names")
+		}
+		h.params[brace] = append(h.params[brace], ts[i+1])
+		blank(body, ts[i+1])
+		i += 2
+		switch {
+		case ts[i].tok == token.COMMA:
+			body[ts[i].pos.Offset] = ' '
+		case ts[i].tok == token.SEMICOLON:
+			if ts[i].lit == ";" {
+				blank(body, ts[i])
+			}
+			return i, nil
+		default:
+			return i, unsupported(ts[i].pos, "share must end in a statement separator")
+		}
+	}
+}
+
+// rawArrayLocalReads lifts `requires`/`ensures`/`assert` clauses and sharing
+// syntax out of the Go text, preserving their source offsets. It is a text rewrite of the
 // in-memory snapshot only; the original file is never touched.
-func rawArrayLocalReads(src []byte, ts []rawToken) ([]byte, []localAnnotation, error) {
+func rawArrayLocalReads(src []byte, ts []rawToken) ([]byte, []localAnnotation, localSharing, error) {
 	body := bytes.Clone(src)
 	var out []localAnnotation
+	sharing := localSharing{marked: map[int]token.Position{}, params: map[int][]rawToken{}}
 	depth := 0
 	for i := 0; i < len(ts); i++ {
 		t := ts[i]
+		if rawSharedMark(t) || t.tok == token.IDENT && t.lit == "share" {
+			last, err := sharing.read(body, ts, i)
+			if err != nil {
+				return nil, nil, sharing, err
+			}
+			i = last
+			continue
+		}
 		if t.tok != token.IDENT || (t.lit != "requires" && t.lit != "ensures" && t.lit != "assert") {
 			switch t.tok {
 			case token.LBRACE:
@@ -128,15 +202,22 @@ func rawArrayLocalReads(src []byte, ts []rawToken) ([]byte, []localAnnotation, e
 		}
 		isAssert := t.lit == "assert"
 		if (isAssert && depth < 1) || (!isAssert && (depth != 0 || i == 0 || ts[i-1].tok != token.SEMICOLON)) {
-			return nil, nil, unsupported(t.pos, "misplaced %s clause", t.lit)
+			return nil, nil, sharing, unsupported(t.pos, "misplaced %s clause", t.lit)
 		}
 		start := t.pos.Offset + len(t.lit)
 		end := start
 		j := i + 1
-		for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
+		// A brace opened inside the clause belongs to an array literal.
+		for braces := 0; ts[j].tok != token.SEMICOLON && (ts[j].tok != token.RBRACE || braces > 0) && ts[j].tok != token.EOF; j++ {
 			x := ts[j]
+			switch x.tok {
+			case token.LBRACE:
+				braces++
+			case token.RBRACE:
+				braces--
+			}
 			if x.pos.Line != t.pos.Line || x.tok == token.ILLEGAL {
-				return nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
+				return nil, nil, sharing, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
 			}
 			end = x.pos.Offset + len(x.tok.String())
 			if x.tok == token.IDENT || x.tok == token.INT {
@@ -144,12 +225,16 @@ func rawArrayLocalReads(src []byte, ts []rawToken) ([]byte, []localAnnotation, e
 			}
 		}
 		if end == start {
-			return nil, nil, unsupported(t.pos, "%s requires an expression", t.lit)
+			return nil, nil, sharing, unsupported(t.pos, "%s requires an expression", t.lit)
 		}
 		if !isAssert && ts[j].tok != token.SEMICOLON {
-			return nil, nil, unsupported(t.pos, "raw contract must end in a statement separator")
+			return nil, nil, sharing, unsupported(t.pos, "raw contract must end in a statement separator")
 		}
-		out = append(out, localAnnotation{kind: t.lit, arg: strings.TrimSpace(string(src[start:end])), pos: t.pos})
+		text := string(src[start:end])
+		at := t.pos
+		at.Offset = end - len(strings.TrimLeft(text, " \t"))
+		at.Column += at.Offset - t.pos.Offset
+		out = append(out, localAnnotation{kind: t.lit, arg: strings.TrimSpace(text), pos: t.pos, at: at})
 		for k := t.pos.Offset; k < end; k++ {
 			body[k] = ' '
 		}
@@ -161,14 +246,14 @@ func rawArrayLocalReads(src []byte, ts []rawToken) ([]byte, []localAnnotation, e
 		i = j - 1
 		continue
 	}
-	return body, out, nil
+	return body, out, sharing, nil
 }
 
 func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions, width int, arch string) (*Program, error) {
 	if opts.Overflow || opts.Int32 {
 		return nil, unsupported(ts[0].pos, "raw array locals require default mathematical mode")
 	}
-	body, annotations, err := rawArrayLocalReads(src, ts)
+	body, annotations, sharing, err := rawArrayLocalReads(src, ts)
 	if err != nil {
 		return nil, err
 	}
@@ -278,9 +363,10 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 		return nil, err
 	}
 	p := &Program{Package: file.Name.Name, Files: []string{name}}
+	issues := &localTypeErrors{}
 	for _, d := range file.Decls {
 		fn := d.(*ast.FuncDecl)
-		f, err := lowerArrayLocalFunction(fn, assertionAt, info, fset, width, decls)
+		f, err := lowerArrayLocalFunction(fn, assertionAt, sharing, issues, info, fset, width, decls)
 		if err != nil {
 			return nil, err
 		}
@@ -289,8 +375,19 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	for _, q := range assertionAt {
 		return nil, unsupported(q.pos, "assertion is not a statement in a supported function")
 	}
+	for _, at := range sharing.marked {
+		return nil, unsupported(at, "@ does not mark a supported variable declaration")
+	}
+	for _, names := range sharing.params {
+		return nil, unsupported(names[0].pos, "share must be the first statement of a function body")
+	}
 	if len(p.Functions) == 0 {
 		return nil, unsupported(pos(file.Pos()), "no functions to verify")
+	}
+	// The whole file is inside the supported subset, so these are source type
+	// errors and not gaps. A program that has any is never handed to a prover.
+	if len(*issues) != 0 {
+		return nil, &RawTypeErrors{issues: *issues}
 	}
 	return p, nil
 }
@@ -332,6 +429,9 @@ func assertionNames(arg string) []string {
 	}
 	var out []string
 	ast.Inspect(x, func(n ast.Node) bool {
+		if _, ok := n.(*ast.ArrayType); ok {
+			return false
+		}
 		if id, ok := n.(*ast.Ident); ok && !gobraReservedWord(id.Name) && id.Name != "len" && id.Name != "cap" {
 			out = append(out, id.Name)
 		}
@@ -340,12 +440,17 @@ func assertionNames(arg string) []string {
 	return out
 }
 
-func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotation, info *types.Info, fset *token.FileSet, width int, decls map[types.Object][]localAnnotation) (Function, error) {
+// stableLocalName rejects names that would shadow something a clause means.
+func stableLocalName(name string) bool {
+	return validQuantName(name) && name != "len" && name != "cap"
+}
+
+func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotation, sharing localSharing, issues *localTypeErrors, info *types.Info, fset *token.FileSet, width int, decls map[types.Object][]localAnnotation) (Function, error) {
 	pos := func(p token.Pos) token.Position { return fset.PositionFor(p, false) }
 	fail := func(p token.Pos, format string, a ...any) (Function, error) {
 		return Function{}, unsupported(pos(p), format, a...)
 	}
-	if fn.Recv != nil || fn.Body == nil || fn.Type.TypeParams != nil || fn.Name.Name == "init" || fn.Name.Name == "_" {
+	if fn.Recv != nil || fn.Body == nil || fn.Type.TypeParams != nil || fn.Name.Name != "main" && !stableLocalName(fn.Name.Name) {
 		return fail(fn.Pos(), "array locals require an ordinary body-bearing function")
 	}
 	sig, ok := info.Defs[fn.Name].Type().(*types.Signature)
@@ -353,10 +458,10 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotatio
 		return fail(fn.Pos(), "variadic functions are unsupported")
 	}
 	f := Function{Name: fn.Name.Name, Position: pos(fn.Pos()), Mathematical: true}
-	st := &arrayLocalState{f: &f, fset: fset, info: info, values: map[types.Object]localValue{}, sig: sig, assumed: truth(true), width: width, decls: decls}
+	st := &arrayLocalState{f: &f, fset: fset, info: info, values: map[types.Object]localValue{}, sig: sig, assumed: truth(true), width: width, decls: decls, shared: map[types.Object]bool{}, sharing: sharing, issues: issues}
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
-		if !validQuantName(v.Name()) {
+		if !stableLocalName(v.Name()) {
 			return fail(v.Pos(), "parameters need stable names")
 		}
 		x, err := st.freshInput(v)
@@ -367,7 +472,7 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotatio
 	}
 	for i := 0; i < sig.Results().Len(); i++ {
 		v := sig.Results().At(i)
-		if !validQuantName(v.Name()) {
+		if !stableLocalName(v.Name()) {
 			return fail(v.Pos(), "array results need stable names")
 		}
 		x, err := st.zero(v)
@@ -376,11 +481,12 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotatio
 		}
 		st.values[v] = x
 	}
-	// Contracts name the immutable input parameters. The body works on local
-	// copies, so a store to a parameter is invisible to `ensures`.
+	// Contracts name the immutable input parameters and the results, which are
+	// exclusive even when the body shares its local copies of them. A store to
+	// a parameter is invisible to `ensures`.
 	entry := localNames{}
 	for i := 0; i < sig.Params().Len(); i++ {
-		entry.add(st, sig.Params().At(i))
+		entry[sig.Params().At(i).Name()] = st.values[sig.Params().At(i)]
 	}
 	var ensures []localAnnotation
 	for _, q := range decls[info.Defs[fn.Name]] {
@@ -388,20 +494,23 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotatio
 			ensures = append(ensures, q)
 			continue
 		}
-		y, err := entry.lower(q, width)
+		y, err := st.pure(q, entry)
 		if err != nil {
 			return Function{}, err
 		}
 		f.Assumptions = append(f.Assumptions, y)
 	}
+	if err := st.shareParams(fn); err != nil {
+		return Function{}, err
+	}
 	if err := st.stmts(fn.Body.List, assertions); err != nil {
 		return Function{}, err
 	}
 	for i := 0; i < sig.Results().Len(); i++ {
-		entry.add(st, sig.Results().At(i))
+		entry[sig.Results().At(i).Name()] = st.values[sig.Results().At(i)]
 	}
 	for _, q := range ensures {
-		y, err := entry.lower(q, width)
+		y, err := st.pure(q, entry)
 		if err != nil {
 			return Function{}, err
 		}
@@ -418,7 +527,18 @@ func lowerArrayLocalFunction(fn *ast.FuncDecl, assertions map[int]localAnnotatio
 type localValue struct {
 	typ   types.Type
 	cells []*Expr
+	loc   *localLoc // set only while the value denotes shared memory
 }
+
+// localLoc is the first cell of a location inside a shared variable.
+type localLoc struct {
+	root   types.Object
+	offset int64
+}
+
+// copied is the value itself. Assignment, passing and returning all copy, so
+// a stored value never carries the location it was read from.
+func (v localValue) copied() localValue { return localValue{typ: v.typ, cells: v.cells} }
 
 // localCells is the number of int cells in t, or 0 when t is unsupported.
 func localCells(t types.Type) int64 {
@@ -440,7 +560,11 @@ func localCells(t types.Type) int64 {
 func (v localValue) at(n int64) localValue {
 	elem := v.typ.(*types.Array).Elem()
 	size := localCells(elem)
-	return localValue{elem, v.cells[n*size : (n+1)*size]}
+	out := localValue{typ: elem, cells: v.cells[n*size : (n+1)*size]}
+	if v.loc != nil {
+		out.loc = &localLoc{v.loc.root, v.loc.offset + n*size}
+	}
+	return out
 }
 
 // arrayLocalState is the current by-value binding environment of one
@@ -454,6 +578,59 @@ type arrayLocalState struct {
 	width   int
 	decls   map[types.Object][]localAnnotation
 	assumed *Expr // callee postconditions established before this point
+	shared  map[types.Object]bool
+	sharing localSharing
+	issues  *localTypeErrors
+}
+
+// localTypeErrors collects source type errors across a file. A contract is
+// lowered again at every call, so each site is recorded once.
+type localTypeErrors []RawTypeDiagnostic
+
+func (e *localTypeErrors) add(at token.Position, format string, a ...any) {
+	if !slices.ContainsFunc(*e, func(d RawTypeDiagnostic) bool { return d.Position == at }) {
+		*e = append(*e, RawTypeDiagnostic{at, fmt.Sprintf(format, a...)})
+	}
+}
+
+// shareParams applies a leading `share`. It affects only the body's copies.
+func (s *arrayLocalState) shareParams(fn *ast.FuncDecl) error {
+	brace := s.position(fn.Body.Lbrace).Offset
+	names := s.sharing.params[brace]
+	delete(s.sharing.params, brace)
+	for _, name := range names {
+		var v types.Object
+		for _, tuple := range []*types.Tuple{s.sig.Params(), s.sig.Results()} {
+			for i := 0; i < tuple.Len(); i++ {
+				if tuple.At(i).Name() == name.lit {
+					v = tuple.At(i)
+				}
+			}
+		}
+		if v == nil || s.shared[v] {
+			return unsupported(name.pos, "share needs distinct parameters or results of this function, not %q", name.lit)
+		}
+		s.shared[v] = true
+	}
+	return nil
+}
+
+// declare makes a local shared if its declaration was marked `@`.
+func (s *arrayLocalState) declare(id *ast.Ident, v types.Object) {
+	at := s.position(id.Pos()).Offset
+	if _, ok := s.sharing.marked[at]; ok {
+		delete(s.sharing.marked, at)
+		s.shared[v] = true
+	}
+}
+
+// read is a variable's current value, with its location if it is shared.
+func (s *arrayLocalState) read(v types.Object) (localValue, bool) {
+	x, ok := s.values[v]
+	if ok && s.shared[v] {
+		x.loc = &localLoc{root: v}
+	}
+	return x, ok
 }
 
 // goal records an obligation under exactly the callee postconditions that
@@ -466,24 +643,92 @@ func (s *arrayLocalState) goal(y *Expr, reason string, at token.Position, callee
 // localNames is what one clause may mention, by source name.
 type localNames map[string]localValue
 
-// add binds a variable's current value in s.
-func (n localNames) add(s *arrayLocalState, v types.Object) {
-	if x, ok := s.values[v]; ok {
-		n[v.Name()] = x
-	}
+// localConjunct is one top-level `&&` operand of a clause: a pure Boolean, or
+// the location whose full permission `acc` demands.
+type localConjunct struct {
+	pure   *Expr
+	access *localValue
 }
 
-func (n localNames) lower(q localAnnotation, width int) (*Expr, error) {
+// conjuncts lowers a clause. `acc` is admitted only as a top-level conjunct;
+// anywhere else the pure lowering refuses it.
+func (s *arrayLocalState) conjuncts(q localAnnotation, names localNames) ([]localConjunct, error) {
 	x, err := parser.ParseExpr(q.arg)
 	if err != nil {
 		return nil, unsupported(q.pos, "array contract syntax: %v", err)
 	}
-	y, err := lowerLocalClauseExpr(x, n, width)
+	var out []localConjunct
+	var walk func(ast.Expr) error
+	walk = func(e ast.Expr) error {
+		e = ast.Unparen(e)
+		if b, ok := e.(*ast.BinaryExpr); ok && b.Op == token.LAND {
+			if err := walk(b.X); err != nil {
+				return err
+			}
+			return walk(b.Y)
+		}
+		if call, ok := e.(*ast.CallExpr); ok {
+			if id, ok := call.Fun.(*ast.Ident); ok && id.Name == "acc" {
+				v, err := s.access(q, call, names)
+				if v != nil {
+					out = append(out, localConjunct{access: v})
+				}
+				return err
+			}
+		}
+		y, err := lowerLocalClauseExpr(e, names, s.width)
+		if err != nil {
+			return unsupported(q.pos, "array contract: %v", err)
+		}
+		if y.Width != 0 {
+			return unsupported(q.pos, "%s needs a Boolean expression", q.kind)
+		}
+		out = append(out, localConjunct{pure: y})
+		return nil
+	}
+	return out, walk(x)
+}
+
+// access resolves `acc(&e)`. Taking the address of an exclusive e is a type
+// error at e, as in Gobra; the result is then nil and the program is rejected.
+func (s *arrayLocalState) access(q localAnnotation, call *ast.CallExpr, names localNames) (*localValue, error) {
+	if len(call.Args) != 1 || call.Ellipsis.IsValid() {
+		return nil, unsupported(q.pos, "only full permission acc(&x) is supported")
+	}
+	ref, ok := ast.Unparen(call.Args[0]).(*ast.UnaryExpr)
+	if !ok || ref.Op != token.AND {
+		return nil, unsupported(q.pos, "acc needs the address of a variable or array element")
+	}
+	v, ok, err := lowerLocalClauseValue(ref.X, names, s.width)
 	if err != nil {
 		return nil, unsupported(q.pos, "array contract: %v", err)
 	}
-	if y.Width != 0 {
-		return nil, unsupported(q.pos, "%s needs a Boolean expression", q.kind)
+	if _, literal := ast.Unparen(ref.X).(*ast.CompositeLit); !ok || literal {
+		return nil, unsupported(q.pos, "acc needs the address of a variable or array element")
+	}
+	if v.loc == nil {
+		at := q.at
+		at.Offset += int(ref.X.Pos()) - 1
+		at.Column += int(ref.X.Pos()) - 1
+		s.issues.add(at, "%s is not effective addressable", types.ExprString(ref.X))
+		return nil, nil
+	}
+	return &v, nil
+}
+
+// pure lowers a contract clause. Contracts see only exclusive variables, so
+// `acc` in one is a type error and never reaches the returned condition.
+func (s *arrayLocalState) pure(q localAnnotation, names localNames) (*Expr, error) {
+	parts, err := s.conjuncts(q, names)
+	if err != nil {
+		return nil, err
+	}
+	y := truth(true)
+	for _, part := range parts {
+		if part.pure == nil {
+			return nil, unsupported(q.pos, "permissions in %s are unsupported", q.kind)
+		}
+		y = and(y, part.pure)
 	}
 	return y, nil
 }
@@ -504,7 +749,7 @@ func (s *arrayLocalState) zero(v types.Object) (localValue, error) {
 	for i := range xs {
 		xs[i] = initializerNumber(0)
 	}
-	return localValue{v.Type(), xs}, nil
+	return localValue{typ: v.Type(), cells: xs}, nil
 }
 
 // freshInput declares unconstrained cells for a parameter.
@@ -522,17 +767,23 @@ func (s *arrayLocalState) freshInput(v types.Object) (localValue, error) {
 		xs[i] = initializerVariable(name)
 	}
 	s.f.Inputs = append(s.f.Inputs, xs...)
-	return localValue{v.Type(), xs}, nil
+	return localValue{typ: v.Type(), cells: xs}, nil
 }
 
-// value lowers an expression of type t: an int literal, a named value, a
-// constant-index selection, an array literal, or a call.
+// value lowers an expression of type t to a copy of its value.
 func (s *arrayLocalState) value(e ast.Expr, t types.Type) (localValue, error) {
+	v, err := s.located(e, t)
+	return v.copied(), err
+}
+
+// located lowers an int literal, a named value, a constant-index selection, an
+// array literal, or a call, keeping the location of a shared operand.
+func (s *arrayLocalState) located(e ast.Expr, t types.Type) (localValue, error) {
 	var out localValue
 	var err error
 	switch x := ast.Unparen(e).(type) {
 	case *ast.Ident:
-		v, ok := s.values[s.info.Uses[x]]
+		v, ok := s.read(s.info.Uses[x])
 		if !ok {
 			return out, s.fail(e.Pos(), "unsupported array value name %q", x.Name)
 		}
@@ -551,7 +802,7 @@ func (s *arrayLocalState) value(e ast.Expr, t types.Type) (localValue, error) {
 		if !ok {
 			return out, s.fail(e.Pos(), "unsupported array value expression %T", x)
 		}
-		out = localValue{types.Typ[types.Int], []*Expr{initializerNumber(n)}}
+		out = localValue{typ: types.Typ[types.Int], cells: []*Expr{initializerNumber(n)}}
 	}
 	if err == nil && !types.Identical(out.typ, t) {
 		err = s.fail(e.Pos(), "value of type %s where %s is needed", out.typ, t)
@@ -584,7 +835,7 @@ func (s *arrayLocalState) literal(lit *ast.CompositeLit) (localValue, error) {
 
 // selected reads `x[k]` with a constant k and records a bounds obligation.
 func (s *arrayLocalState) selected(idx *ast.IndexExpr) (localValue, error) {
-	base, err := s.value(idx.X, s.info.TypeOf(idx.X))
+	base, err := s.located(idx.X, s.info.TypeOf(idx.X))
 	if err != nil {
 		return localValue{}, err
 	}
@@ -653,7 +904,7 @@ func (s *arrayLocalState) store(target *ast.IndexExpr, rhs ast.Expr) error {
 	}
 	cells := slices.Clone(old.cells)
 	copy(cells[offset:], v.cells)
-	s.values[obj] = localValue{old.typ, cells}
+	s.values[obj] = localValue{typ: old.typ, cells: cells}
 	return nil
 }
 
@@ -679,9 +930,10 @@ func (s *arrayLocalState) stmts(list []ast.Stmt, assertions map[int]localAnnotat
 				return s.fail(st.Pos(), "array local declaration needs one name and at most one value")
 			}
 			obj, ok := s.info.Defs[v.Names[0]].(*types.Var)
-			if !ok || !validQuantName(v.Names[0].Name) {
+			if !ok || !stableLocalName(v.Names[0].Name) {
 				return s.fail(st.Pos(), "array local needs a stable name")
 			}
+			s.declare(v.Names[0], obj)
 			if len(v.Values) == 1 {
 				if err := s.bind(obj, v.Values[0]); err != nil {
 					return err
@@ -715,8 +967,11 @@ func (s *arrayLocalState) stmts(list []ast.Stmt, assertions map[int]localAnnotat
 				obj = s.info.Defs[id]
 			}
 			v, ok := obj.(*types.Var)
-			if !ok {
-				return s.fail(st.Pos(), "assignment target is not a variable")
+			if !ok || !stableLocalName(id.Name) {
+				return s.fail(st.Pos(), "assignment target is not a stable variable")
+			}
+			if x.Tok == token.DEFINE {
+				s.declare(id, v)
 			}
 			if err := s.bind(v, x.Rhs[0]); err != nil {
 				return err
@@ -805,7 +1060,7 @@ func (s *arrayLocalState) call(call *ast.CallExpr) (result localValue, hasResult
 		if q.kind != "requires" {
 			continue
 		}
-		y, err := names.lower(q, s.width)
+		y, err := s.pure(q, names)
 		if err != nil {
 			return result, false, err
 		}
@@ -828,7 +1083,7 @@ func (s *arrayLocalState) call(call *ast.CallExpr) (result localValue, hasResult
 		if q.kind != "ensures" {
 			continue
 		}
-		y, err := names.lower(q, s.width)
+		y, err := s.pure(q, names)
 		if err != nil {
 			return result, false, err
 		}
@@ -850,18 +1105,18 @@ func (s *arrayLocalState) freshResult(call *ast.CallExpr, callee string, t types
 		xs[i] = initializerVariable(base + strconv.Itoa(i))
 	}
 	s.f.CallResults = append(s.f.CallResults, xs...)
-	return localValue{t, xs}, nil
+	return localValue{typ: t, cells: xs}, nil
 }
 
-// lowerLocalClauseValue resolves a name or a constant-index selection to its
-// value; ok is false when the expression has another shape.
-func lowerLocalClauseValue(e ast.Expr, names localNames) (v localValue, ok bool, err error) {
+// lowerLocalClauseValue resolves a name, a constant-index selection, or an
+// array literal to its value; ok is false when the expression has another shape.
+func lowerLocalClauseValue(e ast.Expr, names localNames, width int) (v localValue, ok bool, err error) {
 	switch x := ast.Unparen(e).(type) {
 	case *ast.Ident:
 		v, ok = names[x.Name]
 		return v, ok, nil
 	case *ast.IndexExpr:
-		base, ok, err := lowerLocalClauseValue(x.X, names)
+		base, ok, err := lowerLocalClauseValue(x.X, names, width)
 		if err != nil {
 			return v, false, err
 		}
@@ -880,8 +1135,69 @@ func lowerLocalClauseValue(e ast.Expr, names localNames) (v localValue, ok bool,
 			return v, false, fmt.Errorf("array index %d is out of bounds for length %d", n, a.Len())
 		}
 		return base.at(n), true, nil
+	case *ast.CompositeLit:
+		t := localClauseType(x.Type)
+		if localCells(t) == 0 {
+			return v, false, fmt.Errorf("unsupported literal type")
+		}
+		v, err = lowerLocalClauseLiteral(x, t, names, width)
+		return v, err == nil, err
 	}
 	return v, false, nil
+}
+
+// localClauseType resolves `int` and `[N]T`. No declaration in this lane can
+// shadow `int`. Any other type is nil.
+func localClauseType(e ast.Expr) types.Type {
+	switch x := e.(type) {
+	case *ast.Ident:
+		if x.Name == "int" {
+			return types.Typ[types.Int]
+		}
+	case *ast.ArrayType:
+		if x.Len != nil {
+			if n, ok := initializerIntLiteral(x.Len); ok {
+				if elem := localClauseType(x.Elt); elem != nil {
+					return types.NewArray(elem, n)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// lowerLocalClauseLiteral lowers a positional array literal of type t.
+func lowerLocalClauseLiteral(lit *ast.CompositeLit, t types.Type, names localNames, width int) (localValue, error) {
+	a, ok := t.(*types.Array)
+	if !ok || int64(len(lit.Elts)) != a.Len() {
+		return localValue{}, fmt.Errorf("array literal must have exactly one positional element per index")
+	}
+	out := localValue{typ: t}
+	for _, el := range lit.Elts {
+		if a.Elem() == types.Typ[types.Int] {
+			y, err := lowerLocalClauseExpr(el, names, width)
+			if err != nil {
+				return localValue{}, err
+			}
+			if y.Width == 0 {
+				return localValue{}, fmt.Errorf("array literal needs integer elements")
+			}
+			out.cells = append(out.cells, y)
+			continue
+		}
+		var v localValue
+		var err error
+		if sub, isLit := ast.Unparen(el).(*ast.CompositeLit); isLit && sub.Type == nil {
+			v, err = lowerLocalClauseLiteral(sub, a.Elem(), names, width)
+		} else if v, ok, err = lowerLocalClauseValue(el, names, width); err == nil && (!ok || !types.Identical(v.typ, a.Elem())) {
+			err = fmt.Errorf("array literal element has the wrong type")
+		}
+		if err != nil {
+			return localValue{}, err
+		}
+		out.cells = append(out.cells, v.cells...)
+	}
+	return out, nil
 }
 
 // lowerLocalClauseExpr lowers a Boolean clause over named scalars, array
@@ -900,14 +1216,14 @@ func lowerLocalClauseExpr(e ast.Expr, names localNames, width int) (*Expr, error
 		if _, ok := names[x.Name]; !ok {
 			return nil, fmt.Errorf("undefined name %q", x.Name)
 		}
-		return lowerLocalClauseInt(x, names)
+		return lowerLocalClauseInt(x, names, width)
 	case *ast.BasicLit:
 		if n, ok := initializerIntLiteral(x); ok {
 			return initializerNumber(n), nil
 		}
 		return nil, fmt.Errorf("unsupported literal %s", x.Value)
 	case *ast.IndexExpr:
-		return lowerLocalClauseInt(x, names)
+		return lowerLocalClauseInt(x, names, width)
 	case *ast.UnaryExpr:
 		a, err := lowerLocalClauseExpr(x.X, names, width)
 		if err != nil {
@@ -934,11 +1250,11 @@ func lowerLocalClauseExpr(e ast.Expr, names localNames, width int) (*Expr, error
 		// Whole-array equality must be resolved before either operand is
 		// lowered as a scalar, so an array name never collapses to a cell.
 		if op == "eq" || op == "ne" {
-			ay, aok, err := lowerLocalClauseValue(x.X, names)
+			ay, aok, err := lowerLocalClauseValue(x.X, names, width)
 			if err != nil {
 				return nil, err
 			}
-			by, bok, err := lowerLocalClauseValue(x.Y, names)
+			by, bok, err := lowerLocalClauseValue(x.Y, names, width)
 			if err != nil {
 				return nil, err
 			}
@@ -974,6 +1290,9 @@ func lowerLocalClauseExpr(e ast.Expr, names localNames, width int) (*Expr, error
 			}
 			return &Expr{Op: op, Width: width, Signed: true, Exact: true, Args: []*Expr{a, b}}, nil
 		}
+		if a.Width == 0 && (op == "lt" || op == "le" || op == "gt" || op == "ge") {
+			return nil, fmt.Errorf("%s needs integer operands", op)
+		}
 		if a.Width != 0 && op != "eq" && op != "ne" && op != "lt" && op != "le" && op != "gt" && op != "ge" {
 			return nil, fmt.Errorf("%s needs Boolean operands", op)
 		}
@@ -982,12 +1301,12 @@ func lowerLocalClauseExpr(e ast.Expr, names localNames, width int) (*Expr, error
 		// `len(a)` / `cap(a)` on a fixed array is its static length.
 		id, ok := x.Fun.(*ast.Ident)
 		if !ok || (id.Name != "len" && id.Name != "cap") || len(x.Args) != 1 || x.Ellipsis.IsValid() {
-			if ok && (id.Name == "acc" || id.Name == "old") {
-				return nil, fmt.Errorf("permissions and old-state reads are outside the by-value array lane")
+			if ok && id.Name == "acc" {
+				return nil, fmt.Errorf("acc is only supported as a top-level conjunct")
 			}
 			return nil, fmt.Errorf("unsupported call in array clause")
 		}
-		arg, ok, err := lowerLocalClauseValue(x.Args[0], names)
+		arg, ok, err := lowerLocalClauseValue(x.Args[0], names, width)
 		if err != nil {
 			return nil, err
 		}
@@ -1001,8 +1320,8 @@ func lowerLocalClauseExpr(e ast.Expr, names localNames, width int) (*Expr, error
 }
 
 // lowerLocalClauseInt lowers a selection that must denote one integer.
-func lowerLocalClauseInt(e ast.Expr, names localNames) (*Expr, error) {
-	v, ok, err := lowerLocalClauseValue(e, names)
+func lowerLocalClauseInt(e ast.Expr, names localNames, width int) (*Expr, error) {
+	v, ok, err := lowerLocalClauseValue(e, names, width)
 	if err != nil {
 		return nil, err
 	}
@@ -1012,16 +1331,46 @@ func lowerLocalClauseInt(e ast.Expr, names localNames) (*Expr, error) {
 	return v.cells[0], nil
 }
 
+// assertion checks the conjuncts in order. This function permanently holds
+// full permission to every cell of its own shared variables: arguments and
+// results are copies, so nothing can take it away. What can fail is demanding
+// more than that within one assertion, where `&&` adds permissions up.
 func (s *arrayLocalState) assertion(q localAnnotation) error {
 	now := localNames{}
 	for v := range s.values {
-		now.add(s, v)
+		now[v.Name()], _ = s.read(v)
 	}
-	y, err := now.lower(q, s.width)
+	parts, err := s.conjuncts(q, now)
 	if err != nil {
 		return err
 	}
-	s.goal(y, "assertion", q.pos, "")
+	demanded := map[localLoc]int64{}
+	held := truth(true)
+	flush := func() {
+		if held.Op != "const" || held.Bits != 1 {
+			s.goal(held, "assertion", q.pos, "")
+		}
+		held = truth(true)
+	}
+	for _, part := range parts {
+		if part.access == nil {
+			held = and(held, part.pure)
+			continue
+		}
+		flush()
+		most := int64(0)
+		for i := range int64(len(part.access.cells)) {
+			cell := localLoc{part.access.loc.root, part.access.loc.offset + i}
+			demanded[cell]++
+			most = max(most, demanded[cell])
+		}
+		s.goal(boolean("le", initializerNumber(most), initializerNumber(1)), "assertion permission", q.pos, "")
+	}
+	if len(demanded) == 0 {
+		s.goal(held, "assertion", q.pos, "")
+	} else {
+		flush()
+	}
 	return nil
 }
 
