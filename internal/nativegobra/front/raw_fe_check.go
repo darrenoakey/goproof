@@ -46,7 +46,7 @@ type feCheck struct {
 	pkg     map[string]*feEntity
 	env     *feEnv
 	types   map[ast.Expr]*feType
-	asType  map[ast.Expr]bool    // expressions that were read as types
+	asType  map[ast.Expr]bool // expressions that were read as types
 	values  map[*feEntity]*big.Int
 	want    map[ast.Expr]*feType // see context
 	pending string               // the label of the statement that comes next
