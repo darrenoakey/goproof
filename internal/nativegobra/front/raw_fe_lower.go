@@ -84,18 +84,30 @@ func (r *jumpRun) resolved(n ast.Node) any {
 	return l.c.meaning[n]
 }
 
-// feTypeOf is the type of an expression of a checked file.
+// feTyped is what the lowering of a file from the shared parser can tell about a
+// node.
+type feTyped interface {
+	typeOf(e ast.Expr) *feType
+	constInt(e ast.Expr) *big.Int
+}
+
+func (l feLowered) typeOf(e ast.Expr) *feType     { return l.c.typeOf(e) }
+func (l feLowered) constInt(e ast.Expr) *big.Int { return l.c.constInt(e) }
+
+// feTypeOf is the type that the checker gave to e. It is feUnknown for a node that
+// was not checked and for a file of another loader; the caller then refuses. A
+// pass that makes new nodes has to have the result checked again.
 func feTypeOf(r *jumpRun, e ast.Expr) *feType {
-	if l, ok := r.lowering.(feLowered); ok {
-		return l.c.typeOf(e)
+	if t, ok := r.lowering.(feTyped); ok {
+		return t.typeOf(e)
 	}
 	return feUnknown
 }
 
 // feConstOf is the value of a constant integer expression, or nil.
 func feConstOf(r *jumpRun, e ast.Expr) *big.Int {
-	if l, ok := r.lowering.(feLowered); ok {
-		return l.c.constInt(e)
+	if t, ok := r.lowering.(feTyped); ok {
+		return t.constInt(e)
 	}
 	return nil
 }
@@ -167,7 +179,7 @@ func (l feLowered) entry(r *jumpRun, s jumpState) jumpState {
 	return s
 }
 
-// scalar is "int" or "bool" for a type that the executor knows by itself. A sized
+// feScalar is "int" or "bool" for a type that the executor knows by itself. A sized
 // integer, a permission and a string are not: arithmetic on them is other than
 // that of unbounded integers.
 func feScalar(t *feType) string {
@@ -217,6 +229,9 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 	}
 	if _, paren := e.(*ast.ParenExpr); paren {
 		return nil, false
+	}
+	if feBad(l.c.typeOf(e)) { // also a name, which the executor would look up
+		return l.stop(r, e, "a node that was not checked", ""), true
 	}
 	if f, ok := feFind(feLowerings.Values, l.keys(e)); ok {
 		return f(r, e, s), true
