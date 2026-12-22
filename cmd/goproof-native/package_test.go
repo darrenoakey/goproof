@@ -59,3 +59,27 @@ func TestImportedPackageOfTheSameNameDoesNotStandIn(t *testing.T) {
 		t.Errorf("got %s, exit %d; want undecided, exit 2: %+v", rep.Verdict, rep.ExitCode, rep.Functions)
 	}
 }
+
+func TestPackageVerdict(t *testing.T) {
+	for _, c := range []struct {
+		name                         string
+		errors, proved, own, outside int
+		noFunction                   bool
+		want                         string
+		exit                         int
+	}{
+		{"all proved", 0, 2, 2, 0, false, "proved", 0},
+		{"all proved, an import refused in part", 0, 2, 2, 1, false, "proved", 0},
+		{"one not proved", 0, 1, 2, 0, false, "undecided", 2},
+		{"one not proved, said to have none", 0, 1, 2, 0, true, "undecided", 2},
+		{"an error", 1, 1, 2, 0, false, "refuted", 1},
+		{"an error, said to have none", 1, 0, 0, 0, true, "refuted", 1},
+		{"nothing to prove", 0, 0, 0, 0, false, "undecided", 2},
+		{"nothing to prove, all checked", 0, 0, 0, 0, true, "proved", 0},
+		{"nothing to prove, something refused", 0, 0, 0, 1, true, "undecided", 2},
+	} {
+		if got, exit := packageVerdict(c.errors, c.proved, c.own, c.outside, c.noFunction); got != c.want || exit != c.exit {
+			t.Errorf("%s: got %s, exit %d; want %s, exit %d", c.name, got, exit, c.want, c.exit)
+		}
+	}
+}
