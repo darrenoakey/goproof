@@ -55,24 +55,24 @@ func heapCell(b *logic.Builder, name string) HeapLoc {
 func heapInhale(t *testing.T, facts []*logic.Term, s *HeapStore, l HeapLoc, a HeapAmount, v *logic.Term) ([]*logic.Term, *HeapStore) {
 	t.Helper()
 	out, goals, more := s.Inhale(l, a, v)
-	return heapKnow(t, facts, out, goals, more), out
+	return heapTestKnow(t, facts, out, goals, more), out
 }
 
 func heapExhale(t *testing.T, facts []*logic.Term, s *HeapStore, l HeapLoc, a HeapAmount) ([]*logic.Term, *HeapStore) {
 	t.Helper()
 	out, goals, more := s.Exhale(l, a)
-	return heapKnow(t, facts, out, goals, more), out
+	return heapTestKnow(t, facts, out, goals, more), out
 }
 
 func heapWrite(t *testing.T, facts []*logic.Term, s *HeapStore, l HeapLoc, v *logic.Term) ([]*logic.Term, *HeapStore) {
 	t.Helper()
 	out, goals, more := s.Write(l, v)
-	return heapKnow(t, facts, out, goals, more), out
+	return heapTestKnow(t, facts, out, goals, more), out
 }
 
 // heapKnow appends the goals to record, the facts to assume, and the store's
 // own section 3 facts.
-func heapKnow(t *testing.T, facts []*logic.Term, s *HeapStore, goals Goals, more HeapFacts) []*logic.Term {
+func heapTestKnow(t *testing.T, facts []*logic.Term, s *HeapStore, goals Goals, more HeapFacts) []*logic.Term {
 	t.Helper()
 	out := append(append([]*logic.Term{}, facts...), goals...)
 	out = append(out, more...)
