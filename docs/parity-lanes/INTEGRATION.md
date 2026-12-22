@@ -98,8 +98,16 @@ The executor frames the stores, in `loop` and `framed`:
    them. A `break` instead leaves with `F` plus what it held at the break.
 
 A labelled jump or a `return` out of several loops gets back the frame of each.
-`return` is a jump to the target with `returns`; a file with an early one gets
-there only through the shared checker.
+`return` is a jump to the target with `returns`, which gets the values of the
+operands: they are read inside the loop, before a frame comes back. A file with an
+early one gets there only through the shared checker. A `switch` adds a target with
+`breaks` only.
+
+**Where Gobra and Go differ in the value of a return.** Gobra assigns the results
+one after the other, so with results `a, b` its `return b, a` gives `b` the new `a`.
+A return whose operand names a result assigned before it is left undecided: Go's
+meaning would not be Gobra's verdict, and Gobra's would prove wrong programs. The
+shared checker refuses it (`flow`).
 
 Adding two stores is for this only. **Two paths that meet are never added**: each
 held the permission in a different execution. The executor keeps paths apart.
