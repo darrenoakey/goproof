@@ -371,6 +371,12 @@ func TestPackageNamesFollowGoBlocks(t *testing.T) {
 		// The next two are false when run: r is 1. A name of the loop kept after it hid the later one.
 		{"name of a loop body used again", "func f() (r int) {\n\tfor true {\n\t\tb := true\n\t\tbreak\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:10 assert_error:assertion_error"},
 		{"loop variable used again", "func f() (r int) {\n\tfor b := true; b; {\n\t\tb = false\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:9 assert_error:assertion_error"},
+		{"two variables in one declaration", "func f() (r int) {\n\tvar a, b = 5, 7\n\tr = a + b\n}\n", "undecided"},
+		{"two variables defined at once", "func f() (r int) {\n\ta, b := 5, 7\n\tr = a + b\n}\n", "undecided"},
+		{"local constant", "func f() (r int) {\n\tconst a = 5\n\tr = a\n}\n", "undecided"},
+		{"variable of another type", "func f() (r int) {\n\tvar a int8\n\tif a == 0 {\n\t\tr = 1\n\t}\n}\n", "undecided"},
+		{"call as a statement", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tif true {\n\t\tg(1)\n\t}\n}\n", "proved"},
+		{"call as a statement, wrong argument", "requires n > 0\nfunc g(n int) {\n}\n\nfunc f() {\n\tg(0)\n}\n", "f.gobra:8 precondition_error:assertion_error"},
 		{"one name in two blocks", "func f(x int) (r int) {\n\tif x > 0 {\n\t\ty := 1\n\t\tr = y\n\t} else {\n\t\ty := 1\n\t\tr = y\n\t}\n\tassert r == 1\n}\n", "proved"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
