@@ -1,8 +1,8 @@
 {
  "0": {
   "f": {
-   "status": "refuted",
-   "witness": -3
+   "status": "proved",
+   "witness": null
   }
  },
  "1": {
@@ -14,13 +14,13 @@
  "2": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "3": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "4": {
@@ -32,7 +32,7 @@
  "5": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": 2
   }
  },
  "6": {
@@ -43,158 +43,158 @@
  },
  "7": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "8": {
   "f": {
    "status": "refuted",
-   "witness": 1
+   "witness": -3
   }
  },
  "9": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "10": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -5
   }
  },
  "11": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "12": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "13": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "14": {
   "f": {
    "status": "refuted",
-   "witness": 0
+   "witness": -17
   }
  },
  "15": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "16": {
   "f": {
    "status": "refuted",
-   "witness": -2
+   "witness": 0
   }
  },
  "17": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": 7
   }
  },
  "18": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "19": {
   "f": {
    "status": "refuted",
-   "witness": -1
+   "witness": -61
   }
  },
  "20": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "21": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": 101
   }
  },
  "22": {
   "f": {
    "status": "refuted",
-   "witness": -25
+   "witness": -61
   }
  },
  "23": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "24": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -12
   }
  },
  "25": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "26": {
   "f": {
-   "status": "refuted",
-   "witness": -2
+   "status": "proved",
+   "witness": null
   }
  },
  "27": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "28": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "29": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "30": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "31": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "32": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "33": {
@@ -206,187 +206,187 @@
  "34": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "35": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "36": {
   "f": {
-   "status": "refuted",
-   "witness": 0
+   "status": "proved",
+   "witness": null
   }
  },
  "37": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "38": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "39": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "40": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "41": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "42": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "43": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "44": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -1
   }
  },
  "45": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -1
   }
  },
  "46": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": 2
   }
  },
  "47": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "48": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "49": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "50": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "51": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "52": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "53": {
   "f": {
-   "status": "refuted",
-   "witness": 2
+   "status": "proved",
+   "witness": null
   }
  },
  "54": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "55": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "56": {
   "f": {
-   "status": "refuted",
-   "witness": -6
+   "status": "proved",
+   "witness": null
   }
  },
  "57": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "58": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "59": {
   "f": {
    "status": "refuted",
-   "witness": 101
+   "witness": -6
   }
  },
  "60": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "61": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "62": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "63": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "64": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "65": {
@@ -397,20 +397,20 @@
  },
  "66": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "67": {
   "f": {
-   "status": "refuted",
-   "witness": -60
+   "status": "proved",
+   "witness": null
   }
  },
  "68": {
   "f": {
    "status": "refuted",
-   "witness": -1
+   "witness": -61
   }
  },
  "69": {
@@ -422,31 +422,31 @@
  "70": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "71": {
   "f": {
-   "status": "proved",
-   "witness": null
+   "status": "refuted",
+   "witness": -61
   }
  },
  "72": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  },
  "73": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -2
   }
  },
  "74": {
   "f": {
    "status": "refuted",
-   "witness": -60
+   "witness": -61
   }
  }
 }
