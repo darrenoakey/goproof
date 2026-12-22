@@ -91,7 +91,7 @@ That needs one hook, since the entry state is made in `lowerFunction` before
 any lane sees it:
 
 ```go
-// F/raw_jump_exec.go, in lowerFunction. Today (46e58d9):
+// F/raw_jump_exec.go, in lowerFunction. Today (e628f43), unchanged here:
 //   s := jumpState{ints: ..., bools: ...}
 //   ... parameters ...
 //   for the clauses: case "requires": s = r.assume(q, s)
@@ -120,16 +120,26 @@ store on entry, as it must, and a missing store is a bug rather than
 ## To `integrator`: loops, the two operations
 
 `INTEGRATION.md` §4 and `RESOURCES.md` §6. Heap provides `HeapEmpty()` and
-`Add`. The executor's `loop` needs, with `I` the invariants:
+`Add`. At `e628f43` the executor's `loop` still refuses a loop with an
+invariant whenever the state has a store, on entry (`len(s.stores) != 0`)
+and again after `assume` has built the head (`len(head.stores) != 0`). So
+this is a **request for the rule**, not a report that it works; every loop
+control stays undecided until it is taken. With `I` the invariants:
 
-1. `F := exhale(S, I)` (existing `keep`).
-2. body from `I` inhaled into `HeapEmpty()` — **not** from `F`.
+1. `F := exhale(S, I)` (the existing `keep`).
+2. body from `I` inhaled into `HeapEmpty()` — **not** from `F`. The second
+   refusal, at the head, is where this goes.
 3. preserve: exhale `I` from the body state **alone**.
 4. exit store `F.Add(I with fresh values)`; `break` exits with
    `F.Add(state at the break)`.
 
-The executor's own written integers/Booleans are unaffected. Controls
+The executor's own integers/Booleans are unaffected. Controls
 `loop-without-frame`, `paths-not-joined`, `frame-invariant-values`.
+
+Heap's `key()` is for diagnostics only at `e628f43` (`jumpStore`: "nothing
+is decided by it"). If the executor again ends a path at a repeated store,
+F8 applies: `key()` must be every `Term.Key()`, snapshots included. Heap's
+`key()` is written that way regardless, so either rule is safe.
 
 ## To `review`
 

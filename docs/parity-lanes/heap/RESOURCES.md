@@ -448,10 +448,23 @@ The `Inhale` and `Exhale` of `LOWERING.md`, registered by
 `"index:array"`, `"index:slice"`, `"star:deref"`, `"lit:pointer"`,
 `"stmt:acc"`:
 
+The interface is the integrator's `jumpLowering` (`raw_jump_exec.go`,
+`e628f43`), one value per lane with these methods; `heap` implements it for
+its keys and refuses the rest with `own == true` and `r.stop`:
+
 ```go
-Inhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState
-Exhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState, reason string, at token.Position) (jumpState, bool)
+inhale(r *jumpRun, e ast.Expr, s jumpState) (jumpState, bool)
+// exhale takes e out of s. Values are read in read, which has the stores
+// from before the whole assertion, of which e may be a later part
+// (INTEGRATION.md §5: values are read in the state before the exhale).
+exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
+value(r *jumpRun, e ast.Expr, s jumpState) (any, bool)
 ```
+
+The executor calls them only for a clause with exactly one part
+(`len(q.parts) == 1`), and hands a conjunction's parts from left to right
+through `demand`, which passes `s.stores` as `read`. `heap` puts its new
+store into `out.stores["heap"]`.
 
 - `acc(&x.f, p)` calls `Exhale` with the site the `reason` names; `heap`
   records its obligation under exactly the `reason` the integrator passes,
