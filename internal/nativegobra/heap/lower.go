@@ -25,7 +25,8 @@ type Function struct {
 	Width               int
 	Mathematical        bool
 	Scalars             []string
-	Fields              []string // record field names, when this is a record-field function
+	Fields              []string  // record field names, when this is a record-field function
+	WithoutEnsures      *Function // the same record function assuming no callee postcondition
 	Dependencies        []string
 	Layouts             []Layout // indexed by the first input, $heap-layout
 }

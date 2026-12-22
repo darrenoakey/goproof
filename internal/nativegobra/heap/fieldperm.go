@@ -104,6 +104,8 @@ type fieldLowerer struct {
 	consumed  map[token.Pos]bool
 	havoc     int
 	inputs    []*Expr // extra inputs for the function currently being lowered
+
+	withoutEnsures bool // do not assume what callees promise about values
 }
 
 func (l *fieldLowerer) fail(pos token.Pos, msg string) error {
@@ -138,7 +140,13 @@ func LowerRawFields(fset *token.FileSet, pkg *types.Package, file *ast.File, fn 
 	if err != nil {
 		return Function{}, err
 	}
-	return l.lower(src), nil
+	f := l.lower(src)
+	if len(src.deps) != 0 {
+		l.withoutEnsures = true
+		strict := l.lower(src)
+		f.WithoutEnsures = &strict
+	}
+	return f, nil
 }
 
 func newFieldLowerer(fset *token.FileSet, pkg *types.Package, file *ast.File, raw *RawFieldContracts, info *types.Info) (*fieldLowerer, error) {
@@ -1339,7 +1347,7 @@ func (w *fieldWorld) invoke(st fieldStep) {
 		post.entryHeld[loc] = r.positive()
 	}
 	for _, q := range callee.ensures {
-		if q.perm == nil {
+		if q.perm == nil && !l.withoutEnsures {
 			cond := post.eval(q.pure, truth(true), st.pos, false)
 			w.guard = and(w.guard, cond)
 		}

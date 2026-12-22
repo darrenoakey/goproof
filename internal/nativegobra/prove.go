@@ -45,6 +45,10 @@ type CallerObligations struct {
 	Kind string
 	// Discharged counts the caller's own goals that were proved.
 	Discharged int
+	// Unaided is true when those goals also hold without assuming any callee
+	// postcondition. Only then can no callee's false promise be hiding one of
+	// this caller's own faults.
+	Unaided bool
 	// Modular is true when a method call was checked against declared
 	// clauses only (no callee body in the caller at all).
 	Modular bool

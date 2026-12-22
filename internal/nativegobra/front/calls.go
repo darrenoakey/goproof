@@ -14,6 +14,8 @@ type callCatalog struct {
 	fset *token.FileSet
 	pkg  *types.Package
 	defs map[*types.Func]*callDefinition
+
+	withoutEnsures bool // lower callers without assuming callee postconditions
 }
 
 type callDefinition struct {
@@ -181,7 +183,9 @@ func (l *lowerer) applyCallClauses(s *state, callee string, pos token.Position, 
 				return err
 			}
 		}
-		s.path = and(s.path, cond)
+		if requires || !l.calls.withoutEnsures {
+			s.path = and(s.path, cond)
+		}
 	}
 	return nil
 }
@@ -409,12 +413,14 @@ func (l *lowerer) applyMethodClauses(s *state, callee string, pos token.Position
 			if err := l.goal(s.path, Goal{Condition: cond, Position: pos, Reason: "callee precondition: " + callee, Callee: callee}); err != nil {
 				return err
 			}
-		} else if s.premises != nil {
+		} else if s.premises != nil && !l.calls.withoutEnsures {
 			// Nested in an expression: offer the postcondition to the goals
 			// of this evaluation that follow the call, not to earlier ones.
 			*s.premises = append(*s.premises, cond)
 		}
-		s.path = and(s.path, cond)
+		if requires || !l.calls.withoutEnsures {
+			s.path = and(s.path, cond)
+		}
 	}
 	return nil
 }

@@ -179,6 +179,15 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		if err != nil {
 			return nil, err
 		}
+		if f.HasModularMethods {
+			calls.withoutEnsures = true
+			strict, err := lowerFunction(calls, info, fn, asserts, nil, width)
+			calls.withoutEnsures = false
+			if err != nil {
+				return nil, err
+			}
+			f.WithoutEnsures = &strict
+		}
 		p.Functions = append(p.Functions, f)
 	}
 	if len(specs) != 0 || len(p.Functions) == 0 {

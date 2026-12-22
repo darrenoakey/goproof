@@ -55,6 +55,7 @@ type callerObligations struct {
 	Discharged int      `json:"discharged"`
 	Modular    bool     `json:"modular"`
 	Callees    []string `json:"callees"`
+	Unaided    bool     `json:"-"` // required below; kept out of the pinned report format
 }
 
 type universalEntryResult struct {
@@ -160,7 +161,7 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		}
 		got := functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind, BlockedBy: out.BlockedBy}
 		if c := out.CallerObligations; c != nil {
-			got.CallerObligations = &callerObligations{Kind: c.Kind, Discharged: c.Discharged, Modular: c.Modular, Callees: c.Callees}
+			got.CallerObligations = &callerObligations{Kind: c.Kind, Discharged: c.Discharged, Modular: c.Modular, Callees: c.Callees, Unaided: c.Unaided}
 		}
 		for _, q := range out.UniversalEntries {
 			p := position{File: q.Position.Filename, Line: q.Position.Line, Column: q.Position.Column}
@@ -260,7 +261,7 @@ func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []fun
 	r := f.Reference
 	evidence := out.CallerObligations
 	if r == nil || r.Verdict != "verification-failure" || len(r.Flags) != 0 && !slices.Contains(r.Flags, "--overflow") || out.Verdict != unknown || out.BlockedBy == "" ||
-		evidence == nil || !evidence.Modular || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
+		evidence == nil || !evidence.Modular || !evidence.Unaided || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
 		return false
 	}
 	seen := map[string]bool{}

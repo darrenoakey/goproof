@@ -17,6 +17,10 @@ type HeapLayout struct {
 func translateHeap(src heap.Function) Function {
 	f := Function{Name: src.Name, Position: src.Position, Dependencies: src.Dependencies, Heap: &HeapLayout{Pointers: src.Pointers, Width: src.Width, Mathematical: src.Mathematical, Scalars: src.Scalars, Fields: src.Fields}}
 	f.HasModularRecordCalls = len(src.Fields) != 0 && len(src.Dependencies) != 0
+	if src.WithoutEnsures != nil {
+		strict := translateHeap(*src.WithoutEnsures)
+		f.WithoutEnsures = &strict
+	}
 	for _, l := range src.Layouts {
 		f.Heap.Layouts = append(f.Heap.Layouts, l.References)
 	}

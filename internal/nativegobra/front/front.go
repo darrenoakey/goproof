@@ -125,6 +125,11 @@ type Function struct {
 	// fails in such a caller fails under its callees' contracts alone.
 	HasModularRecordCalls bool
 
+	// WithoutEnsures is the same caller lowered without assuming any callee
+	// postcondition. A refuted callee's promise may be false, so only
+	// obligations that also hold here are independent of it.
+	WithoutEnsures *Function
+
 	ExactCallContracts bool // Requires exact evaluation of instantiated clauses.
 	// HasCheckedLoopCut: some goal's path assumes a raw checked loop's
 	// mathematical guard (CutGuard). The finite bit-vector backend wraps that

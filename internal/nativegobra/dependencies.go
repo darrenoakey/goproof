@@ -117,5 +117,6 @@ func ownObligations(ctx context.Context, f front.Function) *CallerObligations {
 	if proveBody(ctx, f).Status != "proved" {
 		return nil
 	}
-	return &CallerObligations{Kind: "proved-under-callee-contracts", Discharged: len(f.Goals), Modular: f.HasModularMethods || f.HasModularRecordCalls, Callees: slices.Clone(f.Dependencies)}
+	unaided := f.WithoutEnsures != nil && proveBody(ctx, *f.WithoutEnsures).Status == "proved"
+	return &CallerObligations{Kind: "proved-under-callee-contracts", Unaided: unaided, Discharged: len(f.Goals), Modular: f.HasModularMethods || f.HasModularRecordCalls, Callees: slices.Clone(f.Dependencies)}
 }
