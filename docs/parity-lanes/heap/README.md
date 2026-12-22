@@ -87,6 +87,8 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `read-alias-order` | one constant, a fact per chunk that may be at l; integrator fourth review | PROVED: the read n := *x at line 11 and assert n == 1 at line 12; y's chunk comes first and may be x |
 | `read-after-exhale` | no numeral amount needed; integrator fourth review | PROVED: the assert *x == 1 at line 13 after take(x) at line 12; x kept half throughout |
 | `read-same-twice` | s5 Inhale always stores a value; integrator fourth review | PROVED: a == b at line 13 over the two reads at lines 11 and 12; acc(x) is inhaled with no value known |
+| `field-pointer-plain-pointer` | &p.f is field(p); FINDINGS F22 | POSITIVE, PROVED: set(&p.val) at line 16 passes acc(x) in set at line 21; p.val and *x are one cell when x == &p.val (the program of F22) |
+| `two-fields-apart` | s3 one form for each cell with rev(field(p)) == p; integrator F22 | POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

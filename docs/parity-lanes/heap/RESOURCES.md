@@ -72,27 +72,46 @@ func (a HeapAmount) String() string
   be met is a question about the whole store (§3, §4), because what is held
   is a sum over every chunk that may be the same location.
 
-## 2. Locations
+## 2. Locations: one form for each cell
+
+`review/FINDINGS.md` F22: a `HeapLoc` with a field name and an index never
+equated `p.val` with `*x` when `x == &p.val`, so correct programs were
+refuted. Gobra's encoding decides it (`INTEGRATION.md` §3,
+"one form for each cell").
 
 ```go
-// raw_heap_loc.go
-type HeapRef struct { t *logic.Term } // Opaque("Ref"); nil is HeapNilRef()
-func HeapNilRef() HeapRef
+// raw_heap_store.go
+type HeapRef struct{ t *logic.Term } // Opaque("Ref")
+func HeapNilRef(b *logic.Builder) HeapRef
+func HeapRefOf(t *logic.Term, at token.Position) (HeapRef, error)
 func (r HeapRef) Term() *logic.Term
-func (r HeapRef) IsNil() bool // syntactic nil only; `p == nil` for a formal is a term
+func (r HeapRef) IsNil() bool // the nil constant only
 
-type HeapLoc struct { // immutable
-	Ref   HeapRef
-	Field string      // "" for *p and a[i]; a field name for p.f
-	Index *logic.Term // nil, or an IntSort term for a[i]
+// HeapLoc is one addressable cell: ONE reference term and the sort of the
+// cell's value. No field name, no index.
+type HeapLoc struct {
+	Ref  HeapRef
+	Sort *logic.Sort // the sort of the cell's value; never nil
 }
+
+// HeapField is `&p.f`: Apply(field_T_f, p), a function into Ref declared
+// once per (struct sort, index) with Builder.Func. The facts returned are
+// added where the term is made: rev_T_f(field_T_f(p)) == p, and
+// field_T_f(nil) == nil.
+func HeapField(b *logic.Builder, p HeapRef, structSort *logic.Sort, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term)
+
+// HeapElement is `&a[i]`: Apply(elem, a, i). Its facts hold only within the
+// bounds: 0 <= i < len(a) ==> first(e) == a and second(e) == i.
+func HeapElement(b *logic.Builder, a, i, length *logic.Term, elemSort *logic.Sort, at token.Position) (HeapLoc, []*logic.Term, error)
 ```
 
-Equality of two locations is **equality of their terms**, never of syntax
-(`INTEGRATION.md` §3). `p` and `q` are different `HeapLoc` values whose `Ref`
-terms the facts may prove equal. The store never enumerates aliasing
-layouts; it records one obligation per demand that ranges over every chunk
-(§3).
+So `*x` and `p.f` are one cell when `x == &p.f`, and two fields of one
+struct differ because `rev_a(field_a(p)) == p` and `rev_b(field_b(p)) == p`
+with `a` and `b` at different indices; that the two differ is not a fact in
+Gobra either. A pointer to a struct without fields is refused. Cells whose
+value sorts differ are never the same cell. Controls
+`field-pointer-plain-pointer` (F22's program) and `two-fields-apart`, both
+positive.
 
 ## 3. The store: a list of chunks
 
