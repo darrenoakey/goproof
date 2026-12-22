@@ -300,6 +300,15 @@ func (c *pkgCheck) imported(file *pkgFile, name string) pkgValue {
 	return c.importedConst(found, name)
 }
 
+// refuse records why q is outside the fragment: the first statement that is,
+// at its site. Such a function is never lowered nor proved.
+func (q *pkgFunc) refuse(pos token.Pos, what string) {
+	if q.outside == "" {
+		q.outside = what
+		q.outsideAt = pos
+	}
+}
+
 // function checks the clauses and the body of q, after its signature.
 func (c *pkgCheck) function(q *pkgFunc) {
 	fn := q.decl
@@ -362,18 +371,18 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 		case *ast.DeclStmt:
 			d, ok := x.Decl.(*ast.GenDecl)
 			if !ok || d.Tok != token.VAR || len(d.Specs) != 1 {
-				q.outside = true
+				q.refuse(st.Pos(), "a declaration that is not one variable")
 				return
 			}
 			v := d.Specs[0].(*ast.ValueSpec)
 			if len(v.Names) != 1 || len(v.Values) > 1 || v.Type == nil && len(v.Values) == 0 {
-				q.outside = true
+				q.refuse(st.Pos(), "a variable declaration of another shape")
 				return
 			}
 			kind := ""
 			if v.Type != nil {
 				if !identNamed(v.Type, "int") && !identNamed(v.Type, "bool") {
-					q.outside = true
+					q.refuse(v.Type.Pos(), "a variable of a type other than int or bool")
 					return
 				}
 				kind = v.Type.(*ast.Ident).Name
@@ -407,12 +416,12 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 				continue
 			}
 			if x.Tok != token.ASSIGN && x.Tok != token.DEFINE || len(x.Lhs) != 1 || len(x.Rhs) != 1 {
-				q.outside = true
+				q.refuse(st.Pos(), "an assignment of another shape")
 				return
 			}
 			id, ok := x.Lhs[0].(*ast.Ident)
 			if !ok {
-				q.outside = true
+				q.refuse(st.Pos(), "an assignment to something that is not a variable")
 				return
 			}
 			got := c.expr(q, x.Rhs[0], scope())
@@ -435,7 +444,7 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 			}
 		case *ast.ReturnStmt:
 			if len(x.Results) != 0 && len(x.Results) != len(q.results) || ret {
-				q.outside = true
+				q.refuse(st.Pos(), "a return of another shape, or not the last statement")
 				return
 			}
 			for i, e := range x.Results {
@@ -447,18 +456,21 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 		case *ast.ExprStmt:
 			call, ok := x.X.(*ast.CallExpr) // a bare call statement
 			if !ok {
-				q.outside = true
+				q.refuse(st.Pos(), "an expression statement that is not a call")
 				return
 			}
 			if callee := c.callee(q, call, scope()); callee == nil {
 				continue
-			} else if callee.outside || len(callee.results) > 1 {
-				q.outside = true
+			} else if callee.outside != "" {
+				q.outside = "it calls " + callee.name + ", which is outside the fragment"
+				return
+			} else if len(callee.results) > 1 {
+				q.refuse(st.Pos(), "a call of a function with several results")
 				return
 			}
 			c.call(q, call, scope())
 		default:
-			q.outside = true
+			q.refuse(st.Pos(), fmt.Sprintf("a %T statement", st))
 			return
 		}
 	}
@@ -600,8 +612,12 @@ func (c *pkgCheck) call(q *pkgFunc, x *ast.CallExpr, scope map[string]string) st
 	if callee == nil {
 		return ""
 	}
-	if callee.outside || len(callee.results) > 1 {
-		q.outside = true
+	if callee.outside != "" {
+		q.outside = "it calls " + callee.name + ", which is outside the fragment"
+		return ""
+	}
+	if len(callee.results) > 1 {
+		q.refuse(x.Pos(), "a call of a function with several results")
 		return ""
 	}
 	if len(x.Args) != len(callee.params) {

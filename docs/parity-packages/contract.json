@@ -32,7 +32,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "f7b01b14a6d20746e9e8b6f75fb1102a4715986f87d42871395c5bb451031d07",
     "main2.gobra": "2a00da9bf349ac2d2888eab8c68b0e9c3b7b103463499a9d6b14bbce9204e17a"
    }
@@ -54,7 +53,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "8080d15a46f8eaa8ed2f07714d0b414d87c238602e0f4c7a75342e3d3d0c2a98",
     "main2.gobra": "72c27e782bbeeba27a2ec8631edfab9a8a886cacbc4401ab3fa9f317dab3d388"
    }
@@ -70,7 +68,6 @@
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "ac8ce6e8a319d769d101f988f96a09666f1ab635753350e7ceab203b9d3623d9",
     "main2.gobra": "d71d43b0d21615de73ac946edfc1662e20f211b633c86822d650de05b920fae7"
    }
@@ -86,7 +83,6 @@
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "8080d15a46f8eaa8ed2f07714d0b414d87c238602e0f4c7a75342e3d3d0c2a98",
     "main2.gobra": "e86fa4c398c15159023dc15b1af66d660c9be5447a63f590d7a4ca897cabcb16"
    }
@@ -96,13 +92,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/constant_import",
-    "{docs}/parity-packages/reference/regressions/features/import/constant_import"
+    "{docs}/parity-packages/reference/regressions/features/import/constant_import/main.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
     "main.gobra": "481055a999cc6cf41d1cc841b4f6cdc9e7e2baa6b7e853ec4195957b76856d9b"
    }
   },
@@ -111,13 +106,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/constant_import",
-    "{docs}/parity-packages/reference/regressions/features/import/constant_import"
+    "{docs}/parity-packages/reference/regressions/features/import/constant_import/main2.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar2.gobra": "1d5e1544dee90264397c4a6ec6f5ad4a5649930d3ab18741914e69d5b558f1e2",
     "main2.gobra": "e03e21f8e9e43d8c15df1c276603a5a4dc622412d4dd2d9dac49791fcc10f30d"
    }
   },
@@ -126,7 +120,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/constant_import",
-    "{docs}/parity-packages/reference/regressions/features/import/constant_import"
+    "{docs}/parity-packages/reference/regressions/features/import/constant_import/main3.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -138,7 +132,6 @@
     }
    ],
    "sources": {
-    "bar3.gobra": "d76114c596af572495e9d29679861e51601a2edbae98e9d2bbc64095a3600516",
     "main3.gobra": "020535fa185b6c23a6d800068e051cf5c3824b069547e0b197838610ad30d3b5"
    }
   },
@@ -147,13 +140,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/multi_import",
-    "{docs}/parity-packages/reference/regressions/features/import/multi_import"
+    "{docs}/parity-packages/reference/regressions/features/import/multi_import/main1.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "d4eddde3dd2b2b4dbc05812cb4458ae14d8552ca19f63489870814005e0eec63"
    }
   },
@@ -162,7 +154,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/multi_import",
-    "{docs}/parity-packages/reference/regressions/features/import/multi_import"
+    "{docs}/parity-packages/reference/regressions/features/import/multi_import/main2.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -179,7 +171,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main2.gobra": "550e76cf62ab827af0647f5d9ba6229394722e19273d13fbf57a44f8fa900744"
    }
   },
@@ -188,7 +179,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/multi_import",
-    "{docs}/parity-packages/reference/regressions/features/import/multi_import"
+    "{docs}/parity-packages/reference/regressions/features/import/multi_import/main3.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -205,8 +196,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
-    "foo.gobra": "81e803a9b18b9b65db7fc9b1ab396c7652579c8c7d0a649032214a2811f440ec",
     "main3.gobra": "0dc5ac14bb077b47cc29a06451e7f11fd153238e69553c97ae23b88e3faeaadd"
    }
   },
@@ -215,7 +204,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/multi_import",
-    "{docs}/parity-packages/reference/regressions/features/import/multi_import"
+    "{docs}/parity-packages/reference/regressions/features/import/multi_import/main4.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -227,7 +216,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main4.gobra": "90c9dc98e23b7f9b715c91956432fdaf631d377607e5cf6ab29e40fd7b362965"
    }
   },
@@ -236,7 +224,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/multi_import",
-    "{docs}/parity-packages/reference/regressions/features/import/multi_import"
+    "{docs}/parity-packages/reference/regressions/features/import/multi_import/main5.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -248,8 +236,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
-    "foo.gobra": "81e803a9b18b9b65db7fc9b1ab396c7652579c8c7d0a649032214a2811f440ec",
     "main5.gobra": "ff36c81a79c0cbcd3f77a2a9dae620d50db6fe62978f51b6d82591e58af78505"
    }
   },
@@ -258,14 +244,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/omitted_package_name",
-    "{docs}/parity-packages/reference/regressions/features/import/omitted_package_name"
+    "{docs}/parity-packages/reference/regressions/features/import/omitted_package_name/main.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
-    "foo.gobra": "aab613b04055a74cac1deda62aa4eaf176688b6eafcec3ec3960cb942445aebd",
     "main.gobra": "a4be71276a5204850a54750709cb75c587dbefc5df34a2e7c46150347d7df72d"
    }
   },
@@ -274,7 +258,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers",
-    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers"
+    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers/main1.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -291,7 +275,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main1.gobra": "7951b6ecc63937e3afb5d22796f0c934ad3e8175335331dfa5237eafe4ed56c1"
    }
   },
@@ -300,7 +283,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers",
-    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers"
+    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers/main2.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -317,7 +300,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main2.gobra": "480dcb2cf2bf34de2c60b46da5c1055ca056b4b18da3ba9350cab2f3fdb03bc7"
    }
   },
@@ -326,7 +308,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers",
-    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers"
+    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers/main3.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -343,7 +325,6 @@
     }
    ],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main3.gobra": "83c179805b8c0f28ee4e637c071578f2ea1037c71ce0d80106928d7232e3ce10"
    }
   },
@@ -352,13 +333,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers",
-    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers"
+    "{docs}/parity-packages/reference/regressions/features/import/unique_qualifiers/main4.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
     "main4.gobra": "308a27db3f9da38094e4b4194caf0d095d97a901cb5637aadd065a259c16e401"
    }
   },
@@ -367,13 +347,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions",
-    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions"
+    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions/main1.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar1.gobra": "8b97771761613c7f2cb7ee9d5437f11042e4277d7ce2034abf0e399650550594",
     "main1.gobra": "f9448db915e22bdcba881f02b43598437cfc548d2f691d14a4354960b60a5765"
    }
   },
@@ -382,7 +361,7 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions",
-    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions"
+    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions/main2.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -394,8 +373,6 @@
     }
    ],
    "sources": {
-    "bar2_1.gobra": "542c7b62727fb4e4cb27288df720e3edf69bad4ca2ca2060719cc16953090866",
-    "bar2_2.gobra": "8ef0ba15664eab7a83335f8c6ff1150c9f9739b335d691f6e7b17df2ca2f8122",
     "main2.gobra": "42eb093f3433f9463f762c72275c83f5b7e95c229c4dc744706349ceb2fd4af0"
    }
   },
@@ -404,13 +381,12 @@
    "args": [
     "-I",
     "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions",
-    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions"
+    "{docs}/parity-packages/reference/regressions/features/import/unqualified_import/functions/main3.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
    "errors": [],
    "sources": {
-    "bar3.gobra": "f041ce2fe3bf563c82329a17435bceb98c01fa0feb89268185102dd3203c9b80",
     "main3.gobra": "bf634e2d63afe077c68e536a5b4279921dfbccea8c77673cd51f71e3edb42845"
    }
   },
@@ -418,7 +394,8 @@
    "name": "proof with an import",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -431,16 +408,16 @@
     "f": "proved",
     "next": "proved"
    },
-   "options": {
-    "overflow": false,
-    "int32": false
-   }
+   "includes": [
+    "{tmp}"
+   ]
   },
   {
    "name": "refuted caller",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -448,7 +425,7 @@
     {
      "file": "m.gobra",
      "kind": "assert_error",
-     "line": 7
+     "line": 8
     }
    ],
    "files": {
@@ -462,18 +439,19 @@
    }
   },
   {
-   "name": "refuted callee makes the caller undecided",
+   "name": "refuted callee: the caller fails against its contract",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
    "errors": [
     {
-     "file": "a.gobra",
-     "kind": "postcondition_error",
-     "line": 5
+     "file": "m.gobra",
+     "kind": "assert_error",
+     "line": 8
     }
    ],
    "names": [
@@ -485,7 +463,7 @@
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
    },
    "functions": {
-    "f": "undecided",
+    "f": "refuted",
     "next": "refuted"
    }
   },
@@ -509,7 +487,8 @@
    "name": "missing package",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -524,7 +503,8 @@
    "name": "package of the import path exists but is empty",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -542,7 +522,8 @@
     "-I",
     "{tmp}/x",
     "-I",
-    "{tmp}/y"
+    "{tmp}/y",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -552,8 +533,13 @@
     "y/lib/a/a.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n"
    },
    "functions": {
-    "f": "proved"
-   }
+    "f": "proved",
+    "next": "proved"
+   },
+   "includes": [
+    "{tmp}/x",
+    "{tmp}/y"
+   ]
   },
   {
    "name": "second include directory is used when the first lacks the package",
@@ -561,7 +547,8 @@
     "-I",
     "{tmp}/x",
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -577,7 +564,8 @@
     "-I",
     "{tmp}/none",
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -599,12 +587,8 @@
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "// ##(-I ./)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
    },
-   "options": {
-    "overflow": false,
-    "int32": false
-   },
    "includes": [
-    "-I ./"
+    "{tmp}"
    ]
   },
   {
@@ -675,7 +659,8 @@
    "name": "another package in the directory is left alone",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -691,9 +676,29 @@
    }
   },
   {
+   "name": "a directory of two packages is undecided",
+   "args": [
+    "-I",
+    "{tmp}",
+    "{tmp}"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "other.gobra"
+   ],
+   "files": {
+    "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n",
+    "other.gobra": "package other\n\nfunc q() {\n\tassert 1 == 2\n}\n"
+   }
+  },
+  {
    "name": "a file whose package clause cannot be read",
    "args": [
     "-I",
+    "{tmp}",
     "{tmp}"
    ],
    "exit": 2,
@@ -712,6 +717,7 @@
    "name": "files are added in name order",
    "args": [
     "-I",
+    "{tmp}",
     "{tmp}"
    ],
    "exit": 0,
@@ -732,6 +738,7 @@
    "name": "a dot file is not a package file",
    "args": [
     "-I",
+    "{tmp}",
     "{tmp}"
    ],
    "exit": 0,
@@ -763,7 +770,7 @@
    }
   },
   {
-   "name": "two files as one package: a",
+   "name": "two files as one package: the directory",
    "args": [
     "{tmp}/a"
    ],
@@ -779,23 +786,7 @@
    }
   },
   {
-   "name": "two files as one package: 1a.gobra",
-   "args": [
-    "{tmp}/a/1a.gobra"
-   ],
-   "exit": 0,
-   "verdict": "proved",
-   "files": {
-    "a/1a.gobra": "package pkg\n\nfunc foo() {\n\tvar x int\n\tx = bar()\n\tassert x == 1\n}\n",
-    "a/1b.gobra": "package pkg\n\nensures res == 1\nfunc bar() (res int) {\n\tres = 1\n}\n"
-   },
-   "functions": {
-    "foo": "proved",
-    "bar": "proved"
-   }
-  },
-  {
-   "name": "two files as one package: 1b.gobra",
+   "name": "a file target is one file: bar alone",
    "args": [
     "{tmp}/a/1b.gobra"
    ],
@@ -806,8 +797,26 @@
     "a/1b.gobra": "package pkg\n\nensures res == 1\nfunc bar() (res int) {\n\tres = 1\n}\n"
    },
    "functions": {
-    "foo": "proved",
     "bar": "proved"
+   }
+  },
+  {
+   "name": "a file target is one file: a call into another file is undefined",
+   "args": [
+    "{tmp}/a/1a.gobra"
+   ],
+   "exit": 1,
+   "verdict": "refuted",
+   "errors": [
+    {
+     "file": "1a.gobra",
+     "kind": "type_error",
+     "line": 5
+    }
+   ],
+   "files": {
+    "a/1a.gobra": "package pkg\n\nfunc foo() {\n\tvar x int\n\tx = bar()\n\tassert x == 1\n}\n",
+    "a/1b.gobra": "package pkg\n\nensures res == 1\nfunc bar() (res int) {\n\tres = 1\n}\n"
    }
   },
   {
@@ -822,6 +831,11 @@
      "file": "1b.gobra",
      "kind": "postcondition_error",
      "line": 3
+    },
+    {
+     "file": "1a.gobra",
+     "kind": "assert_error",
+     "line": 6
     }
    ],
    "files": {
@@ -829,7 +843,7 @@
     "a/1b.gobra": "package pkg\n\nensures res == 2\nfunc bar() (res int) {\n\tres = 1\n}\n"
    },
    "functions": {
-    "foo": "undecided",
+    "foo": "refuted",
     "bar": "refuted"
    }
   },
@@ -894,7 +908,8 @@
    "name": "a qualifier used twice",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -938,7 +953,8 @@
    "name": "a dot import twice of one package",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -946,12 +962,7 @@
     {
      "file": "m.gobra",
      "kind": "type_error",
-     "line": 3
-    },
-    {
-     "file": "m.gobra",
-     "kind": "type_error",
-     "line": 4
+     "line": 7
     }
    ],
    "files": {
@@ -964,7 +975,8 @@
    "name": "ambiguous unqualified name",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 1,
    "verdict": "refuted",
@@ -972,12 +984,12 @@
     {
      "file": "m.gobra",
      "kind": "type_error",
-     "line": 6
+     "line": 7
     },
     {
      "file": "m.gobra",
      "kind": "type_error",
-     "line": 7
+     "line": 8
     }
    ],
    "files": {
@@ -990,7 +1002,8 @@
    "name": "own name wins over an unqualified import",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 0,
    "verdict": "proved",
@@ -1008,7 +1021,8 @@
    "name": "import cycle",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1021,7 +1035,8 @@
    "name": "imported package has an error",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1034,7 +1049,8 @@
    "name": "imported directory holds two packages",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1045,7 +1061,7 @@
    }
   },
   {
-   "name": "integers are unbounded by default",
+   "name": "integers are unbounded",
    "args": [
     "{tmp}/m.gobra"
    ],
@@ -1054,33 +1070,39 @@
    "files": {
     "m.gobra": "package main\n\nfunc f() {\n\tvar x int\n\tx = 9223372036854775807\n\tx = x + 1\n}\n"
    },
-   "options": {
-    "overflow": false,
-    "int32": false
-   }
+   "includes": []
   },
   {
-   "name": "overflow by option",
+   "name": "overflow is not checked in this slice",
    "args": [
     "-overflow",
     "{tmp}/m.gobra"
    ],
-   "exit": 1,
-   "verdict": "refuted",
-   "errors": [
-    {
-     "file": "m.gobra",
-     "kind": "integer_overflow_error",
-     "line": 5
-    }
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "-overflow"
    ],
    "files": {
     "m.gobra": "package main\n\nfunc f() {\n\tvar x int\n\tx = 9223372036854775807\n\tx = x + 1\n}\n"
    },
-   "options": {
-    "overflow": true,
-    "int32": false
-   }
+   "no_report": true
+  },
+  {
+   "name": "int32 is not checked in this slice",
+   "args": [
+    "-int32",
+    "{tmp}/m.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "-int32"
+   ],
+   "files": {
+    "m.gobra": "package main\n\nfunc f() {\n\tvar x int\n\tx = 9223372036854775807\n\tx = x + 1\n}\n"
+   },
+   "no_report": true
   },
   {
    "name": "no time to decide",
@@ -1103,7 +1125,8 @@
    "name": "in-file --backend SILICON",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1120,7 +1143,8 @@
    "name": "in-file --chop 3",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1134,27 +1158,65 @@
    }
   },
   {
-   "name": "in-file -I",
+   "name": "in-file --overflow",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "-I"
+    "--overflow"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
-    "m.gobra": "// ##(-I)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
+    "m.gobra": "// ##(--overflow)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
+   }
+  },
+  {
+   "name": "in-file --int32",
+   "args": [
+    "-I",
+    "{tmp}",
+    "{tmp}/m.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--int32"
+   ],
+   "files": {
+    "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m.gobra": "// ##(--int32)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
+   }
+  },
+  {
+   "name": "in-file --overflow=true",
+   "args": [
+    "-I",
+    "{tmp}",
+    "{tmp}/m.gobra"
+   ],
+   "exit": 2,
+   "verdict": "undecided",
+   "names": [
+    "--overflow=true"
+   ],
+   "files": {
+    "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m.gobra": "// ##(--overflow=true)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
    }
   },
   {
    "name": "in-file --include .",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1168,20 +1230,21 @@
    }
   },
   {
-   "name": "in-file --overflow=true",
+   "name": "in-file -I alone",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--overflow=true"
+    "-I without a directory"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
-    "m.gobra": "// ##(--overflow=true)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
+    "m.gobra": "// ##(-I)\npackage main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
    }
   },
   {
@@ -1196,13 +1259,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--backend"
+    "backend"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --include .",
@@ -1216,13 +1280,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--include"
+    "include"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option -i .",
@@ -1236,13 +1301,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "-i"
+    "i"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --directory .",
@@ -1256,13 +1322,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--directory"
+    "directory"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --recursive",
@@ -1275,13 +1342,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--recursive"
+    "recursive"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --parseOnly",
@@ -1294,13 +1362,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--parseOnly"
+    "parseOnly"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --noVerify",
@@ -1313,13 +1382,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--noVerify"
+    "noVerify"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --chop 2",
@@ -1333,13 +1403,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--chop"
+    "chop"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "option --overflow=true",
@@ -1352,32 +1423,14 @@
    "exit": 2,
    "verdict": "undecided",
    "names": [
-    "--overflow=true"
+    "overflow"
    ],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
-  },
-  {
-   "name": "option --int32",
-   "args": [
-    "-I",
-    "{tmp}",
-    "--int32",
-    "{tmp}/m.gobra"
-   ],
-   "exit": 2,
-   "verdict": "undecided",
-   "names": [
-    "--int32"
-   ],
-   "files": {
-    "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
-    "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
-    "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "two targets",
@@ -1396,7 +1449,8 @@
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "lib/b/b.gobra": "package b\n\nconst Answer = 42\n\nensures r == n + 2\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",
     "m.gobra": "package main\n\nimport \"lib/a\"\n\nfunc f() {\n\tvar x int\n\tx = a.next(1)\n\tassert x == 2\n\tassert a.Answer == 42\n}\n"
-   }
+   },
+   "no_report": true
   },
   {
    "name": "a go file as target",
@@ -1483,8 +1537,6 @@
    "args": [
     "-I",
     "{tmp}",
-    "-report",
-    "{tmp}/r.json",
     "{tmp}/m.gobra"
    ],
    "exit": 0,
@@ -1514,7 +1566,8 @@
    "name": "a loop is not in this slice",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",
@@ -1529,7 +1582,8 @@
    "name": "a call inside an expression",
    "args": [
     "-I",
-    "{tmp}"
+    "{tmp}",
+    "{tmp}/m.gobra"
    ],
    "exit": 2,
    "verdict": "undecided",

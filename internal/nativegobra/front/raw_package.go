@@ -167,16 +167,17 @@ type pkgConst struct {
 }
 
 type pkgFunc struct {
-	file    *pkgFile
-	decl    *ast.FuncDecl
-	home    *pkgPackage
-	name    string // the name the verifier knows it by: PACKAGE.NAME
-	params  []string
-	results []string
-	kinds   map[string]string // of parameters and results
-	spec    []jumpClause
-	outside bool     // a statement outside the fragment was met
-	run     *jumpRun // set while the function is lowered
+	file      *pkgFile
+	decl      *ast.FuncDecl
+	home      *pkgPackage
+	name      string // the name the verifier knows it by: PACKAGE.NAME
+	params    []string
+	results   []string
+	kinds     map[string]string // of parameters and results
+	spec      []jumpClause
+	outside   string // why the function is outside the fragment, when it is; set once
+	outsideAt token.Pos
+	run       *jumpRun // set while the function is lowered
 }
 
 type pkgFile struct {

@@ -51,7 +51,7 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 	}
 	walk(p)
 	slices.Reverse(order)
-	out := &Program{Package: p.name, Files: []string{}, Functions: []Function{}, Imports: []PackageImport{}}
+	out := &Program{Package: p.name, Files: []string{}, Functions: []Function{}, Imports: []PackageImport{}, Outside: []OutsideFunction{}}
 	for _, q := range order {
 		if q != p {
 			out.Imports = append(out.Imports, PackageImport{Path: importPath(L, q), Name: q.name, Dir: q.dir, Files: fileNames(q)})
@@ -60,7 +60,9 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 		}
 		for _, name := range slices.Sorted(maps.Keys(q.funcs)) {
 			for _, fn := range q.funcs[name] {
-				if fn.outside || len(q.own[name]) > 1 {
+				if fn.outside != "" {
+					// Never lowered, never proved; a caller of it is outside too.
+					out.Outside = append(out.Outside, OutsideFunction{Name: fn.name, Package: q.name, File: fn.file.name, Position: q.fset.PositionFor(fn.outsideAt, false), Reason: fn.outside})
 					continue
 				}
 				g, err := fn.lower()
@@ -71,15 +73,8 @@ func (L *pkgLoader) lower(p *pkgPackage) (*Program, error) {
 			}
 		}
 	}
-	if len(out.Functions) == 0 {
+	if len(out.Functions)+len(out.Outside) == 0 {
 		return nil, fmt.Errorf("native front: package %s has no function to prove", p.name)
-	}
-	for _, g := range out.Functions {
-		for _, d := range g.Dependencies {
-			if !slices.ContainsFunc(out.Functions, func(h Function) bool { return h.Name == d }) {
-				return nil, fmt.Errorf("native front: call to %s, which is outside the package fragment", d)
-			}
-		}
 	}
 	if err := out.validateCallDAG(); err != nil {
 		return nil, err

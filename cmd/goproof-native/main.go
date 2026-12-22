@@ -4,6 +4,8 @@
 //	goproof-native gate [flags]      go build the proved snapshot and prove it concurrently
 //	goproof-native lock [flags]      pin the contracts of -dir PKG (not a proof)
 //	goproof-native raw [flags] FILE  prove one unmodified .gobra file
+//	goproof-native package [flags] TARGET
+//	                                 prove one unmodified .gobra package with its imports
 //
 // There is no JVM, Gobra, Viper or Z3 backend and no fallback to one.
 package main
@@ -81,6 +83,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		switch args[0] {
 		case "raw":
 			return runRaw(args[1:], stdout, stderr)
+		case "package":
+			return runPackage(args[1:], stdout, stderr)
 		case "check", "gate", "lock":
 			command, args = args[0], args[1:]
 		case "version", "doctor":

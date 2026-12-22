@@ -168,6 +168,9 @@ type Function struct {
 	IndependentLinearGoals bool
 
 	Dependencies []string // All direct callees whose bodies must be proved first.
+	// Outside lists, for the package lane, the functions a package has that
+	// the lane cannot lower: a statement of each is outside the fragment.
+	Outside []OutsideFunction
 	// PackageCalls marks a function of the package lane: its own obligations
 	// are checked before its callees, so that a call precondition that fails
 	// refutes the caller even when the callee is itself refuted.
@@ -207,6 +210,20 @@ type Program struct {
 	// Imports are the packages the verified package imported; only the
 	// package lane sets it.
 	Imports []PackageImport
+	// Outside lists, for the package lane, the functions of the verified package
+	// and of its imports that the lane cannot lower. They are never proved; a
+	// function that calls one is outside the fragment as well.
+	Outside []OutsideFunction
+}
+
+// OutsideFunction is a function the package lane cannot lower, with the
+// reason. It is never proved; a call to it leaves its caller undecided.
+type OutsideFunction struct {
+	Name     string // PACKAGE.NAME
+	Package  string
+	File     string
+	Position token.Position
+	Reason   string
 }
 
 // Load selects ordinary host Go files under the running toolchain's default
