@@ -80,6 +80,10 @@ Every field must be positive; otherwise the answer is Unknown. No limit is
 hidden, except that the SAT backend caps each call at 5 seconds and at its own
 documented input size.
 
+`Check` adds terms to `b`, so do not use the builder concurrently. It refuses any
+query, with cause `input`, once `b.Err()` is set: a badly sorted call anywhere
+spoils the builder, not only the term it returned.
+
 ## Terms
 
 ```go
@@ -280,14 +284,18 @@ what `Holds` means here.
 
 ## Status
 
+Until a row below says otherwise, `Check` answers Unknown with cause
+`unsupported` and the name of the term for every operation of a planned row,
+wherever in the query it occurs.
+
 | Part | Status |
 |---|---|
 | `solver.Solve`, `lia`, `euf`, `uflia`, `bv`, `idl` | exists |
 | `logic`: sorts, terms, `Builder`, `Key` | written, not compiled |
-| `logic`: values, models, replay | planned |
-| `smt`: Check, linear integers, combination | planned |
+| `logic`: values, models, replay | written, not compiled |
+| `smt`: `Check` with Boolean structure, `Ite`, equality, functions, linear Int | written, not compiled |
 | sequences, sets, multisets, options | planned |
-| rational permission amounts | planned |
+| rational permission amounts, `ToRat` | written, not compiled |
 | arrays and dictionaries | planned |
 | quantifiers by trigger | planned |
 | products, division, remainder, trigger inference | planned |

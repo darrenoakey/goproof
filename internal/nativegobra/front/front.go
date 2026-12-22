@@ -151,6 +151,7 @@ type Goal struct {
 // are named "<variable>#<n>", which no Go identifier can collide with.
 type Function struct {
 	Name        string
+	Imported    bool // of a package that the verified one imports
 	Position    token.Position
 	Inputs      []*Expr
 	Assumptions []*Expr
@@ -223,6 +224,7 @@ type Program struct {
 // reason. It is never proved; a call to it leaves its caller undecided.
 type OutsideFunction struct {
 	Name     string // PACKAGE.NAME
+	Imported bool   // of a package that the verified one imports
 	Package  string
 	File     string
 	Position token.Position

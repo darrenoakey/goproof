@@ -35,3 +35,27 @@ func TestPackageWithARefusedFunctionIsNotProved(t *testing.T) {
 		})
 	}
 }
+
+// Two packages may have one package clause. A function of the imported one must
+// not be proved in place of the verified one's.
+func TestImportedPackageOfTheSameNameDoesNotStandIn(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const imported = "package main\n\nensures r == 1\nfunc f() (r int) {\n\tr = 1\n}\n"
+	for name, src := range map[string]string{
+		"main.gobra":    "package main\n\nimport s \"sub\"\n\nensures r == 1\nfunc f() (r int) {\n\tr = 2\n}\n\nfunc g() {\n\ts.f()\n}\n",
+		"sub/sub.gobra": imported,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rep := &packageReport{Target: filepath.Join(dir, "main.gobra")}
+	rep.Options.Includes = []string{dir}
+	verifyPackage(rep, 20*time.Second)
+	if rep.ExitCode != 2 {
+		t.Errorf("got %s, exit %d; want undecided, exit 2: %+v", rep.Verdict, rep.ExitCode, rep.Functions)
+	}
+}

@@ -181,7 +181,7 @@ func decideTexts(t *testing.T, sources []front.PackageSource, include string) (f
 }
 
 // The package twin of each of the 75 generated programs decides as its
-// single-file twin does, and both as the exact oracle says. The oracle's
+// single-file twin does, and both as the oracle of Gobra's rules says. The oracle's
 // decisions count only with a receipt for these programs and this oracle:
 // without one the test fails, and the twins are still compared.
 func TestControlProgramsAgreeWithOracle(t *testing.T) {
@@ -270,11 +270,8 @@ func TestControlProgramsAgreeWithOracle(t *testing.T) {
 	}
 }
 
-// Regression rows written for this slice: a loop that runs no iteration was
-// refuted by sealed verifiers up to 3be3e69, and a loop no path leaves was run
-// forever. Each row states its verdict; an undecided row must not be proved or
-// refuted. The rows without package features must also be decided the same way
-// by the raw command, which shares the loop executor.
+// Loops without an invariant: what they assign is forgotten, as in Gobra, and
+// what follows a loop that no path leaves is never reached.
 func TestLoopRegressionRows(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-packages", "control", "regressions", "manifest.json"))
 	if err != nil {
@@ -282,9 +279,10 @@ func TestLoopRegressionRows(t *testing.T) {
 	}
 	var m struct {
 		Cases []struct {
-			ID      string `json:"id"`
-			File    string `json:"file"`
-			Verdict string `json:"verdict"`
+			ID      string   `json:"id"`
+			File    string   `json:"file"`
+			Verdict string   `json:"verdict"`
+			Errors  []string `json:"errors"`
 		} `json:"cases"`
 	}
 	if err := json.Unmarshal(b, &m); err != nil {
@@ -296,19 +294,8 @@ func TestLoopRegressionRows(t *testing.T) {
 	for _, c := range m.Cases {
 		path := filepath.Join("..", "..", "docs", "parity-packages", "control", c.File)
 		got, proved, err := decideOneFile(t, path)
-		if err != nil {
-			if c.Verdict != "undecided" {
-				t.Errorf("%s: %v", c.ID, err)
-			}
-			continue
-		}
-		switch c.Verdict {
-		case "verified":
-			if !proved {
-				t.Errorf("%s: want proved, got %v", c.ID, got)
-			}
-		case "undecided":
-			t.Errorf("%s: want undecided, got proved=%v %v", c.ID, proved, got)
+		if err != nil || proved != (c.Verdict == "verified") || !slices.Equal(got, c.Errors) {
+			t.Errorf("%s: got %v, proved=%v, %v; want %s %v", c.ID, got, proved, err, c.Verdict, c.Errors)
 		}
 	}
 }
@@ -368,7 +355,7 @@ func TestPackageNamesFollowGoBlocks(t *testing.T) {
 		{"loop variable hides a bool", "func f(x bool) {\n\tfor x := 0; x < 2; x++ {\n\t}\n}\n", "undecided"},
 		{"name of an if statement", "func f(x int) (r int) {\n\tif y := x; y > 0 {\n\t\tr = y\n\t}\n}\n", "undecided"},
 		{"results forwarded", "func two() (a, b int) {\n\ta = 1\n\tb = 2\n}\n\nfunc add(a, b int) (r int) {\n\tr = a + b\n}\n\nfunc f() (r int) {\n\tr = add(two())\n}\n", "undecided"},
-		// The next two are false when run: r is 1. A name of the loop kept after it hid the later one.
+		// In the next two r is 1. A name of the loop that is kept after it would hide the later one.
 		{"name of a loop body used again", "func f() (r int) {\n\tfor true {\n\t\tb := true\n\t\tbreak\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:10 assert_error:assertion_error"},
 		{"loop variable used again", "func f() (r int) {\n\tfor b := true; b; {\n\t\tb = false\n\t}\n\tb := 1\n\tr = b\n\tassert 0 >= r\n}\n", "f.gobra:9 assert_error:assertion_error"},
 		{"two variables in one declaration", "func f() (r int) {\n\tvar a, b = 5, 7\n\tr = a + b\n}\n", "undecided"},

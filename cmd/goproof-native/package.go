@@ -268,16 +268,11 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		rep.Error = "the package has no function to prove"
 		return
 	}
-	// Every function is of the verified package unless its name says otherwise.
-	ofPackage := func(name string) bool {
-		pkg, _, named := strings.Cut(name, ".")
-		return !named || pkg == p.Package
-	}
 	// A function outside the fragment is undecided, with its reason, and is
 	// never proved. One of the verified package keeps the package undecided.
 	prover, own, ownTotal := nativegobra.NewProver(p.Functions), 0, 0
 	for _, o := range p.Outside {
-		if ofPackage(o.Name) {
+		if !o.Imported {
 			ownTotal++
 		}
 		pkg, name := o.Package, o.Name
@@ -300,7 +295,7 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 			r.Model = append(r.Model, Parameter{Name: x.Name, Value: x.Value})
 		}
 		id := nativegobra.GobraError(out)
-		ours := ofPackage(f.Name)
+		ours := !f.Imported
 		if ours {
 			ownTotal++
 		}

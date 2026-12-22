@@ -4,41 +4,52 @@
       "id": "regression-zero-trip-loop-assignment",
       "file": "regressions/zero-trip-loop-assignment.gobra",
       "sha256": "b351f85f4de8bb9deeeb484b9cfc6e7d8016aeee13c0b06e937b138bc995f519",
-      "verdict": "verified",
-      "evidence": "written-for-this-slice",
-      "why": "A loop that runs no iteration leaves every variable as it was. Sealed verifiers up to 3be3e69 refuted this."
+      "verdict": "refuted",
+      "evidence": "written-for-this-slice; verdict by reading ControlEncoding.scala, Gobra not run",
+      "why": "Gobra forgets what a loop assigns, also if it would run no iteration. An earlier version of this row said verified, which is what running the program gives.",
+      "errors": [
+        "zero-trip-loop-assignment.gobra:8 assert_error:assertion_error"
+      ]
     },
     {
       "id": "regression-zero-trip-loop-call",
       "file": "regressions/zero-trip-loop-call.gobra",
       "sha256": "6af3efdb06ab6c032ef61f729443c7ae36df6188c396b4caca703937a9818604",
-      "verdict": "verified",
-      "evidence": "written-for-this-slice",
-      "why": "The same, with a call and a constant in the body of the loop that never runs."
+      "verdict": "refuted",
+      "evidence": "written-for-this-slice; verdict by reading ControlEncoding.scala, Gobra not run",
+      "why": "The same, with a call and a constant in the body of the loop.",
+      "errors": [
+        "zero-trip-loop-call.gobra:15 assert_error:assertion_error"
+      ]
     },
     {
       "id": "regression-symbolic-bound-no-invariant",
       "file": "regressions/symbolic-bound-no-invariant.gobra",
       "sha256": "86da8dda48635a633be6a55962e5bfba3ecd8af91e46a5a5a3e9114b3d724467",
-      "verdict": "undecided",
-      "evidence": "written-for-this-slice",
-      "why": "A loop with a bound no path fixes and no invariant: nothing is claimed. Not refuted with a model that does not show the bound."
+      "verdict": "refuted",
+      "evidence": "written-for-this-slice; verdict by reading ControlEncoding.scala, Gobra not run",
+      "why": "The same, with a bound that nothing fixes.",
+      "errors": [
+        "symbolic-bound-no-invariant.gobra:8 assert_error:assertion_error"
+      ]
     },
     {
       "id": "regression-constant-true-continue",
       "file": "regressions/constant-true-continue.gobra",
       "sha256": "e5d7b9cdab184de25a47592c1f78fc1ae5539d3526cedfa9ed46b9897000a608",
       "verdict": "verified",
-      "evidence": "written-for-this-slice",
-      "why": "A loop no path leaves: what follows it is never reached, so even a false assertion there is not refuted."
+      "evidence": "written-for-this-slice; verdict by reading ControlEncoding.scala, Gobra not run",
+      "why": "No path leaves the loop, so what follows it is never reached, not even a false assertion.",
+      "errors": []
     },
     {
       "id": "regression-constant-true-counter",
       "file": "regressions/constant-true-counter.gobra",
       "sha256": "cfcc8cdf3f459ea121f6cb30da5c21619993a0c41fbbad9ee7a067ff2fe21746",
-      "verdict": "undecided",
-      "evidence": "written-for-this-slice",
-      "why": "A loop no path leaves whose state changes every round: it is not decided by running it."
+      "verdict": "verified",
+      "evidence": "written-for-this-slice; verdict by reading ControlEncoding.scala, Gobra not run",
+      "why": "The same, with a state that changes in every round. The verifier must end on it.",
+      "errors": []
     }
   ]
 }

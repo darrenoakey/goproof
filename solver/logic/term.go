@@ -135,7 +135,8 @@ func (t *Term) Triggers() [][]*Term { return t.triggers }
 // Closed reports whether the term has no free bound variable.
 func (t *Term) Closed() bool { return len(t.free) == 0 }
 
-// Free lists the free bound variables.
+// Free lists the free bound variables, including those which occur only in a
+// trigger.
 func (t *Term) Free() []*Term { return t.free }
 
 // String renders a term for diagnostics; it is not a stable format.
@@ -261,7 +262,7 @@ func (b *Builder) mk(t Term) *Term {
 		n.free = []*Term{n}
 	} else {
 		seen := make(map[*Term]bool)
-		for _, a := range t.args {
+		for _, a := range slices.Concat(append(slices.Clone(t.triggers), t.args)...) {
 			for _, v := range a.free {
 				if !seen[v] && !slices.Contains(t.vars, v) {
 					seen[v] = true
@@ -287,10 +288,11 @@ func (b *Builder) Const(name string, s *Sort) *Term {
 	return b.named(b.consts, OpConst, name, s)
 }
 
-// Fresh returns a constant whose name is used nowhere else.
+// Fresh returns a constant whose name is used nowhere else. The counter comes
+// first and ends at the colon, so no hint can complete another call's name.
 func (b *Builder) Fresh(hint string, s *Sort) *Term {
 	b.fresh++
-	return b.named(b.consts, OpConst, "!"+hint+strconv.Itoa(b.fresh), s)
+	return b.named(b.consts, OpConst, "!"+strconv.Itoa(b.fresh)+":"+hint, s)
 }
 
 // Var returns the bound variable of that name. A name has one sort.
@@ -325,6 +327,8 @@ func (b *Builder) Func(name string, in []*Sort, out *Sort) *Func {
 	if old, ok := b.funcs[name]; ok {
 		if !old.out.Equal(out) || !slices.EqualFunc(old.in, in, (*Sort).Equal) {
 			b.fail("function %q declared with two signatures", name)
+			f.out = invalidSort // so that no term is built from it
+			return f
 		}
 		return old
 	}
@@ -347,3 +351,6 @@ func (b *Builder) Apply(f *Func, args ...*Term) *Term {
 	}
 	return b.mk(Term{op: OpApp, sort: f.out, name: f.name, fn: f, args: slices.Clone(args)})
 }
+
+// Owns reports whether the term is valid and was made by this builder.
+func (b *Builder) Owns(t *Term) bool { return t != nil && t.owner == b && t.op != OpInvalid }

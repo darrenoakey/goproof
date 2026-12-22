@@ -30,7 +30,8 @@ it still verifies exactly one file and refuses `-I`.
 ## Imports
 
 - An import path is resolved below each `-I` directory in order: the first
-  directory `DIR/PATH` that holds at least one `.gobra` file is the package.
+  directory `DIR/PATH` that exists is the package. One without a `.gobra` file, or with a `.go`
+  file that is not a test, is refused.
   Without `-I`, no import resolves.
 - An imported package is every `.gobra` file in that directory; all must have
   one package clause. Gobra names the package by that clause when the import
