@@ -160,6 +160,12 @@ site: `assignment_error`, `conditional_error`, `for_loop_error`, `assert_error`,
 one, as in the arguments of a call, the function is left undecided. A lane that
 runs a statement of its own sets `r.site` before it evaluates.
 
+**`refute A`** succeeds if `assert A` would fail on some path, and fails with
+`refute_error:refutation_true_error` if `A` always holds or no path reaches it
+(Viper's `RefutePlugin.scala`). A handler calls `r.refute(q, s)` and goes on with `s`
+unchanged. `refutes(fn)` of `jumpLowering` lists every refute statement of the body,
+since one that is never reached must fail too. An open point leaves it undecided.
+
 ## 7. Recursion
 
 `Function.CycleRule` allows a function in a cycle of calls; its comment in

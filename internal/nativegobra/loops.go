@@ -57,6 +57,44 @@ func noOneQuery(q front.Query, terms *front.TermQuery) bool {
 	return (len(q.Assumptions) != 0) == (terms != nil)
 }
 
+// proveRefutes gives the outcome of the first refute statement that does not
+// succeed, if there is one. A point without a decision leaves its statement
+// undecided, unless another point of it has a counterexample.
+func proveRefutes(ctx context.Context, l *front.LoopVerification) (out Outcome, failed bool) {
+	for _, o := range l.Obligations {
+		if o.Refute < 0 || o.Refute > len(l.Refutes) {
+			return Outcome{Status: "unknown", Position: o.Position, Reason: "a point of a refute statement that is not listed"}, true
+		}
+	}
+	for i, site := range l.Refutes {
+		found, undecided := false, ""
+		for _, o := range l.Obligations {
+			if o.Refute != i+1 {
+				continue
+			}
+			status, _, err := decideCondition(ctx, o.Proof, o.Terms)
+			outcome := solverOutcome(status)
+			if err == nil && outcome == guard.Refuted {
+				found = true
+				break
+			}
+			if err != nil {
+				undecided = err.Error()
+			} else if !guard.GoalDecision(outcome) {
+				undecided = "no solver decision"
+			}
+		}
+		switch {
+		case found:
+		case undecided != "":
+			return Outcome{Status: "unknown", Position: site.Position, Reason: "refute: " + undecided}, true
+		default:
+			return Outcome{Status: "counterexample", Position: site.Position, Reason: site.Reason}, true
+		}
+	}
+	return Outcome{}, false
+}
+
 // proveLoops checks the points of a function in order and stops at the first
 // that is not proved. Every query is exact, so each answer decides its point.
 func proveLoops(ctx context.Context, f front.Function) Outcome {
@@ -67,6 +105,9 @@ func proveLoops(ctx context.Context, f front.Function) Outcome {
 		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: no satisfying input was found"}
 	}
 	for _, o := range f.Loops.Obligations {
+		if o.Refute != 0 {
+			continue
+		}
 		status, model, err := decideCondition(ctx, o.Proof, o.Terms)
 		outcome := solverOutcome(status)
 		switch {
@@ -81,6 +122,9 @@ func proveLoops(ctx context.Context, f front.Function) Outcome {
 		if o.Abstract {
 			out.Status, out.AbstractModelKind = "abstract-counterexample", loopStateModel
 		}
+		return out
+	}
+	if out, failed := proveRefutes(ctx, f.Loops); failed {
 		return out
 	}
 	return Outcome{Status: "proved", Position: f.Position, Reason: fmt.Sprintf("%d exact linear condition(s) on the paths through its loops", len(f.Loops.Obligations))}

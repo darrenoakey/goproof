@@ -108,6 +108,8 @@ type jumpRun struct {
 	builder  *logic.Builder // made by logic, on first use
 	entry    jumpState      // what old means: the parameters and what requires says
 	results  []string       // the names of the results of the function
+	refutes  []RefuteSite   // every refute statement of the function
+	refuting int            // the number, from 1, of the one that is evaluated
 	site     string         // Gobra's id of the construct whose expressions are evaluated, "" if not known
 }
 
@@ -171,6 +173,9 @@ type jumpLowering interface {
 	// entry adds the stores that a function starts with, before its parameters
 	// and what requires says.
 	entry(r *jumpRun, s jumpState) jumpState
+	// refutes lists every refute statement that belongs to the body of fn, also
+	// one that no path reaches. Those of a closure belong to the closure.
+	refutes(fn *ast.FuncDecl) []token.Position
 }
 
 // assume adds an assertion to the state.
@@ -207,6 +212,20 @@ func (r *jumpRun) demand(q jumpClause, before map[string]jumpStore, s jumpState,
 		}
 	}
 	return r.check(s, r.clause(q, read), reason, q.pos)
+}
+
+// refute records what an assert of q would, for the refute statement at q.pos. It
+// tells nothing about the state, which the caller goes on with unchanged: as in
+// Viper's plugin, the assert is on a path of its own that ends there.
+func (r *jumpRun) refute(q jumpClause, s jumpState) {
+	i := slices.IndexFunc(r.refutes, func(x RefuteSite) bool { return x.Position == q.pos })
+	if i < 0 || r.refuting != 0 {
+		r.stop(unsupported(q.pos, "a refute statement that was not declared, or is inside another"))
+		return
+	}
+	r.refuting = i + 1
+	r.demand(q, s.stores, s, "assertion")
+	r.refuting = 0
 }
 
 // set gives a variable a value, and refuses one of no known form.
@@ -292,6 +311,9 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) {
 	s := jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
 	if r.lowering != nil {
+		for _, at := range r.lowering.refutes(fn) {
+			r.refutes = append(r.refutes, RefuteSite{at, failure("refute_error", "refutation_true_error")})
+		}
 		s = r.lowering.entry(r, s)
 	}
 	kinds := jumpScope{}
@@ -383,7 +405,7 @@ func (r *jumpRun) finish(f Function, entry jumpState) (Function, error) {
 		return f, r.err
 	}
 	var err error
-	out := &LoopVerification{}
+	out := &LoopVerification{Refutes: r.refutes}
 	if out.Entry, out.EntryTerms, err = r.query(entry.facts, sliceFalse); err != nil {
 		return f, unsupported(f.Position, "%v", err)
 	}
@@ -423,7 +445,7 @@ func (r *jumpRun) check(s jumpState, goal sliceBool, reason string, at token.Pos
 	for i, x := range s.facts {
 		facts[i] = sliceFact{plain: x}
 	}
-	r.points = append(r.points, slicePoint{Obligation{Position: at, Reason: reason, Abstract: s.abstract}, facts, goal})
+	r.points = append(r.points, slicePoint{Obligation{Position: at, Reason: reason, Abstract: s.abstract, Refute: r.refuting}, facts, goal})
 	return s.knowing(goal), goal.op != "false"
 }
 
