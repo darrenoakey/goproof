@@ -22,8 +22,7 @@ func termBool(t *logic.Term) sliceBool               // a condition holding t
 
 A query without a term goes to the present procedure. Any other becomes a
 `TermQuery` as a whole, in `Obligation.Terms` or `LoopVerification.EntryTerms`.
-The prover answers unknown to those until `smt.Check` has source. Then, for an
-obligation, Holds is proved, Counterexample is refuted and Unknown is undecided.
+The prover sends those to `smt.Check` (`V/loops.go`). For an obligation, Holds is proved, Counterexample is refuted and Unknown is undecided.
 **The entry is the other way round**: it is asked with `Prove` false, and only
 Counterexample shows that `requires` can be met. A condition in neither form, or
 in both, is undecided.
