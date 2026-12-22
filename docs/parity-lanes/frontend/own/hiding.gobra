@@ -1,0 +1,37 @@
+package hiding
+
+// Every assertion with "wrong" is false. It would be proved if a name in an inner
+// scope overwrote the one that it hides.
+
+func parameter(x int) {
+	if x == 1 {
+		x := 2
+		assert x == 2
+	}
+	assert x != 2 // wrong: x may be 2
+}
+
+func header(n int) (r int) {
+	r = 1
+	if r := 5; r == 5 {
+		assert r == 5
+	}
+	assert r == 5 // wrong: r is 1
+}
+
+func bound(k int) {
+	k = 3
+	assert let k := 4 in k == 4
+	assert k == 3
+}
+
+func scopes() {
+	{
+		a := 1
+		assert a == 1
+	}
+	{
+		a := 2
+		assert a == 2
+	}
+}
