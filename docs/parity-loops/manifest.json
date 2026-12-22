@@ -1,0 +1,279 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "loops-continue2",
+      "category": "loop-jump",
+      "path": "reference/loops-continue2.gobra",
+      "sha256": "e0cce730a5db98f05d3bc0401de95925bd1f593e5e1d0b8aa793e0f634d56162",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue2.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue3",
+      "category": "loop-jump",
+      "path": "reference/loops-continue3.gobra",
+      "sha256": "4766af67c59d27e10f850bc5611a87dc8ff28f8c4e0ba020262b22217f432f62",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue3.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue5",
+      "category": "loop-jump",
+      "path": "reference/loops-continue5.gobra",
+      "sha256": "9fa9b9080620db92a79422f307bae5a86a3f304591754360e503b02cb8c3f682",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue5.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-label1",
+      "category": "loop-jump",
+      "path": "reference/loops-continue-label1.gobra",
+      "sha256": "74a68b88eef09a5e531cddb8028f5686791fd243e706916355264455de0414bb",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-label2",
+      "category": "loop-jump",
+      "path": "reference/loops-continue-label2.gobra",
+      "sha256": "85fc355868bd22e7b4f62636f7783be516275036e54baa21cb9dd296ae83358c",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label2.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-label3",
+      "category": "loop-jump",
+      "path": "reference/loops-continue-label3.gobra",
+      "sha256": "c4e8d82c51bb8f867152620bac6fc9f51d2940314a567c58aed4ae1d81cce16f",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label3.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-label4",
+      "category": "loop-jump",
+      "path": "reference/loops-continue-label4.gobra",
+      "sha256": "6c9f2ae2f6ebee70fde1c0ee3b611289ea5d02906015ab7d12b0557a846a2ba3",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label4.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-label5",
+      "category": "loop-jump",
+      "path": "reference/loops-continue-label5.gobra",
+      "sha256": "1783d7aa127fb44e3f5e6efeabb1ee5e04a39ff935bdb7b91eb7c1b6cb332512",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label5.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-break-label1",
+      "category": "loop-jump",
+      "path": "reference/loops-break-label1.gobra",
+      "sha256": "d93fbf3184a652c8280f7680ba30ba1688227bf13865b8c482aa12394867c621",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break-label1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "loops-continue-fail2",
+      "category": "loop-jump-failure",
+      "path": "reference/loops-continue-fail2.gobra",
+      "sha256": "5ab7c15341dde14c406941fdc5c704fc769368a721c89a984eed842f5fc9697e",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-fail2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "invariant_preservation_error",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-continue-fail3",
+      "category": "loop-jump-failure",
+      "path": "reference/loops-continue-fail3.gobra",
+      "sha256": "d280cc0dfc7dc72a8f9a1e1bde0eb043b54c293434bfbe8b94874b4b82387861",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-fail3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-continue-fail4",
+      "category": "loop-jump-failure",
+      "path": "reference/loops-continue-fail4.gobra",
+      "sha256": "777e07538090c33c8360c0e438dcbca3c63bb83a5ce816a96a0d7b602df566c8",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-fail4.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-break-label-fail2",
+      "category": "loop-jump-failure",
+      "path": "reference/loops-break-label-fail2.gobra",
+      "sha256": "55665a9929cb8d34db0a3fe5f9235f3bda646635818c5685e14d66852a034901",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break-label-fail2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-continue-label-fail2",
+      "category": "loop-jump-failure",
+      "path": "reference/loops-continue-label-fail2.gobra",
+      "sha256": "07a3da89f028771ac0043224cd8c5eb2d0a527159ce1a0ab1b1d62577b6e7363",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label-fail2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error",
+            "line": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-break-fail1",
+      "category": "jump-target",
+      "path": "reference/loops-break-fail1.gobra",
+      "sha256": "227d93f5e6f75de4618a28a44211098612e7e05d0e6fd21e47e2f672efb03305",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-continue-fail1",
+      "category": "jump-target",
+      "path": "reference/loops-continue-fail1.gobra",
+      "sha256": "87ffe7f0e1f5cf603c7ab8f43c700ccd7f6c2bd31f94a5bb7d42fe529073227b",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-break-label-fail1",
+      "category": "jump-target",
+      "path": "reference/loops-break-label-fail1.gobra",
+      "sha256": "da8e5521989f436589fbd029f783ea41907ccad50b9666bdf80351c06c9d6698",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-break-label-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-continue-label-fail1",
+      "category": "jump-target",
+      "path": "reference/loops-continue-label-fail1.gobra",
+      "sha256": "013e31bd492b42b36d02cb53ef0dcfdf0375cdc81a2e60ac9adcba15a7413945",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/loops/loops-continue-label-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-duplicate-labels",
+      "category": "jump-target",
+      "path": "reference/duplicate-labels.gobra",
+      "sha256": "1c9686fe19321ed2147026ff71a525b15a77dace42bb80b6e8b7b8a11c61c9f4",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/labels/duplicate-labels.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 8
+          },
+          {
+            "kind": "type_error",
+            "line": 10
+          }
+        ]
+      }
+    }
+  ]
+}
