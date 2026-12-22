@@ -168,7 +168,7 @@ Each returns a new store; nothing is mutated on failure.
 // Inhale adds one chunk: amount at l, with value v (nil keeps "no value"
 // known). Total. What requires, inhale, fold, allocation and a callee's
 // ensures acc do.
-func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore
+func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore // v nil: one fresh constant of l's sort, made once
 func (s *HeapStore) InhaleInst(i HeapInst, amount HeapAmount, body *HeapSnapshot) *HeapStore
 
 // Exhale removes amount from l. On failure the store is unchanged and the
@@ -244,15 +244,25 @@ known size but still reads (§5).
   later inhale does **not** restore it. `fields-fail1` reads `x.val` after
   two calls taking `1/2` each and fails `permission_error`; getting
   permission back never gives back the value.
-- **Read**: the value comes only from a chunk that is at `l` **and whose
-  own amount is positive**; if there is none the value is unknown, never a
-  constant. The read's obligation is `held(l) > 0`. A chunk whose amount an
-  exhale or a write made `Ite(same, 0, amount)` keeps its value in the list
-  for the frame, and that value is not readable. **Integrator's second
-  review:** with `requires acc(x) && *x == 1`, a loop with invariant `acc(x)`
-  and body `*x = 2`, then `assert *x == 1`, the frame holds `{x, 0, 1}` and
-  the loop `{x, 1, v}`; a read or a value rule that looked at `held(l)`
-  would see 1 and use the stale 1. Control `control-frame-stale-value`.
+- **Read** makes one fresh constant `v` of the cell's sort and returns, for
+  every chunk `c` that may be at `l`, the fact
+  `same(c, l) && 0 < amount(c) ==> v == c.Value`, added with `knowing`, plus
+  the read's own obligation `0 < held(l)`. No chunk is preferred and no
+  numeral is needed, so a read is right wherever the facts decide which
+  chunks are at `l`. **Integrator's fourth review:** a read that returned
+  the first chunk's value under an `Ite` refuted `assert *x == 1` when
+  `acc(y)` came first and `y` might be `x`; one that needed a positive
+  numeral went unknown after any exhale by a term; and one over a chunk
+  with no value made a new unknown per read, refuting `assert *x == *x`.
+  Three **positive** controls: `read-alias-order`, `read-after-exhale`,
+  `read-same-twice`. A store that loses values is as wrong for parity as
+  one that invents them. One shortcut is allowed: exactly one chunk at `l`
+  by syntax, every other syntactically apart, its amount a positive
+  numeral: its value is the value.
+- **A chunk always has a value.** `Inhale` with no value makes one fresh
+  constant of the cell's sort, once. A chunk an exhale zeroed keeps its
+  value for the frame; the facts and the read use it only when its own
+  amount is positive.
 - **Write**: `held(l) >= 1`, then every chunk at `l` gets amount
   `Ite(same, 0, amount)` [F3] and keeps its old value for the frame only,
   then one chunk `{l, 1, new value}`. `held(l)` is then exactly 1.

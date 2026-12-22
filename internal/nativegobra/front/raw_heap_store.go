@@ -89,11 +89,17 @@ func (s *HeapStore) Builder() *logic.Builder { return s.b }
 
 func (s *HeapStore) with(c []HeapChunk) *HeapStore { return &HeapStore{chunks: c, b: s.b} }
 
-// Inhale adds one chunk: amount at l, with value v (nil leaves the value
-// unknown). It is total. What requires, inhale, fold, allocation and a
+// Inhale adds one chunk: amount at l. A chunk ALWAYS has a value: v, or
+// when v is nil one fresh constant of the cell's sort, made once here.
+// Without that, a read of an inhaled location would make a different
+// unknown each time and refute `assert *x == *x` (the integrator's fourth
+// review). It is total. What requires, inhale, fold, allocation and a
 // callee's ensures acc do. (Not Add: Go has no overloading, and add is the
 // store's join for a loop's frame.)
 func (s *HeapStore) Inhale(l HeapLoc, amount HeapAmount, v *logic.Term) *HeapStore {
+	if v == nil {
+		v = s.freshValue(l)
+	}
 	return s.with(append(slices.Clip(s.chunks), HeapChunk{Loc: l, Amount: amount, Value: v}))
 }
 
@@ -206,34 +212,75 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goal 
 			out = append(out, nc)
 		}
 	}
+	if value == nil {
+		value = s.freshValue(l)
+	}
 	return s.with(append(out, HeapChunk{Loc: l, Amount: HeapFull(s.b), Value: value})), goal
 }
 
-// Read is the value at l for a read. It is the value of a chunk that is at l
-// AND whose own amount is positive; ok is false when there is none, and the
-// read is then unknown, never a made-up constant. A chunk whose amount an
-// exhale made 0 keeps its value in the list (the frame needs it), and that
-// value must not be read: RESOURCES.md section 5, corrected by the
-// integrator's second review. heldGoal is the read's obligation,
-// 0 < held(l), for the caller to record before using the value.
-func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, heldGoal *logic.Term, ok bool) {
+// Read gives the value at l for a read. It makes ONE fresh constant v of
+// the cell's sort and returns, for every chunk c that may be at l, the fact
+//     same(c, l) && 0 < amount(c)  ==>  v == c.Value
+// which the caller adds with knowing, together with the read's own
+// obligation 0 < held(l) (heldGoal), recorded first. The facts are true in
+// every execution and no chunk is preferred, so a read is right wherever
+// the facts decide which chunks are at l, and no numeral is needed.
+// The integrator's fourth review of a read that returned the first chunk's
+// value under an Ite: with acc(y) && acc(x) && *x == 1 it met y's chunk
+// first and refuted `assert *x == 1`; after any exhale the amounts are Ite
+// terms, so every later read went unknown; and over a chunk with no value
+// it made a new unknown per read, refuting `assert *x == *x`. Controls
+// read-alias-order, read-after-exhale, read-same-twice.
+// ok is false when no chunk can be at l: the read is then refused by the
+// heldGoal, which is false.
+// The one shortcut: exactly one chunk is at l by syntax and every other is
+// syntactically apart, and that chunk's amount is a positive numeral. Its
+// value is the value.
+
+func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, facts []*logic.Term, heldGoal *logic.Term, ok bool) {
 	held := s.Held(l)
 	heldGoal = s.b.Lt(heapZero(s.b), held.t)
+	// The shortcut the integrator allows: exactly one chunk at l, by syntax,
+	// with a positive numeral amount: its value is the value.
+	if c, one := s.onlyChunkAt(l); one {
+		if c.Amount.IsPositive() == HeapYes {
+			return c.Value, nil, heldGoal, true
+		}
+	}
+	v := s.freshValue(l)
+	any := false
 	for k := range s.chunks {
 		c := &s.chunks[k]
-		if c.Value == nil || c.Amount.IsPositive() != HeapYes {
-			continue
-		}
 		same := s.same(c.Loc, l)
 		if isFalse(same) {
 			continue
 		}
-		return s.b.Ite(same, c.Value, s.freshValue(l)), heldGoal, true
+		any = true
+		facts = append(facts, s.b.Implies(s.b.And(same, s.b.Lt(heapZero(s.b), c.Amount.t)), s.b.Eq(v, c.Value)))
 	}
-	return nil, heldGoal, false
+	return v, facts, heldGoal, any
 }
 
-// freshValue is an unknown value of the cell's sort.
+// onlyChunkAt is the one chunk whose location is SYNTACTICALLY l, when the
+// store has exactly one such chunk and every other is syntactically apart.
+func (s *HeapStore) onlyChunkAt(l HeapLoc) (*HeapChunk, bool) {
+	var found *HeapChunk
+	for k := range s.chunks {
+		c := &s.chunks[k]
+		same := s.same(c.Loc, l)
+		if same.Op() == logic.OpTrue {
+			if found != nil {
+				return nil, false
+			}
+			found = c
+		} else if !isFalse(same) {
+			return nil, false // may be at l: not only-one
+		}
+	}
+	return found, found != nil
+}
+
+// freshValue is an unknown value of the cell's sort, one new constant.
 func (s *HeapStore) freshValue(l HeapLoc) *logic.Term { return s.b.Fresh("heap-havoc", l.Sort) }
 
 func isFalse(t *logic.Term) bool { return t.Op() == logic.OpFalse }

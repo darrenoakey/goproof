@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file), the integrator's fourth review
+// of Read, case 2. Rule: a read must not need a numeral amount. Half of x
+// is given to take and kept back, so x's chunk has amount 1/2 - 1/2 + 1/2
+// after the calls; where the exhale is by a term, that amount is an Ite
+// term and not a numeral. The value was kept throughout. A read that needed
+// a positive numeral went unknown and refuted the assert, which is true.
+// It must be PROVED.
+package pkg
+
+requires acc(x) && *x == 1
+func f(x *int) {
+	take(x)
+	assert *x == 1
+}
+
+requires acc(x, 1/2)
+ensures acc(x, 1/2)
+func take(x *int) {}

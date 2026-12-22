@@ -617,6 +617,46 @@
     "write": 15
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-alias-order",
+   "path": "controls/read-alias-order.gobra",
+   "sha256": "23269f7d8ce82a0fb11cfae7914eff1af2dd37e11274ad52ceda6b44f79e24d5",
+   "rule": "s5 Read: one constant, a fact per chunk that may be at l; integrator fourth review",
+   "expected": "PROVED: the read n := *x at line 11 and assert n == 1 at line 12; y's chunk comes first and may be x",
+   "catches": "a read returning the first chunk value under an Ite, refuting a true assert",
+   "sites": {
+    "read": 11,
+    "assert": 12
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-after-exhale",
+   "path": "controls/read-after-exhale.gobra",
+   "sha256": "1205460dfa393030482ec6d8d4b48638ea9719b19e70135740e31e489ccfcb4a",
+   "rule": "s5 Read: no numeral amount needed; integrator fourth review",
+   "expected": "PROVED: the assert *x == 1 at line 13 after take(x) at line 12; x kept half throughout",
+   "catches": "a read that needs a positive numeral, unknown after an exhale by a term",
+   "sites": {
+    "call": 12,
+    "assert": 13
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-read-same-twice",
+   "path": "controls/read-same-twice.gobra",
+   "sha256": "55b1e21695b8457ef137da5fab68fa313975db2220b91e6f2c15cb4f2e891789",
+   "rule": "s5 Inhale always stores a value; integrator fourth review",
+   "expected": "PROVED: a == b at line 13 over the two reads at lines 11 and 12; acc(x) is inhaled with no value known",
+   "catches": "a read making a new unknown each time, refuting a true assert",
+   "sites": {
+    "a": 11,
+    "b": 12,
+    "assert": 13
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {
