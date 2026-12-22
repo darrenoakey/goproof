@@ -8,6 +8,8 @@ import (
 	"math/big"
 	"slices"
 	"strings"
+
+	"github.com/darrenoakey/goproof/solver/logic"
 )
 
 // jumpState is one path: the value of each variable in scope and what is known.
@@ -15,8 +17,27 @@ import (
 type jumpState struct {
 	ints     map[string]sliceInt
 	bools    map[string]sliceBool
+	values   map[string]jumpValue // variables of every other type
+	stores   map[string]jumpStore // what is not a variable, such as the heap, by lane
 	facts    []sliceBool
 	abstract bool // past a loop head: any state that the invariants allow
+}
+
+// jumpValue is an immutable value that is neither a sliceInt nor a sliceBool.
+type jumpValue interface {
+	key() string // names it in diagnostics; nothing is decided by it
+	// fresh gives name an arbitrary value of the same type, as at a loop head.
+	fresh(r *jumpRun, name string, s jumpState) jumpState
+}
+
+// jumpStore is one lane's immutable part of the state outside the variables.
+type jumpStore interface {
+	key() string // names it in diagnostics; nothing is decided by it
+	// empty is the store that holds nothing.
+	empty() jumpStore
+	// add is the store that holds what both do, and facts that follow from
+	// holding it in one execution. Only a frame is added, never another path.
+	add(r *jumpRun, other jumpStore) (sum jumpStore, facts []sliceBool)
 }
 
 func (s jumpState) knowing(b sliceBool) jumpState {
@@ -24,30 +45,47 @@ func (s jumpState) knowing(b sliceBool) jumpState {
 	return s
 }
 
+// with gives name the value v and no other. After a v of no known form the name
+// has no value at all, and reading it stops the run.
 func (s jumpState) with(name string, v any) jumpState {
+	s.ints, s.bools, s.values = without(s.ints, name), without(s.bools, name), without(s.values, name)
 	switch v := v.(type) {
 	case sliceInt:
-		s.ints = maps.Clone(s.ints)
 		s.ints[name] = v
 	case sliceBool:
-		s.bools = maps.Clone(s.bools)
 		s.bools[name] = v
+	case jumpValue:
+		s.values[name] = v
 	}
 	return s
 }
 
-// within forgets the variables that are not in scope at outer.
+// without copies m, leaving name out.
+func without[V any](m map[string]V, name string) map[string]V {
+	out := make(map[string]V, len(m)+1)
+	for n, v := range m {
+		if n != name {
+			out[n] = v
+		}
+	}
+	return out
+}
+
+// within forgets the variables that are not in scope at outer. The stores stay.
 func (s jumpState) within(outer jumpState) jumpState {
 	s.ints, s.bools = maps.Clone(s.ints), maps.Clone(s.bools)
 	maps.DeleteFunc(s.ints, func(n string, _ sliceInt) bool { _, ok := outer.ints[n]; return !ok })
 	maps.DeleteFunc(s.bools, func(n string, _ sliceBool) bool { _, ok := outer.bools[n]; return !ok })
+	s.values = maps.Clone(s.values)
+	maps.DeleteFunc(s.values, func(n string, _ jumpValue) bool { _, ok := outer.values[n]; return !ok })
 	return s
 }
 
 // jumpTarget is where the jumps of one loop go.
 type jumpTarget struct {
 	label             string
-	breaks, continues func(jumpState)
+	breaks, continues func(jumpState)                  // nil for the function itself
+	returns           func(*ast.ReturnStmt, jumpState) // nil for a loop
 }
 
 type jumpRun struct {
@@ -63,6 +101,167 @@ type jumpRun struct {
 	// every other lane as it was.
 	pkg  pkgNames
 	deps map[string]bool // callees met, package lane only
+	// lowering is set for files read by the shared parser only.
+	lowering jumpLowering
+	builder  *logic.Builder // made by logic, on first use
+	entry    jumpState      // what old means: the parameters and what requires says
+	results  []string       // the names of the results of the function
+	site     string         // Gobra's id of the construct whose expressions are evaluated, "" if not known
+}
+
+// jumpSites gives the id that Gobra reports for each assertion that the executor
+// checks, by the reason that it passes to exhale.
+var jumpSites = map[string]string{
+	"assertion":                         "assert_error",
+	"loop function postcondition":       "postcondition_error",
+	"loop invariant is not established": "invariant_establishment_error",
+	"loop invariant is not preserved":   "invariant_preservation_error",
+	"package call precondition":         "precondition_error",
+}
+
+const gobraReason = "gobra: "
+
+// failure is the reason of an obligation whose failure Gobra reports as SITE:WHY.
+// A site is an id such as fold_error, or a reason that exhale was given.
+func failure(site, why string) string {
+	if id := jumpSites[site]; id != "" {
+		site = id
+	}
+	return gobraReason + site + ":" + why
+}
+
+// GobraID is the id in the reason of an obligation that a lane named itself.
+func GobraID(reason string) (string, bool) { return strings.CutPrefix(reason, gobraReason) }
+
+// defined records that an expression has a value, such as an index in range or
+// permission to read. Gobra reports a failure as SITE:WHY, SITE being that of the
+// statement or clause that is evaluated. If the site is not known, nothing is
+// decided.
+func (r *jumpRun) defined(s jumpState, goal sliceBool, why string, at token.Position) (jumpState, bool) {
+	if r.site == "" {
+		r.stop(unsupported(at, "an expression that may have no value, in a place without a known error"))
+		return s, false
+	}
+	return r.check(s, goal, failure(r.site, why), at)
+}
+
+// jumpLowering gives the meaning of what the executor does not know. Each
+// method reports whether the construct is its own. A construct that is its own
+// and that it cannot model stops the run with r.stop. The executor gives a name
+// one variable, so a file in which a local hides another name must be refused,
+// or renamed, before it gets here.
+type jumpLowering interface {
+	statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpTarget, next func(jumpState)) bool
+	value(r *jumpRun, e ast.Expr, s jumpState) (any, bool)
+	inhale(r *jumpRun, e ast.Expr, s jumpState) (jumpState, bool)
+	// exhale takes e out of s. Values are read in read, which has the stores
+	// from before the whole assertion, of which e may be a later part.
+	exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
+	fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (jumpState, bool)
+	zero(r *jumpRun, typ ast.Expr) (any, bool)
+	// writes names every variable that running n may assign. n is a statement
+	// that loopWrites does not know, or any expression that a loop evaluates: a
+	// call of a closure in it may assign what the closure captured. known is
+	// false if that cannot be said.
+	writes(n ast.Node) (names []string, known bool)
+	// entry adds the stores that a function starts with, before its parameters
+	// and what requires says.
+	entry(r *jumpRun, s jumpState) jumpState
+}
+
+// assume adds an assertion to the state.
+func (r *jumpRun) assume(q jumpClause, s jumpState) jumpState {
+	r.site = "contract_not_well_formed"
+	if q.kind == "invariant" {
+		r.site = "invariant_not_well_formed"
+	}
+	if r.lowering != nil && len(q.parts) == 1 {
+		if out, own := r.lowering.inhale(r, q.parts[0], s); own {
+			return out
+		}
+	}
+	return s.knowing(r.clause(q, s))
+}
+
+// demand records an assertion as an obligation and takes it out of the state.
+// before is the stores that its values are read in: those from before the first
+// of the clauses that are taken out together.
+func (r *jumpRun) demand(q jumpClause, before map[string]jumpStore, s jumpState, reason string) (jumpState, bool) {
+	read := s
+	read.stores = before
+	switch q.kind {
+	case "invariant":
+		r.site = "invariant_not_well_formed"
+	case "ensures":
+		r.site = "contract_not_well_formed"
+	default:
+		r.site = jumpSites[reason]
+	}
+	if r.lowering != nil && len(q.parts) == 1 {
+		if out, ok, own := r.lowering.exhale(r, q.parts[0], read, s, reason, q.pos); own {
+			return out, ok && r.err == nil
+		}
+	}
+	return r.check(s, r.clause(q, read), reason, q.pos)
+}
+
+// set gives a variable a value, and refuses one of no known form.
+func (r *jumpRun) set(s jumpState, name string, v any, at token.Pos) (jumpState, bool) {
+	switch v.(type) {
+	case sliceInt, sliceBool, jumpValue:
+		return s.with(name, v), r.err == nil
+	}
+	r.stop(r.fail(at, "a value of %s that is not modelled", name))
+	return s, false
+}
+
+// zero is the zero value of a type.
+func (r *jumpRun) zero(typ ast.Expr) any {
+	if r.lowering != nil {
+		if v, own := r.lowering.zero(r, typ); own {
+			return v
+		}
+	}
+	switch {
+	case identNamed(typ, "int"):
+		return sliceNum(0)
+	case identNamed(typ, "bool"):
+		return sliceFalse
+	}
+	return nil // set refuses it
+}
+
+type jumpField struct {
+	name string
+	typ  ast.Expr
+}
+
+// fields lists parameters or results. The shared checker admits any type and
+// fields without a name, which get one that no source can mention.
+func (r *jumpRun) fields(list *ast.FieldList, kinds jumpScope, unnamed string) ([]jumpField, error) {
+	if r.lowering == nil {
+		if _, err := jumpFields(r.jumpLane, list, kinds); err != nil {
+			return nil, err
+		}
+	}
+	var out []jumpField
+	if list == nil {
+		return nil, nil
+	}
+	for _, f := range list.List {
+		names := f.Names
+		if len(names) == 0 {
+			names = []*ast.Ident{ast.NewIdent("_")}
+		}
+		for _, id := range names {
+			name := id.Name
+			if name == "_" {
+				name = fmt.Sprintf("$%s%d", unnamed, len(out))
+			}
+			out = append(out, jumpField{name, f.Type})
+		}
+	}
+	return out, nil
 }
 
 // pkgNames is what the package lane adds to the executor of the jump lane.
@@ -88,77 +287,108 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 
 func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) {
 	s := jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
+	if r.lowering != nil {
+		s = r.lowering.entry(r, s)
+	}
 	kinds := jumpScope{}
-	params, err := jumpFields(r.jumpLane, fn.Type.Params, kinds)
+	params, err := r.fields(fn.Type.Params, kinds, "parameter")
 	if err != nil {
 		return f, err
 	}
 	for _, p := range params {
-		s = r.unknown(s, p, kinds[p])
+		if r.lowering != nil {
+			if out, own := r.lowering.fresh(r, p.name, p.typ, s); own {
+				s = out
+				continue
+			}
+		}
+		switch {
+		case identNamed(p.typ, "int"):
+			s = r.unknown(s, p.name, "int")
+		case identNamed(p.typ, "bool"):
+			s = r.unknown(s, p.name, "bool")
+		default:
+			return f, r.fail(p.typ.Pos(), "a parameter of an unsupported type")
+		}
 	}
 	var ensures []jumpClause
 	for _, q := range r.specs[r.at(fn.Pos()).Offset] {
 		switch q.kind {
 		case "requires":
-			s = s.knowing(r.clause(q, s))
+			s = r.assume(q, s)
 		case "ensures":
 			ensures = append(ensures, q)
 		}
 	}
 	entry := s
-	results, err := jumpFields(r.jumpLane, fn.Type.Results, kinds)
+	r.entry = s
+	results, err := r.fields(fn.Type.Results, kinds, "result")
 	if err != nil {
 		return f, err
 	}
 	for _, p := range results {
-		if kinds[p] == "int" {
-			s = s.with(p, sliceNum(0))
-		} else {
-			s = s.with(p, sliceFalse)
-		}
+		s, _ = r.set(s, p.name, r.zero(p.typ), p.typ.Pos())
 	}
-	list := fn.Body.List
-	var ret *ast.ReturnStmt
-	if n := len(list); n > 0 {
-		if x, ok := list[n-1].(*ast.ReturnStmt); ok {
-			ret, list = x, list[:n-1]
-		}
-	}
-	r.block(list, s, nil, func(end jumpState) {
-		// Contracts name the parameters' original values and the results.
-		final := end
-		final.ints, final.bools = maps.Clone(entry.ints), maps.Clone(entry.bools)
-		for i, p := range results {
-			var v any
-			if ret != nil && len(ret.Results) != 0 {
-				v = r.value(ret.Results[i], end)
-			} else if kinds[p] == "int" {
-				v = end.ints[p]
-			} else {
-				v = end.bools[p]
-			}
-			final = final.with(p, v)
-		}
-		for _, q := range ensures {
-			var ok bool
-			if final, ok = r.check(final, r.clause(q, final), "loop function postcondition", q.pos); !ok {
-				return
-			}
-		}
-	})
 	if r.err != nil {
 		return f, r.err
 	}
+	r.results = nil
+	for _, p := range results {
+		r.results = append(r.results, p.name)
+	}
+	done := func(ret *ast.ReturnStmt, end jumpState) { // ret is nil at the end of the body
+		if ret != nil && len(ret.Results) != 0 && len(ret.Results) != len(results) {
+			r.stop(r.fail(ret.Pos(), "a return that forwards several results"))
+			return
+		}
+		// Contracts name the parameters' original values and the results.
+		final := end
+		final.ints, final.bools, final.values = maps.Clone(entry.ints), maps.Clone(entry.bools), maps.Clone(entry.values)
+		for i, p := range results {
+			var v any
+			if r.site = "assignment_error"; ret != nil && len(ret.Results) != 0 {
+				v = r.value(ret.Results[i], end)
+			} else if n, ok := end.ints[p.name]; ok {
+				v = n
+			} else if b, ok := end.bools[p.name]; ok {
+				v = b
+			} else if x, ok := end.values[p.name]; ok {
+				v = x
+			}
+			var ok bool
+			if final, ok = r.set(final, p.name, v, p.typ.Pos()); !ok {
+				return
+			}
+		}
+		before := final.stores
+		for _, q := range ensures {
+			var ok bool
+			if final, ok = r.demand(q, before, final, "loop function postcondition"); !ok {
+				return
+			}
+		}
+	}
+	r.block(fn.Body.List, s, []jumpTarget{{returns: done}}, func(end jumpState) { done(nil, end) })
+	return r.finish(f, entry)
+}
+
+// finish states every point that was recorded, and entry as the condition that
+// must be possible.
+func (r *jumpRun) finish(f Function, entry jumpState) (Function, error) {
+	if r.err != nil {
+		return f, r.err
+	}
+	var err error
 	out := &LoopVerification{}
-	if out.Entry, err = r.query(entry.facts, sliceFalse); err != nil {
-		return f, r.fail(fn.Pos(), "%v", err)
+	if out.Entry, out.EntryTerms, err = r.query(entry.facts, sliceFalse); err != nil {
+		return f, unsupported(f.Position, "%v", err)
 	}
 	for _, p := range r.points {
 		facts := make([]sliceBool, len(p.facts))
 		for i, x := range p.facts {
 			facts[i] = x.plain
 		}
-		if p.Proof, err = r.query(facts, p.goal); err != nil {
+		if p.Proof, p.Terms, err = r.query(facts, p.goal); err != nil {
 			return f, unsupported(p.Position, "%v", err)
 		}
 		out.Obligations = append(out.Obligations, p.Obligation)
@@ -217,6 +447,9 @@ func (r *jumpRun) block(list []ast.Stmt, s jumpState, loops []jumpTarget, next f
 }
 
 func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jumpTarget, next func(jumpState)) {
+	if r.lowering != nil && r.lowering.statement(r, st, s, loops, next) {
+		return
+	}
 	switch x := st.(type) {
 	case *ast.EmptyStmt:
 		next(s)
@@ -226,6 +459,9 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		r.statement(x.Stmt, x.Label.Name, s, loops, next)
 	case *ast.BranchStmt:
 		for _, t := range slices.Backward(loops) {
+			if t.breaks == nil {
+				continue // the function: only a return goes there
+			}
 			if x.Label == nil || t.label == x.Label.Name {
 				if x.Tok == token.BREAK {
 					t.breaks(s)
@@ -236,50 +472,105 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 			}
 		}
 		r.stop(r.fail(st.Pos(), "jump without a target"))
+	case *ast.ReturnStmt:
+		for _, t := range slices.Backward(loops) {
+			if t.returns != nil {
+				t.returns(x, s)
+				return
+			}
+		}
+		r.stop(r.fail(st.Pos(), "a return without a function"))
 	case *ast.IncDecStmt:
-		id := x.X.(*ast.Ident)
+		id, ok := x.X.(*ast.Ident)
+		if ok {
+			_, ok = s.ints[id.Name]
+		}
+		if !ok {
+			r.stop(r.fail(st.Pos(), "an increment of something that is not an integer variable"))
+			return
+		}
 		by := int64(1)
 		if x.Tok == token.DEC {
 			by = -1
 		}
 		next(s.with(id.Name, s.ints[id.Name].add(by)))
 	case *ast.DeclStmt:
-		v := x.Decl.(*ast.GenDecl).Specs[0].(*ast.ValueSpec)
-		switch {
-		case len(v.Values) == 1:
-			next(s.with(v.Names[0].Name, r.value(v.Values[0], s)))
-		case identNamed(v.Type, "int"):
-			next(s.with(v.Names[0].Name, sliceNum(0)))
-		default:
-			next(s.with(v.Names[0].Name, sliceFalse))
+		d, ok := x.Decl.(*ast.GenDecl)
+		if !ok || d.Tok != token.VAR || len(d.Specs) != 1 {
+			r.stop(r.fail(st.Pos(), "a declaration that is not one variable"))
+			return
+		}
+		v := d.Specs[0].(*ast.ValueSpec)
+		if len(v.Names) != 1 || len(v.Values) > 1 {
+			r.stop(r.fail(st.Pos(), "a declaration that is not one variable"))
+			return
+		}
+		var to any
+		if r.site = "assignment_error"; len(v.Values) == 1 {
+			to = r.value(v.Values[0], s)
+		} else {
+			to = r.zero(v.Type)
+		}
+		if s, ok := r.set(s, v.Names[0].Name, to, st.Pos()); ok {
+			next(s)
 		}
 	case *ast.AssignStmt:
 		if q, ok := r.asserts[r.at(st.Pos()).Offset]; ok {
-			if s, ok := r.check(s, r.clause(q, s), "assertion", q.pos); ok {
-				next(s)
+			if out, ok := r.demand(q, s.stores, s, "assertion"); ok {
+				out.stores = s.stores // an assert gives nothing away
+				next(out)
 			}
 			return
 		}
-		if r.pkg != nil && len(x.Lhs) == 1 && len(x.Rhs) == 1 && x.Tok != token.ADD_ASSIGN && x.Tok != token.SUB_ASSIGN {
+		if len(x.Lhs) != 1 || len(x.Rhs) != 1 {
+			r.stop(r.fail(st.Pos(), "an assignment of several values"))
+			return
+		}
+		id, ok := x.Lhs[0].(*ast.Ident)
+		if !ok {
+			r.stop(r.fail(st.Pos(), "an assignment to something that is not a variable"))
+			return
+		}
+		if r.pkg != nil && x.Tok != token.ADD_ASSIGN && x.Tok != token.SUB_ASSIGN {
 			if call, ok := x.Rhs[0].(*ast.CallExpr); ok {
-				name := x.Lhs[0].(*ast.Ident).Name
+				name := id.Name
+				r.site = ""
 				r.pkg.call(call, s, func(s jumpState, v any) {
-					if v != nil {
-						s = s.with(name, v)
+					if s, ok := r.set(s, name, v, st.Pos()); ok {
+						next(s)
 					}
-					next(s)
 				})
 				return
 			}
 		}
-		name, v := x.Lhs[0].(*ast.Ident).Name, r.value(x.Rhs[0], s)
-		if by, ok := v.(sliceInt); ok && x.Tok == token.ADD_ASSIGN {
-			v = s.ints[name].plus(by, 1)
-		} else if ok && x.Tok == token.SUB_ASSIGN {
-			v = s.ints[name].minus(by)
+		r.site = "assignment_error"
+		name, v := id.Name, r.value(x.Rhs[0], s)
+		if x.Tok != token.ASSIGN && x.Tok != token.DEFINE {
+			by, isInt := v.(sliceInt)
+			old, had := s.ints[name]
+			switch {
+			case isInt && had && x.Tok == token.ADD_ASSIGN:
+				v = old.plus(by, 1)
+			case isInt && had && x.Tok == token.SUB_ASSIGN:
+				v = old.minus(by)
+			default:
+				r.stop(r.fail(st.Pos(), "unsupported operator %s", x.Tok))
+				return
+			}
 		}
-		next(s.with(name, v))
+		if s, ok := r.set(s, name, v, st.Pos()); ok {
+			next(s)
+		}
 	case *ast.IfStmt:
+		if x.Init != nil {
+			rest := *x
+			rest.Init = nil
+			r.statement(x.Init, "", s, nil, func(in jumpState) {
+				r.statement(&rest, "", in, loops, func(end jumpState) { next(end.within(s)) })
+			})
+			return
+		}
+		r.site = "conditional_error"
 		cond := r.bool(x.Cond, s)
 		if cond.op != "false" {
 			r.block(x.Body.List, s.knowing(cond), loops, func(end jumpState) { next(end.within(s)) })
@@ -295,6 +586,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 	case *ast.ExprStmt:
 		if r.pkg != nil {
 			if call, ok := x.X.(*ast.CallExpr); ok {
+				r.site = ""
 				r.pkg.call(call, s, func(s jumpState, _ any) { next(s) })
 				return
 			}
@@ -314,6 +606,9 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 // loop checks the invariants on entry, one iteration from any state that they
 // allow, and then what follows from any such state in which the condition is
 // false. A break brings its own state, of which the invariants need not hold.
+//
+// A loop without an invariant is one whose invariant is true, as in Gobra: what
+// it writes is forgotten, even if it would run no iteration or a known number.
 func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops []jumpTarget, next func(jumpState)) {
 	var invariants []jumpClause
 	var measure *jumpClause
@@ -325,51 +620,59 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		}
 	}
 	keep := func(s jumpState, reason string) (jumpState, bool) {
+		before := s.stores
 		for _, q := range invariants {
 			var ok bool
-			if s, ok = r.check(s, r.clause(q, s), reason, q.pos); !ok {
+			if s, ok = r.demand(q, before, s, reason); !ok {
 				return s, false
 			}
 		}
 		return s, true
 	}
-	if len(invariants) == 0 && measure == nil {
-		// Without invariants and without a measure nothing ties a written variable
-		// to its entry value, so the loop is decided the only exact way there is:
-		// by running it. While the condition is certainly true, one more iteration
-		// from the state it produced; when it is certainly false, that state leaves.
-		// A condition that cannot be decided, or the step budget, leaves it undecided.
-		r.unrolled(x, label, s, loops, next)
-		return
-	}
 	s, ok := keep(s, "loop invariant is not established")
 	if !ok {
 		return
 	}
-	head := s
-	for _, name := range slices.Sorted(maps.Keys(loopWrites(x, label))) {
+	// What the invariants do not take is the frame. The body runs without it, and
+	// whoever leaves the loop gets it back.
+	head, frame := s, s.stores
+	head.stores = make(map[string]jumpStore, len(frame))
+	for lane, store := range frame {
+		head.stores[lane] = store.empty()
+	}
+	written, unknown := loopWrites(x, label, r.results, r.lowering)
+	if unknown != nil {
+		r.stop(r.fail(unknown.Pos(), "a statement in a loop whose effect is not known"))
+		return
+	}
+	for _, name := range slices.Sorted(maps.Keys(written)) {
 		if _, isInt := head.ints[name]; isInt {
 			head = r.unknown(head, name, "int")
 		} else if _, isBool := head.bools[name]; isBool {
 			head = r.unknown(head, name, "bool")
+		} else if v, isValue := head.values[name]; isValue {
+			head = v.fresh(r, name, head)
 		}
 	}
 	head.abstract = true
 	for _, q := range invariants {
-		known := r.clause(q, head)
-		if known.op == "false" {
-			return // no iteration and no exit
+		head = r.assume(q, head)
+		if n := len(head.facts); r.err != nil || n != 0 && head.facts[n-1].op == "false" {
+			return // refused, or no iteration and no exit
 		}
-		head = head.knowing(known)
 	}
 	condition := func(s jumpState) sliceBool {
 		if x.Cond == nil {
 			return sliceTrue
 		}
+		r.site = "for_loop_error"
 		return r.bool(x.Cond, s)
 	}
-	size := func(s jumpState) sliceInt { return r.int(measure.parts[0], s) }
-	leave := func(end jumpState) { next(end.within(outside)) }
+	size := func(s jumpState) sliceInt {
+		r.site = ""
+		return r.int(measure.parts[0], s)
+	}
+	leave := func(end jumpState) { next(r.framed(frame, end).within(outside)) }
 	again := func(end jumpState) {
 		round := func(end jumpState) {
 			if measure != nil {
@@ -391,7 +694,19 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	}
 	cond := condition(head)
 	if cond.op != "false" {
-		inside := append(slices.Clip(loops), jumpTarget{label, leave, again})
+		inside := make([]jumpTarget, 0, len(loops)+1)
+		for _, t := range loops { // a jump out of this loop too gets its frame back
+			out := jumpTarget{label: t.label}
+			if t.breaks != nil {
+				out.breaks = func(end jumpState) { t.breaks(r.framed(frame, end)) }
+				out.continues = func(end jumpState) { t.continues(r.framed(frame, end)) }
+			}
+			if t.returns != nil {
+				out.returns = func(ret *ast.ReturnStmt, end jumpState) { t.returns(ret, r.framed(frame, end)) }
+			}
+			inside = append(inside, out)
+		}
+		inside = append(inside, jumpTarget{label: label, breaks: leave, continues: again})
 		r.block(x.Body.List, head.knowing(cond), inside, again)
 	}
 	if cond.op != "true" && r.err == nil {
@@ -399,89 +714,37 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	}
 }
 
-// unrolled runs a loop that has neither invariants nor a measure, exactly, by
-// executing it as long as its condition is certainly true. A break hands the
-// current state to next; a continue starts the next round. The loop counter
-// keeps its value after the loop, as Go has it.
-func (r *jumpRun) unrolled(x *ast.ForStmt, label string, s jumpState, loops []jumpTarget, next func(jumpState)) {
-	seen := map[string]bool{}
-	var round func(cur jumpState, depth int)
-	// post runs the post statement and then the next round
-	post := func(end jumpState, depth int, to func(jumpState, int)) {
-		if x.Post != nil {
-			r.statement(x.Post, "", end, nil, func(end jumpState) { to(end, depth) })
-		} else {
-			to(end, depth)
+// framed gives s back what was set aside before a loop.
+func (r *jumpRun) framed(frame map[string]jumpStore, s jumpState) jumpState {
+	stores := maps.Clone(s.stores)
+	if stores == nil {
+		stores = map[string]jumpStore{}
+	}
+	for _, lane := range slices.Sorted(maps.Keys(frame)) {
+		held, ok := stores[lane]
+		if !ok { // nothing is held
+			stores[lane] = frame[lane]
+			continue
+		}
+		sum, facts := frame[lane].add(r, held)
+		stores[lane] = sum
+		for _, f := range facts {
+			s = s.knowing(f)
 		}
 	}
-	round = func(cur jumpState, depth int) {
-		if r.err != nil {
-			return
-		}
-		cond := sliceTrue
-		if x.Cond != nil {
-			cond = r.bool(x.Cond, cur)
-		}
-		switch cond.op {
-		case "true":
-			// A round entered with exactly the state of an earlier round never
-			// ends on this path: nothing after the loop is reachable from it.
-			key := stateKey(cur)
-			if seen[key] {
-				return
-			}
-			if depth > maxJumpSteps {
-				r.stop(r.fail(x.Pos(), "too many paths"))
-				return
-			}
-			seen[key] = true
-			inside := append(slices.Clip(loops), jumpTarget{label, next, func(end jumpState) { post(end, depth+1, round) }})
-			r.block(x.Body.List, cur, inside, func(end jumpState) { post(end, depth+1, round) })
-			delete(seen, key)
-		case "false":
-			next(cur.within(s))
-		default:
-			// The condition depends on a value this path does not fix: a loop
-			// with a symbolic bound and no invariant is outside what running
-			// decides, and nothing is claimed about it.
-			r.stop(r.fail(x.Pos(), "loop condition is not decided and the loop has no invariant"))
-		}
-	}
-	round(s, 0)
-}
-
-// stateKey names a state by the values of its variables: two states with the
-// same key run a loop the same way.
-func stateKey(s jumpState) string {
-	var b strings.Builder
-	for _, n := range slices.Sorted(maps.Keys(s.ints)) {
-		fmt.Fprintf(&b, "%s=%s;", n, s.ints[n])
-	}
-	for _, n := range slices.Sorted(maps.Keys(s.bools)) {
-		fmt.Fprintf(&b, "%s=%s;", n, boolKey(s.bools[n]))
-	}
-	return b.String()
-}
-
-// boolKey names a condition by its parts.
-func boolKey(c sliceBool) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "%s(%s", c.op, c.x)
-	for _, a := range c.args {
-		b.WriteString("," + boolKey(a))
-	}
-	b.WriteString(")")
-	return b.String()
+	s.stores = stores
+	return s
 }
 
 // loopWrites is every variable that the loop can assign: by code inside it, as
 // the text has it, that some edge of the control flow graph reaches. That is so
 // for code on the way to a break, and not for code after a jump. The exit edge
-// of a loop counts even if its condition is always true.
-func loopWrites(x *ast.ForStmt, label string) map[string]bool {
-	w := &jumpWrites{names: map[string]bool{}, continued: map[string]bool{}}
+// of a loop counts even if its condition is always true. unknown is a statement
+// whose writes cannot be told, if there is one: the names are then not complete.
+func loopWrites(x *ast.ForStmt, label string, results []string, lowering jumpLowering) (names map[string]bool, unknown ast.Stmt) {
+	w := &jumpWrites{results: results, names: map[string]bool{}, continued: map[string]bool{}, lowering: lowering}
 	w.loop(x, label)
-	return w.names
+	return w.names, w.unknown
 }
 
 type jumpWrites struct {
@@ -490,12 +753,16 @@ type jumpWrites struct {
 	labels    []string
 	continued map[string]bool // loops some reachable continue goes to
 	count     int
+	results   []string // of the function: a return with values assigns them
+	lowering  jumpLowering
+	unknown   ast.Stmt
 }
 
 func (w *jumpWrites) loop(x *ast.ForStmt, label string) {
 	w.count++
 	key := fmt.Sprint(w.count)
 	w.loops, w.labels = append(w.loops, key), append(w.labels, label)
+	w.evaluates(x, x.Cond)
 	falls := w.block(x.Body.List)
 	w.loops, w.labels = w.loops[:len(w.loops)-1], w.labels[:len(w.labels)-1]
 	if x.Post != nil && (falls || w.continued[key]) {
@@ -513,22 +780,71 @@ func (w *jumpWrites) block(list []ast.Stmt) bool {
 	return true
 }
 
+// evaluates adds what evaluating the expressions of st may assign. Without a
+// lowering no expression assigns: a call of the package lane cannot reach a
+// variable of its caller.
+func (w *jumpWrites) evaluates(st ast.Stmt, es ...ast.Expr) {
+	for _, e := range es {
+		if e != nil && w.lowering != nil {
+			w.asks(st, e)
+		}
+	}
+}
+
+func (w *jumpWrites) asks(st ast.Stmt, n ast.Node) {
+	names, known := w.lowering.writes(n)
+	if !known {
+		w.unknown = st
+	}
+	for _, name := range names {
+		w.names[name] = true
+	}
+}
+
 func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
-	set := func(e ast.Expr) {
-		if id, ok := e.(*ast.Ident); ok {
-			w.names[id.Name] = true
+	set := func(es ...ast.Expr) {
+		for _, e := range es {
+			if id, ok := e.(*ast.Ident); ok {
+				w.names[id.Name] = true
+			} else {
+				w.unknown = st
+			}
 		}
 	}
 	switch x := st.(type) {
+	case *ast.ReturnStmt:
+		w.evaluates(st, x.Results...)
+		if len(x.Results) != 0 {
+			for _, n := range w.results {
+				w.names[n] = true
+			}
+		}
+		return false
+	case *ast.EmptyStmt:
+	case *ast.DeclStmt: // a new name, and what its value may assign
+		if d, ok := x.Decl.(*ast.GenDecl); ok {
+			for _, spec := range d.Specs {
+				if v, ok := spec.(*ast.ValueSpec); ok {
+					w.evaluates(st, v.Values...)
+				}
+			}
+		}
+	case *ast.ExprStmt:
+		w.evaluates(st, x.X)
 	case *ast.BlockStmt:
 		return w.block(x.List)
 	case *ast.LabeledStmt:
 		return w.statement(x.Stmt, x.Label.Name)
 	case *ast.AssignStmt:
-		set(x.Lhs[0])
+		set(x.Lhs...)
+		w.evaluates(st, x.Rhs...)
 	case *ast.IncDecStmt:
 		set(x.X)
 	case *ast.IfStmt:
+		if x.Init != nil {
+			w.statement(x.Init, "")
+		}
+		w.evaluates(st, x.Cond)
 		yes, no := w.block(x.Body.List), true
 		if x.Else != nil {
 			no = w.statement(x.Else, "")
@@ -549,6 +865,12 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 			w.statement(x.Init, "")
 		}
 		w.loop(x, label)
+	default:
+		if w.lowering == nil {
+			w.unknown = st
+			return true
+		}
+		w.asks(st, st)
 	}
 	return true
 }
@@ -563,8 +885,11 @@ func (r *jumpRun) clause(q jumpClause, s jumpState) sliceBool {
 	return out
 }
 
-// value is a sliceInt or a sliceBool.
+// value is a sliceInt, a sliceBool or, with a lowering, a jumpValue.
 func (r *jumpRun) value(e ast.Expr, s jumpState) any {
+	if r.lowering != nil {
+		return r.shared(e, s)
+	}
 	kinds := make(jumpScope, len(s.ints)+len(s.bools))
 	for n := range s.ints {
 		kinds[n] = "int"
@@ -578,7 +903,45 @@ func (r *jumpRun) value(e ast.Expr, s jumpState) any {
 	return r.int(e, s)
 }
 
+// shared is value for a file of the shared parser. Its checker has typed the
+// file, so the operator tells a condition from an integer.
+func (r *jumpRun) shared(e ast.Expr, s jumpState) any {
+	if v, own := r.lowering.value(r, e, s); own {
+		return v
+	}
+	switch x := e.(type) {
+	case *ast.ParenExpr:
+		return r.shared(x.X, s)
+	case *ast.Ident:
+		if v, ok := s.values[x.Name]; ok {
+			return v
+		}
+		if _, ok := s.bools[x.Name]; ok || x.Name == "true" || x.Name == "false" {
+			return r.bool(e, s)
+		}
+	case *ast.UnaryExpr:
+		if x.Op == token.NOT {
+			return r.bool(e, s)
+		}
+	case *ast.BinaryExpr:
+		switch x.Op {
+		case token.LAND, token.LOR, token.EQL, token.NEQ, token.LSS, token.LEQ, token.GTR, token.GEQ:
+			return r.bool(e, s)
+		}
+	}
+	return r.int(e, s)
+}
+
 func (r *jumpRun) int(e ast.Expr, s jumpState) sliceInt {
+	if r.lowering != nil {
+		if v, own := r.lowering.value(r, e, s); own {
+			if n, ok := v.(sliceInt); ok {
+				return n
+			}
+			r.stop(r.fail(e.Pos(), "an integer was expected"))
+			return sliceNum(0)
+		}
+	}
 	switch x := e.(type) {
 	case *ast.ParenExpr:
 		return r.int(x.X, s)
@@ -656,6 +1019,15 @@ func (r *jumpRun) divide(a sliceInt, by int64) sliceInt {
 }
 
 func (r *jumpRun) bool(e ast.Expr, s jumpState) sliceBool {
+	if r.lowering != nil {
+		if v, own := r.lowering.value(r, e, s); own {
+			if b, ok := v.(sliceBool); ok {
+				return b
+			}
+			r.stop(r.fail(e.Pos(), "a condition was expected"))
+			return sliceFalse
+		}
+	}
 	switch x := e.(type) {
 	case *ast.ParenExpr:
 		return r.bool(x.X, s)
@@ -703,12 +1075,15 @@ func (r *jumpRun) bool(e ast.Expr, s jumpState) sliceBool {
 // query states facts and not goal, with the meaning of every quotient that is
 // mentioned. Nothing is weakened: a solution is a real failure from this state,
 // and the lack of one is a proof.
-func (r *jumpRun) query(facts []sliceBool, goal sliceBool) (Query, error) {
+//
+// If a formula has a term, the whole query is one over terms, and the linear one
+// is empty and must not be used.
+func (r *jumpRun) query(facts []sliceBool, goal sliceBool) (Query, *TermQuery, error) {
 	formulas := append(slices.Clone(facts), sliceNot(goal))
 	seen := map[string]bool{}
 	for i := 0; i < len(formulas); i++ {
 		if i > maxSliceFormulas {
-			return Query{}, fmt.Errorf("loop obligation is too large")
+			return Query{}, nil, fmt.Errorf("loop obligation is too large")
 		}
 		formulas[i].atoms(func(name string) {
 			if m, ok := r.meaning[name]; ok && !seen[name] {
@@ -717,5 +1092,11 @@ func (r *jumpRun) query(facts []sliceBool, goal sliceBool) (Query, error) {
 			}
 		})
 	}
-	return sliceQuery(formulas)
+	if slices.ContainsFunc(formulas, sliceBool.hasTerm) {
+		assumed := slices.Delete(slices.Clone(formulas), len(facts), len(facts)+1) // all but the negated goal
+		terms, err := r.termQuery(assumed, goal)
+		return Query{}, terms, err
+	}
+	q, err := sliceQuery(formulas)
+	return q, nil, err
 }

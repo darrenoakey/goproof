@@ -98,6 +98,8 @@ type Obligation struct {
 	Abstract  bool
 	Proof     Query
 	Instances []Query
+	// Terms, when set, replaces Proof, which is then empty and says nothing.
+	Terms *TermQuery
 }
 
 // SliceVerification lists the points of a function in the order they are met.
@@ -115,6 +117,7 @@ type SliceVerification struct {
 // solution is a counterexample. Entry states what requires says.
 type LoopVerification struct {
 	Entry       Query
+	EntryTerms  *TermQuery // when set, replaces Entry
 	Obligations []Obligation
 }
 
@@ -148,6 +151,7 @@ type Goal struct {
 // are named "<variable>#<n>", which no Go identifier can collide with.
 type Function struct {
 	Name        string
+	Imported    bool // of a package that the verified one imports
 	Position    token.Position
 	Inputs      []*Expr
 	Assumptions []*Expr
@@ -220,6 +224,7 @@ type Program struct {
 // reason. It is never proved; a call to it leaves its caller undecided.
 type OutsideFunction struct {
 	Name     string // PACKAGE.NAME
+	Imported bool   // of a package that the verified one imports
 	Package  string
 	File     string
 	Position token.Position

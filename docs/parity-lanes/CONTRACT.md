@@ -3,13 +3,19 @@
 Goal: every active file under `src/test/resources/regressions` of Gobra v26.09
 (commit `d2c5af5450540c502855e53f4a5af1ba7630c41f`, 1182 files) gets the
 verdict upstream annotates, from Go code only. Last measured, at `3be3e69` with
-`goproof-native package`: 34 agree, 2 disagree, 1146 undecided. Undecided is
+`goproof-native package`: 34 agree, 2 disagree, 1146 undecided, but with an
+include directory that upstream does not set, so to be measured again by the
+rules of `review/COMPARISON.md`. One of the 34 was not earned: a file with
+refused functions was called proved. Undecided is
 never a pass, and nobody claims parity from source reading.
 
 Paths below are relative to `/Volumes/Gumby/worktrees/goproof-public/native`.
 
 - Upstream, read-only, shared by all: `upstream/gobra-d2c5af5` (the regressions
   corpus and `src/main`). Do not fetch another copy.
+- Silver at the commit Gobra pins, read-only: `upstream/silver-f02e701`
+  (`src/main/scala`, `src/test/scala`). It holds Viper's own language rules and
+  the test library that reads upstream's annotations.
 - Last survey: `evidence/packages/3be3e69/all-upstream.json`.
 - Each lane works only in its own worktree `lane-NAME`, on branch `lane/NAME`.
   `phase2` is the integrator's. Other worktrees are finished work: read them,
@@ -25,12 +31,19 @@ use the lane's prefix, tests included. A lane also owns
 |---|---|---|
 | inventory | blockers of all 1182 files, coverage attribution | its docs directory only |
 | frontend | parsing, typing, spec lowering, diagnostics: pure functions, constants, strings, structs, ADTs, domains, closures, generics of the spec language, termination clauses | `F/raw.go`, `F/raw_const.go`, `F/raw_pure.go`, `F/raw_opaque.go`, `F/raw_ghost.go`, `F/expr.go`, `F/contract.go`, new `F/raw_fe_*.go`, `V/raw_fe_*` |
+| types | typing of Go's own types, exact diagnostics: arrays, slices, maps, pointers, structs, sized integers, strings, functions, conversions, literals, `len cap new make`, comparison, assignment, `:\|` | new `F/raw_ty_*.go`, `V/raw_ty_*` |
+| flow | early return, several assignments and results, `range`, `switch`, other assignment operators, `defer`, recursion, packages without functions, import forms | new `F/raw_flow_*.go`, `V/raw_flow_*`, `F/raw_package*.go` |
 | heap | pointers, aliasing, fractional permissions, arrays, slices, records, ghost pointers | `F/raw_perm.go`, `F/raw_fieldperm.go`, `F/raw_array*.go`, `F/raw_slice*.go`, `F/raw_record*.go`, `V/slices.go`, new `F/raw_heap_*.go`, `V/raw_heap_*` |
 | abstraction | predicates, fold and unfold, interfaces, implementation proofs, channels, mutexes, goroutines, atomics and invariants | new `F/raw_abs_*.go`, `V/raw_abs_*` |
 | collections | sequences, sets, multisets, dictionaries, options, their comprehensions and conversions | new `F/raw_coll_*.go`, `V/raw_coll_*` |
 | solver | theories: integers, arrays and maps, collections, quantifiers, rational permission amounts | `solver/**`, `V/linear.go`, `V/affine.go`, `V/replay.go` |
 | review | independent verdict comparison, receipts, negative controls | `cmd/goproof-parity/**`, new `V/raw_review_*_test.go` |
-| integrator | control flow, scoping, packages, prover interface, decision receipts | everything else, including `F/raw_package*.go`, `F/raw_jump*.go`, `V/prove.go`, `go.mod`, `docs/parity-packages/**` |
+| integrator | control flow, scoping, packages, prover interface, decision receipts | everything else, including `F/raw_jump*.go`, `V/prove.go`, `go.mod`, `docs/parity-packages/**` |
+
+`frontend` keeps the parser, the checker's core (names, scopes, declarations,
+ghost code, specifications), pure functions, ADTs, domains, closures and their
+lowering. Typing of a Go type is `types`', its lowering `heap`'s where memory is
+involved. `inventory` is finished; its files are read-only.
 
 A change needed in someone else's file is a request: write the exact hunk and
 the reason to `docs/parity-lanes/NAME/REQUESTS.md` and say so in the report.

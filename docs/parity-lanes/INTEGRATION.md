@@ -1,0 +1,136 @@
+# Integration decisions
+
+By the integrator. Where a lane's document differs, this one holds. Written
+against `frontend/LOWERING.md` (`86ff7b4`), `solver/API.md` (`6e21d97`),
+`abstraction/SEMANTICS.md` (`6e78fb6`) and `heap/RESOURCES.md` (`32d33c2`). Nothing here has been compiled.
+
+`LOWERING.md` is accepted as the shared entry point, with these changes.
+
+## 1. Terms are the one language between lanes
+
+A lane's facts and goals are `*logic.Term` from `solver/logic`. Integers and
+Booleans keep `sliceInt` and `sliceBool`, so what the present loaders decide does
+not change. The bridge is written, in `F/raw_jump_terms.go`:
+
+```go
+func (r *jumpRun) logic() *logic.Builder            // one per function
+func (r *jumpRun) intTerm(v sliceInt) *logic.Term    // exact
+func (r *jumpRun) boolTerm(v sliceBool) *logic.Term  // exact
+func (r *jumpRun) termInt(t *logic.Term) sliceInt    // a name, defined as t
+func termBool(t *logic.Term) sliceBool               // a condition holding t
+```
+
+A query without a term goes to the present procedure. Any other becomes a
+`TermQuery` as a whole, in `Obligation.Terms` or `LoopVerification.EntryTerms`.
+The prover sends those to `smt.Check` (`V/loops.go`). For an obligation, Holds is proved, Counterexample is refuted and Unknown is undecided.
+**The entry is the other way round**: it is asked with `Prove` false, and only
+Counterexample shows that `requires` can be met. A condition in neither form, or
+in both, is undecided.
+
+A path may contradict itself later, and Gobra proves such a path too. So nothing
+checks for it, and **every fact a lane adds must be true in every execution**.
+
+The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
+differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
+loops; `r.entry` is the state that `old` means; and `LoadGobraPackage` calls the
+variable `sharedPackage`, also when the package lane refused only some functions.
+**The executor gives a name one variable.** A file in which a local hides another
+name must be refused or renamed before it is run.
+
+## 2. State
+
+Not `more map[string]any`, but two typed maps, now in `raw_jump_exec.go`:
+
+```go
+values map[string]jumpValue // variables of other types; leave scope as others do
+stores map[string]jumpStore // one per lane: "heap", "abs"; never leave scope
+type jumpValue interface {
+	key() string
+	fresh(r *jumpRun, name string, s jumpState) jumpState // name := any value of this type
+}
+type jumpStore interface {
+	key() string
+	empty() jumpStore // holds nothing
+	add(r *jumpRun, other jumpStore) (sum jumpStore, facts []sliceBool)
+}
+```
+
+A key names the value in diagnostics only; nothing is decided by it. A lane's store
+exists from the function's entry: `entry(r, s)` of `jumpLowering` adds it.
+A lane's value also gives its term:
+`term(r *jumpRun) *logic.Term`.
+
+## 3. Permissions, aliasing and values
+
+These rules hold where `heap/RESOURCES.md` (`32d33c2`) differs. A store is a list
+of chunks: a location or a predicate instance, an amount and a value, all terms.
+
+- **Held.** What is held at `l` is the sum over all chunks `m` of
+  `Ite(m = l, amount(m), 0)`, where `m = l` is equality of terms, not of syntax.
+  The same holds for instances, with equality of all arguments. A demand `d` is
+  the one obligation `held(l) >= d`; a write needs `held(l) >= 1`.
+- **Facts.** For every location, `held(l) <= 1`, and `held(l) > 0` implies that
+  its reference is not nil. Instances have no upper bound.
+- **Values.** Two chunks with equal locations and positive amounts have equal
+  values: a fact, not something to forget. Which chunks are at `l` depends on
+  the path, so removal is by term, not by syntax. A write makes every amount
+  `Ite(m = l, 0, amount(m))` and adds a chunk with the new value. An exhale takes
+  `Ite(m = l, min(amount(m), what is still wanted), 0)` from each. A chunk is
+  dropped only if its amount is the numeral 0. An instance keeps the values of its body;
+  giving it up entirely loses them.
+- **Nil.** Exhaling `acc` of a nil pointer is a permission error
+  (`mpredicates-nil-receiver.gobra:35`).
+
+## 4. Loops
+
+As in Gobra, a loop without an invariant has the invariant `true`. No loop is run
+or unrolled, even if its bound is known.
+
+The executor frames the stores, in `loop` and `framed`:
+
+1. Exhale the invariants from the state `S`. What is left is the frame `F`.
+2. The body starts from the empty store plus the invariants, **without `F`**.
+   Variables the loop writes are fresh. A body that needs a permission the
+   invariants do not mention fails.
+3. At the end of the body, exhale the invariants from that state alone.
+4. After the loop the store is `F` plus what the loop head holds, which is the
+   invariants with the values of an arbitrary iteration. If both have a chunk for one location, the rule on values relates
+   them. A `break` instead leaves with `F` plus what it held at the break.
+
+A labelled jump or a `return` out of several loops gets back the frame of each.
+`return` is a jump to the target with `returns`; a file with an early one gets
+there only through the shared checker.
+
+Adding two stores is for this only. **Two paths that meet are never added**: each
+held the permission in a different execution. The executor keeps paths apart.
+
+A `feStmt` inside a loop that `loopWrites` does not know is refused.
+
+## 5. Order of a check
+
+`exhale(r, e, read, s, reason, at)` takes a conjunction from left to right out of
+`s`. Values are read in `read`, which has the stores from before the first of the
+clauses that are taken out together. An `assert` checks in the same way and then
+gives everything back. Well-definedness obligations are recorded before the value is used. On a
+failure the path ends after that one point.
+
+## 6. Errors
+
+A lane names Gobra's id itself, with `failure(site, why)` as the reason of its
+obligation. `site` is an id such as `fold_error`, or the reason that `exhale` was
+given; `why` is the last part, such as `permission_error`. No table is needed.
+
+An expression that may have no value, such as an index or a read, records
+`r.defined(s, goal, why, at)` before the value is used. The executor knows the
+site: `assignment_error`, `conditional_error`, `for_loop_error`, `assert_error`,
+`contract_not_well_formed` or `invariant_not_well_formed`. Where it does not know
+one, as in the arguments of a call, the function is left undecided. A lane that
+runs a statement of its own sets `r.site` before it evaluates.
+
+## 7. Merging
+
+Lanes merge `native-parity-next` when they need an integrator change. The
+integrator merges a lane only after `review` has read it, except for interfaces
+that others must write against, such as `solver/logic`. No verdict counts before
+`review` has read what it rests on, and nothing is called working before it has
+been compiled and tested.

@@ -1563,14 +1563,14 @@
    ]
   },
   {
-   "name": "a loop is not in this slice",
+   "name": "a loop without an invariant or a claim about what it writes",
    "args": [
     "-I",
     "{tmp}",
     "{tmp}/m.gobra"
    ],
-   "exit": 2,
-   "verdict": "undecided",
+   "exit": 0,
+   "verdict": "proved",
    "errors": [],
    "files": {
     "lib/a/a.gobra": "package a\n\nconst Answer = 42\n\nensures r == n + 1\nfunc next(n int) (r int) {\n\tr = n + 1\n}\n",

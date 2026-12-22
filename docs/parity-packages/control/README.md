@@ -30,18 +30,19 @@ A read-only survey of every file the package command left undecided at
 `oracle/control_oracle.py` generates 75 programs with an `if`, a loop with a
 literal bound, `break` or `continue`, around a package constant from another
 file and a package call with a contract. Each has a single-file twin. The
-oracle decides each program exactly by executing it: over this family every
-branch compares `x` plus a constant with a literal, so the arguments split at
-finitely many points and the truth between them cannot change. It shares no
-code with the verifier. `decisions.json` is its verdict for every program;
-`programs.json` is the input. Two generations from the default seed are
+oracle gives Gobra's verdict by the loop rule below. It shares no code with the
+verifier. No program has an invariant, so most are refuted; loops with
+invariants are covered by the oracle of `../parity-loops`. `decisions.json` is
+its verdict for every program, used only with a matching receipt (`RECEIPTS.md`;
+there is none yet); `programs.json` is the input. Two generations from the default seed are
 byte-identical.
 
 ## Rules the package command is held to
 
-- A loop without invariants and without a measure is decided by enumerating
-  every path through it, as the jump lane does; past its step or point limit
-  the function is `undecided`, never proved.
+- A loop without an invariant has the invariant `true`: what it assigns is
+  forgotten, even if it would run no iteration. Running such a loop
+  exactly was tried here and removed: that is sound, but it proves programs that
+  Gobra refutes.
 - A loop with invariants is checked as Gobra checks it: established on entry,
   preserved by one iteration from any state the invariants allow, and what
   follows is checked from any such state in which the condition is false. A

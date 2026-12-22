@@ -1,6 +1,7 @@
 package front
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -127,16 +128,38 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 	L := &pkgLoader{inc: slices.Clone(options.Include), options: options, pkgs: map[string]*pkgPackage{}}
 	main := &pkgPackage{loading: true}
 	if err := L.read(main, sources); err != nil {
-		return nil, err
+		return orShared(sources, options, nil, err)
 	}
 	if err := L.link(main); err != nil {
-		return nil, err
+		return orShared(sources, options, nil, err)
 	}
 	main.loading = false
 	if len(main.issues) != 0 {
 		return nil, &RawTypeErrors{issues: slices.Clone(main.issues)}
 	}
-	return L.lower(main)
+	p, err := L.lower(main)
+	if err != nil || len(p.Outside) != 0 {
+		return orShared(sources, options, p, err)
+	}
+	return p, nil
+}
+
+// sharedPackage reads a package with the one parser, checker and executor that
+// all lanes contribute to (docs/parity-lanes/frontend/LOWERING.md). It returns
+// refused itself for whatever it does not model. The front end lane sets it.
+var sharedPackage func(sources []PackageSource, options PackageOptions, refused error) (*Program, error)
+
+// orShared is the answer of the shared path for a package that the package lane
+// refused, wholly or in some functions, and p and err if that refuses it too.
+func orShared(sources []PackageSource, options PackageOptions, p *Program, err error) (*Program, error) {
+	if sharedPackage == nil {
+		return p, err
+	}
+	refused := errors.New("refused")
+	if q, other := sharedPackage(sources, options, refused); !errors.Is(other, refused) {
+		return q, other
+	}
+	return p, err
 }
 
 type pkgLoader struct {
@@ -395,19 +418,32 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 
 // imported returns the package of an import path, loading it once. The package
 // is the first directory DIR/PATH below an include directory, in order, that
-// holds at least one .gobra file.
+// exists, as in Gobra. Gobra also reads its .go files, which this lane does not,
+// so a directory with one is refused.
 func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 	var dir string
 	for _, inc := range L.inc {
 		d := filepath.Join(inc, filepath.FromSlash(ipath))
-		names, _, err := ReadGobraDir(d)
+		entries, err := os.ReadDir(d)
+		if os.IsNotExist(err) {
+			continue
+		}
 		if err != nil {
 			return nil, fmt.Errorf("import %q: %v", ipath, err)
 		}
-		if len(names) != 0 {
-			dir = d
-			break
+		gobra := false
+		for _, e := range entries {
+			n := e.Name()
+			if strings.HasSuffix(n, ".go") && !strings.HasSuffix(n, "_test.go") && !e.IsDir() {
+				return nil, fmt.Errorf("import %q: %s is a Go file of the package, which is not read", ipath, n)
+			}
+			gobra = gobra || strings.HasSuffix(n, ".gobra")
 		}
+		if !gobra {
+			return nil, fmt.Errorf("import %q: %s has no .gobra file", ipath, d)
+		}
+		dir = d
+		break
 	}
 	if dir == "" {
 		return nil, fmt.Errorf("import %q: no package below the include directories", ipath)

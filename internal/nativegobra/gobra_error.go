@@ -1,6 +1,10 @@
 package nativegobra
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/darrenoakey/goproof/internal/nativegobra/front"
+)
 
 // gobraErrors maps exact failure reasons of the raw lanes
 // to Gobra's. A reason missing here matches nothing.
@@ -38,6 +42,12 @@ var gobraErrors = map[string]string{
 // Gobra checks, which starts from any state a loop's invariants allow; it need
 // not be an execution. Every other abstract model decides nothing.
 func GobraError(o Outcome) string {
+	if id, ok := front.GobraID(o.Reason); ok {
+		if o.Status == "counterexample" || o.Status == "abstract-counterexample" && o.AbstractModelKind == loopStateModel {
+			return id
+		}
+		return ""
+	}
 	plain := len(o.Parameters) == 0 && len(o.AbstractModel) != 0
 	switch {
 	case o.Status == "abstract-counterexample":
