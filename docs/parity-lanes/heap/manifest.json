@@ -16,7 +16,15 @@
     "verdict": "verified",
     "annotations": []
    },
-   "diagnostics_from_source": []
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-simple2",
@@ -31,7 +39,15 @@
     "verdict": "verified",
     "annotations": []
    },
-   "diagnostics_from_source": []
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-simple3",
@@ -46,7 +62,15 @@
     "verdict": "verified",
     "annotations": []
    },
-   "diagnostics_from_source": []
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-fail1",
@@ -87,7 +111,15 @@
      "line": 33,
      "kind": "assert_error:assertion_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-fail2",
@@ -120,7 +152,15 @@
      "line": 15,
      "kind": "type_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "frontend"
   },
   {
    "id": "heap-fields-fail3",
@@ -153,7 +193,15 @@
      "line": 17,
      "kind": "contract_not_well_formed"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-wildcard-fail1",
@@ -178,7 +226,16 @@
      "line": 21,
      "kind": "assignment_error:permission_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-wildcard-simple1",
@@ -203,7 +260,16 @@
      "line": 22,
      "kind": "assert_error:assertion_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-fields-wildcard-simple2",
@@ -228,7 +294,16 @@
      "line": 24,
      "kind": "assert_error:assertion_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "blank-identifier",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-structs-simple5",
@@ -243,7 +318,18 @@
     "verdict": "verified",
     "annotations": []
    },
-   "diagnostics_from_source": []
+   "diagnostics_from_source": [],
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "ghost",
+    "method",
+    "named-type",
+    "permission-amount",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   },
   {
    "id": "heap-structs-literals",
@@ -268,7 +354,54 @@
      "line": 21,
      "kind": "assert_error:assertion_error"
     }
-   ]
+   ],
+   "inventory_blockers": [
+    "address-of",
+    "nil",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-issue-000008",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000008.gobra",
+   "sha256": "bdcf60041670d52749b61bc3a0a3f5bde45f32c1e5ecd98ff96b7a056f53e90d",
+   "what": "the smallest heap file: requires acc(p) and an empty body",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000008.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "inventory_blockers": [
+    "acc",
+    "pointer"
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-issue-000026-2",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000026-2.gobra",
+   "sha256": "b6a44b9314972ae8caa85014cd0c4f6c46aae4d4e8b7414344f40ee5e04c40cf",
+   "what": "two fields, one a pointer: acc(&l.val), acc(&l.next), acc(&l.next.val), then a read through the path",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000026-2.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "inventory_blockers": [
+    "acc",
+    "address-of",
+    "pointer",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   }
  ],
  "controls": [
@@ -446,5 +579,26 @@
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
- ]
+ ],
+ "inventory_cross_check": {
+  "blockers_json": "lane-inventory df741de",
+  "rule": "CONTRACT.md: blockers.json is the source of files once it exists",
+  "heap_constructs_in_slice": [
+   "acc",
+   "address-of",
+   "permission-amount",
+   "pointer",
+   "nil"
+  ],
+  "frontend_constructs_every_slice_file_needs": [
+   "struct-type",
+   "blank-identifier"
+  ],
+  "not_pinned": {
+   "features/import/struct_import/main.gobra": "value struct b.BarCell{5} and a package import; only & is heap; package lane and frontend",
+   "issues/000016.gobra, issues/000022.gobra, issues/000042-1.gobra": "value structs: var a Cell, Cell{}, embedded fields, whole-struct literals; frontend struct-type",
+   "issues/000018.gobra": "a loop with an invariant; refused while the state has a store (REQUESTS.md)"
+  },
+  "note": "A file without a blocker is not a file that agrees (inventory README). The inventory set acc,address-of,permission-amount,pointer,nil,struct-type,blank-identifier reaches 29 files; ten of this slice are among them."
+ }
 }

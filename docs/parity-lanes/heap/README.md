@@ -5,12 +5,14 @@ from upstream `ExpectedOutput` annotations and from this lane's reading of
 upstream `d2c5af5`, as `RESOURCES.md` says. `goproof-parity -heap` is
 planned in `cmd/goproof-parity/`; until it exists nothing replays these.
 
-## The eleven upstream files
+## The thirteen upstream files
 
-Copied byte for byte from `upstream/gobra-d2c5af5/src/test/resources/regressions/features`;
+Copied byte for byte from `upstream/gobra-d2c5af5/src/test/resources/regressions`;
 `manifest.json` pins the sha256 of each and every annotated site. Each
 annotation was parsed from the source and cross-checked against the
-`3be3e69` survey (`evidence/packages/3be3e69/all-upstream.json`); all agree.
+`3be3e69` survey (`evidence/packages/3be3e69/all-upstream.json`) and the
+inventory (`lane-inventory` `df741de`, `blockers.json`); all three agree on
+every byte and every site.
 
 | File | Verdict | What it decides |
 |---|---|---|
@@ -25,6 +27,35 @@ annotation was parsed from the source and cross-checked against the
 | `fields/wildcard-simple2` | 1 site | a loop invariant that re-states the value keeps it |
 | `structs-simple5` | verified | a method with a ghost `perm` parameter, `noPerm < p <= writePerm`, called at `1/2` |
 | `structs/literals` | 1 site | `&list{42, nil} == nil` is false |
+| `issues/000008` | verified | the smallest heap file: `requires acc(p)` and an empty body |
+| `issues/000026-2` | verified | two fields, one a pointer: a read through `l.next.val` |
+
+## Against the inventory
+
+`blockers.json` names, for each file, every construct outside the fragment
+and the lane that owns it. Over these thirteen:
+
+- **Heap's own, five:** `acc`, `address-of`, `permission-amount`, `pointer`,
+  `nil`. This lane writes them.
+- **The frontend's, and in every file of the slice:** `struct-type`; and
+  `blank-identifier`, which is the `_` of a wildcard amount. So **not one of
+  these files can agree until the frontend lands those two**, however
+  complete the heap store is.
+- **`structs-simple5` also needs `ghost`, `method` and `named-type`.** It is
+  pinned because its permission rule (`acc(t, p)` for a receiver, `noPerm <
+  p <= writePerm`) is this lane's; it cannot agree before frontend does.
+- **`wildcard-simple2` needs the loop rule** (`REQUESTS.md`): the executor
+  refuses a loop with an invariant while the state has a store.
+
+The inventory's own query (`acc, address-of, permission-amount, pointer, nil,
+struct-type, blank-identifier`) reaches 29 files, ten of them in this slice.
+The other nineteen were read and **not** pinned: sixteen are value structs
+(`var a Cell`, `Cell{}`, embedded fields, whole-struct literals), which is
+`frontend`'s `struct-type` with at most an `&`; one (`issues/000018`) is a
+loop with an invariant; one (`import/struct_import`) is a package import of
+a value struct; one (`blank-identifier-fail1`) is the frontend's own. They
+are named in `manifest.json` under `inventory_cross_check`, so the reason is
+on record and the list can be revisited when frontend lands.
 
 Every file here is outside what the raw loaders decide today (all 1182 rows
 are `undecided` at `3be3e69` except 36 that belong to other lanes).
