@@ -59,6 +59,12 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			return out
 		}
 	}
+	if f.HasModularRecordCalls {
+		// A refutation never needs the callees; a proof still waits for them.
+		if out := proveBody(ctx, f); out.Status == "counterexample" {
+			return out
+		}
+	}
 	if f.HasInlinePureCalls && len(f.CallResults) == 0 && !f.HasDeferredCalls {
 		// All calls in this body use checked source expressions, not
 		// modular summaries. The first failed ordered obligation is safe
@@ -111,5 +117,5 @@ func ownObligations(ctx context.Context, f front.Function) *CallerObligations {
 	if proveBody(ctx, f).Status != "proved" {
 		return nil
 	}
-	return &CallerObligations{Kind: "proved-under-callee-contracts", Discharged: len(f.Goals), Modular: f.HasModularMethods, Callees: slices.Clone(f.Dependencies)}
+	return &CallerObligations{Kind: "proved-under-callee-contracts", Discharged: len(f.Goals), Modular: f.HasModularMethods || f.HasModularRecordCalls, Callees: slices.Clone(f.Dependencies)}
 }

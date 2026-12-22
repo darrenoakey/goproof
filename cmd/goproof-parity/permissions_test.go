@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -16,7 +17,13 @@ func TestPermissionMatrixMatchesOnlyDecidedRows(t *testing.T) {
 	}
 	r := replay(context.Background(), c, time.Minute)
 	want := map[string]map[string]string{
-		"permissions-fields-simple1": {"main": proved, "test": proved},
+		"permissions-fields-simple1":        {"main": proved, "test": proved},
+		"permissions-fields-simple2":        {"constPerm": proved},
+		"permissions-fields-simple3":        {"exprPerm": proved},
+		"permissions-fields-fail1":          {"main": counterexample, "test": counterexample, "test2": counterexample},
+		"permissions-fields-fail2":          {}, // two type errors
+		"permissions-fields-fail3":          {"zeroDividend1": counterexample, "zeroDividend2": counterexample},
+		"permissions-fields-wildcard-fail1": {"main": unknown, "test": counterexample}, // main is proved under test's contract only
 	}
 	for _, row := range r.Cases {
 		functions, ok := want[row.ID]
@@ -37,5 +44,40 @@ func TestPermissionMatrixMatchesOnlyDecidedRows(t *testing.T) {
 	}
 	if r.Complete || r.Counts[matched] != len(want) || len(r.Cases) != 14 {
 		t.Errorf("permission inventory changed: %+v", r.Counts)
+	}
+}
+
+// Edits to the pinned negatives. None may still match: not a missing or moved
+// diagnostic, not another kind, and not a caller that is itself wrong.
+func TestPermissionNegativesNeedTheirExactDiagnostics(t *testing.T) {
+	c, err := loadPermissionsCorpus(os.DirFS("../../docs/parity-permissions"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]fixture{}
+	for _, f := range c.Cases {
+		rows[strings.TrimPrefix(f.ID, "permissions-")] = f
+	}
+	for _, tc := range []struct{ row, old, new string }{
+		{"fields-fail1", "x := &cell{42};\n    assert x.val == 42\n    test(x)\n    test(x)", "x := &cell{42};\n    assert x.val == 42\n    test(x)\n"}, // main no longer fails
+		{"fields-fail1", "assert false", "assert x.val == 42"},
+		{"fields-fail1", "assert false", "x.val = 1"}, // another kind on the same line
+		{"fields-fail2", "1/true", "1/1"},
+		{"fields-fail2", "true/2", "(1/2)/2"},
+		{"fields-fail3", "1/0", "1/1"},
+		{"fields-wildcard-fail1", "x.val = 0", "assert x.val == 0"},
+		{"fields-wildcard-fail1", "test(x)\n    assert x.val == 42", "test(x)\n    assert x.val == 41"}, // the blocked caller is wrong too
+	} {
+		f := rows[tc.row]
+		if got := replayCase(context.Background(), f); got.Status != matched {
+			t.Fatalf("%s: %+v", tc.row, got)
+		}
+		if strings.Count(string(f.source), tc.old) != 1 {
+			t.Fatalf("%s: edit site %q is not unique", tc.row, tc.old)
+		}
+		f.source = []byte(strings.Replace(string(f.source), tc.old, tc.new, 1))
+		if got := replayCase(context.Background(), f); got.Status == matched {
+			t.Errorf("%s: %q -> %q still matches: %+v", tc.row, tc.old, tc.new, got)
+		}
 	}
 }

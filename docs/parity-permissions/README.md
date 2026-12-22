@@ -25,5 +25,25 @@ as written, on the line after the annotation.
 goproof-parity -permissions
 ```
 
-Unknown and unsupported are non-matches. `cmd/goproof-parity/permissions_test.go`
-pins the current inventory.
+Unknown and unsupported are non-matches.
+
+## Current native result
+
+7 of 14 rows match: every `fields-*` row. The other seven are refused as
+unsupported. `cmd/goproof-parity/permissions_test.go` pins this inventory.
+
+- An amount is `_` or a constant `n/d`, above zero and at most one. Operands are
+  integer constants, literals, `+`, `-` and `*`.
+- A caller knows a value after a call only if it kept some permission. Getting
+  permission back does not restore the value.
+- `_` takes an unknown part and leaves an unknown part. What is left allows
+  reads, never a write or a fraction.
+- Demands are taken in source order, for each possible aliasing of the pointers.
+- A caller that fails by its callees' contracts is reported even when a callee
+  fails too, as in Gobra. It is proved only if every callee is.
+- Division by zero is reported only in the first `requires` conjunct.
+
+`fields-wildcard-fail1` matches with `main` reported as `unknown`: its own
+obligations hold under the contract of `test`, and `test` is refuted.
+
+Type errors in a contract are located at the clause, so only the line is exact.

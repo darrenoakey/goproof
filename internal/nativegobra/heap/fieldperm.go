@@ -12,9 +12,12 @@ package heap
 import (
 	"fmt"
 	"go/ast"
+	"go/constant"
 	"go/token"
 	"go/types"
+	"maps"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -24,6 +27,7 @@ import (
 type RawFieldContracts struct {
 	ByFunction map[*ast.FuncDecl][]ContractLine
 	Asserts    map[*ast.FuncDecl][]ContractLine
+	TypeErrors []ContractLine // ill-typed contract parts; any one rejects the file
 }
 
 type fieldLoc struct {
@@ -34,7 +38,7 @@ type fieldClause struct {
 	pos       token.Pos
 	ptrFormal int // -1 when pure
 	field     int
-	perm      *big.Rat // nil when pure
+	perm      *amount // nil when pure
 	pure      *fval
 }
 
@@ -58,6 +62,7 @@ type fieldSource struct {
 	ensures    []fieldClause
 	steps      []fieldStep
 	deps       []string
+	illFormed  token.Pos // a requires amount that divides by zero
 }
 
 type fieldStep struct {
@@ -264,7 +269,7 @@ func (l *fieldLowerer) conjunct(src *fieldSource, e ast.Expr, pos token.Pos, pos
 		return l.conjunct(src, bin.Y, pos, post, framed, framedReq, depth+1)
 	}
 	if call, ok := e.(*ast.CallExpr); ok && named(call.Fun, "acc") {
-		ptr, field, perm, err := l.access(src, call, pos)
+		ptr, field, perm, err := l.access(src, call, pos, post)
 		if err != nil {
 			return err
 		}
@@ -290,9 +295,9 @@ func (l *fieldLowerer) conjunct(src *fieldSource, e ast.Expr, pos token.Pos, pos
 	return nil
 }
 
-func (l *fieldLowerer) access(src *fieldSource, call *ast.CallExpr, pos token.Pos) (int, int, *big.Rat, error) {
-	invalid := func() (int, int, *big.Rat, error) {
-		return 0, 0, nil, l.fail(pos, "expected acc(&formal.field) or acc(&formal.field, positive decimal numerator/denominator <= 1)")
+func (l *fieldLowerer) access(src *fieldSource, call *ast.CallExpr, pos token.Pos, post bool) (int, int, *amount, error) {
+	invalid := func() (int, int, *amount, error) {
+		return 0, 0, nil, l.fail(pos, "expected acc(&formal.field), acc(&formal.field, _) or acc(&formal.field, constant numerator/denominator)")
 	}
 	if call.Ellipsis.IsValid() || len(call.Args) < 1 || len(call.Args) > 2 {
 		return invalid()
@@ -319,18 +324,116 @@ func (l *fieldLowerer) access(src *fieldSource, call *ast.CallExpr, pos token.Po
 	if !found || pi < 0 {
 		return invalid()
 	}
+	perm, err := l.amount(src, call, pos, post)
+	return pi, fi, perm, err
+}
+
+// amount reads the second argument of acc. As in Gobra, `n/d` is a fraction
+// whose operands are integer expressions, so a nested division truncates.
+func (l *fieldLowerer) amount(src *fieldSource, call *ast.CallExpr, pos token.Pos, post bool) (*amount, error) {
+	full := exactly(1, 1)
 	if len(call.Args) == 1 {
-		return pi, fi, big.NewRat(1, 1), nil
+		return &full, nil
 	}
-	div, ok := ast.Unparen(call.Args[1]).(*ast.BinaryExpr)
+	arg := ast.Unparen(call.Args[1])
+	if named(arg, "_") {
+		return &amount{some: true}, nil
+	}
+	div, ok := arg.(*ast.BinaryExpr)
 	if !ok || div.Op != token.QUO {
-		return invalid()
+		return nil, l.fail(pos, "a permission amount must be _ or a constant numerator/denominator")
 	}
-	n, d := decimal(div.X), decimal(div.Y)
-	if n == 0 || d == 0 || n > d {
-		return invalid()
+	n, err := l.intConst(src, div.X, pos)
+	if err != nil {
+		return nil, err
 	}
-	return pi, fi, big.NewRat(n, d), nil
+	d, err := l.intConst(src, div.Y, pos)
+	if err != nil {
+		return nil, err
+	}
+	if n == nil || d == nil {
+		// Recorded as a type error, which rejects the file. Go on, so that
+		// every error in it is found.
+		return &full, nil
+	}
+	if d.Sign() == 0 {
+		// An earlier requires could make this unreachable, and an ensures is
+		// checked after the body. Neither order is modelled, so refuse them.
+		if post || len(src.requires) != 0 {
+			return nil, l.fail(pos, "division by zero is only supported in the first requires conjunct")
+		}
+		src.illFormed = pos
+		return &full, nil
+	}
+	if n.Sign() <= 0 || d.Sign() < 0 || n.Cmp(d) > 0 {
+		return nil, l.fail(pos, "permission amounts must be above zero and at most one")
+	}
+	out := &amount{}
+	out.exact.SetFrac(n, d)
+	return out, nil
+}
+
+// intConst evaluates a constant integer expression. It returns nil after
+// recording a type error when an operand is Boolean.
+func (l *fieldLowerer) intConst(src *fieldSource, e ast.Expr, pos token.Pos) (*big.Int, error) {
+	unsupported := func() (*big.Int, error) {
+		return nil, l.fail(pos, "permission amounts support only untyped integer constants, +, - and *")
+	}
+	switch x := ast.Unparen(e).(type) {
+	case *ast.BasicLit:
+		n, ok := new(big.Int).SetString(x.Value, 10)
+		if !ok || x.Kind != token.INT || len(x.Value) > 9 || len(x.Value) > 1 && x.Value[0] == '0' {
+			return unsupported()
+		}
+		return n, nil
+	case *ast.Ident:
+		if l.resolveName(src, x.Name) != nil {
+			return unsupported() // a variable, possibly hiding a constant
+		}
+		obj := l.pkg.Scope().Lookup(x.Name)
+		if obj == nil {
+			obj = types.Universe.Lookup(x.Name)
+		}
+		c, ok := obj.(*types.Const)
+		if !ok {
+			return unsupported()
+		}
+		switch c.Type() {
+		case types.Typ[types.UntypedBool], types.Typ[types.Bool]:
+			l.raw.typeError(pos, x.Name+" is not an integer")
+			return nil, nil
+		case types.Typ[types.UntypedInt]:
+			if n, exact := constant.Int64Val(c.Val()); exact && n > -1e9 && n < 1e9 {
+				return big.NewInt(n), nil
+			}
+		}
+		return unsupported()
+	case *ast.BinaryExpr:
+		a, err := l.intConst(src, x.X, pos)
+		if err != nil {
+			return nil, err
+		}
+		b, err := l.intConst(src, x.Y, pos)
+		if err != nil || a == nil || b == nil {
+			return nil, err
+		}
+		switch x.Op {
+		case token.ADD:
+			return new(big.Int).Add(a, b), nil
+		case token.SUB:
+			return new(big.Int).Sub(a, b), nil
+		case token.MUL:
+			return new(big.Int).Mul(a, b), nil
+		}
+	}
+	return unsupported()
+}
+
+// typeError records a site once; a contract is parsed again for each caller.
+func (r *RawFieldContracts) typeError(pos token.Pos, msg string) {
+	if !slices.ContainsFunc(r.TypeErrors, func(x ContractLine) bool { return x.Pos == pos }) {
+		r.TypeErrors = append(r.TypeErrors, ContractLine{Pos: pos, Text: msg})
+	}
 }
 
 // pure parses a contract predicate; framed tracks earlier acc in the same
@@ -778,6 +881,9 @@ func (l *fieldLowerer) callStep(src *fieldSource, call *ast.CallExpr, pos token.
 	if err != nil {
 		return fieldStep{}, err
 	}
+	if callee.illFormed.IsValid() {
+		return fieldStep{}, l.fail(pos, "call to a function with an ill-formed contract")
+	}
 	// Callee formal order interleaves pointer and scalar formals as declared;
 	// rebuild it from the declaration to match call arguments positionally.
 	var formals []types.Object
@@ -826,12 +932,13 @@ type fieldWorld struct {
 	layout    Layout
 	guard     *Expr
 	ptrCell   map[types.Object]int
-	held      map[fieldLoc]big.Rat
+	held      map[fieldLoc]amount
 	cur       map[fieldLoc]*Expr
 	entry     map[fieldLoc]*Expr
 	entryHeld map[fieldLoc]bool
 	scalars   map[types.Object]*Expr
-	owed      map[fieldLoc]big.Rat
+	left      map[fieldLoc]amount // not yet claimed by an ensures; set at exit
+	site      string              // prefix naming the statement being evaluated
 	goals     *obligations
 	nextFresh int
 	exited    bool
@@ -868,16 +975,24 @@ func (l *fieldLowerer) lower(src *fieldSource) Function {
 		scalarVars[obj] = v
 		l.inputs = append(l.inputs, v)
 	}
+	if src.illFormed.IsValid() {
+		// Nothing after the ill-formed amount has a meaning, so the function
+		// has this one refuted obligation, stated for distinct pointers.
+		f.Inputs = l.inputs
+		f.Assumptions = []*Expr{boolTerm("eq", selector, &Expr{Op: "const", Width: 8, Bits: uint64(len(f.Layouts) - 1)})}
+		f.Goals = []Goal{{Condition: truth(false), Reason: "contract is not well-formed: division by zero", Position: l.fset.PositionFor(src.illFormed, false)}}
+		return f
+	}
 	goals := &obligations{slots: make(map[goalKey]int)}
 	feasible := truth(false)
 	maxCell := len(src.ptrFormals) + 1
 	for li, layout := range f.Layouts {
 		w := &fieldWorld{
 			src: src, layout: layout, guard: boolTerm("eq", selector, &Expr{Op: "const", Width: 8, Bits: uint64(li)}),
-			ptrCell: make(map[types.Object]int), held: make(map[fieldLoc]big.Rat),
+			ptrCell: make(map[types.Object]int), held: make(map[fieldLoc]amount),
 			cur: make(map[fieldLoc]*Expr), entry: make(map[fieldLoc]*Expr),
 			entryHeld: make(map[fieldLoc]bool), scalars: make(map[types.Object]*Expr),
-			owed: make(map[fieldLoc]big.Rat), goals: goals, nextFresh: maxCell,
+			goals: goals, nextFresh: maxCell,
 		}
 		for obj, v := range scalarVars {
 			w.scalars[obj] = v
@@ -912,8 +1027,7 @@ func (w *fieldWorld) clone() *fieldWorld {
 	for k, v := range w.ptrCell {
 		out.ptrCell[k] = v
 	}
-	out.held = cloneRats(w.held)
-	out.owed = cloneRats(w.owed)
+	out.held = maps.Clone(w.held)
 	out.cur = make(map[fieldLoc]*Expr, len(w.cur))
 	for k, v := range w.cur {
 		out.cur[k] = v
@@ -933,28 +1047,10 @@ func (w *fieldWorld) clone() *fieldWorld {
 	return &out
 }
 
-func cloneRats(in map[fieldLoc]big.Rat) map[fieldLoc]big.Rat {
-	out := make(map[fieldLoc]big.Rat, len(in))
-	for k, v := range in {
-		var r big.Rat
-		r.Set(&v)
-		out[k] = r
-	}
-	return out
-}
-
-func ratOf(m map[fieldLoc]big.Rat, loc fieldLoc) big.Rat {
-	if r, ok := m[loc]; ok {
-		return r
-	}
-	return *big.NewRat(0, 1)
-}
-
 func (w *fieldWorld) run() *Expr {
 	// Entry permissions from requires acc clauses; a layout assigning a
 	// required field to nil, or demanding more than full permission for
 	// one location through aliased formals, is infeasible.
-	full := big.NewRat(1, 1)
 	for _, q := range w.src.requires {
 		if q.perm == nil {
 			continue
@@ -964,15 +1060,13 @@ func (w *fieldWorld) run() *Expr {
 			return truth(false)
 		}
 		loc := fieldLoc{cell, q.field}
-		sum := ratOf(w.held, loc)
-		sum.Add(&sum, q.perm)
-		if sum.Cmp(full) > 0 {
+		w.held[loc] = w.held[loc].plus(*q.perm)
+		if !w.held[loc].possible() {
 			return truth(false)
 		}
-		w.held[loc] = sum
 	}
 	for loc, r := range w.held {
-		w.entryHeld[loc] = r.Sign() > 0
+		w.entryHeld[loc] = r.positive()
 	}
 	pre := w.guard
 	for _, q := range w.src.requires {
@@ -982,6 +1076,7 @@ func (w *fieldWorld) run() *Expr {
 	}
 	w.guard = pre
 	for _, end := range w.walk(w.src.steps) {
+		end.left = maps.Clone(end.held)
 		for _, q := range end.src.ensures {
 			end.ensure(q)
 		}
@@ -1034,7 +1129,7 @@ func (w *fieldWorld) execute(st fieldStep) {
 		w.ptrCell[st.obj] = cell
 		for fi := range l.fields {
 			loc := fieldLoc{cell, fi}
-			w.held[loc] = *big.NewRat(1, 1)
+			w.held[loc] = exactly(1, 1)
 			w.cur[loc] = vals[fi]
 			w.entry[loc] = vals[fi]
 			w.entryHeld[loc] = true
@@ -1050,6 +1145,8 @@ func (w *fieldWorld) execute(st fieldStep) {
 	case "scalarstore":
 		w.scalars[st.obj] = w.eval(st.rhs, truth(true), st.pos, true)
 	case "fieldstore":
+		w.site = "assignment: "
+		defer func() { w.site = "" }()
 		rhs := w.eval(st.rhs, truth(true), st.pos, true)
 		cell, ok := w.ptrCell[st.obj]
 		if !ok {
@@ -1058,12 +1155,13 @@ func (w *fieldWorld) execute(st fieldStep) {
 		}
 		loc := fieldLoc{cell, st.field}
 		w.check(st.pos, "record field write requires nonnull pointer", truth(cell != 0))
-		held := ratOf(w.held, loc)
-		w.check(st.pos, "record field write requires full permission", truth(cell == 0 || held.Cmp(big.NewRat(1, 1)) == 0))
+		w.check(st.pos, "record field write requires full permission", truth(cell == 0 || w.held[loc].covers(exactly(1, 1))))
 		if cell != 0 {
 			w.cur[loc] = rhs
 		}
 	case "assert":
+		w.site = "assertion: "
+		defer func() { w.site = "" }()
 		cond := w.eval(st.assert, truth(true), st.pos, true)
 		w.check(st.pos, "assertion", cond)
 	case "call":
@@ -1092,7 +1190,6 @@ func (w *fieldWorld) check(pos token.Pos, reason string, condition *Expr) {
 }
 
 func (w *fieldWorld) ensure(q fieldClause) {
-	l := w.src.lowerer
 	if q.perm == nil {
 		w.check(q.pos, "record postcondition", w.eval(q.pure, truth(true), q.pos, true))
 		return
@@ -1104,12 +1201,11 @@ func (w *fieldWorld) ensure(q fieldClause) {
 	}
 	loc := fieldLoc{cell, q.field}
 	w.check(q.pos, "record postcondition acc requires nonnull pointer", truth(cell != 0))
-	owed := ratOf(w.owed, loc)
-	owed.Add(&owed, q.perm)
-	w.owed[loc] = owed
-	held := ratOf(w.held, loc)
-	w.check(q.pos, "record postcondition acc exceeds owned permission", truth(cell == 0 || owed.Cmp(&held) <= 0))
-	_ = l
+	covered := w.left[loc].covers(*q.perm)
+	w.check(q.pos, "record postcondition acc exceeds owned permission", truth(cell == 0 || covered))
+	if covered {
+		w.left[loc] = w.left[loc].minus(*q.perm)
+	}
 }
 
 func (w *fieldWorld) invoke(st fieldStep) {
@@ -1143,7 +1239,10 @@ func (w *fieldWorld) invoke(st fieldStep) {
 	// already recorded and this path ends: no postcondition assumption,
 	// returned permission, or later goal is manufactured on its behalf.
 	failed := false
-	demand := make(map[fieldLoc]big.Rat)
+	// Demands are given away one conjunct at a time, in order: a wildcard
+	// first leaves too little of known size for a later fraction.
+	demand, kept := make(map[fieldLoc]amount), maps.Clone(w.held)
+	var given []fieldLoc // first-demand order, so that names are stable
 	for _, q := range callee.requires {
 		if q.perm == nil {
 			continue
@@ -1155,38 +1254,33 @@ func (w *fieldWorld) invoke(st fieldStep) {
 			continue
 		}
 		loc := fieldLoc{cell, q.field}
-		sum := ratOf(demand, loc)
-		sum.Add(&sum, q.perm)
-		demand[loc] = sum
-	}
-	for loc, d := range demand {
-		held := ratOf(w.held, loc)
-		if d.Cmp(&held) > 0 {
+		if !kept[loc].covers(*q.perm) {
 			w.check(st.pos, "record call requires sufficient permission", truth(false))
 			failed = true
+			continue
 		}
+		kept[loc] = kept[loc].minus(*q.perm)
+		if _, seen := demand[loc]; !seen {
+			given = append(given, loc)
+		}
+		demand[loc] = demand[loc].plus(*q.perm)
 	}
 	// Returned permissions may not exceed what was transferred; this is
 	// also established before the transfer is performed.
-	returned := make(map[fieldLoc]big.Rat)
+	returned, unreturned := make(map[fieldLoc]amount), maps.Clone(demand)
 	for _, q := range callee.ensures {
 		if q.perm == nil {
 			continue
 		}
 		cell, ok := ptrMap[callee.ptrFormals[q.ptrFormal]]
-		if !ok || cell == 0 {
+		loc := fieldLoc{cell, q.field}
+		if !ok || cell == 0 || !unreturned[loc].covers(*q.perm) {
 			w.check(st.pos, "record call returned permissions exceed the transferred permissions", truth(false))
 			failed = true
 			continue
 		}
-		loc := fieldLoc{cell, q.field}
-		sum := ratOf(returned, loc)
-		sum.Add(&sum, q.perm)
-		returned[loc] = sum
-		if d := ratOf(demand, loc); sum.Cmp(&d) > 0 {
-			w.check(st.pos, "record call returned permissions exceed the transferred permissions", truth(false))
-			failed = true
-		}
+		unreturned[loc] = unreturned[loc].minus(*q.perm)
+		returned[loc] = returned[loc].plus(*q.perm)
 	}
 	if failed {
 		w.exited = true
@@ -1203,7 +1297,7 @@ func (w *fieldWorld) invoke(st fieldStep) {
 		inner.entry[loc] = w.cur[loc]
 	}
 	for loc, r := range demand {
-		inner.entryHeld[loc] = r.Sign() > 0
+		inner.entryHeld[loc] = r.positive()
 	}
 	for _, q := range callee.requires {
 		if q.perm == nil {
@@ -1213,16 +1307,15 @@ func (w *fieldWorld) invoke(st fieldStep) {
 			inner.guard = w.guard
 		}
 	}
-	// Transfer out, havoc fully transferred locations, transfer back.
+	// Transfer out and back. The caller knows a value afterwards only if it
+	// kept some permission throughout; returning permission does not help.
 	preValues := make(map[fieldLoc]*Expr, len(w.cur))
 	for k, v := range w.cur {
 		preValues[k] = v
 	}
-	for loc, d := range demand {
-		held := ratOf(w.held, loc)
-		held.Sub(&held, &d)
-		w.held[loc] = held
-		if d.Cmp(big.NewRat(1, 1)) == 0 {
+	for _, loc := range given {
+		w.held[loc] = kept[loc]
+		if !kept[loc].positive() {
 			l.havoc++
 			hv := mathVar(fmt.Sprintf("$fieldperm-havoc-%d", l.havoc))
 			l.inputs = append(l.inputs, hv)
@@ -1230,9 +1323,7 @@ func (w *fieldWorld) invoke(st fieldStep) {
 		}
 	}
 	for loc, r := range returned {
-		held := ratOf(w.held, loc)
-		held.Add(&held, &r)
-		w.held[loc] = held
+		w.held[loc] = w.held[loc].plus(r)
 	}
 	// Assume pure postconditions: old reads see call-time values, current
 	// reads see the post-call (possibly havocked) values. The callee body
@@ -1245,7 +1336,7 @@ func (w *fieldWorld) invoke(st fieldStep) {
 	post.held = returned
 	post.entryHeld = make(map[fieldLoc]bool)
 	for loc, r := range demand {
-		post.entryHeld[loc] = r.Sign() > 0
+		post.entryHeld[loc] = r.positive()
 	}
 	for _, q := range callee.ensures {
 		if q.perm == nil {
@@ -1283,13 +1374,12 @@ func (w *fieldWorld) eval(v *fval, path *Expr, pos token.Pos, check bool) *Expr 
 			if v.op == "oldfield" {
 				kind = "record old field read"
 			}
-			w.check(pos, kind+" requires nonnull pointer", truth(cell != 0))
-			heldNow := ratOf(w.held, loc)
-			positive := heldNow.Sign() > 0
+			w.check(pos, w.site+kind+" requires nonnull pointer", truth(cell != 0))
+			positive := w.held[loc].positive()
 			if v.op == "oldfield" {
 				positive = w.entryHeld[loc]
 			}
-			w.check(pos, kind+" requires positive permission", truth(positive))
+			w.check(pos, w.site+kind+" requires positive permission", truth(positive))
 		}
 		if v.op == "oldfield" {
 			if e := w.entry[loc]; e != nil {

@@ -39,3 +39,30 @@ The two equality tests against the real solver constants are made by
 `solverOutcome` in `internal/nativegobra/prove.go`. They are outside the
 verified subset (strings, imports) and are covered by a regression test, not
 by this proof.
+
+# GUARD-PERMISSION-POSITIVE
+
+Reading a location, and keeping its value across a call, needs a positive
+amount of permission. `PermissionPositive` receives the sign of the exact part
+and whether an unknown positive part, left by a wildcard, is also held.
+
+Properties:
+- an unknown positive part alone is positive.
+- a positive exact part alone is positive.
+- neither means there is no permission.
+
+# GUARD-PERMISSION-COVERS
+
+Giving permission away, and writing (which demands all of it), is allowed only
+when the held amount covers the demand. `PermissionCovers` receives the sign of
+held minus demanded for the exact parts, whether the held amount is positive,
+and whether the demand is a wildcard.
+
+Properties:
+- a wildcard demand is covered exactly when something is held.
+- an exact demand is covered exactly when the exact parts suffice. An unknown
+  held part never counts towards it.
+
+The exact arithmetic that produces the signs (`math/big`, in
+`internal/nativegobra/heap/amount.go`) is outside the verified subset. It is
+tested, not proved.

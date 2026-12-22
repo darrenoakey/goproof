@@ -325,6 +325,10 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 				if mode.fieldPerm && (x.tok == token.AND || x.tok == token.PERIOD || x.tok == token.INT) {
 					allowed = true
 				}
+				// `_` is a wildcard amount; the record loader accepts it nowhere else.
+				if mode.fieldPerm && !isAssert && x.tok == token.IDENT && x.lit == "_" {
+					allowed = true
+				}
 				if x.pos.Line != t.pos.Line || !allowed {
 					return nil, nil, nil, unsupported(x.pos, "unsupported token in raw %s clause", t.lit)
 				}

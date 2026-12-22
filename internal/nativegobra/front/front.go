@@ -121,6 +121,9 @@ type Function struct {
 	// HasModularMethods: some method call was checked against declared
 	// clauses only. Its caller goals never contain callee body terms.
 	HasModularMethods bool
+	// HasModularRecordCalls: the same for record permission calls. Whatever
+	// fails in such a caller fails under its callees' contracts alone.
+	HasModularRecordCalls bool
 
 	ExactCallContracts bool // Requires exact evaluation of instantiated clauses.
 	// HasCheckedLoopCut: some goal's path assumes a raw checked loop's

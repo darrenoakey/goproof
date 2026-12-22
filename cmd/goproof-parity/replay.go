@@ -218,7 +218,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if (want.Kind != "assert_error:assertion_error" && want.Kind != "assert_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error" && want.Kind != "assignment_error:seq_index_exceeds_length_error") || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "assert_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error" && want.Kind != "assignment_error:seq_index_exceeds_length_error" && !permissionKind(want.Kind)) || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -259,7 +259,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []functionResult) bool {
 	r := f.Reference
 	evidence := out.CallerObligations
-	if r == nil || r.Verdict != "verification-failure" || !slices.Contains(r.Flags, "--overflow") || out.Verdict != unknown || out.BlockedBy == "" ||
+	if r == nil || r.Verdict != "verification-failure" || len(r.Flags) != 0 && !slices.Contains(r.Flags, "--overflow") || out.Verdict != unknown || out.BlockedBy == "" ||
 		evidence == nil || !evidence.Modular || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
 		return false
 	}
@@ -369,7 +369,21 @@ func supportedReferenceFlags(flags []string) bool {
 // assertion ID. Accept that spelling only for the specific plain assertion
 // failure this frontend actually emitted, never a permission or call error.
 func referenceKindMatches(want, got string) bool {
-	return want == got || want == "assert_error" && got == "assert_error:assertion_error"
+	return want == got || want == "assert_error" && got == "assert_error:assertion_error" ||
+		want == "contract_not_well_formed" && got == "contract_not_well_formed:division_by_zero"
+}
+
+// permissionDiagnostics maps the record permission lane's exact failure reasons
+// to Gobra's. A reason missing here matches nothing.
+var permissionDiagnostics = map[string]string{
+	"assertion: record field read requires positive permission":  "assert_error:permission_error",
+	"assignment: record field read requires positive permission": "assignment_error:permission_error",
+	"record field write requires full permission":                "assignment_error:permission_error",
+	"contract is not well-formed: division by zero":              "contract_not_well_formed:division_by_zero",
+}
+
+func permissionKind(kind string) bool {
+	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed"
 }
 
 func referenceDiagnostic(r *reference, got functionResult) string {
@@ -394,6 +408,11 @@ func referenceDiagnostic(r *reference, got functionResult) string {
 }
 
 func actualDiagnostic(got functionResult) string {
+	if got.Verdict == counterexample && got.AbstractModelKind == "heap-mathematical" {
+		if kind := permissionDiagnostics[got.Reason]; kind != "" {
+			return kind
+		}
+	}
 	if got.Verdict == counterexample && got.Reason == "raw array assignment: index exceeds length" && got.AbstractModelKind == "mathematical" && len(got.AbstractModel) > 0 && len(got.Parameters) == 0 {
 		return "assignment_error:seq_index_exceeds_length_error"
 	}

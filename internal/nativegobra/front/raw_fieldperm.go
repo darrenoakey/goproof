@@ -72,8 +72,8 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 	for _, decl := range file.Decls {
 		switch d := decl.(type) {
 		case *ast.GenDecl:
-			if d.Tok != token.TYPE {
-				return nil, unsupported(pos(decl.Pos()), "raw record package supports only a struct type declaration beside functions")
+			if d.Tok != token.TYPE && d.Tok != token.CONST {
+				return nil, unsupported(pos(decl.Pos()), "raw record package supports only constants and a struct type declaration beside functions")
 			}
 		case *ast.FuncDecl:
 			funcs = append(funcs, d)
@@ -169,6 +169,15 @@ func loadRawFieldPerm(fset *token.FileSet, file *ast.File, specs map[int][]speci
 	}
 	if len(p.Functions) == 0 {
 		return nil, unsupported(pos(file.Pos()), "raw record package has no functions")
+	}
+	// Every function is inside the supported subset, so these are source type
+	// errors and not gaps. The file is never handed to a prover.
+	if len(contracts.TypeErrors) != 0 {
+		rejected := &RawTypeErrors{}
+		for _, e := range contracts.TypeErrors {
+			rejected.issues = append(rejected.issues, RawTypeDiagnostic{pos(e.Pos), e.Text})
+		}
+		return nil, rejected
 	}
 	if err := p.validateCallDAG(); err != nil {
 		return nil, err

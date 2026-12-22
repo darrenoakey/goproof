@@ -1,7 +1,7 @@
 {
   "package": "guard",
   "requirements": "REQUIREMENTS.md",
-  "requirements_sha256": "0e4ead5b19a19fc66362ad57140330bb3e35a2ac3d950bc847d58a075f717127",
+  "requirements_sha256": "20fb8a72f98bea060cd1cabb65f534a9337ff16f3bf40fc6615ca5404b66126e",
   "package_spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "obligations": [
     {
@@ -21,6 +21,18 @@
       "func": "SolverOutcome",
       "requirement": "GUARD-STATUS-MAPPING",
       "contract_sha256": "3fa13615f906b9245d307ff8ad165601d8f98f87bd46e300fd2dd6d44e2cdc5a"
+    },
+    {
+      "id": "GUARD-PERMISSION-POSITIVE",
+      "func": "PermissionPositive",
+      "requirement": "GUARD-PERMISSION-POSITIVE",
+      "contract_sha256": "890789ffeeda39d2de883651fc9a9b386d2ebf8d6d6765794a4057d7f2dbc243"
+    },
+    {
+      "id": "GUARD-PERMISSION-COVERS",
+      "func": "PermissionCovers",
+      "requirement": "GUARD-PERMISSION-COVERS",
+      "contract_sha256": "a175bd0bcbd60ed03d75b74f57460195d5862922284de837fed1c24f14b8a386"
     }
   ],
   "assumptions": []
