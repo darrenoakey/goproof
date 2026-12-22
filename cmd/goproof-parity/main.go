@@ -28,6 +28,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	expanded := fs.Bool("expanded", false, "select the separate pinned expanded upstream matrix")
 	arrays := fs.Bool("arrays", false, "select the separate pinned array update/ownership matrix")
 	permissions := fs.Bool("permissions", false, "select the separate pinned fractional permission and shared index matrix")
+	loops := fs.Bool("loops", false, "select the separate pinned loop jump matrix")
 	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
 	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
 	if err := fs.Parse(args); err != nil {
@@ -49,6 +50,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		{*expanded, loadExpandedCorpus, "docs/parity-expanded"},
 		{*arrays, loadArraysCorpus, "docs/parity-arrays"},
 		{*permissions, loadPermissionsCorpus, "docs/parity-permissions"},
+		{*loops, loadLoopsCorpus, "docs/parity-loops"},
 	} {
 		if !m.on {
 			continue

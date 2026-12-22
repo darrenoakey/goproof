@@ -1,9 +1,22 @@
-# Jumps in integer loops: pinned before any support
+# Jumps in integer loops
 
 Nineteen unmodified Gobra v26.09 files (commit
-`d2c5af5450540c502855e53f4a5af1ba7630c41f`). **None is supported yet.** The
-files, their expected outcomes and the oracle were fixed first. No verifier code
-or test runs this corpus so far.
+`d2c5af5450540c502855e53f4a5af1ba7630c41f`). All 19 match. The files, their
+expected outcomes and the oracles were committed before any support for them.
+
+```sh
+goproof-parity -loops
+```
+
+Supported: functions over named `int` and `bool` values with `if`, `for`,
+`break`, `continue`, labels, invariants, one `int` measure per loop, linear
+arithmetic, and division by a nonzero constant. Integers are unbounded, as in
+Gobra's default mode. Refused: calls, `return` inside a loop, `switch`, `goto`,
+`range`, products of variables, other integer types, and `--overflow`. A function
+with `decreases` is refused if any of its loops has no measure.
+
+A loop is checked from any state its invariants allow. A failure found there
+refutes what Gobra checks; it need not be a real execution.
 
 | Expected | Files |
 |---|---|
@@ -13,7 +26,7 @@ or test runs this corpus so far.
 
 `loops-break-label2` is left out: it also needs nested arrays and ghost variables.
 
-## Rules to implement
+## Rules
 
 Read from Gobra's desugaring at the pinned commit and Viper's control flow graph.
 
@@ -60,3 +73,9 @@ itself and runs it over sets of concrete states.
 five files that use it. `oracle/termination_oracle.json` has 130 programs: 50
 verified, 60 where a measure can fail, 20 that fail otherwise. Every verified one
 whose loops all have a measure was also run, and ended.
+
+The oracles tried integers from -3 to 12. That is enough for every program they
+call verified, but a refuted one can also fail at a point that needs a larger or
+smaller value. Five lists of points were short for that reason. `oracle/errata.json`
+adds the missing points, found by the same rules over a wider range. The frozen
+files are unchanged, and no verdict is.

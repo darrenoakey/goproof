@@ -68,9 +68,12 @@ None of this blocks parity work, and parity results do not certify it.
 
 ## Next gap
 
-Integer loops with `if`, `break`, `continue` and labels. See
-`parity-loops/README.md`. It is ordinary Go, it needs no new type, heap or ghost
-feature, and 19 upstream files exercise it. The larger families are further away:
+Integer loops with `if`, `break`, `continue` and labels were chosen, as ordinary
+Go that needs no new type, heap or ghost feature. They are now supported; see
+`parity-loops/README.md`. A second survey with the same files and method gives
+71 matches instead of 52. The 19 new ones are exactly that corpus, no earlier
+match was lost, and no file that upstream rejects was proved. The tables here
+are from the first survey. The larger families are further away:
 sequences, sets and multisets account for the most refused files but have no Go
 counterpart, and imports need multi-package loading.
 

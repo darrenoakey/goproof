@@ -374,7 +374,8 @@ func referenceKindMatches(want, got string) bool {
 	return want == got || want == "assert_error" && got == "assert_error:assertion_error" ||
 		want == "contract_not_well_formed" && got == "contract_not_well_formed:division_by_zero" ||
 		want == "assignment_error" && got == "assignment_error:permission_error" ||
-		want == "postcondition_error" && got == "postcondition_error:permission_error"
+		want == "postcondition_error" && got == "postcondition_error:permission_error" ||
+		want == "invariant_preservation_error" && got == "invariant_preservation_error:assertion_error"
 }
 
 // permissionDiagnostics maps the permission lanes' exact failure reasons
@@ -388,6 +389,10 @@ var permissionDiagnostics = map[string]string{
 	"heap read needs positive permission":                        "assignment_error:permission_error",
 	"heap write needs full permission":                           "assignment_error:permission_error",
 	"permission postcondition acc exceeds held permission":       "postcondition_error:permission_error",
+	"loop invariant is not established":                          "invariant_establishment_error:assertion_error",
+	"loop invariant is not preserved":                            "invariant_preservation_error:assertion_error",
+	"loop measure may not decrease":                              "loop_termination_error",
+	"loop function postcondition":                                "postcondition_error:assertion_error",
 	"slice contract is not well-formed: permission":              "contract_not_well_formed:permission_error",
 	"slice invariant is not well-formed: permission":             "invariant_not_well_formed:permission_error",
 	"slice invariant is not established":                         "invariant_establishment_error:assertion_error",
@@ -406,7 +411,7 @@ var permissionDiagnostics = map[string]string{
 // sliceLoopDiagnostic names a failure met from an arbitrary loop state, which is
 // what Gobra checks. The solution was replayed, but it is not an execution.
 func sliceLoopDiagnostic(got functionResult) string {
-	if got.Verdict != abstractCounterexample || got.AbstractModelKind != "gobra-slice-loop" || len(got.AbstractModel) == 0 {
+	if got.Verdict != abstractCounterexample || got.AbstractModelKind != "gobra-slice-loop" && got.AbstractModelKind != "gobra-loop-state" || len(got.AbstractModel) == 0 {
 		return ""
 	}
 	if got.Reason == "assertion" {
@@ -416,7 +421,7 @@ func sliceLoopDiagnostic(got functionResult) string {
 }
 
 func permissionKind(kind string) bool {
-	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "invariant_not_well_formed:permission_error" || kind == "assignment_error" || kind == "postcondition_error"
+	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "invariant_not_well_formed:permission_error" || kind == "invariant_preservation_error" || kind == "assignment_error" || kind == "postcondition_error"
 }
 
 func referenceDiagnostic(r *reference, got functionResult) string {

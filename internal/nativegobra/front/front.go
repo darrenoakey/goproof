@@ -110,6 +110,14 @@ type SliceVerification struct {
 	Possible    bool
 }
 
+// LoopVerification lists the points of a function over int and bool, path by
+// path, in the order Gobra's backend meets them. Each Proof query is exact: its
+// solution is a counterexample. Entry states what requires says.
+type LoopVerification struct {
+	Entry       Query
+	Obligations []Obligation
+}
+
 type Goal struct {
 	Condition *Expr
 	Reason    string
@@ -150,6 +158,8 @@ type Function struct {
 	Cases []Case
 	// Slices, when set, replaces Assumptions and Goals.
 	Slices *SliceVerification
+	// Loops, when set, replaces Assumptions and Goals.
+	Loops  *LoopVerification
 	Heap   *HeapLayout
 	Opaque *OpaqueVerification
 	// Each closed universal requires is validated exactly before checking the body.

@@ -313,6 +313,11 @@ func (s *sliceTerms) query(facts []sliceFact, goal sliceBool, size sliceInt, len
 	if len(indices) > maxSliceIndices || len(formulas) > maxSliceFormulas {
 		return Query{}, fmt.Errorf("slice obligation is too large")
 	}
+	return sliceQuery(formulas)
+}
+
+// sliceQuery states all of formulas over one variable per atom.
+func sliceQuery(formulas []sliceBool) (Query, error) {
 	var q Query
 	vars := map[string]*Expr{}
 	ok := true

@@ -278,8 +278,15 @@ func (s *sliceSearch) solve(st sliceState, todo []sliceNode) ([]*big.Int, error)
 		case "or":
 			st.open = append(st.open, n)
 		case "le":
-			st.rows = append(st.rows, n.x)
+			st.rows = append(st.rows, tighten(n.x))
 		case "eq":
+			// c1*x1 + .. + n == 0 needs n divisible by the common divisor.
+			if g := commonDivisor(n.x); g.Cmp(big.NewInt(1)) > 0 {
+				if new(big.Int).Rem(n.x.n, g).Sign() != 0 {
+					return nil, nil
+				}
+				n.x = divided(n.x, g, new(big.Int).Quo(n.x.n, g))
+			}
 			unit := -1
 			for i, c := range n.x.coeff {
 				if c.CmpAbs(big.NewInt(1)) == 0 && (unit < 0 || i < unit) {
@@ -299,7 +306,7 @@ func (s *sliceSearch) solve(st sliceState, todo []sliceNode) ([]*big.Int, error)
 			}
 			st.fixed[unit] = one.fixed[unit]
 			for i, r := range st.rows {
-				st.rows[i] = one.reduce(r)
+				st.rows[i] = tighten(one.reduce(r))
 			}
 			changed = true
 		}
@@ -315,6 +322,11 @@ func (s *sliceSearch) solve(st sliceState, todo []sliceNode) ([]*big.Int, error)
 			}
 			st.open = open
 		}
+	}
+	if i, j := oppositeRows(st.rows); i >= 0 {
+		same := sliceNode{op: "eq", x: st.rows[i]}
+		st.rows = slices.Delete(slices.Delete(st.rows, j, j+1), i, i+1)
+		return s.solve(st, []sliceNode{same})
 	}
 	values, err := s.integers(st)
 	if values == nil || err != nil {
@@ -338,6 +350,57 @@ func (s *sliceSearch) solve(st sliceState, todo []sliceNode) ([]*big.Int, error)
 		}
 	}
 	return nil, nil
+}
+
+// commonDivisor is the greatest one of the coefficients, or 0 without any.
+func commonDivisor(x affine) *big.Int {
+	g := new(big.Int)
+	for _, c := range x.coeff {
+		g.GCD(nil, nil, g, new(big.Int).Abs(c))
+	}
+	return g
+}
+
+func divided(x affine, g, n *big.Int) affine {
+	out := affine{n: n, coeff: make(map[int]*big.Int, len(x.coeff))}
+	for i, c := range x.coeff {
+		if c.Sign() != 0 {
+			out.coeff[i] = new(big.Int).Quo(c, g)
+		}
+	}
+	return out
+}
+
+// tighten divides g*(..) + n <= 0 by g and rounds n/g up. The integer solutions
+// are the same; rational ones between them, which can send branch and bound off
+// without end, are gone.
+func tighten(x affine) affine {
+	g := commonDivisor(x)
+	if g.Cmp(big.NewInt(1)) <= 0 {
+		return x
+	}
+	up := new(big.Int).Neg(new(big.Int).Div(new(big.Int).Neg(x.n), g)) // Div rounds down, as g > 0
+	return divided(x, g, up)
+}
+
+// oppositeRows finds x <= 0 and -x <= 0 where the equation can be solved for a
+// variable.
+func oppositeRows(rows []affine) (int, int) {
+	for i, a := range rows {
+		unit := false
+		for _, c := range a.coeff {
+			unit = unit || c.CmpAbs(big.NewInt(1)) == 0
+		}
+		if !unit {
+			continue
+		}
+		for j := i + 1; j < len(rows); j++ {
+			if sum := add(a, rows[j]); sum.n.Sign() == 0 && constantAffine(sum) {
+				return i, j
+			}
+		}
+	}
+	return -1, -1
 }
 
 // integers solves the inequalities alone and extends the answer to the

@@ -1,0 +1,40 @@
+package nativegobra
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/darrenoakey/goproof/internal/guard"
+	"github.com/darrenoakey/goproof/internal/nativegobra/front"
+)
+
+// loopStateModel marks a counterexample that starts from an arbitrary state the
+// invariants allow. It refutes the obligation Gobra checks, not an execution.
+const loopStateModel = "gobra-loop-state"
+
+// proveLoops checks the points of a function in order and stops at the first
+// that is not proved. Every query is exact, so each answer decides its point.
+func proveLoops(ctx context.Context, f front.Function) Outcome {
+	status, _, err := decideQuery(ctx, f.Loops.Entry)
+	if err != nil || solverOutcome(status) != guard.Refuted { // no state was found
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "loop function requires: no satisfying input was found"}
+	}
+	for _, o := range f.Loops.Obligations {
+		status, model, err := decideQuery(ctx, o.Proof)
+		outcome := solverOutcome(status)
+		switch {
+		case err != nil:
+			return Outcome{Status: "unknown", Position: o.Position, Reason: o.Reason + ": " + err.Error()}
+		case guard.GoalDecision(outcome):
+			continue
+		case outcome != guard.Refuted:
+			return Outcome{Status: "unknown", Position: o.Position, Reason: o.Reason + ": no solver decision"}
+		}
+		out := Outcome{Status: "counterexample", Position: o.Position, Reason: o.Reason, AbstractModel: model, AbstractModelKind: "mathematical"}
+		if o.Abstract {
+			out.Status, out.AbstractModelKind = "abstract-counterexample", loopStateModel
+		}
+		return out
+	}
+	return Outcome{Status: "proved", Position: f.Position, Reason: fmt.Sprintf("%d exact linear condition(s) on the paths through its loops", len(f.Loops.Obligations))}
+}

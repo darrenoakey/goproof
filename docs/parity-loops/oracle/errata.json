@@ -1,0 +1,76 @@
+[
+ {
+  "oracle": "loop_oracle.json",
+  "program": 6,
+  "integers": [
+   -3,
+   18
+  ],
+  "points": [
+   [
+    15,
+    "invariant_establishment_error:assertion_error"
+   ],
+   [
+    15,
+    "invariant_preservation_error:assertion_error"
+   ]
+  ]
+ },
+ {
+  "oracle": "loop_oracle.json",
+  "program": 57,
+  "integers": [
+   -6,
+   16
+  ],
+  "points": [
+   [
+    8,
+    "invariant_preservation_error:assertion_error"
+   ]
+  ]
+ },
+ {
+  "oracle": "loop_oracle.json",
+  "program": 63,
+  "integers": [
+   -7,
+   15
+  ],
+  "points": [
+   [
+    13,
+    "invariant_establishment_error:assertion_error"
+   ]
+  ]
+ },
+ {
+  "oracle": "loop_oracle.json",
+  "program": 140,
+  "integers": [
+   -7,
+   15
+  ],
+  "points": [
+   [
+    8,
+    "invariant_preservation_error:assertion_error"
+   ]
+  ]
+ },
+ {
+  "oracle": "termination_oracle.json",
+  "program": 15,
+  "integers": [
+   -6,
+   16
+  ],
+  "points": [
+   [
+    14,
+    "invariant_preservation_error:assertion_error"
+   ]
+  ]
+ }
+]

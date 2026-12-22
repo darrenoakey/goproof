@@ -100,6 +100,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	if f.Slices != nil {
 		return proveSlices(ctx, f)
 	}
+	if f.Loops != nil {
+		return proveLoops(ctx, f)
+	}
 	if len(f.Cases) != 0 {
 		return proveCases(ctx, f)
 	}
