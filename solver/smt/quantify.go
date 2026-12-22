@@ -21,14 +21,15 @@ func (e *engine) refuteForall(q *logic.Term) *logic.Term {
 }
 
 // instantiate adds, for every true quantifier, the instances that its
-// triggers find among the terms of the candidate. Every instance is valid, so
+// triggers find among the terms of the candidate and that the candidate does
+// not already satisfy. Every instance is valid, so
 // inexact matching can only miss some or add useless ones.
 func (e *engine) instantiate() error {
 	for _, q := range e.old() {
 		if q.Op() != logic.OpForall || !e.truth(q) {
 			continue
 		}
-		for _, group := range q.Triggers() {
+		for _, group := range e.triggersOf(q) {
 			found := []map[*logic.Term]*logic.Term{{}}
 			for _, p := range group {
 				var next []map[*logic.Term]*logic.Term
@@ -45,12 +46,17 @@ func (e *engine) instantiate() error {
 				}
 				found = next
 			}
+			var full []map[*logic.Term]*logic.Term
 			for _, by := range found {
-				if len(by) != len(q.Bound()) {
-					continue
+				full = append(full, e.complete(q, by)...)
+				if len(full) > e.lim.Instances {
+					return overLimit("Instances")
 				}
-				lemma := e.b.Or(e.b.Not(q), e.b.Replace(q.Args()[0], by))
-				if e.known[lemma] {
+			}
+			for _, by := range full {
+				body := e.b.Replace(q.Args()[0], by)
+				lemma := e.b.Or(e.b.Not(q), body)
+				if e.known[lemma] || e.satisfied(body) {
 					continue
 				}
 				if e.instances >= e.lim.Instances {
@@ -79,6 +85,22 @@ func (e *engine) match(p, g *logic.Term, by map[*logic.Term]*logic.Term) []map[*
 		return nil
 	}
 	switch p.Op() {
+	case logic.OpMul:
+		// Two factors may stand in either order.
+		if len(p.Args()) == 2 {
+			var out []map[*logic.Term]*logic.Term
+			for _, m := range e.members(g) {
+				if m.Op() != logic.OpMul || len(m.Args()) != 2 {
+					continue
+				}
+				for i := range 2 {
+					for _, by := range e.match(p.Args()[0], m.Args()[i], by) {
+						out = append(out, e.match(p.Args()[1], m.Args()[1-i], by)...)
+					}
+				}
+			}
+			return out
+		}
 	case logic.OpVar:
 		return []map[*logic.Term]*logic.Term{extend(by, p, g)}
 	case logic.OpLin:
@@ -154,7 +176,7 @@ func (e *engine) parts(q *logic.Term) error {
 		}
 		return nil
 	}
-	for _, group := range q.Triggers() {
+	for _, group := range e.triggersOf(q) {
 		for _, p := range group {
 			if err := walk(p); err != nil {
 				return err

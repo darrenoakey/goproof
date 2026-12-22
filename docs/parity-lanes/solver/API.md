@@ -254,10 +254,24 @@ Exists(vars []*Term, triggers [][]*Term, body *Term)
 ```
 
 Each trigger is a group of patterns; all patterns of one group must match, and
-together they must mention every variable. Groups are alternatives. No trigger is
-invented; a pattern is an `Apply` or a collection operation. With an empty list
-an assumed `Forall` is never instantiated, which can only lead to Unknown. A quantifier to be proved gets a fresh witness and needs
-no trigger. Running out of `Instances` gives Unknown. A counterexample is given
+together they must mention every variable. Groups are alternatives. A pattern is
+an `Apply` or a collection operation. A quantifier to be proved gets a fresh
+witness and needs no trigger.
+
+With an empty list, `Check` infers triggers for an assumed `Forall`, and for an
+`Exists` to be proved. Patterns are the smallest applications and collection
+operations of the body that mention a variable: `s[i]` and `s[i+1]`, but
+`parent(n)` and not `s[parent(n)]`. Up to 8 groups that cover the variables are
+used. A variable in no pattern gets the closed terms at which a comparison or
+equality of the body changes its truth: `p` in `forall q :: q == p ==> ...`.
+Given triggers are used as they are and nothing is added to them. Gobra allows a
+bare variable as a trigger; leave such a group out. If no instance can be chosen,
+`Reason` names the variable.
+
+An instance which the present candidate already satisfies is not added, so
+`0 <= i && i+1 < len(s) ==> s[i] < s[i+1]` does not run past the end of `s`.
+
+Running out of `Instances` gives Unknown. A counterexample is given
 in the presence of a true `Forall` only if replay can check it completely: that
 is, each variable is Bool, or Int with explicit bounds in the body, written as
 `Implies(And(Le(lo, i), Lt(i, hi), ...), ...)`.
@@ -335,4 +349,4 @@ what `Holds` means here.
 | arrays and dictionaries | written, not compiled |
 | quantifiers by trigger | written, not compiled |
 | products, `TruncDiv`, `TruncMod`, `RatDiv` | written, not compiled |
-| trigger inference | planned |
+| trigger inference | written, not compiled |

@@ -172,6 +172,7 @@ type engine struct {
 	// refuters are the constants for which the body of a quantifier is false
 	// if the quantifier is.
 	refuters map[*logic.Term][]*logic.Term
+	inferred map[*logic.Term][][]*logic.Term // triggers, for quantifiers without
 	sx       *simplex
 
 	// The present candidate.
@@ -187,7 +188,8 @@ func newEngine(ctx context.Context, b *logic.Builder, lim Limits) *engine {
 		node: make(map[*logic.Term]int), lits: make(map[*logic.Term]solver.Literal),
 		known: make(map[*logic.Term]bool), leaves: make(map[*logic.Term]int),
 		witnessed: make(map[*logic.Term]bool), refuters: make(map[*logic.Term][]*logic.Term),
-		sx: newSimplex(lim.Pivots, lim.Bits, ctx.Err),
+		inferred: make(map[*logic.Term][][]*logic.Term),
+		sx:       newSimplex(lim.Pivots, lim.Bits, ctx.Err),
 	}
 }
 
@@ -603,7 +605,7 @@ func (e *engine) confirm(q Query) (*logic.Model, error) {
 		return nil, err
 	}
 	if err := logic.Replay(q.Assume, q.Prove, m); err != nil {
-		return nil, &stop{CauseIncomplete, "no lemma is left and the candidate model was not confirmed: " + err.Error()}
+		return nil, &stop{CauseIncomplete, "no lemma is left and the candidate model was not confirmed: " + err.Error() + e.idle()}
 	}
 	return m, nil
 }
