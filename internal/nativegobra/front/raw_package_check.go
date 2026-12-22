@@ -434,17 +434,21 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, b
 		case *ast.DeclStmt:
 			d, ok := x.Decl.(*ast.GenDecl)
 			if !ok || d.Tok != token.VAR || len(d.Specs) != 1 {
-				continue // not admissible: the jump lane's check says so
+				q.refuse(st.Pos(), "a declaration that is not one variable")
+				return // what it declares is unknown, so later uses cannot be judged
 			}
 			v := d.Specs[0].(*ast.ValueSpec)
 			if len(v.Names) != 1 || len(v.Values) > 1 {
-				continue
+				q.refuse(st.Pos(), "a variable declaration of another shape")
+				return
 			}
 			kind := ""
 			if v.Type != nil {
-				if id, ok := v.Type.(*ast.Ident); ok && (id.Name == "int" || id.Name == "bool") {
-					kind = id.Name
+				if !identNamed(v.Type, "int") && !identNamed(v.Type, "bool") {
+					q.refuse(v.Type.Pos(), "a variable that is not int or bool")
+					return
 				}
+				kind = v.Type.(*ast.Ident).Name
 			}
 			if len(v.Values) == 1 {
 				got := c.expr(q, v.Values[0], scope())
@@ -480,11 +484,13 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, b
 				continue
 			}
 			if len(x.Lhs) != 1 || len(x.Rhs) != 1 {
-				continue // not admissible: the jump lane's check says so
+				q.refuse(st.Pos(), "an assignment of another shape")
+				return
 			}
 			id, ok := x.Lhs[0].(*ast.Ident)
 			if !ok {
-				continue
+				q.refuse(st.Pos(), "an assignment to something that is not a variable")
+				return
 			}
 			got := c.expr(q, x.Rhs[0], scope())
 			if got == "" {
@@ -578,7 +584,8 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, b
 			c.body(q, x.List, maps.Clone(locals), map[string]bool{})
 		case *ast.BranchStmt:
 		default:
-			// any other statement: admissible or not is the jump lane's decision
+			q.refuse(st.Pos(), fmt.Sprintf("a %T statement", st))
+			return
 		}
 		if q.outside != "" {
 			return

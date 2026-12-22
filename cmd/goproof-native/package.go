@@ -268,9 +268,18 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		rep.Error = "the package has no function to prove"
 		return
 	}
+	// Every function is of the verified package unless its name says otherwise.
+	ofPackage := func(name string) bool {
+		pkg, _, named := strings.Cut(name, ".")
+		return !named || pkg == p.Package
+	}
 	// A function outside the fragment is undecided, with its reason, and is
-	// never proved.
+	// never proved. One of the verified package keeps the package undecided.
+	prover, own, ownTotal := nativegobra.NewProver(p.Functions), 0, 0
 	for _, o := range p.Outside {
+		if ofPackage(o.Name) {
+			ownTotal++
+		}
 		pkg, name := o.Package, o.Name
 		if i := strings.IndexByte(o.Name, '.'); i >= 0 {
 			pkg, name = o.Name[:i], o.Name[i+1:]
@@ -279,11 +288,6 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
-	prover, own := nativegobra.NewProver(p.Functions), 0
-	rootFiles := map[string]bool{}
-	for _, n := range p.Files {
-		rootFiles[n] = true
-	}
 	for _, f := range p.Functions {
 		out := prover.Prove(ctx, f.Name)
 		file := filepath.Base(f.Position.Filename)
@@ -296,26 +300,23 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 			r.Model = append(r.Model, Parameter{Name: x.Name, Value: x.Value})
 		}
 		id := nativegobra.GobraError(out)
-		ownFile := rootFiles[file]
+		ours := ofPackage(f.Name)
+		if ours {
+			ownTotal++
+		}
 		switch {
 		case out.Status == "proved":
 			r.Status = "proved"
-			if ownFile {
+			if ours {
 				own++
 			}
 		case out.Status == "counterexample" || out.Status == "abstract-counterexample" && id != "":
 			r.Status = "refuted"
-			if ownFile {
+			if ours {
 				rep.Errors = append(rep.Errors, packageError{Kind: id, Line: r.Line, Column: r.Column, Function: r.Function, Package: r.Package, File: file, Message: r.Reason})
 			}
 		}
 		rep.Functions = append(rep.Functions, r)
-	}
-	ownTotal := 0
-	for _, f := range p.Functions {
-		if rootFiles[filepath.Base(f.Position.Filename)] {
-			ownTotal++
-		}
 	}
 	switch {
 	case len(rep.Errors) != 0:
