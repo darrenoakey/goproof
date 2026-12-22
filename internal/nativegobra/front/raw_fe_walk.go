@@ -69,7 +69,7 @@ func (c *feCheck) typ(sc *feScope, e ast.Expr) *feType {
 	if t, ok := c.types[e]; ok {
 		return t
 	}
-	c.asType[e] = true
+	c.asType[e], c.within[e] = true, c.ghost
 	t := c.typeExpr(sc, e)
 	c.types[e] = t
 	return t
@@ -142,7 +142,10 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 			old := c.ghost
 			c.ghost = true
 			defer func() { c.ghost = old }()
-			return c.structure(sc, s[0].(*ast.StructType), true)
+			inner := s[0].(*ast.StructType)
+			c.asType[inner], c.within[inner] = true, true
+			c.types[inner] = c.structure(sc, inner, true)
+			return c.types[inner]
 		}
 		for _, a := range x.Args {
 			kids = append(kids, c.typ(sc, a))
@@ -164,7 +167,7 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 	var kids []*feType
 	seen := map[string]bool{}
 	for _, f := range x.Fields.List {
-		ft := c.typ(sc, f.Type)
+		ft := c.fieldType(sc, f)
 		kids = append(kids, ft)
 		if len(f.Names) == 0 && feTypes["type:struct"] == nil {
 			c.refuse(f.Pos(), "an embedded field")
@@ -253,6 +256,7 @@ func (c *feCheck) expr(sc *feScope, e ast.Expr, want *feType) *feType {
 	if want != nil {
 		c.want[e] = want
 	}
+	c.within[e] = c.ghost
 	t := c.typeOperand(sc, e)
 	c.types[e] = t
 	return t
@@ -346,7 +350,7 @@ func (c *feCheck) literalType(sc *feScope, x *ast.CompositeLit) *feType {
 				return bad
 			}
 			t := &feType{Kind: "array", Elem: elem, Len: feNum(len(x.Elts))}
-			c.types[a], c.asType[a] = t, true
+			c.types[a], c.asType[a], c.within[a] = t, true, c.ghost
 			return t
 		}
 	}
@@ -769,7 +773,12 @@ func (c *feCheck) form(sc *feScope, stem string, x *feForm) *feType {
 	if x.Type != nil {
 		kids = append(kids, c.typ(sc, x.Type))
 	}
-	kids = append(kids, c.exprs(sc, x.Args, nil)...)
+	for i, a := range x.Args {
+		here := c.ghost
+		c.ghost = here || x.Op == "unfolding" && i == 0
+		kids = append(kids, c.expr(sc, a, nil))
+		c.ghost = here
+	}
 	if bad := feWorst(kids...); bad != nil {
 		return bad
 	}
@@ -840,6 +849,7 @@ func (c *feCheck) list(sc *feScope, list []ast.Stmt) bool {
 
 func (c *feCheck) statement(sc *feScope, s ast.Stmt) bool {
 	had := len(c.issues)
+	c.within[s] = c.ghost
 	ok := c.stmt(sc, s)
 	c.valid[s] = ok && had == len(c.issues)
 	return c.valid[s]

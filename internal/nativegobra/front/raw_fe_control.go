@@ -82,6 +82,7 @@ func (c *feCheck) resultTypes(sc *feScope) []*feType {
 }
 
 func (c *feCheck) returns(sc *feScope, x *ast.ReturnStmt) bool {
+	c.inside[x] = sc.fn
 	want := c.resultTypes(sc)
 	var got []*feType
 	for i, e := range x.Results {

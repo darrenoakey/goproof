@@ -2,7 +2,6 @@ package front
 
 import (
 	"cmp"
-	"errors"
 	"go/ast"
 	"go/token"
 	"math/big"
@@ -46,6 +45,8 @@ type feCheck struct {
 	pkg     map[string]*feEntity
 	env     *feEnv
 	types   map[ast.Expr]*feType
+	within  map[ast.Node]bool // expressions, types and statements in ghost code
+	inside  map[*ast.ReturnStmt]*ast.FuncDecl
 	asType  map[ast.Expr]bool // expressions that were read as types
 	values  map[*feEntity]*big.Int
 	want    map[ast.Expr]*feType // see context
@@ -131,7 +132,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {
@@ -342,6 +343,9 @@ func (c *feCheck) collect() {
 // aliased is the type that an alias stands for.
 func (c *feCheck) aliased(n *feEntity) *feType {
 	if n.alias != nil && n.state == 0 {
+		old := c.ghost
+		c.ghost = n.ghost
+		defer func() { c.ghost = old }()
 		n.state = 1
 		n.typ = c.typ(&feScope{}, n.alias.Type)
 		n.state = 2
@@ -479,7 +483,7 @@ func (c *feCheck) signature(n *feEntity) *feType {
 			return nil
 		}
 		for _, f := range l.List {
-			ft := c.typ(&feScope{fn: n.fn}, f.Type)
+			ft := c.fieldType(&feScope{fn: n.fn}, f)
 			ok = ok && !feBad(ft)
 			for range max(1, len(f.Names)) {
 				out = append(out, ft)
@@ -499,7 +503,16 @@ func (c *feCheck) signature(n *feEntity) *feType {
 	return n.typ
 }
 
-// fields calls visit for every parameter of a list, named or not.
+// fieldType is the type of a parameter or field, which is ghost code if it is
+// declared ghost.
+func (c *feCheck) fieldType(sc *feScope, f *ast.Field) *feType {
+	old := c.ghost
+	c.ghost = old || c.f.ghost[f]
+	defer func() { c.ghost = old }()
+	return c.typ(sc, f.Type)
+}
+
+// feParams calls visit for every parameter of a list, named or not.
 func feParams(l *ast.FieldList, visit func(f *ast.Field, id *ast.Ident)) {
 	if l == nil {
 		return
@@ -525,7 +538,7 @@ func (c *feCheck) function(fn *ast.FuncDecl) {
 	declare := func(l *ast.FieldList, kind string) (count int) {
 		feParams(l, func(f *ast.Field, id *ast.Ident) {
 			count++
-			t := c.typ(sc, f.Type)
+			t := c.fieldType(sc, f)
 			ok = ok && !feBad(t)
 			if id != nil {
 				had := len(c.issues)
@@ -658,9 +671,10 @@ func (c *feCheck) assertion(e ast.Expr) bool {
 	return had == len(c.issues)
 }
 
+// err is nil if the file has no type error.
 func (c *feCheck) err() error {
 	if len(c.issues) == 0 {
-		return errors.New("no type error")
+		return nil
 	}
 	return &RawTypeErrors{issues: slices.Clone(c.issues)}
 }
