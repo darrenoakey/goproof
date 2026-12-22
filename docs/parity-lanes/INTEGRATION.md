@@ -137,7 +137,14 @@ site: `assignment_error`, `conditional_error`, `for_loop_error`, `assert_error`,
 one, as in the arguments of a call, the function is left undecided. A lane that
 runs a statement of its own sets `r.site` before it evaluates.
 
-## 7. Merging
+## 7. Recursion
+
+`Function.CycleRule` allows a function in a cycle of calls; its comment in
+`F/front.go` says what whoever sets it promises. The prover decides the cycle as a
+whole: no member is proved before all are. A cycle with one member without the
+mark is undecided. A pure function never gets the mark.
+
+## 8. Merging
 
 Lanes merge `native-parity-next` when they need an integrator change. The
 integrator merges a lane only after `review` has read it, except for interfaces

@@ -3,6 +3,7 @@ package nativegobra
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra/front"
@@ -83,6 +84,9 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 		}
 		early = &out
 	}
+	if cycle := p.cycle(name); len(cycle) != 0 {
+		return p.proveCycle(ctx, name, cycle)
+	}
 	for _, dep := range f.Dependencies {
 		out := p.prove(ctx, dep, active)
 		if out.Status != "proved" {
@@ -109,6 +113,79 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 		p.proved[name] = out
 	}
 	return out
+}
+
+// cycle lists the functions that name reaches and that reach name, in order of
+// their names. It is empty if there is none, not even name itself, or if one of
+// them has not the CycleRule: such a cycle is never proved.
+func (p *Prover) cycle(name string) []string {
+	reach := func(from string) map[string]bool {
+		seen, next := map[string]bool{}, []string{from}
+		for len(next) != 0 {
+			f := p.functions[next[0]]
+			next = next[1:]
+			for _, dep := range f.Dependencies {
+				if !seen[dep] {
+					seen[dep] = true
+					next = append(next, dep)
+				}
+			}
+		}
+		return seen
+	}
+	var out []string
+	for _, other := range slices.Sorted(maps.Keys(reach(name))) {
+		if other != name && !reach(other)[name] {
+			continue
+		}
+		if !p.functions[other].CycleRule || p.twice[other] {
+			return nil
+		}
+		out = append(out, other)
+	}
+	return out
+}
+
+// proveCycle decides name, a function of the cycle. If every body meets its
+// contract, assuming the contracts at its calls, then every call that returns
+// meets its contract. That holds for the cycle as a whole only, so no function
+// of it is proved, or remembered as proved, before all are.
+func (p *Prover) proveCycle(ctx context.Context, name string, cycle []string) Outcome {
+	own := proveBody(ctx, p.functions[name])
+	if own.Status != "proved" {
+		return own
+	}
+	blocked := func(by string, out Outcome) Outcome {
+		pos := out.Position
+		if !pos.IsValid() {
+			pos = p.functions[name].Position
+		}
+		return Outcome{Status: "unknown", Position: pos, BlockedBy: by, Callee: out.Callee,
+			Reason: fmt.Sprintf("dependency %s not proved (%s): %s", by, out.Status, out.Reason)}
+	}
+	bodies := map[string]Outcome{name: own}
+	for _, member := range cycle {
+		f := p.functions[member]
+		if member != name {
+			out := proveBody(ctx, f)
+			if out.Status != "proved" {
+				return blocked(member, out)
+			}
+			bodies[member] = out
+		}
+		for _, dep := range f.Dependencies {
+			if slices.Contains(cycle, dep) {
+				continue
+			}
+			if out := p.prove(ctx, dep, map[string]bool{}); out.Status != "proved" {
+				return blocked(dep, out)
+			}
+		}
+	}
+	for member, out := range bodies {
+		p.proved[member] = out
+	}
+	return own
 }
 
 // ownObligations discharges exactly the goals that belong to the caller,
