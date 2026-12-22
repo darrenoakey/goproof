@@ -10,6 +10,7 @@ package front
 
 import (
 	"context"
+	"go/token"
 	"math/big"
 	"testing"
 
@@ -42,7 +43,7 @@ func heapRefuted(t *testing.T, b *logic.Builder, facts []*logic.Term, goal *logi
 	}
 }
 
-func heapRat(n, d int64) *big.Rat { return big.NewRat(n, d) }
+func heapFrac(n, d int64) *big.Rat { return big.NewRat(n, d) }
 
 // heapCell is one int cell: a reference constant and its location.
 func heapCell(b *logic.Builder, name string) HeapLoc {
@@ -85,15 +86,15 @@ func TestHeapStoreExhaleIsOnePassByPosition(t *testing.T) {
 	b := logic.NewBuilder()
 	x := heapCell(b, "x")
 	s := HeapEmpty(b)
-	half, _ := HeapFraction(b, 1, 2, 0)
+	half, _ := HeapFraction(b, 1, 2, token.Position{})
 	var facts []*logic.Term
 	facts, s = heapInhale(t, facts, s, x, half, nil)
 	facts, s = heapInhale(t, facts, s, x, half, nil)
-	threeQuarters, _ := HeapFraction(b, 3, 4, 0)
+	threeQuarters, _ := HeapFraction(b, 3, 4, token.Position{})
 	facts, s = heapExhale(t, facts, s, x, threeQuarters)
 
 	// 1/4 is left, so 1/2 is more than is held: assert acc(x, 1/2) fails.
-	heapHolds(t, b, facts, b.Eq(s.Held(x).t, b.Rat(heapRat(1, 4))))
+	heapHolds(t, b, facts, b.Eq(s.Held(x).t, b.Rat(heapFrac(1, 4))))
 	heapRefuted(t, b, facts, b.Le(half.t, s.Held(x).t))
 }
 
@@ -105,7 +106,7 @@ func TestHeapStoreWriteUpdatesEveryChunkByTerm(t *testing.T) {
 	b := logic.NewBuilder()
 	x, y := heapCell(b, "x"), heapCell(b, "y")
 	s := HeapEmpty(b)
-	half, _ := HeapFraction(b, 1, 2, 0)
+	half, _ := HeapFraction(b, 1, 2, token.Position{})
 	var facts []*logic.Term
 	facts, s = heapInhale(t, facts, s, x, half, b.Const("vx", logic.IntSort()))
 	facts, s = heapInhale(t, facts, s, y, half, b.Const("vy", logic.IntSort()))
@@ -145,7 +146,7 @@ func TestHeapStoreSumRelatesOnlyPositiveOwnAmounts(t *testing.T) {
 	heapHolds(t, b, all, b.Eq(two, two))
 	heapRefuted(t, b, all, b.Eq(two, one))
 	// The frame's chunk is not readable: its own amount is 0.
-	heapHolds(t, b, all, b.Eq(frame.Held(x).t, b.Rat(heapRat(0, 1))))
+	heapHolds(t, b, all, b.Eq(frame.Held(x).t, b.Rat(heapFrac(0, 1))))
 	heapHolds(t, b, all, b.Eq(sum.Held(x).t, full.t))
 }
 
@@ -219,7 +220,7 @@ func TestHeapStoreNegativeAmountIsRefusedFirst(t *testing.T) {
 	x := heapCell(b, "x")
 	s := HeapEmpty(b)
 	facts, s := heapInhale(t, nil, s, x, mustFraction(b, 1, 2), nil)
-	pa, err := HeapOfTerm(b.Rat(heapRat(-1, 2)), 0)
+	pa, err := HeapOfTerm(b.Rat(heapFrac(-1, 2)), token.Position{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -277,19 +278,25 @@ func TestHeapStoreSliceElementsAreArrayElements(t *testing.T) {
 	b := logic.NewBuilder()
 	arr := HeapRef{t: b.Const("arr", heapRefSort())}
 	length := b.Int(2)
-	s1, ef1 := HeapElement(b, arr, b.Int(1), length, logic.IntSort(), 0)
+	s1, ef1 := HeapElement(b, arr, b.Int(1), length, logic.IntSort(), token.Position{})
 	// t := s[1:]: offset 1; t[0] is element offset + 0 of the same array.
-	t0, ef2 := HeapSliceElement(b, arr, b.Int(1), b.Int(0), length, logic.IntSort(), 0)
+	t0, ef2 := HeapSliceElement(b, arr, b.Int(1), b.Int(0), length, logic.IntSort(), token.Position{})
 	s := HeapEmpty(b)
-	v := b.Const("v", logic.IntSort())
-	facts, s := heapInhale(t, append(ef1, ef2...), s, s1, HeapFull(b), v)
+	facts, s := heapInhale(t, append(ef1, ef2...), s, s1, HeapFull(b), b.Int(3))
 	// One cell: the element of s and the element of t are the same reference.
 	heapHolds(t, b, facts, b.Eq(s1.Ref.t, t0.Ref.t))
-	// Writing t[0] = 5 changes the one cell, so the old value 3 is refuted.
+
+	// t[0] = 5 writes that one cell. Then Read s[1], with the facts it
+	// returns: the value is 5 (Holds) and it is not 3 (Counterexample).
 	var after []*logic.Term
 	after, s = heapWrite(t, nil, s, t0, b.Int(5))
-	heapHolds(t, b, after, b.Eq(s.Held(s1).t, HeapFull(b).t))
-	heapRefuted(t, b, after, b.Eq(b.Int(3), b.Int(5)))
+	v, readFacts, held, ok := s.Read(s1)
+	if !ok {
+		t.Fatal("a read of s[1] must be possible: it is held in full")
+	}
+	all := append(append(append([]*logic.Term{}, after...), held), readFacts...)
+	heapHolds(t, b, all, b.Eq(v, b.Int(5)))
+	heapRefuted(t, b, all, b.Eq(v, b.Int(3)))
 }
 
 // Nil arrays: for a == nil every element is nil, and the bounds facts do not
@@ -297,7 +304,7 @@ func TestHeapStoreSliceElementsAreArrayElements(t *testing.T) {
 func TestHeapStoreNilArrayHasNilElements(t *testing.T) {
 	b := logic.NewBuilder()
 	arr := HeapRef{t: HeapNilRef(b).t}
-	e, ef := HeapElement(b, arr, b.Int(0), b.Int(0), logic.IntSort(), 0)
+	e, ef := HeapElement(b, arr, b.Int(0), b.Int(0), logic.IntSort(), token.Position{})
 	// elem(nil, 0) == nil follows.
 	heapHolds(t, b, ef, b.Eq(e.Ref.t, HeapNilRef(b).t))
 	// The facts are consistent: false does not follow from them.
@@ -305,7 +312,7 @@ func TestHeapStoreNilArrayHasNilElements(t *testing.T) {
 }
 
 func mustFraction(b *logic.Builder, n, d int64) HeapAmount {
-	a, err := HeapFraction(b, n, d, 0)
+	a, err := HeapFraction(b, n, d, token.Position{})
 	if err != nil {
 		panic(err)
 	}
