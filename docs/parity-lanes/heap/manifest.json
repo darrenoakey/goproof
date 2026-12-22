@@ -275,46 +275,61 @@
   {
    "id": "control-alias-charge-once",
    "path": "controls/alias-charge-once.gobra",
-   "sha256": "02bc3a8cd0bf0d0fcba329719dd84601f34455f772a75fc26ac63964d74c4e4a",
+   "sha256": "f8a19d865e662d17708c28b2a0fb252b664cd66ec87889e18416a98ed35cadee",
    "rule": "s4 rule 3: charged per cell by term equality",
-   "expected": "client proves",
+   "expected": "client proves: the read through q at line 18 is allowed, also when p == q",
    "catches": "charging per name and reasoning per name",
+   "sites": {
+    "read through q": 18
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-alias-sum-write",
    "path": "controls/alias-sum-write.gobra",
-   "sha256": "9a4b6d334ec54e596d459b9f4debbdf6c4f9fbec0bf00e2874ca2ffc06c5442a",
+   "sha256": "dc3b4538286428c04acfcd37d6d429ba68e0c66e9756f617b2d7855019ce76ee",
    "rule": "s4 rule 3: held is a sum",
-   "expected": "write proves",
+   "expected": "write proves: *x = 1 at line 15 with acc(x,1/2) && acc(y,1/2) && x == y",
    "catches": "pairwise obligations per name",
+   "sites": {
+    "write": 15
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-alias-sum-write-noeq",
    "path": "controls/alias-sum-write-noeq.gobra",
-   "sha256": "b09c17967eab152b655265b6479f760954d4cb83be1de47299245a5a69895250",
+   "sha256": "3163c052cf437f5505d13cbf65ad9e50d77f2a80c462133526c27f25e68caaa5",
    "rule": "s4 rule 3: held is a sum",
-   "expected": "write refuted: assignment_error:permission_error at 8",
+   "expected": "write refuted at line 9: assignment_error:permission_error",
    "catches": "ignoring the equality fact",
+   "sites": {
+    "write": 9
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-nil-deref",
    "path": "controls/nil-deref.gobra",
-   "sha256": "6af34d078801f3cff7d83978f75815d9bc5dfd7a5d85b4763a71ecd20df84a1d",
+   "sha256": "a7be93a8e40ef71515e8d0e8aa6212e70c39403acb3a13c8b16f8e5ab36783ea",
    "rule": "s4 rule 2: nil is a permission failure [corrected]",
-   "expected": "read refuted: permission_error at 15",
+   "expected": "read refuted at line 17: permission_error",
    "catches": "a separate nil check, or reporting assertion_error",
+   "sites": {
+    "read": 17
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-charged-twice",
    "path": "controls/charged-twice.gobra",
-   "sha256": "fc29f5ce15a87c1e5230607e6cc91a82d67bcd180ed2ff93c95fd2a597f4bd35",
+   "sha256": "c1911e875d539ac1ac9b91569a8d5192c2349ccc2149982d29ecca810cc10b26",
    "rule": "s4 rule 4: working copy",
-   "expected": "client refuted: precondition_error:permission_error at 17",
+   "expected": "client refuted at line 13: precondition_error:permission_error",
    "catches": "re-reading the entry amount at each call",
+   "sites": {
+    "second take": 13
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
@@ -322,71 +337,100 @@
    "path": "controls/sum-above-full.gobra",
    "sha256": "4a8bfb92923d77f2bb154bc8c37472a72422adbaa15d19ebdb654ed7aa335437",
    "rule": "s8: inconsistent store",
-   "expected": "over unknown",
+   "expected": "over unknown; the assert is at line 16",
    "catches": "truncating each inhale at one",
+   "sites": {
+    "assert": 16
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-read-after-giveaway",
    "path": "controls/read-after-giveaway.gobra",
-   "sha256": "c105fad0c73b041f30acf0bd1ef394033008b4bc4aa5fcd12d4f34546b413683",
+   "sha256": "e26be20eb541c83a0e5bc17a0e9edabb76e154008597c1f3b809c6cc24285a0e",
    "rule": "s5: a value is not restored",
-   "expected": "line 14 holds; line 17 refuted: assert_error:permission_error",
+   "expected": "line 17 holds; line 19 refuted: assert_error:permission_error",
    "catches": "restoring a value when permission comes back",
+   "sites": {
+    "before": 17,
+    "after": 19
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-loop-without-frame",
    "path": "controls/loop-without-frame.gobra",
-   "sha256": "91d4c96fc04384075e4b354bfe0201c96d686fc6c958b97b08795dadea6e0fec",
+   "sha256": "b363294f61916756ecbb25961a44c08167768ac18a19987a918587bd42221956",
    "rule": "s6 step 2: body from invariants alone [corrected]",
-   "expected": "write refuted: assignment_error:permission_error at 13",
+   "expected": "write refuted at line 14: assignment_error:permission_error; the assert at line 16 is not reached",
    "catches": "giving the body the frame",
+   "sites": {
+    "write": 14,
+    "assert": 16
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-paths-not-joined",
    "path": "controls/paths-not-joined.gobra",
-   "sha256": "8de8dc24efdb3a76a9c04492d7ed14574b8eb7fbf4b5e08d93c79ca5b3168641",
+   "sha256": "2966dd7990a400df710e9834e8cda7deccd7aee2ddb5043e22741776c9997052",
    "rule": "s6: two paths are never added [corrected]",
-   "expected": "write refuted: assignment_error:permission_error at 11",
+   "expected": "write refuted at line 12: assignment_error:permission_error",
    "catches": "adding the two branch states",
+   "sites": {
+    "write": 12
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-frame-invariant-values",
    "path": "controls/frame-invariant-values.gobra",
-   "sha256": "f0c6ea4816e79326a585033446b5c9be2c9fab07cf91c3a3f73fde885dec5bfc",
+   "sha256": "0c1a1cab9aefa87b256abd2302f5a0bb12d478a905ed7fb0ee10b7469af188ce",
    "rule": "s3 values, s6 step 4 [corrected]",
-   "expected": "assert proves at 15",
+   "expected": "assert at line 18 proves",
    "catches": "forgetting the value when frame and invariant both hold",
+   "sites": {
+    "assert": 18
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-wildcard-from-h",
    "path": "controls/wildcard-from-h.gobra",
-   "sha256": "e2cafa260f781350c0fd2e3c62dbe8657dc2f979d286fcf62ed46a7aa127dad8",
+   "sha256": "45cfafa1cceb94b269fc0ae5310d3e36be8ed79eb01d201a9d6f1764c3ea1458",
    "rule": "s1, s4: 0 < c < h [corrected]",
-   "expected": "read allowed at 13; write refuted at 14; assert refuted at 15",
+   "expected": "read at line 12 allowed; write at line 13 refuted: assignment_error:permission_error; assert at line 14 refuted: assert_error:permission_error",
    "catches": "a wildcard with no upper bound, or a restored value",
+   "sites": {
+    "read": 12,
+    "write": 13,
+    "assert": 14
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-instance-args-equal",
    "path": "controls/instance-args-equal.gobra",
-   "sha256": "199e95ec472c6d9a60f255056f199079402bce1493d609a37132ca32fa798f8c",
+   "sha256": "c036b617e635a94fa935ca7b992836389a9e648b44edc12c0a4874bb0ad899e1",
    "rule": "s7: instances by argument equality [corrected]",
-   "expected": "unfold succeeds; write proves at 17",
+   "expected": "unfold at line 17 succeeds; write at line 18 proves",
    "catches": "syntactic instance keys",
+   "sites": {
+    "unfold": 17,
+    "write": 18
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   },
   {
    "id": "control-instance-args-notequal",
    "path": "controls/instance-args-notequal.gobra",
-   "sha256": "53f746c64034856d1ff39597648a89e2fcd65218f8f7307af1f2645e14c1a629",
+   "sha256": "9a68d477b0bc48083cc495f695817ea0406d723957efd85e0fb02feb8704f49b",
    "rule": "s7: instances by argument equality [corrected]",
-   "expected": "unfold refuted: unfold_error:permission_error at 15",
+   "expected": "unfold at line 12 refuted: unfold_error:permission_error",
    "catches": "ignoring which argument is held",
+   "sites": {
+    "unfold": 12
+   },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ]

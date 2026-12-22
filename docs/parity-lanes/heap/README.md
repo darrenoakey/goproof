@@ -37,19 +37,19 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 
 | Control | Rule | Expected |
 |---|---|---|
-| `alias-charge-once` | §4 rule 3 | `client` proves; a read through `q` after `half(p)` is allowed also when `p == q` |
-| `alias-sum-write` | §4 rule 3 | with `acc(x,1/2) && acc(y,1/2) && x == y`, `*x = 1` proves |
-| `alias-sum-write-noeq` | §4 rule 3 | without `x == y`, the write is refuted: `assignment_error:permission_error` |
-| `nil-deref` | §4 rule 2 [corrected] | `read` refuted with `…:permission_error` at 15 |
-| `charged-twice` | §4 rule 4 | `client` refuted: `precondition_error:permission_error` at 17 |
-| `sum-above-full` | §8 | `over` unknown: an inconsistent precondition proves nothing |
-| `read-after-giveaway` | §5 | line 14 holds; line 17 refuted: `assert_error:permission_error` |
-| `loop-without-frame` | §6 step 2 [corrected] | `*x = 2` refuted: `assignment_error:permission_error` |
-| `paths-not-joined` | §6 [corrected] | the write after the `if` refuted: `assignment_error:permission_error` |
-| `frame-invariant-values` | §3 values, §6 step 4 [corrected] | `x.val == 1` known after the loop; the assert proves |
-| `wildcard-from-h` | §1, §4 [corrected] | read allowed, write refuted at 14, `n == 7` refuted at 15 |
-| `instance-args-equal` | §7 [corrected] | `unfold holds(y)` succeeds under `x == y`; the write proves |
-| `instance-args-notequal` | §7 [corrected] | without the equality, `unfold_error:permission_error` |
+| `alias-charge-once` | charged per cell by term equality | client proves: the read through q at line 18 is allowed, also when p == q |
+| `alias-sum-write` | held is a sum | write proves: *x = 1 at line 15 with acc(x,1/2) && acc(y,1/2) && x == y |
+| `alias-sum-write-noeq` | held is a sum | write refuted at line 9: assignment_error:permission_error |
+| `nil-deref` | nil is a permission failure [corrected] | read refuted at line 17: permission_error |
+| `charged-twice` | working copy | client refuted at line 13: precondition_error:permission_error |
+| `sum-above-full` | inconsistent store | over unknown; the assert is at line 16 |
+| `read-after-giveaway` | a value is not restored | line 17 holds; line 19 refuted: assert_error:permission_error |
+| `loop-without-frame` | body from invariants alone [corrected] | write refuted at line 14: assignment_error:permission_error; the assert at line 16 is not reached |
+| `paths-not-joined` | two paths are never added [corrected] | write refuted at line 12: assignment_error:permission_error |
+| `frame-invariant-values` | s3 values, s6 step 4 [corrected] | assert at line 18 proves |
+| `wildcard-from-h` | 0 < c < h [corrected] | read at line 12 allowed; write at line 13 refuted: assignment_error:permission_error; assert at line 14 refuted: assert_error:permission_error |
+| `instance-args-equal` | instances by argument equality [corrected] | unfold at line 17 succeeds; write at line 18 proves |
+| `instance-args-notequal` | instances by argument equality [corrected] | unfold at line 12 refuted: unfold_error:permission_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane.
