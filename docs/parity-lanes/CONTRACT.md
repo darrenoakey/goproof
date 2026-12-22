@@ -41,9 +41,14 @@ use the lane's prefix, tests included. A lane also owns
 | integrator | control flow, scoping, packages, prover interface, decision receipts | everything else, including `F/raw_jump*.go`, `V/prove.go`, `go.mod`, `docs/parity-packages/**` |
 
 `frontend` keeps the parser, the checker's core (names, scopes, declarations,
-ghost code, specifications, literals, arithmetic, logic, assignment), pure functions, ADTs, domains, closures and their
-lowering. Typing of a Go type is `types`', its lowering `heap`'s where memory is
-involved. `inventory` also checks which registered keys are missing or taken twice (`keys.py`).
+ghost code, specifications, literals, arithmetic, logic, assignment), and calls,
+functions without a body, pure functions and methods with their lowering. Two parts
+moved, typing and lowering together: quantifiers, ADTs, `match` and domains to
+`solver` (new files `F/raw_th_*.go`, `V/raw_th_*`); closures, closure
+specifications, `assume`, `inhale`, `exhale`, `refute`, labelled `old`, `asserting`
+and `assert by` to `abstraction` (`F/raw_abs_*.go`). A core key that moves is removed
+by `frontend` when the new owner registers it. Typing of a Go type is `types`', its
+lowering `heap`'s where memory is involved. `inventory` also checks which registered keys are missing or taken twice (`keys.py`).
 
 A change needed in someone else's file is a request: write the exact hunk and
 the reason to `docs/parity-lanes/NAME/REQUESTS.md` and say so in the report.
