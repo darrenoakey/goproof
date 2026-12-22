@@ -578,6 +578,19 @@
     "unfold": 12
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-two-chunks-one-cell",
+   "path": "controls/two-chunks-one-cell.gobra",
+   "sha256": "d75fb1aeb999912819fc8671eb701025084593075a8782633e949d9bd47c208d",
+   "rule": "s4: removal is one pass by position (integrator review of the first store draft)",
+   "expected": "the exhale at line 13 succeeds and leaves 1/4; assert acc(x, 1/2) at line 14 is REFUTED: assert_error:permission_error",
+   "catches": "a store that matches two chunks by written location leaves 1/2 and proves the assert",
+   "sites": {
+    "exhale": 13,
+    "assert": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {

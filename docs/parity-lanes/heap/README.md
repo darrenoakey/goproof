@@ -84,7 +84,7 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `instance-args-notequal` | instances by argument equality [corrected] | unfold at line 12 refuted: unfold_error:permission_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
-store's rule and wait for that lane. `alias-write-then-false` is the program
+store's rule and wait for that lane. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program
 of `review/FINDINGS.md` F3: a false proof the first `RESOURCES.md` allowed.
 
 `nil-deref`'s id is this lane's claim, from `predicates/mpredicates-nil-receiver.gobra:35`
