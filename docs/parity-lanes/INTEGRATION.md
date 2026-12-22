@@ -100,8 +100,10 @@ The executor frames the stores, in `loop` and `framed`:
 A labelled jump or a `return` out of several loops gets back the frame of each.
 `return` is a jump to the target with `returns`, which gets the values of the
 operands: they are read inside the loop, before a frame comes back. A file with an
-early one gets there only through the shared checker. A `switch` adds a target with
-`breaks` only.
+early one gets there only through the shared checker.
+
+A `switch` adds no target. In Gobra an unlabelled `break` in a `switch` leaves the
+enclosing loop, where Go leaves the switch, so such a `break` is refused (`flow`).
 
 **Where Gobra and Go differ in the value of a return.** Gobra assigns the results
 one after the other, so with results `a, b` its `return b, a` gives `b` the new `a`.
