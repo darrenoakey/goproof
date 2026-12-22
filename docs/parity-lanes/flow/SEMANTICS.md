@@ -69,8 +69,10 @@ A function with `decreases` promises to return. At each call in it, before `requ
 (`S/plugin/standard/termination/transformation/MethodCheck.scala`), `function_termination_error` at the call unless:
 
 - a callee of the same cycle has a smaller measure: `e'` of the callee for the arguments, `e` of the caller *at
-  entry*, `e'1 < e1 && 0 <= e1 || e'1 == e1 && ..`. Equal tuples are not smaller, a tuple that ends sooner is
-  the greater. So a bare `decreases` always fails;
+  entry*, `e'1 < e1 && 0 <= e1 || e'1 == e1 && ..`. Gobra ends every tuple with one constant
+  (`translator/encodings/typeless/TerminationEncoding.scala:81`), and elements of different types never
+  compare. So equal tuples fail, a tuple and one that is a prefix of it fail in both directions, and a
+  bare `decreases` always fails;
 - any other callee has a `decreases`.
 
 Without `decreases` nothing is promised or checked. Measures with `if` or `_` are refused. In a function

@@ -1,0 +1,259 @@
+{
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "upstream_dir": "src/test/resources/regressions",
+ "cases": [
+  {
+   "file": "features/multi-assign.gobra",
+   "construct": "several assignments",
+   "sha256": "4c86dcf0b258b018399b412437c7f5df4169eeec94265fa15e24b838d0293cd3",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/no_semicolons/multi-assign.gobra",
+   "construct": "several assignments",
+   "sha256": "b9675debaafee596e1fd63b28a357952976f16165b3b2cc90877523d31b115eb",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/no_semicolons/examples/tour/Test1.gobra",
+   "construct": "several assignments",
+   "sha256": "43edf86f3a5abc2e2407396a5c4f203724445b9a7f8be239cfb36127b7a8f881",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "examples/switch.gobra",
+   "construct": "switch",
+   "sha256": "de5ad554e292530b0e59a526ddca9846abaad8e249d9a15003873aa8d75a9cc7",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "issues/000003.gobra",
+   "construct": "recursion",
+   "sha256": "71ad0691862728d0cdd51f8f675a2085a17d0e0ab9bfae795a83148aebf87e53",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "issues/000005.gobra",
+   "construct": "recursion",
+   "sha256": "09169e7d251c478a224d1c98448a1c8e477df666e6eae3ebf2743992a4f0cecc",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "examples/all_nearest_smaller_values.gobra",
+   "construct": "no function",
+   "sha256": "c0e7309d147eaad4f70b8e28c88084bd14c5b103972ab049414f121f92a4c951",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "issues/000025.gobra",
+   "construct": "no function",
+   "sha256": "59c7ea09741d05160771dd59e440805b116c99234ddb92c9dbd14f94b079b803",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "issues/000031.gobra",
+   "construct": "no function",
+   "sha256": "875acbbb0b48105ee1f2e478ebd434482ce59982b6518ddfc4193cc1d9eecb22",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/constant_import/bar/bar.gobra",
+   "construct": "no function",
+   "sha256": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/constant_import/bar2/bar2.gobra",
+   "construct": "no function",
+   "sha256": "1d5e1544dee90264397c4a6ec6f5ad4a5649930d3ab18741914e69d5b558f1e2",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/constant_import/bar3/bar3.gobra",
+   "construct": "no function",
+   "sha256": "d76114c596af572495e9d29679861e51601a2edbae98e9d2bbc64095a3600516",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/invalid_package_clause/invalid_package_clause1.gobra",
+   "construct": "no function",
+   "sha256": "df6349609197f02d0bcd449342ffccefd03952f4031028880b1a9984d7bccfd4",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/invalid_package_clause/invalid_package_clause2.gobra",
+   "construct": "no function",
+   "sha256": "cec74935883762351f69b6b1ec70a9ffa70257f907b586ede77416b2377a2e72",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/multi_import/bar/bar.gobra",
+   "construct": "no function",
+   "sha256": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/multi_import/foo/foo.gobra",
+   "construct": "no function",
+   "sha256": "81e803a9b18b9b65db7fc9b1ab396c7652579c8c7d0a649032214a2811f440ec",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/omitted_package_name/bar/bar.gobra",
+   "construct": "no function",
+   "sha256": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/omitted_package_name/lib/foo/foo.gobra",
+   "construct": "no function",
+   "sha256": "aab613b04055a74cac1deda62aa4eaf176688b6eafcec3ec3960cb942445aebd",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/unique_qualifiers/bar/bar.gobra",
+   "construct": "no function",
+   "sha256": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/import/cyclic_import/main.gobra",
+   "construct": "imports",
+   "sha256": "073eecff9178a5053bb3a18e04a5d3d80c8abcdc5594a06a082e4a902aff365a",
+   "include": [
+    "./"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 8,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/cyclic_import/foo/foo.gobra",
+   "construct": "imports",
+   "sha256": "3a2ea52c4a10d4c4407ab3484b1a54713fb0eaa167a745c6e34ec9da2b394e65",
+   "include": [
+    "../"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 8,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/cyclic_import/bar/bar.gobra",
+   "construct": "imports",
+   "sha256": "edcf4009788f17080dce8145807152f12444f3169b0e1769aac37fe7cd148445",
+   "include": [
+    "../"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 8,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/error_reporting_import/main.gobra",
+   "construct": "imports",
+   "sha256": "c56dc1c57d3d2c7bbedca85ed5267115ec11d1e76e1b27f4cfb3f9b4f673a8e1",
+   "include": [
+    "./"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 8,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/error_reporting_import/bar/bar.gobra",
+   "construct": "imports",
+   "sha256": "5a3442dcc2a0a5056e93fcd2f556cb2aa3a53661c29fc93cb8516feed2446cc5",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 8,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/import-fail1.gobra",
+   "construct": "imports",
+   "sha256": "0bd4ea047f563a45394f9964b5567443ba1d6909c20cba540a8904bfe257aeed",
+   "include": [],
+   "verdict": "parser-error",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "parser_error"
+    }
+   ]
+  },
+  {
+   "file": "features/import/import-fail3.gobra",
+   "construct": "imports",
+   "sha256": "2a321ad5f35a3d2e786fd6b7f90fd9a80e2188831c05218541cdc14832655eb9",
+   "include": [
+    "./"
+   ],
+   "verdict": "parser-error",
+   "sites": [
+    {
+     "line": 11,
+     "kind": "parser_error"
+    }
+   ]
+  }
+ ]
+}
