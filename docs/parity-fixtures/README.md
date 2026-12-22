@@ -11,7 +11,7 @@ CGO_ENABLED=0 GOWORK=off GOMAXPROCS=1 go build -p=1 -o /tmp/goproof-parity ./cmd
 CGO_ENABLED=0 GOWORK=off GOMAXPROCS=1 go test -p=1 ./cmd/goproof-parity
 ```
 
-The binary's exit codes are `0` only if every pinned case matched, `1` for a complete **report** with one or more non-matches, and `2` for an invalid pin, usage, or reporting error. The current corpus is expected to exit `1`; the Go tests check that failure and separately require supported controls to match. Don't coerce the executable into returning green in an acceptance gate. There is no case filtering or allowlist. JSON includes all rows, categories, reference evidence or adaptation expectations, actual native outcomes, status counts, and a `complete` flag. `-timeout` bounds each case independently (default 5s). The frontend is synchronous: if it returns after the deadline, the case is not accepted; the solver receives the deadline context.
+The binary's exit codes are `0` only if every pinned case matched, `1` for a complete **report** with one or more non-matches, and `2` for an invalid pin, usage, or reporting error. The current 25-row corpus exits `0`; the Go tests require every row and independent mismatch controls to agree. Passing this inventory is not full upstream conformance. Don't coerce the executable into returning green in an acceptance gate. There is no case filtering or allowlist. JSON includes all rows, categories, reference evidence or adaptation expectations, actual native outcomes, status counts, and a `complete` flag. `-timeout` bounds each case independently (default 5s). The frontend is synchronous: if it returns after the deadline, the case is not accepted; the solver receives the deadline context.
 
 ## What the rows mean
 
@@ -26,8 +26,7 @@ The binary's exit codes are `0` only if every pinned case matched, `1` for a com
 
 [`manifest.json`](manifest.json) fixes the denominator at 15 raw reference cases and ten native adaptations. It covers assertion/backend fixtures, constant and dynamic bitwise operators, shift preconditions, type rejection, compound assignments, 32- and 64-bit and intermediate overflow, heap/fractional permissions, loop invariants, quantifiers, modular call preconditions, and entry-state/defer. The raw rows retain the upstream feature categories even when the native tool cannot parse their syntax. Native subcases exercise scalar assertion and entry-state behavior and explicit widths; these are not coverage of backend selection, heap snapshots, or Gobra’s configurable integer model. In particular, the adaptation for constant `&` does not replace it with a folded literal to obtain a match.
 
-The current gate reports **23/25 matched**, **2 unknown**, and
-`complete=false`. Matches include ten adapted Go controls and the unchanged
+The current gate reports **25/25 matched** and `complete=true` for this inventory only. Matches include ten adapted Go controls and the unchanged
 `silicon.gobra` and `carbon.gobra` Boolean assertions and `overflow_int64.gobra`
 with `--overflow`. The numeric original matches all three pinned source
 diagnostics. The two constant-bitwise originals add seven proved functions
@@ -76,11 +75,12 @@ source diagnostics in `subexpression_overflow.gobra` and proves both safe
 original bodies.
 
 The [quantified record controls](raw-record-quantifiers.md) prove the
-original interval assertion but keep the original impossible universal
-precondition as a non-proof. That row is not counted as matched.
+original interval assertion and verify the impossible-entry method only
+conditionally, retaining both refutations.
 
-The [checked record methods](raw-checked-records.md) advance the `--int32`
-overflow fixture without counting its partial diagnostics as a match.
+The [checked record replay](record-replay.md) reproduces all ten pinned
+`--int32` diagnostics and retains the modular caller and abstract loop
+evidence separately from ordinary proof and execution counterexamples.
 
 The raw entry reads the already pinned `.gobra` bytes directly. It supports
 selected scalar functions and direct local calls, single-line contracts and

@@ -94,6 +94,14 @@ func proveLinearEntry(ctx context.Context, f front.Function, boundary Outcome, c
 		if err := replayWithMath(f, g, values, true, mathValues); err != nil {
 			return unknown(fmt.Errorf("independent exact model replay: %w", err))
 		}
+		// A refuted Gobra loop-head obligation of a raw checked loop. Only a
+		// goal stamped in the loop body with an overflow reason qualifies;
+		// the loop's exit path shares the guard term and never does.
+		if g.LoopHeadCut && g.Abstract && strings.HasPrefix(g.Reason, "integer overflow:") {
+			if out, ok := loopHeadOutcome(f, g, values); ok {
+				return out
+			}
+		}
 		if f.Heap != nil && f.Heap.Mathematical {
 			model, err := heapWitnessWithMath(f.Heap, values, mathValues)
 			if err != nil {

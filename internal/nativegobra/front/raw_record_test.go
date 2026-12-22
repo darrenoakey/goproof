@@ -55,17 +55,15 @@ func TestRawCheckedRecordPinnedOverflowInt32(t *testing.T) {
 			if r.Status != "counterexample" || !strings.HasPrefix(r.Reason, "integer overflow") {
 				t.Errorf("%s: want concrete overflow counterexample, got %+v", fn.Name, r)
 			}
-		case "rect.smallerArea", "whileCheck":
+		case "rect.smallerArea":
 			// Honest non-proof receipts. smallerArea is checked modularly
 			// against rect.area's declared (empty) contract: none of its own
 			// goals contains a callee body term, and every one is proved.
 			// It is still not proved, because the rect.area body fails; it
 			// is blocked on that dependency and is never a counterexample of
-			// its own. No diagnostic is pinned for 70-72, exactly as
-			// upstream reports none. whileCheck's failing obligation is its
-			// loop guard under an unconstrained head: a non-proof.
+			// its own. No diagnostic is pinned for 70-72, as upstream reports none.
 			if r.Status != "unknown" {
-				t.Errorf("%s: want unknown (blocked/abstract), got %+v", fn.Name, r)
+				t.Errorf("%s: want unknown (blocked), got %+v", fn.Name, r)
 			}
 			if fn.Name == "rect.smallerArea" {
 				area := pr.Prove(context.Background(), "rect.area")
@@ -79,6 +77,20 @@ func TestRawCheckedRecordPinnedOverflowInt32(t *testing.T) {
 				if len(r.Parameters) != 0 || len(r.AbstractModel) != 0 {
 					t.Errorf("a blocked caller must carry no witness of its own: %+v", r)
 				}
+			}
+		case "whileCheck":
+			// The pinned OverflowChecksTransform hoists the condition's
+			// overflow check before the loop and checks the body for an
+			// arbitrary head under the condition in unbounded arithmetic. The
+			// pinned diagnostic is therefore the body site 89:3, refuted at the
+			// replayed head MaxInt32. Go wraps the condition and leaves the loop
+			// before the body runs, so it is a Gobra loop-head obligation, never
+			// a Go execution or a source parameter.
+			if r.Status != "abstract-counterexample" || r.Position.Line != 89 || r.Position.Column != 3 || r.Reason != "integer overflow: add" {
+				t.Errorf("whileCheck: want pinned loop-head refutation at 89:3, got %+v", r)
+			}
+			if r.AbstractModelKind != nativegobra.CheckedLoopHeadKind || len(r.Parameters) != 0 || len(r.AbstractModel) != 1 || r.AbstractModel[0].Name != "x#1" || r.AbstractModel[0].Value != "2147483647" {
+				t.Errorf("whileCheck: want the replayed head MaxInt32 as the only witness: %+v", r)
 			}
 		case "methodCallMayOverflow":
 			// A concrete counterexample of the caller's own argument
@@ -143,7 +155,7 @@ func TestRawCheckedRecordGuarded(t *testing.T) {
 		// The caller's own argument obligation is its concrete counterexample
 		// even though the callee body also fails.
 		{"caller own obligation before failing callee", rawRecordPrelude + "func (b box) sum() int {\n\treturn b.w + b.h\n}\nfunc build(n int) int {\n\treturn box{w: 2 * n, h: 0}.sum()\n}", "build", "counterexample", "integer overflow: mul"},
-		{"loop body obligation is abstract", "package inventory\nfunc f(x int) {\n\tx = 0\n\tfor x + 1 > 0 {\n\t\tx += 1\n\t}\n}", "f", "unknown", "not proved from the loop invariants"},
+		{"raw loop body is an abstract head refutation", "package inventory\nfunc f(x int) {\n\tx = 0\n\tfor x + 1 > 0 {\n\t\tx += 1\n\t}\n}", "f", "abstract-counterexample", "integer overflow: add"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.verdict == "" {

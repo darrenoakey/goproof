@@ -1,4 +1,4 @@
-# Remaining record replay boundaries
+# Pinned record replay and broader acceptance
 
 Replay the frozen inventory from the native development worktree:
 
@@ -7,8 +7,9 @@ CGO_ENABLED=0 GOWORK=off GOMAXPROCS=1 ./scripts/check-native-development.sh --st
 ```
 
 The script checks both Go modules and runs the strict native verifier with an
-empty `PATH`. Exit 1 remains correct for a matrix with any non-match. Neither
-fixture bytes, recorded flags, expected sites, nor match policy change here.
+empty `PATH`. Exit 0 now covers this 25-row inventory; a non-match still makes the runner
+exit 1. Frozen fixture bytes, flags, and expected sites remain identical.
+The raw oracle comparison distinguishes conditional and abstract judgments.
 The pinned comparison uses upstream expected outcomes and the historical
 pinned overflow transcript, not a newly run JVM.
 
@@ -21,8 +22,7 @@ and checks its integer subexpressions. The [literal desugaring](https://github.c
 attaches the literal-value metadata to `StructLit`. Native checked aggregate
 arguments now use that source anchor: `103:20` is the opening brace, not the
 type name at `103:16` or the multiplication at `103:29`. The witness remains a failing multiplication.
-Local literals and non-overflow checks are not relocated. Nine of ten
-pinned overflow diagnostics now match.
+Local literals and non-overflow checks are not relocated. All ten pinned overflow diagnostics now match.
 
 - **`rect.smallerArea`**: the checked raw caller is verified under the declared
   (here empty) contracts of its calls. It does not substitute unchecked
@@ -57,3 +57,15 @@ theory for these linear formulas.
 The 25 fixtures remain a pinned, narrow compatibility gate, not full upstream
 conformance. Broader source forms, methods/loops beyond the scoped rules, quantitative
 permissions, solver theories, and wrapper conformance remain separate gates.
+
+## Next upstream acceptance gate (open)
+
+Add a second, separately pinned ordinary-functional corpus instead of
+editing the existing 25 rows. Begin with supported/unsupported pairs for
+array index obligations (symbolic indices, with and without proven bounds)
+and raw checked loops with explicit invariants and early exits. For each
+case pin its upstream source, flags and positive or negative oracle before
+claiming acceptance; retain exact locations and witness/feasibility labels.
+Then extend permissions and quantifiers beyond the narrow current rules and
+check the standalone wrapper on selected functional cases. No full upstream
+suite or backend-equivalence claim follows from this first matrix.

@@ -171,6 +171,18 @@ func (l *lowerer) loop(x *ast.ForStmt, s state) ([]state, error) {
 		}
 	}
 
+	// Raw checked mode places the guard's overflow obligations exactly as the
+	// pinned Gobra OverflowChecksTransform does (While case, lines 92-96):
+	// the condition's bounds Assert is hoisted OUT of the While, onto the
+	// pre-loop state, and the While itself receives the raw condition with no
+	// head check. Native/ordinary Go loops keep the generic cut, which checks
+	// the wrapped guard on the arbitrary head.
+	if l.rawChecked && x.Cond != nil {
+		if err := l.checkedGuardBeforeLoop(x.Cond, s); err != nil {
+			return nil, err
+		}
+	}
+
 	head := state{path: s.path, values: maps.Clone(s.values)}
 	havocked := make(map[types.Object]bool)
 	for _, v := range assignedIn(l.info, x) {
@@ -201,12 +213,33 @@ func (l *lowerer) loop(x *ast.ForStmt, s state) ([]state, error) {
 	cond := truth(true)
 	if x.Cond != nil {
 		var err error
-		if cond, err = l.evaluation(head).expr(x.Cond, head.path); err != nil {
+		if l.rawChecked {
+			// Gobra's While tests an unbounded (mathematical) condition on the
+			// cut head. The body path therefore assumes the Exact guard, so a
+			// head such as MaxInt32 satisfies x+1 > 0 and the body obligation is
+			// reachable exactly as upstream. No overflow goal is recorded here.
+			cond, err = l.mathematicalGuard(x.Cond, head)
+		} else {
+			cond, err = l.evaluation(head).expr(x.Cond, head.path)
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
 
 	body := state{path: and(head.path, cond), values: maps.Clone(head.values)}
+	// Gobra's transform places the body's overflow Asserts inside the While,
+	// under invariant && cond for an arbitrary head. When the guard holds
+	// exact arithmetic, every goal recorded in the body (and post statement)
+	// is such a loop-head obligation; stamp it here, at creation, so an
+	// after-loop goal that merely mentions the same guard term on the exit
+	// path is never mistaken for one. Saved and restored explicitly so
+	// nested loops each restore the enclosing loop's state.
+	savedCut := l.headCut
+	if l.rawChecked && x.Cond != nil && holdsExactArithmetic(cond) {
+		l.headCut = true
+	}
+	defer func() { l.headCut = savedCut }()
 	var measure *Expr
 	if spec.decreases != nil {
 		var err error
@@ -229,6 +262,10 @@ func (l *lowerer) loop(x *ast.ForStmt, s state) ([]state, error) {
 		}
 		ends = next
 	}
+	// The body and post statement are lowered; nothing after this is a
+	// Gobra body Assert of this loop. Restore the enclosing state now so the
+	// invariant preservation and measure goals below are not stamped.
+	l.headCut = savedCut
 	for _, e := range ends {
 		// Fail closed if the lowered iteration changed a variable that was
 		// not havocked: the head state would then be unsound.

@@ -51,6 +51,10 @@ type lowerer struct {
 	// mathematical lowers executable integers as unbounded (Viper Int)
 	// values with exact arithmetic and no overflow obligations.
 	mathematical bool
+	// headCut is set while lowering the body and post statement of a raw
+	// checked loop whose guard holds exact arithmetic; goals recorded then are
+	// Gobra loop-head obligations.
+	headCut bool
 }
 
 func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asserts map[*ast.EmptyStmt]clause, loops map[*ast.ForStmt]loopSpec, intWidth int) (Function, error) {
@@ -197,6 +201,9 @@ func (l *lowerer) goal(path *Expr, goal Goal) error {
 	}
 	goal.Condition = implies(path, goal.Condition)
 	goal.Abstract = l.dependsOnHavoc(goal.Condition)
+	// Stamp loop-head provenance where the goal is created (raw checked loop
+	// body/post only); it is never inferred from terms the exit path shares.
+	goal.LoopHeadCut = l.headCut
 	l.function.Goals = append(l.function.Goals, goal)
 	return nil
 }

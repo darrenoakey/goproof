@@ -28,8 +28,8 @@ vacuously if a callee's declared `ensures` is inconsistent, which the
 callee's own postcondition proof reports. Replay of this evidence in the
 comparator is a separate change; until then the fixture stays unmatched.
 
-The original `overflow_int32.gobra` lowers. Nine of its ten pinned overflow
-sites now agree, including `rect.area` at `62:9`, `rect.perim` at `67:9`, and
-the composite argument at `103:20`. The verifier still does not count the
-whole fixture as matched. The [replay follow-up](record-replay.md) documents
-the two non-proofs and upstream-vs-native distinction.
+The original `overflow_int32.gobra` matches all ten checked diagnostics,
+including the aggregate brace at `103:20` and the abstract body refutation
+at `89:3`. The modular `rect.smallerArea` caller retains separately checked
+contract evidence, not an unconditional proof of its invalid callee. See
+[replay semantics](record-replay.md).

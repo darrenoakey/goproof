@@ -82,7 +82,17 @@ type Goal struct {
 	// whose names contain '#'). A falsifying model may be an unreachable
 	// state admitted by a weak invariant, not a source-level execution.
 	Abstract bool
-	Callee   string // Set for a call-site requires goal.
+	// LoopHeadCut marks a goal recorded in the body or post statement of a
+	// raw checked loop, i.e. one of the overflow Asserts the pinned Gobra
+	// OverflowChecksTransform generates inside its While, checked for an
+	// arbitrary head under the mathematical guard. It is stamped where the
+	// goal is created, never inferred from terms the loop's exit path also
+	// mentions. Its refutation is a replayed Gobra loop-head obligation: the
+	// head value is reported in AbstractModel, never as a source parameter,
+	// because Go wraps the guard and leaves the loop before the body runs.
+	// Abstract is also set.
+	LoopHeadCut bool
+	Callee      string // Set for a call-site requires goal.
 }
 
 // Inputs lists the parameters, then any fresh loop-head values; the latter
@@ -109,7 +119,14 @@ type Function struct {
 	HasModularMethods bool
 
 	ExactCallContracts bool // Requires exact evaluation of instantiated clauses.
-	Mathematical       bool // Unchecked Gobra int as Viper Int; exact backend only, no Go overflow guarantee.
+	// HasCheckedLoopCut: some goal's path assumes a raw checked loop's
+	// mathematical guard (CutGuard). The finite bit-vector backend wraps that
+	// arithmetic and would prove the guarded body goals vacuously, so the
+	// function must be checked by the exact backend, which alone can refute
+	// them. A cut failure there is a Gobra loop-head obligation, never a Go
+	// execution witness: report it with AbstractModelKind gobra-checked-loop-head.
+	HasCheckedLoopCut bool
+	Mathematical      bool // Unchecked Gobra int as Viper Int; exact backend only, no Go overflow guarantee.
 }
 
 type Program struct {

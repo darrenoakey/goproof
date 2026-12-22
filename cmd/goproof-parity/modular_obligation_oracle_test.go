@@ -1,8 +1,9 @@
 package main
 
 import (
-	"github.com/darrenoakey/goproof/internal/nativegobra"
 	"testing"
+
+	"github.com/darrenoakey/goproof/internal/nativegobra"
 )
 
 func TestModularCallerRequiresItsOwnProofAndExactCalleeFailure(t *testing.T) {

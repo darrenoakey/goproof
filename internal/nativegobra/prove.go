@@ -93,6 +93,11 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	if f.ExactCallContracts {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in a call contract"), f.Position))
 	}
+	// A raw checked loop's mathematical guard wraps in the finite model; only
+	// the exact backend can check the body obligations under it.
+	if f.HasCheckedLoopCut {
+		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in a checked loop head"), f.Position))
+	}
 	if front.HasExactTerms(f.Assumptions) {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("unbounded arithmetic in requires"), f.Position))
 	}
