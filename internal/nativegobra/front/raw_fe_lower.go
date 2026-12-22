@@ -554,6 +554,21 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 	return false
 }
 
+// refutes has every refute statement of a body, also where no path leads.
+func (l feLowered) refutes(fn *ast.FuncDecl) (out []token.Position) {
+	if fn.Body == nil {
+		return nil
+	}
+	l.c.f.feWalk(fn.Body, func(n ast.Node) bool {
+		if x, ok := n.(*feStmt); ok && x.Op == "refute" {
+			out = append(out, l.c.f.at(x.Pos()))
+		}
+		f, ok := n.(*feForm)
+		return !ok || f.Op != "func"
+	})
+	return out
+}
+
 // writes is complete or not known. A call of a declared function cannot reach a
 // variable of its caller; one of a closure can.
 func (l feLowered) writes(n ast.Node) (names []string, known bool) {

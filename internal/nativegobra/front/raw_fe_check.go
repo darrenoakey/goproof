@@ -42,31 +42,32 @@ type feEnv struct {
 }
 
 type feCheck struct {
-	f       *feFile
-	pkg     map[string]*feEntity
-	env     *feEnv
-	types   map[ast.Expr]*feType
-	within  map[ast.Node]bool // expressions, types and statements in ghost code
-	inside  map[*ast.ReturnStmt]*ast.FuncDecl
-	asType  map[ast.Expr]bool     // expressions that were read as types
-	covered map[ast.Node][]string // see covers
-	data    map[string]any        // of each lane
-	meaning map[ast.Node]any      // see record
-	values  map[*feEntity]*big.Int
-	want    map[ast.Expr]*feType // see context
-	pending string               // the label of the statement that comes next
-	uses    map[*ast.Ident]*feEntity
-	valid   map[ast.Node]bool // of every node that is not an expression
-	methods map[*feDecl]map[string]*feEntity
-	labels  map[string]int
-	loops   []string // labels of the enclosing loops, innermost last
-	issues  []RawTypeDiagnostic
-	refused error
-	ghost   bool // inside ghost code
-	pre     bool // inside a precondition
-	inConst bool
-	iota    int
-	locals  map[*ast.FuncDecl][]*feEntity
+	f        *feFile
+	pkg      map[string]*feEntity
+	env      *feEnv
+	types    map[ast.Expr]*feType
+	within   map[ast.Node]bool // expressions, types and statements in ghost code
+	inside   map[*ast.ReturnStmt]*ast.FuncDecl
+	asType   map[ast.Expr]bool       // expressions that were read as types
+	promoted map[*ast.Ident][]string // the embedded fields that lead to a selected method
+	covered  map[ast.Node][]string   // see covers
+	data     map[string]any          // of each lane
+	meaning  map[ast.Node]any        // see record
+	values   map[*feEntity]*big.Int
+	want     map[ast.Expr]*feType // see context
+	pending  string               // the label of the statement that comes next
+	uses     map[*ast.Ident]*feEntity
+	valid    map[ast.Node]bool // of every node that is not an expression
+	methods  map[*feDecl]map[string]*feEntity
+	labels   map[string]int
+	loops    []string // labels of the enclosing loops, innermost last
+	issues   []RawTypeDiagnostic
+	refused  error
+	ghost    bool // inside ghost code
+	pre      bool // inside a precondition
+	inConst  bool
+	iota     int
+	locals   map[*ast.FuncDecl][]*feEntity
 }
 
 // report records a type error of Gobra's at its site.
@@ -136,7 +137,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {

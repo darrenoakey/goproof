@@ -217,18 +217,32 @@ func (c *feCheck) fieldOf(t *feType, name string) (feFieldType, bool) {
 	return feFieldType{}, false
 }
 
-// member finds a method declared on a named type or on a pointer to it.
+// member finds a method of a named type or of a pointer to it.
 func (c *feCheck) member(t *feType, name string) *feEntity {
-	if t = feSingle(t); t == nil {
-		return nil
+	n, _ := c.method(t, name)
+	return n
+}
+
+// method is member with the embedded fields that lead to the method.
+func (c *feCheck) method(t *feType, name string) (n *feEntity, path []string) {
+	if t = feSingle(t); feBad(t) {
+		return nil, nil
 	}
 	if feIsPointer(t) {
 		t = t.Elem
 	}
 	if t.Kind != "named" {
-		return nil
+		return nil, nil
 	}
-	return c.methods[t.Decl][name]
+	if n = c.methods[t.Decl][name]; n != nil {
+		return n, nil
+	}
+	feEach(func(h *feTyping) {
+		if n == nil && h.Member != nil {
+			n, path = h.Member(c, t, name)
+		}
+	})
+	return n, path
 }
 
 // isType reports whether an expression in the place of an operand is a type.
@@ -524,23 +538,32 @@ func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
 	if t := ask(base); t != nil {
 		return t
 	}
-	if f := feExprs["sel"]; f != nil { // a lane may take members over
-		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
-	}
-	if m := c.member(base, x.Sel.Name); m != nil {
+	if m, path := c.method(base, x.Sel.Name); m != nil {
 		t := c.signature(m)
-		_, pointer := feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
+		_, wants := feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
+		has := feIsPointer(feSingle(base))
 		switch {
-		case !pointer && feIsPointer(feSingle(base)) || feIsPointer(feSingle(base)) && c.shared(x.X):
+		case len(path) != 0 && wants != (has || c.shared(x.X)):
+			c.refuse(x.Pos(), "this way to call a method of an embedded field")
+			return feUnknown
+		case len(path) != 0:
+		case has && (!wants || c.shared(x.X)):
 			c.refuse(x.Pos(), "this way to call a method on a pointer")
 			return feUnknown
-		case pointer && !feIsPointer(feSingle(base)) && !c.shared(x.X):
+		case wants && !has && !c.shared(x.X):
 			c.report(x.Sel.Pos(), "%s requires a shared receiver", x.Sel.Name)
 			return feInvalid
 		}
 		c.uses[x.Sel] = m
+		if len(path) != 0 {
+			c.promoted[x.Sel] = path
+		}
 		return t
 	}
+	if f := feExprs["sel"]; f != nil { // a lane may take members over
+		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
+	}
+
 	if f, ok := c.fieldOf(base, x.Sel.Name); ok {
 		c.uses[x.Sel] = &feEntity{kind: "field", id: x.Sel, typ: f.Type, ghost: f.Ghost}
 		return f.Type

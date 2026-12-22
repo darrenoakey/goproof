@@ -28,6 +28,10 @@ type feTyping struct {
 	// a type.
 	Select  func(c *feCheck, sc *feScope, x *ast.SelectorExpr, base *feType) *feType
 	Literal func(c *feCheck, sc *feScope, x *ast.CompositeLit) *feType
+	// Member finds a method that a type has from an embedded field, with the names
+	// of the fields that lead to it. It is asked if a named type, given without a
+	// pointer, declares no method of that name itself. nil if there is none.
+	Member func(c *feCheck, t *feType, name string) (method *feEntity, path []string)
 }
 
 // feHooks are the lanes in the order in which they registered.
