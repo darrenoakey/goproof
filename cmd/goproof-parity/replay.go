@@ -218,7 +218,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if (want.Kind != "assert_error:assertion_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error") || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "assert_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error") || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -230,7 +230,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		idx := -1
 		if (got.Verdict == counterexample || got.Verdict == abstractCounterexample) && got.Position.validFor(f.Path) {
 			for i, want := range remaining {
-				if referenceDiagnostic(r, got) == want.Kind && want.Line == got.Position.Line &&
+				if referenceKindMatches(want.Kind, referenceDiagnostic(r, got)) && want.Line == got.Position.Line &&
 					(want.Column == 0 || want.Column == got.Position.Column) &&
 					(idx < 0 || want.Column != 0) {
 					idx = i
@@ -365,6 +365,13 @@ func supportedReferenceFlags(flags []string) bool {
 // not an actual Go execution. This mapping is confined to the raw pinned
 // --overflow oracle; the exact source site and multiplicity are still
 // compared by compareReference. Other abstract results are not upgraded.
+// Some pinned upstream regression annotations specify only the top-level
+// assertion ID. Accept that spelling only for the specific plain assertion
+// failure this frontend actually emitted, never a permission or call error.
+func referenceKindMatches(want, got string) bool {
+	return want == got || want == "assert_error" && got == "assert_error:assertion_error"
+}
+
 func referenceDiagnostic(r *reference, got functionResult) string {
 	if got.Verdict == abstractCounterexample && got.AbstractModelKind == "gobra-checked-loop-head" {
 		if !slices.Contains(r.Flags, "--overflow") || len(got.Parameters) != 0 || len(got.AbstractModel) == 0 || got.Callee != "" || !strings.HasPrefix(got.Reason, "integer overflow:") {

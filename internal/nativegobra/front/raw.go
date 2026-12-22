@@ -362,6 +362,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}
 		default:
+			if !checkedInteger && !mode.heap && !mode.ghostLoop.active && !mode.opaque && (t.tok == token.FOR || t.tok == token.BREAK || t.tok == token.CONTINUE) {
+				continue
+			}
 			if mode.ghostLoop.active && rawGhostLoopExecutableToken(t) {
 				continue
 			}
@@ -598,7 +601,15 @@ func validateGobraAST(fset *token.FileSet, file *ast.File, assertions map[int]sp
 			if name.Name == "true" || name.Name == "false" || (!checkedInteger && gobraScalarType(name.Name, true)) {
 				fail(x, "unsupported raw Gobra call")
 			}
-		case *ast.CompositeLit, *ast.SelectorExpr, *ast.ForStmt, *ast.KeyValueExpr:
+		case *ast.ForStmt:
+			if !checkedInteger && rawStatelessTransfer(x) == token.ILLEGAL {
+				fail(x, "raw Boolean loop requires one unlabeled break or continue and no initializer or post statement")
+			}
+		case *ast.BranchStmt:
+			if checkedInteger || x.Label != nil || (x.Tok != token.BREAK && x.Tok != token.CONTINUE) {
+				fail(x, "unsupported raw control transfer")
+			}
+		case *ast.CompositeLit, *ast.SelectorExpr, *ast.KeyValueExpr:
 			if !checkedInteger {
 				fail(x, "record literals, field selection and for statements require checked raw source")
 			}

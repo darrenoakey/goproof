@@ -24,9 +24,10 @@ type state struct {
 }
 
 type lowerer struct {
-	rawChecked   bool
-	arrays       map[types.Object][]*Expr
-	inlineActive map[*types.Func]bool
+	rawChecked        bool
+	rawBooleanControl bool
+	arrays            map[types.Object][]*Expr
+	inlineActive      map[*types.Func]bool
 	// records maps a record variable to its per-field terms.
 	records  map[types.Object]map[types.Object]*Expr
 	intWidth int
@@ -85,6 +86,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	d := calls.defs[obj]
 	raw := d.raw
 	l.rawChecked = raw != nil && raw.checkedInteger
+	l.rawBooleanControl = raw != nil && !raw.checkedInteger && !raw.mathematical
 	l.mathematical = raw != nil && raw.mathematical
 	l.function.Mathematical = l.mathematical
 	if raw != nil {
@@ -331,6 +333,9 @@ func (l *lowerer) statement(stmt ast.Stmt, s state) ([]state, error) {
 	case *ast.ReturnStmt:
 		return nil, l.returnStmt(x, s)
 	case *ast.ForStmt:
+		if l.rawBooleanControl {
+			return l.statelessTransferLoop(x, s)
+		}
 		return l.loop(x, s)
 	case *ast.AssignStmt:
 		if err := l.assign(x, &s); err != nil {
