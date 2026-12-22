@@ -17,6 +17,7 @@ func TestRawMathematicalArraySymbolicReadControls(t *testing.T) {
 		{"lower bound obligation", "i int", "i == -1", "n := ([2]int{6,9})[i]; return n", "true", "counterexample", "negative index", "-1"},
 		{"upper bound obligation", "i int", "i >= 2", "n := ([2]int{6,9})[i]; return n", "true", "counterexample", "index exceeds length", "2"},
 		{"read-only array parameter", "a [2]int, i int", "0 <= i && i < 2", "return a[i]", "true", "proved", "verification", ""},
+		{"guarded by the real array length", "a [2]int, i int", "0 <= i && i < len(a)", "return a[i]", "len(a) == 2", "proved", "verification", ""},
 		{"parameter selected cell remains arbitrary", "a [2]int, i int", "i == 1", "return a[i]", "r == 0", "counterexample", "postcondition", "1"},
 		{"short-circuit RHS stays guarded", "a [2]int, i int", "i >= 2", "r = 0; if i < 2 && a[i] > 1 { r = 1 }; return", "r == 0", "proved", "verification", ""},
 	} {

@@ -299,6 +299,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
 				x := ts[j]
 				allowed := gobraTermToken(x, checkedInteger || mode.mathArray, hasConst || mode.opaque)
+				if mode.mathArray && x.tok == token.IDENT && x.lit == "len" {
+					allowed = true
+				}
 				if mode.heap && !isAssert {
 					allowed = rawHeapContractToken(x, t.lit)
 				}
@@ -369,6 +372,9 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			token.LAND, token.LOR, token.EOF:
 		case token.IDENT:
 			heapNil := mode.heap && t.lit == "nil"
+			if mode.mathArray && t.lit == "len" {
+				continue
+			}
 			if t.lit != "true" && t.lit != "false" && !gobraIdentifier(t.lit) && !heapNil {
 				return nil, nil, nil, unsupported(t.pos, "unsupported Gobra identifier %q", t.lit)
 			}

@@ -59,7 +59,11 @@ func prepareRawArrayMath(fset *token.FileSet, file *ast.File) (func(), error) {
 				return false
 			}
 			switch x := n.(type) {
-			case *ast.CallExpr, *ast.ForStmt, *ast.DeferStmt, *ast.SelectorExpr:
+			case *ast.CallExpr:
+				if !rawFixedArrayLenSyntax(x) {
+					err = unsupported(pos(x.Pos()), "effectful constructs are unsupported in raw mathematical array reads")
+				}
+			case *ast.ForStmt, *ast.DeferStmt, *ast.SelectorExpr:
 				err = unsupported(pos(n.Pos()), "effectful constructs are unsupported in raw mathematical array reads")
 			case *ast.ArrayType:
 				item, ok := x.Elt.(*ast.Ident)
@@ -152,5 +156,29 @@ func (ev evaluation) indexMathematicalArray(x *ast.IndexExpr, path *Expr) (*Expr
 	}
 	v := term("array-select", i.shape(), append([]*Expr{i}, cells...)...)
 	v.Exact = true
+	return v, nil
+}
+
+func rawFixedArrayLenSyntax(x *ast.CallExpr) bool {
+	id, ok := x.Fun.(*ast.Ident)
+	if !ok || id.Name != "len" || len(x.Args) != 1 || x.Ellipsis.IsValid() {
+		return false
+	}
+	_, ok = ast.Unparen(x.Args[0]).(*ast.Ident)
+	return ok
+}
+
+// Length of a by-value array parameter is its static type length. Require
+// the builtin and the actual input binding; a shadowing function or a
+// different len operand cannot introduce effects into a guard.
+func (ev evaluation) mathematicalArrayLen(x *ast.CallExpr) (*Expr, error) {
+	id := x.Fun.(*ast.Ident)
+	a := ast.Unparen(x.Args[0]).(*ast.Ident)
+	cells := ev.arrays[ev.info.Uses[a]]
+	if ev.info.Uses[id] != types.Universe.Lookup("len") || len(cells) == 0 {
+		return nil, unsupported(ev.position(x.Pos()), "raw mathematical len requires the builtin on a fixed array parameter")
+	}
+	v := term("const", shape{width: ev.intWidth, signed: true})
+	v.Bits = uint64(len(cells))
 	return v, nil
 }

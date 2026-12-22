@@ -134,6 +134,10 @@ var binaryOps = map[token.Token]string{
 // Ensure Go constant folding doesn't hide unsupported syntax. Untyped constant
 // intermediates legitimately use arbitrary precision until their final value.
 func validateConst(info *types.Info, e ast.Expr) error {
+	return validateConstWith(info, e, nil)
+}
+
+func validateConstWith(info *types.Info, e ast.Expr, staticCall func(*ast.CallExpr) bool) error {
 	switch x := e.(type) {
 	case *ast.BasicLit:
 		if x.Kind == token.INT || x.Kind == token.CHAR {
@@ -148,22 +152,25 @@ func validateConst(info *types.Info, e ast.Expr) error {
 			return nil
 		}
 	case *ast.ParenExpr:
-		return validateConst(info, x.X)
+		return validateConstWith(info, x.X, staticCall)
 	case *ast.UnaryExpr:
 		if x.Op == token.ADD || x.Op == token.SUB || x.Op == token.NOT || x.Op == token.XOR {
-			return validateConst(info, x.X)
+			return validateConstWith(info, x.X, staticCall)
 		}
 	case *ast.BinaryExpr:
 		if binaryOps[x.Op] != "" || constantBitwise(x.Op) {
-			if err := validateConst(info, x.X); err != nil {
+			if err := validateConstWith(info, x.X, staticCall); err != nil {
 				return err
 			}
-			return validateConst(info, x.Y)
+			return validateConstWith(info, x.Y, staticCall)
 		}
 	case *ast.CallExpr:
+		if staticCall != nil && staticCall(x) {
+			return nil
+		}
 		if len(x.Args) == 1 && !x.Ellipsis.IsValid() && info.Types[x.Fun].IsType() {
 			if _, ok := scalar(info.Types[x.Fun].Type); ok {
-				return validateConst(info, x.Args[0])
+				return validateConstWith(info, x.Args[0], staticCall)
 			}
 		}
 	}
@@ -278,8 +285,18 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 	if !ok {
 		return fail("unsupported expression type %v", tv.Type)
 	}
+	if call, ok := e.(*ast.CallExpr); ok && ev.mathematical && len(ev.arrays) > 0 && rawFixedArrayLenSyntax(call) {
+		return ev.mathematicalArrayLen(call)
+	}
 	if tv.Value != nil {
-		if err := validateConst(ev.info, e); err != nil {
+		validStatic := func(call *ast.CallExpr) bool {
+			if !ev.mathematical || len(ev.arrays) == 0 || !rawFixedArrayLenSyntax(call) {
+				return false
+			}
+			_, err := ev.mathematicalArrayLen(call)
+			return err == nil
+		}
+		if err := validateConstWith(ev.info, e, validStatic); err != nil {
 			return fail("%v", err)
 		}
 		out, err := lowerConst(s, tv.Value)

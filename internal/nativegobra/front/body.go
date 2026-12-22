@@ -149,7 +149,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	for _, c := range requires {
 		// A method's declared precondition may read its receiver's fields;
 		// they are bound to the receiver's fresh field inputs.
-		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: l.entry, records: l.records, logical: true, position: func(token.Pos) token.Position { return c.pos }}
+		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: l.entry, records: l.records, mathematical: l.mathematical, arrays: l.arrays, logical: true, position: func(token.Pos) token.Position { return c.pos }}
 		e, err := ev.expr(c.expr, initial.path)
 		if err != nil {
 			return Function{}, err
@@ -420,7 +420,7 @@ func (l *lowerer) returnStmt(x *ast.ReturnStmt, s state) error {
 		return err
 	}
 	for _, c := range l.ensures {
-		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: post, records: l.records, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
+		ev := evaluation{intWidth: l.intWidth, rawChecked: l.rawChecked, info: c.info, values: post, records: l.records, mathematical: l.mathematical, arrays: l.arrays, position: func(token.Pos) token.Position { return c.pos }, record: l.goal, logical: true}
 		cond, err := ev.expr(c.expr, s.path)
 		if err != nil {
 			return err
