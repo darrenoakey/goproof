@@ -167,6 +167,7 @@ type Function struct {
 	Name        string
 	Imported    bool // of a package that the verified one imports
 	Position    token.Position
+	End         token.Position // just after the body; only the jump executor sets it
 	Inputs      []*Expr
 	Assumptions []*Expr
 	Goals       []Goal

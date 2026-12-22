@@ -310,6 +310,7 @@ func (l *jumpLane) lower(fn *ast.FuncDecl) (Function, error) {
 }
 
 func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) {
+	f.End = r.at(fn.End())
 	s := jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
 	if r.lowering != nil {
 		for _, at := range r.lowering.refutes(fn) {
