@@ -865,6 +865,8 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 		for _, e := range es {
 			if id, ok := e.(*ast.Ident); ok {
 				w.names[id.Name] = true
+			} else if w.lowering != nil { // a part of a variable, or memory
+				w.asks(st, st)
 			} else {
 				w.unknown = st
 			}
