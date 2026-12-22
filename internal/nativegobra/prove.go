@@ -141,9 +141,13 @@ func blockedMethod(f front.Function, g front.Goal, values map[string]uint64) Out
 // Keep the independently replayed diagnostic for each closed entry clause.
 // An impossible clause cannot be used to discard later clauses or make
 // the body green. No closed quantified assumption flows into body checking.
+// ConditionalProof remains distinct from an ordinary proved outcome. It
+// represents only implication under a replayably inconsistent raw entry.
+const ConditionalProof = "proved-conditionally"
+
 func proveUniversalEntries(ctx context.Context, f front.Function) Outcome {
 	var entries []UniversalEntryCheck
-	var first *Outcome
+	var falseEntry, unresolved *Outcome
 	for _, entry := range f.EntryUniversals {
 		if len(entry.Goals) != 1 || len(entry.EntryUniversals) > 0 || len(entry.Dependencies) > 0 {
 			return Outcome{Status: "unknown", Position: entry.Position, Reason: "invalid closed universal entry obligation", UniversalEntries: entries}
@@ -151,26 +155,43 @@ func proveUniversalEntries(ctx context.Context, f front.Function) Outcome {
 		r := proveBody(ctx, entry)
 		position := entry.Goals[0].Position
 		entries = append(entries, UniversalEntryCheck{Position: position, Status: r.Status, Reason: r.Reason, Witness: r.AbstractModel})
-		if r.Status == "proved" || first != nil {
-			continue
-		}
 		r.Position = position
-		if r.Status == "counterexample" {
-			r.Reason = "requires clauses have no satisfying input: false closed universal (replayed bound-variable model)"
-			r.AbstractModelKind = "universal-requires"
-		} else {
-			r.Reason = "closed universal requires not decided: " + r.Reason
+		switch r.Status {
+		case "proved":
+		case "counterexample":
+			if falseEntry == nil {
+				falseEntry = &r
+			}
+		default:
+			if unresolved == nil {
+				unresolved = &r
+			}
 		}
-		r.Status = "unknown"
-		first = &r
 	}
-	if first != nil {
-		first.UniversalEntries = entries
-		return *first
+	if unresolved != nil {
+		unresolved.Status = "unknown"
+		unresolved.Reason = "closed universal requires not decided: " + unresolved.Reason
+		unresolved.UniversalEntries = entries
+		return *unresolved
 	}
 	f.EntryUniversals = nil
-	out := proveBody(ctx, f)
+	if falseEntry == nil {
+		out := proveBody(ctx, f)
+		out.UniversalEntries = entries
+		return out
+	}
+	// A refuted closed universal denotes false for every caller input.
+	// Check the admitted verification conditions under that exact meaning,
+	// without promoting the implication to an unconditional body proof.
+	f.Assumptions = append(slices.Clone(f.Assumptions), &front.Expr{Op: "const"})
+	out := proveLinearEntry(ctx, f, Outcome{Status: "unknown", Position: f.Position, Reason: "conditional raw body"}, true)
 	out.UniversalEntries = entries
+	if out.Status == "proved" {
+		out.Status = ConditionalProof
+		out.Reason = "body obligations hold under declared assumptions; entry infeasible (replayed false closed universal; not unconditional proof)"
+	}
+	out.AbstractModelKind = "universal-requires"
+	out.AbstractModel = falseEntry.AbstractModel
 	return out
 }
 

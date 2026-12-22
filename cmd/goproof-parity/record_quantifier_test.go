@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestPinnedQuantifiedRecordRetainsInfeasibleRequires(t *testing.T) {
+func TestPinnedQuantifiedRecordVerifiesConditionallyAndRetainsInfeasibility(t *testing.T) {
 	c, err := loadCorpus(os.DirFS(fixtureRoot))
 	if err != nil {
 		t.Fatal(err)
@@ -17,11 +17,11 @@ func TestPinnedQuantifiedRecordRetainsInfeasibleRequires(t *testing.T) {
 			continue
 		}
 		r := replayCase(context.Background(), f)
-		if r.Status != unknown || len(r.Observed) != 2 {
-			t.Fatalf("expected two original body outcomes with a nonmatch: %s %s %+v", r.Status, r.Detail, r.Observed)
+		if r.Status != matched || len(r.Observed) != 2 {
+			t.Fatalf("expected original conditional and ordinary outcomes: %s %s %+v", r.Status, r.Detail, r.Observed)
 		}
 		p, q := r.Observed[0], r.Observed[1]
-		if p.Function != "test1" || p.Verdict != unknown || p.Position.Line != 11 || !strings.Contains(p.Reason, "false closed universal") || p.AbstractModelKind != "universal-requires" || len(p.AbstractModel) != 2 || q.Function != "test2" || q.Verdict != proved {
+		if p.Function != "test1" || p.Verdict != "proved-conditionally" || !strings.Contains(p.Reason, "entry infeasible") || p.AbstractModelKind != "universal-requires" || len(p.AbstractModel) != 2 || q.Function != "test2" || q.Verdict != proved {
 			t.Fatalf("wrong original obligations: %+v", r.Observed)
 		}
 		if len(p.UniversalEntries) != 2 {
@@ -35,4 +35,13 @@ func TestPinnedQuantifiedRecordRetainsInfeasibleRequires(t *testing.T) {
 		return
 	}
 	t.Fatal("original pinned raw quantified record missing")
+}
+
+func TestConditionalWithoutExactEvidenceCannotMatch(t *testing.T) {
+	path := "generic.gobra"
+	f := fixture{Path: path, Reference: &reference{Verdict: "verified"}}
+	result := functionResult{Function: "Check", Verdict: "proved-conditionally", Position: position{File: path, Line: 1, Column: 1}}
+	if status, _ := compareReference(f, []functionResult{result}); status == matched {
+		t.Fatal("conditional label without independent infeasibility evidence matched")
+	}
 }

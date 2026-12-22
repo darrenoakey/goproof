@@ -8,8 +8,12 @@ original assertion locations. A model is replayed with exact integer
 values and is explicitly a mathematical model, not a concrete Go input.
 
 A **closed** universal `requires` is discharged separately before the body.
-A replayed false instance means the entry is infeasible. The caller receives
-an explicit non-proof, never a successful proof of a vacuous body. The
+A replayed false instance means the entry is infeasible. The native verifier checks all admitted obligations under the decoded
+closed assumptions and reports `proved-conditionally` for a verified
+implication with infeasible entry, never unconditional `proved`. The
+falsifying witnesses remain attached. This conditional status may match
+the pinned upstream contract oracle, but not an ordinary native proof
+expectation or a negative diagnostic. The
 supported explicit trigger is one group of distinct field selections of
 the bound record. Triggers do not become assumptions; for this fragment,
 the proof directly quantifies all valuations rather than emulating search
@@ -18,9 +22,9 @@ pointers and non-linear symbolic formulas fail closed.
 
 The unchanged `forall-simple2.gobra` has two distinct outcomes:
 
-- `test1` stays a non-match: the closed `forall p Point :: p.x < p.y`
+- `test1` verifies conditionally, with infeasible entry: the closed `forall p Point :: p.x < p.y`
   precondition at line 11 is false; both source clauses are validated, but
-  no body is verified by assuming the impossible entry. The independent
+  the body implication is checked under that entry and does not certify any valid call. The independent
   model records the bound fields.
 - `test2` checks and proves the complete universal interval assertion at
   line 16. Independent mutated tests check a false implication and a

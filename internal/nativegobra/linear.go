@@ -17,6 +17,12 @@ import (
 // boundary. It rechecks the whole function, including nonvacuity and ALL
 // executable range conditions; it never treats a failed boundary as a proof.
 func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcome {
+	return proveLinearEntry(ctx, f, boundary, false)
+}
+
+// An empty entry is admissible only for explicitly conditional raw obligations.
+// Even then, translate and query every goal; an unsupported body is not proof.
+func proveLinearEntry(ctx context.Context, f front.Function, boundary Outcome, conditional bool) Outcome {
 	unknown := func(err error) Outcome {
 		boundary.Reason += "; exact linear translation: " + err.Error()
 		return boundary
@@ -40,8 +46,11 @@ func proveLinear(ctx context.Context, f front.Function, boundary Outcome) Outcom
 	}
 	if sat, err := e.query(ctx, 0); err != nil {
 		return unknown(err)
-	} else if sat.Status != solver.SAT {
-		return unknown(fmt.Errorf("requires clauses have no satisfying input"))
+	} else {
+		emptyAllowed := conditional && sat.Status == solver.UNSAT
+		if sat.Status != solver.SAT && !emptyAllowed {
+			return unknown(fmt.Errorf("requires clauses have no satisfying input"))
+		}
 	}
 	for _, g := range f.Goals {
 		if g.ModelBoundary {

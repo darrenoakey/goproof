@@ -162,7 +162,8 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 	for _, out := range r.Observed {
 		abstractOracle := f.Reference != nil && out.Verdict == abstractCounterexample
 		infeasibleNegative := isObservedInfeasibleCall(f.Reference, out, r.Observed)
-		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle && !infeasibleNegative {
+		conditionalOracle := f.Reference != nil && f.Reference.Verdict == "verified" && verifiedConditional(out, f.Path)
+		if out.Verdict != proved && out.Verdict != counterexample && !abstractOracle && !infeasibleNegative && !conditionalOracle {
 			return finish(unknown, fmt.Sprintf("%s: %s (%s)", out.Function, out.Verdict, out.Reason))
 		}
 	}
@@ -186,11 +187,16 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 	}
 	if r.Verdict == "verified" && len(r.Diagnostics) == 0 {
 		for _, got := range observed {
-			if got.Verdict != proved {
+			if got.Verdict != proved && !verifiedConditional(got, f.Path) {
 				return mismatch, fmt.Sprintf("%s: reference verified, native got %s (%s)", got.Function, got.Verdict, got.Reason)
 			}
 		}
 		if len(observed) != 0 {
+			for _, got := range observed {
+				if verifiedConditional(got, f.Path) {
+					return matched, "native obligations match under declared assumptions; retains replayed infeasible entry, no unconditional proof"
+				}
+			}
 			return matched, "all functions proved from the pinned raw source"
 		}
 		return mismatch, "no raw functions checked"
@@ -228,6 +234,32 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return mismatch, fmt.Sprintf("%d expected source diagnostic(s) not observed", len(remaining))
 	}
 	return matched, "native counterexample(s) matched the pinned raw language diagnostics; no backend option parity"
+}
+
+// A checked raw conditional implication can match the pinned upstream
+// "verified" contract verdict, not a native unconditional proof or any
+// negative oracle. Require the separately retained refutation evidence.
+func verifiedConditional(out functionResult, path string) bool {
+	if out.Verdict != nativegobra.ConditionalProof || out.AbstractModelKind != "universal-requires" || !out.Position.validFor(path) || len(out.AbstractModel) == 0 {
+		return false
+	}
+	refuted := false
+	for _, q := range out.UniversalEntries {
+		if !q.Position.validFor(path) {
+			return false
+		}
+		switch q.Status {
+		case proved:
+		case counterexample:
+			if len(q.Witness) == 0 {
+				return false
+			}
+			refuted = true
+		default:
+			return false
+		}
+	}
+	return refuted
 }
 
 func compare(expected, observed []functionResult) error {
