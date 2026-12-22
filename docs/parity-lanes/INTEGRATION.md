@@ -44,12 +44,19 @@ Not `more map[string]any`, but two typed maps, now in `raw_jump_exec.go`:
 ```go
 values map[string]jumpValue // variables of other types; leave scope as others do
 stores map[string]jumpStore // one per lane: "heap", "abs"; never leave scope
-type jumpValue interface{ key() string }
-type jumpStore interface{ key() string }
+type jumpValue interface {
+	key() string
+	fresh(r *jumpRun, name string, s jumpState) jumpState // name := any value of this type
+}
+type jumpStore interface {
+	key() string
+	empty() jumpStore // holds nothing
+	add(r *jumpRun, other jumpStore) (sum jumpStore, facts []sliceBool)
+}
 ```
 
 A key names the value in diagnostics only; nothing is decided by it. A lane's store
-exists from the function's entry, or its absence means that nothing is held.
+exists from the function's entry: `entry(r, s)` of `jumpLowering` adds it.
 A lane's value also gives its term:
 `term(r *jumpRun) *logic.Term`.
 
@@ -79,17 +86,20 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
 As in Gobra, a loop without an invariant has the invariant `true`. No loop is run
 or unrolled, even if its bound is known.
 
-Any loop is refused while the state has a value or a store, because the executor
-forgets integers and Booleans only. The rule to come:
+The executor frames the stores, in `loop` and `framed`:
 
 1. Exhale the invariants from the state `S`. What is left is the frame `F`.
 2. The body starts from the empty store plus the invariants, **without `F`**.
    Variables the loop writes are fresh. A body that needs a permission the
    invariants do not mention fails.
 3. At the end of the body, exhale the invariants from that state alone.
-4. After the loop the store is `F` plus the invariants, inhaled with fresh
-   values. If both have a chunk for one location, the rule on values relates
+4. After the loop the store is `F` plus what the loop head holds, which is the
+   invariants with the values of an arbitrary iteration. If both have a chunk for one location, the rule on values relates
    them. A `break` instead leaves with `F` plus what it held at the break.
+
+A labelled jump or a `return` out of several loops gets back the frame of each.
+`return` is a jump to the target with `returns`; a file with an early one gets
+there only through the shared checker.
 
 Adding two stores is for this only. **Two paths that meet are never added**: each
 held the permission in a different execution. The executor keeps paths apart.
