@@ -30,6 +30,12 @@ in both, is undecided.
 A path may contradict itself later, and Gobra proves such a path too. So nothing
 checks for it, and **every fact a lane adds must be true in every execution**.
 
+An evaluation returns a value and no state. What it learns about a constant it made
+with `Fresh`, such as a value read from the heap, goes to `r.define(c, facts...)` and
+joins every query that mentions `c`. What is true in every execution, such as
+`rev_i(field_i(p)) == p`, goes to `r.always(facts...)`. **A fact that holds only on the
+path must not go to `always`.**
+
 The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
 differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
 loops; `r.entry` is the state that `old` means; and `LoadGobraPackage` calls the

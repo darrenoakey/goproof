@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"math/big"
+	"slices"
 	"testing"
 
 	"github.com/darrenoakey/goproof/solver/logic"
@@ -108,5 +109,40 @@ func TestRefuteMarksItsPoints(t *testing.T) {
 	q.pos.Line = 4
 	if r.refute(q, s); r.err == nil {
 		t.Error("an undeclared refute statement was accepted")
+	}
+}
+
+// What defines a constant joins the queries that mention it and no others. A fact
+// that always holds joins every query over terms, and no linear one.
+func TestDefinitionsJoinTheirQueries(t *testing.T) {
+	r := termRun()
+	b := r.logic()
+	x, v := b.Const("x", logic.RatSort()), b.Fresh("v", logic.RatSort())
+	means, positive := b.Eq(v, x), b.Lt(b.Rat(new(big.Rat)), x)
+	r.define(v, means)
+	r.always(positive, positive, b.True())
+	for _, c := range []struct {
+		name string
+		goal *logic.Term
+		want []*logic.Term
+	}{
+		{"mentions v", b.Le(v, x), []*logic.Term{positive, means}},
+		{"does not", b.Le(x, b.Rat(big.NewRat(1, 1))), []*logic.Term{positive}},
+	} {
+		_, terms, err := r.query(nil, termBool(c.goal))
+		if err != nil || terms == nil || terms.Prove != c.goal || len(terms.Assume) != len(c.want) {
+			t.Fatalf("%s: got %+v, %v; want %d facts", c.name, terms, err, len(c.want))
+		}
+		for _, w := range c.want {
+			if !slices.Contains(terms.Assume, w) {
+				t.Errorf("%s: %s is missing from %v", c.name, w, terms.Assume)
+			}
+		}
+	}
+	if q, terms, err := r.query(nil, sliceRel("ge", sliceAtom("n"), sliceNum(1))); err != nil || terms != nil || len(q.Assumptions) != 1 {
+		t.Errorf("a linear goal became %+v, %+v, %v", q, terms, err)
+	}
+	if r.define(x, positive); r.err == nil {
+		t.Error("a constant of the program was defined")
 	}
 }

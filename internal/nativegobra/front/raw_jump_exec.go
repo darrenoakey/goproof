@@ -106,6 +106,7 @@ type jumpRun struct {
 	// lowering is set for files read by the shared parser only.
 	lowering jumpLowering
 	builder  *logic.Builder // made by logic, on first use
+	valid    []sliceBool    // see always
 	entry    jumpState      // what old means: the parameters and what requires says
 	results  []string       // the names of the results of the function
 	refutes  []RefuteSite   // every refute statement of the function
@@ -1146,10 +1147,14 @@ func (r *jumpRun) bool(e ast.Expr, s jumpState) sliceBool {
 // is empty and must not be used.
 func (r *jumpRun) query(facts []sliceBool, goal sliceBool) (Query, *TermQuery, error) {
 	formulas := append(slices.Clone(facts), sliceNot(goal))
+	valid := len(r.valid) == 0 // whether r.valid is in formulas, or there is none
 	seen := map[string]bool{}
 	for i := 0; i < len(formulas); i++ {
 		if i > maxSliceFormulas {
 			return Query{}, nil, fmt.Errorf("loop obligation is too large")
+		}
+		if !valid && formulas[i].hasTerm() {
+			formulas, valid = append(formulas, r.valid...), true
 		}
 		formulas[i].atoms(func(name string) {
 			if m, ok := r.meaning[name]; ok && !seen[name] {

@@ -3,6 +3,8 @@ package front
 import (
 	"fmt"
 	"math/big"
+	"slices"
+	"strings"
 
 	"github.com/darrenoakey/goproof/solver/logic"
 )
@@ -91,6 +93,36 @@ func (r *jumpRun) termInt(t *logic.Term) sliceInt {
 	r.quotient[key] = v
 	r.meaning[v.names()[0]] = termBool(r.logic().Eq(r.intTerm(v), t)) // a wrong sort makes the builder fail
 	return v
+}
+
+// define says what is known of the constant c, which the caller made with Fresh
+// while it evaluated an expression. It joins every query that mentions c, so an
+// evaluation needs no new state for it. The facts must follow, for some value of
+// c, from what is known where c was made.
+func (r *jumpRun) define(c *logic.Term, facts ...*logic.Term) {
+	if c == nil || c.Op() != logic.OpConst || !strings.HasPrefix(c.Name(), "!") {
+		r.stop(fmt.Errorf("native front: only a fresh constant can be defined"))
+		return
+	}
+	if len(facts) == 0 {
+		return
+	}
+	known := termBool(r.logic().And(facts...))
+	if old, had := r.meaning[c.Name()]; had {
+		known = sliceAll(old, known)
+	}
+	r.meaning[c.Name()] = known
+}
+
+// always adds facts that are true in every execution, whatever the path, such as
+// that the inverse of a field function gives back the struct. They join every
+// query over terms.
+func (r *jumpRun) always(facts ...*logic.Term) {
+	for _, t := range facts {
+		if f := termBool(t); f.op != "true" && !slices.ContainsFunc(r.valid, func(g sliceBool) bool { return g.term == f.term && g.op == f.op }) {
+			r.valid = append(r.valid, f)
+		}
+	}
 }
 
 // termConstants visits the name of every free constant in t.
