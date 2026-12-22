@@ -284,7 +284,7 @@ what `Holds` means here.
 |---|---|
 | `solver.Solve`, `lia`, `euf`, `uflia`, `bv`, `idl` | exists |
 | `logic`: sorts, terms, `Builder`, `Key` | written, not compiled |
-| `logic`: values, models, replay | planned |
+| `logic`: values, models, replay | written, not compiled |
 | `smt`: Check, linear integers, combination | planned |
 | sequences, sets, multisets, options | planned |
 | rational permission amounts | planned |
