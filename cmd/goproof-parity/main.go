@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	iofs "io/fs"
 	"os"
 	"strings"
 	"time"
@@ -26,6 +27,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources for the selected matrix")
 	expanded := fs.Bool("expanded", false, "select the separate pinned expanded upstream matrix")
 	arrays := fs.Bool("arrays", false, "select the separate pinned array update/ownership matrix")
+	permissions := fs.Bool("permissions", false, "select the separate pinned fractional permission and shared index matrix")
 	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
 	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
 	if err := fs.Parse(args); err != nil {
@@ -38,34 +40,30 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	load := loadCorpus
-	if *arrays && *expanded {
+	load, selected := loadCorpus, 0
+	for _, m := range []struct {
+		on   bool
+		load func(iofs.FS) (corpus, error)
+		root string
+	}{
+		{*expanded, loadExpandedCorpus, "docs/parity-expanded"},
+		{*arrays, loadArraysCorpus, "docs/parity-arrays"},
+		{*permissions, loadPermissionsCorpus, "docs/parity-permissions"},
+	} {
+		if !m.on {
+			continue
+		}
+		selected++
+		load = m.load
+		rootSet := false
+		fs.Visit(func(f *flag.Flag) { rootSet = rootSet || f.Name == "fixtures" })
+		if !rootSet {
+			*root = m.root
+		}
+	}
+	if selected > 1 {
 		fs.Usage()
 		return 2
-	}
-	if *arrays {
-		load = loadArraysCorpus
-		rootSet := false
-		fs.Visit(func(f *flag.Flag) {
-			if f.Name == "fixtures" {
-				rootSet = true
-			}
-		})
-		if !rootSet {
-			*root = "docs/parity-arrays"
-		}
-	}
-	if *expanded {
-		load = loadExpandedCorpus
-		rootSet := false
-		fs.Visit(func(f *flag.Flag) {
-			if f.Name == "fixtures" {
-				rootSet = true
-			}
-		})
-		if !rootSet {
-			*root = "docs/parity-expanded"
-		}
 	}
 	c, err := load(os.DirFS(*root))
 	if err != nil {

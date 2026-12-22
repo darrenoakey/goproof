@@ -16,6 +16,8 @@ const expandedManifestSHA256 = "c9974cc4efe717929c16c6317ad7045d7d41065e0c846aa8
 
 const arraysManifestSHA256 = "d2aa276bbd9d76a0dea20c84ecf32a89043fb1d169f03d29bfbbc247c2cd8442"
 
+const permissionsManifestSHA256 = "55d1b45ad62dee299f9da4c00906ee15df24560723b4b1518144b3a99361dd2b"
+
 type corpus struct {
 	GobraTag    string    `json:"gobra_tag"`
 	GobraCommit string    `json:"gobra_commit"`
@@ -70,6 +72,10 @@ func loadExpandedCorpus(root fs.FS) (corpus, error) {
 
 func loadArraysCorpus(root fs.FS) (corpus, error) {
 	return loadPinnedCorpus(root, arraysManifestSHA256, false)
+}
+
+func loadPermissionsCorpus(root fs.FS) (corpus, error) {
+	return loadPinnedCorpus(root, permissionsManifestSHA256, false)
 }
 
 func loadPinnedCorpus(root fs.FS, pin string, historical bool) (corpus, error) {

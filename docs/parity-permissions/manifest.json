@@ -1,0 +1,280 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "permissions-fields-simple1",
+      "category": "fractional-framing",
+      "path": "reference/fields-simple1.gobra",
+      "sha256": "134b86f883d178e42d38846e66246709d651ff7f55f09184b9c71e94f2a6b9a7",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-fields-simple2",
+      "category": "fractional-constant",
+      "path": "reference/fields-simple2.gobra",
+      "sha256": "2a3298b0d672c582e2b920d985f4692a50c2e294819edaa5047da79506bec8fe",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple2.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-fields-simple3",
+      "category": "fractional-constant",
+      "path": "reference/fields-simple3.gobra",
+      "sha256": "eb4442f1528facd1845d3192946f9de0f30e1735fce925d3812c54308c211e18",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/simple3.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-fields-fail1",
+      "category": "fractional-exhaustion",
+      "path": "reference/fields-fail1.gobra",
+      "sha256": "effb5f09a8107498bbba5107060dd21cd8016565053cbdc792ac8c3b9f62ac9d",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:permission_error",
+            "line": 16
+          },
+          {
+            "kind": "assert_error:permission_error",
+            "line": 26
+          },
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 33
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-fields-fail2",
+      "category": "fractional-type-error",
+      "path": "reference/fields-fail2.gobra",
+      "sha256": "557ab293623d01b348f48c935b2442b9fa7563794f363d931fb7401e46023b21",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 11
+          },
+          {
+            "kind": "type_error",
+            "line": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-fields-fail3",
+      "category": "fractional-ill-formed",
+      "path": "reference/fields-fail3.gobra",
+      "sha256": "d0f44547f488617963a4fa305f82d22cc48cd1b6fa32e17b10390f8299dc0ae5",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/fail3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "contract_not_well_formed",
+            "line": 13
+          },
+          {
+            "kind": "contract_not_well_formed",
+            "line": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-fields-wildcard-fail1",
+      "category": "wildcard-write",
+      "path": "reference/fields-wildcard-fail1.gobra",
+      "sha256": "ab280aa9fb004e6fc21129fe5da04e61e1576c70df8b14916732e7a688f2aff3",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/fields/wildcard-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assignment_error:permission_error",
+            "line": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-perm-simple1",
+      "category": "symbolic-amount",
+      "path": "reference/perm-simple1.gobra",
+      "sha256": "20c77a68e7309cec3446b254dd188ec00670e16fafcbea869e5090aa8f8fdf1a",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/perm-simple1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-perm-fail1",
+      "category": "symbolic-amount",
+      "path": "reference/perm-fail1.gobra",
+      "sha256": "c98abda58dd48f403eb580c694769479d38c074fa2a07b27045bf5e5051ffe52",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/fractional_permissions/perm-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "postcondition_error",
+            "line": 9
+          },
+          {
+            "kind": "assignment_error",
+            "line": 19
+          },
+          {
+            "kind": "assignment_error",
+            "line": 27
+          },
+          {
+            "kind": "assignment_error",
+            "line": 35
+          },
+          {
+            "kind": "assignment_error",
+            "line": 42
+          },
+          {
+            "kind": "assert_error",
+            "line": 48
+          },
+          {
+            "kind": "assert_error",
+            "line": 54
+          },
+          {
+            "kind": "assert_error",
+            "line": 60
+          },
+          {
+            "kind": "assert_error",
+            "line": 68
+          },
+          {
+            "kind": "assert_error",
+            "line": 74
+          },
+          {
+            "kind": "assert_error",
+            "line": 79
+          },
+          {
+            "kind": "assert_error",
+            "line": 84
+          },
+          {
+            "kind": "assert_error",
+            "line": 89
+          },
+          {
+            "kind": "assert_error",
+            "line": 94
+          },
+          {
+            "kind": "postcondition_error",
+            "line": 105
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-structs-simple3",
+      "category": "pointer-alias",
+      "path": "reference/structs-simple3.gobra",
+      "sha256": "f88d5c347f0b837a8edce0c9760f7fe407b166edaeaee119dae067ef1625e902",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/structs/structs-simple3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-tutorial-permissions",
+      "category": "call-framing",
+      "path": "reference/tutorial-permissions.gobra",
+      "sha256": "d730c8447bd8c2b157523c0d5722f234797c540868659f43629ce1d3aa61e559",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/examples/tutorial-examples/permissions.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-shared-index-simple",
+      "category": "shared-variable-index",
+      "path": "reference/shared-index-simple.gobra",
+      "sha256": "1867af7c0e92ff909aa66d7ef56600a46aba1a5fd22c4449464bac868270cff2",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/examples/evaluation/example-2-1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "permissions-shared-index-impl-error",
+      "category": "shared-variable-index",
+      "path": "reference/shared-index-impl-error.gobra",
+      "sha256": "763d32bf4fa8b2c91985a18970b14ce7a4fa12242c5274c341dab876b9d0bc14",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/examples/evaluation/impl_errors/example-2-1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assignment_error:permission_error",
+            "line": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-shared-index-spec-error",
+      "category": "shared-variable-index",
+      "path": "reference/shared-index-spec-error.gobra",
+      "sha256": "6a380f2a300a17fa8c5022d3dc3bdf22a57854fbc8e180f154764aafe4ab0dc6",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/examples/evaluation/spec_errors/example-2-1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "invariant_not_well_formed:permission_error",
+            "line": 15
+          }
+        ]
+      }
+    }
+  ]
+}
