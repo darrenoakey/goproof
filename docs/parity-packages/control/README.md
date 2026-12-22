@@ -33,7 +33,8 @@ file and a package call with a contract. Each has a single-file twin. The
 oracle decides each program exactly by executing it: over this family every
 branch compares `x` plus a constant with a literal, so the arguments split at
 finitely many points and the truth between them cannot change. It shares no
-code with the verifier. `decisions.json` is its verdict for every program;
+code with the verifier. `decisions.json` is its verdict for every program, used
+only with a matching receipt (`RECEIPTS.md`; there is none yet);
 `programs.json` is the input. Two generations from the default seed are
 byte-identical.
 

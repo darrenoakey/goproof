@@ -9,9 +9,10 @@ argument in a range that contains every branch point, which decides the assertio
 
 Each program also has a single-file twin, with STEP a constant of the package itself. Both must decide alike.
 
-Usage: control_oracle.py generate [SEED] > programs.json | decide < programs.json > decisions.json
+Usage: control_oracle.py generate PROGRAMS [SEED]
+       control_oracle.py decide PROGRAMS DECISIONS     (also writes DECISIONS.receipt, by ../RECEIPTS.md)
 """
-import json, random, sys
+import hashlib, json, os, pathlib, random, sys
 
 KINDS = ['count', 'sum', 'break', 'stop', 'forever', 'continue', 'ifsum']
 
@@ -92,7 +93,33 @@ def decide_one(meta):
         return 'proved', None
     return 'refuted', min(x for x in range(-61, 142) if truth(meta, x) is False)
 
-def generate(seed):
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def canonical(value):
+    """The bytes a digest of a JSON value is taken of: sorted keys, no spaces. The consumer computes the same in Go."""
+    return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+
+def sync_dir(d):
+    fd = os.open(d, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+def replace(path, value):
+    """Write value as JSON to path, whole or not at all, and return the bytes."""
+    data = (json.dumps(value, indent=1) + '\n').encode()
+    tmp = path.with_name(path.name + '.tmp')
+    with open(tmp, 'wb') as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    sync_dir(path.parent)
+    return data
+
+def generate(programs, seed):
     r, seen, kept = random.Random(seed), set(), []
     while len(kept) < 75:
         files, twin, meta = program(r)
@@ -101,19 +128,29 @@ def generate(seed):
             continue
         seen.add(key)
         kept.append({'files': files, 'twin': twin, 'meta': meta})
-    json.dump({'programs': kept}, sys.stdout, indent=1)
-    print()
+    replace(programs, {'programs': kept})
 
-def decide(doc):
-    out = {}
-    for i, p in enumerate(doc['programs']):
+def decide(programs, bundle):
+    """Withdraw the old receipt, decide every program, replace the bundle, and write the new receipt last."""
+    receipt = bundle.with_name(bundle.name + '.receipt')
+    receipt.unlink(missing_ok=True)
+    sync_dir(bundle.parent)
+    decider = sha(pathlib.Path(__file__).read_bytes())
+    inputs, decisions = [], []
+    for i, p in enumerate(json.loads(programs.read_bytes())['programs']):
+        label, digest = str(i), sha(canonical(p))
         status, x = decide_one(p['meta'])
-        out[str(i)] = {'f': {'status': status, 'witness': x}}
-    json.dump(out, sys.stdout, indent=1)
-    print()
+        inputs.append({'label': label, 'sha256': digest})
+        decisions.append({'label': label, 'input_sha256': digest, 'status': status, 'witness': x})
+    data = replace(bundle, {'decisions': decisions})
+    replace(receipt, {'inputs': inputs, 'input_count': len(inputs), 'options_sha256': sha(canonical({})),
+                      'decider_sha256': decider, 'decision_count': len(decisions), 'bundle_sha256': sha(data)})
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'generate':
-        generate(int(sys.argv[2]) if len(sys.argv) > 2 else 20261222)
+    command, args = sys.argv[1], sys.argv[2:]
+    if command == 'generate' and len(args) in (1, 2):
+        generate(pathlib.Path(args[0]), int(args[1]) if len(args) == 2 else 20261222)
+    elif command == 'decide' and len(args) == 2:
+        decide(pathlib.Path(args[0]), pathlib.Path(args[1]))
     else:
-        decide(json.load(sys.stdin))
+        sys.exit(__doc__)

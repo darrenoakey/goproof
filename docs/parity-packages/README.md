@@ -54,7 +54,10 @@ oracle has this rule, and 44 of the 215 generated programs exercise it.
 With `goproof-native package` at the commit this was written, every one of the
 1182 active files under `src/test/resources/regressions` of Gobra v26.09 was
 submitted once, unmodified, each file alone with its directory as the only
-include directory, as upstream's regressions harness verifies a file. Expected
+include directory. **Upstream's harness sets no include directory**
+(`docs/parity-lanes/review/COMPARISON.md` on `lane/review`), so these counts are
+not a comparison under upstream's configuration and must be measured again.
+Expected
 outcomes come only from each file's own `ExpectedOutput` annotations (19 files
 marked `IgnoreFile` upstream are not run). The evidence holds the per-file list
 with sha256.
@@ -71,12 +74,11 @@ with sha256.
 | proved although upstream says the file fails | 0 |
 | crashed | 0 |
 
-The two disagreements are `issues/000004.gobra` and `issues/000019.gobra`.
-Upstream's harness expects Gobra to accept a file without an annotation; both
-files redeclare a parameter or a named result with `:=`, which Go rejects, and
-native reports that as a type error. Which verdict Gobra v26.09 gives them was
-not established here: it needs the JVM, which this route does not use. They are
-counted as disagreements, not hidden.
+The two disagreements are `issues/000004.gobra` and `issues/000019.gobra`. Both
+use `:=` on a parameter or a named result, which Go rejects and Gobra, by its
+source, treats as an assignment. Native keeps the type error, and they are
+counted as disagreements, not hidden. `divergences/` pins both files, the four
+sites and the reason. Gobra itself was not run: that needs the JVM.
 
 This does not replace the measurement of `raw`. `raw` decides a file with the
 lane that fits it, loops, slices, permissions and checked integers among them;

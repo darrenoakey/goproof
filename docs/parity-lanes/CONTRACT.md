@@ -3,13 +3,18 @@
 Goal: every active file under `src/test/resources/regressions` of Gobra v26.09
 (commit `d2c5af5450540c502855e53f4a5af1ba7630c41f`, 1182 files) gets the
 verdict upstream annotates, from Go code only. Last measured, at `3be3e69` with
-`goproof-native package`: 34 agree, 2 disagree, 1146 undecided. Undecided is
+`goproof-native package`: 34 agree, 2 disagree, 1146 undecided, but with an
+include directory that upstream does not set, so to be measured again by the
+rules of `review/COMPARISON.md`. Undecided is
 never a pass, and nobody claims parity from source reading.
 
 Paths below are relative to `/Volumes/Gumby/worktrees/goproof-public/native`.
 
 - Upstream, read-only, shared by all: `upstream/gobra-d2c5af5` (the regressions
   corpus and `src/main`). Do not fetch another copy.
+- Silver at the commit Gobra pins, read-only: `upstream/silver-f02e701`
+  (`src/main/scala`, `src/test/scala`). It holds Viper's own language rules and
+  the test library that reads upstream's annotations.
 - Last survey: `evidence/packages/3be3e69/all-upstream.json`.
 - Each lane works only in its own worktree `lane-NAME`, on branch `lane/NAME`.
   `phase2` is the integrator's. Other worktrees are finished work: read them,
