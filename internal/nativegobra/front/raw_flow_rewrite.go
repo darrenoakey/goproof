@@ -25,9 +25,9 @@ type flowTree interface {
 	stays(st ast.Stmt) bool      // an annotation that is filed by its position
 	prefix() string              // starts new names; no source has such a name
 	// The next four record what is known of a new node.
-	same(new, old ast.Node)                         // everything that is known of old
-	typed(new, like ast.Expr)                       // its type is that of like
-	condition(new ast.Expr)                         // it is a Boolean
+	same(new, old ast.Node)                          // everything that is known of old
+	typed(new, like ast.Expr)                        // its type is that of like
+	condition(new ast.Expr)                          // it is a Boolean
 	result(name *ast.Ident, of *ast.CallExpr, i int) // it holds result i of a call
 	// targets says that the statement x, a call, assigns its results to names.
 	targets(x *ast.CallExpr, names []*ast.Ident)
