@@ -26,5 +26,6 @@ case "${1-}" in
     '') ;;
     --strict) PATH="$tmp/empty-bin" "$tmp/goproof-parity" -fixtures docs/parity-fixtures -json ;;
     --expanded) PATH="$tmp/empty-bin" "$tmp/goproof-parity" -expanded -json ;;
-    *) printf 'usage: %s [--strict|--expanded]\n' "$0" >&2; exit 2 ;;
+    --arrays) PATH="$tmp/empty-bin" "$tmp/goproof-parity" -arrays -json ;;
+    *) printf 'usage: %s [--strict|--expanded|--arrays]\n' "$0" >&2; exit 2 ;;
 esac

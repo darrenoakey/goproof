@@ -1,0 +1,84 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "arrays-array-index-simple4",
+      "category": "by-value-updates",
+      "path": "reference/array-index-simple4.gobra",
+      "sha256": "f2c70d30435320cd37f18955bc17fc206d6f58af53f24765f3c7fdee2e712d06",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-simple4.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "arrays-array-ownership-simple1",
+      "category": "shared-update-and-permissions",
+      "path": "reference/array-ownership-simple1.gobra",
+      "sha256": "04f068837c8b4cf174cd5d7e7a493cfeee0d3c5ed9811fda98ed504a233a9ddf",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-ownership-simple1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "arrays-array-index-simple8",
+      "category": "nested-arrays",
+      "path": "reference/array-index-simple8.gobra",
+      "sha256": "b55b358d2f47d6a216edf2ffce65925ed228ea850dbc9f47ec1a0b451490e7d3",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-simple8.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "arrays-array-index-simple3",
+      "category": "by-value-updates",
+      "path": "reference/array-index-simple3.gobra",
+      "sha256": "97ff696e7c1a204a3cc65e36d2bd8a5902c4174ab5cd2377d8451c679b7d4b6e",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-simple3.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "arrays-array-index-fail5",
+      "category": "symbolic-array-bounds",
+      "path": "reference/array-index-fail5.gobra",
+      "sha256": "502df030cf9f76493482702687ebb5ead9d815071538d165193a786342656203",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-index-fail5.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "assert_error:assertion_error",
+            "line": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "arrays-array-ownership-fail1",
+      "category": "shared-update-and-permissions",
+      "path": "reference/array-ownership-fail1.gobra",
+      "sha256": "5794008f4b49073f9f68e767c1bb27cfd98ddc0005e261be3612bacbb28c2eb0",
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/arrays/array-ownership-fail1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "kind": "type_error",
+            "line": 9
+          }
+        ]
+      }
+    }
+  ]
+}

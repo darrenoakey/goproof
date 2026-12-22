@@ -23,8 +23,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stderr, "usage: goproof-parity [flags]\nStrict native-only matrix: every pinned case must match for exit 0.")
 		fs.PrintDefaults()
 	}
-	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources")
+	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources for the selected matrix")
 	expanded := fs.Bool("expanded", false, "select the separate pinned expanded upstream matrix")
+	arrays := fs.Bool("arrays", false, "select the separate pinned array update/ownership matrix")
 	jsonOutput := fs.Bool("json", false, "write the machine-readable matrix")
 	budget := fs.Duration("timeout", 5*time.Second, "per-case native budget (positive, at most one minute)")
 	if err := fs.Parse(args); err != nil {
@@ -38,6 +39,22 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	load := loadCorpus
+	if *arrays && *expanded {
+		fs.Usage()
+		return 2
+	}
+	if *arrays {
+		load = loadArraysCorpus
+		rootSet := false
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name == "fixtures" {
+				rootSet = true
+			}
+		})
+		if !rootSet {
+			*root = "docs/parity-arrays"
+		}
+	}
 	if *expanded {
 		load = loadExpandedCorpus
 		rootSet := false
