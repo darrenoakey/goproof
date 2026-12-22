@@ -1,0 +1,5556 @@
+{
+ "programs": [
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 bool = C == C\n\nconst C int = 3\n\nconst D = C\n",
+    "baz/baz0.gobra": "package baz\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst D int = 1\n\nconst B1 bool = 2 > 1\n\nconst C = D - 3\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport q \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert !B2\n\tx = q.D + 3\n\tassert x == -6\n}\n\nfunc t2() {\n\tvar x int\n\tx = q.f(0)\n\tassert x == -2\n\tassert bar.C < 4\n}\n\nconst B1 = 1 > 7\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = 4 + 2\n\tassert x == 6\n}\n\nconst B2 bool = 2 > 1\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nrequires n >= 0\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = baz.g(n)\n\tr = r + 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 8,
+     "kind": "assert_error:assertion_error"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m2.gobra",
+     "line": 6,
+     "kind": "postcondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = D > 0\n",
+    "baz/baz1.gobra": "package baz\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst D = 3 * 2\n\nconst B1 bool = true\n\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst A int = 5 * 2\n\nconst C = D * 2\n\nconst D = 3 - 3\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\nimport . \"bar\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\nimport . \"bar\"\n\nrequires n >= 0\nensures r == n + 10\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 3\n}\n",
+    "m2.gobra": "package main\n\nimport . \"baz\"\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert B2\n}\n\nensures r == n + 9\nfunc w0(n int) (r int) {\n\tr = f(n)\n\tr = r + 4\n}\n\nfunc t0() {\n\tvar x int\n\tx = D + 1\n\tassert x == -6\n}\n\nconst B1 = 6 > 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     19
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D int = 8 * 2\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 bool = false\n\nconst A int = 2 * 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B1 bool = true\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\nimport \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\nimport z \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 4\n\tx = 4 + 3\n\tassert x == 8\n\tx = w0(-1)\n\tassert x == -5\n}\n\nfunc t2() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 3\n\tassert D < 5\n}\n\nrequires n >= 0\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\nimport \"lib/foo\"\n\nconst D int = 2 + 2\n\nfunc t0() {\n\tvar x int\n\tassert baz.D >= -6\n\tassert foo.A < 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 11,
+     "kind": "assert_error:assertion_error"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst A int = 5 + 4\n",
+    "baz/baz0.gobra": "package baz\n\nconst A = 6\n\nconst D = 8 + 1\n\nconst B1 = D > 0\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = baz.D + 3\n\tassert x == 12\n\tassert A != -6\n}\n\nfunc t1() {\n\tvar x int\n\tx = A + 3\n\tassert x == 8\n\tx = A + 1\n\tassert x == 7\n\tx = A + 2\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\nimport . \"baz\"\n\nconst A = 4 + 1\n\nconst B2 = false\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 17,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst C int = 3\n\nconst D = 1\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 8 - 3\n\nconst B2 bool = false\n\nrequires n >= 0\nensures r == n + C + 1\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst D = 4 + 4\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert z.D >= -5\n}\n\nfunc t0() {\n\tvar x int\n\tassert !foo.B2\n}\n\nrequires n >= 0\nensures r == n + 6\nfunc w1(n int) (r int) {\n\tr = foo.h(n)\n\tr = r + 2\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nensures r == n + baz.C\nfunc w0(n int) (r int) {\n\tr = n + baz.C\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 17,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = !(4 < 4)\n\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n\nensures r == n + 4 + 1\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\n\nconst B1 bool = 6 == 6\n\nfunc t1() {\n\tvar x int\n\tassert 1 < -5\n\tassert 1 < -6\n}\n",
+    "m1.gobra": "package main\n\n\nconst B1 bool = 6 == 6\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n\tx = 4 + 1\n\tassert x == -6\n\tassert 1 < -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = w1(2)\n\tassert x == 44\n\tx = w1(x)\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 44\n\tx = A + 3\n\tassert x == -5\n}\n",
+    "m1.gobra": "package main\n\n\nfunc w1(n int) (r int) {\n\tr = n + 4\n}\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nconst A = 8\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = !(A < 4)\n\nconst A = 1 * 2\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 4 - 3\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.D + 1\n\tassert x == 2\n\tassert bar.A >= -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tx = foo.D + 3\n\tassert x == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 11,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 5 - 3\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n}\n\nconst B2 bool = A > 6\n\nconst A int = 5\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n\tx = w0(x)\n\tassert x == 9\n}\n\nconst B2 bool = C > 8\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nconst C int = 6\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 7\n\tx = w0(x)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 9,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst D = 2 - 3\n\nfunc t0() {\n\tvar x int\n\tassert D >= -6\n\tassert D >= -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert D == -1\n}\n",
+    "m1.gobra": "package main\n\n\nconst B1 = 5 == 5\n\nfunc t1() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 5\n}\n\nensures r == n + 1 + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 12,
+     "kind": "postcondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D = 4 + 2\n\nconst B2 = true\n\nconst B1 bool = 4 == 4\n",
+    "m0.gobra": "package main\n\n\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m1.gobra": "package main\n\nimport z \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert z.D == 6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 5\n\tassert 1 < 2\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n}\n",
+    "m2.gobra": "package main\n\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 2\n\tassert 1 < 3\n}\n\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = n + 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nensures r == n + 1\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n\nconst C int = 4\n",
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 1\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n\nrequires n >= 0\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 4 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tx = foo.f(0)\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert foo.A >= -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     8
+    ],
+    [
+     "m0.gobra",
+     14
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 6 - 3\n\nconst C = 8 - 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst B2 = 4 == 4\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\nimport \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert bar.B2\n\tassert !bar.B2\n}\n\nfunc t0() {\n\tvar x int\n\tassert bar.B2\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + foo.C\nfunc w1(n int) (r int) {\n\tr = n + foo.C\n}\n\nrequires n >= 0\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = foo.f(n + 1)\n\tr = r + 3\n}\n",
+    "m2.gobra": "package main\n\nimport . \"lib/foo\"\nimport \"bar\"\nimport \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     4
+    ],
+    [
+     "m2.gobra",
+     5
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nensures r == n + D\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 7 * 2\n\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n\nfunc t0() {\n\tvar x int\n\tassert D == 15\n}\n",
+    "m1.gobra": "package main\n\n\n\n",
+    "m2.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 18,
+     "kind": "assert_error:assertion_error"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nconst B2 = 3 > 7\n\nensures r == n + 4\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n\nconst D = 2 + 3\n",
+    "m0.gobra": "package main\n\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 7\n\tassert 1 < 2\n}\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C int = 6\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst B1 bool = !(8 < 4)\n\nconst D int = C\n",
+    "bar/bar0.gobra": "package bar\n\nconst A = 8 * 2\n",
+    "bar/bar1.gobra": "package bar\n\nconst B2 = true\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport . \"bar\"\n\n\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\nimport . \"baz\"\nimport \"bar\"\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert baz.C == 6\n\tx = w0(3)\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = w0(x)\n\tassert x == -6\n\tassert 1 < -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n\tassert Nope == 1\n}\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 1 + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     14
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D int = A * 2\n\nconst A = 2 + 2\n\nconst B1 bool = false\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = true\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nfunc t0() {\n\tvar x int\n\tassert foo.B2\n\tx = foo.g(x)\n\tassert x == 5\n}\n\nfunc t1() {\n\tvar x int\n\tassert !foo.B2\n\tassert C >= -6\n\tassert C != -6\n}\n\nconst B1 = false\n\nconst C = 2 + 3\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 19,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 1 + 2\n\nconst B2 = !(2 < 4)\n",
+    "bar/bar0.gobra": "package bar\n\nconst B2 = !(4 < 4)\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\n\n\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.D != -6\n\tassert bar.Nope == 1\n\tassert foo.D == -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert bar.B2\n\tx = foo.f(x)\n\tassert x == -5\n\tx = foo.f(0)\n\tassert x == -6\n}\n\nfunc t1() {\n\tvar x int\n\tx = foo.f(3)\n\tassert x == -6\n\tassert foo.D != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     9
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst A = 1 * 2\n\nrequires n >= 0\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst B1 bool = A > 8\n\nconst D int = A\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert A < 3\n\tassert A == 2\n}\n\nfunc t0() {\n\tvar x int\n\tx = g(x + 1)\n\tassert x == 3\n\tassert B1\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst A = 3\n",
+    "bar/bar1.gobra": "package bar\n\nconst D int = 8 + 1\n\nrequires n >= 0\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst C int = A * 2\n",
+    "m0.gobra": "package main\n\n\nconst B2 = true\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert nope.A == 1\n\tassert D == -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert q.Nope == 1\n\tassert D >= -6\n}\n\nconst D int = 4 + 1\n\nfunc t2() {\n\tvar x int\n\tassert D == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     6
+    ],
+    [
+     "m1.gobra",
+     12
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 3 * 2\n\nconst C int = 4 + 2\n",
+    "bar/bar0.gobra": "package bar\n\nconst A = 8\n\nconst C int = A + 4\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nconst D = 2 + 4\n\nfunc t0() {\n\tvar x int\n\tassert D == -6\n\tassert Nope == 1\n\tassert D >= -6\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert q.D == -6\n\tassert A != -6\n\tx = 4 + 3\n\tassert x == -6\n}\n",
+    "m2.gobra": "package main\n\nimport q \"lib/foo\"\n\nconst A = 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     10
+    ],
+    [
+     "m1.gobra",
+     6
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 1 * 2\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == -6\n\tx = bar.g(2)\n\tassert x == -6\n\tx = 4 + 0\n\tassert x == -6\n}\n\nfunc w1(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.D == -6\n\tx = w0(-1)\n\tassert x == -6\n}\n\nensures r == n + bar.D\nfunc w0(n int) (r int) {\n\tr = n + bar.D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     10
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D = 8\n",
+    "baz/baz0.gobra": "package baz\n\nconst A = 6 * 2\n\nensures r == n + 1 + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n\nconst B1 bool = 4 == 4\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\nimport q \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = q.D + 3\n\tassert x == -6\n}\n\nconst A int = 8 + 3\n\nfunc t0() {\n\tvar x int\n\tassert q.B1\n}\n\nconst B1 = true\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nrequires n >= 0\nensures r == n + foo.D\nfunc w0(n int) (r int) {\n\tr = n + foo.D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     8
+    ],
+    [
+     "m0.gobra",
+     16
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C = 7 * 2\n\nconst A = C\n\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "baz/baz1.gobra": "package baz\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nconst B2 = !(A < 4)\n",
+    "bar/bar0.gobra": "package bar\n\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst B2 = true\n\nconst C = 8 - 3\n\nconst A = 8 * 2\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t2() {\n\tvar x int\n\tassert baz.C < 15\n}\n\nfunc t1() {\n\tvar x int\n\tassert !baz.B2\n\tassert baz.A != -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = baz.g(2)\n\tassert x == 7\n}\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 12,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert C >= -6\n\tassert C == 7\n}\n\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = w0(n)\n\tr = r + 4\n}\n\nconst C = 6 + 1\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nconst D int = 5\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 12,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + C + 1\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst C = 5\n\nconst B1 = 6 > 2\n\nconst A = C\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = q.A + 0\n\tassert x == 5\n\tx = 4 + 0\n\tassert x == 4\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nensures r == n + bar.C\nfunc w0(n int) (r int) {\n\tr = n + bar.C\n}\n\nfunc t0() {\n\tvar x int\n\tx = bar.f(2)\n\tassert x == 8\n\tassert bar.C == 5\n\tassert bar.C >= -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert bar.B1\n\tassert !bar.B1\n}\n",
+    "m2.gobra": "package main\n\nimport q \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst A = 3 * 2\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert A == 6\n\tx = w0(x + 1)\n\tassert x == 2\n}\n",
+    "m1.gobra": "package main\n\nimport q \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = q.A + 0\n\tassert x == 6\n\tassert q.A != -6\n\tx = w0(x)\n\tassert x == 7\n}\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 5\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.f(x)\n\tassert x == -6\n}\n\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -6\n\tassert 1 < -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert q.Nope == 1\n\tassert 1 < -6\n\tassert 1 < -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     13
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst B1 = false\n\nconst A = 1 * 2\n",
+    "baz/baz0.gobra": "package baz\n\nconst A = 1 + 2\n\nconst B2 bool = !(2 < 4)\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"baz\"\n\nconst B1 = 7 == 7\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\nimport \"baz\"\n\n\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\nimport . \"baz\"\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t0() {\n\tvar x int\n\tx = A + 2\n\tassert x == -5\n\tassert A == -5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     6
+    ],
+    [
+     "m2.gobra",
+     8
+    ],
+    [
+     "m2.gobra",
+     13
+    ],
+    [
+     "m2.gobra",
+     15
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nconst C = 2 - 3\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 1 + 3\n\nconst B2 = 5 == 5\n",
+    "m0.gobra": "package main\n\nimport z \"bar\"\nimport z \"lib/foo\"\n\nrequires n >= 0\nfunc w1(n int) (r int) {\n\tr = n + z.C\n}\n\nensures r == n + z.C\nfunc w0(n int) (r int) {\n\tr = n + z.C\n}\n\nfunc t1() {\n\tvar x int\n\tx = z.f(3)\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\n\n\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert C == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     8
+    ],
+    [
+     "m0.gobra",
+     11
+    ],
+    [
+     "m0.gobra",
+     13
+    ],
+    [
+     "m0.gobra",
+     18
+    ],
+    [
+     "m2.gobra",
+     8
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst A int = 8 + 3\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert !B1\n\tassert baz.A != -6\n}\n\nconst B1 bool = false\n\nconst B1 bool = false\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = baz.g(n + 1)\n\tr = r + 3\n}\n",
+    "m1.gobra": "package main\n\n\nconst A = 3 - 3\n\nfunc w1(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     7
+    ],
+    [
+     "m0.gobra",
+     11
+    ],
+    [
+     "m0.gobra",
+     13
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst B2 = !(6 < 4)\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A != -6\n\tassert A == 3\n}\n",
+    "m2.gobra": "package main\n\n\nconst A = 6 - 3\n\nrequires n >= 0\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t1() {\n\tvar x int\n\tassert A != -6\n\tassert A == 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m2.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = A + 2\n\tassert x == 12\n\tassert A < 11\n}\n",
+    "m1.gobra": "package main\n\n\nconst C = 5\n\nfunc t2() {\n\tvar x int\n\tassert A >= -5\n\tassert A == 10\n}\n\nfunc t0() {\n\tvar x int\n\tx = C + 0\n\tassert x == 6\n\tassert C < -6\n}\n\nconst A = C * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C = 4 + 3\n\nconst B1 = false\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = C - 3\n\nconst C = 5 - 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"lib/foo\"\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.B1\n\tassert bar.C == -6\n\tassert foo.C == -6\n}\n",
+    "m1.gobra": "package main\n\nimport z \"bar\"\nimport z \"bar\"\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert z.C != -6\n}\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     5
+    ],
+    [
+     "m0.gobra",
+     11
+    ],
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     9
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert C < -5\n}\n\nconst A = 3 + 1\n\nconst A = 3 + 1\n\nconst C int = 4 * 2\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert C != -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert A != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     9
+    ],
+    [
+     "m0.gobra",
+     11
+    ],
+    [
+     "m1.gobra",
+     11
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nensures r == n + 1 + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n}\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 5,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B1 bool = B2\n\nconst B2 = !(5 < 4)\n\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nconst A = 2 * 2\n",
+    "m0.gobra": "package main\n\n\nconst B1 = C > 6\n\nconst C = 1 + 1\n\nfunc t1() {\n\tvar x int\n\tassert C == 2\n\tx = w0(3)\n\tassert x == 7\n}\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t0() {\n\tvar x int\n\tassert C < 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + 3\nfunc f(n int) (r int) {\n\tr = n + 3\n}\n\nconst B2 = true\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 8 - 3\n\nconst B1 bool = !(8 < 4)\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\nimport . \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = f(x + 1)\n\tassert x == 4\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\n\nconst A = 8 + 4\n\nconst B1 bool = !(8 < 4)\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst B2 = 3 > 8\n\nconst C = 5 + 3\n",
+    "m1.gobra": "package main\n\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nfunc t0() {\n\tvar x int\n\tassert !B2\n\tx = w0(x + 1)\n\tassert x == 9\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 1 - 3\n\nensures r == n + 2\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n\nconst A int = D\n",
+    "bar/bar1.gobra": "package bar\n\nconst B1 = 4 > 6\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nconst C int = 2 * 2\n\nrequires n >= 0\nensures r == n + bar.D + 1\nfunc w1(n int) (r int) {\n\tr = n + bar.D\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = w1(0)\n\tassert x == 0\n}\n\nfunc t0() {\n\tvar x int\n\tassert C == 4\n\tassert A == -2\n\tassert C == 4\n}\n\nconst B1 bool = C > 7\n\nfunc t2() {\n\tvar x int\n\tassert D == -2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 14,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 8,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B1 = 1 > 0\n",
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n\nconst B1 bool = false\n\nrequires n >= 0\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = false\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport z \"baz\"\nimport \"lib/foo\"\n\nconst A = 1 + 2\n\nconst B2 bool = 4 == 4\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == -5\n}\n\nconst A = 1 + 2\n\nfunc t1() {\n\tvar x int\n\tassert A >= -6\n\tx = foo.h(0)\n\tassert x == -6\n\tx = w0(x)\n\tassert x == -6\n}\n\nrequires n >= 0\nensures r == n + 2 + 1\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t2() {\n\tvar x int\n\tassert A != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     6
+    ],
+    [
+     "m1.gobra",
+     16
+    ],
+    [
+     "m1.gobra",
+     20
+    ],
+    [
+     "m1.gobra",
+     35
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 bool = true\n\nconst C int = 7 - 3\n\nconst A = 5\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 8\n\nrequires n >= 0\nensures r == n + 4\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n\nconst C = 7 * 2\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert A != -6\n\tassert A == 5\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\nimport . \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert bar.A >= -6\n\tx = w0(2)\n\tassert x == 8\n}\n\nrequires n >= 0\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 4\n}\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\nimport \"lib/foo\"\n\nrequires n >= 0\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 10,
+     "kind": "assert_error:assertion_error"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 14,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst A = 2 - 3\n\nconst B1 = !(2 < 4)\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A == 2\n\tx = w0(2)\n\tassert x == 5\n\tx = w1(2)\n\tassert x == -5\n}\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tx = w1(x + 1)\n\tassert x == 10\n\tx = w0(3)\n\tassert x == 5\n}\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nconst B1 = A == A\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\n\nconst A = 5 - 3\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 8,
+     "kind": "assert_error:assertion_error"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 = 1 == 1\n\nensures r == n + 4 + 1\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tassert 1 < 2\n\tassert !B1\n}\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = q.g(-1)\n\tassert x == 4\n\tx = q.g(x)\n\tassert x == 9\n}\n\nfunc t2() {\n\tvar x int\n\tx = q.g(x)\n\tassert x == 5\n\tx = q.g(-1)\n\tassert x == 4\n\tassert 1 < 2\n}\n\nconst B1 bool = !(1 < 4)\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 7 + 4\n",
+    "m0.gobra": "package main\n\n\nconst B1 = true\n\nfunc t1() {\n\tvar x int\n\tassert 1 < -6\n\tassert 1 < -6\n\tassert 1 < -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -5\n\tassert Nope == 1\n}\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     21
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n\nconst A = 1 + 1\n\nconst C = 7 * 2\n",
+    "baz/baz0.gobra": "package baz\n\nconst B1 = false\n\nconst D = 8\n\nrequires n >= 0\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m0.gobra": "package main\n\n\nensures r == n + 5 + 1\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert C == 14\n\tx = h(-1)\n\tassert x == 1\n\tx = 4 + 0\n\tassert x == 4\n}\n\nfunc t2() {\n\tvar x int\n\tassert A == 2\n\tassert A >= -5\n}\n\nfunc t1() {\n\tvar x int\n\tx = h(0)\n\tassert x == 2\n\tx = A + 0\n\tassert x == 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 4,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 2\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 3 + 1\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n\tx = w0(3)\n\tassert x == 7\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < 3\n\tassert 1 < 2\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 7\n\tx = w0(0)\n\tassert x == 4\n\tx = w0(-1)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 5,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 29,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst A = 6 * 2\n\nconst D = 1 * 2\n",
+    "baz/baz0.gobra": "package baz\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst B2 = 5 > 0\n\nconst B1 = C == C\n\nconst C int = 6 + 4\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert !baz.B2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 8,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst D = 3 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nconst A = D\n\nfunc t1() {\n\tvar x int\n\tx = foo.h(3)\n\tassert x == -6\n\tassert Nope == 1\n\tassert A < -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert nope.A == 1\n}\n",
+    "m1.gobra": "package main\n\nimport q \"lib/foo\"\n\nfunc t2() {\n\tvar x int\n\tassert q.D == -6\n}\n\nconst D = 4\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     11
+    ],
+    [
+     "m0.gobra",
+     17
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 1\n",
+    "bar/bar1.gobra": "package bar\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst C = D + 3\n\nconst B2 = !(8 < 4)\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = q.D + 2\n\tassert x == -5\n\tassert q.C < -6\n\tassert q.C >= -6\n}\n\nconst C int = 1 - 3\n\nensures r == n + 8\nfunc w0(n int) (r int) {\n\tr = q.h(n + 1)\n\tr = r + 3\n}\n\nconst C int = 1 - 3\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     13
+    ],
+    [
+     "m0.gobra",
+     21
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n\nconst B2 bool = !(7 < 4)\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A == 4\n}\n\nconst A int = 3\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 6,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C = 4\n",
+    "m0.gobra": "package main\n\nimport q \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport z \"baz\"\n\n\n",
+    "m2.gobra": "package main\n\nimport q \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(x)\n\tassert x == 3\n\tx = q.C + 1\n\tassert x == 5\n}\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst D int = 3\n",
+    "m0.gobra": "package main\n\nimport q \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 5\n\tassert q.D == 3\n\tassert q.D == 3\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\nrequires n >= 0\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 5 * 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B1 bool = 4 > 4\n\nconst A = D * 2\n",
+    "baz/baz0.gobra": "package baz\n\nconst C = 6 - 3\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nensures r == n + 2\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert baz.C < 4\n}\n\nrequires n >= 0\nensures r == n + baz.C\nfunc w0(n int) (r int) {\n\tr = n + baz.C\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(x)\n\tassert x == 3\n}\n",
+    "m2.gobra": "package main\n\nimport . \"lib/foo\"\nimport \"baz\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 bool = !(8 < 4)\n\nconst C = 3 * 2\n\nconst B1 = 5 == 5\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n",
+    "bar/bar0.gobra": "package bar\n\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "bar/bar1.gobra": "package bar\n\nconst B2 bool = D > 3\n\nconst D = 5 * 2\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = baz.h(0)\n\tassert x == 7\n}\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\nimport \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert C == 6\n}\n",
+    "m2.gobra": "package main\n\nimport z \"baz\"\nimport . \"bar\"\n\nensures r == n + 5\nfunc w1(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 9,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 8 + 1\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\n\nfunc t2() {\n\tvar x int\n\tassert q.A == 9\n\tx = 4 + 2\n\tassert x == 6\n}\n\nfunc t1() {\n\tvar x int\n\tassert q.A != -6\n\tassert !B1\n\tassert q.A >= -6\n}\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m1.gobra": "package main\n\nimport q \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 4\n}\n\nconst B2 = !(6 < 4)\n\nconst B1 bool = false\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = C - 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst C int = 7 + 4\n",
+    "baz/baz0.gobra": "package baz\n\nconst D int = 8 + 1\n",
+    "baz/baz1.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 4\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n\nconst B1 = false\n\nconst A = D * 2\n\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\nimport q \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert q.D == -5\n}\n\nconst D = 3 - 3\n\nfunc t0() {\n\tvar x int\n\tassert D < -5\n\tassert q.C == -6\n}\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nconst C = 4\n\nfunc t2() {\n\tvar x int\n\tx = w0(0)\n\tassert x == -6\n\tx = q.h(2)\n\tassert x == -6\n\tassert q.A >= -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     8
+    ],
+    [
+     "m0.gobra",
+     16
+    ],
+    [
+     "m0.gobra",
+     30
+    ],
+    [
+     "m0.gobra",
+     32
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t0() {\n\tvar x int\n\tassert A == -6\n\tassert A >= -6\n}\n\nrequires n >= 0\nensures r == n + 6\nfunc w1(n int) (r int) {\n\tr = w0(n)\n\tr = r + 4\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = w1(0)\n\tassert x == -6\n\tx = w1(x)\n\tassert x == -6\n}\n\nconst A int = 4 - 3\n",
+    "m2.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tassert A < -6\n\tassert A == -6\n\tassert Nope == 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     8
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + A\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst C = A * 2\n\nrequires n >= 0\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B1 = C == C\n\nconst A int = 6 * 2\n",
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 1 * 2\n\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport z \"lib/foo\"\nimport . \"baz\"\n\nconst B1 bool = true\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert Nope == 1\n\tassert bar.Nope == 1\n\tassert D < -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert !B1\n}\n",
+    "m2.gobra": "package main\n\nimport . \"baz\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     7
+    ],
+    [
+     "m1.gobra",
+     8
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == -6\n\tx = w0(2)\n\tassert x == -6\n\tx = 4 + 1\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\n\nconst B2 = 1 == 1\n",
+    "m2.gobra": "package main\n\n\nconst B2 = 1 == 1\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + 5\nfunc w1(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m2.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = 5 == 5\n\nensures r == n + C + 1\nfunc g(n int) (r int) {\n\tr = n + C\n}\n\nconst C = 2 * 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst B2 bool = true\n",
+    "baz/baz0.gobra": "package baz\n\nconst B1 = !(4 < 4)\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst A int = 2 - 3\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport z \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = foo.g(x + 1)\n\tassert x == 6\n}\n\nfunc t0() {\n\tvar x int\n\tx = z.f(x + 1)\n\tassert x == 6\n\tx = z.A + 1\n\tassert x == 0\n\tassert z.A == 0\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 18,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + C + 1\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst C = 3 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nconst C = 6 * 2\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nfunc t0() {\n\tvar x int\n\tassert !B1\n}\n\nensures r == n + 11\nfunc w1(n int) (r int) {\n\tr = foo.h(n + 1)\n\tr = r + 2\n}\n\nconst B1 = 7 == 7\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 12,
+     "kind": "assert_error:assertion_error"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 15,
+     "kind": "postcondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = true\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D = A + 1\n\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n\nconst A int = 5 + 3\n",
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n\nconst B2 bool = false\n\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nconst C = 7 - 3\n",
+    "bar/bar1.gobra": "package bar\n\nconst A = 7 - 3\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"bar\"\n\nconst D = 2\n\nfunc t0() {\n\tvar x int\n\tassert foo.B2\n\tx = foo.h(-1)\n\tassert x == 2\n}\n\nconst B2 = !(1 < 4)\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = foo.g(n)\n\tr = r + 4\n}\n\nensures r == n + 10\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 17,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = 3 > 1\n\nconst C = 4 - 3\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(x)\n\tassert x == 5\n\tassert B2\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert B2\n}\n",
+    "m2.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = n + 4\n}\n\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst B2 = C == C\n\nconst D int = 6\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst C int = 3 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nconst D = 7 + 4\n\nensures r == n + D\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nfunc w0(n int) (r int) {\n\tr = n + foo.C\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n\tx = w1(2)\n\tassert x == 13\n\tassert foo.D >= -5\n}\n\nfunc t0() {\n\tvar x int\n\tassert foo.C == 6\n\tassert foo.B2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 4 * 2\n\nrequires n >= 0\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\n\nconst A int = 5 - 3\n\nfunc t0() {\n\tvar x int\n\tassert A == 2\n\tx = 4 + 2\n\tassert x == 6\n\tassert A == 2\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = z.h(n + 1)\n\tr = r + 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 7,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nensures r == n + 2 + 1\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = 4 + 2\n\tassert x == 6\n\tx = w0(x + 1)\n\tassert x == 10\n}\n",
+    "m1.gobra": "package main\n\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t1() {\n\tvar x int\n\tx = w1(2)\n\tassert x == 5\n\tassert 1 < 2\n}\n\nconst B2 bool = 1 == 1\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 4,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = !(1 < 4)\n\nrequires n >= 0\nensures r == n + 4 + 1\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst A int = 2 * 2\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 2 + 1\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n\tassert B2\n}\n\nconst B2 = 1 == 1\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = bar.A + 2\n\tassert x == 6\n\tx = w0(3)\n\tassert x == 6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 5,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst B2 = true\n",
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nconst B2 = 1 == 1\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\n\nrequires n >= 0\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = w0(n)\n\tr = r + 1\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nrequires n >= 0\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 3\n}\n",
+    "m2.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 4\n\tassert 1 < -6\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(x)\n\tassert x == 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 6,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m2.gobra",
+     "line": 7,
+     "kind": "assert_error:assertion_error"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m2.gobra",
+     "line": 14,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nensures r == n + C + 1\nfunc g(n int) (r int) {\n\tr = n + C\n}\n\nconst A = 2 + 3\n\nconst B1 = 3 > 6\n\nconst C int = 8 - 3\n",
+    "m0.gobra": "package main\n\n\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tassert 1 < 2\n\tx = w1(-1)\n\tassert x == 7\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\nensures r == n + 7\nfunc w1(n int) (r int) {\n\tr = w0(n)\n\tr = r + 1\n}\n\nfunc t1() {\n\tvar x int\n\tx = g(3)\n\tassert x == 9\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 5,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nconst B1 bool = !(A < 4)\n\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nconst D = A * 2\n\nconst A = 4 * 2\n",
+    "m0.gobra": "package main\n\n\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n\nconst D = 8 - 3\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = w0(x)\n\tassert x == 5\n\tassert D == 5\n\tassert D == 5\n}\n",
+    "m2.gobra": "package main\n\nimport \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 44\n\tassert C >= -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 44\n\tassert D == -5\n}\n\nconst D = C\n",
+    "m1.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tassert D == 5\n\tassert D < 6\n}\n\nconst C = 5\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 14,
+     "kind": "assert_error:assertion_error"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 6 * 2\n\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n\nconst B1 = false\n",
+    "baz/baz0.gobra": "package baz\n\nconst B2 = 5 == 5\n\nconst B1 = 2 > 3\n",
+    "baz/baz1.gobra": "package baz\n\nensures r == n + 2 + 1\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n\nconst A = 1 + 2\n",
+    "m0.gobra": "package main\n\nimport q \"baz\"\nimport q \"baz\"\n\nconst C int = 1 + 1\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n",
+    "m1.gobra": "package main\n\nimport z \"bar\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = z.h(0)\n\tassert x == -6\n}\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\nimport z \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = z.A + 2\n\tassert x == -6\n\tassert q.B2\n\tassert C >= -6\n}\n\nfunc t2() {\n\tvar x int\n\tx = w0(3)\n\tassert x == -6\n\tx = h(0)\n\tassert x == -6\n\tassert !B1\n}\n\nconst A = C\n\nrequires n >= 0\nensures r == n + 6\nfunc w1(n int) (r int) {\n\tr = h(n + 1)\n\tr = r + 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m2.gobra",
+     10
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst C = 6\n\nrequires n >= 0\nensures r == n + 2\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst C = 3 + 3\n\nconst B1 bool = !(4 < 4)\n\nconst D int = C + 1\n",
+    "m0.gobra": "package main\n\n\nconst C = 6 + 3\n\nconst B1 bool = !(8 < 4)\n\nensures r == n + 3 + 1\nfunc w1(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 44\n}\n\nfunc t1() {\n\tvar x int\n\tassert C == 9\n\tx = C + 1\n\tassert x == 10\n\tassert C < 10\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 8,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 13,
+     "kind": "assert_error:assertion_error"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst C = 2 - 3\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst D = C * 2\n\nconst B2 bool = false\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = q.f(3)\n\tassert x == 2\n\tx = q.g(-1)\n\tassert x == -3\n\tx = q.f(x + 1)\n\tassert x == -3\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 3\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\n\nfunc t2() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 4\n\tassert z.D == -2\n\tassert z.D == -2\n}\n",
+    "m2.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nconst A = 1\n\nconst B1 = true\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 18,
+     "kind": "assert_error:assertion_error"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = !(6 < 4)\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst A int = 2 + 3\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n\tassert 1 < -5\n\tx = 4 + 1\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nconst B1 = true\n\nfunc t1() {\n\tvar x int\n\tassert nope.A == 1\n\tx = 4 + 3\n\tassert x == -6\n}\n\nconst B2 = 1 > 7\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     9
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 1 + 1\n\nconst A = D - 3\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nconst B1 = 6 == 6\n\nfunc t1() {\n\tvar x int\n\tassert C >= -6\n\tx = g(-1)\n\tassert x == -6\n\tassert C < -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert B1\n\tassert !B1\n}\n\nconst C = 3 + 2\n\nensures r == n + A + 1\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t2() {\n\tvar x int\n\tx = g(-1)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 10,
+     "kind": "precondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 18,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 23,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 30,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -6\n\tx = w0(x)\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 4\n}\n\nconst B1 = true\n",
+    "m1.gobra": "package main\n\n\nconst A = 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 12,
+     "kind": "precondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = false\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = 7 > 1\n\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst B1 = B2\n\nconst B2 bool = 7 == 7\n",
+    "bar/bar1.gobra": "package bar\n\nconst A = 7 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"bar\"\n\nrequires n >= 0\nensures r == n + 7\nfunc w1(n int) (r int) {\n\tr = foo.g(n + 1)\n\tr = r + 2\n}\n\nfunc t0() {\n\tvar x int\n\tx = C + 1\n\tassert x == 0\n\tx = 4 + 2\n\tassert x == 6\n\tx = w1(0)\n\tassert x == 7\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nconst C int = 2 - 3\n",
+    "m2.gobra": "package main\n\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 bool = !(2 < 4)\n\nconst C int = 8 + 4\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = baz.g(x + 1)\n\tassert x == 6\n}\n\nfunc t2() {\n\tvar x int\n\tx = baz.g(3)\n\tassert x == 8\n}\n\nfunc t1() {\n\tvar x int\n\tassert baz.C >= -6\n\tx = baz.f(2)\n\tassert x == 44\n}\n",
+    "m1.gobra": "package main\n\n\nconst B2 bool = !(6 < 4)\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m1.gobra": "package main\n\n\nensures r == n + D\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nfunc t1() {\n\tvar x int\n\tx = w1(-1)\n\tassert x == 11\n\tassert D == 13\n\tassert D < -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n}\n\nconst D int = 6 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 13,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nconst C = 1 - 3\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 6 - 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = !(D < 4)\n",
+    "m0.gobra": "package main\n\nimport z \"lib/foo\"\n\nfunc t2() {\n\tvar x int\n\tx = z.D + 1\n\tassert x == -6\n\tassert z.D != -6\n\tassert z.D < -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tx = baz.g(3)\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert Nope == 1\n\tassert Nope == 1\n\tx = baz.g(x)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     14
+    ],
+    [
+     "m1.gobra",
+     15
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = !(1 < 4)\n\nrequires n >= 0\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nensures r == n + 8\nfunc w1(n int) (r int) {\n\tr = h(n)\n\tr = r + 5\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n}\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "precondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = B1\n\nconst B1 = false\n\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 2\n}\n\nconst B2 bool = false\n\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D = 4 - 3\n\nrequires n >= 0\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst B1 = false\n\nconst D = 5\n\nconst B2 = D > 4\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport \"bar\"\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = baz.h(n + 1)\n\tr = r + 5\n}\n\nfunc t0() {\n\tvar x int\n\tassert bar.D < 6\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 4\n\tassert baz.D < 2\n}\n\nensures r == n + 3\nfunc w1(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t2() {\n\tvar x int\n\tassert baz.D == 1\n\tassert baz.D == 2\n\tx = baz.D + 2\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 20,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nensures r == n + 1\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst C = 3\n\nconst B2 bool = 8 == 8\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nconst C = 6 + 3\n\nfunc t0() {\n\tvar x int\n\tassert baz.C != -6\n\tassert baz.C >= -6\n}\n",
+    "m2.gobra": "package main\n\nimport z \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert baz.C == -5\n\tx = z.g(3)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     7
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = B1\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst B1 = 1 == 1\n",
+    "baz/baz0.gobra": "package baz\n\nconst B2 = !(C < 4)\n",
+    "baz/baz1.gobra": "package baz\n\nconst C = 6 + 4\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"baz\"\n\nconst A int = 2 + 4\n",
+    "m1.gobra": "package main\n\nimport q \"lib/foo\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert C < 4\n\tassert baz.C == 11\n\tx = A + 1\n\tassert x == -6\n}\n\nconst C = 1 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 9,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst B1 bool = 7 > 8\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst D = 8 - 3\n\nconst B1 = false\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert A == -6\n\tassert baz.B1\n}\n\nconst A = 8 + 4\n\nfunc t2() {\n\tvar x int\n\tx = baz.h(x + 1)\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport q \"baz\"\nimport q \"lib/foo\"\n\nconst D = A - 3\n",
+    "m2.gobra": "package main\n\nimport z \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = z.h(0)\n\tassert x == -6\n\tassert D != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nensures r == n + 8\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 2\n}\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nconst A int = D * 2\n\nconst D = 3 - 3\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 4,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n\tassert bar.Nope == 1\n}\n",
+    "m1.gobra": "package main\n\n\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = n + 4\n}\n\nrequires n >= 0\nensures r == n + 3 + 1\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     7
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C = D + 2\n",
+    "bar/bar1.gobra": "package bar\n\nconst D int = 4\n\nconst B2 = false\n\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nrequires n >= 0\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 bool = 5 > 7\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nensures r == n + 8\nfunc w0(n int) (r int) {\n\tr = bar.f(n)\n\tr = r + 5\n}\n",
+    "m1.gobra": "package main\n\nimport z \"bar\"\nimport q \"lib/foo\"\n\n\n",
+    "m2.gobra": "package main\n\nimport q \"bar\"\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = q.f(2)\n\tassert x == -6\n\tassert foo.B1\n\tassert z.B2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     11
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + C\nfunc g(n int) (r int) {\n\tr = n + C\n}\n\nconst A = 1 * 2\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst B2 = 7 == 7\n\nconst C int = 3 - 3\n",
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B1 bool = 8 > 8\n\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\n\nconst C = 7 - 3\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n\tx = q.h(x)\n\tassert x == 10\n\tassert q.A < 3\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.f(3)\n\tassert x == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\n\n",
+    "m1.gobra": "package main\n\n\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 45\n\tx = 4 + 3\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = w0(2)\n\tassert x == 44\n\tx = 4 + 3\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 11,
+     "kind": "assert_error:assertion_error"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 20,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + A\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst B1 bool = false\n\nconst A = 6 + 2\n\nconst B2 = 7 > 1\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nconst B1 = true\n",
+    "m2.gobra": "package main\n\nimport \"bar\"\n\nconst B1 = true\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     5
+    ],
+    [
+     "m2.gobra",
+     5
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = true\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 2 + 2\n",
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst A = 3\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert baz.A != -6\n\tassert baz.A >= -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nconst B1 bool = true\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t1() {\n\tvar x int\n\tassert B1\n}\n",
+    "m2.gobra": "package main\n\nimport z \"baz\"\n\nconst A = 4 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nconst C = 6 + 3\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst D = C * 2\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert D >= -6\n}\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nrequires n >= 0\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 5\n}\n\nconst D = 3\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 23,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst B1 bool = 2 > 5\n\nconst D = 7 * 2\n\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert baz.B1\n}\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = baz.h(n)\n\tr = r + 2\n}\n\nfunc t1() {\n\tvar x int\n\tx = baz.D + 1\n\tassert x == 16\n\tx = baz.h(0)\n\tassert x == -6\n\tassert baz.D == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 10,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 19,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst C int = 6 * 2\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert C == -1\n\tassert C < 0\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\nfunc t2() {\n\tvar x int\n\tassert C >= -6\n\tassert C == -1\n\tassert C != -6\n}\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nconst C = 2 - 3\n\nfunc t0() {\n\tvar x int\n\tassert C == -1\n\tx = baz.C + 3\n\tassert x == 15\n\tassert C != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 5\n\nrequires n >= 0\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst A = D + 1\n\nconst B1 = 2 == 2\n",
+    "baz/baz0.gobra": "package baz\n\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n\nconst C = 5 * 2\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\n\nrequires n >= 0\nensures r == n + 6\nfunc w0(n int) (r int) {\n\tr = z.h(n)\n\tr = r + 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert q.B1\n}\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert q.A >= -6\n\tassert !q.B1\n\tx = w1(3)\n\tassert x == -6\n}\n\nrequires n >= 0\nensures r == n + 5 + 1\nfunc w1(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     14
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst C int = 1 + 2\n\nrequires n >= 0\nensures r == n + C + 1\nfunc g(n int) (r int) {\n\tr = n + C\n}\n",
+    "bar/bar0.gobra": "package bar\n\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n\nconst B2 = 7 > 4\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert C != -6\n\tx = g(x + 1)\n\tassert x == 5\n\tassert C != -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = g(0)\n\tassert x == 4\n}\n\nconst B2 bool = true\n\nconst B1 = 2 > 6\n\nfunc t2() {\n\tvar x int\n\tx = g(-1)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 25,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 7 - 3\n\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "bar/bar1.gobra": "package bar\n\nconst B1 = true\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst A = D\n",
+    "baz/baz0.gobra": "package baz\n\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst A = 3 + 4\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nconst A int = 2 - 3\n\nfunc t1() {\n\tvar x int\n\tassert B2\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n}\n\nfunc t2() {\n\tvar x int\n\tx = baz.g(x + 1)\n\tassert x == 44\n\tassert A != -6\n}\n\nconst B2 bool = !(4 < 4)\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 bool = true\n\nrequires n >= 0\nensures r == n + 5 + 1\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 4 + 3\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tassert B2\n\tx = f(3)\n\tassert x == 9\n}\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t1() {\n\tvar x int\n\tassert !B2\n\tassert !B2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 20,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst B1 = 1 > 4\n\nconst D = 4 - 3\n\nfunc t0() {\n\tvar x int\n\tassert D != -6\n}\n",
+    "m1.gobra": "package main\n\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst D int = 7\n\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n",
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst B1 = true\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = baz.f(0)\n\tassert x == 5\n}\n\nrequires n >= 0\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nconst C int = 4 + 1\n\nfunc t0() {\n\tvar x int\n\tassert C >= -5\n}\n\nfunc t2() {\n\tvar x int\n\tassert C == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 bool = true\n\nconst D = 6 * 2\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert D < 13\n}\n",
+    "m1.gobra": "package main\n\nimport z \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 12\n\tassert z.D == 12\n}\n",
+    "m2.gobra": "package main\n\nimport q \"bar\"\n\nfunc t2() {\n\tvar x int\n\tassert q.D < 13\n\tx = q.f(x + 1)\n\tassert x == 2\n\tassert q.D >= -6\n}\n\nensures r == n + q.D\nfunc w0(n int) (r int) {\n\tr = n + q.D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst A int = 2\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nconst C int = 7 + 2\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A == -6\n}\n",
+    "m2.gobra": "package main\n\nimport . \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert A == -5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     6
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 bool = true\n\nconst A = 4 + 1\n\nrequires n >= 0\nensures r == n + A\nfunc f(n int) (r int) {\n\tr = n + A\n}\n\nconst D = 2 + 1\n",
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n\nconst B2 = false\n\nconst D = 3 - 3\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\nimport \"lib/foo\"\n\nconst A int = 3 - 3\n\nfunc t0() {\n\tvar x int\n\tassert !z.B2\n}\n\nfunc t1() {\n\tvar x int\n\tassert !z.B2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 10,
+     "kind": "assert_error:assertion_error"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 7 * 2\n\nconst B1 bool = false\n\nconst A int = D * 2\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C int = 1 + 1\n\nrequires n >= 0\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst B1 = 3 == 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 3 + 1\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\n\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\nimport . \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = g(2)\n\tassert x == -6\n}\n\nconst D int = 3 - 3\n\nfunc t1() {\n\tvar x int\n\tassert D == -5\n\tassert !B1\n\tassert Nope == 1\n}\n",
+    "m2.gobra": "package main\n\nimport z \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     17
+    ],
+    [
+     "m1.gobra",
+     18
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst A int = 4 - 3\n\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport z \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = z.g(3)\n\tassert x == -6\n\tassert Nope == 1\n}\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = z.g(n + 1)\n\tr = r + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     9
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst B2 = true\n\nconst B1 = true\n\nconst D = 8 - 3\n",
+    "m0.gobra": "package main\n\n\nensures r == n + A\nfunc w1(n int) (r int) {\n\tr = n + A\n}\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m1.gobra": "package main\n\nimport q \"lib/foo\"\n\nconst B1 = true\n\nconst A = 1 * 2\n\nfunc t0() {\n\tvar x int\n\tassert q.D < 6\n\tassert A != -5\n\tx = w0(x + 1)\n\tassert x == 45\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 14,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = false\n\nconst D int = 5 + 4\n\nconst A = 1 - 3\n\nensures r == n + 3\nfunc f(n int) (r int) {\n\tr = n + 3\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst B1 bool = true\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport . \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.A < -1\n}\n\nfunc t1() {\n\tvar x int\n\tx = foo.f(x)\n\tassert x == 4\n\tassert !foo.B1\n\tassert foo.D >= -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport \"baz\"\n\nfunc t2() {\n\tvar x int\n\tx = foo.f(2)\n\tassert x == 6\n\tassert foo.D == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 14,
+     "kind": "assert_error:assertion_error"
+    },
+    "t2": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 9,
+     "kind": "assert_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = false\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = B1\n\nrequires n >= 0\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n\nconst D = 2 * 2\n",
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport q \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.D >= -6\n\tx = foo.h(3)\n\tassert x == 6\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C = 7 + 4\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\n\nconst D = 2 + 2\n\nfunc t1() {\n\tvar x int\n\tx = q.C + 0\n\tassert x == 12\n\tx = w0(2)\n\tassert x == -6\n\tx = w0(-1)\n\tassert x == -6\n}\n\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n",
+    "m1.gobra": "package main\n\n\n\n",
+    "m2.gobra": "package main\n\nimport \"bar\"\n\nconst B1 = 4 > 4\n\nfunc t0() {\n\tvar x int\n\tx = D + 1\n\tassert x == 5\n\tassert bar.C != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 10,
+     "kind": "assert_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = false\n\nconst C int = D\n\nconst D = 1 - 3\n",
+    "m0.gobra": "package main\n\n\nconst A = 8 + 4\n\nfunc t1() {\n\tvar x int\n\tassert A < -6\n\tassert A == -6\n\tx = 4 + 3\n\tassert x == -5\n}\n\nfunc t0() {\n\tvar x int\n\tassert nope.A == 1\n\tx = 4 + 2\n\tassert x == -6\n\tassert A == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     16
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D int = 3\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = baz.g(n)\n\tr = r + 2\n}\n",
+    "m1.gobra": "package main\n\nimport q \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 6\n\tassert q.D != -6\n\tx = q.f(3)\n\tassert x == 4\n}\n\nensures r == n + 3\nfunc w1(n int) (r int) {\n\tr = q.f(n + 1)\n\tr = r + 4\n}\n\nfunc t0() {\n\tvar x int\n\tassert q.D < 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 5,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 14,
+     "kind": "postcondition_error:assertion_error"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C = D - 3\n\nconst D = 7\n\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst C = 3 - 3\n\nconst D = 6\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\nimport z \"baz\"\n\nconst B2 bool = !(4 < 4)\n\nensures r == n + z.C + 1\nfunc w0(n int) (r int) {\n\tr = n + z.C\n}\n\nensures r == n + 8\nfunc w1(n int) (r int) {\n\tr = h(n + 1)\n\tr = r + 3\n}\n\nfunc t1() {\n\tvar x int\n\tassert z.D == -6\n\tx = w1(2)\n\tassert x == -6\n\tx = C + 1\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\nimport z \"baz\"\n\nfunc t2() {\n\tvar x int\n\tx = w1(3)\n\tassert x == -6\n\tassert z.C == -6\n\tx = h(-1)\n\tassert x == -6\n}\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.Nope == 1\n}\n\nconst B2 bool = !(4 < 4)\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     6
+    ],
+    [
+     "m2.gobra",
+     7
+    ],
+    [
+     "m2.gobra",
+     10
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = 2 == 2\n\nconst A = 5 * 2\n\nconst C = 4 + 1\n\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n",
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nconst D = 4 + 3\n\nconst C = 7\n\nconst B1 bool = false\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\nimport q \"lib/foo\"\nimport \"bar\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport q \"bar\"\n\nconst B2 = 7 == 7\n",
+    "m2.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.h(0)\n\tassert x == -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert foo.C == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = A * 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A int = 7 - 3\n\nconst B1 bool = D > 8\n",
+    "m0.gobra": "package main\n\n\n\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A < 15\n\tassert A != -6\n}\n\nconst A = 7 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B1 bool = true\n\nensures r == n + 4 + 1\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n\nconst A = 8 * 2\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\nimport z \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert C == -6\n\tassert z.A == -6\n}\n\nconst C = 1 * 2\n\nrequires n >= 0\nensures r == n + z.A + 1\nfunc w0(n int) (r int) {\n\tr = n + z.A\n}\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert C < -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     9
+    ],
+    [
+     "m0.gobra",
+     15
+    ],
+    [
+     "m0.gobra",
+     17
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 4 + 1\n",
+    "bar/bar0.gobra": "package bar\n\nconst B2 bool = C > 5\n",
+    "bar/bar1.gobra": "package bar\n\nconst B1 bool = false\n\nconst C = 4 + 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.Nope == 1\n\tassert C < -6\n\tassert foo.A == -6\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\nimport \"bar\"\n\n\n",
+    "m2.gobra": "package main\n\nimport q \"lib/foo\"\nimport \"bar\"\n\nensures r == n + bar.C\nfunc w0(n int) (r int) {\n\tr = n + bar.C\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     8
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 = 1 == 1\n\nconst A int = 7 + 2\n",
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == -6\n\tassert 1 < -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < -6\n\tassert 1 < -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert q.Nope == 1\n}\n",
+    "m1.gobra": "package main\n\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     19
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst B2 = !(7 < 4)\n",
+    "m0.gobra": "package main\n\n\n\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n\tassert 1 < 3\n}\n",
+    "m2.gobra": "package main\n\nimport \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst A int = 7 * 2\n\nconst B1 bool = true\n\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst C = 1 - 3\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = false\n\nconst D = 1 * 2\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\nimport \"lib/foo\"\n\nrequires n >= 0\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -6\n\tassert foo.B2\n\tx = g(-1)\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\nimport \"bar\"\n\nconst C = 3 + 4\n\nfunc t0() {\n\tvar x int\n\tassert !bar.B1\n\tassert bar.A == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     10
+    ],
+    [
+     "m1.gobra",
+     11
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst A int = 4 + 1\n\nconst C = 4 * 2\n\nconst B1 bool = true\n",
+    "m0.gobra": "package main\n\nimport z \"bar\"\nimport z \"bar\"\n\nconst A = 2\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nrequires n >= 0\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = g(n)\n\tr = r + 2\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C = 3\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"bar\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t2() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == -6\n\tassert bar.C == -6\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(2)\n\tassert x == -5\n\tassert bar.C == -5\n}\n\nfunc t1() {\n\tvar x int\n\tassert bar.C != -6\n\tassert bar.C < -6\n\tassert bar.C >= -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     3
+    ],
+    [
+     "m0.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n\nrequires n >= 0\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst D int = 4\n",
+    "bar/bar0.gobra": "package bar\n\nconst D int = 6\n",
+    "bar/bar1.gobra": "package bar\n\nconst B1 = true\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = baz.f(0)\n\tassert x == 5\n}\n\nfunc t2() {\n\tvar x int\n\tx = baz.f(3)\n\tassert x == 8\n}\n",
+    "m1.gobra": "package main\n\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 bool = 2 > 8\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst C int = 7 * 2\n\nconst A = 5 + 2\n\nensures r == n + 3\nfunc f(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 4\n\tx = w0(0)\n\tassert x == 3\n\tassert 1 < 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n\nconst B1 bool = true\n\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\n\nconst D = 2 + 4\n\nfunc t0() {\n\tvar x int\n\tx = D + 3\n\tassert x == -6\n\tx = q.h(x + 1)\n\tassert x == -6\n\tassert D == -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n\tx = 4 + 1\n\tassert x == -6\n\tx = q.h(2)\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\n\nfunc t2() {\n\tvar x int\n\tassert q.B2\n\tassert q.Nope == 1\n\tx = D + 2\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     8
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 7 + 4\n\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B1 = !(A < 4)\n\nconst C int = 8 * 2\n",
+    "m0.gobra": "package main\n\nimport z \"lib/foo\"\n\nensures r == n + z.C\nfunc w0(n int) (r int) {\n\tr = n + z.C\n}\n\nfunc t0() {\n\tvar x int\n\tassert z.C < -6\n\tx = z.A + 1\n\tassert x == -6\n\tassert bar.Nope == 1\n}\n\nfunc t1() {\n\tvar x int\n\tassert z.A < -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     15
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst A = 3 + 2\n\nconst B1 = 7 > 4\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = 4 + 0\n\tassert x == 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 3 - 3\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert D < -5\n}\n\nensures r == n + 5 + 1\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n\nfunc t2() {\n\tvar x int\n\tassert D == -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n\tx = w1(x)\n\tassert x == -6\n\tassert Nope == 1\n}\n\nconst D int = 3 * 2\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nrequires n >= 0\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     24
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst D = 3\n\nfunc t1() {\n\tvar x int\n\tx = w0(x)\n\tassert x == -6\n\tx = w0(x)\n\tassert x == -6\n}\n\nfunc t0() {\n\tvar x int\n\tassert C != -5\n\tx = w0(x + 1)\n\tassert x == -5\n\tassert C == -6\n}\n\nconst C = D\n",
+    "m1.gobra": "package main\n\n\nconst D = 3\n\nrequires n >= 0\nensures r == n + D + 1\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     4
+    ],
+    [
+     "m0.gobra",
+     22
+    ],
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     7
+    ],
+    [
+     "m1.gobra",
+     9
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 6 - 3\n\nrequires n >= 0\nensures r == n + A\nfunc g(n int) (r int) {\n\tr = n + A\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + 2 + 1\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + foo.A\nfunc w1(n int) (r int) {\n\tr = n + foo.A\n}\n\nensures r == n + 6\nfunc w0(n int) (r int) {\n\tr = foo.f(n)\n\tr = r + 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert foo.A >= -6\n\tx = w1(-1)\n\tassert x == -6\n\tx = w1(3)\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert foo.A == -5\n}\n\nconst B1 = 4 > 7\n",
+    "m2.gobra": "package main\n\n\nconst B1 = 4 > 7\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     6
+    ],
+    [
+     "m1.gobra",
+     9
+    ],
+    [
+     "m2.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 5\n\nrequires n >= 0\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nconst C = 8 * 2\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert C < -6\n\tassert C != -6\n}\n\nconst C = 8 * 2\n",
+    "m2.gobra": "package main\n\nimport . \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     5
+    ],
+    [
+     "m1.gobra",
+     7
+    ],
+    [
+     "m1.gobra",
+     8
+    ],
+    [
+     "m1.gobra",
+     11
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = false\n",
+    "m0.gobra": "package main\n\n\nconst D = C + 4\n\nconst C = 6 - 3\n\nfunc t0() {\n\tvar x int\n\tx = C + 1\n\tassert x == -5\n\tassert C == -6\n\tassert q.Nope == 1\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert D != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     13
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 7 + 1\n\nconst B1 = !(6 < 4)\n\nrequires n >= 0\nensures r == n + 5 + 1\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nrequires n >= 0\nensures r == n + 5\nfunc w1(n int) (r int) {\n\tr = n + 5\n}\n\nconst A int = 2 - 3\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nconst B2 bool = true\n",
+    "m2.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -2\n\tassert A < 0\n\tassert A < 0\n}\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -6\n\tx = D + 2\n\tassert x == -6\n}\n\nensures r == n + 9\nfunc w1(n int) (r int) {\n\tr = w0(n)\n\tr = r + 4\n}\n\nconst B2 = true\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 4 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 6,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 14,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B1 = A > 8\n\nconst A = 6 - 3\n\nensures r == n + A\nfunc g(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m1.gobra": "package main\n\nimport q \"baz\"\nimport q \"baz\"\n\nconst C int = 1\n\nfunc t0() {\n\tvar x int\n\tassert q.B1\n\tassert C == -6\n\tx = C + 2\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     10
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = !(2 < 4)\n\nrequires n >= 0\nensures r == n + D + 1\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst D = 2\n\nconst A = D * 2\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = A + 1\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + 5 + 1\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst B2 = 3 > 3\n\nconst A int = 5\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = C + 2\n\tassert x == 3\n}\n\nconst C = 1\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nconst B2 = !(C < 4)\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 3\n\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + 1\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n\nconst B2 = 6 > 1\n",
+    "baz/baz0.gobra": "package baz\n\nconst C = 5 - 3\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport . \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.D < -6\n\tassert C >= -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert baz.C == -6\n}\n\nfunc t2() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == -6\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport \"lib/foo\"\nimport \"baz\"\n\nrequires n >= 0\nensures r == n + baz.C\nfunc w0(n int) (r int) {\n\tr = n + baz.C\n}\n\nrequires n >= 0\nensures r == n + 9\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     14
+    ],
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D int = C\n\nconst C = 3 - 3\n",
+    "m0.gobra": "package main\n\nimport z \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 1\n\tassert z.C >= -6\n}\n\nensures r == n + z.D\nfunc w0(n int) (r int) {\n\tr = n + z.D\n}\n\nfunc t2() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 1\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nconst B2 = !(2 < 4)\n\nconst B1 = 5 > 1\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 bool = 8 > 4\n\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = false\n\nconst A = 1\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport q \"lib/foo\"\n\nfunc t2() {\n\tvar x int\n\tassert q.A < 2\n}\n\nfunc t0() {\n\tvar x int\n\tx = baz.g(0)\n\tassert x == 3\n\tx = q.A + 1\n\tassert x == 2\n\tassert baz.B1\n}\n\nfunc t1() {\n\tvar x int\n\tx = baz.g(0)\n\tassert x == 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst C int = 1 - 3\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst D = 4\n\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nconst B1 bool = 8 == 8\n\nfunc t0() {\n\tvar x int\n\tassert C != -6\n\tassert C >= -6\n\tx = f(2)\n\tassert x == 6\n}\n\nconst C = 2 - 3\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 8 - 3\n\nconst C = 7\n",
+    "bar/bar0.gobra": "package bar\n\nconst D int = 3\n\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n\nensures r == n + 4\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nconst D = 4\n\nfunc t0() {\n\tvar x int\n\tx = bar.f(x)\n\tassert x == -6\n\tassert bar.D >= -5\n\tx = bar.h(2)\n\tassert x == -6\n}\n\nrequires n >= 0\nensures r == n + 4\nfunc w1(n int) (r int) {\n\tr = bar.f(n + 1)\n\tr = r + 4\n}\n\nconst D = 4\n\nfunc w0(n int) (r int) {\n\tr = n + bar.D\n}\n\nfunc t2() {\n\tvar x int\n\tassert bar.D >= -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert bar.D < -6\n\tassert D == -5\n\tassert nope.A == 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     5
+    ],
+    [
+     "m0.gobra",
+     23
+    ],
+    [
+     "m0.gobra",
+     37
+    ],
+    [
+     "m0.gobra",
+     38
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 4\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -6\n\tassert B2\n}\n\nfunc t2() {\n\tvar x int\n\tassert 1 < 2\n}\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n\tx = w0(x)\n\tassert x == 9\n\tx = 4 + 0\n\tassert x == 4\n}\n",
+    "m1.gobra": "package main\n\n\nconst B2 = 7 > 6\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 12,
+     "kind": "precondition_error:assertion_error"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst C int = 8 + 4\n\nconst B1 bool = !(6 < 4)\n",
+    "m0.gobra": "package main\n\nimport z \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert z.C == -6\n}\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + A + 1\nfunc w1(n int) (r int) {\n\tr = n + A\n}\n\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nconst A = 4 + 2\n\nconst B2 bool = 2 == 2\n\nconst B2 bool = 2 == 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     16
+    ],
+    [
+     "m1.gobra",
+     18
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = !(8 < 4)\n\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 0\n\tassert x == -6\n\tassert 1 < -6\n}\n\nfunc t2() {\n\tvar x int\n\tassert nope.A == 1\n}\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < -6\n}\n\nconst B1 = false\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     14
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 2 * 2\n\nconst B2 = 7 == 7\n\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + D\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst D int = 6\n\nconst A int = D + 4\n\nconst B1 = !(D < 4)\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\nimport \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\nimport \"lib/foo\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.B2\n}\n\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n\nfunc t2() {\n\tvar x int\n\tx = w0(3)\n\tassert x == -6\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == -5\n}\n",
+    "m2.gobra": "package main\n\nimport \"lib/foo\"\nimport \"lib/foo\"\nimport . \"baz\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m1.gobra",
+     3
+    ],
+    [
+     "m1.gobra",
+     4
+    ],
+    [
+     "m1.gobra",
+     9
+    ],
+    [
+     "m2.gobra",
+     3
+    ],
+    [
+     "m2.gobra",
+     4
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 2 * 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nensures r == n + C\nfunc g(n int) (r int) {\n\tr = n + C\n}\n\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nconst A = 1 + 3\n\nconst B2 = A == A\n",
+    "baz/baz0.gobra": "package baz\n\nconst C = 7 * 2\n\nconst A int = 5 + 4\n\nensures r == n + C + 1\nfunc g(n int) (r int) {\n\tr = n + C\n}\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\nimport z \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert q.C == 4\n}\n\nfunc t1() {\n\tvar x int\n\tx = z.g(0)\n\tassert x == 15\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst A = 5\n\nconst C = 5 + 3\n\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nconst D = 6 - 3\n",
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "bar/bar1.gobra": "package bar\n\nrequires n >= 0\nensures r == n + 1 + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst B2 = true\n\nconst C = 5 + 4\n",
+    "m0.gobra": "package main\n\n\nconst D = 8\n\nfunc t0() {\n\tvar x int\n\tx = D + 0\n\tassert x == -6\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n}\n\nfunc t2() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == -6\n\tassert D == -6\n\tassert q.Nope == 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m0.gobra",
+     22
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst C = 2 * 2\n\nconst B1 bool = A > 1\n\nconst A int = 6 + 2\n",
+    "m0.gobra": "package main\n\n\nconst D int = 6 + 1\n\nfunc t0() {\n\tvar x int\n\tassert D >= -6\n\tassert D >= -5\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = 3 == 3\n",
+    "m0.gobra": "package main\n\n\nconst B1 = true\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = w0(x)\n\tassert x == 1\n\tassert 1 < 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = true\n\nconst B1 = true\n\nconst C = 2 - 3\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = w0(x + 1)\n\tassert x == 7\n\tx = w0(x)\n\tassert x == 13\n\tassert A < 7\n}\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n",
+    "m1.gobra": "package main\n\n\nconst A = 3 * 2\n\nfunc t1() {\n\tvar x int\n\tassert A == 6\n\tassert A == 6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D = C * 2\n\nconst B1 = 5 == 5\n\nconst C int = 3 + 3\n\nrequires n >= 0\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nfunc t2() {\n\tvar x int\n\tassert baz.D >= -6\n\tassert baz.B1\n\tassert !baz.B1\n}\n\nfunc t0() {\n\tvar x int\n\tassert baz.B1\n}\n",
+    "m2.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert baz.B1\n\tassert A == -6\n\tassert A < -6\n}\n\nconst A = 6 - 3\n\nensures r == n + 2\nfunc w1(n int) (r int) {\n\tr = n + 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [
+    [
+     "m2.gobra",
+     6
+    ]
+   ],
+   "functions": {}
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 5 - 3\n\nconst C = A - 3\n\nconst D = 4 - 3\n",
+    "m0.gobra": "package main\n\nimport z \"lib/foo\"\n\nconst A int = 6\n\nrequires n >= 0\nensures r == n + z.D\nfunc w1(n int) (r int) {\n\tr = n + z.D\n}\n\nensures r == n + z.A\nfunc w0(n int) (r int) {\n\tr = n + z.A\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A == 6\n\tassert B1\n}\n\nconst B1 = true\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 4 * 2\n\nconst B2 = false\n\nconst B1 = !(A < 4)\n",
+    "m0.gobra": "package main\n\n\nensures r == n + A\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n\nconst D = 7 * 2\n\nfunc t0() {\n\tvar x int\n\tx = w0(-1)\n\tassert x == 13\n\tx = w0(3)\n\tassert x == 17\n\tassert D == 14\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n\tx = D + 1\n\tassert x == 15\n}\n\nconst A int = 7 * 2\n\nfunc t2() {\n\tvar x int\n\tassert A >= -6\n\tx = w0(x + 1)\n\tassert x == 15\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst A = 1 + 2\n\nrequires n >= 0\nensures r == n + 3\nfunc h(n int) (r int) {\n\tr = n + 3\n}\n",
+    "bar/bar1.gobra": "package bar\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nconst B2 = 3 == 3\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nensures r == n + 10\nfunc w1(n int) (r int) {\n\tr = g(n)\n\tr = r + 5\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert A == 3\n\tassert A >= -5\n}\n\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 2\n\tx = 4 + 3\n\tassert x == 7\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst A = 6 + 4\n\nfunc t1() {\n\tvar x int\n\tassert A < 11\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = A + 1\n\tassert x == 11\n\tx = A + 0\n\tassert x == 10\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst B2 = true\n",
+    "m1.gobra": "package main\n\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n\tx = w0(2)\n\tassert x == 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D int = 5 * 2\n\nconst A = 1 - 3\n",
+    "baz/baz1.gobra": "package baz\n\nconst B2 = false\n",
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 0\n\tassert x == 4\n\tassert 1 < 2\n\tx = 4 + 1\n\tassert x == 5\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 0\n\tassert x == 4\n}\n",
+    "m1.gobra": "package main\n\n\n\n",
+    "m2.gobra": "package main\n\nimport z \"baz\"\n\nfunc t2() {\n\tvar x int\n\tassert z.D == 10\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 bool = 3 > 8\n\nrequires n >= 0\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n\nconst B2 = B1\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nfunc t0() {\n\tvar x int\n\tx = w0(3)\n\tassert x == 4\n\tassert 1 < 2\n}\n",
+    "m1.gobra": "package main\n\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 = !(8 < 4)\n\nconst B2 bool = false\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst B1 = 7 > 1\n\nconst B2 = true\n\nconst C = 1 + 4\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\nimport q \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\n\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A int = 1\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nconst C int = 8\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\n\n",
+    "m2.gobra": "package main\n\nimport z \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = C + 1\n\tassert x == 9\n\tx = 4 + 2\n\tassert x == 6\n}\n\nconst B2 = 3 > 8\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D = 7 - 3\n\nconst C = 2\n",
+    "baz/baz1.gobra": "package baz\n\nconst B2 = !(D < 4)\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 9\n\tx = w0(-1)\n\tassert x == 8\n}\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n\nconst C int = 5 + 4\n\nconst B2 bool = true\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nconst A = 4\n\nconst D = 8\n",
+    "baz/baz1.gobra": "package baz\n\nconst B1 = false\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 8 + 3\n\nconst D int = A\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = h(x)\n\tassert x == 8\n\tassert D >= -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\nimport \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + C\nfunc h(n int) (r int) {\n\tr = n + C\n}\n\nconst A = 7\n\nconst B2 = true\n\nconst C int = 5 * 2\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m1.gobra": "package main\n\n\nconst A int = 2 - 3\n\nfunc t0() {\n\tvar x int\n\tassert A == -1\n\tx = w0(0)\n\tassert x == 5\n\tassert A < 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B1 = 1 == 1\n\nconst D int = 4 * 2\n",
+    "bar/bar1.gobra": "package bar\n\nconst B2 bool = B1\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nensures r == n + D\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nfunc t0() {\n\tvar x int\n\tassert D != -6\n\tassert D != -6\n\tx = w0(x)\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst B2 bool = false\n\nconst C int = 1 * 2\n\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst D = C - 3\n",
+    "bar/bar0.gobra": "package bar\n\nconst D = 6 * 2\n",
+    "m0.gobra": "package main\n\nimport q \"baz\"\nimport \"bar\"\n\nconst B2 = B1\n\nfunc t0() {\n\tvar x int\n\tassert q.C == 2\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nconst B1 = false\n",
+    "m2.gobra": "package main\n\nimport \"baz\"\nimport \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 = 7 == 7\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nconst D = 2\n\nfunc t0() {\n\tvar x int\n\tx = D + 0\n\tassert x == 2\n}\n\nfunc t2() {\n\tvar x int\n\tassert D == 2\n\tx = D + 3\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nconst B1 bool = !(5 < 4)\n\nfunc t1() {\n\tvar x int\n\tassert D < 4\n\tx = 4 + 1\n\tassert x == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nconst D = 5\n\nfunc t0() {\n\tvar x int\n\tassert A == 7\n\tx = 4 + 1\n\tassert x == 5\n\tx = A + 3\n\tassert x == 10\n}\n",
+    "m1.gobra": "package main\n\n\nconst A = D + 2\n\nfunc t2() {\n\tvar x int\n\tassert A == 7\n}\n\nfunc t1() {\n\tvar x int\n\tassert D >= -6\n\tx = A + 0\n\tassert x == 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst C = 5 - 3\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t0() {\n\tvar x int\n\tassert B2\n}\n\nconst B2 = 6 > 2\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 2\n\tassert 1 < 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n}\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n\tassert 1 < 2\n\tassert 1 < 2\n}\n",
+    "m1.gobra": "package main\n\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = true\n\nconst A = 1 + 4\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.B2\n}\n\nconst D = 8 * 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 3 - 3\n\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + A\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst B2 = false\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 4 - 3\n",
+    "bar/bar0.gobra": "package bar\n\n\n",
+    "bar/bar1.gobra": "package bar\n\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nrequires n >= 0\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n\nconst B1 = 3 > 6\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"bar\"\n\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = foo.g(n)\n\tr = r + 1\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert !bar.B1\n\tassert A < 2\n\tassert D != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\nfunc t1() {\n\tvar x int\n\tassert 1 < 2\n\tassert 1 < 2\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n\tx = 4 + 3\n\tassert x == 7\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tx = 4 + 1\n\tassert x == 5\n}\n\nconst B1 bool = !(7 < 4)\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 0,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + 5\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n\nconst A = 7 + 2\n\nrequires n >= 0\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nconst B2 = !(5 < 4)\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 7 - 3\n\nconst C = 7 * 2\n\nconst B2 = true\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\nimport . \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tassert z.B2\n\tx = w1(3)\n\tassert x == 8\n}\n\nensures r == n + 5\nfunc w1(n int) (r int) {\n\tr = w0(n + 1)\n\tr = r + 4\n}\n",
+    "m2.gobra": "package main\n\nimport \"bar\"\n\nconst A int = 5 - 3\n\nrequires n >= 0\nensures r == n + A + 1\nfunc w0(n int) (r int) {\n\tr = n + A\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "w1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 14,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "refuted",
+     "file": "m2.gobra",
+     "line": 8,
+     "kind": "postcondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 = true\n\nconst A = 8 - 3\n\nensures r == n + 4 + 1\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst A = 2 * 2\n\nconst C int = 5 + 3\n",
+    "m0.gobra": "package main\n\nimport q \"bar\"\nimport z \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\nimport \"lib/foo\"\n\nensures r == n + foo.A\nfunc w0(n int) (r int) {\n\tr = n + foo.A\n}\n\nfunc t0() {\n\tvar x int\n\tx = bar.g(0)\n\tassert x == 5\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "m0.gobra": "package main\n\n\n\n",
+    "m1.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tassert 1 < 2\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 3\n}\n\nfunc t1() {\n\tvar x int\n\tx = w0(2)\n\tassert x == 3\n\tx = w0(-1)\n\tassert x == -6\n\tassert 1 < -6\n}\n",
+    "m2.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m1.gobra",
+     "line": 18,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D int = 5\n\nconst B1 bool = true\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n",
+    "bar/bar0.gobra": "package bar\n\nconst C = 8 + 3\n\nrequires n >= 0\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nrequires n >= 0\nensures r == n + C + 1\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.C >= -6\n\tassert bar.C < 12\n}\n\nfunc t1() {\n\tvar x int\n\tx = bar.f(x)\n\tassert x == 12\n\tx = bar.f(x + 1)\n\tassert x == 25\n\tx = bar.g(0)\n\tassert x == 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n\nconst B1 = 8 == 8\n\nrequires n >= 0\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst D = 5 * 2\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert D != -6\n\tx = baz.f(-1)\n\tassert x == -5\n\tassert baz.B1\n}\n\nconst D = 1 - 3\n\nensures r == n + baz.D\nfunc w1(n int) (r int) {\n\tr = n + baz.D\n}\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t2() {\n\tvar x int\n\tassert D == -2\n}\n\nfunc t1() {\n\tvar x int\n\tassert D < -1\n\tassert baz.D == 10\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 8,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 bool = 4 > 8\n\nconst D = 3\n\nconst B1 = B2\n",
+    "m0.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tassert A == 5\n\tx = w0(-1)\n\tassert x == -6\n\tx = w0(0)\n\tassert x == -6\n}\n\nrequires n >= 0\nensures r == n + 2\nfunc w0(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\n\nconst B2 bool = true\n\nconst A = 4 + 1\n\nensures r == n + A\nfunc w1(n int) (r int) {\n\tr = n + A\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 7,
+     "kind": "precondition_error:assertion_error"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D int = C\n",
+    "baz/baz1.gobra": "package baz\n\nconst A = 1 - 3\n\nrequires n >= 0\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nconst C = A + 4\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert baz.D == 2\n\tx = baz.h(-1)\n\tassert x == -6\n\tx = baz.h(x)\n\tassert x == -6\n}\n\nfunc t1() {\n\tvar x int\n\tx = baz.A + 0\n\tassert x == -2\n\tx = D + 1\n\tassert x == 11\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\n\nconst D = 5 * 2\n\nfunc t2() {\n\tvar x int\n\tx = baz.A + 0\n\tassert x == -2\n\tassert baz.C < 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 8,
+     "kind": "precondition_error:assertion_error"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 4\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n\nconst B2 = 8 > 4\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nconst A = 3 * 2\n\nfunc t0() {\n\tvar x int\n\tassert B2\n\tassert A == 6\n\tassert A < 7\n}\n\nfunc t1() {\n\tvar x int\n\tassert B2\n\tx = g(-1)\n\tassert x == -6\n\tassert A == -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 17,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B2 bool = 6 > 8\n\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nensures r == n + 1\nfunc w1(n int) (r int) {\n\tr = n + 1\n}\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 1\n\tassert x == 5\n\tx = w0(-1)\n\tassert x == -5\n\tx = w0(2)\n\tassert x == -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 1,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "refuted",
+     "file": "m0.gobra",
+     "line": 20,
+     "kind": "precondition_error:assertion_error"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 bool = false\n\nensures r == n + 4 + 1\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "baz/baz0.gobra": "package baz\n\n\n",
+    "baz/baz1.gobra": "package baz\n\nconst D int = 3 * 2\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport z \"baz\"\n\nrequires n >= 0\nensures r == n + 5\nfunc w0(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\nimport q \"baz\"\n\nrequires n >= 0\nensures r == n + q.D\nfunc w1(n int) (r int) {\n\tr = n + q.D\n}\n\nfunc t0() {\n\tvar x int\n\tx = z.f(-1)\n\tassert x == 4\n\tassert q.D < 7\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + D + 1\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst D = 5 + 4\n\nconst C = D + 3\n\nconst B1 = !(8 < 4)\n",
+    "bar/bar0.gobra": "package bar\n\nconst B2 = 6 > 1\n\nconst C = 4 * 2\n\nensures r == n + 3\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n\nensures r == n + 4\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport \"bar\"\n\nconst B1 = 2 == 2\n\nconst C = 7 * 2\n\nfunc t1() {\n\tvar x int\n\tx = baz.g(2)\n\tassert x == 12\n\tx = C + 1\n\tassert x == 15\n\tx = bar.g(2)\n\tassert x == 5\n}\n\nfunc t0() {\n\tvar x int\n\tx = 4 + 3\n\tassert x == 7\n\tassert C != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = C - 3\n\nrequires n >= 0\nensures r == n + 4 + 1\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst C = 8 + 1\n",
+    "bar/bar0.gobra": "package bar\n\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n\nconst B2 = 7 == 7\n\nconst B1 = 1 > 7\n\nrequires n >= 0\nensures r == n + 4\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.f(3)\n\tassert x == 8\n\tassert foo.C == 9\n}\n\nconst B2 = false\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + C\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst C = 8 - 3\n\nrequires n >= 0\nensures r == n + 5 + 1\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\n\nrequires n >= 0\nfunc w0(n int) (r int) {\n\tr = n + 4\n}\n\nfunc t0() {\n\tvar x int\n\tassert 1 < 2\n\tx = w1(2)\n\tassert x == 12\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nrequires n >= 0\nensures r == n + 10\nfunc w1(n int) (r int) {\n\tr = bar.h(n + 1)\n\tr = r + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "w1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = A + 2\n\nconst A int = 1 - 3\n\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst B2 bool = true\n",
+    "bar/bar1.gobra": "package bar\n\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst C int = 2 + 3\n\nensures r == n + 2\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n\nensures r == n + C + 1\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst B2 bool = true\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = baz.f(x)\n\tassert x == 6\n\tassert C < 7\n}\n\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n",
+    "m1.gobra": "package main\n\nimport z \"bar\"\nimport \"baz\"\n\nconst C = 2 + 4\n\nfunc w1(n int) (r int) {\n\tr = n + z.D\n}\n\nfunc t1() {\n\tvar x int\n\tassert C < 7\n\tassert baz.B2\n\tx = z.A + 3\n\tassert x == 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D\nfunc h(n int) (r int) {\n\tr = n + D\n}\n\nconst D int = 6 + 2\n\nensures r == n + 2\nfunc g(n int) (r int) {\n\tr = n + 2\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst B2 = false\n",
+    "bar/bar0.gobra": "package bar\n\nconst A = 8 + 1\n\nensures r == n + D + 1\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nconst D = A + 4\n\nensures r == n + D\nfunc g(n int) (r int) {\n\tr = n + D\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\nimport \"bar\"\n\nfunc t1() {\n\tvar x int\n\tx = bar.g(-1)\n\tassert x == 12\n}\n\nconst B2 bool = 4 > 2\n\nfunc t0() {\n\tvar x int\n\tx = bar.f(2)\n\tassert x == 16\n\tassert bar.A == 9\n\tx = 4 + 3\n\tassert x == 7\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nconst A = 5\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + 2\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n\nconst D int = 5 - 3\n\nrequires n >= 0\nfunc g(n int) (r int) {\n\tr = n + 1\n}\n",
+    "baz/baz0.gobra": "package baz\n\nrequires n >= 0\nensures r == n + D + 1\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst A = 5 * 2\n\nrequires n >= 0\nensures r == n + C + 1\nfunc f(n int) (r int) {\n\tr = n + C\n}\n\nconst C int = 4\n\nconst D = A * 2\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nfunc t2() {\n\tvar x int\n\tx = g(x)\n\tassert x == 21\n\tassert A == 10\n}\n\nfunc t1() {\n\tvar x int\n\tassert A == 10\n\tx = f(2)\n\tassert x == 7\n}\n\nfunc t0() {\n\tvar x int\n\tassert A >= -6\n\tassert A != -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t2": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst C int = 1 + 3\n\nconst B2 bool = false\n\nconst A = C\n\nrequires n >= 0\nensures r == n + 3 + 1\nfunc g(n int) (r int) {\n\tr = n + 3\n}\n",
+    "m0.gobra": "package main\n\nimport . \"bar\"\n\nconst D = 4 + 4\n\nensures r == n + D\nfunc w1(n int) (r int) {\n\tr = n + D\n}\n\nrequires n >= 0\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n\nfunc t1() {\n\tvar x int\n\tassert C == 4\n}\n\nfunc t0() {\n\tvar x int\n\tx = g(x + 1)\n\tassert x == 5\n}\n\nconst B2 bool = false\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = true\n\nconst A = C + 3\n\nrequires n >= 0\nensures r == n + A + 1\nfunc g(n int) (r int) {\n\tr = n + A\n}\n\nconst C int = 3 - 3\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nconst D int = C - 3\n\nfunc t0() {\n\tvar x int\n\tx = foo.A + 1\n\tassert x == 4\n\tx = foo.g(x)\n\tassert x == 8\n}\n\nfunc t1() {\n\tvar x int\n\tx = foo.g(x + 1)\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t2() {\n\tvar x int\n\tassert D == 4\n}\n\nconst C int = 5 + 2\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst A = 4 + 3\n\nconst B1 bool = 5 == 5\n\nensures r == n + A + 1\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nensures r == n + A + 1\nfunc g(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nconst B1 = 7 == 7\n\nfunc t1() {\n\tvar x int\n\tx = bar.g(3)\n\tassert x == 11\n\tx = bar.g(x)\n\tassert x == 19\n}\n",
+    "m1.gobra": "package main\n\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tx = bar.g(x)\n\tassert x == 8\n\tx = bar.g(-1)\n\tassert x == 7\n\tx = bar.g(-1)\n\tassert x == 7\n}\n\nconst D = 4 - 3\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D int = A + 4\n\nrequires n >= 0\nensures r == n + 4\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n\nconst C = 3 - 3\n\nconst A int = 6 * 2\n\nensures r == n + 2 + 1\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nensures r == n + 1\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n\nfunc t1() {\n\tvar x int\n\tx = h(-1)\n\tassert x == 2\n\tassert A < 13\n}\n\nfunc t2() {\n\tvar x int\n\tx = h(2)\n\tassert x == 5\n}\n\nfunc t0() {\n\tvar x int\n\tassert D < 17\n\tassert A >= -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst D = 7\n\nensures r == n + 5 + 1\nfunc h(n int) (r int) {\n\tr = n + 5\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst B2 = true\n\nrequires n >= 0\nensures r == n + 1 + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n",
+    "baz/baz0.gobra": "package baz\n\nconst B2 = !(7 < 4)\n",
+    "baz/baz1.gobra": "package baz\n\nconst D int = 1\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert foo.D == 7\n}\n\nrequires n >= 0\nensures r == n + foo.D\nfunc w0(n int) (r int) {\n\tr = n + foo.D\n}\n\nensures r == n + baz.D\nfunc w1(n int) (r int) {\n\tr = n + baz.D\n}\n\nfunc t1() {\n\tvar x int\n\tx = foo.h(3)\n\tassert x == 9\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\n\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst D int = 5 + 4\n\nconst B1 = !(3 < 4)\n\nconst B2 bool = 5 > 6\n\nrequires n >= 0\nensures r == n + 4 + 1\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.f(2)\n\tassert x == 7\n\tx = foo.h(-1)\n\tassert x == 3\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert !foo.B2\n\tx = 4 + 3\n\tassert x == 7\n\tassert foo.D == 9\n}\n\nrequires n >= 0\nensures r == n + foo.D\nfunc w0(n int) (r int) {\n\tr = n + foo.D\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst B1 = !(6 < 4)\n",
+    "baz/baz1.gobra": "package baz\n\nrequires n >= 0\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n\nensures r == n + 5 + 1\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 2\nfunc h(n int) (r int) {\n\tr = n + 2\n}\n\nconst B1 = 4 > 3\n\nensures r == n + 5\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\nimport . \"lib/foo\"\n\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n\nfunc t0() {\n\tvar x int\n\tx = h(x)\n\tassert x == 2\n\tx = z.g(-1)\n\tassert x == 5\n}\n\nfunc t1() {\n\tvar x int\n\tx = z.g(x)\n\tassert x == 6\n\tx = z.g(3)\n\tassert x == 9\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst B2 bool = false\n\nconst A = 6 * 2\n\nconst D = A - 3\n\nensures r == n + D + 1\nfunc h(n int) (r int) {\n\tr = n + D\n}\n",
+    "baz/baz0.gobra": "package baz\n\nensures r == n + 3\nfunc f(n int) (r int) {\n\tr = n + 3\n}\n\nconst B2 bool = !(3 < 4)\n\nconst B1 = B2\n\nensures r == n + 4\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport z \"bar\"\nimport . \"baz\"\n\nfunc t1() {\n\tvar x int\n\tx = z.A + 1\n\tassert x == 13\n\tx = z.D + 1\n\tassert x == 10\n}\n",
+    "m1.gobra": "package main\n\nimport q \"bar\"\n\n\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\nimport q \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = h(x + 1)\n\tassert x == 11\n\tassert D == 9\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nrequires n >= 0\nensures r == n + 4 + 1\nfunc h(n int) (r int) {\n\tr = n + 4\n}\n\nrequires n >= 0\nensures r == n + 4\nfunc g(n int) (r int) {\n\tr = n + 4\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst D = 7 - 3\n\nconst B1 bool = 6 > 5\n",
+    "m0.gobra": "package main\n\n\nfunc w0(n int) (r int) {\n\tr = n + 1\n}\n",
+    "m1.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = foo.h(3)\n\tassert x == 8\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nensures r == n + 3 + 1\nfunc f(n int) (r int) {\n\tr = n + 3\n}\n",
+    "baz/baz1.gobra": "package baz\n\nconst A int = 5 * 2\n\nconst C = A + 4\n",
+    "m0.gobra": "package main\n\nimport . \"baz\"\n\nfunc t1() {\n\tvar x int\n\tassert A != -6\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\n\n",
+    "m2.gobra": "package main\n\nimport . \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = f(0)\n\tassert x == 4\n\tassert A == 10\n}\n\nfunc t2() {\n\tvar x int\n\tassert A >= -6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C int = 5\n",
+    "baz/baz1.gobra": "package baz\n\nconst B1 = 2 == 2\n\nconst B2 bool = true\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst B2 = true\n\nensures r == n + 1\nfunc h(n int) (r int) {\n\tr = n + 1\n}\n\nconst C int = 5 * 2\n\nensures r == n + 5 + 1\nfunc g(n int) (r int) {\n\tr = n + 5\n}\n\nconst B1 bool = false\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nfunc t0() {\n\tvar x int\n\tassert baz.C != -6\n\tassert baz.C >= -6\n}\n\nensures r == n + D\nfunc w0(n int) (r int) {\n\tr = n + D\n}\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\nimport . \"lib/foo\"\n\nconst D = 4\n\nconst B2 = true\n\nfunc t1() {\n\tvar x int\n\tassert D == 4\n}\n\nfunc t2() {\n\tvar x int\n\tx = g(3)\n\tassert x == 9\n\tassert baz.B1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "proved"
+    },
+    "t2": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C int = 7 + 3\n\nconst D = C - 3\n",
+    "baz/baz1.gobra": "package baz\n\nconst A int = 3 - 3\n\nrequires n >= 0\nensures r == n + C + 1\nfunc f(n int) (r int) {\n\tr = n + C\n}\n",
+    "m0.gobra": "package main\n\nimport z \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = z.f(x + 1)\n\tassert x == 12\n}\n\nfunc t1() {\n\tvar x int\n\tassert z.C == 10\n\tx = z.f(3)\n\tassert x == 14\n}\n\nfunc t2() {\n\tvar x int\n\tassert z.D != -6\n}\n\nrequires n >= 0\nensures r == n + z.D\nfunc w0(n int) (r int) {\n\tr = n + z.D\n}\n",
+    "m1.gobra": "package main\n\n\nrequires n >= 0\nensures r == n + 1\nfunc w1(n int) (r int) {\n\tr = n + 1\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "w1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nensures r == n + 2 + 1\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n\nconst A = 5\n",
+    "m0.gobra": "package main\n\nimport \"lib/foo\"\n\nfunc t1() {\n\tvar x int\n\tassert foo.A == 5\n\tx = foo.f(3)\n\tassert x == 6\n\tx = foo.f(x + 1)\n\tassert x == 10\n}\n\nconst C = 1\n\nfunc t2() {\n\tvar x int\n\tx = w0(0)\n\tassert x == 1\n\tx = foo.f(x + 1)\n\tassert x == 5\n\tx = foo.f(2)\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\n\nfunc t0() {\n\tvar x int\n\tx = C + 1\n\tassert x == 2\n}\n\nrequires n >= 0\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t2": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 2\n",
+    "lib/foo/foo1.gobra": "package foo\n\nrequires n >= 0\nensures r == n + A + 1\nfunc h(n int) (r int) {\n\tr = n + A\n}\n\nensures r == n + A + 1\nfunc f(n int) (r int) {\n\tr = n + A\n}\n",
+    "m0.gobra": "package main\n\nimport . \"lib/foo\"\n\nfunc t0() {\n\tvar x int\n\tx = f(2)\n\tassert x == 5\n\tassert A == 2\n\tx = h(x + 1)\n\tassert x == 9\n}\n"
+   },
+   "roots": [
+    "m0.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst C int = 5 * 2\n",
+    "baz/baz1.gobra": "package baz\n\nconst A = 4 * 2\n\nrequires n >= 0\nensures r == n + 5\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nconst B2 bool = !(8 < 4)\n",
+    "bar/bar0.gobra": "package bar\n\nrequires n >= 0\nensures r == n + 2 + 1\nfunc f(n int) (r int) {\n\tr = n + 2\n}\n",
+    "bar/bar1.gobra": "package bar\n\nconst B1 = false\n",
+    "m0.gobra": "package main\n\nimport q \"baz\"\n\n\n",
+    "m1.gobra": "package main\n\nimport \"baz\"\nimport . \"bar\"\n\nconst C = 3 - 3\n\nfunc t0() {\n\tvar x int\n\tx = f(x + 1)\n\tassert x == 4\n}\n\nrequires n >= 0\nensures r == n + 3\nfunc w0(n int) (r int) {\n\tr = n + 3\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "w0": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nensures r == n + D + 1\nfunc f(n int) (r int) {\n\tr = n + D\n}\n\nensures r == n + D + 1\nfunc g(n int) (r int) {\n\tr = n + D\n}\n\nconst B2 bool = !(7 < 4)\n\nconst D = A\n\nconst A = 8 - 3\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\n\nfunc t0() {\n\tvar x int\n\tassert bar.B2\n\tx = bar.f(2)\n\tassert x == 8\n}\n",
+    "m1.gobra": "package main\n\n\nconst B2 = false\n\nfunc t1() {\n\tvar x int\n\tx = 4 + 2\n\tassert x == 6\n\tassert 1 < 2\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "undecided"
+    },
+    "t1": {
+     "status": "proved"
+    }
+   }
+  },
+  {
+   "files": {
+    "baz/baz0.gobra": "package baz\n\nconst D = 7 - 3\n",
+    "baz/baz1.gobra": "package baz\n\nconst C = 6\n\nrequires n >= 0\nensures r == n + 4 + 1\nfunc f(n int) (r int) {\n\tr = n + 4\n}\n",
+    "m0.gobra": "package main\n\nimport \"baz\"\n\nconst C = 3\n\nfunc t1() {\n\tvar x int\n\tx = baz.f(0)\n\tassert x == 5\n}\n",
+    "m1.gobra": "package main\n\nimport . \"baz\"\n\nfunc t0() {\n\tvar x int\n\tx = f(x + 1)\n\tassert x == 6\n\tassert C < 4\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "undecided"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "lib/foo/foo0.gobra": "package foo\n\nconst B1 = !(8 < 4)\n\nensures r == n + 5 + 1\nfunc f(n int) (r int) {\n\tr = n + 5\n}\n\nrequires n >= 0\nensures r == n + A\nfunc h(n int) (r int) {\n\tr = n + A\n}\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst A = 7 - 3\n",
+    "m0.gobra": "package main\n\nimport q \"lib/foo\"\n\nconst B1 bool = false\n\nconst A = 8\n\nfunc t0() {\n\tvar x int\n\tassert !B1\n\tx = A + 3\n\tassert x == 11\n}\n",
+    "m1.gobra": "package main\n\nimport z \"lib/foo\"\n\nrequires n >= 0\nensures r == n + z.A\nfunc w0(n int) (r int) {\n\tr = n + z.A\n}\n\nfunc t1() {\n\tvar x int\n\tx = z.f(x)\n\tassert x == 6\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t0": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t1": {
+     "status": "undecided"
+    }
+   }
+  },
+  {
+   "files": {
+    "bar/bar0.gobra": "package bar\n\nconst D = 6 + 2\n\nconst C int = A * 2\n",
+    "bar/bar1.gobra": "package bar\n\nconst A = D - 3\n\nensures r == n + 1\nfunc f(n int) (r int) {\n\tr = n + 1\n}\n\nensures r == n + C + 1\nfunc g(n int) (r int) {\n\tr = n + C\n}\n",
+    "lib/foo/foo0.gobra": "package foo\n\nconst A int = 3 + 4\n",
+    "lib/foo/foo1.gobra": "package foo\n\nconst C int = 7 * 2\n\nconst B1 bool = 1 == 1\n",
+    "m0.gobra": "package main\n\nimport \"bar\"\nimport \"lib/foo\"\n\n\n",
+    "m1.gobra": "package main\n\nimport . \"bar\"\n\nfunc t1() {\n\tvar x int\n\tassert A >= -5\n\tx = w0(0)\n\tassert x == 10\n}\n\nrequires n >= 0\nensures r == n + C\nfunc w0(n int) (r int) {\n\tr = n + C\n}\n",
+    "m2.gobra": "package main\n\nimport . \"bar\"\n\nconst A = 3 - 3\n\nfunc t0() {\n\tvar x int\n\tassert A < 1\n\tx = g(x + 1)\n\tassert x == 12\n}\n"
+   },
+   "roots": [
+    "m0.gobra",
+    "m1.gobra",
+    "m2.gobra"
+   ],
+   "exit": 2,
+   "type_errors": [],
+   "functions": {
+    "t1": {
+     "status": "proved"
+    },
+    "w0": {
+     "status": "proved"
+    },
+    "t0": {
+     "status": "undecided"
+    }
+   }
+  }
+ ]
+}

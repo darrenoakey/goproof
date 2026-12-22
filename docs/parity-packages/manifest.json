@@ -1,0 +1,520 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "packages-basic",
+      "dir": "reference/same_package/basic",
+      "roots": [
+        "same-package1a.gobra",
+        "same-package1b.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "same-package1a.gobra": "ed0fb1c8bf83467ff64670db397a5e4524e35d9fe8d6adb61ea4798f19e6e489",
+        "same-package1b.gobra": "193bed09afbe005997cbbdd04fc96dc0d28636ad4c81bd1bf2bb4e72715510e8"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/same_package/basic",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-import_not_avail",
+      "dir": "reference/same_package/file_local_imports/import_not_avail",
+      "roots": [
+        "main1.gobra",
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "f7b01b14a6d20746e9e8b6f75fb1102a4715986f87d42871395c5bb451031d07",
+        "main2.gobra": "2a00da9bf349ac2d2888eab8c68b0e9c3b7b103463499a9d6b14bbce9204e17a"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/same_package/file_local_imports/import_not_avail",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main2.gobra",
+            "line": 10,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-import_not_avail_unqualified",
+      "dir": "reference/same_package/file_local_imports/import_not_avail_unqualified",
+      "roots": [
+        "main1.gobra",
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "8080d15a46f8eaa8ed2f07714d0b414d87c238602e0f4c7a75342e3d3d0c2a98",
+        "main2.gobra": "72c27e782bbeeba27a2ec8631edfab9a8a886cacbc4401ab3fa9f317dab3d388"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/same_package/file_local_imports/import_not_avail_unqualified",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main2.gobra",
+            "line": 10,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-no_uniqueness_interference",
+      "dir": "reference/same_package/file_local_imports/no_uniqueness_interference",
+      "roots": [
+        "main1.gobra",
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "ac8ce6e8a319d769d101f988f96a09666f1ab635753350e7ceab203b9d3623d9",
+        "main2.gobra": "d71d43b0d21615de73ac946edfc1662e20f211b633c86822d650de05b920fae7"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/same_package/file_local_imports/no_uniqueness_interference",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-no_uniqueness_interference_unqualified",
+      "dir": "reference/same_package/file_local_imports/no_uniqueness_interference_unqualified",
+      "roots": [
+        "main1.gobra",
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "8080d15a46f8eaa8ed2f07714d0b414d87c238602e0f4c7a75342e3d3d0c2a98",
+        "main2.gobra": "e86fa4c398c15159023dc15b1af66d660c9be5447a63f590d7a4ca897cabcb16"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/same_package/file_local_imports/no_uniqueness_interference_unqualified",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-constant_import-main",
+      "dir": "reference/regressions/features/import/constant_import",
+      "roots": [
+        "main.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+        "main.gobra": "481055a999cc6cf41d1cc841b4f6cdc9e7e2baa6b7e853ec4195957b76856d9b"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/constant_import/main.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-constant_import-main2",
+      "dir": "reference/regressions/features/import/constant_import",
+      "roots": [
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar2/bar2.gobra": "1d5e1544dee90264397c4a6ec6f5ad4a5649930d3ab18741914e69d5b558f1e2",
+        "main2.gobra": "e03e21f8e9e43d8c15df1c276603a5a4dc622412d4dd2d9dac49791fcc10f30d"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/constant_import/main2.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-constant_import-main3",
+      "dir": "reference/regressions/features/import/constant_import",
+      "roots": [
+        "main3.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar3/bar3.gobra": "d76114c596af572495e9d29679861e51601a2edbae98e9d2bbc64095a3600516",
+        "main3.gobra": "020535fa185b6c23a6d800068e051cf5c3824b069547e0b197838610ad30d3b5"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/constant_import/main3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "verification-failure",
+        "diagnostics": [
+          {
+            "file": "main3.gobra",
+            "line": 18,
+            "kind": "assert_error:assertion_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-multi_import-main1",
+      "dir": "reference/regressions/features/import/multi_import",
+      "roots": [
+        "main1.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "d4eddde3dd2b2b4dbc05812cb4458ae14d8552ca19f63489870814005e0eec63"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/multi_import/main1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-multi_import-main2",
+      "dir": "reference/regressions/features/import/multi_import",
+      "roots": [
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main2.gobra": "550e76cf62ab827af0647f5d9ba6229394722e19273d13fbf57a44f8fa900744"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/multi_import/main2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main2.gobra",
+            "line": 9,
+            "kind": "type_error"
+          },
+          {
+            "file": "main2.gobra",
+            "line": 11,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-multi_import-main3",
+      "dir": "reference/regressions/features/import/multi_import",
+      "roots": [
+        "main3.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "foo/foo.gobra": "81e803a9b18b9b65db7fc9b1ab396c7652579c8c7d0a649032214a2811f440ec",
+        "main3.gobra": "0dc5ac14bb077b47cc29a06451e7f11fd153238e69553c97ae23b88e3faeaadd"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/multi_import/main3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main3.gobra",
+            "line": 9,
+            "kind": "type_error"
+          },
+          {
+            "file": "main3.gobra",
+            "line": 11,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-multi_import-main4",
+      "dir": "reference/regressions/features/import/multi_import",
+      "roots": [
+        "main4.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main4.gobra": "90c9dc98e23b7f9b715c91956432fdaf631d377607e5cf6ab29e40fd7b362965"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/multi_import/main4.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main4.gobra",
+            "line": 13,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-multi_import-main5",
+      "dir": "reference/regressions/features/import/multi_import",
+      "roots": [
+        "main5.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "foo/foo.gobra": "81e803a9b18b9b65db7fc9b1ab396c7652579c8c7d0a649032214a2811f440ec",
+        "main5.gobra": "ff36c81a79c0cbcd3f77a2a9dae620d50db6fe62978f51b6d82591e58af78505"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/multi_import/main5.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main5.gobra",
+            "line": 13,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-omitted_package_name-main",
+      "dir": "reference/regressions/features/import/omitted_package_name",
+      "roots": [
+        "main.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+        "lib/foo/foo.gobra": "aab613b04055a74cac1deda62aa4eaf176688b6eafcec3ec3960cb942445aebd",
+        "main.gobra": "a4be71276a5204850a54750709cb75c587dbefc5df34a2e7c46150347d7df72d"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/omitted_package_name/main.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-unique_qualifiers-main1",
+      "dir": "reference/regressions/features/import/unique_qualifiers",
+      "roots": [
+        "main1.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main1.gobra": "7951b6ecc63937e3afb5d22796f0c934ad3e8175335331dfa5237eafe4ed56c1"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unique_qualifiers/main1.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main1.gobra",
+            "line": 9,
+            "kind": "type_error"
+          },
+          {
+            "file": "main1.gobra",
+            "line": 11,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-unique_qualifiers-main2",
+      "dir": "reference/regressions/features/import/unique_qualifiers",
+      "roots": [
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main2.gobra": "480dcb2cf2bf34de2c60b46da5c1055ca056b4b18da3ba9350cab2f3fdb03bc7"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unique_qualifiers/main2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main2.gobra",
+            "line": 9,
+            "kind": "type_error"
+          },
+          {
+            "file": "main2.gobra",
+            "line": 11,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-unique_qualifiers-main3",
+      "dir": "reference/regressions/features/import/unique_qualifiers",
+      "roots": [
+        "main3.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main3.gobra": "83c179805b8c0f28ee4e637c071578f2ea1037c71ce0d80106928d7232e3ce10"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unique_qualifiers/main3.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main3.gobra",
+            "line": 9,
+            "kind": "type_error"
+          },
+          {
+            "file": "main3.gobra",
+            "line": 11,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-unique_qualifiers-main4",
+      "dir": "reference/regressions/features/import/unique_qualifiers",
+      "roots": [
+        "main4.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar/bar.gobra": "eea447c0286a07734c4d81dc84eb7fcab7013be852d5a4b0e00c0f32b721060f",
+        "main4.gobra": "308a27db3f9da38094e4b4194caf0d095d97a901cb5637aadd065a259c16e401"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unique_qualifiers/main4.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-functions-main1",
+      "dir": "reference/regressions/features/import/unqualified_import/functions",
+      "roots": [
+        "main1.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar1/bar1.gobra": "8b97771761613c7f2cb7ee9d5437f11042e4277d7ce2034abf0e399650550594",
+        "main1.gobra": "f9448db915e22bdcba881f02b43598437cfc548d2f691d14a4354960b60a5765"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unqualified_import/functions/main1.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    },
+    {
+      "id": "packages-functions-main2",
+      "dir": "reference/regressions/features/import/unqualified_import/functions",
+      "roots": [
+        "main2.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar2_1/bar2_1.gobra": "542c7b62727fb4e4cb27288df720e3edf69bad4ca2ca2060719cc16953090866",
+        "bar2_2/bar2_2.gobra": "8ef0ba15664eab7a83335f8c6ff1150c9f9739b335d691f6e7b17df2ca2f8122",
+        "main2.gobra": "42eb093f3433f9463f762c72275c83f5b7e95c229c4dc744706349ceb2fd4af0"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unqualified_import/functions/main2.gobra",
+        "evidence": "upstream-annotations",
+        "verdict": "type-error",
+        "diagnostics": [
+          {
+            "file": "main2.gobra",
+            "line": 12,
+            "kind": "type_error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "packages-functions-main3",
+      "dir": "reference/regressions/features/import/unqualified_import/functions",
+      "roots": [
+        "main3.gobra"
+      ],
+      "include": [
+        "."
+      ],
+      "files": {
+        "bar3/bar3.gobra": "f041ce2fe3bf563c82329a17435bceb98c01fa0feb89268185102dd3203c9b80",
+        "main3.gobra": "bf634e2d63afe077c68e536a5b4279921dfbccea8c77673cd51f71e3edb42845"
+      },
+      "reference": {
+        "upstream_path": "src/test/resources/regressions/features/import/unqualified_import/functions/main3.gobra",
+        "evidence": "upstream-regression-convention",
+        "verdict": "verified"
+      }
+    }
+  ]
+}
