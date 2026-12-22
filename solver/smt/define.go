@@ -65,6 +65,8 @@ func (e *engine) define(t *logic.Term) error {
 			le, ge := b.Le(xs[0], xs[1]), b.Le(xs[1], xs[0])
 			return e.assertAll(b.Implies(t, le), b.Implies(t, ge), b.Or(t, b.Not(le), b.Not(ge)))
 		}
+	case logic.OpForall:
+		return e.parts(t)
 	case logic.OpSeqLen:
 		return e.defineLength(t, xs[0])
 	case logic.OpSeqAt:

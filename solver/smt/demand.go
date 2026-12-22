@@ -39,6 +39,11 @@ func (e *engine) witnesses() error {
 				continue
 			}
 			fact = e.difference(xs[0], xs[1])
+		case logic.OpForall:
+			if e.truth(t) {
+				continue
+			}
+			fact = e.refuteForall(t)
 		case logic.OpSetSubset, logic.OpBagSubset:
 			if e.truth(t) {
 				continue

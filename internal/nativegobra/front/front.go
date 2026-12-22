@@ -178,7 +178,12 @@ type Function struct {
 	// PackageCalls marks a function of the package lane: its own obligations
 	// are checked before its callees, so that a call precondition that fails
 	// refutes the caller even when the callee is itself refuted.
-	PackageCalls       bool
+	PackageCalls bool
+	// CycleRule allows the function in a cycle of calls. Whoever sets it states
+	// that the function is not pure; that each of its obligations uses no more
+	// of a callee than its contract; and that, if it promises to end, the measure
+	// is checked at every call. The prover then decides the cycle as a whole.
+	CycleRule          bool
 	CallResults        []*Expr // Fresh unconstrained variables; ensures are guard-local.
 	RawPureBoolean     bool    // Validated side-effect-free raw Boolean return.
 	HasDeferredCalls   bool    // Deferred callees are independently checked before reporting outcomes.
