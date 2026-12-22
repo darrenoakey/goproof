@@ -223,6 +223,21 @@ type Program struct {
 	// and of its imports that the lane cannot lower. They are never proved; a
 	// function that calls one is outside the fragment as well.
 	Outside []OutsideFunction
+	// NoFunction says that the verified package declares no function, that every
+	// member it does declare was checked, and that nothing of it or of its
+	// imports was refused. Without it a package with nothing to prove is
+	// undecided. A member that needs a proof, such as the body of a predicate, is
+	// in Functions and not only in Members.
+	NoFunction bool
+	// Members lists what was checked besides functions, by its types alone.
+	Members []PackageMember
+}
+
+// PackageMember is a checked member of the verified package that needs no proof.
+type PackageMember struct {
+	Kind     string // "type", "const", "import", ...
+	Name     string
+	Position token.Position
 }
 
 // OutsideFunction is a function the package lane cannot lower, with the

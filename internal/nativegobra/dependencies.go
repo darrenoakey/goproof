@@ -117,7 +117,7 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 
 // cycle lists the functions that name reaches and that reach name, in order of
 // their names. It is empty if there is none, not even name itself, or if one of
-// them has not the CycleRule: such a cycle is never proved.
+// them may not be in a cycle: such a cycle is never proved.
 func (p *Prover) cycle(name string) []string {
 	reach := func(from string) map[string]bool {
 		seen, next := map[string]bool{}, []string{from}
@@ -138,12 +138,22 @@ func (p *Prover) cycle(name string) []string {
 		if other != name && !reach(other)[name] {
 			continue
 		}
-		if !p.functions[other].CycleRule || p.twice[other] {
+		if !mayCycle(p.functions[other]) || p.twice[other] {
 			return nil
 		}
 		out = append(out, other)
 	}
 	return out
+}
+
+// mayCycle admits a function with the CycleRule if the jump executor lowered it
+// and it is in no other form. That executor uses a callee by its contract only.
+// The other forms may hold a callee's body, or be a pure function, which would
+// justify itself.
+func mayCycle(f front.Function) bool {
+	return f.CycleRule && f.Loops != nil && f.Slices == nil && f.Heap == nil && f.Opaque == nil &&
+		len(f.Goals) == 0 && len(f.Cases) == 0 && len(f.EntryUniversals) == 0 &&
+		!f.RawPureBoolean && !f.HasInlinePureCalls
 }
 
 // proveCycle decides name, a function of the cycle. If every body meets its

@@ -31,6 +31,10 @@ const (
 	OpToRat  // of a term which is neither OpNum nor OpLin
 	OpLe     // Args[0] <= 0
 	OpLt     // Args[0] < 0, only of sort Rat
+	OpMul    // product of two or more factors, none of them a numeral
+	OpTruncDiv
+	OpTruncMod
+	OpRatDiv
 	OpSeqLit
 	OpSeqRange
 	OpSeqLen

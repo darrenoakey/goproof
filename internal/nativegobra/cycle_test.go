@@ -20,6 +20,9 @@ func TestCallCyclesAreDecidedAsAWhole(t *testing.T) {
 		return front.Function{Name: name, Mathematical: true, CycleRule: rule, Dependencies: calls,
 			Loops: &front.LoopVerification{Entry: truth(1), Obligations: []front.Obligation{{Reason: "assertion", Proof: point}}}}
 	}
+	pure, inline := fn("f", true, holds, "f"), fn("f", true, holds, "f")
+	pure.RawPureBoolean, inline.HasInlinePureCalls = true, true
+	other := front.Function{Name: "f", Mathematical: true, CycleRule: true, Dependencies: []string{"f"}}
 	for _, c := range []struct {
 		name      string
 		functions []front.Function
@@ -33,6 +36,9 @@ func TestCallCyclesAreDecidedAsAWhole(t *testing.T) {
 		{"one calls a wrong function outside", []front.Function{fn("f", true, holds, "g"), fn("g", true, holds, "f", "h"), fn("h", true, fails)}, map[string]string{"f": "unknown", "g": "unknown", "h": "counterexample"}},
 		{"caller of a cycle", []front.Function{fn("f", true, holds, "g"), fn("g", true, holds, "f"), fn("h", false, holds, "f")}, map[string]string{"f": "proved", "g": "proved", "h": "proved"}},
 		{"caller of a wrong cycle", []front.Function{fn("f", true, holds, "g"), fn("g", true, fails, "f"), fn("h", false, holds, "f")}, map[string]string{"f": "unknown", "h": "unknown"}},
+		{"pure, calls itself", []front.Function{pure}, map[string]string{"f": "unknown"}},
+		{"calls itself in a pure expression", []front.Function{inline}, map[string]string{"f": "unknown"}},
+		{"calls itself, not lowered by the executor", []front.Function{other}, map[string]string{"f": "unknown"}},
 		{"callee is missing", []front.Function{fn("f", true, holds, "f", "nothing")}, map[string]string{"f": "unknown"}},
 	} {
 		for first := range c.want {

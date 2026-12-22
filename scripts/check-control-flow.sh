@@ -19,7 +19,7 @@ run_tests() {
 case "${1-}" in
     code)
         timeout 60 nice -n 19 python3 -I "$control/receipt_demo.py"
-        run_tests '^(TestCanonicalDigestMatchesOracle|TestDecisionReceiptFailsClosed|TestPackageNamesFollowGoBlocks|TestDocumentedDivergences|TestControlFlowRowsDecideAsAnnotated|TestLoopRegressionRows|TestGeneratedPackageProgramsAgreeWithOracle|TestPinnedPackageRowsDecideAsAnnotated|TestPackageUndefinedCalleeIsATypeError|TestPackageConversionIsOutsideTheFragment|TestPackageWithARefusedFunctionIsNotProved|TestImportedPackageOfTheSameNameDoesNotStandIn|TestLinearFormsHaveExactTerms|TestAVariableHasOneValue|TestTermsSurviveInConditions|TestTermConditions|TestFunctionsOfOneNameAreUndecided|TestCallCyclesAreDecidedAsAWhole)$'
+        run_tests '^(TestCanonicalDigestMatchesOracle|TestDecisionReceiptFailsClosed|TestPackageNamesFollowGoBlocks|TestDocumentedDivergences|TestControlFlowRowsDecideAsAnnotated|TestLoopRegressionRows|TestGeneratedPackageProgramsAgreeWithOracle|TestPinnedPackageRowsDecideAsAnnotated|TestPackageUndefinedCalleeIsATypeError|TestPackageConversionIsOutsideTheFragment|TestPackageWithARefusedFunctionIsNotProved|TestPackageVerdict|TestImportedPackageOfTheSameNameDoesNotStandIn|TestLinearFormsHaveExactTerms|TestAVariableHasOneValue|TestTermsSurviveInConditions|TestTermConditions|TestFunctionsOfOneNameAreUndecided|TestCallCyclesAreDecidedAsAWhole|TestReviewCyclesOfThreeFunctions)$'
         ;;
     oracle)
         timeout 300 nice -n 19 python3 -I "$control/oracle/control_oracle.py" decide "$control/oracle/programs.json" "$control/oracle/decisions.json"

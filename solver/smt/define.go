@@ -67,6 +67,8 @@ func (e *engine) define(t *logic.Term) error {
 		}
 	case logic.OpForall:
 		return e.parts(t)
+	case logic.OpTruncDiv, logic.OpTruncMod, logic.OpRatDiv:
+		return e.defineQuotient(t, xs[0], xs[1])
 	case logic.OpSeqLen:
 		return e.defineLength(t, xs[0])
 	case logic.OpSeqAt:

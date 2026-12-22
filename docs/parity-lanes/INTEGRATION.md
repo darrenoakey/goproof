@@ -66,18 +66,27 @@ These rules hold where `heap/RESOURCES.md` (`32d33c2`) differs. A store is a lis
 of chunks: a location or a predicate instance, an amount and a value, all terms.
 
 - **One form for each cell.** A cell is one reference term and the sort of its value;
-  there is no separate field name or index. `&p.f` is `field_T_f(p)` and `&a[i]` is
-  `elem(a, i)`, functions into `Ref`, as in Gobra (`SharedStructComponentImpl.scala`,
-  `ArraysImpl.scala`). So `*x` and `p.f` are one cell when `x == &p.f`. For each such
-  term that is made, these facts hold and are added: `rev_T_f(field_T_f(p)) == p`;
-  `field_T_f(nil) == nil`; and, if `0 <= i < len(a)`, `first(elem(a, i)) == a` and
-  `second(elem(a, i)) == i`. That two fields of one struct differ is not a fact in
-  Gobra either: it follows from holding more than 1 in total. A pointer to a struct
+  there is no separate field name or index. Structs and arrays in memory are
+  references too, so every function here is over `Ref`. `&p.f` is `field_i(p)`, with
+  `i` the index of the field, and `&a[i]` is `elem(a, i)`, as in Gobra
+  (`SharedStructComponentImpl.scala`, `ArraysImpl.scala`). So `*x` and `p.f` are one
+  cell when `x == &p.f`. For each such term that is made, these facts are added:
+  - `rev_i(field_i(p)) == p`, and `field_i(nil) == nil`;
+  - if `a != nil` and `0 <= i < len(a)`: `first(elem(a, i)) == a` and
+    `second(elem(a, i)) == i`; if `a == nil`: `elem(a, i) == nil`.
+
+  **`a` is always an array, never a slice.** `s[i]` is
+  `elem(sarray(s), soffset(s) + i)`, with the bounds of the array (`SlicesImpl.scala`).
+  `s[1]` and `s[1:][0]` are one cell; with the slice itself in `elem`, `first` would
+  prove them different. That two fields of one struct differ is not a fact in Gobra
+  either: it follows from holding more than 1 in total. A pointer to a struct
   without fields is refused.
 - **Held.** What is held at `l` is the sum over all chunks `m` of
   `Ite(m = l, amount(m), 0)`, where `m = l` is equality of terms, not of syntax.
   The same holds for instances, with equality of all arguments. A demand `d` is
   the one obligation `held(l) >= d`; a write needs `held(l) >= 1`.
+  Two cells whose values have different sorts are never one cell, as Gobra has a
+  field for each sort: `m = l` is then false, not an equation.
 - **Facts.** For every location, `held(l) <= 1`, and `held(l) > 0` implies that
   its reference is not nil. Instances have no upper bound.
 - **Values.** Two chunks with equal locations and positive amounts have equal
@@ -89,7 +98,9 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
   giving it up entirely loses them.
 - **Amounts.** No amount in a chunk is negative; every rule here rests on that. An
   inhale or exhale therefore returns `0 <= p` among the goals to record. A wildcard
-  `0 < c < h` is a fact only once `0 < h` was recorded on the path.
+  `0 < c < h` is a fact only once `0 < h` was recorded on the path. It is assumed
+  and never checked: nothing proves it of a fresh `c`. An operation therefore
+  returns its goals and its facts separately.
 - **Nil.** Exhaling `acc` of a nil pointer is a permission error
   (`mpredicates-nil-receiver.gobra:35`).
 
@@ -154,7 +165,11 @@ runs a statement of its own sets `r.site` before it evaluates.
 `Function.CycleRule` allows a function in a cycle of calls; its comment in
 `F/front.go` says what whoever sets it promises. The prover decides the cycle as a
 whole: no member is proved before all are. A cycle with one member without the
-mark is undecided. A pure function never gets the mark.
+mark is undecided. A pure function never gets the mark. The prover checks what it
+can see: only a function that the jump executor lowered, in no other form, may be in
+a cycle. `Dependencies` must also name what is called in contracts and, for a call
+through an interface or a closure, the proofs that the implementations keep the
+contract; otherwise the prover cannot see the cycle.
 
 ## 8. Merging
 
