@@ -48,6 +48,7 @@ type feCheck struct {
 	within  map[ast.Node]bool // expressions, types and statements in ghost code
 	inside  map[*ast.ReturnStmt]*ast.FuncDecl
 	asType  map[ast.Expr]bool // expressions that were read as types
+	meaning map[ast.Node]any  // see record
 	values  map[*feEntity]*big.Int
 	want    map[ast.Expr]*feType // see context
 	pending string               // the label of the statement that comes next
@@ -132,7 +133,7 @@ var feForeign = map[string]bool{
 // feCheckFile checks one file that is a package of its own.
 func feCheckFile(f *feFile) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	if err := feAdmit(f); err != nil {
