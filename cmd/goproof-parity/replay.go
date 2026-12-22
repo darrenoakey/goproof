@@ -218,7 +218,7 @@ func compareReference(f fixture, observed []functionResult) (string, string) {
 		return unported, "no native mapping for the reference verdict"
 	}
 	for _, want := range r.Diagnostics {
-		if (want.Kind != "assert_error:assertion_error" && want.Kind != "assert_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error") || want.Line < 1 || want.Column < 0 {
+		if (want.Kind != "assert_error:assertion_error" && want.Kind != "assert_error" && want.Kind != "integer_overflow_error" && want.Kind != "precondition_error" && want.Kind != "shift_precondition_error" && want.Kind != "assignment_error:seq_index_exceeds_length_error") || want.Line < 1 || want.Column < 0 {
 			return unported, "no native mapping for a reference diagnostic"
 		}
 	}
@@ -388,6 +388,9 @@ func referenceDiagnostic(r *reference, got functionResult) string {
 }
 
 func actualDiagnostic(got functionResult) string {
+	if got.Verdict == counterexample && got.Reason == "raw array assignment: index exceeds length" && got.AbstractModelKind == "mathematical" && len(got.AbstractModel) > 0 && len(got.Parameters) == 0 {
+		return "assignment_error:seq_index_exceeds_length_error"
+	}
 	if got.Verdict == abstractCounterexample && got.Reason != "assertion" {
 		return ""
 	}

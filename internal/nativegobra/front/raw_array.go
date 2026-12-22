@@ -32,6 +32,7 @@ func (l *lowerer) arrayInput(v *types.Var) ([]*Expr, bool) {
 	for i := range values {
 		values[i] = term("var", s)
 		values[i].Name = fmt.Sprintf("%s[%d]", v.Name(), i)
+		values[i].MathInt = l.mathematical
 	}
 	if l.arrays == nil {
 		l.arrays = make(map[types.Object][]*Expr)

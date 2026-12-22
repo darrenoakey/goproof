@@ -95,7 +95,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		return nil, err
 	}
 	marks := make(map[*ast.EmptyStmt]specification)
-	if err := validateGobraAST(fset, file, assertions, marks, options.Overflow); err != nil {
+	if err := validateGobraAST(fset, file, assertions, marks, options.Overflow || mode.mathArray); err != nil {
 		return nil, err
 	}
 	info := typeInfo()
@@ -104,7 +104,17 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	undoArrayReads := func() {}
+	if mode.mathArray {
+		undo, checkErr := prepareRawArrayMath(fset, file)
+		if checkErr != nil {
+			restore()
+			return nil, checkErr
+		}
+		undoArrayReads = undo
+	}
 	pkg, err := rawConstTypecheck(fset, file, info, cfg, constOnly)
+	undoArrayReads()
 	restore()
 	if err != nil {
 		return nil, err
@@ -119,7 +129,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		if stmt, ok := n.(*ast.EmptyStmt); ok {
 			spec := marks[stmt]
 			var c clause
-			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, !options.Overflow && !hasConst)
+			c, assertErr = parseClauseMode(fset, pkg, stmt.Pos(), spec.pos, spec.arg, nil, !options.Overflow && !mode.mathArray && !hasConst)
 			if assertErr == nil && hasConst && !options.Overflow && c.info.Types[c.expr].Value == nil {
 				assertErr = unsupported(spec.pos, "raw constant snapshot assertion must have a compile-time Boolean value")
 			}
@@ -141,7 +151,7 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 			delete(specs, pos.Offset)
 			continue // abstract pure declaration: no function, no proof
 		}
-		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, pureBoolean: pure[pos.Offset] && !options.Overflow, pure: pure[pos.Offset]})
+		calls.add(info, fn, &rawFunctionSpec{clauses: specs[pos.Offset], checkedInteger: options.Overflow, mathematical: mode.mathArray, pureBoolean: pure[pos.Offset] && !options.Overflow, pure: pure[pos.Offset]})
 		delete(specs, pos.Offset)
 	}
 	p := &Program{Package: pkg.Name(), Files: []string{name}}
@@ -255,7 +265,8 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 		}
 	}
 
-	if !checkedInteger && !hasConst && !mode.heap {
+	mode.mathArray = !checkedInteger && !mode.heap && !mode.fieldPerm && !mode.ghostLoop.active && hasRawArrayType(ts)
+	if !checkedInteger && !hasConst && !mode.heap && !mode.mathArray {
 		for _, t := range ts {
 			if opaqueOperator(t.tok) != token.ILLEGAL || rawConstOp(t.tok) {
 				mode.opaque = true
@@ -287,7 +298,7 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			j := i + 1
 			for ; ts[j].tok != token.SEMICOLON && ts[j].tok != token.RBRACE && ts[j].tok != token.EOF; j++ {
 				x := ts[j]
-				allowed := gobraTermToken(x, checkedInteger, hasConst || mode.opaque)
+				allowed := gobraTermToken(x, checkedInteger || mode.mathArray, hasConst || mode.opaque)
 				if mode.heap && !isAssert {
 					allowed = rawHeapContractToken(x, t.lit)
 				}
@@ -368,7 +379,7 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			if mode.ghostLoop.active && rawGhostLoopExecutableToken(t) {
 				continue
 			}
-			allowedInteger := (checkedInteger || mode.heap) && gobraIntToken(t)
+			allowedInteger := (checkedInteger || mode.heap || mode.mathArray) && gobraIntToken(t)
 			if mode.heap && t.tok == token.VAR {
 				continue
 			}
@@ -376,7 +387,7 @@ func scanGobra(name string, src []byte, ts []rawToken, checkedInteger bool, mode
 			if mode.opaque && (rawConstantToken(t) || opaqueOperator(t.tok) != token.ILLEGAL) {
 				continue
 			}
-			if checkedInteger && (t.tok == token.LBRACK || t.tok == token.RBRACK) {
+			if (checkedInteger || mode.mathArray) && (t.tok == token.LBRACK || t.tok == token.RBRACK) {
 				continue
 			}
 			if checkedInteger && !mode.heap && rawRecordToken(t, depth) {

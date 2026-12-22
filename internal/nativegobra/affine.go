@@ -59,6 +59,9 @@ func (e *linearEncoder) integer(t *front.Expr, depth int) (affine, error) {
 	if t.Op == "const" {
 		return number(wrap(new(big.Int).SetUint64(t.Bits), t)), nil
 	}
+	if t.Op == "array-select" {
+		return e.arraySelect(t, depth+1)
+	}
 	v, err := e.arithmetic(t.Op, t.Args, depth+1)
 	if err != nil {
 		return affine{}, err
@@ -240,4 +243,30 @@ func (e *linearEncoder) compare(op string, args []*front.Expr, d int) (solver.Li
 	default:
 		return e.le(sub(b, a)), nil
 	}
+}
+
+// Exactly one selector can be active. The zero outside value is total only
+// for replay of guarded terms; separate bounds goals prevent use at a bad index.
+func (e *linearEncoder) arraySelect(t *front.Expr, d int) (affine, error) {
+	if !t.Exact || len(t.Args) < 2 || len(t.Args) > 9 {
+		return affine{}, fmt.Errorf("invalid exact array selection")
+	}
+	index, err := e.integer(t.Args[0], d)
+	if err != nil {
+		return affine{}, err
+	}
+	result := e.freshInt()
+	any := -e.yes
+	for i, element := range t.Args[1:] {
+		value, err := e.integer(element, d)
+		if err != nil {
+			return affine{}, err
+		}
+		selected := e.eq(index, number(big.NewInt(int64(i))))
+		any = e.or(any, selected)
+		e.add(-selected, e.eq(result, value))
+	}
+	e.add(any, e.eq(result, number(big.NewInt(0))))
+	e.linear[t] = result
+	return result, nil
 }

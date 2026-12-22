@@ -112,12 +112,12 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	for i := 0; i < sig.Params().Len(); i++ {
 		v := sig.Params().At(i)
 		s, ok := scalarWidth(v.Type(), l.intWidth)
-		if !ok && l.rawChecked && v.Name() != "" && v.Name() != "_" {
+		if !ok && (l.rawChecked || l.mathematical) && v.Name() != "" && v.Name() != "_" {
 			if arr, accepted := l.arrayInput(v); accepted {
 				l.function.Inputs = append(l.function.Inputs, arr...)
 				continue
 			}
-			if values, accepted := l.recordInput(v); accepted {
+			if values, accepted := l.recordInput(v); l.rawChecked && accepted {
 				l.function.Inputs = append(l.function.Inputs, values...)
 				continue
 			}
@@ -136,7 +136,7 @@ func lowerFunction(calls *callCatalog, info *types.Info, fn *ast.FuncDecl, asser
 	for i := 0; i < l.results.Len(); i++ {
 		v := l.results.At(i)
 		s, ok := scalarWidth(v.Type(), l.intWidth)
-		if !ok || v.Name() == "_" || (v.Name() == "" && !l.rawChecked && !l.function.RawPureBoolean) {
+		if !ok || v.Name() == "_" || (v.Name() == "" && !l.rawChecked && !l.mathematical && !l.function.RawPureBoolean) {
 			return Function{}, unsupported(p, "unsupported result %q of type %v; scalar named results required", v.Name(), v.Type())
 		}
 		initial.values[v] = term("const", s)
@@ -549,6 +549,7 @@ func (l *lowerer) assign(x *ast.AssignStmt, s *state) error {
 	values := make([]*Expr, len(x.Rhs))
 	objs := make([]types.Object, len(x.Lhs))
 	ev := l.evaluation(*s)
+	ev.assignmentIndex = l.mathematical
 	for i := range x.Rhs {
 		if sel, ok := x.Lhs[i].(*ast.SelectorExpr); ok && l.rawChecked {
 			return unsupported(l.position(sel.Pos()), "assignment to a record field is unsupported")

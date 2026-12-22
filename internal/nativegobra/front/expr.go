@@ -182,8 +182,9 @@ func constantBitwise(op token.Token) bool {
 }
 
 type evaluation struct {
-	rawChecked bool
-	arrays     map[types.Object][]*Expr
+	rawChecked      bool
+	assignmentIndex bool
+	arrays          map[types.Object][]*Expr
 	// records maps a bound record variable to its per-field terms.
 	records map[types.Object]map[types.Object]*Expr
 	// methodCall, when set, lowers an embedded x.m(...) with the lowerer so
@@ -354,6 +355,9 @@ func (ev evaluation) expr(e ast.Expr, path *Expr) (*Expr, error) {
 		result.Exact = (ev.logical || ev.mathematical) && (op == "add" || op == "sub" || op == "mul" || op == "div" || op == "mod")
 		return result, nil
 	case *ast.IndexExpr:
+		if ev.mathematical {
+			return ev.indexMathematicalArray(x, path)
+		}
 		return ev.indexArrayInput(x, path)
 	case *ast.SelectorExpr:
 		return ev.selectField(x)

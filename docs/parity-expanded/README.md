@@ -37,9 +37,22 @@ is not inferred from how the fixture was named. Independent mutable-body,
 label and unresolved-symbol refusals remain, and a symbolic guard can
 produce an actual input counterexample.
 
-Four expanded rows remain unsupported. The smallest next gate is the
-original `array-index-fail7.gobra`: a symbolic read of a fixed array literal
-under `4 < i` should produce its annotated assignment/index diagnostic.
-The positive initializer and invariant-search variants additionally require
-array updates, quantified initialized ranges, and effectful exits. These
-remain visible as unmatched, not approximations of the Boolean loop rule.
+## Measured symbolic-read increment
+
+The fixed-array baseline is `baf75a0`: 25/25 frozen (exit 0) and 2/6 expanded
+(exit 1). The native mathematical mode now checks symbolic reads of an input
+array or fully supplied positional fixed `int` literal. The size cap is eight
+*cells*, not a bound on integer values. Each cell is independent; an exact
+selection over the indexed cell is guarded by separate lower- and upper-bound
+obligations. The selector and any counterexample use mathematical integers,
+not Go wrapped results. Checked ordinary array behavior stays separate.
+
+Gobra v26.09 [ArrayEncoding](https://github.com/viperproject/gobra/blob/d2c5af5450540c502855e53f4a5af1ba7630c41f/src/main/scala/viper/gobra/translator/encodings/arrays/ArrayEncoding.scala#L152-L156)
+uses the exclusive array component for an ordinary indexed array value.
+In `array-index-fail7.gobra`, the unchanged assignment upper-bound oracle
+matches at `9:7` with exact mathematical index `i=5`. Independent valid reads
+prove the selected literal cell and correctly guarded input-array accesses;
+wrong cells, negative indices, and upper-bound failures are detected.
+Short-circuited, unreachable reads contribute guarded obligations, not
+unconditional errors. Mutations, slices, effects and unresolved proofs are
+not accepted by this read-only rule.

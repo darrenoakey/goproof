@@ -92,6 +92,16 @@ func (m model) value(e *front.Expr) (*big.Int, error) {
 	if err != nil {
 		return nil, err
 	}
+	if e.Op == "array-select" {
+		if !m.exact || !e.Exact {
+			return nil, fmt.Errorf("array selection requires exact replay")
+		}
+		n := a.Int64()
+		if !a.IsInt64() || n < 0 || n >= int64(len(e.Args)-1) {
+			return out, nil
+		}
+		return m.eval(e.Args[n+1])
+	}
 	var b *big.Int
 	if len(e.Args) > 1 {
 		b, err = m.eval(e.Args[1])

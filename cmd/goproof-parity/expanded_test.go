@@ -26,11 +26,19 @@ func TestExpandedKeepsFrozenPinAndExactEarlyExitOutcomes(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &r); err != nil {
 		t.Fatal(err)
 	}
-	if r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 2 || r.Counts[unsupported] != 4 {
+	if r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 3 || r.Counts[unsupported] != 3 {
 		t.Fatalf("expanded inventory or outcomes changed: %+v", r.Counts)
 	}
 	for _, row := range r.Cases {
 		switch row.ID {
+		case "expanded-array-index-fail7":
+			if row.Status != matched || len(row.Observed) != 1 {
+				t.Fatalf("original symbolic index must emit a real refutation: %+v", row)
+			}
+			got := row.Observed[0]
+			if got.Position != (position{row.Path, 9, 7}) || got.Verdict != counterexample || actualDiagnostic(got) != "assignment_error:seq_index_exceeds_length_error" || len(got.AbstractModel) != 1 || got.AbstractModel[0].Name != "i" || got.AbstractModel[0].Value != "5" {
+				t.Fatalf("wrong exact array error/witness: %+v", got)
+			}
 		case "expanded-loops-break1":
 			if row.Status != matched || len(row.Observed) != 1 || row.Observed[0].Verdict != counterexample || row.Observed[0].Position != (position{row.Path, 11, 2}) || row.Observed[0].Reason != "assertion" {
 				t.Fatalf("the break must reach its actual line 11 assertion: %+v", row.Observed)
