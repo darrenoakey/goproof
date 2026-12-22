@@ -30,10 +30,11 @@ literals are not part of these six rows unless a row itself needs them.
 
 ## Current native result
 
-2 of 6 rows match: `array-index-fail5` and `array-index-simple3`. The other
-four are refused as unsupported. `cmd/goproof-parity/arrays_test.go` pins this
-inventory, and `internal/nativegobra/raw_array_local_test.go` refutes one-line
-falsifications of the unchanged `simple3` source.
+3 of 6 rows match: `array-index-fail5`, `array-index-simple3` and
+`array-index-simple4`. The other three are refused as unsupported.
+`cmd/goproof-parity/arrays_test.go` pins this inventory, and
+`internal/nativegobra/raw_array_local_test.go` checks that one-line
+falsifications of the unchanged sources are never proved.
 
 The by-value array lane follows these rules, taken from Gobra's desugaring at
 the pinned commit:

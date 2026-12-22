@@ -18,6 +18,7 @@ func TestArrayMatrixMatchesOnlyDecidedRows(t *testing.T) {
 	r := replay(context.Background(), c, time.Minute)
 	want := map[string]map[string]string{
 		"arrays-array-index-fail5":   {"foo": counterexample},
+		"arrays-array-index-simple4": {"test1": proved, "test2": proved, "test3": proved, "test4": proved},
 		"arrays-array-index-simple3": {"test1": proved, "test2": proved, "test3": proved, "test4": proved},
 	}
 	for _, row := range r.Cases {

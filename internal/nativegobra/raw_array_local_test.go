@@ -55,6 +55,9 @@ func TestArrayLocalRefusesMalformedContracts(t *testing.T) {
 		"func g(a [2]int) { a[1] = 2\nassert a < 3 }",                          // array used as an integer
 		"func g(a [2]int) { a[1] = 2\nassert a[0] }",                           // integer used as a Boolean
 		"func g(a [2]int) { a[1] = 2\nif a[0] == 0 { assert a[1] == 3 } }",     // unsupported nesting is not skipped
+		"func g() { var a [2][2]int\nassert a[1] == 0 }",
+		"func g() { var a [2][2]int\nassert a[1][2] == 0 }",
+		"func g() { var a [2][3]int\nvar b [2]int\nassert a[1] == b }",
 	} {
 		if p, err := front.LoadGobraFile("array.gobra", []byte("package p\n"+src+"\n")); err == nil {
 			t.Fatalf("admitted: %s: %+v", src, p)
@@ -63,12 +66,19 @@ func TestArrayLocalRefusesMalformedContracts(t *testing.T) {
 }
 
 type fixtureMutant struct {
-	function, old, new, reason string
-	line                       int
+	function, old, new, status, reason string
+	line                               int
 }
 
+const (
+	refuted   = "counterexample"
+	undecided = "unknown" // rests on an abstract call result
+
+	abstractCall = "assertion; abstract call model, not a concrete counterexample"
+)
+
 // checkFixtureMutants proves the unchanged pinned file, then requires each
-// one-token falsification of it to be refuted at the exact line.
+// one-token falsification of it to fail at the exact line.
 func checkFixtureMutants(t *testing.T, name string, mutants []fixtureMutant) {
 	t.Helper()
 	src, err := os.ReadFile("../../docs/parity-arrays/reference/" + name)
@@ -85,20 +95,49 @@ func checkFixtureMutants(t *testing.T, name string, mutants []fixtureMutant) {
 			t.Fatalf("mutation site %q is not unique", m.old)
 		}
 		got := proveArraySource(t, strings.Replace(string(src), m.old, m.new, 1))[m.function]
-		if got.Status != "counterexample" || got.Reason != m.reason || got.Position.Line != m.line {
-			t.Errorf("%q -> %q: want %s refuted at line %d, got %+v", m.old, m.new, m.function, m.line, got)
+		if got.Status != m.status || got.Reason != m.reason || got.Position.Line != m.line {
+			t.Errorf("%q -> %q: want %s %s at line %d, got %+v", m.old, m.new, m.function, m.status, m.line, got)
 		}
 	}
 }
 
 func TestArrayIndexSimple3AndItsMutants(t *testing.T) {
 	checkFixtureMutants(t, "array-index-simple3.gobra", []fixtureMutant{
-		{"test2", "assert a[3] == 12", "assert a[3] == 42", "assertion", 14},
-		{"test3", "requires a == b", "requires true", "assertion", 20},
-		{"test4", "var b [2]int", "var b [2]int = [2]int{0, 1}", "callee precondition: test3", 28},
-		{"test4", "assert a[0] == 0", "assert a[0] == 12", "assertion", 29},
-		{"test4", "assert b[0] == 0", "assert b[0] == 24", "assertion", 30},
-		{"test4", "assert a[1] != b[1]", "assert a[1] == b[1]", "assertion", 32},
-		{"test4", "assert a != b", "assert a == b", "assertion", 33},
+		{"test2", "assert a[3] == 12", "assert a[3] == 42", refuted, "assertion", 14},
+		{"test3", "requires a == b", "requires true", refuted, "assertion", 20},
+		{"test4", "var b [2]int", "var b [2]int = [2]int{0, 1}", refuted, "callee precondition: test3", 28},
+		{"test4", "assert a[0] == 0", "assert a[0] == 12", refuted, "assertion", 29},
+		{"test4", "assert b[0] == 0", "assert b[0] == 24", refuted, "assertion", 30},
+		{"test4", "assert a[1] != b[1]", "assert a[1] == b[1]", refuted, "assertion", 32},
+		{"test4", "assert a != b", "assert a == b", refuted, "assertion", 33},
 	})
+}
+
+func TestArrayIndexSimple4AndItsMutants(t *testing.T) {
+	checkFixtureMutants(t, "array-index-simple4.gobra", []fixtureMutant{
+		{"test1", "a[0] == 1 && a[1] == 2", "a[0] == 1 && a[1] == 3", refuted, "postcondition", 6},
+		{"test2", "ensures a[0] == 1 && a[1] == 2", "ensures a[1] == 2", undecided, abstractCall, 14},
+		{"test2", "assert a[1] == 2", "assert a[1] == 1", undecided, abstractCall, 15},
+		{"test3", "r[0] = a", "r[0][1] = a[1]", refuted, "postcondition", 18},
+		{"test4", "a[1] = 42", "a[0] = 42", undecided, abstractCall, 27},
+		{"test4", "assert b[0][1] == 42", "assert b[0][2] == 42", undecided, abstractCall, 28},
+	})
+}
+
+func TestArrayLocalNestedValues(t *testing.T) {
+	for _, tc := range []struct{ name, body, status string }{
+		{"store reaches one cell", "a[1][2] = 7\nassert a[1][2] == 7 && a[1][1] == 0 && a[0][2] == 0 && a[2][0] == 0", "proved"},
+		{"store does not reach its neighbour", "a[1][2] = 7\nassert a[2][0] == 7", "counterexample"},
+		{"row copy is independent", "b := a[1]\nb[0] = 3\nassert a[1][0] == 0 && b[0] == 3", "proved"},
+		{"row copy is not an alias", "b := a[1]\nb[0] = 3\nassert a[1][0] == 3", "counterexample"},
+		{"whole row store", "a[2] = [3]int{4, 5, 6}\nassert a[2][0] == 4 && a[2][2] == 6 && a[1][2] == 0 && len(a) == 4 && len(a[2]) == 3", "proved"},
+		{"rows differ", "a[2] = [3]int{4, 5, 6}\nassert a[2] == a[1]", "counterexample"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := proveArraySource(t, "package p\nfunc g() {\nvar a [4][3]int\n"+tc.body+"\n}\n")["g"]
+			if got.Status != tc.status {
+				t.Fatalf("want %s, got %+v", tc.status, got)
+			}
+		})
+	}
 }
