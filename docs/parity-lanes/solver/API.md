@@ -31,9 +31,21 @@ const (
 type Answer struct {
 	Verdict Verdict
 	Model   *logic.Model // non-nil exactly when Verdict == Counterexample
-	Reason  string       // non-empty exactly when Verdict == Unknown
+	Cause   Cause        // non-empty exactly when Verdict == Unknown
+	Reason  string       // the same in words: which limit, term or part
 	Used    Usage        // work done, for tuning limits
 }
+
+type Cause string
+
+const (
+	CauseInput       Cause = "input"       // ill-formed query or limits
+	CauseUnsupported Cause = "unsupported" // Reason names the term or part
+	CauseLimit       Cause = "limit"       // Reason names the field of Limits
+	CauseCanceled    Cause = "canceled"    // the caller's context ended
+	CauseIncomplete  Cause = "incomplete"  // no lemma left, no model confirmed
+	CauseInternal    Cause = "internal"    // a self-check failed: report it
+)
 
 func Check(ctx context.Context, b *logic.Builder, q Query, lim Limits) Answer
 ```
@@ -98,8 +110,22 @@ yields a term which `Check` refuses, so calls can be nested without checking
 each one.
 
 ```go
+func (t *Term) Key() string
+func (t *Term) Sort() *Sort
+```
+
+Equal keys mean the same term, across builders and runs of one version of this
+module: a key is the SHA-256 of the canonical form, and does not depend on the
+order in which terms were built. A constant from `Fresh` is the exception, since
+its name is a counter. Construction puts terms in a canonical form (sums, `And`,
+`Or`, comparisons, the two sides of `Eq`), so some logically equal terms get one
+key; most do not, and different keys say nothing.
+
+```go
 // Every method below is on *Builder and returns *Term unless shown.
-Const(name string, s *Sort)          // free constant; one sort per name
+Const(name string, s *Sort)          // free constant; one sort per name;
+                                     // names starting with "!" are refused
+Fresh(hint string, s *Sort)          // a constant used nowhere else
 Func(name string, in []*Sort, out *Sort) *Func
 Apply(f *Func, args ...*Term)
 
@@ -193,7 +219,7 @@ Exists(vars []*Term, triggers [][]*Term, body *Term)
 
 Each trigger is a group of patterns; all patterns of one group must match, and
 together they must mention every variable. Groups are alternatives. No trigger is
-invented: with an empty list an assumed `Forall` is never instantiated, which can
+invented; a pattern is an `Apply` or a collection operation. With an empty list an assumed `Forall` is never instantiated, which can
 only lead to Unknown. A quantifier to be proved gets a fresh witness and needs
 no trigger. Running out of `Instances` gives Unknown. A counterexample is given
 in the presence of a true `Forall` only if replay can check it completely: that
@@ -257,7 +283,8 @@ what `Holds` means here.
 | Part | Status |
 |---|---|
 | `solver.Solve`, `lia`, `euf`, `uflia`, `bv`, `idl` | exists |
-| `logic`: sorts, terms, values, replay | planned |
+| `logic`: sorts, terms, `Builder`, `Key` | written, not compiled |
+| `logic`: values, models, replay | planned |
 | `smt`: Check, linear integers, combination | planned |
 | sequences, sets, multisets, options | planned |
 | rational permission amounts | planned |
