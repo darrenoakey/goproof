@@ -221,7 +221,7 @@ func (c *feCheck) unexplained() error {
 var feCore = func() map[string]bool {
 	m := map[string]bool{}
 	for _, k := range []string{
-		"name", "sel", "call", "bin:==>", "bin:===", "bin:!==", "form:?:", "form:old", "form:forall", "form:exists", "form:let",
+		"name", "sel", "call", "bin:==>", "bin:===", "bin:!==", "form:?:", "form:old", "form:old[]", "form:forall", "form:exists", "form:let",
 		"form:reveal", "form:writePerm", "form:noPerm", "type:name", "type:struct", "type:ghost struct",
 		"stmt:++", "stmt:--", "stmt:block", "stmt:empty", "stmt:declaration", "stmt:expression", "stmt::=", "stmt:if", "stmt:for", "stmt:return",
 		"stmt:break", "stmt:continue", "stmt:label", "stmt:ghost", "stmt:assert", "stmt:refute", "stmt:assume", "stmt:inhale",

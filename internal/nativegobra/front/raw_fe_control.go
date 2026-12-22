@@ -127,7 +127,11 @@ func (c *feCheck) special(sc *feScope, x *feStmt) bool {
 	old := c.ghost
 	defer func() { c.ghost = old }()
 	c.ghost = c.ghost || !feActual[x.Op]
-	switch x.Op {
+	op := x.Op
+	if op != "ghost" && op != ":|" && feStmts[feStmtKey(x)] != nil {
+		op = "" // a lane has taken it over
+	}
+	switch op {
 	case "ghost":
 		switch s := x.Body[0].(type) {
 		case *ast.BlockStmt, *ast.DeclStmt, *ast.AssignStmt, *ast.IncDecStmt, *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt, *ast.SwitchStmt,
@@ -147,7 +151,7 @@ func (c *feCheck) special(sc *feScope, x *feStmt) bool {
 		if ok = c.statement(sc, x.Body[0]) && ok; !ok {
 			return false
 		}
-		if x.Op == "assert by" {
+		if op == "assert by" {
 			c.report(x.Pos(), "assert P by { ... } is currently not supported")
 			return true
 		}

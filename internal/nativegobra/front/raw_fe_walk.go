@@ -539,6 +539,10 @@ func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
 		return t
 	}
 	if m, path := c.method(base, x.Sel.Name); m != nil {
+		if m.fn.Recv == nil {
+			c.refuse(x.Pos(), "a method of an embedded interface")
+			return feUnknown
+		}
 		t := c.signature(m)
 		_, wants := feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
 		has := feIsPointer(feSingle(base))

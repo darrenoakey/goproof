@@ -123,6 +123,9 @@ func feExprStem(e ast.Expr) string {
 		if _, ok := feBinaries[x.Op]; ok && len(x.Args) == 2 {
 			return "bin:" + x.Op
 		}
+		if label, _ := x.Extra.(*ast.Ident); x.Op == "old" && label != nil {
+			return "form:old[]"
+		}
 		return "form:" + x.Op
 	}
 	return ""
