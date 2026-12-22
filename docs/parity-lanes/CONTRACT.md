@@ -31,7 +31,7 @@ use the lane's prefix, tests included. A lane also owns
 |---|---|---|
 | inventory | blockers of all 1182 files, coverage attribution | its docs directory only |
 | frontend | parsing, typing, spec lowering, diagnostics: pure functions, constants, strings, structs, ADTs, domains, closures, generics of the spec language, termination clauses | `F/raw.go`, `F/raw_const.go`, `F/raw_pure.go`, `F/raw_opaque.go`, `F/raw_ghost.go`, `F/expr.go`, `F/contract.go`, new `F/raw_fe_*.go`, `V/raw_fe_*` |
-| types | typing of Go's own types, exact diagnostics: arrays, slices, maps, pointers, structs, sized integers, strings, functions, conversions, literals, `len cap new make`, comparison, assignment, `:\|` | new `F/raw_ty_*.go`, `V/raw_ty_*` |
+| types | typing of Go's own types, exact diagnostics: arrays, slices, maps, pointers, structs, sized integers, strings, functions, conversions, composite literals, `len cap new make`, comparison, `:\|` | new `F/raw_ty_*.go`, `V/raw_ty_*` |
 | flow | early return, several assignments and results, `range`, `switch`, other assignment operators, `defer`, recursion, packages without functions, import forms | new `F/raw_flow_*.go`, `V/raw_flow_*`, `F/raw_package*.go` |
 | heap | pointers, aliasing, fractional permissions, arrays, slices, records, ghost pointers | `F/raw_perm.go`, `F/raw_fieldperm.go`, `F/raw_array*.go`, `F/raw_slice*.go`, `F/raw_record*.go`, `V/slices.go`, new `F/raw_heap_*.go`, `V/raw_heap_*` |
 | abstraction | predicates, fold and unfold, interfaces, implementation proofs, channels, mutexes, goroutines, atomics and invariants | new `F/raw_abs_*.go`, `V/raw_abs_*` |
@@ -41,9 +41,9 @@ use the lane's prefix, tests included. A lane also owns
 | integrator | control flow, scoping, packages, prover interface, decision receipts | everything else, including `F/raw_jump*.go`, `V/prove.go`, `go.mod`, `docs/parity-packages/**` |
 
 `frontend` keeps the parser, the checker's core (names, scopes, declarations,
-ghost code, specifications), pure functions, ADTs, domains, closures and their
+ghost code, specifications, literals, arithmetic, logic, assignment), pure functions, ADTs, domains, closures and their
 lowering. Typing of a Go type is `types`', its lowering `heap`'s where memory is
-involved. `inventory` is finished; its files are read-only.
+involved. `inventory` also checks which registered keys are missing or taken twice (`keys.py`).
 
 A change needed in someone else's file is a request: write the exact hunk and
 the reason to `docs/parity-lanes/NAME/REQUESTS.md` and say so in the report.
