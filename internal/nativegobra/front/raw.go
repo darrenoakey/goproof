@@ -2,6 +2,7 @@ package front
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -58,8 +59,22 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 		return loadRawSlices(name, src, ts, arch)
 	}
 	if !options.Overflow && rawJumpStart(ts) {
+		if !rawJumps(ts) {
+			// Loops without a jump or a measure stay with an earlier lane if one
+			// accepts them, so that what it decides does not change.
+			p, err := loadGobraTokens(name, src, ts, options, width, arch)
+			var typed *RawTypeErrors
+			if err == nil || errors.As(err, &typed) {
+				return p, err
+			}
+		}
 		return loadRawJumps(name, src, ts, arch)
 	}
+	return loadGobraTokens(name, src, ts, options, width, arch)
+}
+
+// loadGobraTokens selects among the lanes that read neither slices nor jumps.
+func loadGobraTokens(name string, src []byte, ts []rawToken, options RawOptions, width int, arch string) (*Program, error) {
 	if !options.Overflow && rawPermStart(ts) {
 		return loadRawPerm(name, src, ts, options)
 	}

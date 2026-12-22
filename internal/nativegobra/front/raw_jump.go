@@ -49,6 +49,14 @@ func rawJumpStart(ts []rawToken) bool {
 	return loops && own || jumps && !loops || slices.ContainsFunc(ts, func(t rawToken) bool { return t.tok == token.COLON })
 }
 
+// rawJumps reports what no earlier lane gives its full meaning: a jump, a label
+// or a loop measure.
+func rawJumps(ts []rawToken) bool {
+	return slices.ContainsFunc(ts, func(t rawToken) bool {
+		return t.tok == token.BREAK || t.tok == token.CONTINUE || t.tok == token.COLON || t.tok == token.IDENT && t.lit == "decreases"
+	})
+}
+
 // jumpClause is e1 ==> e2 ==> .. ==> en, or a measure. A bare decreases has
 // no parts.
 type jumpClause struct {
