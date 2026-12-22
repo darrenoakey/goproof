@@ -9,7 +9,7 @@ Constructs are found on tokens; comments and string contents never count. Each
 refusal is cited by a pattern that is looked up in the native source on every
 run: if the source changes so that a citation no longer matches, the run fails.
 """
-import bisect, collections, hashlib, json, pathlib, re, sys
+import collections, hashlib, itertools, json, math, pathlib, re, sys
 
 LANES = ["frontend", "heap", "abstraction", "collections", "solver", "integrator"]
 F, CMD = "internal/nativegobra/front/", "cmd/goproof-native/"
@@ -40,7 +40,8 @@ SITES = {
     "clause": (F + "raw_package.go", r'the file does not start with a package clause'),
     "importpath": (F + "raw_package.go", r'import path %s is outside the package fragment'),
     "importmissing": (F + "raw_package.go", r'no package below the include directories'),
-    "gofiles": (F + "raw_package.go", r'!strings.HasSuffix\(n, ".gobra"\)'),
+    "importerror": (F + "raw_package.go", r'package %s has type errors'),
+    "importclause": (F + "raw_package.go", r'the other files declare'),
     "importcycle": (F + "raw_package.go", r'import cycle'),
     "recursion": ("internal/nativegobra/front/calls.go", r'recursive scalar call dependency'),
     "option": (CMD + "package.go", r'asks for the unsupported option'),
@@ -62,8 +63,8 @@ add("frontend", "token word", "assume inhale exhale refute assert-by preserves l
 add("frontend", "token tokens", "ternary", ["raw_heap.go"])
 add("frontend", "token tokens", "bitwise", ["raw_const.go", "raw_opaque.go"])
 add("frontend", "token tokens", "struct-type", ["raw_record.go", "raw_fieldperm.go"])
-add("frontend", "token tokens", "named-type float-literal rune-literal variadic type-parameters")
-add("frontend", "expression", "string-literal nondecimal-literal func-literal")
+add("frontend", "token tokens", "named-type float-literal rune-literal variadic")
+add("frontend", "expression", "string-literal other-integer-literal func-literal")
 add("frontend", "signature", "string-type float-type error-type func-type unnamed-parameter-or-result")
 add("frontend", "signature", "sized-integer", ["raw.go"])
 add("frontend", "conversion", "integer-conversion")
@@ -97,7 +98,8 @@ add("abstraction", "token tokens", "interface type-assertion channel go-statemen
 add("abstraction", "importmissing", "sync-package")
 
 add("collections", "token word", "sequence set multiset dictionary option set-operation elem")
-add("collections", "token tokens", "collection-domain-range collection-interval collection-update collection-literal-index")
+add("collections", "token word", "collection-len")
+add("collections", "token tokens", "collection-index collection-slice collection-domain-range collection-interval collection-update")
 add("collections", "statement", "sequence-concatenation")
 add("collections", "lexer", "multiplicity")
 
@@ -108,14 +110,14 @@ add("solver", "linear", "nonlinear-arithmetic")
 add("integrator", "option", "option-hyper option-overflow option-backend option-friend option-other")
 add("integrator", "token word", "hyperproperty package-invariant outline")
 add("integrator", "token tokens", "defer", ["raw.go"])
-add("integrator", "token tokens", "switch range-loop goto-or-fallthrough global-variable assign-such-that other-assignment-operator")
+add("integrator", "token tokens", "switch range-loop global-variable assign-such-that other-assignment-operator")
 add("integrator", "statement", "early-return multi-assignment if-initializer multi-variable-declaration")
 add("integrator", "results", "multi-result-call")
 add("integrator", "recursion", "recursion")
 add("integrator", "constname", "undefined-name-in-constant")
 add("integrator", "importpath", "import-path-form")
 add("integrator", "importmissing", "import-not-found")
-add("integrator", "gofiles", "import-of-go-files")
+add("integrator", "importerror importclause", "error-in-import")
 add("integrator", "importcycle", "import-cycle")
 add("integrator", "nofunction", "package-without-function")
 add("integrator", "clause", "malformed-package-clause")
@@ -211,8 +213,9 @@ def options(src):
     for m in re.finditer(r"##\((.*)\)", src):
         w, i = m[1].split(), 0
         while i < len(w):
-            if w[i] == "-I" and i + 1 < len(w): out.append(("-I", w[i + 1])); i += 2; continue
-            out.append((w[i], "")); i += 1
+            line = src.count("\n", 0, m.start()) + 1
+            if w[i] == "-I" and i + 1 < len(w): out.append(("-I", w[i + 1], line)); i += 2; continue
+            out.append((w[i], "", line)); i += 1
     return out
 
 
@@ -260,6 +263,10 @@ class Scan:
             self.token(i, t)
         self.top(top)
         self.clauses()
+        # len, xs[i] and xs[i:j] of a collection, when the file has nothing else they could apply to
+        if set(self.found) & {"sequence", "set", "multiset", "dictionary"} and not set(self.found) & {"slice-type", "array-type", "map-type", "string-type", "string-literal", "variadic", "channel", "adt", "import"}:
+            for a, b in (("len-cap", "collection-len"), ("index", "collection-index"), ("slice-expression", "collection-slice")):
+                if a in self.found: self.found[b] = self.found.pop(a)
 
     # ---- constructs that single tokens and their neighbours show
     def token(self, i, t):
@@ -269,7 +276,7 @@ class Scan:
         elif t.kind == "rune": hit("rune-literal", t)
         elif t.kind in ("str", "raw"): self.kindof[i] = "str"
         elif t.kind == "int":
-            if not re.fullmatch(r"0|[1-9]\d{0,8}", t.text): hit("nondecimal-literal", t)
+            if not re.fullmatch(r"0|[1-9]\d{0,8}", t.text): hit("other-integer-literal", t)
         elif t.kind == "id":
             w = t.text
             if w in WORDS:
@@ -620,7 +627,7 @@ class Packages:
         return self.scans[p]
 
     def includes(self, p, s):
-        return [(p.parent / d).resolve() for o, d in s.options if o == "-I"]
+        return [(p.parent / d).resolve() for o, d, _ in s.options if o == "-I"]
 
     def follow(self, p, include, path=()):
         """import path -> files, and failures as construct -> lines, of p and what it imports."""
@@ -634,6 +641,9 @@ class Packages:
                 if name != "sync" and not name.startswith("sync/"): own["import-not-found"].append(line)
                 continue
             if d in path: own["import-cycle"].append(line); continue
+            texts = [q.read_text(encoding="utf-8") for q in sorted(d.glob("*.gobra"))]
+            clauses = {m[1] for t in texts for m in re.finditer(r"(?m)^\s*package\s+(\w+)", t)}
+            if len(clauses) > 1 or any(k in ("type_error", "parser_error") for t in texts for _, k in annotated(t)[1]): own["error-in-import"].append(line)
             here = files.setdefault(name, set())
             if any(d.glob("*.go")): own["import-of-go-files"].append(line)
             for q in sorted(d.glob("*.gobra")):
@@ -703,23 +713,66 @@ def summary(rows):
     w += ["## Constructs", "", "*Only* counts files where the construct is the single blocker."]
     every, only = n(k for r in B for k in r["blockers"]), n(r["blockers"][0] for r in B if len(r["blockers"]) == 1)
     table(["construct", "lane", "files", "only", "read by a raw lane"], [[f"`{k}`", C[k]["lane"], v, only[k] or "", ", ".join(x.rsplit("/")[-1] for x in C[k]["raw_lanes"])] for k, v in sorted(every.items(), key=lambda x: (-x[1], x[0]))])
-    w += ["## Order that unlocks most", "", "Greedy: each step adds the constructs that, per construct added, leave the most",
-          "further files without a blocker. It weighs every construct the same, so it is a", "guide to where files are, not to effort."]
-    names = sorted({k for r in B for k in r["blockers"]}); bit = {k: 1 << i for i, k in enumerate(names)}
-    left, done, steps, total = n(sum(bit[k] for k in r["blockers"]) for r in B), 0, [], 0
-    while left and len(steps) < 40:
-        def gain(m): return sum(v for x, v in left.items() if not x & ~(done | m))
-        best = max(sorted({m & ~done for m in left}), key=lambda m: (gain(m) / m.bit_count(), -m.bit_count()))
-        g = gain(best); done |= best; total += g
-        left = n({x: v for x, v in left.items() if x & ~done})
-        steps.append([len(steps) + 1, code(k for k in names if bit[k] & best), "/".join(sorted({C[k]["lane"] for k in names if bit[k] & best}, key=LANES.index)), g, total])
-    table(["step", "constructs added", "lanes", "files", "total"], steps)
     w += ["## Files with one blocker", ""]
     for k in sorted(only, key=lambda k: (LANES.index(C[k]["lane"]), k)):
         w += [f"- `{k}` ({C[k]['lane']}): " + ", ".join(f"`{r['path']}`" for r in B if r["blockers"] == [k])]
     w += ["", "## Files of the last survey that were decided", "", "*Pinned in* names the matrices under `docs/` that hold these exact bytes."]
     table(["file", "expected", "native", "state", "blockers", "pinned in"], [[f"`{r['path']}`", r["expected"], r["last_native"]["verdict"], r["state"], code(r["blockers"]), ", ".join(r["pinned_in"])] for r in rows if r["last_native"]["verdict"] != "undecided"])
     return "\n".join(w).replace("\n\n\n", "\n\n").rstrip() + "\n"
+
+
+# What a lane's constructs build on: the second table of a lane takes these as done.
+BASE = {"frontend": ["integrator"], "heap": ["frontend", "integrator"], "collections": ["frontend", "integrator"],
+        "abstraction": ["frontend", "integrator", "heap"], "solver": ["frontend", "integrator", "heap"], "integrator": ["frontend"]}
+
+
+def best_sets(rows, lane, base):
+    """For each size, the set of the lane's constructs that leaves most of rows without a
+    blocker, given base. Exact: every set of that size is tried. Yields set, files."""
+    own = {k for k in C if C[k]["lane"] == lane}
+    todo = [(r, frozenset(r["blockers"]) - base) for r in rows]
+    todo = [(r, need) for r, need in todo if need and need <= own]
+    names = sorted({k for _, need in todo for k in need}); bit = {k: 1 << i for i, k in enumerate(names)}
+    count, most = collections.Counter(sum(bit[k] for k in need) for _, need in todo), 0
+    for size in range(1, len(names) + 1):
+        if size > 6 or math.comb(len(names), size) > 200_000: return
+        top, best = 0, None
+        for ks in itertools.combinations(names, size):
+            m = sum(bit[k] for k in ks)
+            n = sum(v for x, v in count.items() if not x & ~m)
+            if n > top: top, best = n, ks
+        if top > most: most = top; yield best, [r for r, need in todo if need <= set(best)]
+
+
+def unlock(rows):
+    """The generated part of README.md: smallest sets of constructs, per lane."""
+    code = lambda ks: ", ".join(f"`{k}`" for k in ks)
+    B = [r for r in rows if r["state"] == "blocked"]
+    typing = [r for r in B if r["expected"] in ("type-error", "parser-error")]
+    proof = [r for r in B if r not in typing]
+    w = [f"### Typing files ({len(typing)}): first the `frontend` lane", "",
+         "These need the construct parsed and typed, not verified, whichever lane it", "belongs to. Greedy: each step adds the constructs that unlock most per construct.", "",
+         "| add | files | total |", "|---|---|---|"]
+    done, total, left = set(), 0, [frozenset(r["blockers"]) for r in typing]
+    for _ in range(14):
+        cand = sorted({n - done for n in left}, key=sorted)
+        gain = lambda m: sum(n <= done | m for n in left)
+        best = max(cand, key=lambda m: (gain(m) / len(m), -len(m)))
+        g = gain(best); done |= best; total += g; left = [n for n in left if not n <= done]
+        w.append(f"| {code(sorted(best))} | {g} | {total} |")
+    w += ["", f"### Files to verify ({len(proof)})", "",
+          "Each row is the best set of its size, found by trying all of them. Rows need not", "contain each other."]
+    for lane in LANES:
+        base = {k for k in C if C[k]["lane"] in BASE[lane]}
+        free = sum(set(r["blockers"]) <= base for r in proof)
+        w += ["", f"#### {lane}", "", "By itself:", "", "| constructs | files |", "|---|---|"]
+        w += [f"| {code(ks)} | {len(fs)} |" for ks, fs in best_sets(proof, lane, set())]
+        w += ["", f"With all of {', '.join(BASE[lane])} done ({free} further files need nothing from this lane):", "",
+              "| constructs | files | most needed from the other lanes |", "|---|---|---|"]
+        for ks, fs in best_sets(proof, lane, base):
+            other = collections.Counter(k for r in fs for k in r["blockers"] if k in base)
+            w.append(f"| {code(ks)} | {len(fs)} | " + ", ".join(f"`{k}` {v}" for k, v in sorted(other.items(), key=lambda x: (-x[1], x[0]))[:7]) + " |")
+    return "\n".join(w)
 
 
 def main(repo, upstream, survey, out):
@@ -740,8 +793,8 @@ def main(repo, upstream, survey, out):
         s, expected = P.scan(p), verdict(notes)
         found = {k: list(v) for k, v in s.found.items() if v}
         for t in uncovered(s, words): raise SystemExit(f"{rel}:{t.line}: refused token {t.text!r} belongs to no construct")
-        for o, _ in s.options:
-            if o != "-I" and o.startswith("-"): found.setdefault(OPTIONS.get(o, "option-other"), []).append(1)
+        for o, _, line in s.options:
+            if o != "-I" and o.startswith("-"): found.setdefault(OPTIONS.get(o, "option-other"), []).append(line)
         own, files = P.follow(p, P.includes(p, s), ())
         for k, v in own.items(): found.setdefault(k, []).extend(v)
         if "function" not in found and "method" not in found and expected not in ("type-error", "parser-error"): found["package-without-function"] = [1]
@@ -770,6 +823,8 @@ def main(repo, upstream, survey, out):
         for k in found:
             if k not in C and k not in SUPPORTED: raise SystemExit(f"{rel}: construct {k} is not classified")
     if last: raise SystemExit(f"survey rows without a file: {sorted(last)[:5]}")
+    unused = set(C) - {k for r in rows for k in [*r["constructs"], *r["blockers"]]}
+    if unused: raise SystemExit(f"constructs no file has: {sorted(unused)}")
     if len(rows) != 1182: raise SystemExit(f"{len(rows)} rows, not 1182")
     doc = {"gobra_commit": measured["gobra_commit"], "ignored_upstream": ignored,
            "constructs": {k: {"lane": v["lane"], "refused_at": [cite[x] for x in v["sites"]], "raw_lanes": v["raw_lanes"]} for k, v in sorted(C.items())},
@@ -778,6 +833,10 @@ def main(repo, upstream, survey, out):
         head = json.dumps({k: v for k, v in doc.items() if k != "rows"}, indent=1)[:-2]
         f.write(head + ',\n "rows": [\n' + ",\n".join("  " + json.dumps(r) for r in rows) + "\n ]\n}\n")
     pathlib.Path(out).with_name("SUMMARY.md").write_text(summary(rows))
+    readme, mark = pathlib.Path(out).with_name("README.md"), "<!-- generated by blockers.py: {} -->"
+    if readme.exists():
+        head, rest = readme.read_text().split(mark.format("begin"))
+        readme.write_text(head + mark.format("begin") + "\n" + unlock(rows) + "\n" + mark.format("end") + rest.split(mark.format("end"))[1])
     n = collections.Counter
     print("rows", len(rows), dict(n(r["state"] for r in rows)))
     print("owner", dict(n(r["owner"] for r in rows)))

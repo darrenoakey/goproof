@@ -10,9 +10,9 @@ does not mean that native then gives the right verdict.
 |---|---|---|---|---|---|---|---|
 | verified | 18 | 0 | 2 | 11 | 472 | 0 | 503 |
 | verification-failure | 2 | 0 | 0 | 6 | 264 | 0 | 272 |
-| type-error | 13 | 0 | 0 | 5 | 363 | 1 | 382 |
-| parser-error | 0 | 0 | 0 | 0 | 24 | 1 | 25 |
-| all | 33 | 0 | 2 | 22 | 1123 | 2 | 1182 |
+| type-error | 13 | 0 | 0 | 5 | 364 | 0 | 382 |
+| parser-error | 0 | 0 | 0 | 0 | 25 | 0 | 25 |
+| all | 33 | 0 | 2 | 22 | 1125 | 0 | 1182 |
 
 ## Blocked files by lane
 
@@ -21,12 +21,12 @@ constructs only. *Involved* are files with at least one of them.
 
 | lane | first owner | alone | involved |
 |---|---|---|---|
-| frontend | 485 | 112 | 868 |
-| heap | 194 | 75 | 594 |
+| frontend | 485 | 110 | 868 |
+| heap | 194 | 75 | 539 |
 | abstraction | 199 | 7 | 282 |
-| collections | 147 | 55 | 320 |
+| collections | 147 | 60 | 320 |
 | solver | 29 | 13 | 156 |
-| integrator | 69 | 41 | 282 |
+| integrator | 71 | 43 | 287 |
 
 ## Constructs
 
@@ -42,14 +42,14 @@ constructs only. *Involved* are files with at least one of them.
 | `unnamed-parameter-or-result` | frontend | 220 | 1 |  |
 | `pure` | frontend | 209 | 1 | raw_pure.go, raw_perm.go, raw_ghost.go |
 | `predicate` | abstraction | 177 | 2 |  |
-| `index` | heap | 164 |  | raw_slice_eval.go, raw_array_math.go |
 | `method` | frontend | 164 |  | raw_record.go, raw_perm.go |
-| `len-cap` | heap | 159 | 1 | raw_slice_eval.go, raw_array_local.go |
 | `sequence` | collections | 157 | 6 |  |
+| `index` | heap | 139 |  | raw_slice_eval.go, raw_array_math.go |
 | `interface` | abstraction | 136 | 2 |  |
 | `shared-variable` | heap | 136 |  | raw_array_local.go, raw_slice.go |
 | `bodyless-function` | frontend | 124 | 1 | raw_pure.go |
 | `fold` | abstraction | 119 |  |  |
+| `len-cap` | heap | 117 | 1 | raw_slice_eval.go, raw_array_local.go |
 | `array-type` | heap | 115 | 14 | raw_array.go, raw_array_local.go |
 | `permission-amount` | heap | 115 |  | raw_perm.go |
 | `slice-type` | heap | 101 | 1 | raw_slice.go |
@@ -68,16 +68,17 @@ constructs only. *Involved* are files with at least one of them.
 | `sized-integer` | frontend | 59 | 1 | raw.go |
 | `named-type` | frontend | 57 | 2 |  |
 | `nonlinear-arithmetic` | solver | 57 | 4 |  |
-| `slice-expression` | heap | 56 |  | raw_slice.go |
 | `package-without-function` | integrator | 50 | 13 |  |
 | `multi-assignment` | integrator | 48 | 2 |  |
 | `preserves` | frontend | 44 |  |  |
+| `collection-len` | collections | 42 |  |  |
 | `recursion` | integrator | 41 | 2 |  |
+| `slice-expression` | heap | 41 |  | raw_slice.go |
 | `ternary` | frontend | 40 | 4 | raw_heap.go |
 | `function-measure` | frontend | 38 |  |  |
 | `make` | heap | 36 |  |  |
 | `sequence-concatenation` | collections | 35 |  |  |
-| `string-literal` | frontend | 31 | 3 |  |
+| `string-literal` | frontend | 31 | 2 |  |
 | `type-assertion` | abstraction | 31 |  |  |
 | `string-type` | frontend | 30 |  |  |
 | `func-literal` | frontend | 29 |  |  |
@@ -86,6 +87,7 @@ constructs only. *Involved* are files with at least one of them.
 | `typeOf` | abstraction | 28 |  |  |
 | `collection-interval` | collections | 27 |  |  |
 | `type-expression` | frontend | 26 |  |  |
+| `collection-index` | collections | 25 |  |  |
 | `go-statement` | abstraction | 25 | 2 |  |
 | `adt` | frontend | 24 | 2 |  |
 | `closure-spec` | frontend | 24 |  |  |
@@ -97,9 +99,10 @@ constructs only. *Involved* are files with at least one of them.
 | `option-hyper` | integrator | 18 |  |  |
 | `exists` | solver | 17 | 3 | raw_array_search.go |
 | `new` | heap | 17 |  |  |
-| `nondecimal-literal` | frontend | 17 | 2 |  |
+| `other-integer-literal` | frontend | 17 | 2 |  |
 | `range-loop` | integrator | 17 | 1 |  |
 | `assign-such-that` | integrator | 16 | 5 |  |
+| `collection-slice` | collections | 15 |  |  |
 | `multiline-clause` | frontend | 15 |  |  |
 | `collection-domain-range` | collections | 14 |  |  |
 | `func-type` | frontend | 14 |  |  |
@@ -119,6 +122,7 @@ constructs only. *Involved* are files with at least one of them.
 | `dictionary` | collections | 9 |  |  |
 | `opaque` | frontend | 9 |  |  |
 | `other-typed-constant` | frontend | 9 |  |  |
+| `error-in-import` | integrator | 8 | 2 |  |
 | `isComparable` | abstraction | 8 |  |  |
 | `package-invariant` | integrator | 8 |  |  |
 | `reveal` | frontend | 8 |  |  |
@@ -144,7 +148,7 @@ constructs only. *Involved* are files with at least one of them.
 | `option-overflow` | integrator | 4 |  |  |
 | `switch` | integrator | 4 | 1 |  |
 | `float-literal` | frontend | 3 | 1 |  |
-| `import-cycle` | integrator | 3 | 3 |  |
+| `import-cycle` | integrator | 3 |  |  |
 | `inhale` | frontend | 3 |  |  |
 | `integer-type` | frontend | 3 | 1 | raw_ghost.go |
 | `loop-measure-form` | frontend | 3 |  |  |
@@ -158,55 +162,6 @@ constructs only. *Involved* are files with at least one of them.
 | `annotation-comment` | frontend | 1 | 1 |  |
 | `exhale` | frontend | 1 |  |  |
 
-## Order that unlocks most
-
-Greedy: each step adds the constructs that, per construct added, leave the most
-further files without a blocker. It weighs every construct the same, so it is a
-guide to where files are, not to effort.
-
-| step | constructs added | lanes | files | total |
-|---|---|---|---|---|
-| 1 | `elem`, `ghost`, `multiset`, `sequence`, `set` | frontend/collections | 90 | 90 |
-| 2 | `set-operation` | collections | 50 | 140 |
-| 3 | `array-type`, `index`, `len-cap` | heap | 70 | 210 |
-| 4 | `multiplicity` | collections | 19 | 229 |
-| 5 | `struct-type` | frontend | 18 | 247 |
-| 6 | `package-without-function` | integrator | 17 | 264 |
-| 7 | `collection-interval` | collections | 13 | 277 |
-| 8 | `forall`, `shared-variable`, `slice-expression` | heap/solver | 35 | 312 |
-| 9 | `acc`, `address-of`, `pointer`, `slice-type` | heap | 60 | 372 |
-| 10 | `sequence-concatenation` | collections | 14 | 386 |
-| 11 | `bodyless-function`, `predicate`, `pure`, `unnamed-parameter-or-result` | frontend/abstraction | 52 | 438 |
-| 12 | `named-type` | frontend | 14 | 452 |
-| 13 | `implements`, `interface`, `method`, `nil` | frontend/heap/abstraction | 54 | 506 |
-| 14 | `nonlinear-arithmetic`, `old` | frontend/solver | 31 | 537 |
-| 15 | `permission-amount` | heap | 16 | 553 |
-| 16 | `preserves` | frontend | 14 | 567 |
-| 17 | `exists` | solver | 13 | 580 |
-| 18 | `assign-such-that` | integrator | 11 | 591 |
-| 19 | `adt`, `sized-integer` | frontend | 21 | 612 |
-| 20 | `blank-identifier`, `fold`, `unfold`, `unfolding` | frontend/abstraction | 43 | 655 |
-| 21 | `range-loop` | integrator | 12 | 667 |
-| 22 | `channel` | abstraction | 10 | 677 |
-| 23 | `multi-assignment` | integrator | 10 | 687 |
-| 24 | `option` | collections | 10 | 697 |
-| 25 | `go-statement`, `make` | heap/abstraction | 19 | 716 |
-| 26 | `ghost-pointer`, `new` | heap | 17 | 733 |
-| 27 | `collection-update` | collections | 8 | 741 |
-| 28 | `string-literal` | frontend | 8 | 749 |
-| 29 | `ternary` | frontend | 8 | 757 |
-| 30 | `early-return`, `function-measure`, `recursion` | frontend/integrator | 24 | 781 |
-| 31 | `type-assertion`, `type-expression`, `typeOf` | frontend/abstraction | 22 | 803 |
-| 32 | `closure-spec`, `func-literal`, `func-type`, `ghost-equality` | frontend | 29 | 832 |
-| 33 | `integer-conversion`, `string-type` | frontend | 15 | 847 |
-| 34 | `map-type`, `nondecimal-literal` | frontend/heap | 15 | 862 |
-| 35 | `hyperproperty`, `option-hyper` | integrator | 15 | 877 |
-| 36 | `domain` | frontend | 7 | 884 |
-| 37 | `import-not-found` | integrator | 7 | 891 |
-| 38 | `error-type` | frontend | 7 | 898 |
-| 39 | `multi-result-call`, `nested-implication` | frontend/integrator | 15 | 913 |
-| 40 | `isComparable` | abstraction | 7 | 920 |
-
 ## Files with one blocker
 
 - `adt` (frontend): `features/import/error_reporting_import3/foo/foo.gobra`, `issues/000686-6.gobra`
@@ -219,11 +174,11 @@ guide to where files are, not to effort.
 - `ghost` (frontend): `features/loops/loops-ghost-fail1.gobra`, `features/loops/loops-ghost-simple1.gobra`, `issues/000796.gobra`
 - `integer-type` (frontend): `features/integers/integer_ghost_type_fail1.gobra`
 - `named-type` (frontend): `features/import/simple_type_import/main.gobra`, `issues/000133-2.gobra`
-- `nondecimal-literal` (frontend): `features/integers/int-lit-bases-fail3.gobra`, `features/integers/int-lit-bases-fail4.gobra`
+- `other-integer-literal` (frontend): `features/integers/int-lit-bases-fail3.gobra`, `features/integers/int-lit-bases-fail4.gobra`
 - `pure` (frontend): `features/purefuncs/add_trivial.gobra`
 - `rune-literal` (frontend): `features/runes/rune_values.gobra`
 - `sized-integer` (frontend): `features/integers/int-bounds1.gobra`
-- `string-literal` (frontend): `features/import/import-fail2.gobra`, `features/import/parse_error/parse_error.gobra`, `features/strings/string-comparison-simple0.gobra`
+- `string-literal` (frontend): `features/import/parse_error/parse_error.gobra`, `features/strings/string-comparison-simple0.gobra`
 - `struct-type` (frontend): `features/global_consts/global-const-2.gobra`, `features/structs/structs-simple4.gobra`, `issues/000021.gobra`, `issues/000028.gobra`, `issues/000097-1.gobra`, `issues/000097-2.gobra`
 - `ternary` (frontend): `features/no_semicolons/ternary_operator/ternary-operator1.gobra`, `features/no_semicolons/ternary_operator/ternary-operator2.gobra`, `features/ternary_operator/ternary-operator1.gobra`, `features/ternary_operator/ternary-operator2.gobra`
 - `unnamed-parameter-or-result` (frontend): `issues/000124/github.com/gobra/main.gobra`
@@ -242,7 +197,7 @@ guide to where files are, not to effort.
 - `forall` (solver): `features/quantifiers/forall-fail1.gobra`, `features/quantifiers/forall-fail2.gobra`, `features/quantifiers/forall-fail3.gobra`, `features/quantifiers/forall-fail4.gobra`, `features/quantifiers/forall-fail5.gobra`, `features/quantifiers/forall-simple1.gobra`
 - `nonlinear-arithmetic` (solver): `examples/disableNL_success.gobra`, `examples/tutorial-examples/total-correctness.gobra`, `features/no_semicolons/while1.gobra`, `features/while1.gobra`
 - `assign-such-that` (integrator): `features/assign-such-that/ghost-only.gobra`, `features/assign-such-that/non-bool.gobra`, `features/assign-such-that/redeclare.gobra`, `features/assign-such-that/undeclared-in-rhs.gobra`, `features/assign-such-that/witness-fail.gobra`
-- `import-cycle` (integrator): `features/import/cyclic_import/bar/bar.gobra`, `features/import/cyclic_import/foo/foo.gobra`, `features/import/cyclic_import/main.gobra`
+- `error-in-import` (integrator): `features/import/error_reporting_import/main.gobra`, `features/import/import-fail3.gobra`
 - `import-not-found` (integrator): `features/import/import-fail1.gobra`, `features/import/import1.gobra`
 - `multi-assignment` (integrator): `features/multi-assign.gobra`, `features/no_semicolons/multi-assign.gobra`
 - `multi-variable-declaration` (integrator): `features/no_semicolons/examples/tour/Test1.gobra`
