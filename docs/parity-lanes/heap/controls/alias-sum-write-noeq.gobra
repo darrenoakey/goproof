@@ -1,6 +1,6 @@
 // heap lane control (not an upstream file). Twin of alias-sum-write without
-// x == y. held(x) is 1/2 alone, so the write at line 9 is refuted with
-// assignment_error:permission_error. Together the two show the decision
+// x == y. held(x) is 1/2 alone, so the write *x = 1 is refuted with
+// assignment_error:permission_error. Together the two show that the decision
 // turns on the equality fact, not on the names.
 package pkg
 

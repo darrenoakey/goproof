@@ -1,9 +1,8 @@
-// heap lane control (not an upstream file). Rule: s7, an instance is held
+// heap lane control (not an upstream file). Rule: s7: an instance is held
 // under equality of its argument terms. holds(x) is required and x == y, so
-// HeldInst(holds(y)) sums the chunk for holds(x): the unfold at line 16
-// succeeds, giving acc(y), and the write at line 17 proves. A store keyed by
-// syntax fails line 16 with unfold_error:permission_error. Twin without the
-// equality: instance-args-notequal.
+// HeldInst(holds(y)) sums the chunk for holds(x): the unfold succeeds, giving
+// acc(y), and the write *y = 1 proves. A store keyed by syntax fails the
+// unfold with unfold_error:permission_error. Twin: instance-args-notequal.
 // Needs abstraction's "pred"; heap pins the store rule only.
 package pkg
 

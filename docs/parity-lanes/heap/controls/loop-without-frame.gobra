@@ -1,9 +1,9 @@
 // heap lane control (not an upstream file). Rule: INTEGRATION.md s4 step 2.
 // x is held fully and *x == 1. The loop's invariant does not mention x, so
 // the body, which starts from the invariants ALONE, holds nothing at x: the
-// write *x = 2 at line 13 fails with assignment_error:permission_error.
-// A verifier that gives the body the frame proves the loop and then the
-// final assert, which is false for n > 0.
+// write *x = 2 fails with assignment_error:permission_error. A verifier that
+// gives the body the frame proves the loop and then the final assert, which
+// is false for n > 0.
 package pkg
 
 requires acc(x)

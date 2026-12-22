@@ -2,11 +2,17 @@
 
 **Status: written, not compiled.** Nothing here has run. Every signature is
 this lane's commitment, kept exactly in `F/raw_heap_*.go` after the hold.
-Where a rule differs from `../INTEGRATION.md` (`bc71592`, §3 and §4),
+Where a rule differs from `../INTEGRATION.md` (`46e58d9`, §3 and §4),
 `../frontend/LOWERING.md` (`86ff7b4`) or `../solver/API.md` (`6e21d97`),
-those hold and this page is wrong: tell this lane. This revision replaces
-five rules of `32d33c2` that would have proved false programs; each is marked
-**[corrected]** and pinned by a control.
+those hold and this page is wrong: tell this lane. This revision follows
+§3 and §4: the five rules of `32d33c2` that would have proved false programs
+are corrected, each marked **[corrected]** and pinned by a control in §13.
+
+The bridge exists (`46e58d9`): `F/raw_jump_terms.go` gives `r.logic()`,
+`termBool`, and the solver's `b.Rat`, `b.Add`, `b.Sub`, `b.Le`, `b.Ite`,
+`b.Eq`, `b.Implies`, `b.Const`, which are all this store uses. A permission
+demand is `r.check(s, termBool(b.Le(d, held)), reason, at)` with `held` the
+§3 sum.
 
 Semantics are read from upstream `d2c5af5` `src/main/scala/viper/gobra`:
 `frontend/Desugar.scala`; `translator/encodings/combinators/{LeafTypeEncoding,
@@ -175,8 +181,8 @@ The exact rule for `Exhale(l, d)`, in this order:
    (`mpredicates-nil-receiver.gobra:99`, `issues/000408`), which is
    `abstraction`'s.
 3. **Permission. One obligation, not one per pair.** [corrected]
-   `held(l) >= d`, with `held(l)` the §3 sum over every chunk that is
-   term-equal to `l`. With `acc(x,1/2) && acc(y,1/2) && x == y` the write
+   `r.check(s, termBool(b.Le(d, held(l))), reason, at)`, with `held(l)` the
+   §3 sum over every chunk that is term-equal to `l`. With `acc(x,1/2) && acc(y,1/2) && x == y` the write
    `*x = 1` is allowed, since `held(x) = 1/2 + 1/2 = 1`; and when `x` is held
    fully, exhaling `acc(x)` does not fail because some `y` with nothing held
    might equal `x`. `ExhaleWrite` is `held(l) >= 1`.
@@ -284,6 +290,13 @@ no path join. Control `control-paths-not-joined`.
 
 ```go
 // raw_heap_named.go
+// HeapSnapshot is the body of a folded instance: for each location in the
+// body, the value it had when the fold happened. abstraction builds it from
+// the chunks it exhaled; heap stores it in the instance's chunk and gives it
+// back on unfold. It is not a snapshot of the whole heap (§9).
+type HeapSnapshot struct {
+	Values map[HeapLoc]*logic.Term // keyed by term equality through the store's own key
+}
 func (s *HeapStore) HeldInst(i HeapInst) *logic.Term
 func (s *HeapStore) InhaleInst(i HeapInst, amount HeapAmount, body *HeapSnapshot) *HeapStore
 func (s *HeapStore) ExhaleInst(i HeapInst, amount HeapAmount, site HeapSite, at token.Position) (*HeapStore, *HeapFailure)
@@ -318,23 +331,27 @@ nothing more. Control `control-sum-above-full`.
 
 ## 9. Old and labelled states
 
+`old` means the function's entry, and the integrator keeps that:
+`jumpRun.entry` is the entry `jumpState`, so the entry heap is
+`r.entry.stores["heap"]` (`46e58d9`). `heap` adds only a read from a past
+store:
+
 ```go
 // raw_heap_old.go
-type HeapSnapshot struct { /* immutable: per location, its value if readable; per instance, its body snapshot */ }
-func (s *HeapStore) Label() *HeapSnapshot
-func (o *HeapSnapshot) Old(l HeapLoc) (t *logic.Term, ok bool) // ok is false when held(l) was not positive in the snapshot
-func (o *HeapSnapshot) OldInst(i HeapInst) (body *HeapSnapshot, held bool)
-// ReadOld records the snapshot's held(l) > 0 obligation under reason, then gives the term.
-func (s *HeapStore) ReadOld(o *HeapSnapshot, l HeapLoc, reason string, at token.Position) (*logic.Term, *HeapFailure)
+// ReadOld is the rvalue `old(*p)` / `old(p.f)`: it records the demand
+// held(entry, l) > 0 under reason, then gives the value the entry store
+// had at l. ok is false when that store holds nothing positive there.
+func ReadOld(entry, s *HeapStore, l HeapLoc, r *jumpRun, state jumpState, reason string, at token.Position) (*logic.Term, bool)
 ```
 
 Upstream desugars `old` in a postcondition to `LabeledOld(fresh, e)` with the
 label placed before the proof body (`Desugar.functionMemberOrLitD`), so `old`
 in `ensures` always means function entry, also inside a loop's invariant.
-`old[L](e)` reads the snapshot taken at `label L:`. `old` in a `requires` is
-a `type_error` upstream; typing refuses it. A snapshot copies no amounts
-forward: after an exhale to zero, `Old` still gives the entry value if entry
-permission was positive.
+`old[L](e)` reads the store that `jumpState` held at `label L:`. `old` in a
+`requires` is a `type_error` upstream; typing refuses it. Reading an entry
+value never changes the current `Held`. There is no `HeapSnapshot` and no
+`Label()` of heap's own: a past store *is* the snapshot. An instance's body
+values (§7) are the only exception, and those live in the chunk.
 
 ## 10. What a failed exhale reports
 

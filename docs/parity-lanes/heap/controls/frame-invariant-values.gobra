@@ -2,7 +2,8 @@
 // and s4 step 4. The frame keeps 1/2 of x.val and the invariant re-states
 // x.val == 1 for its own wildcard. After the loop the store is frame plus
 // invariants; the rule on values relates the two chunks, so x.val == 1 is
-// known and line 15 proves. Forgetting the value would leave it unknown.
+// known and the final assert proves. Forgetting the value would leave it
+// unknown.
 package pkg
 
 type cell struct{

@@ -1,9 +1,8 @@
 // heap lane control (not an upstream file). Base: fields/simple1.
 // Two pointer formals that MAY alias. half takes 1/2 of p. When p == q the
 // chunks for p.val and q.val are one location, so held(q.val) is 1/2 after
-// the call: the read at line 19 is still allowed. Calling half on q too
-// (see alias-sum-write) is where the sum decides. A verifier that charges
-// per name and then reasons per name may either lose this or prove
+// the call: the read through q afterwards is still allowed. A verifier that
+// charges per name, then reasons per name, either loses this or proves
 // alias-sum-write falsely.
 package pkg
 
