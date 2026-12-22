@@ -159,9 +159,11 @@ type jumpLowering interface {
 	exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
 	fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (jumpState, bool)
 	zero(r *jumpRun, typ ast.Expr) (any, bool)
-	// writes names every variable that st may assign, st being a statement that
-	// loopWrites does not know. known is false if that cannot be said.
-	writes(st ast.Stmt) (names []string, known bool)
+	// writes names every variable that running n may assign. n is a statement
+	// that loopWrites does not know, or any expression that a loop evaluates: a
+	// call of a closure in it may assign what the closure captured. known is
+	// false if that cannot be said.
+	writes(n ast.Node) (names []string, known bool)
 	// entry adds the stores that a function starts with, before its parameters
 	// and what requires says.
 	entry(r *jumpRun, s jumpState) jumpState
@@ -760,6 +762,7 @@ func (w *jumpWrites) loop(x *ast.ForStmt, label string) {
 	w.count++
 	key := fmt.Sprint(w.count)
 	w.loops, w.labels = append(w.loops, key), append(w.labels, label)
+	w.evaluates(x, x.Cond)
 	falls := w.block(x.Body.List)
 	w.loops, w.labels = w.loops[:len(w.loops)-1], w.labels[:len(w.labels)-1]
 	if x.Post != nil && (falls || w.continued[key]) {
@@ -777,6 +780,27 @@ func (w *jumpWrites) block(list []ast.Stmt) bool {
 	return true
 }
 
+// evaluates adds what evaluating the expressions of st may assign. Without a
+// lowering no expression assigns: a call of the package lane cannot reach a
+// variable of its caller.
+func (w *jumpWrites) evaluates(st ast.Stmt, es ...ast.Expr) {
+	for _, e := range es {
+		if e != nil && w.lowering != nil {
+			w.asks(st, e)
+		}
+	}
+}
+
+func (w *jumpWrites) asks(st ast.Stmt, n ast.Node) {
+	names, known := w.lowering.writes(n)
+	if !known {
+		w.unknown = st
+	}
+	for _, name := range names {
+		w.names[name] = true
+	}
+}
+
 func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 	set := func(es ...ast.Expr) {
 		for _, e := range es {
@@ -789,37 +813,38 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 	}
 	switch x := st.(type) {
 	case *ast.ReturnStmt:
+		w.evaluates(st, x.Results...)
 		if len(x.Results) != 0 {
 			for _, n := range w.results {
 				w.names[n] = true
 			}
 		}
 		return false
-	case *ast.EmptyStmt, *ast.DeclStmt: // at most a new name
-	case *ast.ExprStmt:
-		// A call of the package lane assigns no variable of its caller. One of
-		// a closure may.
-		if w.lowering != nil {
-			names, known := w.lowering.writes(st)
-			if !known {
-				w.unknown = st
-			}
-			for _, n := range names {
-				w.names[n] = true
+	case *ast.EmptyStmt:
+	case *ast.DeclStmt: // a new name, and what its value may assign
+		if d, ok := x.Decl.(*ast.GenDecl); ok {
+			for _, spec := range d.Specs {
+				if v, ok := spec.(*ast.ValueSpec); ok {
+					w.evaluates(st, v.Values...)
+				}
 			}
 		}
+	case *ast.ExprStmt:
+		w.evaluates(st, x.X)
 	case *ast.BlockStmt:
 		return w.block(x.List)
 	case *ast.LabeledStmt:
 		return w.statement(x.Stmt, x.Label.Name)
 	case *ast.AssignStmt:
 		set(x.Lhs...)
+		w.evaluates(st, x.Rhs...)
 	case *ast.IncDecStmt:
 		set(x.X)
 	case *ast.IfStmt:
 		if x.Init != nil {
 			w.statement(x.Init, "")
 		}
+		w.evaluates(st, x.Cond)
 		yes, no := w.block(x.Body.List), true
 		if x.Else != nil {
 			no = w.statement(x.Else, "")
@@ -841,15 +866,11 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 		}
 		w.loop(x, label)
 	default:
-		if w.lowering != nil {
-			if names, known := w.lowering.writes(st); known {
-				for _, n := range names {
-					w.names[n] = true
-				}
-				return true
-			}
+		if w.lowering == nil {
+			w.unknown = st
+			return true
 		}
-		w.unknown = st
+		w.asks(st, st)
 	}
 	return true
 }

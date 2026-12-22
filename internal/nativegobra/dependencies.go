@@ -13,11 +13,15 @@ import (
 type Prover struct {
 	functions map[string]front.Function
 	proved    map[string]Outcome
+	twice     map[string]bool // names of more than one function
 }
 
 func NewProver(functions []front.Function) *Prover {
-	p := &Prover{functions: make(map[string]front.Function, len(functions)), proved: make(map[string]Outcome)}
+	p := &Prover{functions: make(map[string]front.Function, len(functions)), proved: make(map[string]Outcome), twice: make(map[string]bool)}
 	for _, fn := range functions {
+		if _, ok := p.functions[fn.Name]; ok {
+			p.twice[fn.Name] = true
+		}
 		p.functions[fn.Name] = fn
 	}
 	return p
@@ -32,6 +36,9 @@ func (p *Prover) Prove(ctx context.Context, name string) Outcome {
 
 func (p *Prover) prove(ctx context.Context, name string, active map[string]bool) Outcome {
 	f, ok := p.functions[name]
+	if p.twice[name] { // a proof of one would pass for a proof of the other
+		return Outcome{Status: "unknown", Position: f.Position, Reason: "more than one function is named " + name}
+	}
 	if !ok {
 		return Outcome{Status: "unknown", Reason: "missing proof definition: " + name}
 	}
