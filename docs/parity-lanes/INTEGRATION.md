@@ -65,6 +65,15 @@ A lane's value also gives its term:
 These rules hold where `heap/RESOURCES.md` (`32d33c2`) differs. A store is a list
 of chunks: a location or a predicate instance, an amount and a value, all terms.
 
+- **One form for each cell.** A cell is one reference term and the sort of its value;
+  there is no separate field name or index. `&p.f` is `field_T_f(p)` and `&a[i]` is
+  `elem(a, i)`, functions into `Ref`, as in Gobra (`SharedStructComponentImpl.scala`,
+  `ArraysImpl.scala`). So `*x` and `p.f` are one cell when `x == &p.f`. For each such
+  term that is made, these facts hold and are added: `rev_T_f(field_T_f(p)) == p`;
+  `field_T_f(nil) == nil`; and, if `0 <= i < len(a)`, `first(elem(a, i)) == a` and
+  `second(elem(a, i)) == i`. That two fields of one struct differ is not a fact in
+  Gobra either: it follows from holding more than 1 in total. A pointer to a struct
+  without fields is refused.
 - **Held.** What is held at `l` is the sum over all chunks `m` of
   `Ite(m = l, amount(m), 0)`, where `m = l` is equality of terms, not of syntax.
   The same holds for instances, with equality of all arguments. A demand `d` is
@@ -78,6 +87,9 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
   `Ite(m = l, min(amount(m), what is still wanted), 0)` from each. A chunk is
   dropped only if its amount is the numeral 0. An instance keeps the values of its body;
   giving it up entirely loses them.
+- **Amounts.** No amount in a chunk is negative; every rule here rests on that. An
+  inhale or exhale therefore returns `0 <= p` among the goals to record. A wildcard
+  `0 < c < h` is a fact only once `0 < h` was recorded on the path.
 - **Nil.** Exhaling `acc` of a nil pointer is a permission error
   (`mpredicates-nil-receiver.gobra:35`).
 
