@@ -55,7 +55,8 @@ type callerObligations struct {
 	Discharged int      `json:"discharged"`
 	Modular    bool     `json:"modular"`
 	Callees    []string `json:"callees"`
-	Unaided    bool     `json:"-"` // required below; kept out of the pinned report format
+	Unaided    bool     `json:"-"` // one of these two is required below; Unaided is kept out of the pinned report format
+	Possible   bool     `json:"promises_possible,omitempty"`
 }
 
 type universalEntryResult struct {
@@ -161,7 +162,7 @@ func replayCase(ctx context.Context, f fixture) caseResult {
 		}
 		got := functionResult{Function: fn.Name, Verdict: out.Status, Position: pos, Reason: out.Reason, Callee: out.Callee, InfeasiblePureEntry: out.InfeasiblePureEntry, Parameters: out.Parameters, AbstractModel: out.AbstractModel, AbstractModelKind: out.AbstractModelKind, BlockedBy: out.BlockedBy}
 		if c := out.CallerObligations; c != nil {
-			got.CallerObligations = &callerObligations{Kind: c.Kind, Discharged: c.Discharged, Modular: c.Modular, Callees: c.Callees, Unaided: c.Unaided}
+			got.CallerObligations = &callerObligations{Kind: c.Kind, Discharged: c.Discharged, Modular: c.Modular, Callees: c.Callees, Unaided: c.Unaided, Possible: c.Possible}
 		}
 		for _, q := range out.UniversalEntries {
 			p := position{File: q.Position.Filename, Line: q.Position.Line, Column: q.Position.Column}
@@ -261,7 +262,7 @@ func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []fun
 	r := f.Reference
 	evidence := out.CallerObligations
 	if r == nil || r.Verdict != "verification-failure" || len(r.Flags) != 0 && !slices.Contains(r.Flags, "--overflow") || out.Verdict != unknown || out.BlockedBy == "" ||
-		evidence == nil || !evidence.Modular || !evidence.Unaided || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
+		evidence == nil || !evidence.Modular || !evidence.Unaided && !evidence.Possible || evidence.Kind != "proved-under-callee-contracts" || evidence.Discharged <= 0 || !slices.Contains(evidence.Callees, out.BlockedBy) {
 		return false
 	}
 	seen := map[string]bool{}
@@ -279,7 +280,7 @@ func verifiedCallerWithPinnedDependency(f fixture, out functionResult, all []fun
 				accounted = true
 				break
 			}
-			if actual.Verdict != counterexample || len(actual.Parameters)+len(actual.AbstractModel) == 0 {
+			if actual.Verdict != counterexample && sliceLoopDiagnostic(actual) == "" || len(actual.Parameters)+len(actual.AbstractModel) == 0 {
 				continue
 			}
 			for _, d := range r.Diagnostics {
@@ -387,11 +388,35 @@ var permissionDiagnostics = map[string]string{
 	"heap read needs positive permission":                        "assignment_error:permission_error",
 	"heap write needs full permission":                           "assignment_error:permission_error",
 	"permission postcondition acc exceeds held permission":       "postcondition_error:permission_error",
+	"slice contract is not well-formed: permission":              "contract_not_well_formed:permission_error",
+	"slice invariant is not well-formed: permission":             "invariant_not_well_formed:permission_error",
+	"slice invariant is not established":                         "invariant_establishment_error:assertion_error",
+	"slice invariant is not established: permission":             "invariant_establishment_error:permission_error",
+	"slice invariant is not preserved":                           "invariant_preservation_error:assertion_error",
+	"slice invariant is not preserved: permission":               "invariant_preservation_error:permission_error",
+	"slice access needs permission":                              "assignment_error:permission_error",
+	"slice assertion: permission":                                "assert_error:permission_error",
+	"slice call precondition":                                    "precondition_error:assertion_error",
+	"slice call precondition: permission":                        "precondition_error:permission_error",
+	"slice postcondition":                                        "postcondition_error:assertion_error",
+	"slice postcondition: permission":                            "postcondition_error:permission_error",
 	"permission postcondition":                                   "postcondition_error:assertion_error",
 }
 
+// sliceLoopDiagnostic names a failure met from an arbitrary loop state, which is
+// what Gobra checks. The solution was replayed, but it is not an execution.
+func sliceLoopDiagnostic(got functionResult) string {
+	if got.Verdict != abstractCounterexample || got.AbstractModelKind != "gobra-slice-loop" || len(got.AbstractModel) == 0 {
+		return ""
+	}
+	if got.Reason == "assertion" {
+		return "assert_error:assertion_error"
+	}
+	return permissionDiagnostics[got.Reason]
+}
+
 func permissionKind(kind string) bool {
-	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "assignment_error" || kind == "postcondition_error"
+	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "invariant_not_well_formed:permission_error" || kind == "assignment_error" || kind == "postcondition_error"
 }
 
 func referenceDiagnostic(r *reference, got functionResult) string {
@@ -416,6 +441,9 @@ func referenceDiagnostic(r *reference, got functionResult) string {
 }
 
 func actualDiagnostic(got functionResult) string {
+	if kind := sliceLoopDiagnostic(got); kind != "" {
+		return kind
+	}
 	if got.Verdict == counterexample && (got.AbstractModelKind == "heap-mathematical" || got.AbstractModelKind == "mathematical") {
 		if kind := permissionDiagnostics[got.Reason]; kind != "" {
 			return kind

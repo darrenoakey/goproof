@@ -80,6 +80,36 @@ type Case struct {
 	Goals       []Goal
 }
 
+// Query is a conjunction over mathematical integers.
+type Query struct {
+	Inputs      []*Expr
+	Assumptions []*Expr
+}
+
+// Obligation is one program point. Proof covers every slice length and may
+// weaken what is known, so only its lack of a solution means anything. Each
+// instance fixes one length and weakens nothing, so its solution is a real
+// counterexample. In an Abstract one the state is any that the invariants of a
+// loop allow, which an execution need not reach.
+type Obligation struct {
+	Position  token.Position
+	Reason    string
+	Callee    string
+	Abstract  bool
+	Proof     Query
+	Instances []Query
+}
+
+// SliceVerification lists the points of a function in the order they are met.
+// Entry states what requires says, for the same lengths as the instances.
+// Possible means that at every call, from any state that reaches it, all the
+// callee promises could be kept. No false promise then hides a caller's fault.
+type SliceVerification struct {
+	Entry       []Query
+	Obligations []Obligation
+	Possible    bool
+}
+
 type Goal struct {
 	Condition *Expr
 	Reason    string
@@ -117,7 +147,9 @@ type Function struct {
 	// Cases, when set, split the function exhaustively, here by how its
 	// pointers alias. They replace Assumptions and Goals. Every case has the
 	// same obligations at the same index.
-	Cases  []Case
+	Cases []Case
+	// Slices, when set, replaces Assumptions and Goals.
+	Slices *SliceVerification
 	Heap   *HeapLayout
 	Opaque *OpaqueVerification
 	// Each closed universal requires is validated exactly before checking the body.

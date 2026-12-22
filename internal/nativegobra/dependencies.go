@@ -59,9 +59,9 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 			return out
 		}
 	}
-	if f.HasModularRecordCalls {
+	if f.HasModularRecordCalls || f.Slices != nil && len(f.Dependencies) != 0 {
 		// A refutation never needs the callees; a proof still waits for them.
-		if out := proveBody(ctx, f); out.Status == "counterexample" {
+		if out := proveBody(ctx, f); out.Status == "counterexample" || out.Status == "abstract-counterexample" {
 			return out
 		}
 	}
@@ -111,6 +111,12 @@ func (p *Prover) prove(ctx context.Context, name string, active map[string]bool)
 // caller has at least one own goal and every one is proved; a failing own
 // goal, or no goal at all, leaves no evidence.
 func ownObligations(ctx context.Context, f front.Function) *CallerObligations {
+	if f.Slices != nil {
+		if len(f.Slices.Obligations) == 0 || proveBody(ctx, f).Status != "proved" {
+			return nil
+		}
+		return &CallerObligations{Kind: "proved-under-callee-contracts", Possible: f.Slices.Possible, Discharged: len(f.Slices.Obligations), Modular: true, Callees: slices.Clone(f.Dependencies)}
+	}
 	if len(f.Goals) == 0 || (len(f.CallResults) != 0 && !f.HasModularMethods) {
 		return nil // abstract call results of a non-method summary
 	}

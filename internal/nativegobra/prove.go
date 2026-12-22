@@ -49,6 +49,9 @@ type CallerObligations struct {
 	// postcondition. Only then can no callee's false promise be hiding one of
 	// this caller's own faults.
 	Unaided bool
+	// Possible is true when every promise those goals rest on was shown to be
+	// one the callee could keep at that call. It serves the same end as Unaided.
+	Possible bool
 	// Modular is true when a method call was checked against declared
 	// clauses only (no callee body in the caller at all).
 	Modular bool
@@ -93,6 +96,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	}
 	unknown := func(err error, pos token.Position) Outcome {
 		return Outcome{Status: "unknown", Reason: err.Error(), Position: pos}
+	}
+	if f.Slices != nil {
+		return proveSlices(ctx, f)
 	}
 	if len(f.Cases) != 0 {
 		return proveCases(ctx, f)

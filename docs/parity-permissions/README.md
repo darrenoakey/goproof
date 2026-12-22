@@ -29,8 +29,8 @@ Unknown and unsupported are non-matches.
 
 ## Current native result
 
-11 of 14 rows match. The three `shared-index-*` rows are refused as unsupported.
-`SHARED_INDEX.md` stages them. `cmd/goproof-parity/permissions_test.go` pins this inventory.
+All 14 rows match. That is this suite only, not full Gobra parity.
+`SHARED_INDEX.md` describes the three `shared-index-*` rows. `cmd/goproof-parity/permissions_test.go` pins this inventory.
 
 - An amount is `_` or a constant `n/d`, above zero and at most one. Operands are
   integer constants, literals, `+`, `-` and `*`.
@@ -47,7 +47,8 @@ Unknown and unsupported are non-matches.
 `test` is refuted. That is accepted only if the obligations of `main` hold twice:
 under the contract of `test`, and again without assuming anything `test`
 promises. Otherwise a false promise such as `ensures false` could hide a fault
-in `main`. `cmd/goproof-parity/blocked_caller_test.go` checks this.
+in `main`. For slices there is one more way: every promise used must be shown to be
+possible at its call. `SHARED_INDEX.md` states that rule. `cmd/goproof-parity/blocked_caller_test.go` checks this.
 
 `perm` values, in functions over `*int` parameters:
 

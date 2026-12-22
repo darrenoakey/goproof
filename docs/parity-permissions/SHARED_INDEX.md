@@ -1,7 +1,7 @@
-# Staged: the three shared-index rows
+# The three shared-index rows
 
-These rows are refused as unsupported. Nothing here is implemented. This page and
-`oracle/shared_index_oracle.json` were written before any verifier work on them.
+All three match. This page's semantics, its blocked-caller rule and both oracles
+were committed before the verifier supported slices.
 
 | Row | `incr` | `client` |
 |---|---|---|
@@ -9,21 +9,21 @@ These rows are refused as unsupported. Nothing here is implemented. This page an
 | `shared-index-impl-error` | `assignment_error:permission_error`, line 17 | no diagnostic |
 | `shared-index-spec-error` | `invariant_not_well_formed:permission_error`, line 15 | no diagnostic |
 
-## What is missing, in order
+## What is supported
 
-1. **Quantified contracts over a slice**: `forall k int :: 0 <= k && k < len(s)
-   ==> acc(&s[k])`, and value clauses with `old(s[k])`, for an unknown length.
-2. **A loop with several invariants**: each must be well formed in an arbitrary
-   state allowed by the ones before it, then established, then preserved.
-3. **Reads and writes at a variable index**, with the write framed away from
-   every other index.
-4. **Slices of a shared array**: `a[2:]` shares cells with `a`, so the call must
-   change `a[2]` and `a[3]` and frame `a[0]` and `a[1]`.
-5. **Slice expressions in assertions**: `a[2:][0] == a[2]`.
+- one `[]int` parameter per function, `int` parameters, and shared `[N]int`
+  locals, with full permission to a whole slice in the exact form
+  `forall k int :: 0 <= k && k < len(s) ==> acc(&s[k])`;
+- value clauses, quantified or not, that compare an element at the bound variable;
+- loops that are not nested, with several invariants;
+- reads and writes at a variable index, and slices of a shared array cut at
+  constants, also in assertions.
 
-Steps 1 to 3 decide `incr`. Steps 4 and 5 decide `client`.
+Refused as unsupported: fractional permission to slices, other quantified forms,
+branches, `break`, `range`, nested loops, results, slice variables, `append`,
+`make`, and `--overflow`.
 
-## Semantics to implement
+## Semantics
 
 Read from Gobra's desugaring at the pinned commit and from Silicon's executor.
 
@@ -69,7 +69,9 @@ It is established by construction, never by a failed search: each value clause
 must give one forgotten cell an explicit value that mentions no other forgotten
 cell, and whatever is left must be true after substituting those values.
 `ensures false`, two clauses that disagree about a cell, and a claim about a cell
-the caller kept all fail this. Anything the construction cannot settle is not
+the caller kept all fail this. So does any promise that reads an element at an
+index that is not a known number, because which cell that is may itself depend on
+a forgotten one. Anything the construction cannot settle is not
 accepted.
 
 This changes no verdict. The caller stays `unknown`, and the refuted callee must

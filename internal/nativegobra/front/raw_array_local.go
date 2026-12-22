@@ -353,7 +353,7 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	})
 	info := typeInfo()
 	cfg := types.Config{GoVersion: "go1.23", Sizes: types.SizesFor("gc", arch)}
-	_, err = cfg.Check("nativegobra/"+file.Name.Name, fset, []*ast.File{file}, info)
+	err = checkUnusedAllowed(cfg, "nativegobra/"+file.Name.Name, fset, file, info)
 	undo()
 	if err != nil {
 		return nil, err
