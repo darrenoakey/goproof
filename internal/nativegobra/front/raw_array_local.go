@@ -358,9 +358,13 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	if err != nil {
 		return nil, err
 	}
-	decls, err := attachContracts(file, annotations, info, pos)
+	contracts, err := clausesByFunction(file, annotations, pos)
 	if err != nil {
 		return nil, err
+	}
+	decls := make(map[types.Object][]localAnnotation, len(contracts))
+	for fn, own := range contracts {
+		decls[info.Defs[fn.Name]] = own
 	}
 	p := &Program{Package: file.Name.Name, Files: []string{name}}
 	issues := &localTypeErrors{}
@@ -392,11 +396,11 @@ func loadRawArrayLocals(name string, src []byte, ts []rawToken, opts RawOptions,
 	return p, nil
 }
 
-// attachContracts gives each declaration only the clauses written directly
+// clausesByFunction gives each declaration only the clauses written directly
 // before it. A clause that belongs to no declaration is an error, never a
 // silently dropped or borrowed obligation.
-func attachContracts(file *ast.File, all []localAnnotation, info *types.Info, pos func(token.Pos) token.Position) (map[types.Object][]localAnnotation, error) {
-	out := make(map[types.Object][]localAnnotation, len(file.Decls))
+func clausesByFunction(file *ast.File, all []localAnnotation, pos func(token.Pos) token.Position) (map[*ast.FuncDecl][]localAnnotation, error) {
+	out := make(map[*ast.FuncDecl][]localAnnotation, len(file.Decls))
 	next := 0
 	for _, d := range file.Decls {
 		fn := d.(*ast.FuncDecl)
@@ -412,7 +416,7 @@ func attachContracts(file *ast.File, all []localAnnotation, info *types.Info, po
 			}
 			own = append(own, q)
 		}
-		out[info.Defs[fn.Name]] = own
+		out[fn] = own
 	}
 	if next < len(all) {
 		return nil, unsupported(all[next].pos, "%s clause has no function declaration", all[next].kind)

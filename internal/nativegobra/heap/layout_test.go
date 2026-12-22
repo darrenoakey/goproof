@@ -11,7 +11,7 @@ import (
 
 func TestLayoutsRepresentEveryNilAndAliasPattern(t *testing.T) {
 	for n, want := range map[int]int{1: 2, 2: 5, 3: 15} {
-		ls := layouts(n)
+		ls := Layouts(n)
 		got := map[string]bool{}
 		for _, l := range ls {
 			got[fmt.Sprint(l.References)] = true

@@ -962,7 +962,7 @@ func mathConst(n uint64) *Expr {
 
 func (l *fieldLowerer) lower(src *fieldSource) Function {
 	f := Function{Name: src.fn.Name.Name, Position: l.fset.PositionFor(src.fn.Pos(), false), Pointers: src.ptrNames, Scalars: src.scalarName, Width: 64, Mathematical: true, Dependencies: src.deps, Fields: append([]string(nil), l.fields...)}
-	f.Layouts = layouts(len(src.ptrFormals))
+	f.Layouts = Layouts(len(src.ptrFormals))
 	selector := &Expr{Op: "var", Width: 8, Name: "$heap-layout"}
 	l.inputs = []*Expr{selector}
 	entryVars := make(map[[2]int]*Expr) // (canonical cell, field) -> entry input

@@ -9,10 +9,11 @@ import (
 	"strings"
 )
 
+// Layouts lists the ways n pointers can alias each other and nil.
 // Each set partition of the formals and a distinguished nil element has
 // precisely one representative: class 0 contains nil; each new positive
 // class gets the next index on its first occurrence in formal order.
-func layouts(n int) []Layout {
+func Layouts(n int) []Layout {
 	var all []Layout
 	var enumerate func([]int, int)
 	enumerate = func(prefix []int, used int) {
@@ -54,7 +55,7 @@ type obligations struct {
 }
 
 func (s *source) lower() Function {
-	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: layouts(len(s.pointers)), Width: s.width, Mathematical: s.mathematical, Dependencies: s.deps, Scalars: s.scalars}
+	f := Function{Name: s.fn.Name.Name, Position: s.pos(s.fn.Pos()), Pointers: s.pointers, Layouts: Layouts(len(s.pointers)), Width: s.width, Mathematical: s.mathematical, Dependencies: s.deps, Scalars: s.scalars}
 	selector := &Expr{Op: "var", Width: 8, Name: "$heap-layout"}
 	f.Inputs = append(f.Inputs, selector)
 	for i := range s.pointers {

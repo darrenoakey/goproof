@@ -71,6 +71,15 @@ type Expr struct {
 
 // Goal.Condition includes the implication from its execution/evaluation path.
 // It must be true under all of the enclosing function's assumptions.
+// Case is one part of a case split. Entry is what the whole of requires says.
+// It is not an assumption, because a clause must not justify an earlier one:
+// each goal states what is known at its own point.
+type Case struct {
+	Assumptions []*Expr
+	Entry       *Expr
+	Goals       []Goal
+}
+
 type Goal struct {
 	Condition *Expr
 	Reason    string
@@ -105,8 +114,12 @@ type Function struct {
 	Inputs      []*Expr
 	Assumptions []*Expr
 	Goals       []Goal
-	Heap        *HeapLayout
-	Opaque      *OpaqueVerification
+	// Cases, when set, split the function exhaustively, here by how its
+	// pointers alias. They replace Assumptions and Goals. Every case has the
+	// same obligations at the same index.
+	Cases  []Case
+	Heap   *HeapLayout
+	Opaque *OpaqueVerification
 	// Each closed universal requires is validated exactly before checking the body.
 	EntryUniversals []Function
 	// Array initializer VCs have independent cut assumptions in their terms.

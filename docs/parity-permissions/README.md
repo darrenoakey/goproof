@@ -29,8 +29,8 @@ Unknown and unsupported are non-matches.
 
 ## Current native result
 
-7 of 14 rows match: every `fields-*` row. The other seven are refused as
-unsupported. `cmd/goproof-parity/permissions_test.go` pins this inventory.
+9 of 14 rows match: every `fields-*` and `perm-*` row. The other five are
+refused as unsupported. `cmd/goproof-parity/permissions_test.go` pins this inventory.
 
 - An amount is `_` or a constant `n/d`, above zero and at most one. Operands are
   integer constants, literals, `+`, `-` and `*`.
@@ -43,8 +43,24 @@ unsupported. `cmd/goproof-parity/permissions_test.go` pins this inventory.
   fails too, as in Gobra. It is proved only if every callee is.
 - Division by zero is reported only in the first `requires` conjunct.
 
-`fields-wildcard-fail1` matches with `main` reported as `unknown`: its own
-obligations hold under the contract of `test`, and `test` is refuted.
+`fields-wildcard-fail1` matches with `main` reported as `unknown`, because
+`test` is refuted. That is accepted only if the obligations of `main` hold twice:
+under the contract of `test`, and again without assuming anything `test`
+promises. Otherwise a false promise such as `ensures false` could hide a fault
+in `main`. `cmd/goproof-parity/blocked_caller_test.go` checks this.
+
+`perm` values, in functions over `*int` parameters:
+
+- `/` between integers is a fraction where a permission is expected. Elsewhere,
+  and inside such a fraction, it truncates: `acc(i, (1/2)/2)` demands nothing.
+- A comparison is between permissions if either side is one.
+- An amount must be known not to be negative where it is written. A later
+  `requires` does not help.
+- Each aliasing of the pointers, including nil, is checked separately.
+- Arithmetic is exact over the rationals. Only linear terms are supported.
+- The integers stored in cells are not modelled. Using one in a condition is
+  refused, as are wildcards, `old`, branches, loops, and calls other than to a
+  constant `ghost pure` function.
 
 Type errors in a contract are located at the clause, so only the line is exact.
 

@@ -94,6 +94,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	unknown := func(err error, pos token.Position) Outcome {
 		return Outcome{Status: "unknown", Reason: err.Error(), Position: pos}
 	}
+	if len(f.Cases) != 0 {
+		return proveCases(ctx, f)
+	}
 	if len(f.Goals) == 0 {
 		return unknown(fmt.Errorf("no verification conditions"), f.Position)
 	}

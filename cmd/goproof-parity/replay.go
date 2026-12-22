@@ -371,20 +371,27 @@ func supportedReferenceFlags(flags []string) bool {
 // failure this frontend actually emitted, never a permission or call error.
 func referenceKindMatches(want, got string) bool {
 	return want == got || want == "assert_error" && got == "assert_error:assertion_error" ||
-		want == "contract_not_well_formed" && got == "contract_not_well_formed:division_by_zero"
+		want == "contract_not_well_formed" && got == "contract_not_well_formed:division_by_zero" ||
+		want == "assignment_error" && got == "assignment_error:permission_error" ||
+		want == "postcondition_error" && got == "postcondition_error:permission_error"
 }
 
-// permissionDiagnostics maps the record permission lane's exact failure reasons
+// permissionDiagnostics maps the permission lanes' exact failure reasons
 // to Gobra's. A reason missing here matches nothing.
 var permissionDiagnostics = map[string]string{
 	"assertion: record field read requires positive permission":  "assert_error:permission_error",
 	"assignment: record field read requires positive permission": "assignment_error:permission_error",
 	"record field write requires full permission":                "assignment_error:permission_error",
 	"contract is not well-formed: division by zero":              "contract_not_well_formed:division_by_zero",
+	"contract is not well-formed: negative permission":           "contract_not_well_formed:negative_permission_error",
+	"heap read needs positive permission":                        "assignment_error:permission_error",
+	"heap write needs full permission":                           "assignment_error:permission_error",
+	"permission postcondition acc exceeds held permission":       "postcondition_error:permission_error",
+	"permission postcondition":                                   "postcondition_error:assertion_error",
 }
 
 func permissionKind(kind string) bool {
-	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed"
+	return kind == "assert_error:permission_error" || kind == "assignment_error:permission_error" || kind == "contract_not_well_formed" || kind == "assignment_error" || kind == "postcondition_error"
 }
 
 func referenceDiagnostic(r *reference, got functionResult) string {
@@ -409,7 +416,7 @@ func referenceDiagnostic(r *reference, got functionResult) string {
 }
 
 func actualDiagnostic(got functionResult) string {
-	if got.Verdict == counterexample && got.AbstractModelKind == "heap-mathematical" {
+	if got.Verdict == counterexample && (got.AbstractModelKind == "heap-mathematical" || got.AbstractModelKind == "mathematical") {
 		if kind := permissionDiagnostics[got.Reason]; kind != "" {
 			return kind
 		}
