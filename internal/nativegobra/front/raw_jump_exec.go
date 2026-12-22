@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math/big"
 	"slices"
+	"strings"
 )
 
 // jumpState is one path: the value of each variable in scope and what is known.
@@ -332,6 +333,15 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 		}
 		return s, true
 	}
+	if len(invariants) == 0 && measure == nil {
+		// Without invariants and without a measure nothing ties a written variable
+		// to its entry value, so the loop is decided the only exact way there is:
+		// by running it. While the condition is certainly true, one more iteration
+		// from the state it produced; when it is certainly false, that state leaves.
+		// A condition that cannot be decided, or the step budget, leaves it undecided.
+		r.unrolled(x, label, s, loops, next)
+		return
+	}
 	s, ok := keep(s, "loop invariant is not established")
 	if !ok {
 		return
@@ -387,6 +397,81 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	if cond.op != "true" && r.err == nil {
 		leave(head.knowing(sliceNot(cond)))
 	}
+}
+
+// unrolled runs a loop that has neither invariants nor a measure, exactly, by
+// executing it as long as its condition is certainly true. A break hands the
+// current state to next; a continue starts the next round. The loop counter
+// keeps its value after the loop, as Go has it.
+func (r *jumpRun) unrolled(x *ast.ForStmt, label string, s jumpState, loops []jumpTarget, next func(jumpState)) {
+	seen := map[string]bool{}
+	var round func(cur jumpState, depth int)
+	// post runs the post statement and then the next round
+	post := func(end jumpState, depth int, to func(jumpState, int)) {
+		if x.Post != nil {
+			r.statement(x.Post, "", end, nil, func(end jumpState) { to(end, depth) })
+		} else {
+			to(end, depth)
+		}
+	}
+	round = func(cur jumpState, depth int) {
+		if r.err != nil {
+			return
+		}
+		cond := sliceTrue
+		if x.Cond != nil {
+			cond = r.bool(x.Cond, cur)
+		}
+		switch cond.op {
+		case "true":
+			// A round entered with exactly the state of an earlier round never
+			// ends on this path: nothing after the loop is reachable from it.
+			key := stateKey(cur)
+			if seen[key] {
+				return
+			}
+			if depth > maxJumpSteps {
+				r.stop(r.fail(x.Pos(), "too many paths"))
+				return
+			}
+			seen[key] = true
+			inside := append(slices.Clip(loops), jumpTarget{label, next, func(end jumpState) { post(end, depth+1, round) }})
+			r.block(x.Body.List, cur, inside, func(end jumpState) { post(end, depth+1, round) })
+			delete(seen, key)
+		case "false":
+			next(cur.within(s))
+		default:
+			// The condition depends on a value this path does not fix: a loop
+			// with a symbolic bound and no invariant is outside what running
+			// decides, and nothing is claimed about it.
+			r.stop(r.fail(x.Pos(), "loop condition is not decided and the loop has no invariant"))
+		}
+	}
+	round(s, 0)
+}
+
+// stateKey names a state by the values of its variables: two states with the
+// same key run a loop the same way.
+func stateKey(s jumpState) string {
+	var b strings.Builder
+	for _, n := range slices.Sorted(maps.Keys(s.ints)) {
+		fmt.Fprintf(&b, "%s=%s;", n, s.ints[n])
+	}
+	for _, n := range slices.Sorted(maps.Keys(s.bools)) {
+		fmt.Fprintf(&b, "%s=%s;", n, boolKey(s.bools[n]))
+	}
+	return b.String()
+}
+
+// boolKey names a condition by its parts.
+func boolKey(c sliceBool) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s(%s", c.op, c.x)
+	for _, a := range c.args {
+		b.WriteString("," + boolKey(a))
+	}
+	b.WriteString(")")
+	return b.String()
 }
 
 // loopWrites is every variable that the loop can assign: by code inside it, as

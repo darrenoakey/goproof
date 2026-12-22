@@ -1,0 +1,8 @@
+package main
+
+func f() {
+	for true {
+		continue
+	}
+	assert false
+}

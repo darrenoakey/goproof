@@ -3,1051 +3,1126 @@
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = -3\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 5\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
    "meta": {
-    "kind": "ifsum",
+    "kind": "forever",
     "step": 5,
     "n": 1,
     "start": -3,
-    "pred": "r >= x"
+    "stop": 2,
+    "pred": "r != STOP"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = 6\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
    "meta": {
-    "kind": "sum",
-    "step": 5,
+    "kind": "continue",
+    "step": 6,
     "n": 4,
-    "start": 1,
+    "start": -2,
+    "stop": 4,
     "pred": "r != START"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 1\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 1\n}\n"
    },
-   "twin": "package main\n\nconst START = -1\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 1\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "twin": "package main\n\nconst START = -1\nconst STEP = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 1\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
    "meta": {
     "kind": "ifsum",
     "step": -2,
     "n": 1,
     "start": -1,
+    "stop": -3,
     "pred": "r == x - STEP * 1"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "twin": "package main\n\nconst START = 2\nconst STEP = 5\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
    "meta": {
     "kind": "count",
     "step": 5,
     "n": 1,
     "start": 2,
+    "stop": 7,
     "pred": "r == x"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 0\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 0\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 0\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = 4\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 0\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
    "meta": {
-    "kind": "ifsum",
+    "kind": "forever",
     "step": 4,
     "n": 0,
     "start": -2,
+    "stop": 2,
     "pred": "r == x - STEP * 0"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == START\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "twin": "package main\n\nconst START = 3\nconst STEP = -1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
    "meta": {
-    "kind": "continue",
-    "step": -2,
-    "n": 1,
-    "start": 2,
+    "kind": "ifsum",
+    "step": -1,
+    "n": 3,
+    "start": 3,
+    "stop": 2,
     "pred": "r == START"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
    },
-   "twin": "package main\n\nconst START = -3\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
    "meta": {
-    "kind": "count",
+    "kind": "continue",
     "step": 2,
     "n": 0,
     "start": -3,
+    "stop": -1,
+    "pred": "r == x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 0\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = 7\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 0\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 7,
+    "n": 0,
+    "start": -3,
+    "stop": 4,
+    "pred": "r == x + STEP * 2 * 0"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 4\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = -2\nconst STOP = -5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 4\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": -2,
+    "n": 4,
+    "start": -3,
+    "stop": -5,
+    "pred": "r == x + STEP * 4"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = 6\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 6,
+    "n": 4,
+    "start": 0,
+    "stop": 6,
+    "pred": "r != STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 1\nconst STEP = 1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "meta": {
+    "kind": "forever",
+    "step": 1,
+    "n": 3,
+    "start": 1,
+    "stop": 2,
     "pred": "r == x"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 0\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 0\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = -3\nconst STOP = -6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
    "meta": {
     "kind": "count",
     "step": -3,
+    "n": 1,
+    "start": -3,
+    "stop": -6,
+    "pred": "r == x + STEP * 2 * 1"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = 6\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "forever",
+    "step": 6,
+    "n": 2,
+    "start": -2,
+    "stop": 4,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = 7\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": 7,
+    "n": 3,
+    "start": -3,
+    "stop": 4,
+    "pred": "r == x + STEP * 3"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 2\nconst STEP = -3\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": -3,
+    "n": 4,
+    "start": 2,
+    "stop": -1,
+    "pred": "r == x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = 5\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 5,
     "n": 0,
-    "start": 1,
-    "pred": "r == x + STEP * 0"
+    "start": 0,
+    "stop": 5,
+    "pred": "r != START"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "twin": "package main\n\nconst START = 1\nconst STEP = -2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
    "meta": {
-    "kind": "continue",
+    "kind": "stop",
     "step": -2,
-    "n": 4,
+    "n": 3,
     "start": 1,
+    "stop": -1,
     "pred": "r != START"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 3\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 0\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 3\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "twin": "package main\n\nconst START = 0\nconst STEP = 1\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 0\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
    "meta": {
-    "kind": "continue",
+    "kind": "count",
     "step": 1,
-    "n": 3,
-    "start": -2,
-    "pred": "r == x + STEP * 2 * 3"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -3\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": -3,
-    "n": 0,
-    "start": -3,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n"
-   },
-   "twin": "package main\n\nconst START = 1\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": -3,
-    "n": 4,
-    "start": 1,
-    "pred": "r == x - STEP * 4"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 6,
-    "n": 3,
-    "start": 3,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -3\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": -2,
-    "n": 0,
-    "start": -3,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": 5,
     "n": 0,
     "start": 0,
-    "pred": "r != START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": -1,
-    "n": 0,
-    "start": 0,
-    "pred": "r == x + STEP"
+    "stop": 1,
+    "pred": "r == x - STEP * 0"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == START\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 4\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == START\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
    "meta": {
-    "kind": "count",
+    "kind": "ifsum",
     "step": 4,
-    "n": 0,
-    "start": -2,
-    "pred": "r != START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": -2,
     "n": 1,
-    "start": 0,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 3,
-    "n": 1,
-    "start": -1,
-    "pred": "r == x + STEP * 2 * 1"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": -1,
-    "n": 1,
-    "start": -2,
-    "pred": "r != START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": 3,
-    "n": 0,
-    "start": -2,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 5,
-    "n": 3,
-    "start": -1,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 6,
-    "n": 4,
-    "start": -1,
-    "pred": "r != START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 5,
-    "n": 2,
-    "start": 0,
+    "start": -3,
+    "stop": 1,
     "pred": "r == START"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n"
    },
-   "twin": "package main\n\nconst START = 3\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "twin": "package main\n\nconst START = 2\nconst STEP = -1\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
    "meta": {
-    "kind": "count",
+    "kind": "sum",
     "step": -1,
     "n": 2,
+    "start": 2,
+    "stop": 1,
+    "pred": "r == x + STEP * 2 * 2"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "sum",
+    "step": -1,
+    "n": 1,
+    "start": -2,
+    "stop": -3,
+    "pred": "r != START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = 3\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": 3,
+    "n": 0,
+    "start": -2,
+    "stop": 1,
+    "pred": "r == START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 2\nconst STEP = 2\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "meta": {
+    "kind": "ifsum",
+    "step": 2,
+    "n": 3,
+    "start": 2,
+    "stop": 4,
+    "pred": "r == x + STEP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r <= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 3\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r <= x\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+   "meta": {
+    "kind": "ifsum",
+    "step": 3,
+    "n": 1,
     "start": 3,
+    "stop": 6,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 4\n}\n"
+   },
+   "twin": "package main\n\nconst START = -1\nconst STEP = 6\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 4\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": 6,
+    "n": 4,
+    "start": -1,
+    "stop": 5,
+    "pred": "r == x + STEP * 4"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 4\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r != START\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
+   "meta": {
+    "kind": "break",
+    "step": 4,
+    "n": 3,
+    "start": 3,
+    "stop": 7,
+    "pred": "r != START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = 1\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "meta": {
+    "kind": "break",
+    "step": 1,
+    "n": 2,
+    "start": -2,
+    "stop": -1,
     "pred": "r == x + STEP * 2"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 0\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
    },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 0\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = -2\nconst STOP = -5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
    "meta": {
-    "kind": "count",
-    "step": 3,
-    "n": 0,
-    "start": 0,
-    "pred": "r == x + STEP * 0"
+    "kind": "stop",
+    "step": -2,
+    "n": 2,
+    "start": -3,
+    "stop": -5,
+    "pred": "r == x"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = 7\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
    "meta": {
-    "kind": "ifsum",
+    "kind": "forever",
     "step": 7,
     "n": 1,
     "start": -2,
+    "stop": 5,
     "pred": "r == x + STEP"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "twin": "package main\n\nconst START = -1\nconst STEP = -1\nconst STOP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
    "meta": {
-    "kind": "break",
-    "step": 1,
+    "kind": "forever",
+    "step": -1,
     "n": 1,
-    "start": -2,
-    "pred": "r == x + STEP * 2 * 1"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n"
-   },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 1,
-    "n": 4,
-    "start": 1,
-    "pred": "r == START"
+    "start": -1,
+    "stop": -2,
+    "pred": "r == STOP"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 10\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "twin": "package main\n\nconst START = 3\nconst STEP = 7\nconst STOP = 10\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
    "meta": {
-    "kind": "sum",
+    "kind": "forever",
+    "step": 7,
+    "n": 1,
+    "start": 3,
+    "stop": 10,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 3\n}\n"
+   },
+   "twin": "package main\n\nconst START = 1\nconst STEP = 7\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 3\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "continue",
     "step": 7,
     "n": 3,
     "start": 1,
-    "pred": "r <= x"
+    "stop": 8,
+    "pred": "r == x - STEP * 3"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 0\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x - STEP * 0\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
    "meta": {
-    "kind": "continue",
+    "kind": "sum",
     "step": 2,
+    "n": 2,
+    "start": -3,
+    "stop": -1,
+    "pred": "r != START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
+   },
+   "twin": "package main\n\nconst START = 2\nconst STEP = -1\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "break",
+    "step": -1,
     "n": 0,
-    "start": -2,
-    "pred": "r == x - STEP * 0"
+    "start": 2,
+    "stop": 1,
+    "pred": "r == START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = -1\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "sum",
+    "step": -1,
+    "n": 0,
+    "start": -3,
+    "stop": -4,
+    "pred": "r == START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 5\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 5,
+    "n": 1,
+    "start": 3,
+    "stop": 8,
+    "pred": "r >= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 1\nconst STEP = 7\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 7,
+    "n": 0,
+    "start": 1,
+    "stop": 8,
+    "pred": "r == x + STEP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n"
+   },
+   "twin": "package main\n\nconst START = -1\nconst STEP = 5\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 5,
+    "n": 4,
+    "start": -1,
+    "stop": 4,
+    "pred": "r == x - STEP * 4"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = -1\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": -1,
+    "n": 2,
+    "start": 0,
+    "stop": -1,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 5\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 5,
+    "n": 0,
+    "start": 3,
+    "stop": 8,
+    "pred": "r == STOP"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 2\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 2\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "twin": "package main\n\nconst START = -1\nconst STEP = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
    "meta": {
     "kind": "break",
     "step": -2,
+    "n": 0,
+    "start": -1,
+    "stop": -3,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 2\nconst STEP = 5\nconst STOP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 5,
     "n": 2,
     "start": 2,
+    "stop": 7,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = 5\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 5,
+    "n": 3,
+    "start": 0,
+    "stop": 5,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = -1\nconst STEP = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": -2,
+    "n": 2,
+    "start": -1,
+    "stop": -3,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = -1\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": -1,
+    "n": 2,
+    "start": 0,
+    "stop": -1,
+    "pred": "r != STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = -1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": -1,
+    "n": 0,
+    "start": 3,
+    "stop": 2,
+    "pred": "r != STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 0\nconst STEP = 5\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "stop",
+    "step": 5,
+    "n": 2,
+    "start": 0,
+    "stop": 5,
+    "pred": "r == STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 6\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "break",
+    "step": 6,
+    "n": 4,
+    "start": 3,
+    "stop": 9,
+    "pred": "r >= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 5\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 5,
+    "n": 4,
+    "start": 3,
+    "stop": 8,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = 2\nconst STEP = 7\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": 7,
+    "n": 4,
+    "start": 2,
+    "stop": 9,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
+   },
+   "twin": "package main\n\nconst START = -1\nconst STEP = 7\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "ifsum",
+    "step": 7,
+    "n": 2,
+    "start": -1,
+    "stop": 6,
+    "pred": "r == x + STEP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = 6\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 6,
+    "n": 3,
+    "start": -3,
+    "stop": 3,
+    "pred": "r == START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = 5\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "meta": {
+    "kind": "forever",
+    "step": 5,
+    "n": 2,
+    "start": -3,
+    "stop": 2,
+    "pred": "r == x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
+   },
+   "twin": "package main\n\nconst START = -1\nconst STEP = 6\nconst STOP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": 6,
+    "n": 3,
+    "start": -1,
+    "stop": 5,
+    "pred": "r == START"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = 1\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "meta": {
+    "kind": "forever",
+    "step": 1,
+    "n": 1,
+    "start": -2,
+    "stop": -1,
+    "pred": "r != STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 1\nconst STEP = 7\nconst STOP = 8\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "sum",
+    "step": 7,
+    "n": 2,
+    "start": 1,
+    "stop": 8,
+    "pred": "r == x + STEP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = -2\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": -2,
+    "n": 2,
+    "start": -2,
+    "stop": -4,
+    "pred": "r == x + STEP * 2"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 10\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 2\n}\n"
+   },
+   "twin": "package main\n\nconst START = 3\nconst STEP = 7\nconst STOP = 10\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 2\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+   "meta": {
+    "kind": "ifsum",
+    "step": 7,
+    "n": 2,
+    "start": 3,
+    "stop": 10,
     "pred": "r == x - STEP * 2"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": -3,
-    "n": 0,
-    "start": -2,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 0\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 0\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 1,
-    "n": 0,
-    "start": -2,
-    "pred": "r == x + STEP * 0"
-   }
-  },
-  {
-   "files": {
     "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2\n}\n"
    },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 6,
-    "n": 0,
-    "start": 3,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 4\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 5,
-    "n": 4,
-    "start": -1,
-    "pred": "r == x - STEP * 4"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != START\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": -1,
-    "n": 2,
-    "start": 0,
-    "pred": "r != START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -3\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": 7,
-    "n": 3,
-    "start": -3,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 2\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 7,
-    "n": 0,
-    "start": 2,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": 3,
-    "n": 2,
-    "start": 0,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": -1,
-    "n": 4,
-    "start": 0,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 5,
-    "n": 2,
-    "start": 1,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": 3,
-    "n": 2,
-    "start": -2,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 4,
-    "n": 3,
-    "start": -1,
-    "pred": "r == x + STEP * 3"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": 4,
-    "n": 3,
-    "start": 0,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 3\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 3\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 4,
-    "n": 3,
-    "start": -1,
-    "pred": "r == x + STEP * 2 * 3"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 2,
-    "n": 1,
-    "start": 0,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r <= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r <= x\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 7,
-    "n": 2,
-    "start": 1,
-    "pred": "r <= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 7\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
-   "meta": {
-    "kind": "continue",
-    "step": 7,
-    "n": 2,
-    "start": -1,
-    "pred": "r == x + STEP * 2 * 2"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = -3\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": 4,
-    "n": 0,
-    "start": -3,
-    "pred": "r == x + STEP"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 3,
-    "n": 0,
-    "start": 1,
-    "pred": "r >= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 6,
-    "n": 3,
-    "start": -1,
-    "pred": "r == START"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 1,
-    "n": 1,
-    "start": -2,
-    "pred": "r == x + STEP * 2 * 1"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 3,
-    "n": 4,
-    "start": -1,
-    "pred": "r >= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-   "meta": {
-    "kind": "break",
-    "step": 5,
-    "n": 0,
-    "start": 3,
-    "pred": "r >= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 4\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x - STEP * 4\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": -2,
-    "n": 4,
-    "start": -1,
-    "pred": "r == x - STEP * 4"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "twin": "package main\n\nconst START = 0\nconst STEP = 6\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
    "meta": {
     "kind": "ifsum",
     "step": 6,
     "n": 2,
     "start": 0,
+    "stop": 6,
     "pred": "r == x + STEP * 2"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n"
    },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = 6\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
    "meta": {
     "kind": "ifsum",
     "step": 6,
     "n": 2,
     "start": -2,
+    "stop": 4,
     "pred": "r == x + STEP * 2 * 2"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
    },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
+   "twin": "package main\n\nconst START = 3\nconst STEP = 3\nconst STOP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
    "meta": {
     "kind": "break",
     "step": 3,
     "n": 0,
     "start": 3,
+    "stop": 6,
     "pred": "r == x + STEP"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 3\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
    },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+   "twin": "package main\n\nconst START = 3\nconst STEP = 6\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
    "meta": {
-    "kind": "break",
+    "kind": "continue",
     "step": 6,
     "n": 1,
     "start": 3,
-    "pred": "r == x + STEP"
+    "stop": 9,
+    "pred": "r <= x"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 0\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
    },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 0\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 5\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
    "meta": {
-    "kind": "sum",
-    "step": -3,
-    "n": 0,
-    "start": 0,
-    "pred": "r == x + STEP * 0"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 3\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n"
-   },
-   "twin": "package main\n\nconst START = 3\nconst STEP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r == START\n}\n\nensures r == n + 3\nfunc step(n int) (r int) {\n\tr = n + 3\n}\n",
-   "meta": {
-    "kind": "count",
-    "step": 3,
-    "n": 2,
-    "start": 3,
+    "kind": "break",
+    "step": 5,
+    "n": 1,
+    "start": -3,
+    "stop": 2,
     "pred": "r == START"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = -2\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 2\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": -1,
-    "n": 2,
-    "start": 2,
-    "pred": "r == x + STEP * 2 * 2"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = -3\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n"
-   },
-   "twin": "package main\n\nconst START = 0\nconst STEP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x\n}\n\nensures r == n + -3\nfunc step(n int) (r int) {\n\tr = n + -3\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = -2\nconst STOP = -4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + -2\nfunc step(n int) (r int) {\n\tr = n + -2\n}\n",
    "meta": {
     "kind": "break",
-    "step": -3,
-    "n": 0,
-    "start": 0,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r >= x\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-   "meta": {
-    "kind": "ifsum",
-    "step": 2,
-    "n": 0,
+    "step": -2,
+    "n": 2,
     "start": -2,
+    "stop": -4,
     "pred": "r >= x"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 4\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tr = step(r)\n\t}\n\tassert r >= x\n}\n\nensures r == n + 4\nfunc step(n int) (r int) {\n\tr = n + 4\n}\n",
+   "twin": "package main\n\nconst START = -3\nconst STEP = 6\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
    "meta": {
-    "kind": "count",
-    "step": 4,
-    "n": 2,
-    "start": 1,
+    "kind": "stop",
+    "step": 6,
+    "n": 0,
+    "start": -3,
+    "stop": 3,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = 2\nconst STOP = 0\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "meta": {
+    "kind": "forever",
+    "step": 2,
+    "n": 0,
+    "start": -2,
+    "stop": 0,
+    "pred": "r != STOP"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -3\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r >= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = -3\nconst STEP = 2\nconst STOP = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r >= x\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "meta": {
+    "kind": "continue",
+    "step": 2,
+    "n": 4,
+    "start": -3,
+    "stop": -1,
     "pred": "r >= x"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "twin": "package main\n\nconst START = 2\nconst STEP = 1\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r <= x\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
    "meta": {
-    "kind": "continue",
+    "kind": "stop",
     "step": 1,
     "n": 3,
     "start": 2,
+    "stop": 3,
+    "pred": "r <= x"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n"
+   },
+   "twin": "package main\n\nconst START = -2\nconst STEP = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tr = step(r)\n\t}\n\tassert r <= x\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+   "meta": {
+    "kind": "count",
+    "step": -1,
+    "n": 4,
+    "start": -2,
+    "stop": -3,
     "pred": "r <= x"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 0\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 1,
-    "n": 1,
-    "start": 1,
-    "pred": "r == x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n"
-   },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "twin": "package main\n\nconst START = 0\nconst STEP = 1\nconst STOP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
    "meta": {
     "kind": "continue",
-    "step": 2,
-    "n": 1,
-    "start": -1,
+    "step": 1,
+    "n": 2,
+    "start": 0,
+    "stop": 1,
     "pred": "r == x + STEP"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r >= x\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -1\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = -1\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r >= x\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "twin": "package main\n\nconst START = -1\nconst STEP = 5\nconst STOP = 4\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
    "meta": {
-    "kind": "continue",
+    "kind": "stop",
     "step": 5,
     "n": 3,
     "start": -1,
-    "pred": "r >= x"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 6\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 6\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 2 * 1\n}\n\nensures r == n + 6\nfunc step(n int) (r int) {\n\tr = n + 6\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 6,
-    "n": 1,
-    "start": -2,
-    "pred": "r == x + STEP * 2 * 1"
-   }
-  },
-  {
-   "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = -2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n"
-   },
-   "twin": "package main\n\nconst START = -2\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 3; i++ {\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 3\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-   "meta": {
-    "kind": "sum",
-    "step": 2,
-    "n": 3,
-    "start": -2,
-    "pred": "r == x + STEP * 3"
+    "stop": 4,
+    "pred": "r == STOP"
    }
   },
   {
    "files": {
     "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n"
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 1\n}\n"
    },
-   "twin": "package main\n\nconst START = 1\nconst STEP = 1\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 0; i++ {\n\t\tif r < START {\n\t\t\tr = step(r)\n\t\t} else {\n\t\t\tr = r - STEP\n\t\t}\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "twin": "package main\n\nconst START = 2\nconst STEP = 1\nconst STOP = 3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r == START {\n\t\t\tcontinue\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == x + STEP * 1\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
    "meta": {
-    "kind": "ifsum",
+    "kind": "continue",
+    "step": 1,
+    "n": 1,
+    "start": 2,
+    "stop": 3,
+    "pred": "r == x + STEP * 1"
+   }
+  },
+  {
+   "files": {
+    "lib.gobra": "package lib\n\nconst STEP = 1\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n"
+   },
+   "twin": "package main\n\nconst START = 1\nconst STEP = 1\nconst STOP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor true {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r != STOP\n}\n\nensures r == n + 1\nfunc step(n int) (r int) {\n\tr = n + 1\n}\n",
+   "meta": {
+    "kind": "forever",
     "step": 1,
     "n": 0,
     "start": 1,
-    "pred": "r == x + STEP"
+    "stop": 2,
+    "pred": "r != STOP"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 5\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = 7\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = 2\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = 5\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 4; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x + STEP\n}\n\nensures r == n + 5\nfunc step(n int) (r int) {\n\tr = n + 5\n}\n",
+   "twin": "package main\n\nconst START = 2\nconst STEP = 7\nconst STOP = 9\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + 7\nfunc step(n int) (r int) {\n\tr = n + 7\n}\n",
    "meta": {
-    "kind": "break",
-    "step": 5,
-    "n": 4,
+    "kind": "stop",
+    "step": 7,
+    "n": 2,
     "start": 2,
-    "pred": "r == x + STEP"
+    "stop": 9,
+    "pred": "r == STOP"
    }
   },
   {
    "files": {
-    "lib.gobra": "package lib\n\nconst STEP = 2\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
-    "main.gobra": "package main\n\nimport \"lib\"\n\nconst START = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 1\n}\n"
+    "lib.gobra": "package lib\n\nconst STEP = -1\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
+    "main.gobra": "package main\n\nimport . \"lib\"\n\nconst START = -2\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n"
    },
-   "twin": "package main\n\nconst START = 2\nconst STEP = 2\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 1; i++ {\n\t\tif r > 100 {\n\t\t\tbreak\n\t\t}\n\t\tr = step(r)\n\t}\n\tassert r == x - STEP * 1\n}\n\nensures r == n + 2\nfunc step(n int) (r int) {\n\tr = n + 2\n}\n",
+   "twin": "package main\n\nconst START = -2\nconst STEP = -1\nconst STOP = -3\n\nfunc f(x int) (r int) {\n\tr = x\n\tfor i := 0; i < 2; i++ {\n\t\tif r == STOP {\n\t\t\tbreak\n\t\t}\n\t\tr = r + STEP\n\t}\n\tassert r == STOP\n}\n\nensures r == n + -1\nfunc step(n int) (r int) {\n\tr = n + -1\n}\n",
    "meta": {
-    "kind": "break",
-    "step": 2,
-    "n": 1,
-    "start": 2,
-    "pred": "r == x - STEP * 1"
+    "kind": "stop",
+    "step": -1,
+    "n": 2,
+    "start": -2,
+    "stop": -3,
+    "pred": "r == STOP"
    }
   }
  ]

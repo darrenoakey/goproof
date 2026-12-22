@@ -1,0 +1,16 @@
+package main
+
+const STEP = 2
+
+ensures r == n + 2
+func step(n int) (r int) {
+	r = n + 2
+}
+
+func f(x int) (r int) {
+	r = x
+	for i := 0; i < 0; i++ {
+		r = step(r)
+	}
+	assert r == x
+}

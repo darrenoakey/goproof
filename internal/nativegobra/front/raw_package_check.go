@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math/big"
 	"slices"
+	"strings"
 )
 
 // predeclared reports a name Go predeclares: a type, a constant, a builtin, or
@@ -334,6 +335,7 @@ func (c *pkgCheck) function(q *pkgFunc) {
 	if q.outside != "" {
 		return // its signature is not of the fragment: nothing more can be said of it
 	}
+	lane := q.file.lane
 	entry := map[string]string{}
 	for n, k := range q.kinds {
 		if slices.Contains(q.params, n) {
@@ -361,10 +363,31 @@ func (c *pkgCheck) function(q *pkgFunc) {
 			}
 		}
 	}
+	// Names first: every use of an undefined, ambiguous or duplicated name is a
+	// type error at its site, whatever else the function contains.
+	before := len(c.p.issues)
+	block := map[string]bool{} // parameters and results share the block of the body
+	for n := range q.kinds {
+		block[n] = true
+	}
+	c.body(q, fn.Body.List, map[string]string{}, block)
+	if len(c.p.issues) != before {
+		return // a type error: Gobra stops here too
+	}
 	if q.outside != "" {
 		return
 	}
-	c.body(q, fn.Body.List, map[string]string{}, false)
+	// Which statement forms are admissible is the jump lane's own decision: it
+	// admits if, for, labels, break, continue and returns as the last statement,
+	// and reports a misplaced jump or a duplicate label as a type error.
+	lane.names = q
+	err := lane.checkFunction(fn)
+	lane.names = nil
+	lane.issues, c.p.issues = nil, append(c.p.issues, lane.issues...)
+	if err != nil {
+		q.refuse(fn.Pos(), strings.TrimPrefix(err.Error(), lane.at(fn.Pos()).String()+": native front: "))
+		return
+	}
 }
 
 func pkgFieldNames(l *ast.FieldList) []string {
@@ -379,61 +402,70 @@ func pkgFieldNames(l *ast.FieldList) []string {
 	return out
 }
 
-// body resolves the names in the statements of a function. locals are the
-// variables declared so far; ret says whether a return was met, after which
-// nothing is reachable. A statement outside the fragment is reported once so
-// that the loader refuses the function; a type error elsewhere still wins.
-func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, ret bool) {
+// body resolves the names in the statements of a function, through every
+// nested block, if, loop and label. Which statement forms are admissible is
+// decided by the jump lane's own check, run in function; this only reports a
+// name that is undefined, ambiguous or duplicated, at its site.
+//
+// locals holds every local in scope, block the names of the innermost block
+// only. Declaring a name of block again is an error in Go; declaring a name of
+// an outer block is not, it hides that one. The executor gives a name one
+// variable, so hiding is outside the fragment: undecided, not a type error.
+func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, block map[string]bool) {
 	lane := q.file.lane
-	for _, st := range list {
-		scope := func() map[string]string {
-			s := maps.Clone(locals)
-			for n, k := range q.kinds {
-				s[n] = k
-			}
-			return s
+	with := func(locals map[string]string) map[string]string {
+		s := maps.Clone(locals)
+		for n, k := range q.kinds {
+			s[n] = k
 		}
+		return s
+	}
+	scope := func() map[string]string { return with(locals) }
+	declare := func(id *ast.Ident, kind string) {
+		if !stableLocalName(id.Name) || locals[id.Name] != "" || q.kinds[id.Name] != "" {
+			q.refuse(id.Pos(), fmt.Sprintf("a local %s that hides another name or has a reserved one", id.Name))
+			return
+		}
+		locals[id.Name], block[id.Name] = kind, true
+	}
+	for _, st := range list {
 		switch x := st.(type) {
 		case *ast.EmptyStmt:
-			continue
 		case *ast.DeclStmt:
 			d, ok := x.Decl.(*ast.GenDecl)
 			if !ok || d.Tok != token.VAR || len(d.Specs) != 1 {
-				q.refuse(st.Pos(), "a declaration that is not one variable")
-				return
+				continue // not admissible: the jump lane's check says so
 			}
 			v := d.Specs[0].(*ast.ValueSpec)
-			if len(v.Names) != 1 || len(v.Values) > 1 || v.Type == nil && len(v.Values) == 0 {
-				q.refuse(st.Pos(), "a variable declaration of another shape")
-				return
+			if len(v.Names) != 1 || len(v.Values) > 1 {
+				continue
 			}
 			kind := ""
 			if v.Type != nil {
-				if !identNamed(v.Type, "int") && !identNamed(v.Type, "bool") {
-					q.refuse(v.Type.Pos(), "a variable of a type other than int or bool")
-					return
+				if id, ok := v.Type.(*ast.Ident); ok && (id.Name == "int" || id.Name == "bool") {
+					kind = id.Name
 				}
-				kind = v.Type.(*ast.Ident).Name
 			}
 			if len(v.Values) == 1 {
-				if got := c.expr(q, v.Values[0], scope()); got == "" {
+				got := c.expr(q, v.Values[0], scope())
+				if got == "" {
 					if q.outside != "" {
 						return
 					}
 					continue
-				} else if kind != "" && kind != got {
+				}
+				if kind != "" && kind != got {
 					c.issue(v.Values[0].Pos(), "cannot use a %s value as %s in the declaration of %s", got, kind, v.Names[0].Name)
 					continue
-				} else {
-					kind = got
 				}
+				kind = got
 			}
 			name := v.Names[0]
-			if !stableLocalName(name.Name) || locals[name.Name] != "" || q.kinds[name.Name] != "" {
-				c.issue(name.Pos(), "%s is redeclared in this block", name.Name)
+			if block[name.Name] {
+				c.issue(name.Pos(), "%s redeclared in this block", name.Name)
 				continue
 			}
-			locals[name.Name] = kind
+			declare(name, kind)
 		case *ast.AssignStmt:
 			if k, ok := lane.asserts[lane.at(st.Pos()).Offset]; ok {
 				for _, e := range k.parts {
@@ -443,20 +475,16 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 					if q.outside != "" {
 						return
 					}
-					if got != "" && got != "bool" {
-						c.p.issues = append(c.p.issues, RawTypeDiagnostic{Position: k.pos, Message: "assert needs a bool expression"})
-					}
+					_ = got
 				}
 				continue
 			}
-			if x.Tok != token.ASSIGN && x.Tok != token.DEFINE || len(x.Lhs) != 1 || len(x.Rhs) != 1 {
-				q.refuse(st.Pos(), "an assignment of another shape")
-				return
+			if len(x.Lhs) != 1 || len(x.Rhs) != 1 {
+				continue // not admissible: the jump lane's check says so
 			}
 			id, ok := x.Lhs[0].(*ast.Ident)
 			if !ok {
-				q.refuse(st.Pos(), "an assignment to something that is not a variable")
-				return
+				continue
 			}
 			got := c.expr(q, x.Rhs[0], scope())
 			if got == "" {
@@ -467,47 +495,92 @@ func (c *pkgCheck) body(q *pkgFunc, list []ast.Stmt, locals map[string]string, r
 			}
 			switch x.Tok {
 			case token.DEFINE:
-				if !stableLocalName(id.Name) || locals[id.Name] != "" || q.kinds[id.Name] != "" {
-					c.issue(id.Pos(), "%s is redeclared in this block", id.Name)
+				// Gobra v26.09 assigns here instead (its StmtTyping has a TODO
+				// for this check). Go rejects the file, so it is never proved.
+				if id.Name == "_" || block[id.Name] {
+					c.issue(id.Pos(), "no new variables on left side of :=")
 					continue
 				}
-				locals[id.Name] = got
-			case token.ASSIGN:
+				declare(id, got)
+			case token.ASSIGN, token.ADD_ASSIGN, token.SUB_ASSIGN:
 				if locals[id.Name] == "" && q.kinds[id.Name] == "" {
 					c.issue(id.Pos(), "undefined: %s", id.Name)
 				} else if kind := locals[id.Name]; kind != "" && kind != got || q.kinds[id.Name] != "" && q.kinds[id.Name] != got {
 					c.issue(x.Rhs[0].Pos(), "cannot use a %s value as %s in assignment to %s", got, locals[id.Name]+q.kinds[id.Name], id.Name)
 				}
 			}
-		case *ast.ReturnStmt:
-			if len(x.Results) != 0 && len(x.Results) != len(q.results) || ret {
-				q.refuse(st.Pos(), "a return of another shape, or not the last statement")
-				return
+		case *ast.IncDecStmt:
+			if id, ok := x.X.(*ast.Ident); ok && locals[id.Name] == "" && q.kinds[id.Name] == "" {
+				c.issue(id.Pos(), "undefined: %s", id.Name)
 			}
+		case *ast.ReturnStmt:
 			for i, e := range x.Results {
-				if got := c.expr(q, e, scope()); got != "" && got != q.kinds[q.results[i]] {
+				if got := c.expr(q, e, scope()); got != "" && i < len(q.results) && got != q.kinds[q.results[i]] {
 					c.issue(e.Pos(), "cannot use a %s value as %s in return", got, q.kinds[q.results[i]])
 				}
 			}
-			ret = true
+			if q.outside != "" {
+				return
+			}
 		case *ast.ExprStmt:
-			call, ok := x.X.(*ast.CallExpr) // a bare call statement
-			if !ok {
-				q.refuse(st.Pos(), "an expression statement that is not a call")
+			if call, ok := x.X.(*ast.CallExpr); ok {
+				c.call(q, call, scope())
+				if q.outside != "" {
+					return
+				}
+			}
+		case *ast.IfStmt:
+			inner := maps.Clone(locals)
+			if x.Init != nil {
+				c.body(q, []ast.Stmt{x.Init}, inner, map[string]bool{})
+				if q.outside != "" {
+					return // a name that was not declared would resolve wrongly
+				}
+			}
+			if c.expr(q, x.Cond, with(inner)) == "" && q.outside != "" {
 				return
 			}
-			if callee := c.callee(q, call, scope()); callee == nil {
-				continue
-			} else if callee.outside != "" {
-				q.outside = "it calls " + callee.name + ", which is outside the fragment"
-				return
-			} else if len(callee.results) > 1 {
-				q.refuse(st.Pos(), "a call of a function with several results")
+			c.body(q, x.Body.List, maps.Clone(inner), map[string]bool{})
+			if x.Else != nil {
+				c.body(q, []ast.Stmt{x.Else}, maps.Clone(inner), map[string]bool{})
+			}
+			if q.outside != "" {
 				return
 			}
-			c.call(q, call, scope())
+		case *ast.ForStmt:
+			inner := maps.Clone(locals)
+			if x.Init != nil {
+				c.body(q, []ast.Stmt{x.Init}, inner, map[string]bool{})
+				if q.outside != "" {
+					return
+				}
+			}
+			if x.Cond != nil && c.expr(q, x.Cond, with(inner)) == "" && q.outside != "" {
+				return
+			}
+			for _, k := range lane.loops[lane.at(x.Pos()).Offset] {
+				c.at = k.pos
+				for _, e := range k.parts {
+					c.expr(q, e, with(inner))
+				}
+				c.at = token.Position{}
+			}
+			c.body(q, x.Body.List, maps.Clone(inner), map[string]bool{})
+			if x.Post != nil {
+				c.body(q, []ast.Stmt{x.Post}, maps.Clone(inner), map[string]bool{})
+			}
+			if q.outside != "" {
+				return
+			}
+		case *ast.LabeledStmt:
+			c.body(q, []ast.Stmt{x.Stmt}, locals, block)
+		case *ast.BlockStmt:
+			c.body(q, x.List, maps.Clone(locals), map[string]bool{})
+		case *ast.BranchStmt:
 		default:
-			q.refuse(st.Pos(), fmt.Sprintf("a %T statement", st))
+			// any other statement: admissible or not is the jump lane's decision
+		}
+		if q.outside != "" {
 			return
 		}
 	}
@@ -664,6 +737,12 @@ func (c *pkgCheck) call(q *pkgFunc, x *ast.CallExpr, scope map[string]string) st
 		return ""
 	}
 	if len(x.Args) != len(callee.params) {
+		if len(x.Args) == 1 {
+			if _, ok := ast.Unparen(x.Args[0]).(*ast.CallExpr); ok {
+				q.refuse(x.Pos(), "a call that may forward several results") // f(g()) is legal Go
+				return ""
+			}
+		}
 		c.issue(x.Pos(), "too %s arguments in call to %s", map[bool]string{true: "many", false: "few"}[len(x.Args) > len(callee.params)], callee.decl.Name.Name)
 		return ""
 	}

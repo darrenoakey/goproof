@@ -1,0 +1,9 @@
+package main
+
+func f(x int) (r int) {
+	r = x
+	for true {
+		r = r + 1
+	}
+	assert r == x
+}
