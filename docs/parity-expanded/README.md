@@ -56,3 +56,31 @@ wrong cells, negative indices, and upper-bound failures are detected.
 Short-circuited, unreachable reads contribute guarded obligations, not
 unconditional errors. Mutations, slices, effects and unresolved proofs are
 not accepted by this read-only rule.
+
+## Measured initializer increment
+
+The unchanged `array-index-simple7.gobra` now verifies both `clear` bodies.
+The supported shape is a fresh named fixed `int` array result (up to 1024
+cells), initialized by one increasing, unit-step loop with a pure scalar
+store. The frontend verifies the precise bound, initialized-prefix
+invariant and quantified postcondition; malformed or nonmatching clauses
+are not assumed or replaced with the stored value. Named-result fallthrough
+is the normal return in this admitted Gobra form. A temporary bare return
+is used only for `go/types` and removed before proof lowering.
+
+The proof uses an arbitrary cell index, not enumeration or a bounded range
+of possible contents. It checks prefix establishment and preservation for
+both the written cell and every untouched cell, index bounds, and the exit
+postcondition. The `share` form requires the full pointwise `acc(&a[k])`
+footprint of the fresh result; the accepted single store preserves that
+footprint, with no transfers or pointer escapes. Each goal is queried
+independently through the existing exact linear solver. This represents the
+initializer's universal obligations without a 64-cell simultaneous model.
+Independent 17-cell controls prove shared and exclusive fills, refuse absent
+or partial footprint and nonunit/effectful updates, and reject a wrong
+store or postcondition as a non-proof.
+
+The expanded corpus remains incomplete: `loops-break2.gobra` and
+`loops-break-fail2.gobra` require a second, effectful loop with existential
+search state and branch-dependent termination. Neither is covered by the
+initializer or read-only rules. The frozen 25-case corpus is unchanged.

@@ -87,6 +87,9 @@ func proveBody(ctx context.Context, f front.Function) Outcome {
 	if f.Heap != nil && f.Heap.Mathematical {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("raw mathematical heap"), f.Position))
 	}
+	if f.IndependentLinearGoals {
+		return proveIndependentLinearGoals(ctx, f)
+	}
 	if f.Mathematical {
 		return proveLinear(ctx, f, unknown(fmt.Errorf("raw unchecked mathematical integers"), f.Position))
 	}
@@ -202,6 +205,21 @@ func proveUniversalEntries(ctx context.Context, f front.Function) Outcome {
 	out.AbstractModelKind = "universal-requires"
 	out.AbstractModel = falseEntry.AbstractModel
 	return out
+}
+
+// Independent array induction goals share input types but not solver
+// definitions. Keeping unrelated clause atoms out of each query avoids
+// exhausting bounded Boolean refinement on inactive proof cases.
+func proveIndependentLinearGoals(ctx context.Context, f front.Function) Outcome {
+	for _, g := range f.Goals {
+		one := f
+		one.Goals = []front.Goal{g}
+		out := proveLinear(ctx, one, Outcome{Status: "unknown", Position: g.Position, Reason: g.Reason})
+		if out.Status != "proved" {
+			return out
+		}
+	}
+	return Outcome{Status: "proved", Position: f.Position, Reason: fmt.Sprintf("%d exact independent array induction obligation(s)", len(f.Goals))}
 }
 
 func convert(m map[*front.Expr]*bv.Expr, e *front.Expr) *bv.Expr {

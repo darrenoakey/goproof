@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -26,11 +27,21 @@ func TestExpandedKeepsFrozenPinAndExactEarlyExitOutcomes(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &r); err != nil {
 		t.Fatal(err)
 	}
-	if r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 3 || r.Counts[unsupported] != 3 {
+	if r.Complete || len(r.Cases) != 6 || r.Counts[matched] != 4 || r.Counts[unsupported] != 2 {
 		t.Fatalf("expanded inventory or outcomes changed: %+v", r.Counts)
 	}
 	for _, row := range r.Cases {
 		switch row.ID {
+		case "expanded-array-index-simple7":
+			if row.Status != matched || len(row.Observed) != 2 {
+				t.Fatalf("both original bodies must actually verify: %+v", row)
+			}
+			for j, want := range []string{"clear_addressable", "clear_non_addressable"} {
+				out := row.Observed[j]
+				if out.Function != want || out.Verdict != proved || !out.Position.validFor(row.Path) || !strings.Contains(out.Reason, "array induction obligation") {
+					t.Fatalf("missing exact induction evidence: %+v", out)
+				}
+			}
 		case "expanded-array-index-fail7":
 			if row.Status != matched || len(row.Observed) != 1 {
 				t.Fatalf("original symbolic index must emit a real refutation: %+v", row)

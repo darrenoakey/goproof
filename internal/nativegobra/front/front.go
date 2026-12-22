@@ -107,6 +107,8 @@ type Function struct {
 	Opaque      *OpaqueVerification
 	// Each closed universal requires is validated exactly before checking the body.
 	EntryUniversals []Function
+	// Array initializer VCs have independent cut assumptions in their terms.
+	IndependentLinearGoals bool
 
 	Dependencies       []string // All direct callees whose bodies must be proved first.
 	CallResults        []*Expr  // Fresh unconstrained variables; ensures are guard-local.
