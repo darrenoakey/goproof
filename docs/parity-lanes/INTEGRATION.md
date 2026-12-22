@@ -85,6 +85,8 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
   `Ite(m = l, amount(m), 0)`, where `m = l` is equality of terms, not of syntax.
   The same holds for instances, with equality of all arguments. A demand `d` is
   the one obligation `held(l) >= d`; a write needs `held(l) >= 1`.
+  Two cells whose values have different sorts are never one cell, as Gobra has a
+  field for each sort: `m = l` is then false, not an equation.
 - **Facts.** For every location, `held(l) <= 1`, and `held(l) > 0` implies that
   its reference is not nil. Instances have no upper bound.
 - **Values.** Two chunks with equal locations and positive amounts have equal
