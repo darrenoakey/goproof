@@ -195,6 +195,9 @@ func (l *lowerer) applyCallClauses(s *state, callee string, pos token.Position, 
 func (p *Program) validateCallDAG() error {
 	byName := make(map[string]Function, len(p.Functions))
 	for _, fn := range p.Functions {
+		if _, ok := byName[fn.Name]; ok {
+			return unsupported(fn.Position, "more than one function is named %s", fn.Name)
+		}
 		byName[fn.Name] = fn
 	}
 	active, done := make(map[string]bool), make(map[string]bool)

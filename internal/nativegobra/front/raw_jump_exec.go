@@ -81,11 +81,13 @@ func (s jumpState) within(outer jumpState) jumpState {
 	return s
 }
 
-// jumpTarget is where the jumps of one loop go.
+// jumpTarget is where jumps go. A loop has breaks and continues, a switch breaks
+// only, and the function returns only. A jump passes by a target that has nothing
+// for it. returns gets the values of the operands, none for a bare return.
 type jumpTarget struct {
 	label             string
-	breaks, continues func(jumpState)                  // nil for the function itself
-	returns           func(*ast.ReturnStmt, jumpState) // nil for a loop
+	breaks, continues func(jumpState)
+	returns           func(at token.Pos, values []any, s jumpState)
 }
 
 type jumpRun struct {
@@ -159,9 +161,13 @@ type jumpLowering interface {
 	exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (out jumpState, ok, own bool)
 	fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (jumpState, bool)
 	zero(r *jumpRun, typ ast.Expr) (any, bool)
-	// writes names every variable that st may assign, st being a statement that
-	// loopWrites does not know. known is false if that cannot be said.
-	writes(st ast.Stmt) (names []string, known bool)
+	// writes names every variable that running n may assign. n is a statement
+	// that loopWrites does not know, or any expression that a loop evaluates: a
+	// call of a closure in it may assign what the closure captured. known is
+	// false if that cannot be said. For a statement that contains others, the
+	// names include what every statement in it may assign, and the results of the
+	// function if it contains a return with operands.
+	writes(n ast.Node) (names []string, known bool)
 	// entry adds the stores that a function starts with, before its parameters
 	// and what requires says.
 	entry(r *jumpRun, s jumpState) jumpState
@@ -334,9 +340,9 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 	for _, p := range results {
 		r.results = append(r.results, p.name)
 	}
-	done := func(ret *ast.ReturnStmt, end jumpState) { // ret is nil at the end of the body
-		if ret != nil && len(ret.Results) != 0 && len(ret.Results) != len(results) {
-			r.stop(r.fail(ret.Pos(), "a return that forwards several results"))
+	done := func(at token.Pos, values []any, end jumpState) {
+		if len(values) != 0 && len(values) != len(results) {
+			r.stop(r.fail(at, "a return that forwards several results"))
 			return
 		}
 		// Contracts name the parameters' original values and the results.
@@ -344,8 +350,8 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 		final.ints, final.bools, final.values = maps.Clone(entry.ints), maps.Clone(entry.bools), maps.Clone(entry.values)
 		for i, p := range results {
 			var v any
-			if r.site = "assignment_error"; ret != nil && len(ret.Results) != 0 {
-				v = r.value(ret.Results[i], end)
+			if len(values) != 0 {
+				v = values[i]
 			} else if n, ok := end.ints[p.name]; ok {
 				v = n
 			} else if b, ok := end.bools[p.name]; ok {
@@ -366,7 +372,7 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 			}
 		}
 	}
-	r.block(fn.Body.List, s, []jumpTarget{{returns: done}}, func(end jumpState) { done(nil, end) })
+	r.block(fn.Body.List, s, []jumpTarget{{returns: done}}, func(end jumpState) { done(fn.Body.Rbrace, nil, end) })
 	return r.finish(f, entry)
 }
 
@@ -457,23 +463,34 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		r.statement(x.Stmt, x.Label.Name, s, loops, next)
 	case *ast.BranchStmt:
 		for _, t := range slices.Backward(loops) {
-			if t.breaks == nil {
-				continue // the function: only a return goes there
+			to := t.breaks
+			if x.Tok == token.CONTINUE {
+				to = t.continues
 			}
-			if x.Label == nil || t.label == x.Label.Name {
-				if x.Tok == token.BREAK {
-					t.breaks(s)
-				} else {
-					t.continues(s)
-				}
+			if to != nil && (x.Label == nil || t.label == x.Label.Name) {
+				to(s)
 				return
 			}
 		}
 		r.stop(r.fail(st.Pos(), "jump without a target"))
 	case *ast.ReturnStmt:
+		// The operands are read here, before any frame comes back: Gobra assigns
+		// the results and then jumps.
+		if e := r.assignedBefore(x); e != nil {
+			r.stop(r.fail(e.Pos(), "a return that reads a result it assigns first, where Gobra and Go differ"))
+			return
+		}
+		var values []any
+		for _, e := range x.Results {
+			r.site = "assignment_error"
+			values = append(values, r.value(e, s))
+		}
+		if r.err != nil {
+			return
+		}
 		for _, t := range slices.Backward(loops) {
 			if t.returns != nil {
-				t.returns(x, s)
+				t.returns(x.Pos(), values, s)
 				return
 			}
 		}
@@ -697,10 +714,12 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 			out := jumpTarget{label: t.label}
 			if t.breaks != nil {
 				out.breaks = func(end jumpState) { t.breaks(r.framed(frame, end)) }
+			}
+			if t.continues != nil {
 				out.continues = func(end jumpState) { t.continues(r.framed(frame, end)) }
 			}
 			if t.returns != nil {
-				out.returns = func(ret *ast.ReturnStmt, end jumpState) { t.returns(ret, r.framed(frame, end)) }
+				out.returns = func(at token.Pos, values []any, end jumpState) { t.returns(at, values, r.framed(frame, end)) }
 			}
 			inside = append(inside, out)
 		}
@@ -710,6 +729,26 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	if cond.op != "true" && r.err == nil {
 		leave(head.knowing(sliceNot(cond)))
 	}
+}
+
+// assignedBefore is an operand of a return that names a result which an earlier
+// operand is assigned to. Gobra assigns one result after the other
+// (Desugar.scala, assignReturns), so with results a and b its "return b, a" gives
+// b the new a; Go reads both first. The shared checker has to refuse such a
+// return itself: its tree has nodes that ast.Inspect does not know.
+func (r *jumpRun) assignedBefore(x *ast.ReturnStmt) (found ast.Expr) {
+	if r.lowering != nil || len(x.Results) != len(r.results) {
+		return nil
+	}
+	for i, e := range x.Results {
+		ast.Inspect(e, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok && slices.Contains(r.results[:i], id.Name) {
+				found = e
+			}
+			return found == nil
+		})
+	}
+	return found
 }
 
 // framed gives s back what was set aside before a loop.
@@ -760,6 +799,7 @@ func (w *jumpWrites) loop(x *ast.ForStmt, label string) {
 	w.count++
 	key := fmt.Sprint(w.count)
 	w.loops, w.labels = append(w.loops, key), append(w.labels, label)
+	w.evaluates(x, x.Cond)
 	falls := w.block(x.Body.List)
 	w.loops, w.labels = w.loops[:len(w.loops)-1], w.labels[:len(w.labels)-1]
 	if x.Post != nil && (falls || w.continued[key]) {
@@ -777,6 +817,27 @@ func (w *jumpWrites) block(list []ast.Stmt) bool {
 	return true
 }
 
+// evaluates adds what evaluating the expressions of st may assign. Without a
+// lowering no expression assigns: a call of the package lane cannot reach a
+// variable of its caller.
+func (w *jumpWrites) evaluates(st ast.Stmt, es ...ast.Expr) {
+	for _, e := range es {
+		if e != nil && w.lowering != nil {
+			w.asks(st, e)
+		}
+	}
+}
+
+func (w *jumpWrites) asks(st ast.Stmt, n ast.Node) {
+	names, known := w.lowering.writes(n)
+	if !known {
+		w.unknown = st
+	}
+	for _, name := range names {
+		w.names[name] = true
+	}
+}
+
 func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 	set := func(es ...ast.Expr) {
 		for _, e := range es {
@@ -789,37 +850,38 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 	}
 	switch x := st.(type) {
 	case *ast.ReturnStmt:
+		w.evaluates(st, x.Results...)
 		if len(x.Results) != 0 {
 			for _, n := range w.results {
 				w.names[n] = true
 			}
 		}
 		return false
-	case *ast.EmptyStmt, *ast.DeclStmt: // at most a new name
-	case *ast.ExprStmt:
-		// A call of the package lane assigns no variable of its caller. One of
-		// a closure may.
-		if w.lowering != nil {
-			names, known := w.lowering.writes(st)
-			if !known {
-				w.unknown = st
-			}
-			for _, n := range names {
-				w.names[n] = true
+	case *ast.EmptyStmt:
+	case *ast.DeclStmt: // a new name, and what its value may assign
+		if d, ok := x.Decl.(*ast.GenDecl); ok {
+			for _, spec := range d.Specs {
+				if v, ok := spec.(*ast.ValueSpec); ok {
+					w.evaluates(st, v.Values...)
+				}
 			}
 		}
+	case *ast.ExprStmt:
+		w.evaluates(st, x.X)
 	case *ast.BlockStmt:
 		return w.block(x.List)
 	case *ast.LabeledStmt:
 		return w.statement(x.Stmt, x.Label.Name)
 	case *ast.AssignStmt:
 		set(x.Lhs...)
+		w.evaluates(st, x.Rhs...)
 	case *ast.IncDecStmt:
 		set(x.X)
 	case *ast.IfStmt:
 		if x.Init != nil {
 			w.statement(x.Init, "")
 		}
+		w.evaluates(st, x.Cond)
 		yes, no := w.block(x.Body.List), true
 		if x.Else != nil {
 			no = w.statement(x.Else, "")
@@ -841,15 +903,16 @@ func (w *jumpWrites) statement(st ast.Stmt, label string) bool {
 		}
 		w.loop(x, label)
 	default:
-		if w.lowering != nil {
-			if names, known := w.lowering.writes(st); known {
-				for _, n := range names {
-					w.names[n] = true
-				}
-				return true
-			}
+		if w.lowering == nil {
+			w.unknown = st
+			return true
 		}
-		w.unknown = st
+		w.asks(st, st)
+		// It may contain a jump that is not seen here. Taking every loop to be
+		// continued, and what follows st to be reached, only forgets more.
+		for _, key := range w.loops {
+			w.continued[key] = true
+		}
 	}
 	return true
 }
