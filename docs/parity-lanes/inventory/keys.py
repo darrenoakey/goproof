@@ -9,7 +9,7 @@ all=BRANCH reads every lane's files from that one branch, as they would be built
 NATIVE holds the lane-* worktrees and upstream/. Nothing is compiled or run: what this
 says about a file is a PREDICTION from the sources, not a verdict. KEYS.md says how.
 """
-import collections, io, json, pathlib, re, subprocess, sys, tarfile
+import collections, hashlib, io, json, pathlib, re, subprocess, sys, tarfile
 
 OWNER = {"fe": "frontend", "abs": "abstraction", "coll": "collections", "flow": "flow", "heap": "heap", "ty": "types", "th": "solver"}
 FRONT = "internal/nativegobra/front"
@@ -968,11 +968,12 @@ REFUSALS = {
     "an allocation inside a specification or a pure function": ("raw_fe_lower.go", "an allocation inside an expression"),
     "a shared variable that is no local variable": ("raw_fe_shared.go", "%s is shared and not a local variable"),
     # what a registered handler refuses by the kind or the form of its operand
-    "acc of something that is not a pointer": ("raw_heap_cells.go", '"acc of %s, which is not a pointer"'), "a promoted field or element in memory": ("raw_heap_cells.go", '"%s is not a field of the struct itself"'),
+    "acc of a Go map, which is not a pointer": ("raw_heap_cells.go", '"acc of %s, which is not a pointer"'),
+    "acc of a struct, array, interface or other value, which is not a pointer": ("raw_heap_cells.go", '"acc of %s, which is not a pointer"'), "a promoted field or element in memory": ("raw_heap_cells.go", '"%s is not a field of the struct itself"'),
     "make with a length that is not a constant": ("raw_heap_slice.go", "make of a length that is not a constant needs permission for every index"),
     "a comparison of pointers to a type of size zero": ("raw_heap_lower.go", "a comparison of pointers to a type of size zero"),
     "a quantifier over a struct, a slice or an array of structs": ("raw_th_quantifier.go", '"a quantifier over %s is not modelled"'),
-    "a collection of structs, interfaces or other values without a solver sort": ("raw_coll_lower.go", "a collection type that has no solver sort"),
+    "a collection of structs, interfaces or other values without a solver sort": ("raw_coll_lower.go", "a collection type that has no solver sort: an array, or a struct with a field that has none"),
     "range of a dictionary": ("raw_coll_lower.go", "range of a dictionary: solver/logic has no value set of a map yet"), "domain of a Go map": ("raw_coll_lower.go", "domain of a Go map outside what is modelled"),
     "dict of a Go map": ("raw_coll_lower.go", "dict of a Go map outside what is modelled"), "unfolding whose value is no integer or condition": ("raw_abs_fold.go", "unfolding gives an integer or a condition only"),
     "a predicate amount that is not a constant fraction": ("raw_abs_fold.go", "only constant permission amounts are supported with predicates"),
@@ -1861,11 +1862,43 @@ class File:
             if x.k == "IndexExpr": return self.kind(unparen(x.X).t) in ("slice", "ghostslice", "variadic", "pointer", "gpointer") or self.kind(unparen(x.X).t) == "array" and shared(x.X)
             return x.k == "StarExpr" or x.k == "Ident" and bool(x.mem)
         if array(t) and shared(e): self.hold(e, "a whole array in memory that is copied to memory")
+    INTS = frozenset("int int8 int16 int32 int64 rune uint uint8 byte uint16 uint32 uint64 uintptr untypedint".split())   # feIsInt: feIntBits and untypedint (raw_fe_types.go:86-89, :209-215)
     def sortable(self, t):
-        """collSort: whether a value of t can be in a collection. Unknown counts as yes."""
-        u = self.under(t); k = self.kind(t)
+        """Whether a value of t can be an element or key of a collection, as native-parity-next 4967264 decides it.
+        This is collItemOf (raw_coll_element.go:34-51), which is not one rule but two. A plain type (collPlain :19-30) takes
+        collSort (raw_coll_lower.go:74-110): a Boolean, any integer, a string, a permission, a collection of a sortable, and a
+        pointer or a ghost pointer as a heap ref. Any other type takes collPartOf (raw_coll_gomap.go:65-84), which has NO case
+        for a permission or a float, so those are refused there even though collSort knows them: seq[perm] is admitted and
+        struct{ p perm } is not. collPartOf: a Go map and a ghost pointer as a heap ref; a slice or a ghost slice as a heap slice,
+        refused by heapCell unless every cell element is a pointer, a slice, a string, an integer or a Boolean (slice_elem);
+        a string; a struct by collStructPart (:88-108), admitted when every FIELD is, each field by collPartOf again; the rest
+        by the abstraction lane's sortOf (raw_abs_value.go:421-438): an integer, a Boolean, an interface, a pointer. collItemOf
+        adds adt and domain by thSort, refused when that is nil (raw_th_adt.go). An array is in no case, so it is refused.
+        Unknown counts as yes, so that the prediction stays an upper bound."""
+        u = self.under(t); k = u[0] if u else None
         if k in COLL: return all(self.sortable(x) for x in u[1:])
-        return k in (None, "bool", "untypedint", "string", "perm", "pointer", "gpointer") or k in SIZES - {"float32", "float64", "untypedfloat", "type"} or k == "int"
+        return self.coll_part(k, u, top=True)
+    def coll_part(self, k, u, top=False):
+        if k is None: return True
+        if k in ("bool",) or k in self.INTS or k == "string": return True            # sortOf for int and bool (feScalar); string in collPartOf
+        if k == "perm": return top                                                    # collSort knows it; collPartOf has no case for it, so a field of a struct is refused
+        if k in ("interface", "pointer", "gomap", "gpointer"): return True          # sortOf for interface and pointer; gomap and gpointer are a heap ref in collPartOf
+        if k in ("adt", "domain"): return top                                         # only collItemOf has them, by thSort
+        if k in ("slice", "ghostslice"): return self.slice_elem(u[1])              # heapElemSort stops the run for anything but a scalar, a pointer, a slice or a string
+        if k == "struct":
+            fields = u[1].Fields
+            return True if fields is None else all(self.coll_part(self.kind(f.t), self.under(f.t)) for f in fields)
+        return False                                                                   # array, float, chan, func, pred, assertion, map: in no case
+    def slice_elem(self, t):
+        """Whether a value of t can be ONE CELL of a slice in memory: heapElemSort (raw_heap_cells.go:198-222).
+        Admitted: a pointer (feIsPointer: pointer or gpointer), a slice or a ghost slice, a string, an integer, a Boolean.
+        An array or a struct gets heapPlaceSort there and heapCell (:230-235) refuses it: "a struct or an array in memory is
+        its fields or elements, not one cell". Everything else, a Go map, a float, a permission, falls to :220: "a cell of type
+        %s is not in this slice". There is no case for a Go map: it is a heap ref in collPartOf, but not a cell here.
+        Unknown counts as yes, so that the prediction stays an upper bound."""
+        k = self.kind(t); u = self.under(t)
+        if k is None: return True
+        return k in ("bool", "string", "pointer", "gpointer", "slice", "ghostslice") or k in self.INTS   # gomap, float, perm: in no case, refused at :220
     def limits(self, e):
         """What a handler that has the key refuses all the same. REFUSALS has the text of each."""
         k, op = e.k, e.Op; X = unparen(e.X) if e.X else None; a = unparen(e.Args[0]) if k == "Form" and e.Args else None
@@ -1956,11 +1989,17 @@ class File:
                 if len(e.Args) > 1 and not self.fraction(e.Args[1]): self.hold(e, "a predicate amount that is not a constant fraction")
             else:
                 [self.value(a) for a in e.Args[1:] if unparen(a).Name != "_"]
-                if self.kind(x.t) not in (None, "pointer"): self.hold(e, "acc of something that is not a pointer")
+                kind = self.kind(x.t)
+                if kind in ("slice", "ghostslice"):
+                    # form:acc:slice (raw_heap_quantified_lower.go:34, heapAccSlice :347): the amount, then the cells of
+                    # ONE element by heapLeaves (heapSliceCells :337), so a struct element is held field by field.
+                    u = self.under(x.t); self.content(u[1] if u else None, e)
+                elif kind not in (None, "pointer", "gpointer"):   # heapLocOf passes feIsPointer: pointer or gpointer (raw_fe_types.go:221, raw_heap_cells.go:62)
+                    self.hold(e, "acc of a %s, which is not a pointer" % ("Go map" if kind == "gomap" else "struct, array, interface or other value"))
             if x.stem == "call:pred": return self.held(x)
             if x.k == "UnaryExpr" and x.Op == "&":
                 x = unparen(x.X)
-                if x.k == "SelectorExpr" and (self.mem(x) or self.kind(unparen(x.X).t) == "pointer"): self.direct(unparen(x.X).t, x)
+                if x.k == "SelectorExpr" and (self.mem(x) or self.kind(unparen(x.X).t) in ("pointer", "gpointer")): self.direct(unparen(x.X).t, x)   # heapBase takes both (raw_heap_cells.go:140)
                 if self.mem(x): return self.value(x.Index) if x.k == "IndexExpr" else None
             if x.k == "IndexExpr": self.value(x.Index)
             return self.value(x.X if x.k in ("SelectorExpr", "IndexExpr") else x)
@@ -2257,9 +2296,10 @@ def main(native, out, *pins):
            verify, lambda f: f.L, lambda p: F[p].T or F[p].GT or F[p].GL, True)
     w += ["A lane is the one that `CONTRACT.md` gives the construct to. \\* marks a construct that no", "document gives to anyone; the lane is then a proposal.", ""]
 
-    w += ["## What refuses a file without a key", "", "Refusals written into the checker, the loader and the executor. No registration removes them."]
+    w += ["## What refuses a file without a key", "", "Refusals written into the checker, the loader and the executor. No registration removes them.", "An id is `r` and four signs of the digest of the refusal's text, so that it stays the same from one run to", "the next: a row that leaves the table, or a new one, moves no other. (Before, ids were counted in the order of", "this table, so every row after a change had another number.)"]
     ids, n = {}, C(g for p, f in F.items() for g in [*f.GT, *(f.GL if p in verify else [])])
-    for g, _ in sorted(n.items(), key=lambda x: (-x[1], x[0])): ids[g] = f"r{len(ids) + 1}"
+    for g in sorted(n): ids[g] = "r" + hashlib.blake2b(g.encode(), digest_size=2).hexdigest()   # stable whatever the order of the rows
+    assert len(set(ids.values())) == len(ids), "two refusals with one id"
     alone = C(next(iter(x)) for x in ([*F[p].GT, *(F[p].GL if p in verify else [])] for p in F if not F[p].T and not (p in verify and F[p].L)) if len(set(x)) == 1)
     table(["id", "refusal", "lane", "files", "only this"], [[i, g, gate_owner(g), n[g], alone[g] or ""] for g, i in ids.items()])
 
@@ -2274,7 +2314,7 @@ def main(native, out, *pins):
             if best is None or gain / len(m) > best[0]: best = gain / len(m), m
         if best is None: break
         m = best[1]; done |= m; got = [p for p, x in left if x <= done]; left = [(p, x) for p, x in left if not x <= done]; total += len(got)
-        steps.append([len(steps) + 1, "; ".join(f"{t} `{k}`" if t != "refusal" else f"{ids[k]}" for t, k in sorted(m)), len(got), sum(want[p] == "type-error" for p in got), total])
+        steps.append([len(steps) + 1, "; ".join(f"{t} `{k}`" if t != "refusal" else f"{ids[k]} {k}" for t, k in sorted(m)), len(got), sum(want[p] == "type-error" for p in got), total])
     table(["step", "add", "files", "type errors", "total"], steps)
 
     bad = sorted((p, e) for p, e in res.items() if isinstance(e, str))
