@@ -90,13 +90,21 @@ func heapRevFunc(b *logic.Builder, index int) *logic.Func {
 // The facts returned are true of Gobra's encoding and are added where the
 // term is made (INTEGRATION.md section 3):
 //   - rev_i(field_i(p)) == p;
-//   - field_i(nil) == nil.
+//   - field_i(nil) == nil;
+//   - rev_i(nil) == nil.
+//
+// Without the last, nothing says that only nil has nil fields: for p != nil
+// a `refute` of `&p.x != nil` was proved, which is a false proof through
+// refute (review PROOFS2.md, P31). In Gobra the nil struct has nil fields
+// (StructEncoding.scala, shDfltFunc) and rev_i(field_i(x)) == x holds for
+// it as well, so rev_i(nil) is that nil. Control nil-fields-of-nil.
 func HeapField(b *logic.Builder, p HeapRef, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term) {
 	ref := b.Apply(heapFieldFunc(b, index), p.t)
 	nilRef := HeapNilRef(b).t
 	facts := []*logic.Term{
 		b.Eq(b.Apply(heapRevFunc(b, index), ref), p.t),
 		b.Implies(b.Eq(p.t, nilRef), b.Eq(ref, nilRef)),
+		b.Eq(b.Apply(heapRevFunc(b, index), nilRef), nilRef),
 	}
 	return HeapLoc{Ref: HeapRef{t: ref}, Sort: fieldSort}, facts
 }
@@ -125,8 +133,13 @@ func heapSecondFunc(b *logic.Builder) *logic.Func {
 // elements; without the nil case the two together would be contradictory
 // for a == nil (INTEGRATION.md section 3):
 //   - a != nil && 0 <= i < len(a)  ==>  first(e) == a && second(e) == i;
-//   - a == nil                     ==>  e == nil.
+//   - a == nil                     ==>  e == nil;
+//   - first(nil) == nil, second(nil) == 0.
 //
+// The last two are Gobra's ArraysImpl.scala:38 and hold with alen(nil) == 1
+// and nil elements (arrayNil, SharedArrayComponentImpl.scala): the nil array
+// is `first(nil)`. With them, for p *[2]int that is not nil, no `&p[i]` is
+// nil: were it, p would be first(nil) (review PROOFS2.md, P31).
 // length is len(a), a term the caller supplies since only it knows the array.
 // For a slice, the caller passes sarray(s), soffset(s) + i and the array's
 // length: HeapSliceElement does that.
@@ -142,6 +155,8 @@ func HeapElement(b *logic.Builder, a HeapRef, i, length *logic.Term, elemSort *l
 		b.Implies(inBounds, b.Eq(b.Apply(heapFirstFunc(b), e), a.t)),
 		b.Implies(inBounds, b.Eq(b.Apply(heapSecondFunc(b), e), i)),
 		b.Implies(b.Eq(a.t, nilRef), b.Eq(e, nilRef)),
+		b.Eq(b.Apply(heapFirstFunc(b), nilRef), nilRef),
+		b.Eq(b.Apply(heapSecondFunc(b), nilRef), b.Int(0)),
 	}, nil
 }
 

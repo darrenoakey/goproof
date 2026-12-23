@@ -161,10 +161,23 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 // refused itself for whatever it does not model. The front end lane sets it.
 var sharedPackage func(sources []PackageSource, options PackageOptions, refused error) (*Program, error)
 
+// withoutSharedPackage makes LoadGobraPackage answer with the package lane
+// alone, without the shared path. Tests use it to tell which of the two
+// decided a file; production never sets it.
+var withoutSharedPackage bool
+
+// LoadGobraPackageLane answers with the package lane alone: the verdict the
+// shared path would give is not consulted. It is for tests and diagnosis.
+func LoadGobraPackageLane(sources []PackageSource, options PackageOptions) (*Program, error) {
+	withoutSharedPackage = true
+	defer func() { withoutSharedPackage = false }()
+	return LoadGobraPackage(sources, options)
+}
+
 // orShared is the answer of the shared path for a package that the package lane
 // refused, wholly or in some functions, and p and err if that refuses it too.
 func orShared(sources []PackageSource, options PackageOptions, p *Program, err error) (*Program, error) {
-	if sharedPackage == nil {
+	if sharedPackage == nil || withoutSharedPackage {
 		return p, err
 	}
 	refused := errors.New("refused")
