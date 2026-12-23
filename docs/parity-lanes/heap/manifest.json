@@ -792,6 +792,24 @@
     "assert": 23
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-struct-memory",
+   "path": "controls/struct-memory.gobra",
+   "sha256": "06e439f77f006fe19162323dabc82b3a0dfd0448b323121a1efc8ca6322fd0d3",
+   "rule": "a struct in memory is its cells, for every way to make one",
+   "expected": "the asserts at lines 21, 24, 28, 33 and 48 PROVED; the write at line 38 FAILS: assignment_error:permission_error; the read at line 49 FAILS: assert_error:permission_error",
+   "catches": "a struct as one opaque cell, a literal whose missing fields have no zero, and a path that stops at the first struct",
+   "sites": {
+    "new": 21,
+    "literal": 24,
+    "shared": 28,
+    "twice": 33,
+    "half": 38,
+    "kept": 48,
+    "gone": 49
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {

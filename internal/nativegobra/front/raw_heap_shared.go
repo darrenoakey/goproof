@@ -11,21 +11,18 @@ package front
 import "go/ast"
 
 // heapDeclare is Declares: from its declaration on the variable is a cell,
-// owned in full, with the initial value or the zero. The frontend has refused
-// several names, _, a call or an allocation as the value, and a value that
-// does not fit the type; it binds the reference under the name. The value is
-// read in the state before the variable exists.
+// or one for each field, owned in full, with the initial value or the zero.
+// The frontend has refused several names, _, a call or an allocation as the
+// value, and a value that does not fit the type; it binds the reference under
+// the name. The value is read in the state before the variable exists.
 func heapDeclare(r *jumpRun, id *ast.Ident, t *feType, value ast.Expr, s jumpState) (any, jumpState) {
 	if feBad(t) {
 		heapRefuse(r, id.Pos(), "a shared variable of a type that was not checked")
 		return heapPointer{}, s
 	}
-	var v any
-	if value != nil {
-		if v = r.value(value, s); r.err != nil {
-			return heapPointer{}, s
-		}
+	values := map[string]any{}
+	if value != nil && !heapInitial(r, value, t, "", s, values) {
+		return heapPointer{}, s
 	}
-	p, s := heapAllocate(r, t, v, s, id.Pos())
-	return p, s
+	return heapAllocate(r, t, values, s, id.Pos())
 }

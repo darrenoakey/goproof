@@ -22,6 +22,7 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P11 | parity, not confirmed | solver: native can prove facts about ranks that Gobra's triggers do not reach | note only |
 | P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
 | P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
+| P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -323,3 +324,30 @@ parses, not what is proved), the tests, and the handlers of the abstraction lane
 `v, ok := i.(T)` stay undecided. When the flow lane lets them through, it must still lift calls out of the operands.
 
 **CLEARED at `95c904b`**, for the files named above.
+
+## 6. Heap, a struct in memory is its cells, `eeafdcc`
+
+Read at that commit: the whole of `raw_heap_cells.go`, `raw_heap_lower.go` and `raw_heap_shared.go`, so `343e653` (variables with `@`, places of several steps) is
+covered too. `raw_heap_store.go` and `raw_heap_amount.go` are those of `c0159ff`. Also `memory` and `assignedVariable` of the front end, `tyStructType`, and `absCells` with its two uses. Compared
+with `SharedStructComponent.scala:60-69`, `TypeEncoding.scala:371`, `Desugar.scala:4258` and `ParseTreeTranslator.scala:136`. Not read: the tests, and how the types lane types these forms.
+
+- *Every field once.* `heapLeaves` goes through `Fields` in order and into fields that are structs. `acc`, `new`, `&T{..}`, `@` and all three functions of `absCells` get their cells
+  from it, and nothing is ever held at the struct itself. The paths differ for different cells and depend on the type alone, as `absCells` asks. A demand is made
+  cell by cell on what the earlier ones left, so two names for one cell need the sum.
+- *Embedded, ghost and blank fields.* All are fields upstream, in the order of the source, and all are cells here with the same index. An embedded pointer is one cell. A promoted name is refused, since only
+  the struct's own fields are searched. A blank field has a name of its own upstream and an index of its own here.
+- *Empty structs and arrays* are refused as leaves, at any depth: P1 and P2 stay fixed. The elements of an array of structs can be named one by one, with the facts of the element. A field of a type
+  without a cell sort, such as an interface, a slice or a sized integer, refuses the whole `acc`: undecided.
+- *nil.* With `field_i(nil) == nil` for every field, `acc(p)` of a struct with fields gives `p != nil`, and `acc` of nil is a permission error. As upstream.
+- *Framing.* A call takes only the cells that its contract names. The chunks of other fields keep amount and value. Cells that come back have new values.
+- *The whole struct as a value.* `*p`, `p.inner`, `s`, their comparison and an assignment to them go through `heapCell`, which refuses. So none is read without permission to every field.
+- *Literals.* Values are read once, in the state before the memory exists, by position or by name; a missing one is the zero of its cell. A value of another sort than its cell is refused. A struct value that is no literal is refused.
+- *Variables with `@`.* The reference is made at the declaration and stays through loops, since `assignedVariable` does not count a store as a write of the name. Each run of a declaration makes a new one.
+- *Wildcards.* Inhaled: one constant for each cell. Taken in a clause: one part for each cell, after `0 < held` of that cell. In `absCells` one amount is below what is held at every cell; some amount is.
+- *`held`* asks each cell by itself. If two fields could be one cell it would ask for less than Gobra, but it is only assumed, where less is safe. It must not be used as a goal; the interface should say so.
+
+### P14. Two `heapCell`
+
+At `eeafdcc` the store test declares a function of the same name, so the tests of the package do not compile. `4cd9885` renames it. The other files of the lane that I read are the same there.
+
+**CLEARED at `eeafdcc`**, and at `4cd9885`, whose heap files outside the tests are the same. Not covered: `a5a7c72`, slices and arrays in memory.

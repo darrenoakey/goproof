@@ -518,6 +518,20 @@ store into `out.stores["heap"]`.
 - The store is `jumpState.stores["heap"]`. It is put there by `heap`'s
   `Inhale` of a `requires` and read by every later operation.
 
+### Places and their cells
+
+A *place* is a reference and a type. A place of type `int`, `bool` or pointer
+is one cell. A struct in memory is **not** a cell: it is its fields, down to
+those that are cells (`SharedStructComponent.scala:60-69`), so `acc(p)`,
+`new(T)`, `&T{..}` and `x@ T` run over `heapLeaves`, and nothing is held at
+`p` itself. Its location has the sort `heap:place`, which `heapCell` refuses
+in every operation on the store. Refused still, by that one check: an array
+in memory, a struct without fields, and a read or a store of a whole struct.
+A place starts at a pointer's value or at the reference of a variable
+declared with `@`, and `heapBase` takes one step at a time, so `&p.in.a` is
+`field_0(field_0(p))`. Controls `struct-is-its-fields`, `struct-memory`,
+`field-of-field`, `shared-variable`.
+
 ## 12. What consumers must do
 
 - **Never add two paths.** The executor keeps them apart (§6).

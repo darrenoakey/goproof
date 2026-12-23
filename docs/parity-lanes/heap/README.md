@@ -97,6 +97,7 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `store-adds` | x op= e is x = x op e | adds PROVED; the ++ at line 17 FAILS: assignment_error:permission_error |
 | `shared-variable` | a variable declared with @ is memory, and its name holds the reference | the asserts at lines 14 and 30 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error; the read at line 24 FAILS: assert_error:permission_error |
 | `field-of-field` | s3 one form for each cell, for a path of several fields | POSITIVE, PROVED: the assert at line 23 |
+| `struct-memory` | a struct in memory is its cells, for every way to make one | the asserts at lines 21, 24, 28, 33 and 48 PROVED; the write at line 38 FAILS: assignment_error:permission_error; the read at line 49 FAILS: assert_error:permission_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

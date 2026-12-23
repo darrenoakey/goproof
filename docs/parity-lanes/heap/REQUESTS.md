@@ -400,3 +400,17 @@ Until it exists, a declaration with `@` stays refused by the checker
   (`fields/fail2`), as must `acc(&x.val, "test")` (`perm-fail2`).
 - `contract_not_well_formed:division_by_zero` for `1/0` and `1/divisor`
   with `const divisor = 0` (`fields/fail3`): a typing error at the clause.
+
+## To `types`: `sel:struct` and `index:array` of a place in memory
+
+`p.in.a` for a pointer `p` has the key `sel:struct`, since `p.in` is a struct,
+and it is a cell of the store, not a field of a struct value. When you write
+the lowering of `sel:struct`, `index:array` and their `assign:` keys, please
+ask first whether the base is a place in memory, that is, whether with fields
+and elements taken off a dereference, a field through a pointer or a variable
+declared with `@` is left, and then call `heapReadValue(r, e, s)` or
+`heapStoreStmt(r, st, s, next)`; both take such paths since `field-of-field`.
+A whole struct read from memory (`*p`, `x` for `x@ T`) is `heapLeaves` of the
+place, one cell for each field, in order. Tell us the form of your struct
+value and `heap` returns it from `heapReadValue` and stores it in
+`heapStoreStmt`; both refuse it today.

@@ -12,6 +12,7 @@ package front
 import (
 	"go/ast"
 	"go/token"
+	"strconv"
 	"strings"
 
 	"github.com/darrenoakey/goproof/solver/logic"
@@ -160,7 +161,7 @@ func heapSiteOf(reason string) string {
 	return site
 }
 
-// heapInhaleClause is a requires acc(...): gains the amount at the cell.
+// heapInhaleClause is a requires acc(...): gains the amount at each cell.
 func heapInhaleClause(r *jumpRun, e ast.Expr, s jumpState) jumpState {
 	target, amount, is := heapAcc(e)
 	if !is {
@@ -172,37 +173,31 @@ func heapInhaleClause(r *jumpRun, e ast.Expr, s jumpState) jumpState {
 	if !ok {
 		return s
 	}
-	loc, facts, ok := heapLocOf(r, target, s)
-	if !ok || !heapCell(r, loc, at) {
+	leaves, facts, ok := heapLeavesOf(r, target, s)
+	if !ok {
 		return s
 	}
 	b := r.logic()
-	// The reference term's facts are true in every execution.
+	// The reference terms' facts are true in every execution.
 	r.always(facts...)
-	h := heapStoreOf(r, s, pos(r, e.Pos()))
-	if small {
-		// A wildcard INHALED is a fresh c with 0 < c known of it, and nothing
-		// bounds it above: HeapWildcardPart is for a wildcard TAKEN, where
-		// 0 < c < held is a fact once 0 < held was recorded. Here held is
-		// whatever the path had before, which may be 0. So c is made here,
-		// defined by 0 < c, and that joins every query that mentions it.
-		c := b.Fresh("heap-wild", heapRat())
-		r.define(c, b.Lt(heapZero(b), c))
-		out, goals, more := h.Inhale(loc, HeapAmount{t: c}, nil)
-		s = heapPut(s, out)
-		s = heapKnow(s, more)
-		s = heapGained(r, s, at, goals)
-		return heapKnow(s, out.Facts(b))
+	for _, c := range leaves {
+		if small {
+			// A wildcard INHALED is a fresh c with 0 < c known of it, one for
+			// each cell, and nothing bounds it above: HeapWildcardPart is for a
+			// wildcard TAKEN, where 0 < c < held is a fact once 0 < held was
+			// recorded. Here held is whatever the path had before, which may be
+			// 0. So c is made here, defined by 0 < c, and that joins every
+			// query that mentions it.
+			a = HeapAmount{t: b.Fresh("heap-wild", heapRat())}
+			r.define(a.t, b.Lt(heapZero(b), a.t))
+		}
+		s = heapGain(r, s, c.loc, a, nil, at)
 	}
-	out, goals, more := h.Inhale(loc, a, nil)
-	s = heapPut(s, out)
-	s = heapKnow(s, more)
-	s = heapGained(r, s, at, goals)
-	return heapKnow(s, out.Facts(b))
+	return s
 }
 
 // heapExhaleClause is an assert, an ensures or an exhale acc(...): takes the
-// amount from the cell, or fails with the site's permission error.
+// amount from each cell, in order, or fails with the site's permission error.
 func heapExhaleClause(r *jumpRun, e ast.Expr, read, s jumpState, reason string, at token.Position) (jumpState, bool) {
 	target, amount, is := heapAcc(e)
 	if !is {
@@ -213,43 +208,33 @@ func heapExhaleClause(r *jumpRun, e ast.Expr, read, s jumpState, reason string, 
 	if !ok {
 		return s, false
 	}
-	loc, facts, ok := heapLocOf(r, target, read)
-	if !ok || !heapCell(r, loc, at) {
+	leaves, facts, ok := heapLeavesOf(r, target, read)
+	if !ok {
 		return s, false
 	}
 	b := r.logic()
 	r.always(facts...)
 	site := heapSiteOf(reason)
-	h := heapStoreOf(r, s, at)
-	if small {
-		// Something is held, then the part taken is less than what is held.
-		held := h.Held(loc).t
-		if s, ok = heapCheck(r, s, failure(site, "permission_error"), at, b.Lt(heapZero(b), held)); !ok {
+	for _, c := range leaves {
+		if small {
+			// Something is held, then the part taken is less than what is held.
+			held := heapStoreOf(r, s, at).Held(c.loc)
+			if s, ok = heapCheck(r, s, failure(site, "permission_error"), at, b.Lt(heapZero(b), held.t)); !ok {
+				return s, false
+			}
+			// The fact 0 < c < held goes into the STATE, now that 0 < held was
+			// recorded on this path. It is not a definition: a definition joins
+			// every query that mentions c, on every path, and for held == 0 no
+			// c has 0 < c < held (the integrator's correction).
+			part, _, fact := HeapWildcardPart(b, held)
+			s = heapKnow(s, []*logic.Term{fact})
+			a = part
+		}
+		if s, ok = heapTake(r, s, c.loc, a, site, at); !ok {
 			return s, false
 		}
-		part, _, fact := HeapWildcardPart(b, HeapAmount{t: held})
-		// The fact 0 < c < held goes into the STATE, now that 0 < held was
-		// recorded on this path. It is not a definition: a definition joins
-		// every query that mentions c, on every path, and for held == 0 no
-		// c has 0 < c < held (the integrator's correction).
-		s = heapKnow(s, []*logic.Term{fact})
-		out, goals, more := h.Exhale(loc, part)
-		s = heapPut(s, out)
-		s = heapKnow(s, more)
-		s, ok = heapTaken(r, s, site, at, goals)
-		if !ok {
-			return s, false
-		}
-		return heapKnow(s, out.Facts(b)), r.err == nil
 	}
-	out, goals, more := h.Exhale(loc, a)
-	s = heapPut(s, out)
-	s = heapKnow(s, more)
-	s, ok = heapTaken(r, s, site, at, goals)
-	if !ok {
-		return s, false
-	}
-	return heapKnow(s, out.Facts(b)), r.err == nil
+	return s, r.err == nil
 }
 
 // heapPointerTerm is the reference term of an operand of a pointer
@@ -277,93 +262,67 @@ func heapPointerNe(r *jumpRun, e ast.Expr, s jumpState) any {
 	return termBool(r.logic().Not(r.logic().Eq(heapPointerTerm(r, x.X, s), heapPointerTerm(r, x.Y, s))))
 }
 
-// heapNewStruct is &T{..}: a fresh struct in memory. Each field is a cell,
-// HeapField(ref, i), inhaled in full with the literal's value for it:
-// positionally, or by the key of a KeyValueExpr. Gobra's encoding of a
-// struct in memory is its fields' permissions (SharedStructComponent), so
-// owning the struct is owning every field; there is no separate chunk for
-// the struct itself. Values are read in the state before anything is made.
+// heapNewStruct is &T{..}: a fresh struct in memory with every cell owned
+// in full and the literal's values. Values are read in the state before
+// anything is made.
 func heapNewStruct(r *jumpRun, e ast.Expr, s jumpState) (any, jumpState) {
 	x := e.(*ast.UnaryExpr)
-	lit, ok := feUnparen(x.X).(*ast.CompositeLit)
-	if !ok {
-		heapRefuse(r, x.X.Pos(), "& of %s, which is not a struct literal", feExprStem(x.X))
-		return heapPointer{}, s
-	}
-	t := feTypeOf(r, lit)
+	t, values := feTypeOf(r, x.X), map[string]any{}
 	if feBad(t) {
-		heapRefuse(r, lit.Pos(), "& of a literal that was not checked")
+		heapRefuse(r, x.X.Pos(), "& of a literal that was not checked")
 		return heapPointer{}, s
 	}
-	fields := feUnder(t).Fields
-	if len(fields) == 0 {
-		heapRefuse(r, lit.Pos(), "& of a struct without fields")
+	if !heapInitial(r, x.X, t, "", s, values) {
 		return heapPointer{}, s
 	}
-	// One value per field, in field order.
-	values := make([]any, len(fields))
-	if keyed := len(lit.Elts) != 0 && isKeyed(lit.Elts[0]); keyed {
-		for _, el := range lit.Elts {
-			kv, ok := el.(*ast.KeyValueExpr)
-			if !ok {
-				heapRefuse(r, el.Pos(), "a struct literal mixing keyed and positional fields")
-				return heapPointer{}, s
-			}
-			key, ok := kv.Key.(*ast.Ident)
-			if !ok {
+	return heapAllocate(r, t, values, s, x.X.Pos())
+}
+
+// heapInitial reads the value e of type t, for memory that starts with it,
+// into one value for each cell, by heapLeaf.path. The fields of a struct
+// literal are given in order, or by name; one that is not given has no entry
+// and starts with its zero. A struct value of another form belongs to the
+// types lane and is refused.
+func heapInitial(r *jumpRun, e ast.Expr, t *feType, path string, s jumpState, out map[string]any) bool {
+	e = feUnparen(e)
+	u := feUnder(t)
+	if u.Kind != "struct" {
+		out[path] = r.value(e, s)
+		return r.err == nil
+	}
+	lit, ok := e.(*ast.CompositeLit)
+	if !ok {
+		heapRefuse(r, e.Pos(), "a struct value that is no literal, stored in memory")
+		return false
+	}
+	keyed := len(lit.Elts) != 0 && isKeyed(lit.Elts[0])
+	if !keyed && len(lit.Elts) != 0 && len(lit.Elts) != len(u.Fields) {
+		heapRefuse(r, lit.Pos(), "a struct literal with %d values for %d fields", len(lit.Elts), len(u.Fields))
+		return false
+	}
+	given := map[int]bool{}
+	for i, el := range lit.Elts {
+		if kv, is := el.(*ast.KeyValueExpr); is != keyed {
+			heapRefuse(r, el.Pos(), "a struct literal mixing keyed and positional fields")
+			return false
+		} else if is {
+			key, named := kv.Key.(*ast.Ident)
+			if !named {
 				heapRefuse(r, kv.Key.Pos(), "a struct literal with a key that is not a field name")
-				return heapPointer{}, s
+				return false
 			}
-			i := fieldIndex(fields, key.Name)
-			if i < 0 {
-				heapRefuse(r, kv.Key.Pos(), "%s has no field %s", t, key.Name)
-				return heapPointer{}, s
+			if i = fieldIndex(u.Fields, key.Name); i < 0 || given[i] {
+				heapRefuse(r, kv.Key.Pos(), "field %s, which the struct does not have or which is given twice", key.Name)
+				return false
 			}
-			if values[i] != nil {
-				heapRefuse(r, kv.Key.Pos(), "field %s given twice", key.Name)
-				return heapPointer{}, s
-			}
-			values[i] = r.value(kv.Value, s)
+			el = kv.Value
 		}
-	} else {
-		if len(lit.Elts) != len(fields) {
-			heapRefuse(r, lit.Pos(), "a struct literal with %d values for %d fields", len(lit.Elts), len(fields))
-			return heapPointer{}, s
-		}
-		for i, el := range lit.Elts {
-			values[i] = r.value(el, s)
+		given[i] = true
+		if !heapInitial(r, el, u.Fields[i].Type, path+"."+strconv.Itoa(i), s, out) {
+			return false
 		}
 	}
-	if r.err != nil {
-		return heapPointer{}, s
-	}
-	b := r.logic()
-	at := pos(r, lit.Pos())
-	ref := HeapRef{t: b.Fresh("heap:new", heapRefSort())}
-	// A fresh struct is not nil, in every execution.
-	r.always(b.Not(b.Eq(ref.t, HeapNilRef(b).t)))
-	h := heapStoreOf(r, s, at)
-	for i, f := range fields {
-		if values[i] == nil {
-			values[i] = heapZeroOf(r, f.Type, heapElemSort(r, f.Type, lit.Pos()), at)
-		}
-		loc, facts := HeapField(b, ref, i, heapElemSort(r, f.Type, lit.Pos()))
-		if !heapCell(r, loc, at) {
-			return heapPointer{}, s
-		}
-		r.always(facts...)
-		v := heapValueTerm(r, values[i], loc.Sort, at)
-		var out *HeapStore
-		var goals Goals
-		out, goals, _ = h.Inhale(loc, HeapFull(b), v)
-		h = out
-		// 0 <= 1 is trivially met; the goals are recorded for uniformity.
-		s, _ = heapCheck(r, s, failure("assignment_error", "permission_error"), at, goals...)
-	}
-	s = heapPut(s, h)
-	// Then the store's section 3 facts for every new cell: held <= 1 and the
-	// rest, on the path, now that the goals were checked.
-	return heapPointer{ref: ref}, heapKnow(s, h.Facts(b))
+	return true
 }
 
 func isKeyed(e ast.Expr) bool {
@@ -569,42 +528,38 @@ func heapNewValue(r *jumpRun, e ast.Expr, s jumpState) (any, jumpState) {
 	return heapAllocate(r, t, nil, s, e.Pos())
 }
 
-// heapAllocate makes a cell of the type t that nothing else has, owned in
-// full, with the value v, or the zero of t for nil: new(T) and a variable
-// declared with @. The value is read by the caller, before the cell exists.
-func heapAllocate(r *jumpRun, t *feType, v any, s jumpState, p token.Pos) (heapPointer, jumpState) {
-	b := r.logic()
-	at := pos(r, p)
+// heapAllocate makes memory of the type t that nothing else has, every cell
+// of it owned in full, with the value for the cell in values, by
+// heapLeaf.path, or the zero of its type: new(T), &T{..} and a variable
+// declared with @. The caller read the values before the memory exists.
+func heapAllocate(r *jumpRun, t *feType, values map[string]any, s jumpState, p token.Pos) (heapPointer, jumpState) {
+	b, at := r.logic(), pos(r, p)
 	ref := HeapRef{t: b.Fresh("heap:new", heapRefSort())}
-	// new(T) is not nil, in every execution.
+	// It is not nil, in every execution.
 	r.always(b.Not(b.Eq(ref.t, HeapNilRef(b).t)))
-	loc := HeapLoc{Ref: ref, Sort: heapElemSort(r, t, p)}
-	if !heapCell(r, loc, at) {
-		return heapPointer{}, s
-	}
-	var term *logic.Term
-	if v == nil {
-		term = heapZeroOf(r, t, loc.Sort, at)
-	} else if term = heapValueTerm(r, v, loc.Sort, at); r.err == nil && !term.Sort().Equal(loc.Sort) {
-		heapRefuse(r, p, "a value of another sort than the cell it is stored in")
-	}
-	if r.err != nil {
-		return heapPointer{}, s
-	}
-	h := heapStoreOf(r, s, at)
-	out, goals, more := h.Inhale(loc, HeapFull(b), term)
-	s = heapPut(s, out)
-	s = heapKnow(s, more)
-	// The goals first (0 <= 1, trivially met), then the store's facts.
-	s, ok := heapCheck(r, s, failure("assignment_error", "permission_error"), at, goals...)
+	leaves, facts, ok := heapLeaves(r, HeapLoc{Ref: ref, Sort: heapElemSort(r, t, p)}, t, "", p)
 	if !ok {
 		return heapPointer{}, s
 	}
-	return heapPointer{ref: ref}, heapKnow(s, out.Facts(b))
+	r.always(facts...)
+	for _, c := range leaves {
+		term := heapZeroOf(r, c.loc.Sort)
+		if v, given := values[c.path]; given {
+			term = heapValueTerm(r, v, c.loc.Sort, at)
+		}
+		if r.err == nil && !term.Sort().Equal(c.loc.Sort) {
+			heapRefuse(r, p, "a value of another sort than the cell it is stored in")
+		}
+		if r.err != nil {
+			return heapPointer{}, s
+		}
+		s = heapGain(r, s, c.loc, HeapFull(b), term, at)
+	}
+	return heapPointer{ref: ref}, s
 }
 
 // heapZeroOf is the zero of a cell's sort: 0, false, or nil.
-func heapZeroOf(r *jumpRun, t *feType, sort *logic.Sort, at token.Position) *logic.Term {
+func heapZeroOf(r *jumpRun, sort *logic.Sort) *logic.Term {
 	b := r.logic()
 	switch {
 	case sort.Equal(logic.IntSort()):
