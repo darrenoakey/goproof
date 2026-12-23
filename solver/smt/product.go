@@ -52,8 +52,8 @@ func (e *engine) defineQuotient(t, x, y *logic.Term) error {
 
 // products refutes a candidate which gives a product another value than its
 // factors have. It adds, for each wrong product, the first of these that is
-// new: facts about signs and units, equal factors replaced by each other, and
-// bounds which exclude the present values.
+// new: facts about signs and units, equal factors replaced by each other, the order
+// of products with a common factor, and bounds which exclude the present values.
 func (e *engine) products() error {
 	for _, m := range e.old() {
 		if m.Op() != logic.OpMul {
@@ -73,6 +73,7 @@ func (e *engine) products() error {
 		for _, step := range []func() error{
 			func() error { return e.units(m, x, y) },
 			func() error { return e.replaceFactors(m) },
+			func() error { return e.compareProducts(m) },
 			func() error { return e.tangent(m, x, y, a, c) },
 		} {
 			before := len(e.known)
@@ -201,6 +202,83 @@ func (e *engine) replaceFactors(m *logic.Term) error {
 						return err
 					}
 				}
+			}
+		}
+	}
+	return nil
+}
+
+// compareProducts holds m against every other product with a common factor. It adds
+// what the candidate violates of: x <= y and 0 <= z give x*z <= y*z, and x <= y and
+// z <= 0 the reverse. If x < y, integers are apart by z at least, and rationals differ
+// unless z is 0.
+func (e *engine) compareProducts(m *logic.Term) error {
+	b := e.b
+	for i, z := range m.Args() {
+		if slices.Index(m.Args(), z) != i {
+			continue
+		}
+		without := func(t *logic.Term) (rest *logic.Term, known bool, err error) {
+			k := slices.Index(t.Args(), z)
+			if k < 0 {
+				return nil, false, nil
+			}
+			rest = e.product(slices.Delete(slices.Clone(t.Args()), k, k+1))
+			if !e.has(rest) {
+				return rest, false, e.register(rest) // its value is not known yet
+			}
+			return rest, true, nil
+		}
+		for _, n := range e.old() {
+			if n == m || n.Op() != logic.OpMul || !n.Sort().Equal(m.Sort()) || !slices.Contains(n.Args(), z) {
+				continue
+			}
+			x, known, err := without(m)
+			if err != nil {
+				return err
+			}
+			y, also, err := without(n)
+			if err != nil {
+				return err
+			}
+			if !known || !also {
+				continue
+			}
+			less, more := m, n // of the products with the lesser and the greater factor
+			if e.number(x).Cmp(e.number(y)) > 0 {
+				x, y, less, more = y, x, n, m
+			}
+			strict := e.number(x).Cmp(e.number(y)) < 0
+			zero := e.numeral(z.Sort(), new(big.Rat))
+			sign := e.number(z).Sign()
+			order, side := b.Le(x, y), b.Le(zero, z)
+			low, high := less, more
+			if sign < 0 {
+				side, low, high = b.Le(z, zero), more, less
+			}
+			fact, holds := b.Le(low, high), e.number(low).Cmp(e.number(high)) <= 0
+			switch {
+			case strict && z.Sort().Kind() == logic.KindInt:
+				// (x+1)*z <= y*z, or the reverse
+				order = b.Lt(x, y)
+				gap := new(big.Rat).Add(e.number(less), e.number(z))
+				if sign < 0 {
+					fact, holds = b.Le(more, b.Add(less, z)), e.number(more).Cmp(gap) <= 0
+				} else {
+					fact, holds = b.Le(b.Add(less, z), more), gap.Cmp(e.number(more)) <= 0
+				}
+			case strict && sign != 0:
+				order, side = b.Lt(x, y), b.Lt(zero, z)
+				if sign < 0 {
+					side = b.Lt(z, zero)
+				}
+				fact, holds = b.Lt(low, high), e.number(low).Cmp(e.number(high)) < 0
+			}
+			if holds {
+				continue
+			}
+			if err := e.assert(b.Or(b.Not(order), b.Not(side), fact)); err != nil {
+				return err
 			}
 		}
 	}

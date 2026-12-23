@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"go/ast"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -349,6 +350,30 @@ func f(q *[4]int) {
 		}
 		if err == nil && (p == nil || len(p.Outside) == 0) {
 			t.Errorf("%s: accepted: %+v", name, p)
+}
+
+// A Fresh handler that states the range of its value with r.define, not in the state,
+// would lose it: thBound refuses the variable.
+func TestABoundConstantWithADefinitionIsRefused(t *testing.T) {
+	id := ast.NewIdent("p")
+	typ := &feType{Kind: "test only"}
+	c := &feCheck{types: map[ast.Expr]*feType{id: typ}, data: map[string]any{}, uses: map[*ast.Ident]*feEntity{}, meaning: map[ast.Node]any{}}
+	z := logic.IntSort()
+	for _, defines := range []bool{false, true} {
+		r := termRun()
+		r.lowering = feLowered{c: c}
+		feLowerings.Fresh[typ.Kind] = func(r *jumpRun, name string, _ *feType, s jumpState) (any, jumpState) {
+			b := r.logic()
+			v := b.Fresh(name, z)
+			if defines {
+				r.define(v, b.Le(b.Int(0), v))
+			}
+			return thData{v}, s
+		}
+		got, _ := thBound(r, ast.NewIdent("x"), id, jumpState{})
+		delete(feLowerings.Fresh, typ.Kind)
+		if r.err != nil || (got == nil) != defines {
+			t.Errorf("defined %t: got %v, %v", defines, got, r.err)
 		}
 	}
 }

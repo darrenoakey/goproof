@@ -1,0 +1,130 @@
+package products
+
+// Every function named bad_ is wrong at its last clause or assertion, or where
+// the comment says.
+
+requires 0 <= x
+ensures z == x * y
+func loop(x int, y int) (z int) {
+	invariant z == i * y
+	invariant i <= x
+	for i := 0; i < x; i += 1 {
+		z += y
+	}
+}
+
+// Without i <= x nothing says that the loop ends at i == x.
+requires 0 <= x
+ensures z == x * y
+func bad_loop(x int, y int) (z int) {
+	invariant z == i * y
+	for i := 0; i < x; i += 1 {
+		z += y
+	}
+}
+
+requires 0 <= n
+ensures sum == n * (n + 1) / 2
+func triangle(n int) (sum int) {
+	invariant 1 <= i && i <= n + 1
+	invariant sum == i * (i - 1) / 2
+	for i := 1; i <= n; i += 1 {
+		sum += i
+	}
+}
+
+requires 0 <= n
+ensures sum == n * (n - 1) / 2
+func bad_triangle(n int) (sum int) {
+	invariant 1 <= i && i <= n + 1
+	invariant sum == i * (i - 1) / 2
+	for i := 1; i <= n; i += 1 {
+		sum += i
+	}
+}
+
+requires 0 <= x && x <= 10 && 0 <= y && y <= 10
+ensures 0 <= r && r <= 100
+func bounds(x int, y int) (r int) {
+	return x * y
+}
+
+requires 0 <= x && x <= 10 && 0 <= y && y <= 10
+ensures r <= 99
+func bad_bounds(x int, y int) (r int) {
+	return x * y
+}
+
+requires a <= b && 0 <= c
+func monotone(a int, b int, c int) {
+	assert a * c <= b * c
+}
+
+requires a <= b
+func bad_monotone(a int, b int, c int) {
+	assert a * c <= b * c
+}
+
+// Row i of a table with rows of width w ends before row n starts.
+requires 0 <= i && i < n && 0 <= j && j < w
+func rows(i int, j int, n int, w int) {
+	assert i * w + j < n * w
+}
+
+requires 0 <= i && i <= n && 0 <= j && j < w
+func bad_rows(i int, j int, n int, w int) {
+	assert i * w + j < n * w
+}
+
+requires a == b && x == 3
+func equals(a int, b int, c int, x int) {
+	assert a * c == c * b
+	assert x * c == c + c + c
+	assert (a + 1) * (a - 1) == a * b - 1
+}
+
+func bad_equals(a int, b int) {
+	assert a * a == b * b ==> a == b
+}
+
+requires y != 0
+ensures q * y + r == x
+ensures q == x / y && r == x % y
+func divide(x int, y int) (q int, r int) {
+	return x / y, x % y
+}
+
+// The divisor may be zero.
+func bad_divide(x int, y int) (q int) {
+	return x / y
+}
+
+func guarded(x int, y int) {
+	assert y != 0 ==> (x / y) * y + x % y == x
+}
+
+func bad_guarded(x int, y int) {
+	assert y != 1 ==> (x / y) * y + x % y == x
+}
+
+requires x < 0 && 0 < y
+func remainder(x int, y int) {
+	assert x % y <= 0 && 0 - y < x % y
+}
+
+// The remainder has the sign of the dividend: this is not the Euclidean one.
+requires x < 0 && 0 < y
+func bad_remainder(x int, y int) {
+	assert 0 <= x % y
+}
+
+requires n == 6
+func quantified(n int) {
+	assert forall i int :: 1 <= i && i < 4 ==> (n / i) * i == n
+}
+
+// The divisor is zero for the first i.
+requires n == 6
+func bad_quantified(n int) {
+	assert forall i int :: 0 <= i && i < 4 ==> n / i <= 6
+}

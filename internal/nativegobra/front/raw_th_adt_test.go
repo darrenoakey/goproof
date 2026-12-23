@@ -64,3 +64,35 @@ func TestMatchObligations(t *testing.T) {
 		}
 	}
 }
+
+// Only a match without a default asks whether a case fits, and a call demands the
+// permission of the case that does.
+func TestMatchesWithPermissions(t *testing.T) {
+	_, p, err := sharedLines("matches_acc.gobra", theoryDoc(t, "own", "matches_acc.gobra"))
+	if err != nil || p == nil {
+		t.Fatalf("matches_acc.gobra was not lowered: %v", err)
+	}
+	if len(p.Outside) != 0 {
+		t.Fatalf("outside: %+v", p.Outside)
+	}
+	fits := map[string]bool{}
+	calls := 0
+	for _, f := range p.Functions {
+		if f.Loops == nil {
+			continue
+		}
+		for _, o := range f.Loops.Obligations {
+			id, _ := GobraID(o.Reason)
+			fits[f.Name] = fits[f.Name] || id == "match_error"
+			if f.Name == "matches.bad_caller" && id == "precondition_error:permission_error" {
+				calls++
+			}
+		}
+	}
+	if !fits["matches.bad_none_fits"] || fits["matches.either"] || fits["matches.gives"] {
+		t.Errorf("obligations that some case fits: %v", fits)
+	}
+	if calls == 0 {
+		t.Error("the call does not demand the permission of the case that fits")
+	}
+}

@@ -46,6 +46,15 @@ func TestProductsAndDivision(t *testing.T) {
 		{"parallel_search_replace: last block", smt.Holds, k.Eq(k.Add(mul(prev(k.SeqLen(seqs)), w), w), mul(k.SeqLen(seqs), w)), nil},
 		{"rows do not overlap", smt.Holds, k.Lt(k.Add(mul(i, w), x), mul(n, w)), []*logic.Term{k.Lt(i, n), k.Le(num(0), x), k.Lt(x, w)}},
 
+		// Without bounds: only the order of the products themselves decides these.
+		{"monotone", smt.Holds, k.Le(mul(i, w), mul(n, w)), []*logic.Term{k.Le(i, n), k.Le(num(0), w)}},
+		{"monotone, sign unknown", smt.Counterexample, k.Le(mul(i, w), mul(n, w)), []*logic.Term{k.Le(i, n)}},
+		{"antitone", smt.Holds, k.Le(mul(n, w), mul(i, w)), []*logic.Term{k.Le(i, n), k.Le(w, num(0))}},
+		{"one more row", smt.Holds, k.Le(k.Add(mul(i, w), w), mul(n, w)), []*logic.Term{k.Lt(i, n), k.Le(num(0), w)}},
+		{"two more rows", smt.Counterexample, k.Le(k.Add(mul(i, w), w, w), mul(n, w)), []*logic.Term{k.Lt(i, n), k.Le(num(0), w)}},
+		{"with two common factors", smt.Holds, k.Le(mul(mul(i, w), w), mul(mul(n, w), w)), []*logic.Term{k.Le(num(0), i), k.Le(i, n), k.Le(num(0), w)}},
+		{"cancelled", smt.Holds, k.Lt(i, n), []*logic.Term{k.Lt(mul(i, w), mul(n, w)), k.Lt(num(0), w)}},
+
 		{"/ truncates", smt.Holds, k.Eq(div(x, num(2)), num(-3)), []*logic.Term{k.Eq(x, num(-7))}},
 		{"/ is not the floor", smt.Counterexample, k.Le(k.Scale(big.NewRat(2, 1), div(x, num(2))), x), nil},
 		{"% has the sign of the dividend", smt.Holds, upTo(-2, mod(x, num(-3)), 0), []*logic.Term{k.Le(x, num(0))}},
@@ -68,6 +77,8 @@ func TestProductsOfAmounts(t *testing.T) {
 		{"a share of a share", smt.Holds, b.And(unit(b.Mul(p, q)), b.Le(b.Mul(p, q), p)), []*logic.Term{unit(p), unit(q)}},
 		{"a strict share", smt.Counterexample, b.Lt(b.Mul(p, q), p), []*logic.Term{unit(p), unit(q)}},
 		{"shares add up", smt.Holds, b.Eq(b.Add(b.Mul(p, q), b.Mul(p, r)), p), []*logic.Term{b.Eq(b.Add(q, r), one)}},
+		{"a larger share", smt.Holds, b.Lt(b.Mul(p, r), b.Mul(q, r)), []*logic.Term{b.Lt(p, q), b.Lt(zero, r)}},
+		{"a larger share of nothing", smt.Counterexample, b.Lt(b.Mul(p, r), b.Mul(q, r)), []*logic.Term{b.Lt(p, q), b.Le(zero, r)}},
 		{"a quotient", smt.Holds, unit(share), []*logic.Term{b.Lt(b.Int(0), n), b.Le(n, d)}},
 		{"a quotient above one", smt.Counterexample, unit(share), []*logic.Term{b.Lt(b.Int(0), n), b.Lt(b.Int(0), d)}},
 		{"unfolding half of p", smt.Holds, b.Eq(b.Add(b.RatDiv(p, b.Rat(big.NewRat(2, 1))), b.Scale(big.NewRat(1, 2), p)), p), nil},

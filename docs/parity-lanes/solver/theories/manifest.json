@@ -554,6 +554,217 @@
      "id": "assert_error:assertion_error"
     }
    ]
+  },
+  {
+   "file": "examples/disableNL.gobra",
+   "sha256": "c6135869e72cab956fa213a62a393b52359702413d1ead4586411a22c4ceba71",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": [
+    {
+     "line": 10,
+     "id": "postcondition_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "examples/disableNL_success.gobra",
+   "sha256": "7a39f1fe37e6b5dcca120ff4c9b1849469cbd6923c06ba6563bd7c2507d87702",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "examples/tour/Test2.gobra",
+   "sha256": "086d080cb4db9f8be607d74a48f184d83e8d27cb057b024a6c41ac604ee0de3c",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "examples/tutorial-examples/basic-annotations.gobra",
+   "sha256": "f90b307f444c698946f95df9cb22500a9816875a43ee5591719aaba4fa6f1843",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "examples/tutorial-examples/total-correctness.gobra",
+   "sha256": "fa1e4aeb66d4ff4a6e70c2f8ca457fa6d90310186f7abb9ae516490457d23f80",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/while1.gobra",
+   "sha256": "bc2ac81a7d8c0071b528129169b3d673873d3abc3a15f5aa8f93c801c56ee4f8",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/no_semicolons/while1.gobra",
+   "sha256": "7ed4bcfd0c5293742bc82da81f80fd00003b9083ecf11c9d46003d3233d45ba8",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/no_semicolons/examples/tour/Test2.gobra",
+   "sha256": "512476dd2569e23296e30ffac148e7ba8a90a198c1a8867343eb031ff41bde13",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/blank_identifier/blank-identifier1.gobra",
+   "sha256": "63385e94150f3a813b36781d79101b43cabe52b1ad8564826012c67fe6edfec9",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/defer/defer-simple-01.gobra",
+   "sha256": "6e2555fdb56dce8fbd15a08db6a0aa504d80569f990bc096174d59baab0559d4",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/import/method_import/bar/bar.gobra",
+   "sha256": "1e4a7f21004cec91b15e8a2e6239a85fffabb99a8884b47d315343d7e30ac36a",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "features/opaque/opaque-fac1.gobra",
+   "sha256": "b09572e82cee3089e69cd522d0cfd5e00dcd8542e828ce90e4ba7f750d6875b3",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": [
+    {
+     "line": 20,
+     "id": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "features/opaque/opaque-fac2.gobra",
+   "sha256": "d562b8fb3a9a843b5fccd6dcd51734927df861b8e286fc983ba36a6f9ccf991b",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": [
+    {
+     "line": 18,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 26,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 44,
+     "id": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "features/opaque/opaque-fac3.gobra",
+   "sha256": "ec48bc7fbfc40c08972b2f86877c63001faa3036a69f0f3428e487faf8c41c0d",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": [
+    {
+     "line": 18,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 26,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 44,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 52,
+     "id": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "features/termination/termination-fail-01.gobra",
+   "sha256": "1f668b31c26d238066654ef0987d94587b5be489c23cfc9c767c4d3037ff3318",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": [
+    {
+     "line": 10,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 18,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 30,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 42,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 53,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 67,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 76,
+     "id": "pure_function_termination_error"
+    },
+    {
+     "line": 82,
+     "id": "pure_function_termination_error"
+    },
+    {
+     "line": 104,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 116,
+     "id": "function_termination_error"
+    },
+    {
+     "line": 132,
+     "id": "loop_termination_error"
+    }
+   ]
+  },
+  {
+   "file": "issues/000033-1.gobra",
+   "sha256": "52bdf74939488ea2bb346218488833c4e05a14340ea4b953f2161c4ec9fae002",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "issues/000033-2.gobra",
+   "sha256": "768e5f3e355a22fa5389c5c9bd644cbdcc9d270a70ff1d39e6c1a4e2f896f02c",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
+  },
+  {
+   "file": "issues/000033-3.gobra",
+   "sha256": "5cdeec2a8c48bd1e36037a52567f574abe0194db0da3f736fb3788b6adad3059",
+   "group": "open",
+   "ignored_upstream": false,
+   "errors": []
   }
  ]
 }

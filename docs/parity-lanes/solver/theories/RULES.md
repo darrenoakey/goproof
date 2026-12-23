@@ -42,6 +42,9 @@ What the other ways to state a fact do in a body:
 | `s.knowing` by the `Fresh` of a variable | becomes the premise, from its type |
 | `s.knowing` later in the body | an evaluation returns no state, so it reaches the obligations of the body only |
 
+A `Fresh` handler that gives the variable a constant with a definition (`r.define`) is refused: the bound of its
+type would be missing in the quantifier and in the closed facts. It has to state it with `s.knowing`.
+
 A definition added in a body to a constant from *before* the quantifier would be lost. No lane does that.
 
 **What closing costs.** A closed fact joins every query over terms of its function, also the entry check.
@@ -83,7 +86,11 @@ free for the heap lane. A handler there also sees pure bodies and must hand thos
 - A statement always demands that some case fits, an expression only without a default.
   The error is `match_error` at the match. No fixture annotates it: this is read from
   `VerifierError.scala` and `AdtEncoding.scala`.
-- **Refused:** a permission in a case, a `return`, `break` or `continue` that leaves a case.
+- A match with permissions in its cases, as an assertion (`F/raw_th_match_acc.go`): each case is inhaled or exhaled
+  under the condition that it is the first that fits, with the amount 0 otherwise. It need not be known which
+  case it is. Without a default, that some case fits is demanded on both sides.
+- **Refused:** a match with a permission inside another construct that depends on a condition or inside a
+  predicate, a `return`, `break` or `continue` that leaves a case.
 
 ## Domains: `F/raw_th_domain.go`
 
@@ -93,6 +100,39 @@ free for the heap lane. A handler there also sees pure bodies and must hand thos
   upstream: contradictory axioms prove everything.
 - A false assertion in a file with an axiom over all values of a domain ends undecided, not refuted: no
   model of such an axiom can be checked completely.
+
+## Products, quotients and remainders of two unknowns
+
+What the 48 files that KEYS.md lists under `r1` need of them, read from their text:
+
+| Need | Files | Which |
+|---|---|---|
+| nothing but that equal products are equal | 25 | `Width * Height` in the import packages and the seven files that only call them, `issues/000033-*`, `000416*`, `overflow_int32`, `x * x` in `multi-channel` and `go-routines1`, `old(*x) * n` in `defer-simple-01`, `02`, `05` |
+| a polynomial after one more step, `(i+1)*y == i*y + y`, and the counter replaced by its bound at the exit | 9 | `while1` and `Test2` twice each, `basic-annotations`, `total-correctness`, `range1`, `termination-fail-01`, `termination-simple-01`; the last five also halve a product |
+| a product with the value of a function, `n * fac(n-1)`, and a factor that is known on the path | 6 | `opaque-fac1` to `3`, `closures-recursion1-simple`, `termination-simple-02`, `termination-fail-02` |
+| signs and bounds | 2 | `disableNL_success`, `disableNL` |
+| monotonicity: row `i` ends before row `n` starts | 3 | `parallel_search_replace`, three versions |
+| a quotient and a remainder | 1 | `blank-identifier1` |
+| products of a quantified value with one unknown | 2 | `dense_sparse_matrix`, two versions |
+
+Most of these files are refused for other reasons too. The first four rows and the last two need only what
+`solver/smt/product.go` had. For monotonicity without bounds it had points of the plane only, which may go on
+until a limit. `compareProducts` adds it for products with a common factor: `x <= y` and `0 <= z` give
+`x*z <= y*z`, `x < y` even `x*z + z <= y*z` on integers, and the reverse for `z <= 0`.
+
+**Lowering, `F/raw_th_arith.go`.** The keys `bin:*:int`, `bin:/:int` and `bin:%:int`. A product with a number and a
+quotient by a number other than 0 stay linear, as before. Anything else becomes a name for a term
+(`Mul`, `TruncDiv`, `TruncMod`). Names in the operands are replaced by what they stand for first, so equal
+polynomials are one term. A counterexample still has to replay with the real product.
+
+**Error for a divisor of zero.** `goIntDiv` and `goIntMod` require `r != 0` (`IntEncoding.scala:200-262`), and
+the translation gives a failed precondition of a function application as `precondition_error`
+(`DefaultErrorBackTranslator.scala:120`). No fixture shows it.
+
+**`--disableNL`** switches nonlinear reasoning off in Z3. `examples/disableNL.gobra` has to fail with it. The front
+end refuses a file or a run with that option, so nothing is proved past it. When the option is passed on (see
+REQUESTS.md), a product of unknowns is an uninterpreted function of its factors, and a quotient by an unknown is
+refused. That Z3 then proves no more than this is read, not observed.
 
 ## Not settled by a fixture
 

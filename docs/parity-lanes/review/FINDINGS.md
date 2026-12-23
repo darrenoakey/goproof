@@ -45,6 +45,7 @@ not upstream's.
 | F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | fixed in `d0dd4b1`, read: `absThrough` checks it first; connected in `334dfdf` |
 | F39 | medium | `incomplete()` was never called outside its test, so no query was ever `Partial` | fixed in `native-parity-next` `59f4bb9`, read: `pureCall` marks every recursive function whose body a call may see |
 | F40 | **false proof through `refute`** (first filed as a false refutation only) | facts given to `r.always` in the body of a quantifier are lost for the bound variable | fixed in `6658018`, read: `thLost` refuses such a quantifier; the proper fix, `lane/solver` `72a23d5`, closes the facts and is cleared |
+| F41 | **false proof** | the length of an array type is closed over all references, in the merged tree only | open: `raw_heap_slice.go` `heapArrayFacts` with `raw_th_fact.go`; see `MERGED.md` |
 | F37 | medium | `wellFormed` clears the dependency map, and `relies` records only `unfolding` targets in a body | fixed in `1d663c5`, read: `uses` records every callee and opened predicate before the walk, on a run of its own, and `absFunctions` now sets `Dependencies` |
 | F16 | low | tests of `smt` leave branching and rationals thin | branching fixed in `790b319`, read; I did not check the tests over Rat |
 
@@ -1613,6 +1614,47 @@ Notes, none blocking:
   true, which have no witness, so nothing depends on it; the comment should say so.
 - The controls in `quant_facts.gobra` cover elements and boxed values, but no field `&p.f` of a pointer
   that is quantified over.
+
+## Products, quotients and matches with permissions, `lane/solver` `72a23d5..c9afb78`
+
+Read: the lane's own commits `19007db`, `2ad90ce`, `91026b9` and `c9afb78` with their tests and controls, `solver/smt/product.go`
+whole, `absWalk` as the match uses it, and `IntEncoding.scala` and `AdtEncoding.scala`. By reading only: nothing was compiled or
+run. The type-inferring script finds the same 13 errors as in `fd4f47c` and none in the new files.
+
+**CLEARED at `c9afb78`.** It does not touch F41, which stays open in the merged tree.
+
+*Lemmas.* Each is valid for all values, with its conditions in the clause.
+
+- `compareProducts`: `x <= y` and `0 <= z` give `x*z <= y*z`; `z <= 0` the reverse. For integers with `x < y` it is
+  `x*z + z <= y*z`, or `y*z <= x*z + z` for `z <= 0`, both right at `z == 0`. For rationals the strict form asks for `z != 0`.
+- `defineQuotient`: nothing is said for a divisor 0. Otherwise the remainder has the sign of the dividend and is smaller than the
+  divisor in magnitude, for all four signs. That is truncation, as in Go, and also what `goIntDiv` and `goIntMod` compute, in code and in
+  specifications alike.
+- `tangent`, `units` and `replaceFactors` were there before and are right.
+
+*Lowering.* A divisor that is no known number other than 0 has its obligation at each use, under what `&&`, `||`, `==>` and `?:` know there.
+In a quantifier it is for an arbitrary value. It is not dropped at a call, except with the clause that the callee's own
+check covers. The fact is not assumed afterwards, which is only weaker. `thPolynomial` puts in only names that are defined by an
+equation. Products have no bound, as `int` has none in Gobra without `--overflow`; sized integers are refused.
+
+*`sat`.* `Replay` multiplies and divides itself, so a wrong product cannot confirm a counterexample. New lemmas count against the
+limits on rounds, terms and clauses, and those end as `Unknown`.
+
+*`--disableNL`.* Every path still refuses the option. Condition for the day it is passed on: the product is then an uninterpreted
+function, and the replay believes it. A failed `assert` is what Gobra reports too, but it must not be shown as a real
+counterexample, so `r.incomplete` should name those functions, or the outcome a kind of its own.
+
+*Match with permissions.* As upstream's chain of conditions:
+
+- Each case counts under its pattern and the negation of all cases before it; the default under the negation of all. So two cases never
+  give the same amount. `case _` counts as the default wherever it stands, as `ParseTreeTranslator.scala:606` has it.
+- The variables of a pattern exist in their case only; facts and stores go on.
+- Without a default, that some case fits is demanded (`match_error`) on both sides. In a `refute` that refuses the function.
+- Conditions and values of an exhale are read in the state before it. A match in a predicate, or inside a case, is refused.
+
+*`2ad90ce`* refuses a quantifier over a constant with an entry in `r.meaning`: my first note of `72a23d5`, done.
+
+Not confirmed: the id of a divisor that may be 0. The code says `precondition_error` without a reason. No false proof can come from it.
 
 ## Fixtures
 
