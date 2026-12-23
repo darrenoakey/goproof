@@ -101,6 +101,12 @@ func init() {
 		Fresh: map[string]func(*jumpRun, string, *feType, jumpState) (any, jumpState){
 			"interface": func(r *jumpRun, _ string, _ *feType, s jumpState) (any, jumpState) { return absAnyItf(r), s },
 		},
+		Several: map[string]func(*jumpRun, ast.Expr, jumpState) ([]any, jumpState){
+			"assert type": func(r *jumpRun, e ast.Expr, s jumpState) ([]any, jumpState) {
+				v, ok := absOf(r).safeAssertion(e.(*ast.TypeAssertExpr), s)
+				return []any{v, ok}, s
+			},
+		},
 		Zero: map[string]func(*jumpRun, *feType) any{
 			"interface": func(r *jumpRun, _ *feType) any { return absOf(r).nilItf() },
 		},

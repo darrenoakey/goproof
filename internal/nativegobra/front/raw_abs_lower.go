@@ -28,6 +28,7 @@ func init() {
 		// absFunctions makes every check that these members need, or refuses the file.
 		Members:   map[string]bool{"pred": true, "interface": true, "implements": true},
 		Functions: absFunctions,
+		Through:   absThrough,
 		Writes: map[string]func(*feCheck, ast.Stmt) ([]string, bool){
 			"stmt:fold":   func(*feCheck, ast.Stmt) ([]string, bool) { return nil, true },
 			"stmt:unfold": func(*feCheck, ast.Stmt) ([]string, bool) { return nil, true },

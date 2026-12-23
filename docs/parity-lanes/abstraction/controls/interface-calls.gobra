@@ -82,3 +82,37 @@ func onlyTheInterfaceCounts(o ones) {
 	//:: ExpectedOutput(assert_error:assertion_error)
 	assert x == 1
 }
+
+type give0 interface {
+	ensures r > 0
+	give() (r int)
+}
+
+type three int
+
+ensures r == 3
+func (t three) give() (r int) {
+	return 3
+}
+
+// The value is known only where the type is.
+func theSafeFormThenACall(x interface{}, t three) {
+	v, ok := x.(three)
+	if ok {
+		var g give0 = v
+		n := g.give()
+		assert n > 0
+	}
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert ok
+}
+
+func theSafeFormOfAnotherType(t three) {
+	var x interface{} = t
+	v, ok := x.(ones)
+	assert !ok && v == 0
+	w, is := x.(three)
+	assert is && w == t
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert ok
+}

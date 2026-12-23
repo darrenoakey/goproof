@@ -33,35 +33,14 @@ lowering, and typing and lowering of `form:asserting`. One change is needed: `ol
 with a label needs a key of its own, since the lowering of plain `old` is yours. In
 `feExprStem`, an `old` with `Extra` set gives `form:old[]`, and `feCore` has that key.
 
-## 2c. Frontend: interface values
+## 2c. Frontend: interfaces
 
-`raw_abs_value.go` is written against `feLowering.Convert`, which has no source yet, so
-this lane does not build before it does. `Convert["interface"]` gives a value that is
-converted already back unchanged. Needed besides:
+Done in `f8902a9`: `Convert`, the operand of `x.(T)`, `==` with an interface on either
+side, `Several` and `Through`. Both hooks are connected.
 
-- **`x.(T)`.** `typeOperand` has no case for `*ast.TypeAssertExpr`. Please type `x.X`
-  there; the rule `assert type` types `x.Type` itself.
-- **`v == i`** with the interface on the right only has the key of `v`. Please give
-  `bin:==`, `bin:!=`, `bin:===` and `bin:!==` the kind `interface` if either side is one.
-- **`v, ok := x.(T)`.** The rewriting refuses it (`raw_flow_rewrite.go`, `results`). A
-  handler for several values would do, for example
-  `feLowering.Several map[string]func(r *jumpRun, e ast.Expr, s jumpState) ([]any, jumpState)`.
-  `absRun.safeAssertion` gives both values and changes no state.
-
-## 2d. Frontend: calls through an interface
-
-Until this is in, `bound` refuses such a call ("a method without a declaration").
-`absThrough` in `raw_abs_call.go` evaluates the receiver, checks that it is not nil
-(F38), and adds the dependencies. In `raw_fe_call.go`:
-
-- `bound`, `n.kind == "method"` and `n.fn.Recv == nil`: instead of the refusal, bind the
-  parameters only, with
-  `in, ok = absThrough(r, x, n, s, in)` first. To keep your branch free of my names, a
-  field of `feLowering` will do:
-  `Through func(r *jumpRun, x *ast.CallExpr, n *feEntity, s, in jumpState) (jumpState, bool)`.
-- `call`, `r.deps[l.c.functionName(n.fn)]`: not for such a method. Without a receiver the
-  name is that of a function of the package.
-- `pureCall`: keep refusing it. Pure methods of interfaces come next.
+- **Do not add `interface` to `flowImportable`** while `absTypes` numbers the heads of
+  types per `feCheck`: two packages in one run would number them twice, and the facts
+  contradict each other. `raw_abs_hooks_test.go` guards it.
 
 ## 3. Integrator
 

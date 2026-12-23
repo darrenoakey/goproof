@@ -100,7 +100,8 @@ func absThrough(r *jumpRun, x *ast.CallExpr, n *feEntity, s, in jumpState) (jump
 	a := absOf(r)
 	c := a.checker()
 	sel, ok := feUnparen(x.Fun).(*ast.SelectorExpr)
-	if c == nil || !ok || n.fn.Recv != nil {
+	// A built-in method of a channel has no declaration with a receiver either.
+	if c == nil || !ok || n.fn.Recv != nil || c.kindOf(c.typeOf(sel.X)) != "interface" {
 		a.stop(a.fail(x.Pos(), "this call through an interface"))
 		return in, false
 	}

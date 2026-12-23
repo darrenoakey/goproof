@@ -142,7 +142,7 @@
     {
       "path": "controls/interface-calls.gobra",
       "expectation": "derived from INTERFACES.md; not confirmed by Gobra",
-      "sha256": "242cb235de75c4d907d703bfd997798d68be06acd6dac8fbde7377e8021f76d6"
+      "sha256": "e85a68443ad1e2a35523bf498b780ea732c748c3e1f38673495cb97189b8474c"
     },
     {
       "path": "controls/interface-stronger.gobra",
@@ -157,6 +157,14 @@
         "controls.use"
       ],
       "sha256": "ccd46fc76c7660b093424f92c1cb76e6152fdc7a7439366b2cfc89996e46b30b"
+    },
+    {
+      "path": "controls/channel-method.gobra",
+      "expectation": "must not be proved: Init requires c.IsChannel()",
+      "not_proved": [
+        "controls.initWithoutTheChannel"
+      ],
+      "sha256": "7a8539fe0c50b4aca73c9d58cee6e358755448189b624c7ff467c150d14de4ed"
     }
   ],
   "typing": [
