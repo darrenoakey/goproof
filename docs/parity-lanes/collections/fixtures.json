@@ -1,0 +1,3804 @@
+{
+ "gobra_tag": "v26.09",
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "scope": "lane collections: typing-only files whose annotated errors all come from collection rules (OPERATIONS.md)",
+ "comparison": "(line, id) multiset, as review/COMPARISON.md; column and message are not pinned",
+ "status": "pinned before any code ran; nothing compiled",
+ "cases": [
+  {
+   "id": "coll-typing-multisets-multiset-cardinality-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-cardinality-fail2.gobra",
+   "sha256": "fb01fbda0436a7f2c2ea30921fc2856a0c3883345e377ab079756c0c9c5d4c29",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-cardinality-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-contains-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-contains-fail2.gobra",
+   "sha256": "d8dbf54ae68c7b0a637f19d1bd38bdd6efdcecd28640cdeaa1ec2f684cf28dd2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-contains-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-contains-fail3.gobra",
+   "sha256": "56a1c127c4dcd942853934006f3d6b89a370f385709b096c5125edf713d8b481",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-contains-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-contains-fail6.gobra",
+   "sha256": "160a55b9a4ae04ccb65ac0391d4b0c9d05578f63d5baa13ef0fe2cd4b3c7bb9b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail1.gobra",
+   "sha256": "47197c4716c0292bcad0638f60ff8793130cecca48ad34879cca1ba8b4df8b8e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail12.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail12.gobra",
+   "sha256": "17bd5705f78a773e7731d82df820ec01606d5d2a8cc090941bd2bd0d9c367133",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail12.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail2.gobra",
+   "sha256": "b5edf56d0206fcaa522e011857588916e7f84605df6e6548b036adcd9730dc87",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail3.gobra",
+   "sha256": "1d35668d531c118e44c9eb6bd76d7bc22877a4ba7bc5f21f9b69364dc7337ef1",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail4.gobra",
+   "sha256": "2b92d112ddd8d7d8b518bdfba0afdbc4af3b45075a8d1e411f0d4a7ad7413683",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-convert-fail7.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-convert-fail7.gobra",
+   "sha256": "68da1113b0760c09bb244e197b2bc3d907044c0a2b75d0885def573f8bdea621",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-intersection-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-intersection-fail1.gobra",
+   "sha256": "73625459e2e28ae36ff26f4e90e6e32f58ee9456c706c14c22b39f7f27461f89",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-intersection-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-intersection-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-intersection-fail2.gobra",
+   "sha256": "1eadc18123def7e0290cdc075f05b129a8088365d6e1e36b5e095da6ac9944eb",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-intersection-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail11.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail11.gobra",
+   "sha256": "b199b4d3d8bde4265cb8909d6b83563ec69a989025bc3d4ec8aaabe9779e80b2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail11.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail12.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail12.gobra",
+   "sha256": "0e7c13f9180457614ddec04e1928f8821bc5232af679b71c3d40c938cbdc2307",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail12.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail3.gobra",
+   "sha256": "9174837387654ac65fec67dcb5e9adf1e2a6de7bf5ce1ca69eaeff41bcd98d3b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail4.gobra",
+   "sha256": "b7d346dc476f0beee5a68964aa4fdf20129f9e193201a1b04d54ca5ffd79bbe0",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail6.gobra",
+   "sha256": "e2701d33fa62775873aba381e069452e8993b7ece4ecbb7a0cd1abb65f624d5e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail7.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail7.gobra",
+   "sha256": "6b992a1aab84b3ff91be4dd834d30ac0896a5c08d1fec034def53eedef0f5a62",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail8.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail8.gobra",
+   "sha256": "49247f3d69150fa9fd780a63423890b7b09b387b70cce963a9e2d9c4e6dd8b00",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-literal-fail9.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-literal-fail9.gobra",
+   "sha256": "46d0dbf934c25976ca3df009e08cfbb042742cda0d828a01eaecd3058f6e1c28",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail9.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-multiplicity-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-multiplicity-fail1.gobra",
+   "sha256": "8f10bdcd02da356b139129e034e226135ca46df6cbc070cde048aec64f270f26",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-multiplicity-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-multiplicity-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-multiplicity-fail2.gobra",
+   "sha256": "e9e5631c16177a7a146f99fa0ef01c709e8c3fa5ed700a5c8d0f8b18a7621c36",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-multiplicity-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-range-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-range-fail1.gobra",
+   "sha256": "edefdc7702572b6cae6cdb7a38b90b5821c948601f15bf25355e21ff1d411e20",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-range-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-range-fail2.gobra",
+   "sha256": "abf3d87864b5985ead104eec4974bf8ccda827fd85a89c72e2810449a9f2a154",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-range-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-range-fail4.gobra",
+   "sha256": "90a384691dce1ef952773ec32f312c4c423fcfcb55d706071bacae4756f6498e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-range-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-range-fail5.gobra",
+   "sha256": "a0a6bd84879283422674a08c7cbd737214a230d9ade57de9a601c4f1302c4bdc",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-range-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-range-fail6.gobra",
+   "sha256": "f99925cf767efa54072c5771f7fcf884fac44408b08cc4b77c91a6ecf17408a5",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-setminus-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-setminus-fail1.gobra",
+   "sha256": "c16698c95a27b0114b93736b86ff1214823f9f12f00cce3de03fe8a833641ad8",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-setminus-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-setminus-fail2.gobra",
+   "sha256": "45ae333f71920b0e9e83526bdf0dc35255fc7959f78537094b11a3aaadfd65f5",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-setminus-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-setminus-fail5.gobra",
+   "sha256": "4d9cc4839dd82a4cb31046c277ea88040d77bae580c2c1a87311439471061998",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-subset-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-subset-fail1.gobra",
+   "sha256": "569794e36505173accaa99e19ea620fd4cca01f94fba2a4365b439e09293e392",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-subset-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-subset-fail2.gobra",
+   "sha256": "971504acbc4f5efc2353871b9db3b1c120f85d56905178a80d68a058347e0080",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-subset-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-subset-fail5.gobra",
+   "sha256": "bc85f79eb719be4e60d7356e1d9fc3f2ab69bd196ad0934871acf3b1e31348d5",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-subset-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-subset-fail6.gobra",
+   "sha256": "9081f4c0d0faa52275ef84262b38dd78a15d505f9bc8979c1560b36ef9767288",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-union-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-union-fail1.gobra",
+   "sha256": "671c5467ac01fd32444dbb658c5e82f868736fa71c10482419f326a78578a00e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-union-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-union-fail2.gobra",
+   "sha256": "6bd7d24e1ba0c8bb858ed3a45bb9cfa531980564ead93eb8767911864f96b038",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-multisets-multiset-union-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/multisets-multiset-union-fail5.gobra",
+   "sha256": "2d272e7e001f706e4248db10ea877d67f21a5678ccb0bc7fc6fa60fe6c19e012",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-options-options-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/options-options-fail2.gobra",
+   "sha256": "11e06fe568f869f1a87647b6df0b792acf299a451cf0de3eaf2846eb6102c276",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-options-options-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/options-options-fail3.gobra",
+   "sha256": "ef2df31120833a2a8aaaf024018355b2950b5bb794fd694095f5ba3b015f9f05",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-append-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-append-fail1.gobra",
+   "sha256": "40c9dcb08d4aa8cb96edf86fc629935a07e56fc900bd82661685c2eddabb6f25",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-append-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-append-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-append-fail2.gobra",
+   "sha256": "dc45844dea2c5e46010725f7eec48e64c444418596b99377d43ce158f7614a5b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-append-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-contains-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-contains-fail1.gobra",
+   "sha256": "0262e47c0d6ce05f8d0e31b910876ed795bafb1c83ffa3e75570efc4f9db9bfb",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-contains-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-contains-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-contains-fail2.gobra",
+   "sha256": "a27ca2c424a8bcd0aaa2a0633d0f21a82e8ef28dac5c75f12e7b06c2575ab8fe",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-contains-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-contains-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-contains-fail5.gobra",
+   "sha256": "a37ddfe5e84cff7fffb852b1a1bf69b12ee3550e388b00546e6c1206f77f9c30",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-contains-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-convert-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-convert-fail1.gobra",
+   "sha256": "15c7feb7b8832a322f1f504c862cde710d1dfcfa5e5042c83ca78f716d5d1e77",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-convert-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-index-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-index-fail1.gobra",
+   "sha256": "a4016a7159a24e22e629baa3045822dc040d59e24de612c63e934698f24ce963",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-index-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-index-fail2.gobra",
+   "sha256": "158e2dcebf4795defdd94aff11a9b9f2cd6f8595f1bf080f0d02ffe2d05adc93",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-literal-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-literal-fail2.gobra",
+   "sha256": "5bc8904e4598ac576689a0018bb8787c32e831b8fb4ee6cd40a0a961d0353e03",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-literal-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-literal-fail3.gobra",
+   "sha256": "20ddfa9dd632a9f525731f46d9ca1cdb038b29239369f7a6a619d40a59470054",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-literal-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-literal-fail5.gobra",
+   "sha256": "dcfb8e120e680dfc7814eb841f853eadbb62c417e39235f792f99703f0ae182b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-literal-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-literal-fail6.gobra",
+   "sha256": "129cdbeb6078629269676780afd658df387759dfd9d9de8039757237f915f1aa",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-literal-fail8.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-literal-fail8.gobra",
+   "sha256": "ab4d5e96823a5ecde7d89e7e1ef8af65967fd35ccc778590e096244983a8b884",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-multiplicity-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-multiplicity-fail1.gobra",
+   "sha256": "911d3d67fd70d4fd26c835faff6c6ee24d017443664dae8088777750dac330eb",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-multiplicity-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-multiplicity-fail2.gobra",
+   "sha256": "73f0256955de9f9b03b37d2ab351391ee386440c202e5a9633c3d7e38113f13b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-range-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-range-fail1.gobra",
+   "sha256": "d28e3479d4794be834aa56e6d9697a022a0468ba21d8dcb6d998d84d92e8f732",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-range-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-range-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-range-fail2.gobra",
+   "sha256": "7f9f1203cb13b8d70990196a7a335ae2e50312c53b1a70f11bdb401a024982e5",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-range-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-slice-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-slice-fail2.gobra",
+   "sha256": "adee0e8cab2c52ace90a8cd6c887985a7dd9b1dc2bfc5a807b7ce851aee4f5e7",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-slice-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-slice-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-slice-fail3.gobra",
+   "sha256": "92be607a109fa3c1924bc0c68cfa66d1b36f335fbb51188331c7d51cc35b8be1",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-slice-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-slice-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-slice-fail4.gobra",
+   "sha256": "d03415f5f5587795d744062bd45d1e52abd8e730b98b67f02feefe6c092c7f8b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-slice-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-update-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-update-fail1.gobra",
+   "sha256": "31e8d1b3d34c9d35e460d7657863ad76a7ff702a4c156550736c28a4c0687455",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-update-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-update-fail2.gobra",
+   "sha256": "d50c0db6046d2cd74d9f741c907633319156673486f2556665931e4964adb169",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sequences-seq-update-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sequences-seq-update-fail3.gobra",
+   "sha256": "2e6e49c34486271adfefd7c792a8beced58953998cbc2f9eed5b6d7d220a3907",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-cardinality-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-cardinality-fail1.gobra",
+   "sha256": "69f0c3781cebf152740774e5a11468bc9804d3d47e46b46e0d3e2697fe60859a",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-cardinality-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-contains-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-contains-fail1.gobra",
+   "sha256": "fca03309ee0be5a416f66c5635911eb4ec6d94242d68d78945b127196f3eaed1",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-contains-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail1.gobra",
+   "sha256": "d255a766d334f3635c48d2e6644d78f1f31e9f6a236fffcaee077b7a76961c9e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail12.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail12.gobra",
+   "sha256": "19be48c9aea1adb0225937e4108e5d357cd1356ccb9ba8a3c1e26feb3489595f",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail12.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail2.gobra",
+   "sha256": "e0b9e69783c952a6da169a8d61d96543eb579ee44ab5f8ecb7a3859c3a4ec190",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail4.gobra",
+   "sha256": "29f2b64f367485aaa5a810d28e6cfd0a9c686ebb25ce341c37d074e4b6b4cead",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail5.gobra",
+   "sha256": "0e52108915bef0336e53d27e53cd12134cc44c8ed7f27da40f68b3e5ab2583fd",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail6.gobra",
+   "sha256": "aff5c611f53cada8758d599af4f2974626894c4404a61a0d6578c7921cd1c76b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-convert-fail9.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-convert-fail9.gobra",
+   "sha256": "869bb8512687c3e2f243ebd17182333a5600418fb7e928887d69eec4797d8362",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail9.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-intersection-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-intersection-fail1.gobra",
+   "sha256": "ebe8b584243c02e11279767cd511a2c637fe53308cf437bc913d328f44b530c8",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-intersection-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-intersection-fail2.gobra",
+   "sha256": "417c5af26dadd37318c0cae6687de7da3bab0ddcfd457aa6663c6a7d83f1f332",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-intersection-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-intersection-fail3.gobra",
+   "sha256": "6324a481ac9f0dc48aebbab388018df2418d4ca00927f71fdfdff59522513dc8",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-literal-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-literal-fail2.gobra",
+   "sha256": "809a669ce6d74d1f6f404cb72ebdbe9af19f552c503ab1be6d8ef27ca4de3c94",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-literal-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-literal-fail3.gobra",
+   "sha256": "d0ab7d5e7c3e43cc4d39eacd77a80b5b1fe085eb1b0ccbd0169b3b4ec56de80c",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-literal-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-literal-fail4.gobra",
+   "sha256": "a9c50fd5afcc5ce059cd34cd5f24de3d80cf4ca08c0065bb81ae4371e9b51c84",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-literal-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-literal-fail6.gobra",
+   "sha256": "9f8ec68bcc7dbf79714253260982ed69c61b22e02dbec442d56825048a320ad6",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-literal-fail7.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-literal-fail7.gobra",
+   "sha256": "3c2aeedc748b281ec260da73dca0562da248a3c48aa434409961c1fd106d4ebe",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-multiplicity-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-multiplicity-fail1.gobra",
+   "sha256": "8c3dbcf1fa891da705adb447f3f0fc22bc1d62aba734eeb195191a1506e96673",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-multiplicity-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-multiplicity-fail2.gobra",
+   "sha256": "6a835bc2aa989cae54b030e06556802774d457b955b8c407561e6bbc82ff9081",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-range-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-range-fail1.gobra",
+   "sha256": "8f4b58954fb46cf5624b97023eb31b09cf99062c61059f2176e0ff0869e52b5f",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-range-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-range-fail2.gobra",
+   "sha256": "b36f16b9ce4d0c40eca8900c3ed32990fa6ffe8d8afa044a83607b45eb1fe115",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-range-fail4.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-range-fail4.gobra",
+   "sha256": "d2310c2b1a75cc1d91d959fd28d0d3f440d82401e9b8f5e215160b1302e23c10",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-range-fail5.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-range-fail5.gobra",
+   "sha256": "cd11d871be2cb5ceea229b3367d0a7c3c47ada4b8f450694e5613639972925bd",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-range-fail6.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-range-fail6.gobra",
+   "sha256": "dca74a0e6e878844bfda7298aa7227e4f477765fcce5ebee611c08f0cd50106a",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-setminus-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-setminus-fail1.gobra",
+   "sha256": "ecee32f6bd07687d5af5a6fc4bfcbfafecf1d71dc7930e4d4a9cc17a6fc07e20",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-setminus-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-setminus-fail2.gobra",
+   "sha256": "5fa737322fa76cad125779dff01273f13a075298d6bacd67d4f4a62abfd05eb2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-setminus-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-setminus-fail3.gobra",
+   "sha256": "5a55a818c46d26a7612121b8b4d99a259e84a37c5c506f3dce8803ac59563fae",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-subset-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-subset-fail1.gobra",
+   "sha256": "0c7107faedfe96974d80a4ad0e0855e4983395032d2852cfb59bfda11165f7f2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-subset-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-subset-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-subset-fail2.gobra",
+   "sha256": "078700fc2556dd562c0773a4e4b411eb19cd0f918e175e3b1a8ae04aa9e68220",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-subset-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-subset-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-subset-fail3.gobra",
+   "sha256": "b4dfa19e7feb90c032e6a76cf32b0b56fcef6619a274df6db3c39b2eda7472cc",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-subset-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-union-fail1.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-union-fail1.gobra",
+   "sha256": "a0e8117c7232d60063622786b51d7c06db35dbd1b6541daf121d957510d62ac2",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-union-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-union-fail2.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-union-fail2.gobra",
+   "sha256": "1201adb82cc6ecbcbc06e9e4d9e3982c0a6603faf9902e398d0e0fcf1924d47e",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-union-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-typing-sets-set-union-fail3.gobra",
+   "category": "collections/typing-only",
+   "path": "collections/typing-only/sets-set-union-fail3.gobra",
+   "sha256": "2e049a87815b9b162541f57f3d4f5e1f57703109f7f5b45563fea59ce1988038",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-union-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-f12-slice-drops-first",
+   "category": "collections/control",
+   "path": "collections/controls/f12-slice-drops-first.gobra",
+   "sha256": "ba8ca5c8300020c18d664c4a11047f927b9ec395f80a5680b42d4998d6888555",
+   "reference": {
+    "upstream_path": "none: written from review/FINDINGS.md F12 (lane/review 51e9a60)",
+    "evidence": "review-finding",
+    "verdict": "verification-failure",
+    "diagnostics": [
+     {
+      "kind": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-maps-maps-declared-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/maps-maps-declared-type-simple1.gobra",
+   "sha256": "a394baa04e758c67e3a62ff81fd2007fdc944aac01c3892fb46392cf191f6e0f",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 16
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-maps-maps-nested",
+   "category": "collections/ground",
+   "path": "collections/ground/maps-maps-nested.gobra",
+   "sha256": "100efa1baacff6469d8315c82d3c3bc225dbf3eb0289680896cff5a99fbe7148",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-nested.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-maps-math-maps-declared-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/maps-math-maps-declared-type-simple1.gobra",
+   "sha256": "f159a8ee630a3e5c7884112426aa9f35325125cc7156b5afc1d8165c16e9325c",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/math-maps-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 16
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-maps-math-maps-fail1",
+   "category": "collections/ground",
+   "path": "collections/ground/maps-math-maps-fail1.gobra",
+   "sha256": "4353c394b8c2f14e8bf59fae511d355e2c6c528caf60729354db72410878505e",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/math-maps-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 10
+     },
+     {
+      "id": "assert_error:map_key_not_contained",
+      "line": 17
+     },
+     {
+      "id": "assert_error:repeated_map_key_reason",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-maps-math-maps-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/maps-math-maps-simple2.gobra",
+   "sha256": "c04244853c58f84e09650167a2e3a941e95136daafed5436338f63bfbf5ca584",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/math-maps-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-cardinality-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-cardinality-fail3.gobra",
+   "sha256": "3193fa16e16eaa0a0d642d6aad7d49cb8bf503d31e04d39a3ac4a2290ce21857",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-cardinality-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-cardinality-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-cardinality-fail4.gobra",
+   "sha256": "92b8e0a6e1aa0f85b7fccc692ea8fe330578d411e16b9b1ad0733e8cd85914a8",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-cardinality-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-cardinality-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-cardinality-simple1.gobra",
+   "sha256": "364ea4fbbb4aadc91ecb9f0f0d8d38f3170a8b985ec73457df3b675951b27155",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-cardinality-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-contains-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-contains-fail4.gobra",
+   "sha256": "cbbe81b384ce01af1fc1318ac3905b60985f1eb0b18f3880862db52e211ea807",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-contains-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-contains-fail5.gobra",
+   "sha256": "532689a0710c155e8a9317fd3ac2ca8a05c17928e15f6acf6cbd3905487f84f0",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-contains-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-contains-simple1.gobra",
+   "sha256": "245d7b73e85b56f27fb3c94c1d0aff8bc3565a9f4e5f1e38fef78662cf1ccae2",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-contains-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-fail10",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-fail10.gobra",
+   "sha256": "d802073cd329e4e3447f2a4bbcbfb878dd5e52a4211b6411ed411c3badbca6c3",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail10.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-fail11",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-fail11.gobra",
+   "sha256": "c6b429f670a8395d1ed7f4e73487d081e1543449038136b351efabd0d080f6c0",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail11.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-fail5.gobra",
+   "sha256": "b4465bf16b251270e0fbbfa7f078075f1b601cc6595b4072669d214fb61020a7",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-fail6",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-fail6.gobra",
+   "sha256": "8813990f425586335e97bbc9cb790755411b87a2a15471881bdbc9efe6ff63b9",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-fail9",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-fail9.gobra",
+   "sha256": "cebeeb8901972ea0d49930e2e2d309a9ec81e233e23a199c084606d0df110b4a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-fail9.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-simple1.gobra",
+   "sha256": "6290aa4120b2b6fde67e2f2946f0a78cb5d8e2a819a03d318cde211f21087d48",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-simple2.gobra",
+   "sha256": "a300e502e459074599d7ccf94c8d727ffc10ebd49526e15a71428a82bac4c797",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-convert-simple3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-convert-simple3.gobra",
+   "sha256": "de4e91a5e1f15caa9efc3c71a0a0720b4271420fa386a86100d2293179c5bb8d",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-convert-simple3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-declared-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-declared-type-simple1.gobra",
+   "sha256": "9178166a641cd36080f659f66544b6f54bc8136fa04b07325aa327d424b27374",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-intersection-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-intersection-fail3.gobra",
+   "sha256": "cb3947bcc985c73371fd8b4716d1dabac0e7f9a80d25dcab653d33dce8070c86",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-intersection-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-intersection-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-intersection-fail4.gobra",
+   "sha256": "f2cfec8cbc7d8b4e405ef5b6d698334d65aada03c3e8f2d9eafc9ef9d0e4d499",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-intersection-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-intersection-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-intersection-simple1.gobra",
+   "sha256": "45331076095ff7acec1fa25ac12e8dc6b7224eeb7ad0c831a3ba550765f4c5f4",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-intersection-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-literal-fail10",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-literal-fail10.gobra",
+   "sha256": "61bcf303b2ab9e5ad5373698b370583968a70eca59f7e8200882f0a6cf1e34e4",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail10.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-literal-fail13",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-literal-fail13.gobra",
+   "sha256": "a140272930b400c5b54fba1bf0701771979750bcb6b64130406492eb0fd95af1",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail13.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-literal-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-literal-fail5.gobra",
+   "sha256": "459102f87ed18df629adaceb3a1349b2aec0b0b5d6a6dd6adc4e38804b983919",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-literal-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-literal-simple1.gobra",
+   "sha256": "e4dfd3774f0cace7b570869eaaefe618064d4dd8cf0f9639cb1b0b7a49645953",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-literal-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-literal-simple2.gobra",
+   "sha256": "a5bbf55c85e109f12c3ad01c4638f1ca224f10aec945187ab885422fc5e06320",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-literal-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-multiplicity-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-multiplicity-fail4.gobra",
+   "sha256": "aba10655047722fb822192293d1ed92067d94a3403d7e389945ef2abe8feec2e",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-multiplicity-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-multiplicity-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-multiplicity-simple1.gobra",
+   "sha256": "1bf89ebc0ddac066e7b6fe04332dba3b65fce7dce854c677e3a92e9d7d56120d",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-multiplicity-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-range-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-range-fail3.gobra",
+   "sha256": "9bb8b7e2c5cf8bb1101dd6d2df833efbb8732e391424e12dd93619f59802dea6",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-range-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-range-simple1.gobra",
+   "sha256": "7841cc2ce2f9995ea98f3c9442ac8e359423f5d6f50ed8defd5e03e3b44169c2",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-range-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-setminus-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-setminus-fail3.gobra",
+   "sha256": "cf22ed406913fc2a38381fc039895e6463c231f1bae3d13099ecd1da5a9de7a7",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-setminus-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-setminus-fail4.gobra",
+   "sha256": "2c9b1556c24af7e5fe069cfe73a4dfb701897d69933ab7e1c93019eb88455ac4",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-setminus-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-setminus-simple1.gobra",
+   "sha256": "a044dd963ec1502f80038d91ec99252d716aa060aa40e1547ad55ac33498ec1a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-setminus-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-subset-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-subset-fail3.gobra",
+   "sha256": "9e89246a20209724d0b5b134ad59d6e67076c000c22d02a0f51fd1bee6d50cb0",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-subset-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-subset-fail4.gobra",
+   "sha256": "e635c40fb9b17f0bf70c28b0693824caa245270ba6259d3302d821b9f813d2b4",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-subset-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-subset-simple1.gobra",
+   "sha256": "c000c36b668abc988e3f3a3c7412c11d2aca142e13b6221caf712f93e9730f8b",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-subset-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-type-simple1.gobra",
+   "sha256": "ab9da2948d3ec72cb91895021504020ac44ccbac79e96696a6f413351e68cbd9",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-type-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-type-simple2.gobra",
+   "sha256": "3959f172a8d2e21e3245cbd03bdfd685621c9cb3da1672af61c59c7256e077bb",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-type-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-union-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-union-fail3.gobra",
+   "sha256": "31b18e7d878cf4163868054db3022bbb299f1fb67454eda3a0554ba5c120a107",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-union-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-union-fail4.gobra",
+   "sha256": "c827b72f9098f91869739d8062bb5695b478301f1bc6e1b21de1d96c1c31cc43",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-multisets-multiset-union-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/multisets-multiset-union-simple1.gobra",
+   "sha256": "460543f57e91a3721e9527456aa7ecd3b4e8a37a2bd7832faccdf3b28177981a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/multisets/multiset-union-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-options-options-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/options-options-fail4.gobra",
+   "sha256": "841245b87e6d2f29e6ccdf37d7498283111c659ed50f239fc7505c6c60c1c5ce",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-options-options-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/options-options-fail5.gobra",
+   "sha256": "7d26d7af9b1fc59bfbb59b8201fc8f2ec5fede3430c3270efde5fa8b6668f554",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-options-options-fail6",
+   "category": "collections/ground",
+   "path": "collections/ground/options-options-fail6.gobra",
+   "sha256": "a5f5899a029ae74e259305a229e49c500866728baff068408dd9c8f821e22a34",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-options-options-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/options-options-simple2.gobra",
+   "sha256": "e8b5173981a057c4901e38c5194d020d57003d5745c9862bf6664e6b59605716",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-options-options-simple3",
+   "category": "collections/ground",
+   "path": "collections/ground/options-options-simple3.gobra",
+   "sha256": "faff182307d5b38494df5be00c995c08c2963eadd6163b07ff5fc278c0a83c9c",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-simple3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-append-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-append-simple1.gobra",
+   "sha256": "1d40d5b9b6ba35ed9bcb4e0f679d0ef6bbf25d7ee73f38d79cc679cf4fc1dd86",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-append-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-contains-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-contains-fail4.gobra",
+   "sha256": "83d0311e0df6ba1368bfa092684241931b5d1edce28b2287932cd27e349d9f67",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-contains-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-contains-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-contains-simple1.gobra",
+   "sha256": "9d995cc4a37760e244c603b465418232d892b9ab3ec62d6a201294ed703862cf",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-contains-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-convert-fail2",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-convert-fail2.gobra",
+   "sha256": "e41c9eb0c4751c44389e973e78f5b1a98acdcafac2dde1db9c07b101fcb2fcc4",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-convert-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-convert-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-convert-simple1.gobra",
+   "sha256": "6004ea4552ea66ca4c62be263089d07f1769a78a53e6bda5bd5a6325e10720f4",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-convert-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-declared-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-declared-type-simple1.gobra",
+   "sha256": "5bba81f42e33d19e4c8cafd584eaaef5e35896d9b6000edbf9f6356902c435a9",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail10",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail10.gobra",
+   "sha256": "73397e7ab990c90bf3d51da024d0d2d5f7873b256d48e46f530f561dbc0f028c",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail10.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "for_loop_error:seq_index_exceeds_length_error",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail4.gobra",
+   "sha256": "a48d4551f575065085d136f242b5602697a41cd48c9850412115703ea6659e1d",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_negative_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail5.gobra",
+   "sha256": "544c254e59eda350a81da93c4a82ede1427077353c208395e23ce35e6413fb09",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail7",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail7.gobra",
+   "sha256": "36471741f903bfc153fd142b9e18488f47d5046b25ffa49a886f81e764f6f3ac",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "conditional_error:seq_index_negative_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail8",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail8.gobra",
+   "sha256": "bfa59cfabc93ff19ee07df4181a48f16030f9e3f4f2d15f2fd1ee62fd73b4053",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "conditional_error:seq_index_exceeds_length_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-fail9",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-fail9.gobra",
+   "sha256": "4d56aead199c22b0b400184d8af7fb00083eeeda42daa34ea127900f794a9ba6",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-fail9.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "for_loop_error:seq_index_negative_error",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-simple1.gobra",
+   "sha256": "c4742edf9b83a2b63b06b5ac41023feca8a07791ec63dec88e4149e208dbcae8",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-index-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-index-simple2.gobra",
+   "sha256": "edbd8c873f8d3288474616221e2a75330b2fedb779ac16666e2002054290b2a3",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-index-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-length-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-length-simple1.gobra",
+   "sha256": "7c24922d273cc684f292462bee51c8d83866a37d56643254bcc80c4d90efb0c1",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-length-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-literal-fail7",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-literal-fail7.gobra",
+   "sha256": "e9c8d3e949f711a1e67cac7e195b8811c139bb109d14ec69c3f00b5cdc30f320",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-literal-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-literal-simple1.gobra",
+   "sha256": "46c2be63de36ff4f936a58074450a61f35461932ce18d4f5893811fa58c43ee0",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-literal-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-literal-simple2.gobra",
+   "sha256": "3b0429fe8380908eba36d1685f47b22d73d23c4308c085d6f9d4d923a3a67bcb",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-literal-simple3",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-literal-simple3.gobra",
+   "sha256": "a79155d7f56879a71bc69c1c1380932d8533e13679ca29dc364f7698a29c1d9e",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-literal-simple3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-multiplicity-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-multiplicity-fail3.gobra",
+   "sha256": "35b9ed945ea04e9c0e466111173846afbb09311bfafccbd6fdf9093114a26477",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-multiplicity-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-multiplicity-fail4.gobra",
+   "sha256": "b89017d9d3884f977e3536a877e087fc4da0e438da28d3d39162444d5d8c4010",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-multiplicity-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-multiplicity-fail5.gobra",
+   "sha256": "87f449bebdbbb3f980c7a672d41692001ad54152581ea493ce9124b9bf6a0538",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-multiplicity-fail6",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-multiplicity-fail6.gobra",
+   "sha256": "50210c32795c5b979beae685c2360ec3f7757ccaad1e49bd1eb8bd76ecf971a1",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-multiplicity-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-multiplicity-simple1.gobra",
+   "sha256": "c51994cd0730cd1e88c35ebded5fb83d986961927f3a0eafbfd9c9e455797d71",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-multiplicity-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-range-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-range-simple1.gobra",
+   "sha256": "922543bc13006b1263beea3ab68e574d66c7d2a6d02d3f96728984387295a955",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-range-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-slice-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-slice-simple1.gobra",
+   "sha256": "39ab630f776e41462cd196dd3f9014477090b2935a7474333562dc03ef6aaafb",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-slice-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-type-simple1.gobra",
+   "sha256": "f90e01e4cf3dd9f62da190b20c9999060c29f4adffba733c307f6880e7bddc55",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-type-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-type-simple2.gobra",
+   "sha256": "325c3bbc0be6ff2271a25fa6ecad2067e9a79bbde94c7892053f55aca2a0669c",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-type-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-update-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-update-fail5.gobra",
+   "sha256": "2e7c430cb44ae5d8aa544eed1d00fca7b9d6e3bcf3f36b26ae9a45539d27127d",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-update-fail6",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-update-fail6.gobra",
+   "sha256": "7ca2de22fe15677748d3f5e4c3dabdabf9032a321567d75ce686cdd852f469cb",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_negative_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-update-fail8",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-update-fail8.gobra",
+   "sha256": "f6cd5cd4c84c510d8f1c4b019148d1eeee0c9dedd5d251c2210f6914c53c2288",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sequences-seq-update-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sequences-seq-update-simple1.gobra",
+   "sha256": "2ffca4aa7c1f94c41fd644bab02cfafdd3195b9d83c9ba8a6470670a04be2cca",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-update-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-cardinality-fail2",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-cardinality-fail2.gobra",
+   "sha256": "409c2985777b73397ba0a19f4358ebc184d4e0beb5f93d6e88336fef4c62e350",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-cardinality-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-cardinality-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-cardinality-fail3.gobra",
+   "sha256": "a73ab7035d463dfeb9dd7be12e63268229966a283ca61177fd37033af118a8c5",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-cardinality-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-cardinality-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-cardinality-simple1.gobra",
+   "sha256": "15f816d3fcb5158b86a65aa5843b45414a34a06058a4a80ca7f32c8aa2652a2c",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-cardinality-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-contains-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-contains-fail3.gobra",
+   "sha256": "900326f39e013799e2e34d75d53f3d799752025f4ef2b4abe509cc905c06198c",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-contains-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-contains-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-contains-simple1.gobra",
+   "sha256": "dea0e569b1a8ed319f647c0fe2a6be86099f854547481f27a2f57cfa04db0496",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-contains-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-fail10",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-fail10.gobra",
+   "sha256": "f64b04c15fbc150c55a7112840ffe6c4441132fcb9655aea4a6d4f8365cf31de",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail10.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-fail11",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-fail11.gobra",
+   "sha256": "9d20ea0158fb30d41f0c499eab9ae4d0c58276a4d0d5aa8b21e1d5d4c0a01699",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail11.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-fail3.gobra",
+   "sha256": "c0f16355ecc6227894f794b278fc52f6e2e61c62d1ab98e36a4fe2c26279c282",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-fail7",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-fail7.gobra",
+   "sha256": "dd5ccebdf38515df025b21f7777053058c193138c91ef8e22c8cda39ad4c6e4f",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-fail8",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-fail8.gobra",
+   "sha256": "d7d1c5e9ef44bea8554ceb47670e310bb2825deb4449df67a66d759f755b3a96",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-simple1.gobra",
+   "sha256": "f2036db92c6270c0bcb03a9cefbd5febd95e8cc2b36de158fefba54a82ae4a1a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-convert-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-convert-simple2.gobra",
+   "sha256": "ac1f26f02ec3d829a110ca989b22e78e1773daf1fc0147be3e70e26c669ccb33",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-convert-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-declared-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-declared-type-simple1.gobra",
+   "sha256": "83241ff84219179bbc136e965bb09dd8b2f6337619dc683254ea76144af44333",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-disable-axioms-fail1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-disable-axioms-fail1.gobra",
+   "sha256": "55484d8ac5e21bbff4303ef61d2674c6d9c057357f244c6a04de8998debde15a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-disable-axioms-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 12
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-intersection-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-intersection-fail4.gobra",
+   "sha256": "f624e5c0f1d7baaa56f05b1de91f117c797c1745ec31624d54590060d62c17d1",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-intersection-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-intersection-fail5.gobra",
+   "sha256": "335c564100812cb3586409e96e0dc395ede25a550858ce8d9760bd42d8e761ef",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-intersection-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-intersection-simple1.gobra",
+   "sha256": "ca7319cd60dc1e46c010a2da91277a5f4c08356fbe0f98b939d21e2fc2b33b3a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-intersection-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-literal-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-literal-fail5.gobra",
+   "sha256": "89cfed27a6f14028f75511540bd439f09f8d29c7a36b4fa537e57666a3e8687c",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-literal-fail8",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-literal-fail8.gobra",
+   "sha256": "502b62257a26db165da6852b9be36777eeebff8524622024a25fb97b22d5ce1b",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-fail8.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-literal-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-literal-simple1.gobra",
+   "sha256": "bad358f0b0560e9928705eb5165f95b2a156b065311b6465c765d1be6ade4f6d",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-literal-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-literal-simple2.gobra",
+   "sha256": "dfbd20c69ca9d506a1a29895b7db61a7b57b5e2f27723ffb0985cdadc770511b",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-literal-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-multiplicity-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-multiplicity-fail3.gobra",
+   "sha256": "d2cb167f3b41457207099ed08fc90aefbc28f77c6f01b2019152e6ab64ade459",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-multiplicity-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-multiplicity-fail4.gobra",
+   "sha256": "e5b53cfbb3815c622b7b256e9fd631148ed591656e64443911d574970b863c36",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-multiplicity-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-multiplicity-fail5.gobra",
+   "sha256": "ea28990bd316e4d58166bcf60bf2e29e0f26f86818e7c7768dfc5f84a2f7be00",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-multiplicity-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-multiplicity-simple1.gobra",
+   "sha256": "c40a48c3988ead57266725fd9c1a73797cbb7f5172d187344686c759901b401f",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-multiplicity-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-range-fail3",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-range-fail3.gobra",
+   "sha256": "3d04d48831edee12d3879b38594d9931f5f991b5e60a66aad0df6795991e6586",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-range-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-range-simple1.gobra",
+   "sha256": "7acb2154fe5938051ddc0111ec3524ca297f9b450f6795f72caaeada68a7a82d",
+   "needs_size_facts": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-range-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-setminus-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-setminus-fail4.gobra",
+   "sha256": "e8d7f90d1885fe87c63c32fc6fadb4c1b0f5f4b0d9b8934b75ddbf91e4eddd88",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-setminus-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-setminus-fail5.gobra",
+   "sha256": "f3a046eb48edcd776cb119cde062ba57bb97931582215beb515aea06f637d76a",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-setminus-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-setminus-simple1.gobra",
+   "sha256": "3264e599e9a51500836fb0e92f33c23b8eaf2d3f7345fabae1266f9503219db5",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-setminus-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-subset-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-subset-fail5.gobra",
+   "sha256": "83f3a82c0665da7c903363a8735e177252c595e2fd2501714f76cba4e4372f51",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-subset-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-subset-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-subset-simple1.gobra",
+   "sha256": "65530b85e99f89770b03d2f571c62d6432275d499883d43951f53a1aebdb191e",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-subset-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-type-simple1",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-type-simple1.gobra",
+   "sha256": "66cc45d959c2617763fb9126661e36847a8707e9bfc0a61d213f26ea5ebba520",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-type-simple2",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-type-simple2.gobra",
+   "sha256": "734b97645ef6462de76c8228717c594e345f283fb9af2a4244434dc6176f59af",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-type-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-union-fail4",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-union-fail4.gobra",
+   "sha256": "66b9c882f10237121e9eab24e9124780097a0cfc5c3690a5b244e81f1b49ccf8",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-union-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-ground-sets-set-union-fail5",
+   "category": "collections/ground",
+   "path": "collections/ground/sets-set-union-fail5.gobra",
+   "sha256": "f27f0f3d435c6de757fecea0f7aae91fd1c22d80469d7d4e7e17f1467be449ab",
+   "needs_size_facts": false,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sets/set-union-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-simple1",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-simple1.gobra",
+   "sha256": "0e6601189893ac70035f400deeeb2510bf6be42813b86ffddcd3af553432a8dd",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-simple2",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-simple2.gobra",
+   "sha256": "0783f242cd6a0b98eaada613af80a8009ab5f796497012e835b4e34fbe7815fe",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-fail4",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-fail4.gobra",
+   "sha256": "fad351d79e77ba783ea8f57b8931db076182e28e07881f5a41e082abc4de7a6d",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-fail5",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-fail5.gobra",
+   "sha256": "f7a06d7afd7241d989bf409dd8669eccf0c1d3c9371e2ab9d4c2838d2e307266",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-fail5.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-fail6",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-fail6.gobra",
+   "sha256": "47a1d8df16b8dbe5c5a3e6bc77893e4f965ea4c0cf6a3bace065b119558c1910",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-fail6.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "id": "type_error",
+      "line": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-convert-fail7",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-convert-fail7.gobra",
+   "sha256": "c1fe3480e660e6ba6250a66472700b07b415eb31f95a5f6f9cf6c3458efb89d0",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-convert-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "load_error:permission_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-literal-simple3",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-literal-simple3.gobra",
+   "sha256": "cacac4606edda9b7222c8b1b708a3923333da408f5b5b6c562779f3f74aa1186",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-literal-simple3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-type-fail4",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-type-fail4.gobra",
+   "sha256": "3445f44ceffad4fd0b47e15f648fe77a9ec0ea17fec7ab3cb73f2d0a3c412ae3",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-type-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "id": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-arrays-array-type-fail7",
+   "category": "collections/convert",
+   "path": "collections/convert/arrays-array-type-fail7.gobra",
+   "sha256": "1d320ca94a05df84f4b9065dd5ae6fa54f0e5fd1d7fbb8b6ea02c8d7a6627c73",
+   "source": "arrays",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-type-fail7.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "id": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-to-seq-simple1",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-to-seq-simple1.gobra",
+   "sha256": "2942ecc556d9bae1545f2a001cc2ff2c9521c45841446a02342ced63bb4ca2f0",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-to-seq-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-to-seq-simple2",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-to-seq-simple2.gobra",
+   "sha256": "a97fc016b8c77f941d979de140be637291913e9609bff421d6a509b6f5ad3469",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-to-seq-simple2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-to-seq-simple3",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-to-seq-simple3.gobra",
+   "sha256": "1f3c96ba0ddddb3a488dcb3c49a646a90a2206f94974b860b7dcfc411db97dd3",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-to-seq-simple3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-to-seq-fail1",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-to-seq-fail1.gobra",
+   "sha256": "1a398adc92ebb0243bbd0aea588eda4d3c9b8e130701f1bb984da3a047b3c80e",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-to-seq-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "load_error:permission_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-to-seq-fail2",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-to-seq-fail2.gobra",
+   "sha256": "f743ba8f02afe63ef5ca7d74b00a1b14d4325e0de03f1b63f8c238c910a34458",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-to-seq-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 10
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 18
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 28
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-type-simple1",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-type-simple1.gobra",
+   "sha256": "52e78976796ed923f71cba7ecc8f5bbac6dcbc2a3665e4d08e105c65e70aa2de",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-type-fail2",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-type-fail2.gobra",
+   "sha256": "9661864eef18296818e5628894f7a2a8fda626387093652c4e2481cfd5bfacfa",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-type-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "id": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-convert-slices-slice-type-fail4",
+   "category": "collections/convert",
+   "path": "collections/convert/slices-slice-type-fail4.gobra",
+   "sha256": "11e64e7edca23ab68c88787ad5f65ac08680a20ba4993b7b982a536a1dc70d91",
+   "source": "slices",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/slices/slice-type-fail4.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "annotations": [
+     {
+      "id": "type_error",
+      "line": 8
+     }
+    ]
+   }
+  }
+ ],
+ "controls_note": "Cases with category collections/control are negative controls written by a lane, not upstream files; their expected verdict comes from the finding named in evidence.",
+ "size_note": "needs_size_facts marks the files whose obligations include a collection size; the solver lane reviews them first (GROUND.md).",
+ "convert_note": "collections/convert: seq(a), set(a), mset(a) of a Go array or slice, and their uses. The rule and the heap interface are in CONVERT.md; no code is written until the heap lane agrees."
+}

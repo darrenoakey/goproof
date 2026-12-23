@@ -1,0 +1,9 @@
+package pkg
+
+// Review finding F12: upstream drops first (Desugar.scala:2886-2891), so
+// xs[-1:2] has length 3 and the assertion is refuted. A take-first lowering
+// proves it, which is a false proof. Pinned by lane collections.
+requires len(xs) == 3
+func f(ghost xs seq[int]) {
+    assert len(xs[-1:2]) == 2
+}
