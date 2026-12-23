@@ -37,13 +37,14 @@ not upstream's.
 | F30 | medium | a name that no handler read passes ghost separation in silence | fixed in `19f877c`, read |
 | F31 | type error on accepted code | `var x = 5` has type `int` instead of Gobra's `integer` | open: `raw_fe_walk.go`, `variables`; handed to `lane/review-typing` |
 | F32 | **false proof** (upstream: `type_error`) | the package lane does not check that a constant fits its type | open, reachable today: `raw_package_check.go`, `raw_flow_forms.go` |
-| F33 | medium | proofs that an assignment to an interface calls for are not counted | still open, read at `lane/frontend` `201dc3b` and `lane/abstraction`: `generated` has no caller and `program` never asks for a generated proof; harmless only while every file with an interface stays refused |
+| F33 | medium | proofs that an assignment to an interface calls for are not counted | fixed in `d0dd4b1`, read: `absProofs` makes one for every recorded need, or the file is refused |
 | F34 | **wrong proofs** | `d[k]` of a dictionary without a check that `k` is a key | fixed in `6c05908`, read: `map_key_not_contained` is recorded before the value |
 | F35 | crash | `set(o)` and `mset(o)` of an option | fixed in `6c05908`, read: the element sort comes from the operand's checked type |
 | F36 | build, lost verdicts | `raw_coll_lower.go`: positions, `collArgs(f, -1)`, a constant bad index | fixed in `6c05908` and `855fdae`, read: `r.at` throughout, updates lowered, a failed bound goes on with the point recorded, literals over `1<<16` refused |
 | F15 | low | `smt.Check` tells Holds by a nil model and a nil error | fixed in `3ab3e80`, read: Holds is returned only at UNSAT |
-| F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | open: `raw_fe_call.go` has none; unreachable while files with interfaces stay refused |
+| F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | fixed in `d0dd4b1`, read: `absThrough` checks it first; calls stay refused until the lane registers `Through` |
 | F39 | medium | `incomplete()` is never called outside its test, so no query is ever `Partial` | open: `raw_jump_terms.go` (`994a223`); whoever puts a recursive body in once must mark it |
+| F40 | medium (**false refutation**) | facts given to `r.always` in the body of a quantifier are lost for the bound variable | open: `raw_th_quantifier.go`, `thClose`; no false proof |
 | F37 | medium | `wellFormed` clears the dependency map, and `relies` records only `unfolding` targets in a body | fixed in `1d663c5`, read: `uses` records every callee and opened predicate before the walk, on a run of its own, and `absFunctions` now sets `Dependencies` |
 | F16 | low | tests of `smt` leave branching and rationals thin | branching fixed in `790b319`, read; I did not check the tests over Rat |
 
@@ -1371,6 +1372,78 @@ checker's `uncovered` (F29), not this lane. `absLabels.add` keeps the later
 state of a label a loop passed again, which matches `old` at a label inside
 a loop only while the label store itself is never set aside by the loop
 rule; I found no input where the kept state is one the path has not passed.
+
+## Review of `lane/abstraction` at `d0dd4b1`, for the merge into `phase2`
+
+Read: `raw_abs_call.go`, `raw_abs_value.go`, the changes since `6abb2ec` to the other
+`raw_abs_*.go`, and their use by `raw_fe_call.go` and `raw_fe_lower.go` in `phase2` at
+`2dde317`. By reading only: nothing was compiled or run.
+
+**Mergeable. I found no false proof.** Take the lane's own files only (`raw_abs_*.go`,
+`raw_abs_fixture_test.go`, `docs/parity-lanes/abstraction`), as was done for the heap.
+A merge of the branch (tried with `git merge-tree` against `75139b4`) has 15 conflicts, all in files of
+other lanes that `phase2` has newer. A textual comparison of declarations shows that every function
+and hook of other lanes that `raw_abs_*.go` names has the same signature in `2dde317`, and
+that no top-level name is declared twice. That is no type check.
+
+**Two hooks are not connected.** `raw_abs_lower.go` and `raw_abs_value.go` do not
+register `Through: absThrough` or a `Several` entry for `assert type` with
+`absRun.safeAssertion`. `phase2` has both fields. Until they are set, `bound` refuses
+every call through an interface, and `v, ok := x.(T)` has no handler. So the merge
+alone decides no file with such a call; it is safe with or without them.
+
+F38 and F33, in the code:
+
+- *Nil check (F38).* `absThrough` records `receiver_is_nil_error` before the
+  parameters are bound, so before any `requires`, as upstream's extra first
+  precondition does. `demandsOnly` cannot drop it: `call` counts its points later.
+  A receiver that is a struct or a pointer with an embedded interface would pass the
+  check as a value that is not nil; the checker refuses such a selection, and `bound`
+  tests `promoted` before `Through`.
+- *Proofs (F33).* `implemented` is the one way by which the checker accepts a type for
+  an interface, and it records the need. `absProofs` makes a proof for each and looks
+  again at the end; `demanded` stops at a conversion without a record; `uncovered`
+  wants a check for every written `implements` and every contract in an interface. A
+  call depends on the contract and on all proofs for that method.
+- *One interface as another.* No proof exists upstream. It is allowed only if both have
+  the same declaration of the method; otherwise the file is refused. Two literals with
+  equal signatures and two contracts set `alike`, which refuses the file as well.
+- *Cycles.* A proof has `CycleRule` and uses contracts only, so a method that calls
+  itself through the interface counts only when the whole cycle is proved. The check
+  of a contract has no `CycleRule` and stays undecided in a cycle. A call of a method
+  with a measure is refused.
+- *Predicates of interfaces* are not recorded for the executor, so each use refuses the
+  file. Two interfaces with a `mem` each cannot share an instance.
+- *Values.* `get(put(x)) = x`, the dynamic type of `put(x)`, and `put(get(i)) = i` where
+  `i` has the type: true in every execution. Different heads have different numbers.
+  `x.(interface{})` is proved for nil too, as in upstream (`behavioralSubtype(a, empty)`
+  is an axiom), though Go panics.
+
+Conditions for later, not for this merge:
+
+- Before `"interface"` is added to `flowImportable`: heads are numbered in
+  `feCheck.data`, which each package has for itself. Two checkers in one run would give
+  one head two numbers, and with that a contradiction, which proves everything.
+- `absHead` names a type without its package. That is right only while `distinctTypes`
+  refuses one name in two packages, and while local types are refused.
+
+**F40. Facts about a bound variable do not get into its quantifier** (false refutation).
+`thBound` gives the variable a constant, and `thClose` puts a variable in its place in
+the body. A fact that `r.always` got while the body was read still names the constant.
+So the solver knows it of a constant that the closed quantifier does not mention, and
+not of the values in the quantifier. A failing input, once the abstraction lane is merged:
+
+    func f(i interface{}) {
+      assert forall n int :: i == n ==> typeOf(i) == type[int]
+    }
+
+Upstream has the type of a boxed value from an axiom and should prove this. Here
+nothing is known of the dynamic type of `put(n)`, so a solution is reported as a
+failure. No proof can come from it, since facts are only missing. `phase2` has the
+same gap for references: `raw_heap_lower.go` gives `r.always` the facts of a place,
+also of one that depends on a bound variable. Fix in `raw_th_quantifier.go` (`thClose`):
+close each fact that was added since the mark and names a bound constant over the same
+variables, and give that to `r.always`; or refuse the quantifier.
 
 ## Fixtures
 

@@ -1,0 +1,105 @@
+package controls
+
+requires n >= 0
+ensures r > n
+func more(n int) (r int)
+
+requires n >= k
+ensures r >= k
+func atLeast(ghost k int, n int) (r int)
+
+func aLiteralImplementsItself() {
+	c := ensures m == n + 1
+		func next(n int) (m int) {
+			return n + 1
+		}
+	x := c(3) as next
+	assert x == 4
+}
+
+func theBodyIsCheckedAgainstTheContract() {
+	c :=
+		//:: ExpectedOutput(postcondition_error:assertion_error)
+		ensures m == n + 2
+		func next(n int) (m int) {
+			return n + 1
+		}
+}
+
+func theRequiresOfTheSpecIsChecked() {
+	c := requires n > 0
+		func positive(n int) (m int) {
+			return n
+		}
+	//:: ExpectedOutput(precondition_error:assertion_error)
+	x := c(0) as positive
+}
+
+func aCallNeedsAProofOfItsSpec() {
+	c := ensures m == n + 1
+		func next(n int) (m int) {
+			return n + 1
+		}
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	x := c(3) as more
+}
+
+func aProofGivesTheSpec() {
+	c := ensures m == n + 1
+		func next(n int) (m int) {
+			return n + 1
+		}
+	proof c implements more {
+		r = c(n) as next
+	}
+	x := c(3) as more
+	assert x > 3
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == 4
+}
+
+func aProofIsChecked() {
+	c := ensures m == n
+		func same(n int) (m int) {
+			return n
+		}
+	//:: ExpectedOutput(spec_implementation_post_error:assertion_error)
+	proof c implements more {
+		r = c(n) as same
+	}
+}
+
+func parametersAreFixed() {
+	c := ensures m == n
+		func same(n int) (m int) {
+			return n
+		}
+	proof c implements atLeast{2} {
+		r = c(n) as same
+	}
+	x := c(5) as atLeast{2}
+	assert x >= 2
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	y := c(5) as atLeast{3}
+}
+
+requires c implements more
+func aConditionInAContract(c func(int) int) {
+	x := c(1) as more
+	assert x > 1
+}
+
+func anUnknownClosure(c func(int) int) {
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	x := c(1) as more
+}
+
+func onlySharedVariablesAreCaptured() {
+	x := 1
+	c := ensures m == 2
+		func two() (m int) {
+			return 2
+		}
+	y := c() as two
+	assert x == 1
+}

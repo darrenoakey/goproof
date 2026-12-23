@@ -1,0 +1,26 @@
+package controls
+
+// broken does not keep its contract, so nothing may be proved with a call that may
+// reach it.
+
+type giver interface {
+	ensures r > 0
+	give() (r int)
+}
+
+type broken int
+
+ensures r > 0
+func (b broken) give() (r int) {
+	return 0
+}
+
+func convert(b broken) {
+	var g giver = b
+}
+
+requires g != nil
+func use(g giver) {
+	x := g.give()
+	assert x > 0
+}

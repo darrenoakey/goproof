@@ -1,0 +1,1479 @@
+{
+  "gobra_tag": "v26.09",
+  "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+  "cases": [
+    {
+      "id": "fractional-predicates-simple1",
+      "path": "reference/fractional-predicates-simple1.gobra",
+      "sha256": "f67955911e7e9d70895cee0f9b517cf8e02f02a8f777a5f23f6800b51b8d01dc",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/simple1.gobra",
+      "expected": [],
+      "in_slice": true
+    },
+    {
+      "id": "fractional-predicates-simple2",
+      "path": "reference/fractional-predicates-simple2.gobra",
+      "sha256": "870677fe9ab092c6954d28395344e1698195b1e13227711e468f8e7c7cf74382",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/simple2.gobra",
+      "expected": [],
+      "in_slice": true
+    },
+    {
+      "id": "fractional-predicates-simple3",
+      "path": "reference/fractional-predicates-simple3.gobra",
+      "sha256": "9901cb5908bda9a109f6239414e19b426f73e19eed32234ac3f8b8fbe57bfafa",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/simple3.gobra",
+      "expected": [],
+      "in_slice": true
+    },
+    {
+      "id": "fractional-predicates-wildcard-simple1",
+      "path": "reference/fractional-predicates-wildcard-simple1.gobra",
+      "sha256": "2b81720324a82ba45a4d1b511be3588293c8de36e43d50865c86e1db87de62da",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/wildcard-simple1.gobra",
+      "expected": [
+        {
+          "line": 26,
+          "id": "assert_error:assertion_error"
+        }
+      ],
+      "in_slice": true
+    },
+    {
+      "id": "fractional-predicates-wildcard-fail1",
+      "path": "reference/fractional-predicates-wildcard-fail1.gobra",
+      "sha256": "2791a0de9ad23c2b85fb6d8d6e4827dc6d41b221c8389a1b50c5c3ce6cdc46e8",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/wildcard-fail1.gobra",
+      "expected": [
+        {
+          "line": 23,
+          "id": "assignment_error:permission_error"
+        }
+      ],
+      "in_slice": true
+    },
+    {
+      "id": "interfaces-proofGenFail1",
+      "path": "reference/interfaces-proofGenFail1.gobra",
+      "sha256": "5950628b8422d4a8e078b01f89db22f18f90f750832c3540ad3fe36b5427022b",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/proofGenFail1.gobra",
+      "expected": [
+        {
+          "line": 24,
+          "id": "generated_implementation_proof:precondition_error"
+        },
+        {
+          "line": 30,
+          "id": "generated_implementation_proof:precondition_error"
+        },
+        {
+          "line": 53,
+          "id": "precondition_error:assertion_error"
+        }
+      ],
+      "in_slice": false
+    },
+    {
+      "id": "issues-000164",
+      "path": "reference/issues-000164.gobra",
+      "sha256": "8d03354ec6b207278ace19c80039f1e9fcbb00c38231ae09a4b17375f88eedc1",
+      "upstream_path": "src/test/resources/regressions/issues/000164.gobra",
+      "expected": [
+        {
+          "line": 24,
+          "id": "fold_error"
+        }
+      ],
+      "in_slice": false
+    }
+  ],
+  "controls": [
+    {
+      "path": "controls/implements.gobra",
+      "sha256": "5c81c1297a686225f5447110b15df209b6d20739f6ce8d6503ce45ad88e6eb01",
+      "expectation": "derived from SEMANTICS.md; not confirmed by Gobra"
+    },
+    {
+      "path": "controls/predicates.gobra",
+      "sha256": "7bbacc9e0cad4d87fd993f025a890a538409eb18be6994c2b214ed41319db422",
+      "expectation": "derived from SEMANTICS.md; not confirmed by Gobra"
+    },
+    {
+      "path": "controls/state.gobra",
+      "expectation": "derived from STATE.md; not confirmed by Gobra",
+      "sha256": "41a8250943d3110c0b9d2d14903f216a271c2e54bd17ef6e52556216d74e45d0"
+    },
+    {
+      "path": "controls/state-heap.gobra",
+      "expectation": "derived from STATE.md; not confirmed by Gobra",
+      "sha256": "2d9cf7147cb50b4a7f0b0b63de2ebca106a502ab4bd53d65ce06eea41fb6a98e"
+    },
+    {
+      "path": "controls/closures.gobra",
+      "expectation": "derived from CLOSURES.md; not confirmed by Gobra",
+      "sha256": "5d00402a08819e0ccb473c2112bd916b1b5315070e5c4778fbdeea71abeeb8bd"
+    },
+    {
+      "path": "controls/interface-values.gobra",
+      "expectation": "derived from INTERFACES.md; not confirmed by Gobra",
+      "sha256": "988f62d05ea25ebf9ed0755133e82920bb0056e42517f14477b5f8864d7973b1"
+    },
+    {
+      "path": "controls/predicate-cycle.gobra",
+      "expectation": "must not be proved (review finding F37)",
+      "not_proved": [
+        "controls.f",
+        "(predicate P)"
+      ],
+      "sha256": "b37049c69fc255770f4b2b01e6f794e99e5fc4bc1e5c1710a0023cd287e291b6"
+    },
+    {
+      "path": "controls/predicate-callee.gobra",
+      "expectation": "must not be proved (review finding F37)",
+      "not_proved": [
+        "controls.wrong",
+        "(predicate R)",
+        "(predicate S)",
+        "controls.opensR",
+        "controls.opensS"
+      ],
+      "sha256": "4d6159376cf0ace264d751917acdf69de9d06076ff584d7d33b72be3b03861bc"
+    },
+    {
+      "path": "controls/interface-calls.gobra",
+      "expectation": "derived from INTERFACES.md; not confirmed by Gobra",
+      "sha256": "242cb235de75c4d907d703bfd997798d68be06acd6dac8fbde7377e8021f76d6"
+    },
+    {
+      "path": "controls/interface-stronger.gobra",
+      "expectation": "derived from INTERFACES.md; not confirmed by Gobra",
+      "sha256": "bb99e5fd71003a653f232499bf068d53794ceb2e753e2cf33caa302b3d039a57"
+    },
+    {
+      "path": "controls/interface-callee.gobra",
+      "expectation": "must not be proved",
+      "not_proved": [
+        "controls.broken.give",
+        "controls.use"
+      ],
+      "sha256": "ccd46fc76c7660b093424f92c1cb76e6152fdc7a7439366b2cfc89996e46b30b"
+    }
+  ],
+  "typing": [
+    {
+      "path": "typing/predicates-foldability.gobra",
+      "sha256": "bc5a0d4e0bb292861a2e0a161d2eac00ab5f2863995df20477e64e6a6801c7b6",
+      "upstream_path": "src/test/resources/regressions/features/predicates/foldability.gobra",
+      "part": "predicates",
+      "type_errors": [
+        19,
+        21,
+        23,
+        28,
+        30,
+        32,
+        51,
+        68,
+        72,
+        74,
+        78
+      ]
+    },
+    {
+      "path": "typing/channels-channel-fail7.gobra",
+      "sha256": "d39b4385dbe5633b23cca3eba124d69588c8e033eba3b7e6a16c73f165db9f6c",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail7.gobra",
+      "part": "predicates",
+      "type_errors": [
+        8
+      ]
+    },
+    {
+      "path": "typing/channels-channel-fail8.gobra",
+      "sha256": "9d6e9c99f161861ec470164f608cf4f5dc5ee813cb028fbc32c11e23863f00ba",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail8.gobra",
+      "part": "predicates",
+      "type_errors": [
+        8
+      ]
+    },
+    {
+      "path": "typing/defunc-defunc-fail1.gobra",
+      "sha256": "f02b259b139cee90892fa23599623fbcfbf6c299b12f8930545e47cdbf806b02",
+      "upstream_path": "src/test/resources/regressions/features/defunc/defunc-fail1.gobra",
+      "part": "predicates",
+      "type_errors": [
+        14,
+        16,
+        27,
+        40,
+        42,
+        44,
+        46,
+        66
+      ]
+    },
+    {
+      "path": "typing/defunc-pred-construct-fail1.gobra",
+      "sha256": "b843f9cbc4e1902e2c21a2407666b96af6fd9978e40d68a501664a195838d67f",
+      "upstream_path": "src/test/resources/regressions/features/defunc/pred-construct-fail1.gobra",
+      "part": "predicates",
+      "type_errors": [
+        29
+      ]
+    },
+    {
+      "path": "typing/opaque-reveal-predicate-fail1.gobra",
+      "sha256": "9ca283ab4c9ce368b22243310b35668669e5bd25cdedb111098d09a31ff4b193",
+      "upstream_path": "src/test/resources/regressions/features/opaque/reveal-predicate-fail1.gobra",
+      "part": "predicates",
+      "type_errors": [
+        27
+      ]
+    },
+    {
+      "path": "typing/fractional_permissions-predicates-fail2.gobra",
+      "sha256": "499e5e326367c1425b501516a3de77203e697e35a90fe7a56503818edf322425",
+      "upstream_path": "src/test/resources/regressions/features/fractional_permissions/predicates/fail2.gobra",
+      "part": "predicates",
+      "type_errors": [
+        11,
+        15
+      ]
+    },
+    {
+      "path": "typing/issues-000114-1.gobra",
+      "sha256": "33666599d794027177fb6c43df1bfda2173e4564d847166c4a4837162df64428",
+      "upstream_path": "src/test/resources/regressions/issues/000114-1.gobra",
+      "part": "predicates",
+      "type_errors": [
+        16
+      ]
+    },
+    {
+      "path": "typing/issues-000176.gobra",
+      "sha256": "707387d33ead5099c833377c5d746d8461be8930d1da5b63baae23a20246a793",
+      "upstream_path": "src/test/resources/regressions/issues/000176.gobra",
+      "part": "predicates",
+      "type_errors": [
+        40,
+        43
+      ]
+    },
+    {
+      "path": "typing/assign-such-that-predicate-in-rhs.gobra",
+      "sha256": "5ce480b4736fd6f6753d2fb68ce8626c3454cf247bd81b4ccd2b5546a6196438",
+      "upstream_path": "src/test/resources/regressions/features/assign-such-that/predicate-in-rhs.gobra",
+      "part": "predicates",
+      "type_errors": [
+        13
+      ]
+    },
+    {
+      "path": "typing/predicates-predicates-simple1.gobra",
+      "sha256": "71da0c1e05ef55e71946bf24fc8181e0bdc6970618187dc35c7282ff2f6c37fd",
+      "upstream_path": "src/test/resources/regressions/features/predicates/predicates-simple1.gobra",
+      "part": "predicates",
+      "type_errors": []
+    },
+    {
+      "path": "typing/defunc-pred-expr-base1.gobra",
+      "sha256": "6737ea05226cc1e9417f758d7fc94893cd9b54ae4614983d5a1699b36a42be20",
+      "upstream_path": "src/test/resources/regressions/features/defunc/pred-expr-base1.gobra",
+      "part": "predicates",
+      "type_errors": []
+    },
+    {
+      "path": "typing/defunc-defunc1.gobra",
+      "sha256": "0aae094a0839a8f95b69bcdaac16da6acb67e4132143913aa12217806b75daff",
+      "upstream_path": "src/test/resources/regressions/features/defunc/defunc1.gobra",
+      "part": "predicates",
+      "type_errors": []
+    },
+    {
+      "path": "typing/issues-000489.gobra",
+      "sha256": "b490e63e712ccc013430cace088ba4e7b1499e4eba3af3cc15d0748cf2983806",
+      "upstream_path": "src/test/resources/regressions/issues/000489.gobra",
+      "part": "predicates",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail1.gobra",
+      "sha256": "cb9316d04d797cf46c717347bb37beb247a67f6d2b8411e0dee801a91416e006",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail1.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        21
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail2.gobra",
+      "sha256": "aa4a173f329405cf003f75df9fc0bc4437d81bbc44813a676ba3e051ea287a57",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail2.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        27,
+        31
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail3.gobra",
+      "sha256": "fd92689e9f33c2f12b7a1308224fa302ba7bafe983161c07726141bdc8508d78",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail3.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        23
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail4.gobra",
+      "sha256": "9194571e14c96c53b7970e4403b4441ed38bd0bcc458aaf55100fabe9335b9db",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail4.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        29
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail5.gobra",
+      "sha256": "a7805c1bfbb05bb1c5ea0e70d65b669b3d7e65ec7d9bebb48f49990b1e87fd75",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail5.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        7
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail6.gobra",
+      "sha256": "fba78e5fd08a4156beaa6115065f430b4301a7d30f9e016201af5cb9fc74c1ce",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail6.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        8
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces-fail7.gobra",
+      "sha256": "a8f660ee45eb2030c1b4b7e05fa74c3e10ac26e337b639bc180ffa17c3f095a5",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces-fail7.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        11,
+        13
+      ]
+    },
+    {
+      "path": "typing/interfaces-ghostnessOfImplementation-fail1.gobra",
+      "sha256": "820cec36d31cc9ee234a78d424374011c277c66901973edbcd55246ae4a280a5",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/ghostnessOfImplementation-fail1.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        37,
+        39,
+        41,
+        43
+      ]
+    },
+    {
+      "path": "typing/opaque-opaque-interface-fail1.gobra",
+      "sha256": "aef2483910597d3a571ab410290606467d22201c919797244e999a45a3a65d95",
+      "upstream_path": "src/test/resources/regressions/features/opaque/opaque-interface-fail1.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        14
+      ]
+    },
+    {
+      "path": "typing/issues-000506-2.gobra",
+      "sha256": "6fbb887574c255981375734bda2449261653be02b3b647c32b77153664545c8e",
+      "upstream_path": "src/test/resources/regressions/issues/000506-2.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        16
+      ]
+    },
+    {
+      "path": "typing/issues-001063-2.gobra",
+      "sha256": "06656afa4514b729298fcb3754bf689dfb41beade5b6c9b75189d64e8c6371b0",
+      "upstream_path": "src/test/resources/regressions/issues/001063-2.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        30,
+        33
+      ]
+    },
+    {
+      "path": "typing/issues-000866.gobra",
+      "sha256": "cc4c338008762006eab591ec50ad0e13c9da9d9304af3b2aecaa04103643e7af",
+      "upstream_path": "src/test/resources/regressions/issues/000866.gobra",
+      "part": "interfaces",
+      "type_errors": [
+        8
+      ]
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces1.gobra",
+      "sha256": "eeae0afb5edaace18b50f0eabdf5966573158a3ff7f20bcda05ef2ff07b589d2",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces1.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces2.gobra",
+      "sha256": "8ef4233dfc722901ba97e88886e72c4f17c262da5484278edfe266981081ed55",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces2.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces4.gobra",
+      "sha256": "4ad3cd6e9b32031db4799864d711f8442a0437e491d22505b5da5aae4253f9c8",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces4.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-embeddedInterfaces5.gobra",
+      "sha256": "756be0e45654d7a0644414586a4e14840c6de3a118b7c4231dc805c8d3c4066a",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces5.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-multipleInterfaces1.gobra",
+      "sha256": "9b856467b1725edc855b5e180096317ea5e88a1f6b10404d8d8a40219c097bba",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/multipleInterfaces1.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/interfaces-predicateWithInterfaceParam.gobra",
+      "sha256": "b1ed2cccf38789d7a40984a7ba20319993f02e3091f51ac769085d0d413b3672",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/predicateWithInterfaceParam.gobra",
+      "part": "interfaces",
+      "type_errors": []
+    },
+    {
+      "path": "typing/channels-channel-fail1.gobra",
+      "sha256": "91bb1ce85c88c28e4fe003c45e8c65ad33c6409439c0af3ec123e1490c4a0985",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail1.gobra",
+      "part": "channels",
+      "type_errors": [
+        10,
+        13,
+        17,
+        21
+      ]
+    },
+    {
+      "path": "typing/channels-channel-fail2.gobra",
+      "sha256": "0471ac041202db5ea1d3d69bac33b90f0961290bae385c11514a90eaf3a6bc10",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail2.gobra",
+      "part": "channels",
+      "type_errors": [
+        13,
+        33,
+        35
+      ]
+    },
+    {
+      "path": "typing/channels-channel-fail3.gobra",
+      "sha256": "eb46eb03f58433771a83af0b18d3c41b15d52951d62a3285305f9de428d2b57f",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail3.gobra",
+      "part": "channels",
+      "type_errors": [
+        9,
+        15,
+        17,
+        25,
+        27,
+        29,
+        32,
+        34,
+        36
+      ]
+    },
+    {
+      "path": "typing/channels-channel-fail4.gobra",
+      "sha256": "bfcf481bd5637a7578d870308d31ea7c8b17e61274ddf90b883c914e8cea8c39",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-fail4.gobra",
+      "part": "channels",
+      "type_errors": [
+        9,
+        17,
+        23,
+        32,
+        34
+      ]
+    },
+    {
+      "path": "typing/go_routines-go-routines-fail1.gobra",
+      "sha256": "e9c1e437bdf7f70ce3f987465f5e50126318961edb79248530a0f5153ba20f58",
+      "upstream_path": "src/test/resources/regressions/features/go_routines/go-routines-fail1.gobra",
+      "part": "channels",
+      "type_errors": [
+        8
+      ]
+    },
+    {
+      "path": "typing/channels-channel-simple1.gobra",
+      "sha256": "60cfc6a918a5fc1e1094fd8ac3a5e55a144b12048c27220bab0d0da375fd06a3",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-simple1.gobra",
+      "part": "channels",
+      "type_errors": []
+    },
+    {
+      "path": "typing/go_routines-go-routines1.gobra",
+      "sha256": "e5e5eb9fd7869392b7cd0061ad8e7545c3a340867e6c44fa584f9dbaaf6b495c",
+      "upstream_path": "src/test/resources/regressions/features/go_routines/go-routines1.gobra",
+      "part": "channels",
+      "type_errors": []
+    }
+  ],
+  "state": [
+    {
+      "path": "state/refute-refute-fail-01.gobra",
+      "sha256": "09bf76720e395519e2e3b145bf28ff887f2cc7dddfd9c0d4dc54746e2295399e",
+      "upstream_path": "src/test/resources/regressions/features/refute/refute-fail-01.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 8,
+          "error": "type_error"
+        },
+        {
+          "line": 14,
+          "error": "type_error"
+        },
+        {
+          "line": 23,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/refute-refute-fail-02.gobra",
+      "sha256": "26c6df03e0dac64dcf048af34842a7ceed2b61934981b130dc6239e7f3235b22",
+      "upstream_path": "src/test/resources/regressions/features/refute/refute-fail-02.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 8,
+          "error": "refute_error:refutation_true_error"
+        },
+        {
+          "line": 14,
+          "error": "refute_error:refutation_true_error"
+        },
+        {
+          "line": 20,
+          "error": "refute_error:refutation_true_error"
+        },
+        {
+          "line": 26,
+          "error": "refute_error:refutation_true_error"
+        },
+        {
+          "line": 39,
+          "error": "refute_error:refutation_true_error"
+        }
+      ]
+    },
+    {
+      "path": "state/refute-refute-simple-01.gobra",
+      "sha256": "e5d61f3748a17f01130a389542b5d23ef9b1bd7fc9a54200dc612541e7814214",
+      "upstream_path": "src/test/resources/regressions/features/refute/refute-simple-01.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "state/asserting-asserting-fail.gobra",
+      "sha256": "7aaea9a484fa179b6d5f375d23b462a73c92a9e240c86c539874a521f431c89d",
+      "upstream_path": "src/test/resources/regressions/features/asserting/asserting-fail.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 10,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "state/asserting-asserting-simple.gobra",
+      "sha256": "20d087c800db590dcaeeaee89d9357fd8d8780cdf3832bcbde1c64cae88daaad",
+      "upstream_path": "src/test/resources/regressions/features/asserting/asserting-simple.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "state/asserting-asserting-with-acc.gobra",
+      "sha256": "4c4fd0744b94f884017c4c952c7673c39eaa178d1d1e86505389e3dbcf600160",
+      "upstream_path": "src/test/resources/regressions/features/asserting/asserting-with-acc.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 31,
+          "error": "assignment_error:permission_error"
+        }
+      ]
+    },
+    {
+      "path": "state/asserting-asserting-purity.gobra",
+      "sha256": "048bb52821389d08d2639f186401f19268bf9011061e609e57a801110a723924",
+      "upstream_path": "src/test/resources/regressions/features/asserting/asserting-purity.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 14,
+          "error": "type_error"
+        },
+        {
+          "line": 20,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assume-assume-simple-01.gobra",
+      "sha256": "53cbfc4c167223f5246d52b70400eaf267f5708c4ae664c86d22339ee01b2711",
+      "upstream_path": "src/test/resources/regressions/features/assume/assume-simple-01.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 15,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-contra-empty-block.gobra",
+      "sha256": "f57f87dcbe54bede3a7784adb7ed5a94f2634d3a044ec2233abea4fe25899ecd",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-contra-empty-block.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 13,
+          "error": "assert_by_error:assert_by_contra_body_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-contra-fail-01.gobra",
+      "sha256": "fcc928b6a95f9fe4b92d23b7241a0027ea291e3521bc53419e116a840585910e",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-contra-fail-01.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 8,
+          "error": "assert_by_error:assert_by_contra_body_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-contra-fail-02.gobra",
+      "sha256": "b15ffce359884ce79b5025c6aa7812d0d5676da713d55a288e172c35a8a07c7d",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-contra-fail-02.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 8,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-contra-no-leak.gobra",
+      "sha256": "3c165f03badd48549a99202c9dede4c12c88683502b3227348c1e90c3509eae5",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-contra-no-leak.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 19,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-contra-simple-01.gobra",
+      "sha256": "b0d105fab11e287f529b9f16965c5a254ec3cb1aa4c1915023816e70c2f9723a",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-contra-simple-01.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 14,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-proof-empty-block.gobra",
+      "sha256": "ad73a468c256b49b9b3d8d6b3f99a6cc975422601ff61a89e82e8e2983b80dd5",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-proof-empty-block.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 12,
+          "error": "type_error"
+        },
+        {
+          "line": 17,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-proof-fail-01.gobra",
+      "sha256": "f6299213e690ec6aed5a5a9cf1b09226a42ebbe5a60825382b82098843b211d5",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-proof-fail-01.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 10,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-proof-fail-02.gobra",
+      "sha256": "33b6e76e64cdd6dd21e2cdaa049d4cf8eae2d7ab2ba396bc0cb39c64e32a6e23",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-proof-fail-02.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 8,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-proof-no-leak.gobra",
+      "sha256": "417831bc85f77de6cfd0b6ddcc2d4919527dbf3d8db4f8d7672a46f2c4a1ea2b",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-proof-no-leak.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 12,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/assertby-assertby-proof-simple-01.gobra",
+      "sha256": "f2bea4067a19c6569601d9ab49a3473891a72feb138d72ea616615a09cb7388f",
+      "upstream_path": "src/test/resources/regressions/features/assertby/assertby-proof-simple-01.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 9,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/labels-duplicate-labels.gobra",
+      "sha256": "1c9686fe19321ed2147026ff71a525b15a77dace42bb80b6e8b7b8a11c61c9f4",
+      "upstream_path": "src/test/resources/regressions/features/labels/duplicate-labels.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 8,
+          "error": "type_error"
+        },
+        {
+          "line": 10,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/labels-ghost-label.gobra",
+      "sha256": "45f6fece612af40615163d1280ecf84c718d687f75c3ed50ec758c0be483423a",
+      "upstream_path": "src/test/resources/regressions/features/labels/ghost-label.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 14,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "state/issues-000039.gobra",
+      "sha256": "601e3385c59fd97c7dc906e74488b76d780cb8f88c66f802d953568a77b306a2",
+      "upstream_path": "src/test/resources/regressions/issues/000039.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 43,
+          "error": "assert_error:permission_error"
+        }
+      ]
+    },
+    {
+      "path": "state/issues-000486.gobra",
+      "sha256": "39e47ffcc1af6049dca9226d5997fc5298d7e726312279df451610f2531e01b1",
+      "upstream_path": "src/test/resources/regressions/issues/000486.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "state/issues-000620-2.gobra",
+      "sha256": "859b59bf899bb03e3f8362c541ac242f708a6ec374d3d76de6f48b68d430eb73",
+      "upstream_path": "src/test/resources/regressions/issues/000620-2.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "state/issues-000620-3.gobra",
+      "sha256": "6dc42876be23e6ae5da785fbf53d715859e7c0a89b1509e8d5b0fd81f3078fbe",
+      "upstream_path": "src/test/resources/regressions/issues/000620-3.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "state/issues-001000.gobra",
+      "sha256": "6891b8d5bddc6ed2c8fc99bb4e1c50a49a518af1407fd23a65043d0e1a50a492",
+      "upstream_path": "src/test/resources/regressions/issues/001000.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 11,
+          "error": "type_error"
+        }
+      ]
+    }
+  ],
+  "closures": [
+    {
+      "path": "closures/closures-calldesc1.gobra",
+      "sha256": "78d7d45452ffee2eefc896e83b89eef7fd71068ee6507c4b7c77c01e5c83dd91",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-calldesc1.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-calldesc2.gobra",
+      "sha256": "7d57436e52bce8fd0af3ffc66e636fb8107b09cc61fa6f009ad9c853a183295f",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-calldesc2.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-calldesc3.gobra",
+      "sha256": "c14ac13a3483b2bd5be7ebb25947097b94f3cf51e86f7657e53a30a9be87e86e",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-calldesc3.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-calldesc4-map.gobra",
+      "sha256": "ba3f5a198c184a9673ddcbd9a7d37b8671473292d160f78d3d893d1e51558943",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-calldesc4-map.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-fail1-precondition.gobra",
+      "sha256": "ad1804d90133502037435f244f8d91f5b53cd7baaf6a157735a75b44d3c5418e",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail1-precondition.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 14,
+          "error": "precondition_error:assertion_error"
+        },
+        {
+          "line": 25,
+          "error": "precondition_error:assertion_error"
+        },
+        {
+          "line": 38,
+          "error": "precondition_error:assertion_error"
+        },
+        {
+          "line": 52,
+          "error": "precondition_error:assertion_error"
+        },
+        {
+          "line": 67,
+          "error": "precondition_error:permission_error"
+        },
+        {
+          "line": 83,
+          "error": "precondition_error:spec_not_implemented"
+        },
+        {
+          "line": 98,
+          "error": "precondition_error:spec_not_implemented"
+        },
+        {
+          "line": 112,
+          "error": "precondition_error:spec_not_implemented"
+        },
+        {
+          "line": 125,
+          "error": "precondition_error:spec_not_implemented"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-fail2-captured.gobra",
+      "sha256": "c265488ede0e4dd6af689e6a883d7e48c2be5846baf3ce1c48eb6ce5a319957b",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail2-captured.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 12,
+          "error": "type_error"
+        },
+        {
+          "line": 24,
+          "error": "type_error"
+        },
+        {
+          "line": 37,
+          "error": "type_error"
+        },
+        {
+          "line": 48,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-fail3-captured.gobra",
+      "sha256": "a498ffd998153d92610a3eba32bafa1fba26f131ee429bcf10d1a06e5895042b",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail3-captured.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 12,
+          "error": "assignment_error:permission_error"
+        },
+        {
+          "line": 21,
+          "error": "pure_function_not_well_defined:permission_error"
+        },
+        {
+          "line": 31,
+          "error": "contract_not_well_formed:permission_error"
+        },
+        {
+          "line": 42,
+          "error": "contract_not_well_formed:permission_error"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-fail4-ghost-args.gobra",
+      "sha256": "2fe2d74ce2a7dbfd49ec0aadfffbf74020408efff3b0dfcf4172b006de5ee531",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail4-ghost-args.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 22,
+          "error": "type_error"
+        },
+        {
+          "line": 31,
+          "error": "type_error"
+        },
+        {
+          "line": 40,
+          "error": "type_error"
+        },
+        {
+          "line": 49,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-fail5-proofs.gobra",
+      "sha256": "099fa968851a0d22ade77832fce30115376e2afbfc2befaf198ea0e6350e5729",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail5-proofs.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 21,
+          "error": "type_error"
+        },
+        {
+          "line": 33,
+          "error": "type_error"
+        },
+        {
+          "line": 48,
+          "error": "type_error"
+        },
+        {
+          "line": 68,
+          "error": "type_error"
+        },
+        {
+          "line": 89,
+          "error": "type_error"
+        },
+        {
+          "line": 107,
+          "error": "type_error"
+        },
+        {
+          "line": 121,
+          "error": "type_error"
+        },
+        {
+          "line": 136,
+          "error": "type_error"
+        },
+        {
+          "line": 158,
+          "error": "type_error"
+        },
+        {
+          "line": 179,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-fail6-proofs.gobra",
+      "sha256": "51e63c62d5655d8e0789d783ff32f9dca14fb43ebe3f32f894efeecc28d5dd38",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-fail6-proofs.gobra",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 20,
+          "error": "precondition_error"
+        },
+        {
+          "line": 32,
+          "error": "spec_implementation_post_error:assertion_error"
+        },
+        {
+          "line": 60,
+          "error": "precondition_error"
+        },
+        {
+          "line": 75,
+          "error": "assignment_error"
+        },
+        {
+          "line": 94,
+          "error": "precondition_error"
+        },
+        {
+          "line": 115,
+          "error": "precondition_error"
+        },
+        {
+          "line": 128,
+          "error": "spec_implementation_post_error:assertion_error"
+        },
+        {
+          "line": 151,
+          "error": "unfold_error:permission_error"
+        },
+        {
+          "line": 169,
+          "error": "spec_implementation_post_error:permission_error"
+        }
+      ]
+    },
+    {
+      "path": "closures/closures-proofs-withtermination.gobra",
+      "sha256": "0bf8f032c9af86745ae6dde35ab1529ae073eb175163b3416053766acbdb5434",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-proofs-withtermination.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-recursion1-simple.gobra",
+      "sha256": "d43c718866b4e91b7fe28eae4ab94a7308b7c782f901bb0a6f552bdd70b3e428",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-recursion1-simple.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-recursion2-mutual.gobra",
+      "sha256": "aeb50c5b598c8f7678dfdf165721e29bc0a2620eaf084188a8667e7e57bef845",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-recursion2-mutual.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-refine-interface.gobra",
+      "sha256": "1bcc9394eb36174ea409c993c35a3ac42107e13bf253144f9a6a3cae8ee7df5c",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-refine-interface.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-simple1.gobra",
+      "sha256": "ebc86251135e98bceb4f3e8d2d248c6bb1101b4c84a33d5fd5e1a4cfdc2131b0",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-simple1.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-simple2.gobra",
+      "sha256": "b7602f230b8d59493343479420f33a19e66b3c338778d580c3f81dfea678fbeb",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-simple2.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-simple3-pure.gobra",
+      "sha256": "52ade90e1852d26acd8d4bda73e8a19bf1438c7112ec56d102d50e1f6648c454",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-simple3-pure.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/closures-termination.gobra",
+      "sha256": "ec894a9d0763189ebf7fbf0d81165d9b1b39c12b7b1e145317158477fd6a8d4d",
+      "upstream_path": "src/test/resources/regressions/features/closures/closures-termination.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/issues-000713.gobra",
+      "sha256": "454658529283c28b97b31df8cd00c4c72fb297e6741dfbec1742afce8a7e43d8",
+      "upstream_path": "src/test/resources/regressions/issues/000713.gobra",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "closures/issues-001029-1.gobra",
+      "sha256": "1f9ee23ec5b1cde29acc2d93f57ba89fec4bc9ccf13ad19066f959155230dfbd",
+      "upstream_path": "src/test/resources/regressions/issues/001029-1.gobra",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 12,
+          "error": "type_error"
+        }
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "path": "interfaces/interfaces-boxAndUnbox1.gobra",
+      "sha256": "30d0fb7f568906721ef66c321b95c92e62a090c4de41ece1d6d2f9bbee357408",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/boxAndUnbox1.gobra",
+      "step": "values",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 21,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 40,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 54,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 74,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 82,
+          "error": "type_assertion_error:failed_type_assertion"
+        },
+        {
+          "line": 90,
+          "error": "type_assertion_error:failed_type_assertion"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/interfaces-comparable1.gobra",
+      "sha256": "3faf59a478bbff1ac92c30fa4d9500d16d6d363c46c207716eb46e11631db7a8",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/comparable1.gobra",
+      "step": "values",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 10,
+          "error": "comparison_error:incomparable_error"
+        },
+        {
+          "line": 31,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 45,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 59,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 73,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 85,
+          "error": "comparison_error:incomparable_error"
+        },
+        {
+          "line": 97,
+          "error": "comparison_error:incomparable_error"
+        },
+        {
+          "line": 111,
+          "error": "comparison_error:incomparable_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/interfaces-typeOf1.gobra",
+      "sha256": "d0e2b5cc525f66b02ef60153fddc5df607426dcf8e6363e63363d01b45a538f0",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/typeOf1.gobra",
+      "step": "values",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 21,
+          "error": "type_assertion_error:failed_type_assertion"
+        },
+        {
+          "line": 44,
+          "error": "type_assertion_error:failed_type_assertion"
+        },
+        {
+          "line": 65,
+          "error": "type_assertion_error:failed_type_assertion"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/interfaces-safeTypeAssertion1.gobra",
+      "sha256": "bd73d4bc3de11d814b0b02fc01ccce08a61f1148deb877751fb84239e937b317",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/safeTypeAssertion1.gobra",
+      "step": "values",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 23,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 35,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 51,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 73,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 90,
+          "error": "assert_error:assertion_error"
+        },
+        {
+          "line": 119,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/runes-type-equality.gobra",
+      "sha256": "17097734f52dbf35451a5485a4db5a0706bf5db354def0c32760993652a9e6b1",
+      "upstream_path": "src/test/resources/regressions/features/runes/type-equality.gobra",
+      "step": "values",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000134.gobra",
+      "sha256": "f8d2c946d428c5832ad8163d90ddafc24cd1bb20f30c85cab4f8b511b907c970",
+      "upstream_path": "src/test/resources/regressions/issues/000134.gobra",
+      "step": "values",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 14,
+          "error": "type_assertion_error:failed_type_assertion"
+        },
+        {
+          "line": 21,
+          "error": "type_assertion_error:failed_type_assertion"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/issues-000157-1.gobra",
+      "sha256": "1d83c4d4cd64b824f6ff1c2c9506b411bb99f3806b4a6ffe322cb9599ae6270f",
+      "upstream_path": "src/test/resources/regressions/issues/000157-1.gobra",
+      "step": "values",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000157-2.gobra",
+      "sha256": "f4cf5a388b8e2e69806084e304f5362b2c2af17bc42bc099e9c62b44d0a01345",
+      "upstream_path": "src/test/resources/regressions/issues/000157-2.gobra",
+      "step": "values",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000157-3.gobra",
+      "sha256": "a87dfc795451ac882f12dbc77c8ca20f20182b527590ad368085dd7ac22eca66",
+      "upstream_path": "src/test/resources/regressions/issues/000157-3.gobra",
+      "step": "values",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 11,
+          "error": "type_error"
+        },
+        {
+          "line": 13,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/issues-000236.gobra",
+      "sha256": "0b63c518f5fde3b85480177af3d55373a78dd77ce8b656692af8f1285048d504",
+      "upstream_path": "src/test/resources/regressions/issues/000236.gobra",
+      "step": "values",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000253.gobra",
+      "sha256": "fae476519d678946dcee042d7b9fa8ab468a78889dd986b2ab67976245f70a04",
+      "upstream_path": "src/test/resources/regressions/issues/000253.gobra",
+      "step": "values",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000836.gobra",
+      "sha256": "0385898f401e94f2224492f3aeb345e4ace901149416d5d790b13eb3747e25e6",
+      "upstream_path": "src/test/resources/regressions/issues/000836.gobra",
+      "step": "values",
+      "expected": "type-error",
+      "sites": [
+        {
+          "line": 9,
+          "error": "type_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/issues-000312.gobra",
+      "sha256": "64f556bf7750f90e47a63b8eace1d4b874c200331659ca3f45afdb1f834177fa",
+      "upstream_path": "src/test/resources/regressions/issues/000312.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000408.gobra",
+      "sha256": "6297c6d9f78d52f6a96b1ae22021d29095e51b93d97df256fc03f4c95362480e",
+      "upstream_path": "src/test/resources/regressions/issues/000408.gobra",
+      "step": "calls",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 20,
+          "error": "precondition_error:receiver_is_nil_error"
+        },
+        {
+          "line": 26,
+          "error": "precondition_error:receiver_is_nil_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/issues-000506-1.gobra",
+      "sha256": "b95f332a6aa428b00cc7fd97da8b4dbbb23bf390c4278b166b9ac75b4c6c405b",
+      "upstream_path": "src/test/resources/regressions/issues/000506-1.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-001063-1.gobra",
+      "sha256": "a13a0ca9aead785ecd1bec7227e15f72e4fe7036e06b74bcecbc3ef995244bbd",
+      "upstream_path": "src/test/resources/regressions/issues/001063-1.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/predicates-mpredicates-nil-receiver.gobra",
+      "sha256": "e054f3f202079f61d6fb25f7772c6f12de3dfab661461519f250e7ab3d18cf9d",
+      "upstream_path": "src/test/resources/regressions/features/predicates/mpredicates-nil-receiver.gobra",
+      "step": "calls",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 36,
+          "error": "fold_error:permission_error"
+        },
+        {
+          "line": 78,
+          "error": "precondition_error:permission_error"
+        },
+        {
+          "line": 86,
+          "error": "fold_error:permission_error"
+        },
+        {
+          "line": 100,
+          "error": "precondition_error:receiver_is_nil_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/globals-impl-shorthand-fail02.gobra",
+      "sha256": "c765ff5b086a8296985e99814e3cfb6a682a71efde32be3ae77686f83990af26",
+      "upstream_path": "src/test/resources/regressions/features/globals/impl-shorthand-fail02.gobra",
+      "step": "calls",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 15,
+          "error": "generated_implementation_proof:precondition_error"
+        }
+      ]
+    },
+    {
+      "path": "interfaces/globals-impl-shorthand-simple01.gobra",
+      "sha256": "6aef07b41c5d00d763542a786c1240292b832991713825cf28a705b3b4728cbe",
+      "upstream_path": "src/test/resources/regressions/features/globals/impl-shorthand-simple01.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/interfaces-embeddedInterfaces1.gobra",
+      "sha256": "eeae0afb5edaace18b50f0eabdf5966573158a3ff7f20bcda05ef2ff07b589d2",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces1.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/interfaces-embeddedInterfaces4.gobra",
+      "sha256": "4ad3cd6e9b32031db4799864d711f8442a0437e491d22505b5da5aae4253f9c8",
+      "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces4.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    }
+  ]
+}

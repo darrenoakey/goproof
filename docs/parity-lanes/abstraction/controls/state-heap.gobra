@@ -1,0 +1,51 @@
+package controls
+
+pred holds(x *int) {
+	acc(x)
+}
+
+requires holds(x)
+func exhaleKeepsWhatItTakes(x *int) {
+	exhale holds(x)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert holds(x)
+}
+
+func exhaleWithoutTheInstance(x *int) {
+	//:: ExpectedOutput(exhale_error:permission_error)
+	exhale holds(x)
+}
+
+func inhaleGivesTheInstance(x *int) {
+	inhale holds(x)
+	unfold holds(x)
+	*x = 1
+}
+
+requires holds(x)
+func refuteTakesNothing(x *int) {
+	refute holds(x) && false
+	unfold holds(x)
+}
+
+func refuteOfWhatIsNotHeld(x *int) {
+	refute holds(x)
+}
+
+requires holds(x)
+func assumeOfWhatIsHeldGivesNoMore(x *int) {
+	assume holds(x)
+	exhale holds(x)
+	//:: ExpectedOutput(exhale_error:permission_error)
+	exhale holds(x)
+}
+
+requires acc(x)
+func oldReadsTheHeapAtTheLabel(x *int) {
+	*x = 1
+	L:
+	*x = 2
+	assert old[L](*x) == 1 && *x == 2
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert old[L](*x) == 2
+}

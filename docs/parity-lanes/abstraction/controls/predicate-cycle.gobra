@@ -1,0 +1,14 @@
+package controls
+
+// Finding F37 of the review lane. The check of P uses f, and the contract of f
+// opens P, so each would justify the other. Neither may be proved.
+
+pred P(x *int) {
+	acc(x) && f(x) > 0
+}
+
+requires acc(x, 1/2)
+ensures unfolding P(x) in result > 0
+pure func f(x *int) (result int) {
+	return *x
+}

@@ -1,0 +1,28 @@
+package controls
+
+// The body of R uses a function that does not keep its contract. Nothing that
+// rests on R may be proved.
+
+ensures result > 0
+pure func wrong(n int) (result int) {
+	return 0
+}
+
+pred R(n int) {
+	wrong(n) > 0
+}
+
+pred S(n int) {
+	R(n) && unfolding R(n) in true
+}
+
+requires R(n)
+func opensR(n int) {
+	unfold R(n)
+	assert false
+}
+
+requires S(n)
+func opensS(n int) {
+	unfold S(n)
+}
