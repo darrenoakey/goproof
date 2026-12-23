@@ -9,11 +9,11 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 
 | | Severity | Where | State |
 |---|---|---|---|
-| P1 | **false proof** | heap: `acc(p)` of a struct without fields or an array of length 0 makes a cell | open |
-| P2 | wrong refutation, and **false proof** through `refute` | heap: a struct or an array in memory is one opaque cell | open |
-| P3 | wrong error id | heap: a store reads its operands before it sets the site | open |
-| P4 | build | heap: `token.Pos` and `token.Position` mixed in three places | open |
-| P5 | wrong error id | heap: a negative amount at an exhale is reported as `permission_error` | open |
+| P1 | **false proof** | heap: `acc(p)` of a struct without fields or an array of length 0 makes a cell | fixed in `c0159ff`, read |
+| P2 | wrong refutation, and **false proof** through `refute` | heap: a struct or an array in memory is one opaque cell | fixed in `c0159ff`, read |
+| P3 | wrong error id | heap: a store reads its operands before it sets the site | fixed in `c0159ff`, read |
+| P4 | build | heap: `token.Pos` and `token.Position` mixed in three places | fixed in `c0159ff`, read |
+| P5 | wrong error id | heap: a negative amount at an exhale is reported as `permission_error` | fixed in `c0159ff`, read |
 | P6 | **false proof** | flow: `ensures` of an outline is not checked by itself | fixed in `d507413`, read |
 | P7 | wrong refutation | flow: an outline in a function with `decreases _` | fixed in `d507413`, read |
 | P8 | low, nothing reaches it that I found | flow: results given to several variables skip the check of their form | fixed in `d507413`, read |
@@ -29,7 +29,13 @@ Read whole: `raw_heap_cells.go`, `raw_heap_lower.go`, `raw_heap_store.go`, `raw_
 `new(T)` and `&T{..}` as `Makes`. Not read: `raw_heap.go`, `raw_heap_scope.go` beyond a glance, the tests, and
 whether the types lane admits each program below.
 
-**From the proof side: not to be merged before P1 and P2.** One refusal closes both.
+**From the proof side, at `c0159ff`: cleared.** At `1bde824` it was not, because of P1 and P2.
+
+The fixes, read as the difference `1bde824..c0159ff` of `cells`, `lower` and `store`. A location of struct or array type has a sort of its own, and
+`heapCell` refuses it in inhale, exhale, `held`, read, write, `new(T)`, and each field of `&T{..}`; its address may still be taken. So the right
+program of P2 is undecided now, not refuted. A store sets its site first. `heapGained` and `heapTaken` give a negative amount its own reason, at the site of the
+clause. `heapStoreOf` and `unsupported` get a `token.Position`. New there: `+=`, `-=`, `++` and `--` through a location read the
+old value under its own demand before the write, for integers only, and a value of another sort than its cell is refused.
 
 ### P1. A cell where Gobra has none
 
@@ -285,4 +291,4 @@ much. *Fix:* a mark on `Function`, and a status or reason such as "contract only
 
 ## Unread at the end of this queue
 
-Heap after `1bde824`, with the fixes for P1 to P5. The parts of the solver and of the packages named above. All tests. No test file was added.
+The parts of the solver and of the packages named above. All tests. No test file was added.
