@@ -17,6 +17,9 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P6 | **false proof** | flow: `ensures` of an outline is not checked by itself | open |
 | P7 | wrong refutation | flow: an outline in a function with `decreases _` | open |
 | P8 | low, nothing reaches it that I found | flow: results given to several variables skip the check of their form | open |
+| P9 | build | solver: `feLowered{c}` in `raw_th_match.go` has too few values | open |
+| P10 | low | solver: a `match` without a default in an axiom of a domain | open |
+| P11 | parity, not confirmed | solver: native can prove facts about ranks that Gobra's triggers do not reach | note only |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -188,6 +191,63 @@ refuse a result whose form is not that of the variable.
   stands for a permission. `everyNodeTyped` refuses what has none. Declarations stay the same nodes, so `ends` finds cycles. Calls
   and allocations are lifted from left to right; behind `&&` and `||`, in conditions of loops and in cases they are refused.
 
-## 2 and 4. Not read yet
+## 2. Solver, `861552c`
 
-The solver (`solver/logic/data.go`, `solver/smt/data.go`, `F/raw_th_*`, sizes of sets and multisets) and packages on the shared path.
+Read whole: `solver/logic/data.go`, `replace.go`; `solver/smt/data.go`, `define.go`, `demand.go`, `quantify.go`, `infer.go`,
+`smt.go`, `closure.go`; `F/raw_th_adt.go`, `raw_th_match.go`, `raw_th_domain.go`, `raw_th_quantifier.go`. In part:
+`term.go` (identity of terms, `Fresh`), `boolean.go` (`Not`, `Ite`, `Eq`). Compared with
+`U/translator/encodings/adts/AdtEncoding.scala`. Not read:
+`logic/collection.go`, `value.go`, `evalcoll.go`, `replay.go`, `smt/model.go`, `simplex.go`, `product.go`, and all tests. An error in the
+replay or the model gives a wrong counterexample, and so can also let a `refute` succeed; no clearance here covers that.
+
+**From the proof side: may be merged once P9 compiles.** I found no false proof that a file can reach.
+
+### P9. `feLowered{c}`
+
+`raw_th_match.go`, `thMatchWrites`, writes `feLowered{c}`. The type has two fields on this lane and three on `lane/frontend`, so this does
+not compile. *Fix:* `feLowered{c: c}`, as in `raw_flow_outline.go`.
+
+### P10. A match without a default in an axiom
+
+`thAxioms` drops every point that the axiom records, "functions in an axiom are total". `thMatchValue` lets the last case stand for all
+others, because the point says that one fits. Without the point the axiom says more than was written:
+
+    type D domain {
+        func f(l T) int
+        axiom { forall l T :: f(l) == match l { case nil{}: 0 } }
+    }
+
+gives `f(l) == 0` for every `l`, `cons` too. What Gobra does with the `asserting` that it makes there I did not find out. *Fix:* refuse the
+axiom if evaluating it recorded a point. (An index out of range is refused already, since no site is set.)
+
+### P11. More than the triggers give
+
+Gobra has the rank axioms under the trigger `rank(C(..))` only (`AdtEncoding.scala`, `defsRankPerClause`). Native refutes any value that is
+a part of itself, also if no `len` is written: `assert l != cons{1, l}` is proved. It is true, but upstream may well
+report `assert_error`. I found no upstream file that shows it, and Gobra was not run. Nothing to change now.
+
+### Checked and right
+
+- *Datatypes.* Exactly one constructor for every value, equal applications have equal parts and the reverse, a value is made of its own fields: the axioms
+  of `AdtEncoding.scala`. A field of another constructor is unspecified. The default is one unknown value for each type.
+- *Rank.* Not negative, and lower for a direct part that is an ADT, not for one inside a sequence or a set: as upstream. `acyclic`
+  adds only instances of this, so a cycle is refuted by the ranks and not by decree.
+- *No value.* `Complete` refuses a datatype without a finite value before the search, where upstream's axioms contradict each other.
+- *Lemmas.* I went through each one in `define.go` and `demand.go`. All are true in every interpretation, for some value of their fresh constants. For
+  sizes: `|A u B| + |A n B| = |A| + |B|`; a union of multisets adds; `|x n y| + |x - y| = |x|` for both kinds; an inclusion
+  leaves nothing outside; a literal counts equal elements once in a set and each time in a multiset; the size is the sum over the elements known
+  to be present, or there is one more. Each is stated under the conditions that it needs.
+- *Instances.* An instance is always `not q or body`, so a wrong match or an inferred trigger can only lose proofs.
+- *A constant made in the body of a quantifier.* `isNew` compares with the counters taken before the bound variables were made. `thExpand`
+  replaces each new constant by what it names, also in triggers and in quantifiers inside, and refuses one without such a
+  meaning: a value read from the heap, a quotient, the result of a function with an `ensures`. A name cached before the quantifier
+  cannot mention a bound variable. The level in the names of variables excludes capture, and `Abstract` checks it again.
+- *Obligations of the body* are recorded for arbitrary values, under what the type and the left of `==>` say. No fact about a bound variable reaches the path.
+- *Match.* The first case that fits, bindings by field, `match_error` if none may fit: as `translatePatternMatch` and `translatePatternMatchExp`. In
+  a statement upstream asserts this after the bodies, native before; the error is the same. Jumps out of a case are refused.
+- *Domains.* Functions are uninterpreted, axioms hold everywhere and mention no constant of a path. Contradictory axioms are trusted, as upstream; the
+  entry then has no model, so native stays undecided.
+
+## 4. Not read yet
+
+Packages on the shared path. The flow lane calls `2173afa` in progress and will name a commit.
