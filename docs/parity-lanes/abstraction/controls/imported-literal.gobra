@@ -1,0 +1,17 @@
+package controls
+
+import "shadowed"
+
+// shadowed.Foo is a struct. That a type of this file has a predicate Foo does not make
+// shadowed.Foo{42} its constructor (Parser.scala:574-578).
+
+type Holder struct{}
+
+pred (h Holder) Foo() {
+	true
+}
+
+ensures res.x == 42
+func makeFoo() (res shadowed.Foo) {
+	return shadowed.Foo{42}
+}

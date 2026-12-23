@@ -464,7 +464,7 @@ func (l feLowered) callStatement(r *jumpRun, st ast.Stmt, s jumpState, next func
 		r.stop(r.fail(st.Pos(), "%d results for %d variables", len(types), len(names)))
 		return true
 	}
-	for i, id := range names {
+	for _, id := range names {
 		if id.Name == "_" {
 			continue
 		}

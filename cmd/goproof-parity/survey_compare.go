@@ -156,7 +156,12 @@ type nativeFunction struct {
 	Status   string `json:"status"`
 	Reason   string `json:"reason"`
 	Line     int    `json:"line"`
+	Imported bool   `json:"imported"`
 }
+
+// of reports whether f is a function of the verified file. File is a base name, which
+// an imported file may share.
+func (f nativeFunction) of(name string) bool { return !f.Imported && f.File == name }
 
 // comparison is the class of one file and why.
 type comparison struct {
@@ -230,9 +235,7 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 	if o.Exit == 0 {
 		own := 0
 		for _, f := range r.Functions {
-			// A file has its base name only, which an imported one may share. Whatever is
-			// contract-only is imported.
-			if f.File != name || f.Status == "contract-only" {
+			if !f.of(name) {
 				continue
 			}
 			if own++; f.Status != "proved" {
@@ -280,7 +283,7 @@ func refuted(name string, x expectation, r nativeReport, say func(class, cause, 
 		}
 	}
 	if i := slices.Index(used, false); i >= 0 {
-		open := slices.IndexFunc(r.Functions, func(f nativeFunction) bool { return f.File == name && f.Status == "undecided" })
+		open := slices.IndexFunc(r.Functions, func(f nativeFunction) bool { return f.of(name) && f.Status == "undecided" })
 		if verification && open >= 0 {
 			return say(classUndecided, "partly-decided", "%s is not found; function %s is undecided", x.Annotations[i], r.Functions[open].Function)
 		}
@@ -298,7 +301,7 @@ func refuted(name string, x expectation, r nativeReport, say func(class, cause, 
 func provedOver(name string, src []byte, x expectation, r nativeReport) (annotation, string, bool) {
 	lines := strings.Split(string(src), "\n")
 	for _, f := range r.Functions {
-		if f.Status != "proved" || f.File != name || f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "func") || !strings.Contains(lines[f.Line-1], f.Function) {
+		if f.Status != "proved" || !f.of(name) || f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "func") || !strings.Contains(lines[f.Line-1], f.Function) {
 			continue
 		}
 		end := f.Line

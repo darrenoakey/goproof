@@ -231,7 +231,9 @@ func (i *absInterface) missing(t *feType) string {
 }
 
 // absMemberOf finds a method or a predicate that a value of type t has when
-// its address is not known (nonAddressableMethodSet).
+// its address is not known (nonAddressableMethodSet, MemberResolution.scala:272-280).
+// Of two depths the smaller one wins, whatever has the member there
+// (AdvancedMemberSet.scala:28-37).
 func absMemberOf(c *feCheck, t *feType, name string) *feEntity {
 	if u := feUnder(t); u.Kind == "interface" {
 		return u.Itf.(*absInterface).member(name)
@@ -252,13 +254,33 @@ func absMemberOf(c *feCheck, t *feType, name string) *feEntity {
 		return nil
 	case n.fn.Recv == nil:
 		feOutside("a method of an embedded interface")
+	case len(path) != 0 && tyFromInside(c, t, name):
+		feOutside("a promoted method %s next to one of an embedded interface", name)
 	case len(path) != 0:
 		return n // upstream takes a promoted method whatever its receiver is
+	case tyGhostReceiver(n): // in the set of neither t nor *t (MemberResolution.scala:264-281)
+		return absNotOwn(c, t, name)
 	}
 	if _, needs := feUnparen(n.fn.Recv.List[0].Type).(*ast.StarExpr); needs && !pointer {
-		return nil
+		return absNotOwn(c, t, name)
 	}
 	return n
+}
+
+// absNotOwn is absMemberOf for a t whose own method of this name is not in the set. A
+// promoted one is then, and c.method does not show it.
+func absNotOwn(c *feCheck, t *feType, name string) *feEntity {
+	if u := tyStep(t); u != nil {
+		for _, f := range u.Fields {
+			if f.Embedded && c.member(f.Type, name) != nil {
+				feOutside("a promoted method %s behind one of %s that needs another receiver", name, t)
+			}
+		}
+	}
+	if tyFromInside(c, t, name) {
+		feOutside("a member %s of an embedded field behind one of %s that needs another receiver", name, t)
+	}
+	return nil
 }
 
 // absEmbeds reports whether an embedded field may give t a member that is not looked

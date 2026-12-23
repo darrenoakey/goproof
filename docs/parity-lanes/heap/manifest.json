@@ -1053,6 +1053,21 @@
     "copied": 20
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-ghost-pointer",
+   "path": "controls/ghost-pointer.gobra",
+   "sha256": "e54067448fe7efcc41d78e7f490fbcc6b252eb803fc43e78cb769e75085aa959",
+   "rule": "a ghost pointer is a reference as any other",
+   "expected": "the asserts at lines 17 and 20 PROVED; the assert at line 21 REFUTED: assert_error:assertion_error; the write at line 27 FAILS: assignment_error:permission_error",
+   "catches": "a second kind of cell for ghost memory",
+   "sites": {
+    "new": 17,
+    "field": 20,
+    "old": 21,
+    "half": 27
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }
  ],
  "inventory_cross_check": {

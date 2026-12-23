@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"go/parser"
 	"go/token"
 	"os"
 	"path/filepath"
@@ -58,5 +60,83 @@ func TestAbsTypingAsAnnotated(t *testing.T) {
 				t.Errorf("type errors on lines %v, want %v: %v", got, r.Errors, c.issues)
 			}
 		})
+	}
+}
+
+// The files in which q.P{..} is a constructor or a literal have no type error, also
+// when predicates may be imported. They may be refused.
+func TestAbsImportedConstructors(t *testing.T) {
+	const flow = "../../../docs/parity-lanes/flow/reference/features/defunc"
+	had, set := flowImportable["pred"]
+	flowImportable["pred"] = true
+	defer func() {
+		if flowImportable["pred"] = had; !set {
+			delete(flowImportable, "pred")
+		}
+	}()
+	for _, path := range []string{
+		filepath.Join(flow, "import-preds.gobra"),
+		filepath.Join(flow, "import-preds-shadowed.gobra"),
+		filepath.Join(flow, "import-preds-shadowed-mpred.gobra"),
+		"../../../docs/parity-lanes/abstraction/controls/imported-literal.gobra",
+	} {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = LoadGobraPackage([]PackageSource{{Name: filepath.Base(path), Src: src}}, PackageOptions{Include: []string{filepath.Join(flow, "includes")}})
+			var typed *RawTypeErrors
+			if errors.As(err, &typed) {
+				t.Fatalf("type errors: %v", err)
+			}
+			t.Logf("%v", err)
+		})
+	}
+}
+
+// Two trees are the same or not, and a kind of node that has no rule leaves it open.
+func TestAbsSameTree(t *testing.T) {
+	for _, r := range []struct {
+		a, b        string
+		same, known bool
+	}{
+		{"c", "c", true, true},
+		{"c", "d", false, true},
+		{"c", "(c)", true, true},
+		{"a.f", "a.f", true, true},
+		{"a.f", "b.f", false, true},
+		{"a.f", "a", false, true},
+		{"S{10}.f", "S{10}.f", true, true},
+		{"S{10}.f", "S{11}.f", false, true},
+		{"S{10}.f", "T{10}.f", false, true},
+		{"S{10}.f", "S{10, 11}.f", false, true},
+		{"S{x: 10}.f", "S{10}.f", false, true},
+		{"S{x: 10}.f", "S{y: 10}.f", false, true},
+		{"S{}.f", "S{}.f", true, true},
+		{"(&S{-1}).f", "(&S{-1}).f", true, true},
+		{"(&S{-1}).f", "S{-1}.f", false, true},
+		{"S{10}.f", "S{0xa}.f", false, false}, // Gobra keeps the base
+		{"S{10}.f", "S{0xb}.f", false, true},
+		{"S{'a'}.f", "S{97}.f", false, false},
+		{`S{"a"}.f`, `S{"b"}.f`, false, true},
+		{`S{"a"}.f`, "S{`a`}.f", false, false},
+		{"S{1.5}.f", "S{1.50}.f", false, false},
+		{"S{1.5}.f", "S{1}.f", false, true},
+		{"g(1).f", "g(1).f", false, false},
+		{"g(1).f", "g(1).h", false, true},
+		{"g(1).f", "a.f", false, false},
+	} {
+		a, err := parser.ParseExpr(r.a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := parser.ParseExpr(r.b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if same, known := absSameTree(a, b); same != r.same || known != r.known {
+			t.Errorf("%s and %s: same %v, known %v", r.a, r.b, same, known)
+		}
 	}
 }

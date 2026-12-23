@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"slices"
+	"strconv"
 )
 
 // Typing of function literals, calls with a specification, c implements f, and
@@ -380,7 +381,7 @@ func absClosureProof(c *feCheck, sc *feScope, st ast.Stmt) {
 		field("result", t, f, id)
 	})
 	ok := c.block(inner, body, true)
-	hidden := absShadowed(c, closure)
+	own := c.env.names
 	c.close()
 	c.locals[sc.fn] = append(c.locals[sc.fn], c.locals[decl]...)
 	delete(c.locals, decl)
@@ -388,9 +389,10 @@ func absClosureProof(c *feCheck, sc *feScope, st ast.Stmt) {
 		return
 	}
 
+	unsure := false // some call has a base that cannot be compared with the closure
 	isCall := func(e ast.Expr) bool {
 		call, ok := absCallIn(e)
-		if !ok || len(call.Args) != len(params) || !absSameName(call.Fun, closure) {
+		if !ok || len(call.Args) != len(params) {
 			return false
 		}
 		for i, a := range call.Args {
@@ -398,13 +400,24 @@ func absClosureProof(c *feCheck, sc *feScope, st ast.Stmt) {
 				return false
 			}
 		}
-		return true
+		same, known := absSameTree(call.Fun, closure)
+		unsure = unsure || !known
+		return same
 	}
-	if _, plain := feUnparen(closure).(*ast.Ident); !plain {
-		if _, dot := feUnparen(closure).(*ast.SelectorExpr); !dot {
-			c.refuse(closure.Pos(), "a proof about this expression")
-			return
-		}
+	switch feUnparen(closure).(type) {
+	case *ast.Ident, *ast.SelectorExpr:
+	default:
+		c.refuse(closure.Pos(), "a proof about this expression")
+		return
+	}
+	if _, known := absSameTree(closure, closure); !known {
+		c.refuse(closure.Pos(), "a proof about this expression")
+		return
+	}
+	hidden, sure := absHidden(c, closure, own)
+	if !sure {
+		c.refuse(closure.Pos(), "a proof with a predeclared name that the specified function uses for an argument or result")
+		return
 	}
 	first := absFirstCall(c, x)
 	switch {
@@ -419,13 +432,18 @@ func absClosureProof(c *feCheck, sc *feScope, st ast.Stmt) {
 			c.report(body.Pos(), "the body of a pure proof is a single return")
 		case !c.pure(e, true):
 			c.report(e.Pos(), "expected a pure expression without permissions")
-		case !absPureShape(e, isCall):
+		case absPureShape(e, isCall):
+		case unsure:
+			c.refuse(e.Pos(), "a proof with a call of this expression")
+		default:
 			c.report(e.Pos(), "invalid return expression of an implementation proof")
 		}
 	default:
 		shape, known := absBodyShape(body, results, count, isCall)
 		if !known {
 			c.refuse(body.Pos(), "an empty block in a proof")
+		} else if !shape && unsure {
+			c.refuse(body.Pos(), "a proof with a call of this expression")
 		} else if !shape {
 			c.report(body.Pos(), "invalid body of an implementation proof")
 		}
@@ -446,42 +464,132 @@ func absClosureProof(c *feCheck, sc *feScope, st ast.Stmt) {
 	s.closureProofs = append(s.closureProofs, absClosureCheck{spec, first})
 }
 
-// absShadowed is a name in the closure that means something else in the proof.
-func absShadowed(c *feCheck, closure ast.Expr) (out *ast.Ident) {
+// absHidden is a name in the closure that means something else in the proof: own has
+// the names of the arguments and results there. As upstream, every identifier in the
+// closure counts that has a meaning outside, also one that names a field or a method
+// (StmtTyping.scala:416-431, tryLookupAt). known is false if that meaning is a
+// predeclared one that is not modelled. Call it when the scope of the proof is closed.
+func absHidden(c *feCheck, closure ast.Expr, own map[string]*feEntity) (out *ast.Ident, known bool) {
+	known = true
 	c.f.feWalk(closure, func(m ast.Node) bool {
-		if sel, ok := m.(*ast.SelectorExpr); ok {
-			out = absShadowed(c, sel.X)
-			return false
+		id, ok := m.(*ast.Ident)
+		if !ok || out != nil || own[id.Name] == nil {
+			return true
 		}
-		if id, ok := m.(*ast.Ident); ok && out == nil && c.env.names[id.Name] != nil {
+		if c.lookup(id.Name) != nil || len(c.qualifier(id)) != 0 {
 			out = id
+		} else if feForeign[id.Name] {
+			known = false
 		}
-		return out == nil
+		return true
 	})
-	return out
+	return out, known || out != nil
 }
 
-// absCallIn is the call in c(a) and in c(a) as f.
+// absCallIn is the call in c(a), in c(a) as f and in reveal c(a): upstream has one node
+// for all of them, and looks at its base and arguments only (StmtTyping.scala:401).
 func absCallIn(e ast.Expr) (*ast.CallExpr, bool) {
 	e = feUnparen(e)
-	if f, ok := e.(*feForm); ok && f.Op == "as" {
-		e = f.Args[0]
+	for {
+		f, ok := e.(*feForm)
+		if !ok || f.Op != "as" && f.Op != "reveal" {
+			break
+		}
+		e = feUnparen(f.Args[0])
 	}
 	call, ok := e.(*ast.CallExpr)
 	return call, ok && !call.Ellipsis.IsValid()
 }
 
-// absSameName compares two names, or two selections from names.
-func absSameName(a, b ast.Expr) bool {
-	switch a := feUnparen(a).(type) {
+// absSameTree compares two expressions as upstream compares them, by their trees and not
+// by what they mean: S{1} differs from S{x: 1}. known is false if a part has a kind that
+// is not listed here.
+func absSameTree(a, b ast.Expr) (same, known bool) {
+	a, b = feUnparen(a), feUnparen(b)
+	if a == nil || b == nil {
+		return a == b, true
+	}
+	if !absTreeKind(a) || !absTreeKind(b) {
+		return false, false
+	}
+	switch a := a.(type) {
 	case *ast.Ident:
-		b, ok := feUnparen(b).(*ast.Ident)
-		return ok && a.Name == b.Name
+		b, ok := b.(*ast.Ident)
+		return ok && a.Name == b.Name, true
+	case *ast.BasicLit:
+		b, ok := b.(*ast.BasicLit)
+		if !ok {
+			return false, true
+		}
+		return absSameLiteral(a, b)
 	case *ast.SelectorExpr:
-		b, ok := feUnparen(b).(*ast.SelectorExpr)
-		return ok && a.Sel.Name == b.Sel.Name && absSameName(a.X, b.X)
+		if b, ok := b.(*ast.SelectorExpr); ok && a.Sel.Name == b.Sel.Name {
+			return absSameTree(a.X, b.X)
+		}
+	case *ast.StarExpr:
+		if b, ok := b.(*ast.StarExpr); ok {
+			return absSameTree(a.X, b.X)
+		}
+	case *ast.UnaryExpr:
+		if b, ok := b.(*ast.UnaryExpr); ok && a.Op == b.Op {
+			return absSameTree(a.X, b.X)
+		}
+	case *ast.KeyValueExpr:
+		if b, ok := b.(*ast.KeyValueExpr); ok {
+			return absSameTrees([]ast.Expr{a.Key, a.Value}, []ast.Expr{b.Key, b.Value})
+		}
+	case *ast.CompositeLit:
+		if b, ok := b.(*ast.CompositeLit); ok {
+			return absSameTrees(append([]ast.Expr{a.Type}, a.Elts...), append([]ast.Expr{b.Type}, b.Elts...))
+		}
+	}
+	return false, true
+}
+
+// absSameTrees compares two lists. One part that differs is enough, whatever is not
+// known of the others.
+func absSameTrees(as, bs []ast.Expr) (same, known bool) {
+	if len(as) != len(bs) {
+		return false, true
+	}
+	known = true
+	for i := range as {
+		is, sure := absSameTree(as[i], bs[i])
+		if sure && !is {
+			return false, true
+		}
+		known = known && sure
+	}
+	return known, known
+}
+
+// absTreeKind reports whether absSameTree compares this kind of node.
+func absTreeKind(e ast.Expr) bool {
+	switch e.(type) {
+	case *ast.Ident, *ast.BasicLit, *ast.SelectorExpr, *ast.StarExpr, *ast.UnaryExpr, *ast.KeyValueExpr, *ast.CompositeLit:
+		return true
 	}
 	return false
+}
+
+// absSameLiteral compares two literals. Upstream keeps the value, and of an integer the
+// base too (Ast.scala:423), so two ways to write one value are left open.
+func absSameLiteral(a, b *ast.BasicLit) (same, known bool) {
+	if a.Kind == b.Kind && a.Value == b.Value {
+		return true, true
+	}
+	if x, y := feLiteralInt(a), feLiteralInt(b); x != nil && y != nil {
+		return false, x.Cmp(y) != 0
+	}
+	if a.Kind != b.Kind {
+		return false, true
+	}
+	if a.Kind != token.STRING {
+		return false, false
+	}
+	x, errX := strconv.Unquote(a.Value)
+	y, errY := strconv.Unquote(b.Value)
+	return false, errX == nil && errY == nil && x != y
 }
 
 // absFirstCall is closureImplProofCallAttr: the first call in the proof, in the

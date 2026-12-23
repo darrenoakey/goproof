@@ -54,7 +54,8 @@ type packageFunction struct {
 	Function  string      `json:"function"`
 	Package   string      `json:"package"`
 	File      string      `json:"file"`
-	Status    string      `json:"status"` // proved | contract-only | refuted | undecided
+	Status    string      `json:"status"`             // proved | contract-only | refuted | undecided
+	Imported  bool        `json:"imported,omitempty"` // of an imported package; File is a base name and does not tell
 	Reason    string      `json:"reason"`
 	Line      int         `json:"line"`
 	Column    int         `json:"column"`
@@ -301,7 +302,7 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		if i := strings.IndexByte(o.Name, '.'); i >= 0 {
 			pkg, name = o.Name[:i], o.Name[i+1:]
 		}
-		rep.Functions = append(rep.Functions, packageFunction{Function: name, Package: pkg, File: filepath.Base(o.Position.Filename), Status: "undecided", Reason: "outside the package fragment: " + o.Reason, Line: o.Position.Line, Column: o.Position.Column})
+		rep.Functions = append(rep.Functions, packageFunction{Function: name, Package: pkg, File: filepath.Base(o.Position.Filename), Imported: o.Imported, Status: "undecided", Reason: "outside the package fragment: " + o.Reason, Line: o.Position.Line, Column: o.Position.Column})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
@@ -312,7 +313,7 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		if i := strings.IndexByte(f.Name, '.'); i >= 0 {
 			pkg, name = f.Name[:i], f.Name[i+1:]
 		}
-		r := packageFunction{Function: name, Package: pkg, File: file, Status: "undecided", Reason: out.Reason, Line: out.Position.Line, Column: out.Position.Column, BlockedBy: out.BlockedBy, ModelKind: out.AbstractModelKind}
+		r := packageFunction{Function: name, Package: pkg, File: file, Imported: f.Imported, Status: "undecided", Reason: out.Reason, Line: out.Position.Line, Column: out.Position.Column, BlockedBy: out.BlockedBy, ModelKind: out.AbstractModelKind}
 		for _, x := range append(out.Parameters[:len(out.Parameters):len(out.Parameters)], out.AbstractModel...) {
 			r.Model = append(r.Model, Parameter{Name: x.Name, Value: x.Value})
 		}
@@ -326,7 +327,7 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		switch {
 		case out.Status == "proved" && f.ContractOnly:
 			r.Status = "contract-only"
-			r.Reason = "nothing calls it: its contract was checked, its body was not"
+			r.Reason = "no checked body calls it: its contract was checked, its body was not"
 		case out.Status == "proved":
 			r.Status = "proved"
 			if ours {

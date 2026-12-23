@@ -60,6 +60,23 @@ side, `Several` and `Through`. Both hooks are connected.
   (`go_routines/go-routines1:96`), runs before the statement. The rewriting leaves it
   where it is, and the function is refused.
 
+## 2e. The parameters of a function literal (review T65)
+
+- **Frontend, `holds` in `raw_fe_ghost.go`.** `x := func f(s seq[int]) {}` in actual code is
+  a `type_error` at `s` (`GhostWellDef.scala:206`), and passes here unless the body has a
+  `return` with a value. In the case for `func`, after `lit := ..`:
+
+  ```go
+  if !s.within[e] {
+      ok = s.signatureHolds(&ast.FuncDecl{Name: ast.NewIdent("(literal)"), Type: lit.typ}) && ok
+      return s.statement(lit.body) && ok
+  }
+  ```
+
+  `signatureHolds` runs once for each `fn.Type`, and the declaration that `absLiteral`
+  makes has the same one, so a `return` does not report it again. In ghost code any type
+  may stand there, so the loop over the lists stays for that case.
+
 ## 3. Integrator
 
 ### Open: labels, and what a refute counts

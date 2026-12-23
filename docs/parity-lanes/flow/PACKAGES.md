@@ -56,7 +56,7 @@ fails even if nobody calls it, and so does a wrong *pure* function, whose body i
 other imported one, and the package counts as proved only if all of these are.
 
 A function of which only the contract is checked has `Function.ContractOnly`. The report gives it the status `contract-only` in
-place of `proved`; one that fails is `refuted` or `undecided`, as others are.
+place of `proved`, and every function of an import has `imported`; one that fails is `refuted` or `undecided`, as others are.
 
 Members of imported packages other than functions, methods, constants and types are refused
 until their lane sets `feTyping.Imported[op]`: its `c.data` is that of one package.

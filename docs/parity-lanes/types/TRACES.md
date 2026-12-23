@@ -259,3 +259,18 @@ package of several files (`bounded`).
 | `g.N()`, `g gpointer[S]`, `N` of `*S` and of an embedded interface | the method of `*S` is not in the set, the interface's is | refused |
 | `s.f`, `s.I`, `s.missing` with `S{I; Foo}` | `I` has no such member | typed, typed, an error at the name |
 | `issues/001053-1.gobra:20` | refused already for its import | undecided |
+
+## Assign such that (`raw_ty_suchthat.go`)
+
+`own/suchthat.gobra` and the 16 upstream files were committed before the code. Read, not run.
+Upstream is `AssertionEncoding.scala:133-157`: assert that a value exists, then inhale the condition.
+
+| File or input | Path through the code | Result |
+|---|---|---|
+| `set-elem`, `assumes-cond` | goal `exists e :: e elem s` from `len(s) > 0`; then `e elem s` is known | agree if the solver finds the element |
+| `after-use` | the goal is `true`; `x` is any integer afterwards | agrees |
+| `witness-fail:8` | `exists x :: x > 0 && x < 0` | `assign_such_that_error:assign_such_that_no_witness_error` |
+| `witness-nonzero:15` | the condition does not contradict anything | `assert_error:assertion_error` |
+| `a[i] == a[0]` without bounds | the index is asked for every `i`; Gobra reports any failure in that assert as a missing witness | the same id |
+| a choice in a loop | the variable leaves scope with the block, and the next round makes a new one; what is assigned from it is in the names that the loop forgets | nothing is kept |
+| the 11 files with a type or parser error | the core had their rules already | unchanged |

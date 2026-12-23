@@ -8,7 +8,9 @@ Go's, the statement is refused.
 
 **Calls in expressions** run first, from left to right, arguments before the call; the
 expression uses their results. `&&` and `||` run the right one only if needed (`D:2802`). A call there,
-or in the condition of a loop, is refused.
+or in the condition of a loop, is refused. Go orders the calls but not
+a division beside one: in `g(z) + 10 / z` or `m[g(z)][10 / z]` it may divide first and panic, where Gobra runs `g` first and
+may use its `ensures` for `z != 0`. The verdict here is Gobra's.
 
 **`v, ok := e`** (`D:2078-2130`) for `m[k]` of a map or a dictionary, `<-c` and `x.(T)`: both values are computed, then assigned from left to
 right; a key that is not there or a wrong type gives the zero value. Calls in the operands run before, from left to right.

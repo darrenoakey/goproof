@@ -95,6 +95,8 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 		// NotRefuted those that may be undecided, but not refuted.
 		NotProved  []string `json:"not_proved"`
 		NotRefuted []string `json:"not_refuted"`
+		// Include has directories for imports, from absDir.
+		Include []string `json:"include"`
 	}
 	var m struct{ Cases, Controls []row }
 	if err := json.Unmarshal(b, &m); err != nil {
@@ -120,8 +122,12 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 				return // pinned for a later slice
 			}
 			if len(r.NotProved)+len(r.NotRefuted) != 0 {
-				absNever(t, path, src, r.NotProved, "proved")
-				absNever(t, path, src, r.NotRefuted, "counterexample", "abstract-counterexample")
+				include := []string{filepath.Dir(path)}
+				for _, d := range r.Include {
+					include = append(include, filepath.Join(absDir, d))
+				}
+				absNever(t, path, src, include, r.NotProved, "proved")
+				absNever(t, path, src, include, r.NotRefuted, "counterexample", "abstract-counterexample")
 				return
 			}
 			want := absExpected(string(src), filepath.Base(path))
@@ -142,9 +148,9 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 
 // absNever checks that no function of the list has one of the verdicts. A file that
 // is refused as a whole has none; one with a type error is not what the list is for.
-func absNever(t *testing.T, path string, src []byte, names []string, verdicts ...string) {
+func absNever(t *testing.T, path string, src []byte, include, names []string, verdicts ...string) {
 	t.Helper()
-	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: filepath.Base(path), Src: src}}, front.PackageOptions{Include: []string{filepath.Dir(path)}})
+	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: filepath.Base(path), Src: src}}, front.PackageOptions{Include: include})
 	var typed *front.RawTypeErrors
 	if errors.As(err, &typed) {
 		t.Fatalf("type errors: %v", err)

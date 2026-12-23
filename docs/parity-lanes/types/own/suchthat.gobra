@@ -1,0 +1,83 @@
+package suchthat
+
+func onlyTheCondition() {
+	var x int :| x > 3
+	assert x > 3
+	assert x != 4 // wrong: 4 fits as well as any other value
+}
+
+func dependsOnOthers(n int) {
+	var x int :| x > n && x < n + 2
+	assert x == n + 1
+}
+
+func noneFits(n int) {
+	var x int :| x > n && x < n + 1 // wrong: there is no such value
+}
+
+requires n > 0
+func onlySometimes(n int) {
+	var x int :| 0 < x && x < n // wrong: there is none for n == 1
+	assert n > 1
+}
+
+func twice() {
+	var x int :| x > 0
+	var y int :| y > 0
+	assert x == y // wrong: they are two choices
+}
+
+func hiding(n int) {
+	if n > 0 {
+		var n int :| n < 0
+		assert n < 0
+	}
+	assert n >= 0 // wrong: the inner n was chosen, not this one
+}
+
+func inALoop() {
+	ghost var last int = 1
+	invariant last > 0
+	for i := 0; i < 3; i++ {
+		var x int :| x > last
+		ghost last = x
+	}
+	assert last > 0
+	assert last == 1 // wrong: the loop writes last
+}
+
+func eachTimeAnother() {
+	ghost var first int = 0
+	ghost var second int = 0
+	invariant 0 <= i && (i >= 1 ==> first > 0) && (i >= 2 ==> second > 0)
+	for i := 0; i < 2; i++ {
+		var x int :| x > 0
+		if i == 0 {
+			ghost first = x
+		} else {
+			ghost second = x
+		}
+	}
+	assert first > 0
+	assert first == second // wrong: each round chooses anew
+}
+
+func hasNoValueEverywhere(a [4]int) {
+	var i int :| a[i] == a[0] // wrong: the condition has no value for i == 4
+}
+
+func hasAValue(a [4]int) {
+	var i int :| 0 <= i && i < 4 && a[i] == a[0]
+	assert a[i] == a[0]
+}
+
+func aBool(b bool) {
+	var c bool :| c != b
+	assert c == !b
+}
+
+func neverReached(n int) {
+	if n > 0 && n < 0 {
+		var x int :| x != x
+	}
+}

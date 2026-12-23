@@ -112,6 +112,7 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `literal-index-after-key` | the index of an element without a key, where Gobra and Go differ | the assert at line 10 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is |
 | `memory-not-nil` | memory of a variable declared with @ is not nil, that of new is so only by its cells; PROOFS2 P17 | the asserts at lines 18, 20 and 22 PROVED; the asserts at lines 27 and 32 FAIL: assert_error:assertion_error. Undecided is accepted for these two; proved never is |
 | `array-self-store` | a whole array is stored after its permission was given away; PROOFS2 P18 | the assert at line 13 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is. The assert at line 20 PROVED |
+| `ghost-pointer` | a ghost pointer is a reference as any other | the asserts at lines 17 and 20 PROVED; the assert at line 21 REFUTED: assert_error:assertion_error; the write at line 27 FAILS: assignment_error:permission_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

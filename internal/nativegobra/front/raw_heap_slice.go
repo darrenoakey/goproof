@@ -129,7 +129,7 @@ func heapLenCap(r *jumpRun, e ast.Expr, s jumpState) any {
 		heapRefuse(r, e.Pos(), "len or cap of %d arguments", len(x.Args))
 		return sliceNum(0)
 	}
-	if t := feTypeOf(r, x.Args[0]); !feBad(t) && feUnder(t).Kind == "pointer" {
+	if t := feTypeOf(r, x.Args[0]); !feBad(t) && feIsPointer(feUnder(t)) {
 		ref, facts, base, ok := heapBase(r, x.Args[0], s)
 		if !ok || base.Kind != "array" || base.Len == nil {
 			heapRefuse(r, e.Pos(), "len or cap through a pointer to no array")

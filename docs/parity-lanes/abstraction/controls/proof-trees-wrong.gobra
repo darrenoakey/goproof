@@ -1,0 +1,91 @@
+package controls
+
+// Every proof here has a type error in Gobra, see proof-trees.gobra.
+
+type S struct {
+	x int
+}
+
+type T struct {
+	x int
+}
+
+ensures r == n + s.x
+pure func (s S) f(n int) (r int) {
+	return n + s.x
+}
+
+ensures r == n + t.x
+pure func (t T) f(n int) (r int) {
+	return n + t.x
+}
+
+ghost
+ensures r >= n
+pure func atLeast(n int) (r int)
+
+ghost
+ensures r >= y
+pure func named(y int) (r int)
+
+ghost
+ensures r >= x
+pure func withTheNameOfAField(x int) (r int)
+
+ghost
+ensures r >= f
+pure func withTheNameOfAMethod(f int) (r int)
+
+func y() {
+}
+
+func x() {
+}
+
+func f() {
+}
+
+func anotherValue() {
+	proof S{10}.f implements atLeast {
+		//:: ExpectedOutput(type_error)
+		return S{11}.f(n)
+	}
+}
+
+func anotherType() {
+	proof S{10}.f implements atLeast {
+		//:: ExpectedOutput(type_error)
+		return T{10}.f(n)
+	}
+}
+
+// The same value, but another tree.
+func withTheKey() {
+	proof S{10}.f implements atLeast {
+		//:: ExpectedOutput(type_error)
+		return S{x: 10}.f(n)
+	}
+}
+
+func aHiddenVariable(y int) {
+	//:: ExpectedOutput(type_error)
+	proof S{y}.f implements named {
+		return S{y}.f(y)
+	}
+}
+
+// Gobra looks up every identifier in the closure, so the name of a function hides a
+// field and a method that have its name.
+func aKeyWithTheNameOfAFunction() {
+	//:: ExpectedOutput(type_error)
+	proof S{x: 10}.f implements withTheNameOfAField {
+		return S{x: 10}.f(x)
+	}
+}
+
+func aMethodWithTheNameOfAFunction() {
+	//:: ExpectedOutput(type_error)
+	proof S{10}.f implements withTheNameOfAMethod {
+		return S{10}.f(f)
+	}
+}

@@ -27,6 +27,11 @@ with the parameters `p` fixed, by position or by name.
   and what the function assigned before is forgotten if `B` assigns it.
 - **A proof body holds one call**, `c(args) as g{..}` on the arguments of `f`, among
   `fold`, `unfold`, `assert` and the like, as in an implementation proof.
+- **That call is found by its tree** (`StmtTyping.scala:401`): `S{1}.f(n)` is not the call
+  for `S{x: 1}.f`. `reveal c(a)` counts. What `absSameTree` cannot compare is refused.
+- **Hidden names** (`StmtTyping.scala:416-431`): an argument or result of `f` must not have
+  the name of any identifier in `c` that means something outside the proof. Fields and
+  methods count too, if something outside has their name.
 - **`old` in the `ensures`** of a proof is the state at the start of the body
   (`Desugar.scala:4510-4525`).
 - The type of `c` must be identical to that of `f{p}`; a named spec instance must

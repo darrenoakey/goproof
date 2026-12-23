@@ -278,9 +278,15 @@ func TestHeapStoreSliceElementsAreArrayElements(t *testing.T) {
 	b := logic.NewBuilder()
 	arr := HeapRef{t: b.Const("arr", heapRefSort())}
 	length := b.Int(2)
-	s1, ef1 := HeapElement(b, arr, b.Int(1), length, logic.IntSort(), token.Position{})
+	s1, ef1, err := HeapElement(b, arr, b.Int(1), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	// t := s[1:]: offset 1; t[0] is element offset + 0 of the same array.
-	t0, ef2 := HeapSliceElement(b, arr, b.Int(1), b.Int(0), length, logic.IntSort(), token.Position{})
+	t0, ef2, err := HeapSliceElement(b, arr, b.Int(1), b.Int(0), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := HeapEmpty(b)
 	facts, s := heapInhale(t, append(ef1, ef2...), s, s1, HeapFull(b), b.Int(3))
 	// One cell: the element of s and the element of t are the same reference.
@@ -304,7 +310,10 @@ func TestHeapStoreSliceElementsAreArrayElements(t *testing.T) {
 func TestHeapStoreNilArrayHasNilElements(t *testing.T) {
 	b := logic.NewBuilder()
 	arr := HeapRef{t: HeapNilRef(b).t}
-	e, ef := HeapElement(b, arr, b.Int(0), b.Int(0), logic.IntSort(), token.Position{})
+	e, ef, err := HeapElement(b, arr, b.Int(0), b.Int(0), logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	// elem(nil, 0) == nil follows.
 	heapHolds(t, b, ef, b.Eq(e.Ref.t, HeapNilRef(b).t))
 	// The facts are consistent: false does not follow from them.
