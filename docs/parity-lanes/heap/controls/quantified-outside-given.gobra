@@ -1,0 +1,20 @@
+// heap lane control (not an upstream file), PROOFS2.md P22, first program. b
+// is c[1:1], so &b[0] is an element outside the array c, and nothing says that
+// it is not d[5]. take gets the permission to it, so the write FAILS with
+// assignment_error:permission_error. An index that is computed from the
+// element (5 - 1) is not in the range, and the permission would stay. No Go
+// execution gets there; the error is Gobra's.
+package pkg
+
+requires forall i int :: 0 <= i && i < 1 ==> acc(&s[i])
+func take(s []int)
+
+func f() {
+	d@ := [6]int{}
+	c@ := [1]int{}
+	b := c[1:1]
+	if &b[0] == &d[5] {
+		take(b)
+		d[5] = 1
+	}
+}

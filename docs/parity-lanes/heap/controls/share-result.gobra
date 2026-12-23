@@ -1,0 +1,39 @@
+// heap lane control (not an upstream file). share r makes a variable in memory
+// with the zero of r; a return writes to it, and the result is read from it at
+// the very end. by and named are PROVED. In lost the permission is gone: the
+// write of the return FAILS with assignment_error:permission_error. In
+// forgotten there is no operand, and the read at the end FAILS with the same
+// id; its site is the result (the assignment has the source of the
+// parameter, Desugar.scala:697-701).
+package pkg
+
+requires acc(p)
+func take(p *int)
+
+ensures r == 5 && b
+func by() (r int, b bool) {
+	share r
+	p := &r
+	*p = 3
+	b = r == 3
+	return 5, b
+}
+
+ensures r == 4
+func named() (r int) {
+	share r
+	assert r == 0
+	p := &r
+	*p = 4
+}
+
+func lost() (r int) {
+	share r
+	take(&r)
+	return 5
+}
+
+func forgotten() (r int) {
+	share r
+	take(&r)
+}

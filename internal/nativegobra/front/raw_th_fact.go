@@ -34,6 +34,9 @@ func thCloseFacts(r *jumpRun, from thMark, bound []*logic.Term, expand func(*log
 		if err != nil {
 			return err
 		}
+		if thUntyped(bound, t) {
+			return fmt.Errorf("the length of an array that depends on a quantified variable is not modelled")
+		}
 		closed = append(closed, thFact(r.logic(), bound, typed, t))
 	}
 	r.valid = kept
@@ -42,6 +45,31 @@ func thCloseFacts(r *jumpRun, from thMark, bound []*logic.Term, expand func(*log
 		return err
 	}
 	return r.err
+}
+
+// thUntyped reports whether t speaks of the length of an array that is reached from a
+// bound constant other than an integer or a Boolean. The length comes from the Go type,
+// [3]int in p *[3]int, but p is any reference here, so closed over p the fact would give
+// every array that length, and false with it (review F41). An integer is harmless: in
+// a[i] the type is that of a.
+func thUntyped(bound []*logic.Term, t *logic.Term) bool {
+	loses := func(c *logic.Term) bool {
+		k := c.Sort().Kind()
+		return k != logic.KindInt && k != logic.KindBool && slices.Contains(bound, c)
+	}
+	seen := map[*logic.Term]bool{}
+	var walk func(*logic.Term) bool
+	walk = func(t *logic.Term) bool {
+		if seen[t] {
+			return false
+		}
+		seen[t] = true
+		if t.Op() == logic.OpApp && t.Name() == heapAlenName && slices.ContainsFunc(thConstants(t), loses) {
+			return true
+		}
+		return slices.ContainsFunc(t.Args(), walk)
+	}
+	return walk(t)
 }
 
 // thFact is t for all values of the bound constants that it names. What the types

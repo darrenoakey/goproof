@@ -1,0 +1,15 @@
+// heap lane control (not an upstream file), TYPING.md T71. x.(*pair) is a
+// pointer, and acc of it is acc of the fields of pair: PROVED. The type of
+// such an expression is one that could give two values.
+package pkg
+
+type pair struct {
+	a, b int
+}
+
+requires typeOf(x) == type[*pair] && acc(x.(*pair))
+func f(x interface{}) {
+	p := x.(*pair)
+	p.a = 1
+	assert p.a == 1
+}

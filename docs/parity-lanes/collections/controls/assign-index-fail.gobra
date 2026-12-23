@@ -1,0 +1,39 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one error.
+
+requires len(xs) == 3
+func beyond(ghost xs seq[int]) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost xs[3] = 1
+}
+
+requires len(xs) == 3 && i < 3
+func negative(ghost xs seq[int], i int) {
+  //:: ExpectedOutput(assignment_error:seq_index_negative_error)
+  ghost xs[i] = 1
+}
+
+requires len(xs) == 3
+func other(ghost xs seq[int]) {
+  ghost xs[1] = 7
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert xs[2] == 7
+}
+
+// What the body of a loop assigns is not known after it.
+requires len(xs) == 1 && xs[0] == 0
+func loop(ghost xs seq[int], n int) {
+  invariant len(xs) == 1
+  for i := 0; i < n; i++ {
+    ghost xs[0] = 1
+  }
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert xs[0] == 0
+}
+
+// += reads the key first, and a lookup needs it to be there.
+func missing(ghost d dict[int]int) {
+  //:: ExpectedOutput(assignment_error:map_key_not_contained)
+  ghost d[1] += 2
+}

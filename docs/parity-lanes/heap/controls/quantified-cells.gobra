@@ -1,0 +1,31 @@
+// heap lane control (not an upstream file). Permission to every element of a
+// slice: a write changes one element, and the others keep their values. The
+// last assert of f, on the old value, is REFUTED:
+// assert_error:assertion_error. In past nothing is held beyond the range, so
+// the read FAILS: assignment_error:permission_error. half may read and not
+// write: assignment_error:permission_error.
+package pkg
+
+requires len(s) == 5
+requires forall i int :: 0 <= i && i < len(s) ==> acc(&s[i])
+requires forall i int :: 0 <= i && i < len(s) ==> s[i] == i
+func f(s []int, k int) {
+	s[1] = 7
+	assert s[1] == 7 && s[2] == 2
+	assert 2 <= k && k < 5 ==> s[k] == k
+	assert s[1] == 1
+}
+
+requires 3 < len(s)
+requires forall i int :: 0 <= i && i < 3 ==> acc(&s[i])
+func past(s []int) {
+	a := s[2]
+	b := s[3]
+}
+
+requires 3 < len(s)
+requires forall i int :: 0 <= i && i < len(s) ==> acc(&s[i], 1/2)
+func half(s []int) {
+	a := s[3]
+	s[3] = a
+}

@@ -1,0 +1,41 @@
+package arraysmemory
+
+type Row struct {
+	cells [2]int
+	n     int
+}
+
+type Node struct {
+	n int
+	ghost next gpointer[Node]
+}
+
+// Gobra compares these element by element in memory. A missing permission is then an
+// error of the statement, which the comparison of two values does not give.
+
+func shared(a [2]int) {
+	b@ := a
+	assert a == b
+}
+
+func behindAPointer(p *Row, r Row) {
+	assert *p == r
+}
+
+func bothShared() {
+	a@ := [2]int{1, 2}
+	b@ := [2]int{1, 2}
+	assert a != b
+}
+
+// These are values, or structs without an array.
+
+func values(r Row) {
+	q := r
+	assert q == r
+}
+
+func ghostField(x Node) {
+	ghost y := x
+	assert x === y
+}

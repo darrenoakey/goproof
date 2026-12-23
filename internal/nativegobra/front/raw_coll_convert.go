@@ -23,6 +23,12 @@ import (
 //     one by one (ArrayEncoding.scala:200-212). Its permission error is the
 //     read's own.
 
+// collLoadError is the error of a conversion without permission. Gobra reads the
+// elements with a function that requires them, so the site is load_error in every
+// statement, and not that of the statement (SliceEncoding.scala:137,
+// ArrayEncoding.scala:234; review V2).
+var collLoadError = failure("load_error", "permission_error")
+
 // collSliceToSeqFunc is sliceToSeq_T: Ref x Int x Int -> Seq[T], one function
 // per element sort, with a stable name.
 func collSliceToSeqFunc(b *logic.Builder, elem *logic.Sort) *logic.Func {
@@ -45,7 +51,7 @@ func (r *jumpRun) collSliceToSeq(s jumpState, v heapSlice, at token.Position) (*
 		r.stop(unsupported(at, "seq of a slice whose cells' permission the store cannot state"))
 		return nil, s
 	}
-	s, ok := r.defined(s, termBool(readable), "permission_error", at)
+	s, ok := heapCheck(r, s, collLoadError, at, readable)
 	if !ok || r.err != nil {
 		r.stop(unsupported(at, "seq of a slice without permission to its cells"))
 		return nil, s
@@ -81,7 +87,7 @@ func (r *jumpRun) collSeqPosition(s jumpState, seq *logic.Term, v heapSlice, i *
 		r.stop(unsupported(at, "a position of a sequence whose cell no chunk can hold"))
 		return nil, s
 	}
-	s, ok = r.defined(s, termBool(held), "permission_error", at)
+	s, ok = heapCheck(r, s, collLoadError, at, held)
 	if !ok || r.err != nil {
 		r.stop(unsupported(at, "a position of a sequence read without permission"))
 		return nil, s
@@ -122,7 +128,7 @@ func (r *jumpRun) collArrayToSeq(s jumpState, ref HeapRef, n int64, elem *logic.
 		// The read's own obligation is where a missing permission is
 		// reported: array-convert-fail7 is len(seq(*p)), refused upstream as
 		// load_error:permission_error by the read of *p.
-		s, ok = r.defined(s, termBool(held), "permission_error", at)
+		s, ok = heapCheck(r, s, collLoadError, at, held)
 		if !ok || r.err != nil {
 			r.stop(unsupported(at, "an element of an array read without permission"))
 			return nil, s

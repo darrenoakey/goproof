@@ -1,0 +1,50 @@
+// heap lane control (not an upstream file). share x makes a variable in memory
+// with the value of x, and the body means that one; the contract means the
+// parameter, which no write changes (Desugar.scala:674-725). kept is PROVED:
+// the postcondition speaks of the value that was passed. wrong is REFUTED at
+// its postcondition: postcondition_error:assertion_error. In given the
+// permission is gone, so the read FAILS: assert_error:permission_error.
+package pkg
+
+requires acc(p)
+ensures  acc(p) && *p == old(*p) + 1
+func inc(p *int) {
+	*p += 1
+}
+
+requires acc(p)
+func take(p *int)
+
+requires x == 1
+ensures  x == 1 && r == 2
+func kept(x int) (r int) {
+	share x
+	inc(&x)
+	assert x == 2
+	return x
+}
+
+requires x == 1
+ensures x == 2
+func wrong(x int) {
+	share x
+	x = 2
+}
+
+func given(x int) {
+	share x
+	take(&x)
+	assert x == x
+}
+
+requires 0 <= n
+func loop(n int, x int) {
+	share x
+	x = 0
+	invariant 0 <= i && i <= n
+	invariant acc(&x) && x == i
+	for i := 0; i < n; i++ {
+		x += 1
+	}
+	assert x == n
+}

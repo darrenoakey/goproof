@@ -39,11 +39,14 @@ func heapSmake(b *logic.Builder, array HeapRef, offset, length, capacity *logic.
 	return b.Apply(f, array.t, offset, length, capacity)
 }
 
+// heapAlenName is the function of heapAlen. thUntyped looks for it.
+const heapAlenName = "heap:alen"
+
 // heapAlen is the length of the array in memory at ref, a term. An array of
 // type [n]T has the length n or is the nil array, whose length is 1
 // (SharedArrayComponentImpl.scala: emb and arrayNil).
 func heapAlen(b *logic.Builder, ref HeapRef) *logic.Term {
-	return b.Apply(b.Func("heap:alen", []*logic.Sort{heapRefSort()}, logic.IntSort()), ref.t)
+	return b.Apply(b.Func(heapAlenName, []*logic.Sort{heapRefSort()}, logic.IntSort()), ref.t)
 }
 
 // heapArrayFacts are true of the array of type [n]T at ref.
@@ -129,7 +132,7 @@ func heapLenCap(r *jumpRun, e ast.Expr, s jumpState) any {
 		heapRefuse(r, e.Pos(), "len or cap of %d arguments", len(x.Args))
 		return sliceNum(0)
 	}
-	if t := feTypeOf(r, x.Args[0]); !feBad(t) && feIsPointer(feUnder(t)) {
+	if t := feSingle(feTypeOf(r, x.Args[0])); !feBad(t) && feIsPointer(feUnder(t)) {
 		ref, facts, base, ok := heapBase(r, x.Args[0], s)
 		if !ok || base.Kind != "array" || base.Len == nil {
 			heapRefuse(r, e.Pos(), "len or cap through a pointer to no array")
@@ -156,7 +159,7 @@ func heapLenCap(r *jumpRun, e ast.Expr, s jumpState) any {
 func heapSliceExpr(r *jumpRun, e ast.Expr, s jumpState) any {
 	x := e.(*ast.SliceExpr)
 	b := r.logic()
-	t := feTypeOf(r, x.X)
+	t := feSingle(feTypeOf(r, x.X))
 	if feBad(t) {
 		heapRefuse(r, e.Pos(), "a slice of what was not checked")
 		return sliceNum(0)

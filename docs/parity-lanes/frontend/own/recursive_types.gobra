@@ -44,3 +44,8 @@ type Right = struct { // error
 type Outside struct { // error
 	s S
 }
+
+// It has an end, as the sequence may be empty, but the field must be ghost.
+type Bag struct {
+	parts seq[Bag] // error
+}

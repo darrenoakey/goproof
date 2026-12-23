@@ -1,0 +1,22 @@
+// heap lane control (not an upstream file). Two slices whose elements are held
+// in full have no element in common, so a write to one leaves the other:
+// PROVED. With read permission to the second they may still not overlap,
+// since 1 and 1/4 are more than 1: PROVED. With halves of both the write
+// FAILS where they may be apart: assignment_error:permission_error.
+package pkg
+
+requires 0 < len(a) && 0 < len(b)
+requires forall i int :: 0 <= i && i < len(a) ==> acc(&a[i])
+requires forall i int :: 0 <= i && i < len(b) ==> acc(&b[i], 1/4)
+requires b[0] == 5
+func apart(a, b []int) {
+	a[0] = 1
+	assert b[0] == 5 && &a[0] != &b[0]
+}
+
+requires 0 < len(a) && 0 < len(b)
+requires forall i int :: 0 <= i && i < len(a) ==> acc(&a[i], 1/2)
+requires forall i int :: 0 <= i && i < len(b) ==> acc(&b[i], 1/2)
+func halves(a, b []int) {
+	a[0] = 1
+}

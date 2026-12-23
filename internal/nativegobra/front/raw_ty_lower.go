@@ -354,6 +354,11 @@ func tyEqualValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if !feSameForm(t, feTypeOf(r, b)) {
 		return tyRefuse(r, e.Pos(), "a comparison of %s with %s", t, feTypeOf(r, b))
 	}
+	if c := tyChecker(r).c; heapHasArray(t) && (c.shared(a) || c.shared(b)) {
+		// Gobra compares the elements in memory (copyArray, ArrayEncoding.scala:420-446), so
+		// a missing permission is an error of the statement and not of a load (P19).
+		return tyRefuse(r, e.Pos(), "a comparison of %s in memory", t)
+	}
 	x := r.value(a, s)
 	y := r.value(b, s)
 	if r.err != nil {

@@ -140,7 +140,7 @@ func TestLocalsGetNamesOfTheirOwn(t *testing.T) {
 
 // TestTypingErrors: the lines that say "error" have one, and no other.
 func TestTypingErrors(t *testing.T) {
-	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra", "recursive_types.gobra"} {
+	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra", "recursive_types.gobra", "literal_parameters.gobra"} {
 		src := frontendDoc(t, "own", name)
 		var want []int
 		for i, line := range strings.Split(string(src), "\n") {
@@ -806,19 +806,26 @@ func TestComparableWithBlankFields(t *testing.T) {
 func TestRecursiveTypesThatAreRefused(t *testing.T) {
 	const use = "\nfunc f(a, b S) (ok bool) {\n\tok = a == b\n}\n"
 	for name, src := range map[string]string{
-		"itself":                             "type S S\n",
-		"two names":                          "type S T\n\ntype T S\n",
-		"an array of itself":                 "type S [2]S\n",
-		"an array of arrays":                 "type S struct {\n\ta [2][2]S\n}\n",
-		"a name for an array":                "type S struct {\n\tx T\n}\n\ntype T [2]S\n",
-		"an array of structs":                "type S struct {\n\ta [2]struct {\n\t\tx S\n\t}\n}\n",
-		"a map key, before the end":          "type M map[S]int\n\ntype S struct {\n\ta [2][2]S\n}\n",
-		"embedded":                           "type S struct {\n\tT\n}\n\ntype T struct {\n\tS\n}\n",
-		"embedded pointer, legal Go":         "type S struct {\n\t*S\n}\n",
-		"through an embedded pointer":        "type S struct {\n\t*T\n}\n\ntype T struct {\n\tx S\n}\n",
-		"a key that Gobra compares for ever": "type S struct {\n\tx S\n}\n\ntype M map[S]int\n",
-		"a ghost struct":                     "ghost type S ghost struct {\n\tx S\n}\n",
-		"one is reported, one is not":        "type R struct {\n\tr R\n}\n\ntype S [2]S\n",
+		"itself":                              "type S S\n",
+		"two names":                           "type S T\n\ntype T S\n",
+		"an array of itself":                  "type S [2]S\n",
+		"an array of arrays":                  "type S struct {\n\ta [2][2]S\n}\n",
+		"a name for an array":                 "type S struct {\n\tx T\n}\n\ntype T [2]S\n",
+		"an array of structs":                 "type S struct {\n\ta [2]struct {\n\t\tx S\n\t}\n}\n",
+		"a map key, before the end":           "type M map[S]int\n\ntype S struct {\n\ta [2][2]S\n}\n",
+		"embedded":                            "type S struct {\n\tT\n}\n\ntype T struct {\n\tS\n}\n",
+		"embedded pointer, legal Go":          "type S struct {\n\t*S\n}\n",
+		"embedded pointer beside a field, Z4": "type S struct {\n\t*S\n\tv int\n}\n",
+		"through an embedded pointer":         "type S struct {\n\t*T\n}\n\ntype T struct {\n\tx S\n}\n",
+		"a key that Gobra compares for ever":  "type S struct {\n\tx S\n}\n\ntype M map[S]int\n",
+		"a ghost struct":                      "ghost type S ghost struct {\n\tx S\n}\n",
+		"a sequence of itself, P21":           "ghost type S seq[S]\n",
+		"an option of itself":                 "ghost type S option[S]\n",
+		"a dictionary of itself":              "ghost type S dict[int]S\n",
+		"keys of a dictionary":                "ghost type S dict[S]int\n",
+		"two names and a set":                 "ghost type S set[T]\n\nghost type T mset[S]\n",
+		"an array of sequences":               "ghost type S [2]seq[S]\n",
+		"one is reported, one is not":         "type R struct {\n\tr R\n}\n\ntype S [2]S\n",
 	} {
 		for _, src := range []string{src, src + use} {
 			if c, err := checkOnly("r.gobra", []byte("package r\n\n"+src)); err == nil {
@@ -923,5 +930,27 @@ func TestOrderOfAnInterfaceCall(t *testing.T) {
 		if r.err != nil || !slices.Equal(got, row.want) {
 			t.Errorf("%s: asked %q (%v), want %q", row.name, got, r.err, row.want)
 		}
+	}
+}
+
+// TestNamesOfMethods: methods of T, *T and gpointer[T], and a function, have names of
+// their own (finding T70). Methods of one name for one T are refused earlier, by the
+// checker.
+func TestNamesOfMethods(t *testing.T) {
+	c := &feCheck{f: &feFile{file: &ast.File{Name: ast.NewIdent("p")}}}
+	ghost := func(name string) ast.Expr {
+		return &feForm{Op: "gpointer", Args: []ast.Expr{ast.NewIdent(name)}}
+	}
+	seen := map[string]int{}
+	for i, recv := range []ast.Expr{nil, ast.NewIdent("A"), &ast.StarExpr{X: ast.NewIdent("A")}, ghost("A"), ghost("B"), &ast.ParenExpr{X: ghost("C")}} {
+		fn := &ast.FuncDecl{Name: ast.NewIdent("same"), Type: &ast.FuncType{}}
+		if recv != nil {
+			fn.Recv = &ast.FieldList{List: []*ast.Field{{Type: recv}}}
+		}
+		name := c.functionName(fn)
+		if j, had := seen[name]; had {
+			t.Errorf("receivers %d and %d: both are named %s", j, i, name)
+		}
+		seen[name] = i
 	}
 }

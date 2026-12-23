@@ -1,0 +1,47 @@
+package ghostslicesfail
+
+// ERR stands on each line that has a type error in Gobra, and on no other.
+
+func actualParameter(s ghost []int) { // ERR
+}
+
+ghost
+decreases
+func kinds(s []int, g ghost []int, b ghost []bool) {
+	var a ghost []int = s // ERR
+	var c []int = g // ERR
+	var d ghost []int = b // ERR
+	g = nil
+	s[0] = 1 // ERR
+	g[0] = 1
+	g[true] = 1 // ERR
+	g[0] = false // ERR
+}
+
+ghost
+decreases
+requires acc(g) // ERR
+func access(g ghost []int) {
+}
+
+ghost
+decreases
+func makes() {
+	x := make([]int, 2) // ERR
+	y := make(ghost []int) // ERR
+	z := make(ghost []int, 3, 2) // ERR
+	v := make(ghost []int, 2)
+}
+
+ghost
+decreases
+func literals() {
+	x := ghost []int{0: 1, 0: 2} // ERR
+	y := ghost []int{true} // ERR
+	z := ghost []int{1, 2}
+}
+
+func ranges(ghost g ghost []int) {
+	for i := range g { // ERR
+	}
+}

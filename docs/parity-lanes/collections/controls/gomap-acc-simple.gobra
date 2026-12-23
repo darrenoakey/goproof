@@ -1,0 +1,50 @@
+package pkg
+
+// Lane collections, not an upstream file. acc(m) is the permission to the content of m
+// (MapEncoding.scala:338-352).
+
+requires acc(m, 1/2)
+ensures acc(m, 1/2)
+ensures r == m[0]
+func read(m map[int]int) (r int) {
+  return m[0]
+}
+
+requires acc(m)
+ensures acc(m)
+ensures m[0] == old(m[0]) + 1
+func increment(m map[int]int) {
+  m[0] = m[0] + 1
+}
+
+requires acc(m)
+ensures acc(m)
+func anything(m map[int]int)
+
+// Half of the permission stays here, so the callee cannot have written.
+func keeps() {
+  m := map[int]int{0: 4}
+  r := read(m)
+  assert r == 4 && m[0] == 4
+  increment(m)
+  assert m[0] == 5
+}
+
+// What a call does to one map says nothing of another.
+func frame() {
+  m := map[int]int{1: 2}
+  n := map[int]int{1: 3}
+  anything(m)
+  assert n[1] == 3
+}
+
+func loop(n int) {
+  m := map[int]int{}
+  invariant acc(m)
+  invariant 0 <= i
+  invariant 0 < i ==> m[0] == 1
+  for i := 0; i < n; i++ {
+    m[0] = 1
+  }
+  assert 0 < n ==> m != nil
+}

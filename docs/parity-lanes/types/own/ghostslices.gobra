@@ -1,0 +1,40 @@
+package ghostslices
+
+// Every function here is well typed in Gobra. None may get a type error.
+
+ghost
+decreases
+requires forall i int :: 0 <= i && i < len(s) ==> acc(&s[i])
+requires len(s) == 3
+func uses(s ghost []int) (x int, p gpointer[int]) {
+	x = s[1]
+	s[0] = 2
+	t := s
+	t[2] = x
+	u := s[1:]
+	n := len(u) + cap(s[:2])
+	xs := seq(s)
+	p = &s[0]
+}
+
+ghost
+decreases
+func makes() (s ghost []bool, t ghost [][]int) {
+	s = make(ghost []bool, 2, 4)
+	s = nil
+	assert s == nil
+	t = make(ghost [][]int, 1)
+}
+
+ghost
+decreases
+func literal() (s ghost []int) {
+	s = ghost []int{1, 2, 5: 3}
+}
+
+func inActualCode(s []int, ghost g ghost []int) {
+	ghost h := make(ghost []int, len(s))
+	ghost h = g
+	ghost var k ghost []int
+	ghost k = h
+}

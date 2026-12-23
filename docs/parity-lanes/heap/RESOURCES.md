@@ -537,6 +537,20 @@ declared with `@`, and `heapBase` takes one step at a time, so `&p.in.a` is
 `field_0(field_0(p))`. Controls `struct-is-its-fields`, `struct-memory`,
 `field-of-field`, `shared-variable`.
 
+### `share`
+
+`share x` at the start of a body puts the body's copy of a parameter or result
+in memory (`raw_heap_share.go`; `Desugar.scala:674-725`). The checker defines a
+second variable for the body, as if it were `x@ := x`, so the contract keeps
+meaning the parameter. A return writes a shared result through `jumpRun.give`
+where it stands, in `goBack`, before a loop gives back what it set aside (P25);
+`jumpRun.leave` reads it at the end of the function, after deferred calls. All
+three are in `raw_jump_exec.go`. Refused: a contract with the address of
+a shared name, a return whose later operand could read a shared result that was
+just written, and one that gives a shared array anything but a literal.
+Controls `share-parameter`, `share-result`, `share-return-in-loop`,
+`share-slice-in-contract`.
+
 ### Slices
 
 A slice value is one term of the sort `Slice` with the functions `sarray`,
@@ -549,10 +563,89 @@ nil; this lane said so until now, and it is not true in Gobra. `x[i:j:k]`
 owes `0 <= i <= j <= k <= cap(x)` under `precondition_error:assertion_error`.
 `make` and slice literals are arrays of known length, a chunk for each
 element; the content between length and capacity is unknown, as in Gobra.
-Refused: a length that is not constant, more than 32 elements, `acc` of a
-whole slice, and permission under a quantifier: the store has no quantified
-chunk yet. A read `s[i]` inside `forall` is refused too, since `ReadTerm`
-ends in a fresh constant, which `thClose` cannot close over.
+Refused until *Quantified permission* below is written: a length that is not
+constant, more than 32 elements, `acc` of a whole slice, permission under a
+quantifier, and a read `s[i]` inside `forall`.
+
+### Quantified permission
+
+`forall i int :: c(i) ==> acc(&s[i], p(i))`, `acc(s)` of a whole slice and
+`make` of an unknown length give permission to cells whose number is not
+known. **Design, written before the code; the solver lane's `thCloseFacts`
+(`72a23d5`) is needed.**
+
+- **One kind of chunk.** A chunk has *indices*, constants that nothing outside
+  it mentions, and four terms over them: the condition `c`, the reference `ref`,
+  the amount and the value. A chunk without indices is the chunk of section 3,
+  with `c` true. Every operation keeps the form: it changes the amount as a
+  term over the indices.
+- **Names.** What reads a body names values: `b[i]` is a new constant whose
+  meaning speaks of the constant for `i`, and so are quotients and choices.
+  The four terms are closed as `thClose` does it: `thExpand` replaces every
+  constant that was made while the body was read by what it names, before the
+  terms go into the chunk, and the assertion is refused if one names nothing.
+  Facts of `r.always` about the indices go through `thCloseFacts`. (P23)
+- **The index of a reference.** At a location `x` the chunk has
+  `Ite(c(k) && ref(k) = x, amount(k), 0)`, where `k = inv_n(x)` and `inv_n` is a
+  new function for each chunk and index. It is known on the *path*, never by
+  `r.always`: `forall i :: c(i) && 0 < p(i) ==> inv_n(ref(i)) = i`, with the
+  trigger `ref(i)`. For permission that is gained this is the injectivity that
+  Gobra assumes; for permission that is given up it is stated after the goal of
+  injectivity was recorded, and can then be satisfied. So no index is missed:
+  neither where permission is held, which would refute what Gobra proves, nor
+  where it is given up, which would keep permission that is gone and prove a
+  later write (P22). `first` and `second` are not used for this: they are fixed
+  only inside the bounds of an array that is not nil. An index that is itself a
+  reference under fields only, as in `forall q *T :: acc(&q.x)`, is found by
+  `rev_n`, which is exact everywhere. `ref` has to be an application, so that it
+  can be a trigger; a choice, such as a pointer read under several chunks, is
+  refused.
+- **Constants of its own.** Each chunk is made with new constants for its
+  indices. The frame of a loop and later versions of a chunk may have the same
+  ones, so a chunk is always instantiated by itself, all of its indices at
+  once, before it meets the terms of another.
+- **Injectivity.** Gobra assumes it where permission is gained
+  (`Config.scala:67`, `DefaultAssumeInjectivityOnInhale`) and checks it where
+  permission is given up. There the goal is `c(i) && c(j) && ref(i) = ref(j)
+  ==> i = j` for two sets of new constants, with the reason
+  `qp_assertion_not_injective`. Viper may ask it only for positive amounts; its
+  source is not here, so an amount that is not a positive number is refused at
+  an exhale until that is known.
+- **Giving up.** For arbitrary indices the goal is `c ==> 0 <= p` and then
+  `c ==> p <= held(ref)`: with new constants for the indices, no quantifier.
+  Then each chunk in turn gives `min(amount, still wanted)` at its own `ref`,
+  as in section 4, where what is wanted at `x` is `Ite(c(k) &&
+  ref(k) = x, p(k), 0)` with `k = inv_n(x)`.
+- **Wildcards.** Gained: one new constant `w` with `0 < w` for all indices.
+  Given up: a new function `w` of the reference, known on the path by
+  `c ==> 0 < w(ref) && w(ref) < held(ref)`, after `c ==> 0 < held(ref)` was
+  recorded. One constant for infinitely many cells might not exist.
+- **Values.** New content is a new function of the reference. What is read
+  where no chunk has the cell is one fixed function of the reference, no
+  longer a new constant: `thClose` can close over it, and the goal `0 < held`
+  is recorded before the value is used.
+- **Facts.** Those of section 3, `forall` indices of the chunk:
+  `c ==> held(ref) <= 1`, `c && 0 < held(ref) ==> ref != nil`, and the equality
+  of the values of two chunks. They quantify over the indices and not over all
+  references, since the solver gives a counterexample beside a `forall` only
+  for bounded integers. Where an index is itself a reference, what cannot be
+  proved therefore stays undecided.
+- **Mixed bodies.** `c ==> A && B` is `A`, then `B` in the state with `A`. A part
+  without permission is assumed as a `forall`, or is a goal for arbitrary
+  indices.
+- **After a goal.** A goal for arbitrary indices tells the path about these
+  constants only. So once it was recorded, its closed form, the `forall`, is
+  added to the path, as Viper knows the whole assertion after an `assert`.
+- **Refused for now.** A quantified part of a predicate body, since `absCells`
+  names each cell and cannot name one of unknown many; and one in `assume`,
+  which asks `held`. Both also for `acc(s)` of a slice. (P24)
+
+What the sources here do not show, so that a control about it is not
+confirmed: whether injectivity is asked only where the amount is positive, the
+order of the three goals of an exhale, whether a gained wildcard is one amount
+for all cells, and whether Silicon uses the bound of 1 for quantified chunks.
+`forall p *T :: acc(&p.x)` includes nil, so as a precondition it is
+contradictory; native stays undecided there.
 
 ## 12. What consumers must do
 

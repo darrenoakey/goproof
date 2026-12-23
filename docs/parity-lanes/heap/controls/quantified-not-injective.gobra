@@ -1,0 +1,11 @@
+// heap lane control (not an upstream file). Permission under forall is given up
+// only if different indices have different cells. &s[i/2] is one cell for two
+// indices: the assert FAILS with assert_error:qp_assertion_not_injective. No
+// upstream fixture has the id (VerifierError.scala:542). Undecided is accepted;
+// proved never is.
+package pkg
+
+requires 1 < len(s) && acc(&s[0])
+func f(s []int) {
+	assert forall i int :: 0 <= i && i < 2 ==> acc(&s[i/2], 1/2)
+}

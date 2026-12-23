@@ -112,7 +112,13 @@ type jumpRun struct {
 	results  []string        // the names of the results of the function
 	refutes  []RefuteSite    // every refute statement of the function
 	refuting int             // the number, from 1, of the one that is evaluated
-	site     string          // Gobra's id of the construct whose expressions are evaluated, "" if not known
+	// give assigns the operands of a return to the results, where the return
+	// stands, and leave gives the results their values at the end of the
+	// function. Both are nil unless a result is held elsewhere while the function
+	// runs, as a shared one is.
+	give  func(at token.Pos, values []any, s jumpState) (jumpState, bool)
+	leave func(s jumpState) (jumpState, bool)
+	site  string // Gobra's id of the construct whose expressions are evaluated, "" if not known
 }
 
 // jumpSites gives the id that Gobra reports for each assertion that the executor
@@ -370,6 +376,16 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 			r.stop(r.fail(at, "a return that forwards several results"))
 			return
 		}
+		if r.leave != nil {
+			if len(values) != 0 {
+				r.stop(r.fail(at, "a return whose operands were not given to the results"))
+				return
+			}
+			var ok bool
+			if end, ok = r.leave(end); !ok {
+				return
+			}
+		}
 		// Contracts name the parameters' original values and the results.
 		final := end
 		final.ints, final.bools, final.values = maps.Clone(entry.ints), maps.Clone(entry.bools), maps.Clone(entry.values)
@@ -519,13 +535,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 		if r.err != nil {
 			return
 		}
-		for _, t := range slices.Backward(loops) {
-			if t.returns != nil {
-				t.returns(x.Pos(), values, s)
-				return
-			}
-		}
-		r.stop(r.fail(st.Pos(), "a return without a function"))
+		r.goBack(x.Pos(), values, s, loops)
 	case *ast.IncDecStmt:
 		id, ok := x.X.(*ast.Ident)
 		if ok {
@@ -760,6 +770,31 @@ func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops
 	if cond.op != "true" && r.err == nil {
 		leave(head.knowing(sliceNot(cond)))
 	}
+}
+
+// goBack leaves the function from a return with the values of its operands. If a
+// result is held elsewhere, it is written here, with what is held here: the
+// targets of loops give back what was set aside before them.
+func (r *jumpRun) goBack(at token.Pos, values []any, s jumpState, loops []jumpTarget) {
+	for _, t := range slices.Backward(loops) {
+		if t.returns == nil {
+			continue
+		}
+		if len(values) != 0 && r.give != nil {
+			if len(values) != len(r.results) {
+				r.stop(r.fail(at, "a return that forwards several results"))
+				return
+			}
+			var ok bool
+			if s, ok = r.give(at, values, s); !ok {
+				return
+			}
+			values = nil
+		}
+		t.returns(at, values, s)
+		return
+	}
+	r.stop(r.fail(at, "a return without a function"))
 }
 
 // assignedBefore is an operand of a return that names a result which an earlier

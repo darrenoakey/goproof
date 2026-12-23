@@ -62,6 +62,9 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 			if id.Name == "_" {
 				continue // no use of it, and every type has a value
 			}
+			if thArrayPointer(feTypeOf(r, field.Type)) {
+				return stop(id.Pos(), "a quantifier over pointers to an array is not modelled")
+			}
 			c, next := thBound(r, id, field.Type, inner)
 			if r.err != nil {
 				return sliceFalse
@@ -107,6 +110,21 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 		return stop(x.Pos(), "%v", err)
 	}
 	return termBool(q)
+}
+
+// thArrayPointer reports whether t is a pointer to an array. Gobra has a sort for each
+// array type (SharedArrayComponentImpl.scala:61-71), and here all pointers have one, so
+// a quantifier over *[3]int would also speak of every *[4]int (review F41).
+func thArrayPointer(t *feType) bool {
+	if feBad(t) {
+		return false // thBound refuses it
+	}
+	u := feUnder(feSingle(t))
+	if u == nil || u.Kind != "pointer" && u.Kind != "gpointer" || feBad(u.Elem) {
+		return false
+	}
+	e := feUnder(u.Elem)
+	return e != nil && e.Kind == "array"
 }
 
 // thBound gives a bound variable a constant for its value.

@@ -1,0 +1,125 @@
+package strings
+
+type Name string
+
+type Person struct {
+	name string
+	age  int
+}
+
+func literals() {
+	assert "a" == "\x61" && "a" == `a`
+	assert "a" != "b" && "" != "a" && "\xff" != "\u00ff"
+	assert len("") == 0 && len("abc") == 3 && len("é") == 2
+}
+
+func otherLiteral() {
+	assert "ab" == "ba" // wrong
+}
+
+func sameLength(s, t string) {
+	assert len(s) >= 0
+	assert len(s) == len(t) ==> s == t // wrong: "ab" and "ba"
+}
+
+func sums(s, t string) {
+	u := s + t
+	assert len(u) == len(s) + len(t)
+	assert len(u + "xy") == len(t) + len(s) + 2
+	assert s + t == u
+}
+
+func otherOrder(s, t string) {
+	assert s + t == t + s // wrong
+}
+
+func ordered(s, t string) {
+	assert s < t ==> !(t < s) && s != t && s <= t
+	assert s <= t && t <= s ==> s == t
+	assert s < t || s > t || s == t
+	assert !(s < s)
+}
+
+func allBefore(s, t string) {
+	assert s < t || t < s // wrong: they may be equal
+}
+
+requires len(s) > 1
+func inRange(s string) {
+	assert s[0] == s[0]
+	t := s
+	assert t[1] == s[1]
+}
+
+requires len(s) > 1
+func otherByte(s string) {
+	assert s[0] == s[1] // wrong
+}
+
+func beyond(s string) {
+	b := s[0] // wrong: s may be empty
+}
+
+func negative(s string, i int) {
+	if i < len(s) {
+		b := s[i] // wrong: i may be negative
+	}
+}
+
+requires len(s) == 5
+func parts(s string) {
+	assert len(s[1:3]) == 2 && len(s[:4]) == 4 && len(s[2:]) == 3 && len(s[:]) == 5
+	assert s[1:3] == s[1:3]
+}
+
+requires 0 <= i && i <= len(s)
+func badPart(s string, i int) {
+	t := s[i:2] // wrong: 2 may be above len(s) or below i
+}
+
+func otherPart(s string) {
+	if len(s) == 5 {
+		assert s[0:2] == s[1:3] // wrong
+	}
+}
+
+func zero() {
+	var s string
+	var p Person
+	assert s == "" && len(s) == 0 && p.name == "" && p == Person{}
+}
+
+func named(n Name) {
+	s := string(n)
+	assert Name(s) == n && len(n) == len(s)
+	assert Name("x") != Name("y")
+}
+
+func inAStruct(p Person) {
+	q := p
+	q.name = "x"
+	assert q.name == "x" && q.age == p.age
+	assert p.name == "x" ==> p == q
+}
+
+func otherName(p Person) {
+	q := p
+	q.name = "x"
+	assert p == q // wrong: the name changed
+}
+
+func inAnArray(a [2]string) {
+	b := a
+	b[0] = "x"
+	assert b[1] == a[1] && b[0] == "x"
+}
+
+func inALoop() {
+	s := "a"
+	invariant len(s) > 0
+	for i := 0; i < 3; i++ {
+		s = s + "b"
+	}
+	assert len(s) > 0
+	assert s == "a" // wrong: the loop writes s
+}

@@ -1,0 +1,10 @@
+// heap lane control (not an upstream file), PROOFS2.md P26. Gobra's checker goes
+// by the name and accepts x[:] in the contract, since the body shares x. What
+// its translation makes of it is not known here. So native is UNDECIDED, and
+// never reports a type error at the ensures.
+package pkg
+
+ensures x[:] != nil
+func f(x [2]int) {
+	share x
+}

@@ -114,13 +114,14 @@ func readCollFixture(t *testing.T, c collCase) ([]byte, error) {
 }
 
 // TestCollectionsControlsAreTypedThroughLoadGobraPackage compares the type errors
-// of the lane's own controls, by line, through the real entry point. A control
+// of the lane's own controls, and of the upstream files about Go maps that have type
+// errors, by line, through the real entry point. A control
 // without an annotated type error must load as a program: an error there is a false
 // type error on a correct program. A refusal is undecided and is reported. Not
 // compiled and not run.
 func TestCollectionsControlsAreTypedThroughLoadGobraPackage(t *testing.T) {
 	for _, c := range collCases(t) {
-		if c.Category != collControl {
+		if c.Category != collControl && (c.Category != collGoMap || len(c.Reference.Diagnostics) == 0) {
 			continue
 		}
 		t.Run(c.ID, func(t *testing.T) {

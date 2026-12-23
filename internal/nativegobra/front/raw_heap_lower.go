@@ -96,21 +96,24 @@ func heapRegister() {
 			"un:&lit:struct": heapNewStruct,
 			"un:&lit:array":  heapNewStruct,
 			// make and []T{..}, up to heapMaxCells elements.
-			"call:make:slice": heapMakeSlice,
-			"lit:slice":       heapSliceLit,
+			"call:make:slice":      heapMakeSlice,
+			"lit:slice":            heapSliceLit,
+			"call:make:ghostslice": heapMakeSlice,
+			"lit:ghostslice":       heapSliceLit,
 		},
 		// A store through a location. assignKeys gives "assign:" + each key of
 		// the left side; := and several values stay with the core.
 		Stmts: map[string]func(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)){
-			"assign:un:*":           heapStoreStmt,
-			"assign:sel:pointer":    heapStoreStmt,
-			"assign:sel:gpointer":   heapStoreStmt,
-			"assign:index:pointer":  heapStoreStmt,
-			"assign:index:gpointer": heapStoreStmt,
-			"assign:index:slice":    heapStoreStmt,
-			"assign:mem:name":       heapStoreStmt,
-			"assign:mem:sel":        heapStoreStmt,
-			"assign:mem:index":      heapStoreStmt,
+			"assign:un:*":             heapStoreStmt,
+			"assign:sel:pointer":      heapStoreStmt,
+			"assign:sel:gpointer":     heapStoreStmt,
+			"assign:index:pointer":    heapStoreStmt,
+			"assign:index:gpointer":   heapStoreStmt,
+			"assign:index:slice":      heapStoreStmt,
+			"assign:index:ghostslice": heapStoreStmt,
+			"assign:mem:name":         heapStoreStmt,
+			"assign:mem:sel":          heapStoreStmt,
+			"assign:mem:index":        heapStoreStmt,
 		},
 		// acc(...) in a clause with exactly one part.
 		Inhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState{
@@ -506,6 +509,8 @@ func heapValueOfSort(r *jumpRun, v *logic.Term, sort *logic.Sort, t *feType) any
 		return termBool(v)
 	case sort.Equal(heapRefSort()):
 		return heapPointer{ref: HeapRef{t: v}}
+	case sort.Equal(tyStringSort):
+		return collValue{v}
 	case sort.Equal(heapSliceSort()) && !feBad(t):
 		return heapSliceOf(r, v, heapElemSort(r, feUnder(t).Elem, token.NoPos))
 	}
@@ -523,7 +528,6 @@ func heapStoreStmt(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
 	// site of this statement too, and nothing set it before (PROOFS2.md,
 	// P3). It is not put back: every statement sets its own.
 	r.site = "assignment_error"
-	at := pos(r, st.Pos())
 	target, value, sign, ok := heapAssignment(st)
 	if !ok {
 		heapRefuse(r, st.Pos(), "a store of another shape than one value through one location")
@@ -552,21 +556,30 @@ func heapStoreStmt(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
 		return
 	}
 	r.always(append(facts, more...)...)
+	if s, ok = heapStoreCells(r, leaves, values, sign, s, st.Pos()); ok {
+		next(s)
+	}
+}
+
+// heapStoreCells writes to each cell of a place the value of its path, in
+// order. With a sign it is x = x op e of the one cell of an integer.
+func heapStoreCells(r *jumpRun, leaves []heapLeaf, values map[string]any, sign int, s jumpState, p token.Pos) (jumpState, bool) {
+	at, ok := pos(r, p), true
 	b := r.logic()
 	for _, c := range leaves {
 		term := heapValueTerm(r, values[c.path], c.loc.Sort, at)
 		if r.err != nil {
-			return
+			return s, false
 		}
 		if !term.Sort().Equal(c.loc.Sort) {
-			heapRefuse(r, st.Pos(), "a value of another sort than the cell it is stored in")
-			return
+			heapRefuse(r, p, "a value of another sort than the cell it is stored in")
+			return s, false
 		}
 		h := heapStoreOf(r, s, at)
 		if sign != 0 { // x op= e is x = x op e, so x is read, with its own demand
 			old, held, _ := h.ReadTerm(c.loc)
 			if s, ok = r.defined(s, termBool(held), "permission_error", at); !ok {
-				return
+				return s, false
 			}
 			if sign > 0 {
 				term = b.Add(old, term)
@@ -576,13 +589,11 @@ func heapStoreStmt(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
 		}
 		out, goals, _ := h.Write(c.loc, term)
 		if s, ok = heapCheck(r, s, failure("assignment_error", "permission_error"), at, goals...); !ok {
-			return
+			return s, false
 		}
 		s = heapPut(s, out)
 	}
-	if s = heapSettled(r, s, at); r.err == nil {
-		next(s)
-	}
+	return heapSettled(r, s, at), r.err == nil
 }
 
 // heapAssignment is an assignment of one value to one place: the place, the
@@ -674,7 +685,7 @@ func heapAllocate(r *jumpRun, t *feType, values map[string]any, s jumpState, p t
 	return heapPointer{ref: ref}, heapSettled(r, s, at)
 }
 
-// heapZeroOf is the zero of a cell's sort: 0, false, or nil.
+// heapZeroOf is the zero of a cell's sort: 0, false, "", or nil.
 func heapZeroOf(r *jumpRun, sort *logic.Sort) *logic.Term {
 	b := r.logic()
 	switch {
@@ -684,6 +695,8 @@ func heapZeroOf(r *jumpRun, sort *logic.Sort) *logic.Term {
 		return b.False()
 	case sort.Equal(heapRefSort()):
 		return HeapNilRef(b).t
+	case sort.Equal(tyStringSort):
+		return tyString(r, "").t
 	case sort.Equal(heapSliceSort()):
 		return heapNilSlice(r, sort).t // the term does not depend on the elements
 	}

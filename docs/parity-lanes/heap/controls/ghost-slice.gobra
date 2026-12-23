@@ -1,0 +1,17 @@
+// heap lane control (not an upstream file). A ghost slice is a slice as any
+// other: the desugarer has one kind (Desugar.scala:2943, 4001). A write through
+// a part of it is seen in the whole. The last assert, on the old value, is
+// REFUTED: assert_error:assertion_error.
+package pkg
+
+ghost
+func f() {
+	s := ghost []int{1, 2, 3}
+	t := s[1:]
+	t[0] = 7
+	assert s[1] == 7 && s[0] == 1 && len(t) == 2
+	m := make(ghost []int, 2)
+	m[1] = 4
+	assert m[0] == 0 && m[1] == 4
+	assert s[1] == 2
+}

@@ -292,6 +292,7 @@ func init() {
 			"bin:!=:seq": collEqualValue, "bin:!=:set": collEqualValue, "bin:!=:mset": collEqualValue, "bin:!=:dict": collEqualValue, "bin:!=:option": collEqualValue,
 			"form:to seq": collConvertValue(collSeq), "form:to set": collConvertValue(collSet), "form:to mset": collConvertValue(collMset), "form:to dict": collConvertValue(collDict),
 			"form:none": collNoneValue, "form:some": collSomeValue, "form:get": collGetValue,
+			"form:old:seq": collOldValue, "form:old:set": collOldValue, "form:old:mset": collOldValue, "form:old:dict": collOldValue, "form:old:option": collOldValue,
 			"form:domain of": collDomainValue,
 			"form:range of":  collRangeOfValue,
 		},
@@ -299,6 +300,12 @@ func init() {
 }
 
 // ---- the handlers, one per key above
+
+// collOldValue is old(e) of a collection. What old means is the core's: the stores of
+// the function's entry, and the variables as they are.
+func collOldValue(r *jumpRun, e ast.Expr, s jumpState) any {
+	return tyChecker(r).formValue(r, feUnparen(e).(*feForm), s, "")
+}
 
 func collLitValue(kind string) func(*jumpRun, ast.Expr, jumpState) any {
 	return func(r *jumpRun, e ast.Expr, s jumpState) any {
