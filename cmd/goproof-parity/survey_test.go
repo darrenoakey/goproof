@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -77,20 +79,40 @@ trusted func c()
 (T) implements I { (x T) m() { x.m() } }
 pred p(x int) { x > 0 }
 `
-	if got, others, specified := declaredMembers([]byte(src)); got != 5 || others != 2 || !specified {
-		t.Errorf("got %d members, %d others, %v; want a, b, c, the proof and p, and two types", got, others, specified)
+	d := declaredMembers([]byte(src))
+	if d.count != 5 || d.others != 2 || !d.specified {
+		t.Errorf("got %+v; want a, b, c, the proof and p, and two types", d)
+	}
+	if !maps.Equal(d.functions, map[int]int{5: 1, 6: 1, 11: 1}) || !maps.Equal(d.bodies, map[int]int{13: 1}) || d.proofs != 1 || d.contracts != 0 {
+		t.Errorf("got %+v; want functions on lines 5, 6 and 11, a predicate on 13, one proof and no contract", d)
+	}
+	// Methods with a contract are counted wherever the interface is. A predicate without a
+	// body has no check, and in a clause implements makes no proof.
+	for text, want := range map[string]declarations{
+		"type I interface {\n\trequires n > 0 &&\n\t\tn < 5\n\tensures r == struct{ x int }{n}.x\n\tm(n int) (r int)\n\tplain()\n\tghost\n\tdecreases\n\tpure g() bool\n\tpred p()\n\tJ\n}\n": {contracts: 2, others: 1, specified: true},
+		"type I interface { requires true; m() }\n":                            {contracts: 1, others: 1, specified: true},
+		"func f() {\n\tvar x interface {\n\t\tensures true\n\t\tm()\n\t}\n}\n": {count: 1, functions: map[int]int{2: 1}, contracts: 1, specified: true},
+		"pred p(x int)\n\nghost pred (t T) q() {\n\ttrue\n}\n":                 {count: 2, bodies: map[int]int{4: 1}},
+		"requires f implements s\nfunc g() {\n}\n":                             {count: 2, functions: map[int]int{3: 1}, specified: true},
+		"func a() {}; func b() {}\n":                                           {count: 2, functions: map[int]int{2: 2}},
+	} {
+		got := declaredMembers([]byte("package p\n" + text))
+		if got.count != want.count || got.others != want.others || got.specified != want.specified || got.proofs != want.proofs || got.contracts != want.contracts ||
+			!maps.Equal(got.functions, want.functions) || !maps.Equal(got.bodies, want.bodies) {
+			t.Errorf("%q: got %+v, want %+v", text, got, want)
+		}
 	}
 	grouped := "package p\nimport \"a\"\nconst (\n\tx = (1 +\n\t\t2)\n\ty, z = 1, 2\n)\ntype ()\nghost type G struct {\n\tx int\n}\n"
-	if got, others, _ := declaredMembers([]byte(grouped)); got != 0 || others != 4 {
-		t.Errorf("got %d members and %d others, want none and the import, two lines of constants and G", got, others)
+	if got := declaredMembers([]byte(grouped)); got.count != 0 || got.others != 4 {
+		t.Errorf("got %+v, want no member and the import, two lines of constants and G", got)
 	}
 	for text, want := range map[string]bool{
 		"const c = 1\ntype T struct { x int }\ntype I interface { m() }\n": false,
 		"type I interface {\n\trequires n > 0\n\tm(n int)\n}\n":            true,
 		"var x int = 1\n": true,
 	} {
-		if got, _, specified := declaredMembers([]byte("package p\n" + text)); got != 0 || specified != want {
-			t.Errorf("%q: got %d, %v", text, got, specified)
+		if got := declaredMembers([]byte("package p\n" + text)); got.count != 0 || got.specified != want {
+			t.Errorf("%q: got %+v", text, got)
 		}
 	}
 	// A package without anything to prove agrees only if all it has was checked.
@@ -128,9 +150,9 @@ func (r reported) observation(src string) observation {
 	if r.errors == "" {
 		r.errors = "[]"
 	}
-	functions := `{"function":"f","file":"a.gobra","imported":false,"needed":false,"status":"` + r.f + `","line":2}`
+	functions := `{"function":"f","kind":"function","file":"a.gobra","imported":false,"needed":false,"status":"` + r.f + `","line":2}`
 	if r.g != "" {
-		functions += `,{"function":"g","file":"a.gobra","imported":false,"needed":false,"status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
+		functions += `,{"function":"g","kind":"function","file":"a.gobra","imported":false,"needed":false,"status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
 	}
 	sum := sha256Hex([]byte(src))
 	return observation{SHA256: sum, Ended: endedExit, Exit: r.exit, Report: json.RawMessage(`{"schema":"` + nativeSchema + `","verdict":"` + verdict +
@@ -140,7 +162,7 @@ func (r reported) observation(src string) observation {
 // withImported adds an imported function f with a status, from a file of the same base
 // name, on the line where the verified file has its own f. The verdict needs it.
 func withImported(o observation, status string) observation {
-	o.Report = json.RawMessage(strings.Replace(string(o.Report), `"functions":[`, `"functions":[{"function":"f","file":"a.gobra","status":"`+status+`","line":2,"imported":true,"needed":true},`, 1))
+	o.Report = json.RawMessage(strings.Replace(string(o.Report), `"functions":[`, `"functions":[{"function":"f","kind":"function","file":"a.gobra","status":"`+status+`","line":2,"imported":true,"needed":true},`, 1))
 	return o
 }
 
@@ -235,7 +257,7 @@ func TestReportOfAnotherVersionIsRefused(t *testing.T) {
 			!strings.Contains(got.Detail, v1) || !strings.Contains(got.Detail, nativeSchema) {
 			t.Errorf("%s, version 1: %+v", c.name, got)
 		}
-		for _, field := range []string{`"imported":false,`, `"needed":false,`} {
+		for _, field := range []string{`"imported":false,`, `"needed":false,`, `"kind":"function",`} {
 			got = compareRun("a.gobra", []byte(c.src), x, edit(o, field, ""))
 			if got.Class != classUndecided || got.Cause != "contradictory-report" || got.FalseProof != c.falseProof {
 				t.Errorf("%s, without %s: %+v", c.name, field, got)
@@ -305,6 +327,105 @@ func TestNeededImportThatFailedIsNoAgreement(t *testing.T) {
 		o.Report = json.RawMessage(strings.Replace(string(o.Report), `"needed":true`, `"needed":false`, 1))
 		if got := compareRun("a.gobra", []byte(c.src), x, o); got.Class != classAgree {
 			t.Errorf("%s, not needed: %+v", c.name, got)
+		}
+	}
+}
+
+// withEntries is a report of exit 0, or of exit 2 if a function is not proved, with these
+// entries of a.gobra: KIND NAME LINE STATUS.
+func withEntries(src string, entries ...string) observation {
+	exit, verdict := 0, "proved"
+	var functions []map[string]any
+	for _, e := range entries {
+		w := strings.Split(e, " ")
+		line, err := strconv.Atoi(w[2])
+		if err != nil {
+			panic(err)
+		}
+		if w[3] != "proved" {
+			exit, verdict = 2, "undecided"
+		}
+		functions = append(functions, map[string]any{"kind": w[0], "function": w[1], "line": line, "status": w[3], "file": "a.gobra", "imported": false, "needed": false})
+	}
+	sum := sha256Hex([]byte(src))
+	b, err := json.Marshal(map[string]any{"schema": nativeSchema, "verdict": verdict, "exit_code": exit, "functions": functions,
+		"sources": []map[string]string{{"name": "a.gobra", "sha256": sum}}})
+	if err != nil {
+		panic(err)
+	}
+	return observation{SHA256: sum, Ended: endedExit, Exit: exit, Report: b}
+}
+
+// Nothing that native made up stands in for a member of the file, and no member for another.
+func TestNoEntryStandsInForAMemberOfAnotherKind(t *testing.T) {
+	const src = `package p
+
+type I interface {
+	ensures r > 0
+	m() (r int)
+}
+
+func a() {
+}
+
+func b() {
+}
+
+pred q(x int) { x > 0 }
+
+T implements I
+`
+	all := []string{"function a 8 proved", "function b 11 proved", "predicate q 14 proved", "contract m 4 proved", "proof T.m 16 proved"}
+	if got := compareRun("a.gobra", []byte(src), expectation{}, withEntries(src, all...)); got.Class != classAgree {
+		t.Errorf("everything is listed: %+v", got)
+	}
+	for i, e := range all {
+		for _, instead := range []string{"", "contract n 5 proved", "outline p.outline@9:2 9 proved", "check c 1 proved", "function c 1 proved", "proof T.n 16 proved"} {
+			if instead != "" && strings.Fields(instead)[0] == strings.Fields(e)[0] && !strings.HasPrefix(e, "function") {
+				continue // checks of one kind are told apart by their number only
+			}
+			entries := slices.Delete(slices.Clone(all), i, i+1)
+			if instead != "" {
+				entries = append(entries, instead)
+			}
+			got := compareRun("a.gobra", []byte(src), expectation{}, withEntries(src, entries...))
+			if got.Class != classUndecided || got.Cause != "members-left-out" {
+				t.Errorf("%q instead of %q: %+v", instead, e, got)
+			}
+		}
+	}
+}
+
+// A method is listed with its receiver, which is not how its declaration is written.
+func TestFalseProofOfAMethod(t *testing.T) {
+	const src = `package p
+
+type T struct{ x int }
+
+func (t *T) m() {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert false
+}
+
+func g(n int) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert n == 0
+}
+`
+	x, err := expected([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for m, want := range map[string]bool{
+		"function (*T).m 5 proved":        true,
+		"function T.m 5 proved":           true,
+		"function gpointer[T].m 5 proved": true,
+		"function (*T).m 5 undecided":     false,
+		"proof (*T).m 5 proved":           false, // that m keeps the contract of an interface, not that its body is right
+	} {
+		got := compareRun("a.gobra", []byte(src), x, withEntries(src, m, "function g 10 undecided"))
+		if got.Class != classUndecided || got.FalseProof != want {
+			t.Errorf("%s: %+v", m, got)
 		}
 	}
 }

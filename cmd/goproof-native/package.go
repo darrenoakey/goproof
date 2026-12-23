@@ -54,6 +54,7 @@ type packageImport struct {
 
 type packageFunction struct {
 	Function  string      `json:"function"`
+	Kind      string      `json:"kind"` // see entryKind. Always written
 	Package   string      `json:"package"`
 	File      string      `json:"file"`
 	Status    string      `json:"status"`   // proved | contract-only | refuted | undecided
@@ -102,6 +103,37 @@ type packageReport struct {
 	Boundaries []string          `json:"soundness_boundaries"`
 	Verdict    string            `json:"verdict"` // proved | refuted | undecided
 	ExitCode   int               `json:"exit_code"`
+}
+
+// functionName is the name that the front end gives to a declared function or method:
+// PACKAGE.NAME, PACKAGE.T.NAME, PACKAGE.(*T).NAME or PACKAGE.gpointer[T].NAME.
+var functionName = regexp.MustCompile(strings.ReplaceAll(`^ID\.((ID|\(\*ID\)|gpointer\[ID\])\.)?ID$`, "ID", `[\pL_][\pL\p{Nd}_]*`))
+
+// entryKind says what an entry of the program checks. Besides the declared functions the
+// front end makes checks of its own, whose names no source can use. One that is not
+// known here is a "check", so that it never passes for a function.
+func entryKind(name string) string {
+	for _, k := range []struct{ prefix, kind string }{{"(predicate ", "predicate"}, {"(contract of ", "contract"}, {"(proof of ", "proof"}} {
+		if strings.HasPrefix(name, k.prefix) {
+			return k.kind
+		}
+	}
+	switch {
+	case functionName.MatchString(name):
+		return "function"
+	case strings.Contains(name, ".outline@"):
+		return "outline"
+	}
+	return "check"
+}
+
+// splitName gives the package and the rest of the name of an entry. The name of a check
+// that the front end made has no package in front of it.
+func splitName(name, clause string) (string, string) {
+	if i := strings.IndexByte(name, '.'); i >= 0 && !strings.HasPrefix(name, "(") {
+		return name[:i], name[i+1:]
+	}
+	return clause, name
 }
 
 func slicesClone(s []string) []string { return append([]string(nil), s...) }
@@ -301,22 +333,16 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		} else if o.Needed {
 			missing++
 		}
-		pkg, name := o.Package, o.Name
-		if i := strings.IndexByte(o.Name, '.'); i >= 0 {
-			pkg, name = o.Name[:i], o.Name[i+1:]
-		}
-		rep.Functions = append(rep.Functions, packageFunction{Function: name, Package: pkg, File: filepath.Base(o.Position.Filename), Imported: o.Imported, Needed: o.Imported && o.Needed, Status: "undecided", Reason: "outside the package fragment: " + o.Reason, Line: o.Position.Line, Column: o.Position.Column})
+		pkg, name := splitName(o.Name, o.Package)
+		rep.Functions = append(rep.Functions, packageFunction{Function: name, Kind: entryKind(o.Name), Package: pkg, File: filepath.Base(o.Position.Filename), Imported: o.Imported, Needed: o.Imported && o.Needed, Status: "undecided", Reason: "outside the package fragment: " + o.Reason, Line: o.Position.Line, Column: o.Position.Column})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	for _, f := range p.Functions {
 		out := prover.Prove(ctx, f.Name)
 		file := filepath.Base(f.Position.Filename)
-		pkg, name := f.Name, f.Name
-		if i := strings.IndexByte(f.Name, '.'); i >= 0 {
-			pkg, name = f.Name[:i], f.Name[i+1:]
-		}
-		r := packageFunction{Function: name, Package: pkg, File: file, Imported: f.Imported, Needed: f.Imported && f.Needed, Status: "undecided", Reason: out.Reason, Line: out.Position.Line, Column: out.Position.Column, BlockedBy: out.BlockedBy, ModelKind: out.AbstractModelKind}
+		pkg, name := splitName(f.Name, p.Package)
+		r := packageFunction{Function: name, Kind: entryKind(f.Name), Package: pkg, File: file, Imported: f.Imported, Needed: f.Imported && f.Needed, Status: "undecided", Reason: out.Reason, Line: out.Position.Line, Column: out.Position.Column, BlockedBy: out.BlockedBy, ModelKind: out.AbstractModelKind}
 		for _, x := range append(out.Parameters[:len(out.Parameters):len(out.Parameters)], out.AbstractModel...) {
 			r.Model = append(r.Model, Parameter{Name: x.Name, Value: x.Value})
 		}

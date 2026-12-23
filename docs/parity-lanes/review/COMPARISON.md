@@ -172,14 +172,16 @@ above. The first rule that applies decides.
      source digest contradicts the run;
    - a report of another version than the one the survey reads. No such report is
      interpreted, and a survey that runs the verifier stops at the first one;
-   - a function of which the report does not say whether it is imported, or whether
-     it is needed;
+   - an entry of which the report does not say its kind, whether it is imported, or
+     whether it is needed;
    - exit 0 with a function that is not `proved`, or with an imported one that the verdict
      needs and that is neither `proved` nor `contract-only`;
    - exit 0 with fewer members than the file declares. The survey counts functions,
      methods, predicates and implementation proofs in the text itself, because the
      command once left refused functions out of its own count. All of them must be
-     in the report's `functions`;
+     in the report's `functions`: a function, and a predicate with a body, by its line, and
+     an implementation proof and a contract in an interface by their number. A
+     check that the command made never stands in for an entry of another kind;
    - exit 0 with nothing in `functions`, although the file has a contract, an axiom, a
      package invariant or a global variable;
    - exit 0 with nothing in `functions`, and fewer entries in the report's `members`
@@ -208,7 +210,8 @@ fails the survey. It is set when
 - native exits 0 on a file with an `ExpectedOutput`, whatever else is wrong with
   the run; or
 - native reports a function `proved` although a verification error is annotated
-  inside its body, even when the file as a whole is undecided.
+  inside its body, even when the file as a whole is undecided. That covers methods,
+  which the report names with their receiver.
 
 The second test looks only at lines between the `func` line and the closing
 brace in column one. An annotated error in a contract is not attributed to a

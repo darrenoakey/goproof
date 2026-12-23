@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -93,6 +94,81 @@ func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
 	want := map[string]string{"main.f": "proved", "q.Used": "proved", "q.Unused": "contract-only"}
 	if rep.Verdict != "proved" || !maps.Equal(got, want) {
 		t.Errorf("got %s (%s) with %v; want proved with %v", rep.Verdict, rep.Error, got, want)
+	}
+}
+
+// The report says what each entry checks. The names of the checks are those that the front
+// end makes, so a lane that changes one of them has to change entryKind too.
+func TestReportSaysTheKindOfEachEntry(t *testing.T) {
+	const src = `package main
+
+type I interface {
+	ensures r >= 0
+	m() (r int)
+}
+
+type T struct{ x int }
+
+ensures r >= 0
+func (t T) m() (r int) {
+	return 1
+}
+
+pred p(x int) {
+	x > 0
+}
+
+T implements I
+
+func f() {
+	x := 2
+	requires x > 0
+	ensures x > 3
+	outline (
+		x += 3
+	)
+}
+`
+	path := filepath.Join(t.TempDir(), "main.gobra")
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := &packageReport{Target: path}
+	verifyPackage(rep, 20*time.Second)
+	got := map[string][]int{}
+	for _, f := range rep.Functions {
+		if f.Package != "main" {
+			t.Errorf("%s is in package %q", f.Function, f.Package)
+		}
+		if f.Kind != "function" && f.Kind != "predicate" {
+			f.Line = 0 // the survey compares the lines of these two only
+		}
+		got[f.Kind] = append(got[f.Kind], f.Line)
+	}
+	for _, lines := range got {
+		slices.Sort(lines)
+	}
+	want := map[string][]int{"function": {11, 21}, "predicate": {15}, "contract": {0}, "proof": {0}, "outline": {0}}
+	if !maps.EqualFunc(got, want, slices.Equal[[]int]) {
+		t.Errorf("got %v (%s, %s); want %v", got, rep.Verdict, rep.Error, want)
+	}
+}
+
+func TestEntryKind(t *testing.T) {
+	for name, want := range map[string]string{
+		"p.f": "function", "p.T.m": "function", "p.(*T).m": "function", "p.gpointer[T].m": "function", "p.größe_2": "function",
+		"(predicate p.q)": "predicate", "(contract of m at 4:2)": "contract", "(proof of p.(*T).m for m at 4:2)": "proof",
+		"p.outline@3:2": "outline",
+		"f":             "check", "p.f at 3:2": "check", "(something new)": "check", "p.loop#1": "check", "": "check",
+	} {
+		if got := entryKind(name); got != want {
+			t.Errorf("%q is a %s, want %s", name, got, want)
+		}
+	}
+	for _, c := range [][3]string{{"p.(*T).m", "p", "(*T).m"}, {"(proof of p.(*T).m for m at 4:2)", "main", "(proof of p.(*T).m for m at 4:2)"}, {"f", "main", "f"}} {
+		if pkg, name := splitName(c[0], "main"); pkg != c[1] || name != c[2] {
+			t.Errorf("%q is %q of %q", c[0], name, pkg)
+		}
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"go/scanner"
 	"go/token"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -167,6 +168,7 @@ type nativeReport struct {
 
 type nativeFunction struct {
 	Function string `json:"function"`
+	Kind     string `json:"kind"` // function, predicate, contract, proof, outline or check
 	File     string `json:"file"`
 	Status   string `json:"status"`
 	Reason   string `json:"reason"`
@@ -245,8 +247,8 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 		return say(classUndecided, "contradictory-report", "exit %d, but the report has exit %d, verdict %q", o.Exit, r.Exit, r.Verdict)
 	}
 	for _, f := range r.Functions {
-		if f.Imported == nil || f.Needed == nil {
-			return say(classUndecided, "contradictory-report", "the report does not say whether function %s is imported, or whether it is needed", f.Function)
+		if f.Kind == "" || f.Imported == nil || f.Needed == nil {
+			return say(classUndecided, "contradictory-report", "the report does not say what kind of entry %s is, whether it is imported, or whether it is needed", f.Function)
 		}
 	}
 	if o.Exit == 2 {
@@ -266,7 +268,7 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 		}
 	}
 	if o.Exit == 0 {
-		own := 0
+		var own []nativeFunction
 		for _, f := range r.Functions {
 			if f.missing() {
 				return say(classUndecided, "contradictory-report", "proved, but the imported function %s, which it needs, is %s", f.Function, f.Status)
@@ -274,7 +276,7 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 			if !f.of(name) {
 				continue
 			}
-			if own++; f.Status != "proved" {
+			if own = append(own, f); f.Status != "proved" {
 				return say(classUndecided, "contradictory-report", "proved, but function %s is %s", f.Function, f.Status)
 			}
 		}
@@ -284,13 +286,17 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 				checked++
 			}
 		}
-		switch declared, others, specified := declaredMembers(src); {
-		case own == 0 && checked < others:
-			return say(classUndecided, "members-left-out", "proved without a function, but it lists %d of at least %d types, constants and imports of the file", checked, others)
-		case own < declared || own == 0 && specified:
-			return say(classUndecided, "members-left-out", "proved, but it lists %d of at least %d members of the file that need a proof", own, max(declared, 1))
+		d := declaredMembers(src)
+		missing := d.leftOut(own)
+		switch {
+		case len(own) == 0 && checked < d.others:
+			return say(classUndecided, "members-left-out", "proved without a function, but it lists %d of at least %d types, constants and imports of the file", checked, d.others)
+		case missing != "":
+			return say(classUndecided, "members-left-out", "proved, but it does not list %s", missing)
+		case len(own) < d.count || len(own) == 0 && d.specified:
+			return say(classUndecided, "members-left-out", "proved, but it lists %d of at least %d members of the file that need a proof", len(own), max(d.count, 1))
 		case len(r.Errors) != 0:
-			return say(classUndecided, "contradictory-report", "proved, with %d functions and %d errors", own, len(r.Errors))
+			return say(classUndecided, "contradictory-report", "proved, with %d functions and %d errors", len(own), len(r.Errors))
 		case len(x.Annotations) != 0:
 			return say(classDisagree, "proved", "%d annotated errors were not found", len(x.Annotations))
 		}
@@ -343,7 +349,9 @@ func refuted(name string, x expectation, r nativeReport, say func(class, cause, 
 func provedOver(name string, src []byte, x expectation, r nativeReport) (annotation, string, bool) {
 	lines := strings.Split(string(src), "\n")
 	for _, f := range r.Functions {
-		if f.Status != "proved" || !f.of(name) || f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "func") || !strings.Contains(lines[f.Line-1], f.Function) {
+		// A method is listed with its receiver, T.m or (*T).m: its name is what follows the last dot.
+		short := f.Function[strings.LastIndexByte(f.Function, '.')+1:]
+		if f.Status != "proved" || f.Kind != "function" && f.Kind != "" || !f.of(name) || f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "func") || !strings.Contains(lines[f.Line-1], short) {
 			continue
 		}
 		end := f.Line
@@ -359,59 +367,162 @@ func provedOver(name string, src []byte, x expectation, r nativeReport) (annotat
 	return annotation{}, "", false
 }
 
-// declaredMembers counts what must be verified in a file, from its text alone:
+// declarations is what a file has at its top level, from its text alone.
+type declarations struct {
+	count     int         // functions, methods, predicates and the word implements
+	functions map[int]int // how many func on a line
+	bodies    map[int]int // how many predicates with a body on a line
+	proofs    int         // implementation proofs
+	contracts int         // methods of an interface with a contract, at any depth
+	others    int         // see declaredMembers
+	specified bool        // see declaredMembers
+}
+
+// leftOut names a declaration for which no entry of its own kind is in the report. A
+// check that native made does not stand in for a function, nor a function for a check.
+func (d declarations) leftOut(own []nativeFunction) string {
+	at, count := map[string]map[int]int{"function": {}, "predicate": {}}, map[string]int{}
+	for _, f := range own {
+		count[f.Kind]++
+		if lines, ok := at[f.Kind]; ok {
+			lines[f.Line]++
+		}
+	}
+	for _, k := range []struct {
+		kind string
+		want map[int]int
+	}{{"function", d.functions}, {"predicate", d.bodies}} {
+		for _, line := range slices.Sorted(maps.Keys(k.want)) {
+			if at[k.kind][line] < k.want[line] {
+				return fmt.Sprintf("the %s declared on line %d", k.kind, line)
+			}
+		}
+	}
+	if count["proof"] < d.proofs {
+		return fmt.Sprintf("a proof for each of %d implements", d.proofs)
+	}
+	if count["contract"] < d.contracts {
+		return fmt.Sprintf("a check for each of %d contracts in interfaces", d.contracts)
+	}
+	return ""
+}
+
+// clauseWords begin a clause of a contract, or a member that is one.
+var clauseWords = []string{"requires", "ensures", "preserves", "decreases", "axiom", "initEnsures", "importRequires", "pkgInvariant"}
+
+// memberModifiers stand in front of func, pred or the name of a method.
+var memberModifiers = []string{"ghost", "pure", "trusted", "opaque", "atomic"}
+
+// declaredMembers finds what must be verified in a file, from its text alone:
 // the functions and methods declared at the top level, also those without a
-// body, the predicates and the implementation proofs. The verifier's own count is
-// not trusted: it once left out the functions it had refused. others counts the
-// types, constants and imports, a line of a group each. specified says that the
-// file has something else to verify, such as the contract of an interface
-// method or a global variable, so that a report which lists nothing is not enough.
-func declaredMembers(src []byte) (count, others int, specified bool) {
+// body, the predicates, the implementation proofs and the contracts in interfaces.
+// The verifier's own count is not trusted: it once left out the functions it had
+// refused. others counts the types, constants and imports, a line of a group each.
+// specified says that the file has something else to verify, such as the contract of an
+// interface method or a global variable, so that a report which lists nothing is not enough.
+func declaredMembers(src []byte) declarations {
+	d := declarations{functions: map[int]int{}, bodies: map[int]int{}}
 	var s scanner.Scanner
-	s.Init(token.NewFileSet().AddFile("", -1, len(src)), src, nil, 0) // errors: Gobra has more tokens than Go
+	file := token.NewFileSet().AddFile("", -1, len(src))
+	s.Init(file, src, nil, 0) // errors: Gobra has more tokens than Go
 	depth := 0
 	starts := true
 	group, before := false, token.SEMICOLON // inside type ( .. ) and its like
+	clause, predicate := false, 0           // in a clause at the top level; the line of a predicate whose body may follow
+	var in []*interfaceText                 // for each open bracket, nil if it is not of an interface
 	for {
-		_, tok, lit := s.Scan()
+		pos, tok, lit := s.Scan()
+		line := 0
+		if tok != token.EOF {
+			line = file.PositionFor(pos, false).Line
+		}
 		if group && depth == 1 && (before == token.LPAREN || before == token.SEMICOLON) && tok != token.RPAREN && tok != token.SEMICOLON {
-			others++
+			d.others++
+		}
+		if len(in) != 0 && in[len(in)-1] != nil && in[len(in)-1].method(tok, lit) {
+			d.contracts++
+		}
+		if depth == 0 && starts && tok == token.IDENT && slices.Contains(clauseWords, lit) {
+			clause = true
 		}
 		switch tok {
 		case token.EOF:
-			return count, others, specified
+			return d
 		case token.LBRACE, token.LPAREN, token.LBRACK:
 			if depth == 0 && tok == token.LPAREN && (before == token.TYPE || before == token.CONST || before == token.IMPORT) {
 				group = true
-				others-- // the word was counted, and each line is
+				d.others-- // the word was counted, and each line is
+			}
+			if depth == 0 && tok == token.LBRACE && predicate != 0 {
+				d.bodies[predicate]++
+				predicate = 0
 			}
 			depth++
+			var i *interfaceText
+			if tok == token.LBRACE && before == token.INTERFACE {
+				i = &interfaceText{}
+			}
+			in = append(in, i)
 		case token.RBRACE, token.RPAREN, token.RBRACK:
 			depth--
 			group = group && depth > 0
+			in = in[:max(len(in)-1, 0)]
 		case token.TYPE, token.CONST, token.IMPORT:
 			if depth == 0 && starts {
-				others++
+				d.others++
 			}
 		case token.FUNC:
 			// A function type follows a name, =, or another type on its line.
 			if depth == 0 && starts {
-				count++
+				d.count++
+				d.functions[line]++
 			}
 		case token.IDENT:
 			if depth == 0 && (lit == "implements" || lit == "pred" && starts) {
-				count++
+				d.count++
+				if lit == "pred" {
+					predicate = line
+				} else if !clause { // in a clause it is an assertion
+					d.proofs++
+				}
 			}
-			specified = specified || slices.Contains([]string{"requires", "ensures", "preserves", "decreases", "axiom", "initEnsures", "importRequires", "pkgInvariant"}, lit)
+			d.specified = d.specified || slices.Contains(clauseWords, lit)
 		case token.VAR:
-			specified = specified || depth == 0
+			d.specified = d.specified || depth == 0
 		}
 		if depth == 0 {
-			modifier := tok == token.IDENT && slices.Contains([]string{"ghost", "pure", "trusted", "opaque", "atomic"}, lit)
+			modifier := tok == token.IDENT && slices.Contains(memberModifiers, lit)
 			starts = tok == token.SEMICOLON || starts && modifier
+			if tok == token.SEMICOLON {
+				clause, predicate = false, 0
+			}
 		}
 		before = tok
 	}
+}
+
+// interfaceText reads what is directly in the braces of an interface.
+type interfaceText struct {
+	begun    bool // after the first word of a clause, a method or an embedded name
+	clause   bool // it is a clause
+	contract bool // a clause was read, and the method it belongs to was not
+}
+
+// method reports whether tok ends a method with a contract.
+func (i *interfaceText) method(tok token.Token, lit string) bool {
+	switch {
+	case tok == token.SEMICOLON || tok == token.RBRACE:
+		ends := i.begun && !i.clause && i.contract
+		i.contract = i.contract && !ends
+		i.begun, i.clause = false, false
+		return ends
+	case i.begun || tok == token.IDENT && slices.Contains(memberModifiers, lit):
+	default:
+		i.begun = true
+		i.clause = tok == token.IDENT && slices.Contains(clauseWords, lit)
+		i.contract = i.contract || i.clause
+	}
+	return false
 }
 
 func firstLine(s string) string {
