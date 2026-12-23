@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"math/big"
 	"os"
 	"path/filepath"
 	"slices"
@@ -285,5 +286,69 @@ func TestQuantifiedPermissionsAreRefused(t *testing.T) {
 	_, p, err := sharedLines("p.gobra", []byte("package p\n\nrequires forall p *int :: { *p } acc(p)\nfunc f() {\n}\n"))
 	if err == nil && (p == nil || len(p.Outside) == 0) {
 		t.Errorf("a quantified permission was accepted: %+v", p)
+	}
+}
+
+// The length of an array comes from its type, which a bound reference does not have here
+// (F41): closed over it, the fact would be one about every array.
+func TestLengthsOfBoundArraysAreRefused(t *testing.T) {
+	r := termRun()
+	b := r.logic()
+	three := big.NewInt(3)
+	from := thMark{names: r.terms.next, terms: b.Size()}
+	p := b.Fresh("p", heapRefSort())
+	r.always(heapArrayFacts(b, HeapRef{t: p}, three)...)
+	if q, err := thClose(r, from, []*logic.Term{p}, nil, b.True(), b.Eq(p, p), false); err == nil {
+		t.Errorf("a length was closed over a reference: %v, facts %v", q, validTerms(r))
+	}
+
+	// Behind an integer the array keeps its type, so the fact holds for every index.
+	r = termRun()
+	b = r.logic()
+	a := b.Const("a", heapRefSort())
+	at := b.Func("at", []*logic.Sort{heapRefSort(), logic.IntSort()}, heapRefSort())
+	if _, err := bodyOf(t, r, func(i sliceInt) sliceBool {
+		r.always(heapArrayFacts(b, HeapRef{t: b.Apply(at, a, r.intTerm(i))}, three)...)
+		return sliceRel("le", i, i)
+	}); err != nil || b.Err() != nil {
+		t.Errorf("a length behind an index was refused: %v, %v", err, b.Err())
+	}
+
+	pointer := func(e *feType) *feType { return &feType{Kind: "pointer", Elem: e} }
+	array := &feType{Kind: "array", Elem: feInt, Len: three}
+	if !thArrayPointer(pointer(array)) || thArrayPointer(pointer(feInt)) || thArrayPointer(array) {
+		t.Error("pointers to arrays are not told from other types")
+	}
+}
+
+// Each of these was, or could be, proved by a length that a quantifier gave to all
+// arrays, or by a quantifier over *[3]int that took in *[4]int (F41).
+func TestQuantifiersOverArrayPointersAreRefused(t *testing.T) {
+	for name, src := range map[string]string{
+		"another array": `func f(q *[4]int) {
+	assert forall p *[3]int :: p != nil ==> len(p) == 3
+	if q != nil {
+		assert len(q) == 4
+		assert false
+	}
+}`,
+		"a slice": `func f(s []int) {
+	assert forall p *[3]int :: p != nil ==> len(p) == 3
+	if len(s) == 5 {
+		assert false
+	}
+}`,
+		"assumed": `requires forall p *[3]int :: p == nil
+func f(q *[4]int) {
+	assert q == nil
+}`,
+	} {
+		lines, p, err := sharedLines("p.gobra", []byte("package p\n\n"+src+"\n"))
+		if len(lines) != 0 {
+			t.Errorf("%s: type errors in lines %v", name, lines)
+		}
+		if err == nil && (p == nil || len(p.Outside) == 0) {
+			t.Errorf("%s: accepted: %+v", name, p)
+		}
 	}
 }

@@ -399,6 +399,39 @@ Read: the changes to `raw_abs_closure.go` and `raw_abs_typing.go`, and their cal
 
 **Part 7: CLEARED at `ec554df`.**
 
+### Part 8: types `8901de2..bb43e35` (head `cf17a00`: its `raw_ty_*` code is the same), strings, P19, ghost `[]T`
+
+Read: `raw_ty_string.go`, `raw_ty_ghostslice.go`, the changes to `raw_ty_lower.go` and `raw_ty_lower_value.go`, the controls, and every
+place in `F/` that names the kind `ghostslice`; against `StringEncoding.scala`, `GoString.scala`, `Assignability.scala`, `Convertibility.scala`,
+`TypeIdentity.scala`, `StmtTyping.scala:131-138`, `GhostTyping.scala`, `GhostWellDef.scala` and `BuiltInMemberTyping.scala`.
+The proof side is review-2's; what is said of it here is only what this reading met on the way.
+
+- **Strings: no false type error and no missed one found.** The commits add no typing rule. `raw_ty_string.go` states what `StringEncoding.scala` states:
+  - bytes and not runes (`GoString.length`); escapes as `fromInterpretedLiteral` has them, and `\r` left out of raw literals, which `strconv.Unquote` does too;
+  - `0 <= len` (`:278-286`), the length of a literal (`:264-270`) and of a sum (`:295-305`), `strSlice` with its three conditions and one ensures (`:231-254`);
+  - `<` as an order of numbers without more (`MemoryEncoding.scala:24-27`); the zero value is the literal `""`.
+  - No literal is folded: `"a" + "b" == "ab"` is unknown in both. Only a constant is folded (`Desugar.scala:561-563`), see T73.
+- `"\'"` is an escape for Gobra (`GoLexer.g4`, `ESCAPED_VALUE`) and not for Go's scanner. The lexer refuses such a file, which is allowed.
+- **P19: closed.** A comparison of a type that is or has an array is refused if one side is in memory. `c.shared` covers a variable with `@`, `*p`, a field or element behind
+  a pointer or slice, and a part of any of these, with parentheses too.
+- **Ghost pointers in structs and arrays are now values**, one reference each, as for `*T`. `tySizeZero` answers no for both kinds of pointer, as `TypeHead.scala:200-205` does.
+- **Ghost `[]T` and `[]T` are not taken for each other:**
+  - assignment, call and return: `feSame` and `feAssignable` have a case for each kind and none across; `feConvertible` neither. `string(g)` and a variadic
+    `g...` belong to `[]T` alone (`Convertibility.scala:30`, `ExprTyping.scala:652`), and here too;
+  - `x[i:j]` keeps the kind of `x`; of an array it is `[]T`, also in ghost code (`ExprTyping.scala:815-820`);
+  - a literal or `make` has the kind that is written. `make([]T, n)` in ghost code is an error, `make(ghost []T, n)` is not (`GhostWellDef.scala:160-163`);
+  - a store in ghost code through a `[]T` is an error, through a ghost `[]T` it is not, and the same store in actual code is allowed. By this
+    `ghost_pointer/ghost-location-fail01` gives lines 15 and 17, as annotated. `&g[i]` is a `gpointer`;
+  - a range over one is an error at the range; `append` to one is an error upstream and has no rule here, so it is refused.
+- **No access without a permission.** `g[i]` is read by `heapReadValue`, which asks for it. A store, a literal, `make` and `==` have no lowering for this kind and are refused.
+- `own/ghostslices.gobra`, `own/ghostslices_fail.gobra`: each marked line, and no other, is an error upstream by this reading. `own/sized.gobra`: no type error, and no wrong expectation found. The doubtful line was
+  `a[0] < 256` for a `uint8`: Gobra checks bounds in arithmetic, not in comparisons (`ExprTyping.scala:513-531`, `:744`), so it is well typed there, though not in Go.
+- **T73 (low, no verdict wrong).** `raw_ty_string.go`, `tyConstantString`: its comment promises the value of a named constant, but `c.constString` "knows no names" (`raw_fe_constant.go:345`),
+  and REQUESTS 20 passes it the name. Input: `const c = "a" + "b"`, `func f() { assert c == "ab" }`: proved in Gobra, refused here, also after that request. It has to follow the name to
+  the expression of its declaration, once, and `constString` must stay as it is, since the typing depends on it. No upstream regression file has a string constant.
+
+**CLEARED at bb43e35 (cf17a00)**, from the typing side: strings, P19 and ghost `[]T`.
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

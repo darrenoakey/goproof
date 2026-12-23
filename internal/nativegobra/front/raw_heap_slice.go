@@ -39,11 +39,14 @@ func heapSmake(b *logic.Builder, array HeapRef, offset, length, capacity *logic.
 	return b.Apply(f, array.t, offset, length, capacity)
 }
 
+// heapAlenName is the function of heapAlen. thUntyped looks for it.
+const heapAlenName = "heap:alen"
+
 // heapAlen is the length of the array in memory at ref, a term. An array of
 // type [n]T has the length n or is the nil array, whose length is 1
 // (SharedArrayComponentImpl.scala: emb and arrayNil).
 func heapAlen(b *logic.Builder, ref HeapRef) *logic.Term {
-	return b.Apply(b.Func("heap:alen", []*logic.Sort{heapRefSort()}, logic.IntSort()), ref.t)
+	return b.Apply(b.Func(heapAlenName, []*logic.Sort{heapRefSort()}, logic.IntSort()), ref.t)
 }
 
 // heapArrayFacts are true of the array of type [n]T at ref.
