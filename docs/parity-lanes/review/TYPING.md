@@ -382,6 +382,23 @@ Read: the changes to `raw_heap_cells.go`, `raw_heap_lower.go`, `raw_heap_slice.g
 
 **Part 6: CLEARED at `8adcb2b`.**
 
+### Part 7: abstraction `69c7cb6..ec554df`, T61, T62 and T64
+
+Read: the changes to `raw_abs_closure.go` and `raw_abs_typing.go`, and their callers; against `StmtTyping.scala:379-581`, `NameResolution.scala` (`tryLookupAt`) and `Parser.scala:566-602`.
+
+- **T61: closed. No two different expressions are found equal.** `absSameTree` says "same" only for names with one text, literals with one kind and one text, and the five listed forms with equal parts. Upstream compares the trees, too (`i.base == closure`, `:401`), without parentheses and positions.
+  - Every other form gives `known` false at any depth: calls, conversions, indices, binary operators, types that are no name. A closure with one is refused before the body is looked at, and a call with one leads to a refusal unless the shape is right without it. "Same" is never given together with "not known".
+  - Two ways to write one number or string are left open, so refused: upstream keeps the base of an integer (`Ast.scala:423`). `-1` against `0-1`, one tree upstream, is refused as well.
+  - **Names cannot change their meaning between the two places.** The proof brings in only the arguments and results of `f`, which `absHidden` looks for, and the shape of the body allows no declaration. Generic names do not exist in Gobra; a qualified name is compared by both parts.
+- **`reveal`: only around the call itself.** The parser gives `reveal f(x).y` a tree with the `reveal` below the selection, which is no call here. `reveal c(a) as f` and `reveal (c(a) as f)` are refused by the parser.
+- **T62: closed.** For an import the kind of the member in that package decides, before local names, as `Parser.scala:573-578`. If a package has a predicate and a type of one name, it has a duplicate, is broken, and the error is at the import, once. A package that was refused has refused the file before. A predicate leads to a refusal today, not to an error.
+- **T64: closed.** A name counts only if it means something outside. The key of a struct literal counts too if a variable or member outside has its name. That is upstream's rule: `shadowedInside` visits every identifier, keys, fields and methods included (`:419-429`).
+- **The files named in the findings get no type error any more:** `closures-refine-interface.gobra:31`, `closures-proofs-withtermination.gobra:72`, `import-preds.gobra:10`, `import-preds-shadowed.gobra:23,27`. The first two are refused later, as proofs that call a method, the other two for the imported predicate.
+
+- **T72. (a) Low.** `absHidden` asks `c.lookup`, which also finds members of a package imported with a dot. `tryLookupAt` looks in the package's own table only. `proof F implements g` with `F` from a dot import and an argument `F` of `g` is reported here only. No upstream file has it. Refuse in that case.
+
+**Part 7: CLEARED at `ec554df`.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the
