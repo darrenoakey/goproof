@@ -264,6 +264,62 @@ Read: the changes to `raw_ty_struct.go`, `raw_ty_lit.go` and `raw_ty_lower_value
 
 **CLEARED at `9aaacab`: the typing files, and the typing side of `raw_ty_lower_value.go`.** T59 is the frontend's.
 
+### Part 2: predicates, interfaces, implementation proofs and closures, native-parity-next `59f4bb9`
+
+Read: `raw_abs_closure.go` whole; `raw_abs_typing.go` and `raw_abs_interface.go` whole at `1d663c5` and their changes since; and what they rest on in the walk, the ghost separation and the imports. Against `StmtTyping.scala:379-606`,
+`GhostMiscTyping.scala`, `ExprTyping.scala`, `Implements.scala`, `MemberResolution.scala`, `GhostTyping.scala`, `GhostWellDef.scala`. Not read: `raw_abs_value.go` and the lowering.
+
+**Pinned files.** The type errors in `manifest.json` are the lines that upstream annotates, in all 39 files of `abstraction/typing` (compared by script).
+
+| Files | Result, by hand |
+|---|---|
+| the 12 without a type error in `abstraction/typing` | **no false type error found.** `go-routines1` is refused, for `T.isEven(p)` |
+| `defunc-fail1`, `pred-construct-fail1`, `foldability`, `000176`, `000506-2`, `000114-1`, `001063-2`, `opaque-interface-fail1` | agree |
+| the 8 of `features/interfaces` in the table further down | agree, as before |
+| `closures-fail2-captured`, `issues-001029-1` | agree |
+| the other 18 in `abstraction/closures` | undecided. Most have `c(x) as f` in an assignment, a `return` or a pure place, which `exprGhost` (`raw_fe_ghost.go:202`) and `pure` (`raw_fe_control.go`) refuse; the rest has no lowering |
+
+**The refusals hide false type errors.** Each of the next three becomes a false error on a *correct* upstream file as soon as the refusal before it is lifted. Fix them first.
+
+- **T60. (a) High, hidden by the refusal of `as`.** frontend, `ExprStmt` in `raw_fe_walk.go`. `f(5) as spec{cs}` as a statement is reported as not executable, since only `reveal` is looked through. Upstream: a closure call is executable
+  (`Executability.scala:22`). Files: `closures-calldesc1.gobra:37`, `closures-termination.gobra:32,34`, `defer-simple-05.gobra:37`, and nine lines of `closures-fail1-precondition.gobra`. Fix: accept a `feForm` `as`.
+- **T61. (a) High, hidden by the same.** `raw_abs_closure.go`, `absSameName`. A proof about `S1{10}.f` is let in, but the call in its body is compared by names only, so `S1{10}.f(n)` is not found equal and the body is reported. Upstream compares the trees
+  (`StmtTyping.scala:401`, `i.base == closure`). Files: `closures-refine-interface.gobra:31` and `closures-proofs-withtermination.gobra:72`. The same for `return reveal foo(a)`, which `absCallIn` does not look through; upstream does not
+  ask for `reveal`. Fix: compare the whole expression, and refuse what cannot be compared.
+- **T62. (a) High, hidden by `flowImportable`, which is empty.** `raw_abs_typing.go`, `absConstructor`. `shadowed.Bar{1}` with an imported predicate and no hole is taken for a literal, and `qualifiedType` reports "expected type". Upstream asks the
+  imported package (`Parser.scala:574-578`). Files: `features/defunc/import-preds.gobra:10`, `import-preds-shadowed.gobra:27`. And if a local type has a predicate with the name of an imported *struct*, `q.T{..}` is taken for a constructor. Fix: for a qualifier, decide by the kind of the imported member.
+
+**Reachable now, though not in an upstream file:**
+
+- **T63. (a) High.** types, end of `tySelection`. A method or predicate that a struct has from an embedded *interface*, and a predicate from any embedded type, is "got unknown identifier". `type S struct { I }`, `s.M()` is legal Go and accepted
+  upstream (`MemberResolution.scala:252-254`, `:266`). `raw_abs_interface.go` already refuses this with `absEmbeds`; the selection does not ask. `issues/001053-1.gobra:20` is such a file, hidden only because its interface is imported. This is what was left of T2 and T29. Fix: refuse if
+  `absEmbeds(c, t, name, nil)`.
+
+**Low:**
+
+- **T64. (a)** `absShadowed` takes the key of a struct literal for a name: `proof S{x: 1}.f implements g` with a parameter `x` of `g` is reported. Upstream looks for a name that means something outside (`StmtTyping.scala:419-424`).
+- **T65. (b)** The parameters of a function literal are not checked for ghost types unless the literal has a `return` with a value: `func f(x seq[int]) {}` in actual code is an error only upstream (`GhostWellDef.scala:206`).
+
+**Agrees**: the choice and typing of constructors in one package; captured variables; specifications with and without keys; `implements` for closures; the shape of proofs with a named closure, their termination and ghostness rules and the lines of the errors; method sets of implementing types;
+which errors belong to an interface and which to its implementation.
+
+**Part 2: CLEARED at `59f4bb9` as it stands**, since no correct upstream file gets a type error from these files today. **Not cleared for lifting a refusal:** that of `as` is BLOCKED by T60 and T61, that of imported predicates and interfaces by T62 and T63.
+
+### Part 3: collections `23f502f..515190c`
+
+Read: `raw_coll_typing.go`, `raw_coll_lower.go`, the documents and new controls; compared with native-parity-next `d005a36`.
+
+- **Nothing of the T44 fix in native-parity-next is lost.** The lane has it and builds T55 on it. **native-parity-next does not compile without this commit:** `collUnion`, `collIntersection`, `collSetminus` and `collSubset` are declared in
+  `raw_coll_lower.go` and in `raw_coll_typing.go`. `515190c` drops the first. With its `raw_coll_*` files no name is declared twice (by script, `const ( .. )` blocks included; my earlier scripts did not look into those).
+- **T55: closed.** Only `dict` looks through a map lookup. **T56: closed.** A plain name is no constant key, `true` and `false` are.
+- **Types of an array.** Only `seq(a)` is legal, for an array type without a name. `set(a)`, `mset(a)`, `x elem a` and `x # a` are type errors on both sides (`GhostExprTyping.scala:168-181`, `:207-212`, `:226-233`), so the cases in
+  `ArrayEncoding.scala:204-226` are never reached. Native reports them at the same place.
+- **Lowering of `seq(a)`: agrees with `ArrayEncoding.scala:200-204`** for a value. Length 0 gives the empty sequence, its length is known. Elements other than `int`, `integer` and `bool`, also under a name, are refused, sized integers too; the sorts of both lanes are the same.
+- **An array in memory is never read here.** Only a literal, a zero, a fresh value or a part of one is a `tyArray`. A variable with `@` stops in `feLowered.value`, and whatever else a heap read gives is no `collArray` and is refused. Upstream reads it with permission; that stays undecided.
+- **T66. (b) Low. An answer to the lane's request 12: yes.** `seq(m[k])` and `get(m[k])` are type errors upstream, as `exprType` is matched without `Single` (`GhostExprTyping.scala:149-152`, `:207`). Native accepts them. No upstream file has one.
+
+**Part 3: CLEARED at `515190c`.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

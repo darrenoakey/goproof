@@ -24,7 +24,10 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
 | P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
 | P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | closed by a refusal in `6658018`, read; the proper fix is open |
-| P16 | **proved where Gobra reports an error**, and a wrong refutation | heap: the capacity of an empty slice literal | open |
+| P16 | half withdrawn, see P17 | heap: the capacity of an empty slice literal | `82343b6`; `s != nil` was a true finding, `cap(s) == 0` was not |
+| P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | open |
+| P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | open |
+| P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -382,6 +385,8 @@ bound variables, with the term that it is about as its trigger. Until then, refu
 
 ### P16. An empty slice literal
 
+**Corrected in section 9 (P17): the claim about `cap(s)` below is wrong.** `ctx.allocation` in line 224 also says that the array is not nil, which I overlooked.
+
 Gobra allocates an array of type `[0]T` and slices it, so the capacity is `alen` of it, and nothing says whether that array is the nil array, of length 1 (`SliceEncoding.scala:216-233`). `heapNewSlice` gives the capacity as the number 0.
 
     func f() {
@@ -403,8 +408,8 @@ array as the capacity. With one element or more that is the length, since the ar
 - *nil.* `var s []int` is the nil slice, `s[:]` of it is nil again, and a slice of `a@ [0]int` or of `new([0]int)` is not: `slice-nil-simple1` and `slice-array-pointer-endpoint-simple1` come out right.
 - *`==`* is equality of the terms, as in Gobra. Two slices of equal parts are equal.
 - *`make`.* A length that is not constant, is negative or is above the capacity is refused, so is a capacity over 32. The elements between length and capacity are unknown.
-- *Literals.* Keys set the index and the next element follows it; gaps are zero; an index twice or from 32 on is refused, before anything is allocated.
-- *Arrays.* `acc` of one is `acc` of each element; of length 0 it says nothing, and it does not give `p != nil`. A new reference is no longer said not to be nil: with a cell that follows from what is held, and without one Gobra does not know it either.
+- *Literals.* Keys set the index; gaps are zero; (corrected: an element after one with a key has its *position* as its index in Gobra, not the next index; the heap lane found this false proof, I had passed it; fixed in `be8fcae`) an index twice or from 32 on is refused, before anything is allocated.
+- *Arrays.* `acc` of one is `acc` of each element; of length 0 it says nothing, and it does not give `p != nil`. A new reference is no longer said not to be nil: with a cell that follows from what is held, and without one Gobra does not know it either (corrected: true of `new` and `&T{..}`, wrong for a variable with `@` and for a slice literal, see P17).
 - *Slices in cells* have the sort Slice, start as the nil slice, and get the axioms for the value that is read.
 - *Loops.* `fresh` is a new slice, of which only the axioms are known. The old one is not kept.
 - *`heapSettled`.* The facts of the store are assumed once, after all goals of an operation. No caller of `heapGain` or `heapTake` leaves it out, and a goal is never recorded with facts that rest on it.
@@ -427,3 +432,57 @@ Read: `raw_th_quantifier.go`, `always`, `define`, `termInt` in `raw_jump_terms.g
 Every quantifier over references, slices or interface values whose body takes an address is undecided until the facts are closed.
 
 **CLEARED at `6658018`.**
+
+## 9. Heap, `be8fcae`: slices, T54, P16, literals with keys, whole structs and arrays
+
+Read: `raw_heap_cells.go`, `raw_heap_lower.go` and `raw_heap_slice.go` as they are at `be8fcae`; `store`, `shared`, `amount` and `entry` are those of `4cd9885`. Of the types lane only what these call: `tyInto`, `tyStruct`, `tyArray`, `at`, `tyColumns`,
+`tyFlat`, `tyBuilt`, `tyLeaves`, the two literals, `tyFieldIndex`, `tySizeZero`. Upstream: `TypeEncoding.scala:101-213`, `StructEncoding.scala:78-116`, `ArrayEncoding.scala:113-123` and `:228-237`, `:420-446`, `SliceEncoding.scala:158-234`. Not read: the tests, the rest of the types lane's
+lowering, such as `len` and parts of an array value. Nothing newer than `lane/types` `9aaacab` is needed, and `be8fcae` contains it.
+
+### P17. Memory that is not nil
+
+`heapAllocate` says nothing of nil since `a5a7c72`, for everything that it makes. For `new(T)` and `&T{..}` that is right: `in.New` inhales the footprint and the values only (`TypeEncoding.scala:371`). But a variable declared with `@` is initialized with `&loc != nil` as well (`:119-125`), and the array of a slice
+literal is allocated with it (`:141-146`, called in `SliceEncoding.scala:224`).
+
+    func f() {
+        var a@ [0]int
+        assert &a != nil      // Gobra proves it; native refutes it, and proves the refute of it
+        s := []int{}
+        assert cap(s) == 0    // the same: the array is not the nil array, so its length is 0
+    }
+
+So P16 was right about `s != nil` and wrong about `cap(s) == 0`, and the control `empty-literal` (`f17c0d0`) expects the wrong thing of its second assert: by the source it is PROVED. *Fix:* `heapDeclare` and `heapSliceLit` give `r.always` that the new reference is not nil; `heapAlen` stays as the capacity and is then
+0. In a struct declared with `@` Gobra says it of every field that is no struct, so also of a field that is an array of length 0. `make`, `new` and `&T{..}` stay as they are.
+
+### P18. `*p = *q` for arrays
+
+Gobra stores a whole array by `exhale Footprint[p]; inhale Footprint[p] && p == q` (`TypeEncoding.scala:172-181`). If the right side is itself a place in memory, `copyArray` keeps its *reference* (`ArrayEncoding.scala:433-442`), so its elements are read after the exhale.
+
+    requires acc(p)
+    func f(p *[2]int) {
+        *p = *p
+        assert p[0] == old(p[0])     // Gobra: assert_error:assertion_error; native proves it
+    }
+
+The same happens for `*p = *q` when nothing excludes `p == q`, and for an array that is a field of a struct. True in Go, but not Gobra's verdict. *Fix:* if the value is an array read from the place `q`, store `Ite(p == q, unknown, value)`, with one new constant for each cell; or refuse a store of an array whose right side is a place in memory. A literal, a
+call or a variable without `@` is bound before the exhale, so there the present order is right. A struct is assigned field by field and scalars are stored by an assignment, so for a struct without arrays `*p = *p` keeps every value in both.
+
+### P19. Error ids of a whole array
+
+`load_error` belongs to the conversion of an array in memory to a value. A comparison of two arrays in memory does not convert them: it reads each element (`copyArray` again), so a missing permission is `assert_error:permission_error` in an assert. Native reports `load_error`. For `*p = *q` without permission to `q` the failure is in
+the `inhale`, which by `DefaultErrorBackTranslator.scala:130` would be `inhale_error:permission_error`. I did not confirm that and no fixture shows it.
+
+### Checked and right
+
+- *Fields.* `heapSplit` and `heapJoin` go through all `Fields` in order, by the paths of `heapLeaves`: ghost, blank and embedded ones once each. A missing part is refused, not filled in.
+- *Permission* is demanded for every cell, for a read `0 < held` and for a write `held >= 1`, in the order of the fields. The first cell that fails ends the path, at the position of the statement or expression.
+- *Order.* All values are read into `values` before the first write. So `*p = pair{p.y, p.x}` swaps, as in Gobra. Later cells are checked in the store that the earlier writes left, which changes nothing for them unless two cells are one, and then more than 1 would have been held.
+- *`heapSettled`* comes after the last cell. No goal rests on facts of a later store.
+- *Types without cells.* For `[0]T` nothing is demanded and `p` may be nil: also in Gobra, where the footprint has no elements. `struct{}` is refused.
+- *`+=`, `-=`, `++`, `--`* are for one integer cell only. It is read under its own demand first.
+- *Literals with keys.* An element whose position is not the next index of Go is refused, for slices here and for arrays in the types lane. Both rules agree on the rest.
+- *T54.* Two pointers are compared only if neither type has size zero, or if one side is the literal nil, for which Gobra too compares the references (`TypeEncoding.scala:198-213`). A variable named nil is not taken for it. `tySizeZero` is `isZeroSize`, and says yes for a type that it does not know, which refuses.
+  `x == x`, which Gobra proves, is undecided.
+- *Elements of a slice literal* go through `tyInto`, which converts or stops.
+
+**BLOCKED at `be8fcae` by P17 and P18.** P19 does not block. The rest of the lane from `4cd9885` on is right as read, so I need to see only the changes for these two.
