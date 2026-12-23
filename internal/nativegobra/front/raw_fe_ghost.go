@@ -720,6 +720,15 @@ func (s *feSeparation) statementRule(st ast.Stmt) {
 			}
 		}
 		child(bad, x.Pos())
+	case *ast.TypeSwitchStmt:
+		guard, _ := flowGuard(x)
+		bad := guard != nil && s.exprGhost(guard.X)
+		for _, b := range x.Body.List {
+			for _, e := range b.(*ast.CaseClause).List {
+				bad = bad || s.partGhost(e)
+			}
+		}
+		child(bad, x.Pos())
 	case *ast.SendStmt:
 		child(s.exprGhost(x.Chan) || s.exprGhost(x.Value), x.Pos())
 	case *ast.GoStmt:

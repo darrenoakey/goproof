@@ -147,3 +147,18 @@ W1 is one condition, and without it one wrong program takes down the whole run. 
 it; alone they would not have held up the merge. No file of the corpus has a form of W1, W2 or W3.
 
 **BLOCKED by W1.**
+
+## Second reading: `a06b66b`
+
+Only this commit was read; again nothing was compiled or run.
+
+- **W1 closed.** `u == nil` is the `type_error` at the `switch`. The loop over the cases runs with `good` unset, so
+  the missing interface is not used. With a variable it is refused: undecided, not wrong.
+- **W2 closed.** Each case has an identifier of its own at the position of its expression, with the type of
+  the value. Its name is that of the value, so it reads the same variable.
+- **W3 closed, and my fix was not enough.** `heapPointerTerm` (`raw_heap_lower.go`) lowers a literal nil without `c.nils`, so
+  leaving out the entry would still have proved the pointer case. The rewriting now refuses nil as a case, in
+  parentheses too. A nil in the case of a number is still the type error that comes first.
+- **Controls.** The lines and ids of the nine controls are right by count.
+
+**CLEARED at a06b66b**, for the changes in 08cb71b and a06b66b.

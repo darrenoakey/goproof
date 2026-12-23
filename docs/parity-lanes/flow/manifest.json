@@ -1278,6 +1278,47 @@
    "include": [],
    "verdict": "verified",
    "sites": []
+  },
+  {
+   "file": "features/iota/iota-simple-02.gobra",
+   "construct": "switch",
+   "sha256": "5934facbf35f2677fac4188e57132dfb454c74b05644c5f2404eda509ef40b4a",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "examples/tour/Test2.gobra",
+   "construct": "switch",
+   "sha256": "086d080cb4db9f8be607d74a48f184d83e8d27cb057b024a6c41ac604ee0de3c",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/no_semicolons/examples/tour/Test2.gobra",
+   "construct": "switch",
+   "sha256": "512476dd2569e23296e30ffac148e7ba8a90a198c1a8867343eb031ff41bde13",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/switch/type-switch-fail1.gobra",
+   "construct": "type switch",
+   "sha256": "b05d1aded6641f70160951ec8e4814ed03ccc3a98e8929306e6676229c4eb761",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 15,
+     "kind": "type_error"
+    },
+    {
+     "line": 22,
+     "kind": "type_error"
+    }
+   ]
   }
  ]
 }

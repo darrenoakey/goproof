@@ -48,10 +48,21 @@ no error in Gobra (`T:86`).
 
 **`if init; c`** (`D:1631`): one block with its `else if` chain. `conditional_error` at the condition.
 
-**`switch init; e {..}`** (`D:1814`, `D:2013`): a block `init; v := e; if v == a1 || v == a2 {..} else if ..` in source order,
-`default` last wherever it stands; without `e`, it is `true`. *`break` does not leave the switch* but the
-enclosing loop, and without one is a type error (`T:313`). Go differs, so an unlabelled `break` of a switch
-is refused. So is `fallthrough`.
+**`switch init; e {..}`** (`D:1814-1837`, `D:2013`): a block `init; v := e; if v == a1 || v == a2 {..} else if ..` in source order,
+`default` last wherever it stands; without `e`, it is `true`. The first case that matches counts, a constant twice is no error.
+Gobra assigns `v := e` *before `init` as well* (`D:1820`, `D:1837`): an `e` that may fail is refused after an `init`. So is a call in a
+case, since Gobra runs those of all cases first. A case that fails is `conditional_error` at the case, and only if it is reached;
+so is an incomparable `==` (`comparison_error`). `case nil` is accepted by the type checker, and then Gobra stops
+(`resolution/Enclosing.scala:233`): undecided.
+*`break` does not leave the switch* but the enclosing loop, and without one is a type error (`T:313`). Go differs, so a `break` that
+leaves a switch in Go is refused, labelled or not. `fallthrough` does not parse. Type errors (`T:100-105`): a second default or a value that cannot
+be compared, at `switch`; a case of another type, at `case`; ghost code in value or cases, at `switch`.
+
+**`switch init; i := e.(type) {..}`** (`D:1903-1926`, `D:2025-2070`): likewise, with `typeOf(v) == T` or `v == nil` for each type of a case. In a case of
+one type `i := v.(T)`, in one of `nil` or several types `i := v`. In the default Gobra does not declare `i`: a use of it there is refused, and
+so is an interface as a case, at which Gobra stops. Written with `v, ok := e.(T)` it would prove more: for that form alone Gobra
+knows that types such as `*int` and `*bool` differ. Type errors (`T:107-122`): a second default or an `e` that is no interface, at `switch`; a
+type that does not implement the interface, at the type. A type in a case needs its implementation proof, as a conversion does.
 
 **`for i, v := range x with i0`** (`D:1118`, slices and arrays): `c := x; n := len(c)`. If `n == 0`, `i` and `v` are
 arbitrary, `i == i0`, and the invariants are only asserted (`invariant_establishment_error`). Otherwise
@@ -64,6 +75,8 @@ is a type error at the expression (`T:133`).
 **`defer f(e)`** (`D:1871`, `translator/encodings/typeless/DeferEncoding.scala`): evaluates the arguments and sets a flag. After the
 body, where every return leads, the calls whose flag is set run once each, in reverse *source* order, before
 `ensures`. Not Go's meaning in a loop, nor for two on one line, which run in source order: both refused.
+A return assigns its operands *before* these calls, also to a shared result, which is in memory; the results are read from there
+after them (`D:624-645`, `D:711-722`: `resultAssignments` follows the `MethodBodySeqn` that the calls belong to).
 
 **`outline (..)`** (`D:1928`, `translator/library/outlines/OutlinesImpl.scala:43`): a method of its own. The body knows only
 its `requires`. Around it, it is a call: check `requires`, forget what the body assigns, assume `ensures`. No

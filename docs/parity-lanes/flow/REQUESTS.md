@@ -123,3 +123,40 @@ It expects the status `proved` of every function in a report with exit 0. An imp
 function that nothing calls now has `contract-only`, if the shared path decides the
 package. The pinned cases are of `int` and `bool`, which the package lane decides, and it
 checks every function whole; I did not run the script.
+
+## 12. Integrator and heap: a return in a loop writes a shared result with the frame
+
+**Closed for this lane.** It is P25 of review-2 (`PROOFS2.md`), and the heap lane calls `r.give`
+at the return, in the core. `raw_flow_defer.go` is unchanged and must not get operands of a function with
+a shared result; if it does, `heapReadResults` refuses. The controls stay.
+
+Written against `lane/heap` `403dc9c`. There `r.give` runs in `done`, where
+the jump has passed every loop and each has given its frame back. Gobra assigns the
+results first and then jumps (`Desugar.scala:624-645`), so the write is inside the loop. In
+
+    func f(b bool) (r int) {
+        share r
+        for b {
+            return 5
+        }
+    }
+
+the loop does not hold `r`. Gobra: `assignment_error:permission_error` at the return. Native would prove
+it, which is a **false proof** by the review's definition. It is F17 again, for the write instead of the
+operands. Fix, in both places that hand the values on, `raw_jump_exec.go:541` and
+`raw_fe_lower.go:646`, before the loop over the targets:
+
+```diff
++		if r.give != nil && len(values) != 0 {
++			var ok bool
++			if s, ok = r.give(x.Pos(), values, s); !ok {
++				return
++			}
++			values = nil // given where the return is, as in Gobra
++		}
+		for _, t := range slices.Backward(loops) {
+```
+
+(`return true` in `raw_fe_lower.go`.) Then no target sees operands of a function with a shared
+result, `done` need not call `give`, and `raw_flow_defer.go` needs no change either. Controls: the last three of
+`TestFlowDeferShared`.

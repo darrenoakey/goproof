@@ -453,6 +453,35 @@ func TestFlowContractOnly(t *testing.T) {
 	}
 }
 
+// TestFlowDeferShared has deferred calls that change a shared result. A return assigns
+// its operands, then the deferred calls run, then the result is read from memory
+// (Desugar.scala:624-645 and 711-722, ControlEncoding.scala:25-39). "undecided" is for
+// a tree without share.
+func TestFlowDeferShared(t *testing.T) {
+	const (
+		ensures = " postcondition_error:assertion_error"
+		access  = " assignment_error:permission_error"
+	)
+	const add = "requires acc(x)\nensures acc(x) && *x == old(*x) + n\nfunc add(x *int, n int) {\n\t*x = *x + n\n}\n\n" // six lines
+	const set = "requires acc(x)\nensures acc(x) && *x == n\nfunc set(x *int, n int) {\n\t*x = n\n}\n\n"                // six lines
+	const take = "requires acc(p)\nfunc take(p *int) {\n}\n\n"                                                          // four lines
+	const nop = "func nop() {\n}\n\n"                                                                                   // three lines
+	flowTable(t, [][3]string{
+		{"the operand comes before the call", add + "ensures r == 6\nfunc f() (r int) {\n\tshare r\n\tdefer add(&r, 1)\n\treturn 5\n}\n", "undecided|proved"},
+		{"the operand is not the result", add + "ensures r == 5\nfunc f() (r int) {\n\tshare r\n\tdefer add(&r, 1)\n\treturn 5\n}\n", "undecided|f.gobra:9" + ensures},
+		{"no operand", add + "ensures r == 1\nfunc f() (r int) {\n\tshare r\n\tdefer add(&r, 1)\n}\n", "undecided|proved"},
+		{"the last call comes first", add + set + "ensures r == 8\nfunc f() (r int) {\n\tshare r\n\tdefer add(&r, 1)\n\tdefer set(&r, 7)\n\treturn 5\n}\n", "undecided|proved"},
+		{"one of two results is shared", add + "ensures r == 6 && b\nfunc f() (r int, b bool) {\n\tshare r\n\tdefer add(&r, 1)\n\treturn 5, true\n}\n", "undecided|proved"},
+		{"a return and the end of the body", add + "ensures b ==> r == 6\nensures !b ==> r == 1\nfunc f(b bool) (r int) {\n\tshare r\n\tdefer add(&r, 1)\n\tif b {\n\t\treturn 5\n\t}\n}\n", "undecided|proved"},
+		{"the return may not write", take + nop + "func f() (r int) {\n\tshare r\n\tdefer nop()\n\ttake(&r)\n\treturn 5\n}\n", "undecided|f.gobra:14" + access},
+		{"the call takes the result away", take + "func f() (r int) {\n\tshare r\n\tdefer take(&r)\n\treturn 5\n}\n", "undecided|f.gobra:7" + access},
+		// The write of a return is inside the loop, so the loop has to hold the result.
+		{"a return in a loop that does not hold the result", nop + "func f(b bool) (r int) {\n\tshare r\n\tdefer nop()\n\tfor b {\n\t\treturn 5\n\t}\n}\n", "undecided|f.gobra:10" + access},
+		{"the same without a deferred call", "func f(b bool) (r int) {\n\tshare r\n\tfor b {\n\t\treturn 5\n\t}\n}\n", "undecided|f.gobra:6" + access},
+		{"a return in a loop that holds the result", nop + "ensures b ==> r == 5\nfunc f(b bool) (r int) {\n\tshare r\n\tdefer nop()\n\tinvariant acc(&r)\n\tfor b {\n\t\treturn 5\n\t}\n}\n", "undecided|proved"},
+	})
+}
+
 // flowAnswer compares an answer with what is wanted. "undecided|X" is for a file for
 // which X is Gobra's answer and which one of our two paths refuses, or that waits
 // for a lane that is not merged. "!X" is every answer but X.
