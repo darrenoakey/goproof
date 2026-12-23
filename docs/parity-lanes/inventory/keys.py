@@ -2,7 +2,9 @@
 
 Reads only; writes KEYS.md and, next to it, FIRST_RUN.txt. Standard library only. About a minute.
 
-  python3 -I keys.py NATIVE OUT_MD [LANE=COMMIT ..]
+  python3 -I keys.py NATIVE OUT_MD [LANE=COMMIT .. | all=BRANCH]
+
+all=BRANCH reads every lane's files from that one branch, as they would be built.
 
 NATIVE holds the lane-* worktrees and upstream/. Nothing is compiled or run: what this
 says about a file is a PREDICTION from the sources, not a verdict. KEYS.md says how.
@@ -30,20 +32,22 @@ class Sources:
     """Each raw_PREFIX_*.go file as the lane that owns the prefix has committed it."""
     def __init__(self, native, pins=None):
         self.files, self.read, pins = {}, {}, dict(pins or {})
-        for d in sorted(native.glob("lane-*")):
-            if not (d / FRONT).is_dir(): continue
-            lane = d.name[5:]
+        self.branch = pins.pop("all", None)
+        if self.branch and pins: raise SystemExit("all=BRANCH goes with no other commit")
+        trees = [d for d in sorted(native.glob("lane-*")) if (d / FRONT).is_dir()]
+        for d in trees[:1] if self.branch else trees:
+            lane = None if self.branch else d.name[5:]
             git = lambda *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, check=True).stdout
-            head = git("rev-parse", "--short", pins.pop(lane, "HEAD") + "^{commit}").decode().strip()
+            head = git("rev-parse", "--short", (self.branch or pins.pop(lane, "HEAD")) + "^{commit}").decode().strip()
             tar = tarfile.open(fileobj=io.BytesIO(git("archive", head, FRONT)))
             for m in tar:
                 name = m.name.rsplit("/", 1)[-1]; pre = re.match(r"raw_([a-z]+)_", name)
                 if not pre or not name.endswith(".go") or name.endswith("_test.go"): continue
                 own = OWNER.get(pre[1])
-                if own not in (lane, None): continue
+                if lane and own not in (lane, None): continue
                 text = tar.extractfile(m).read().decode()
                 if own is None and re.search(r"^\s*feAdd(Typing|Lowering)\(\"", text, re.M): raise SystemExit(f"{d.name}/{name} registers keys, but no lane owns its prefix")
-                if own == lane: self.files[name] = (lane, text); self.read[lane] = head
+                if own: self.files[name] = (own, text); self.read[own] = head
         if pins: raise SystemExit(f"no worktree for {', '.join(pins)}")
         self.registry, self.check = self.of("raw_fe_registry.go"), self.of("raw_fe_check.go")
 
@@ -55,7 +59,9 @@ class Sources:
         """A fact that this script states by hand holds only while the source has this text."""
         if not re.search(pattern, self.of(name), re.S): raise SystemExit(f"{name} has no {pattern!r}: read it again and correct keys.py")
 
-    def has(self, name, text): return name in self.files and text in self.files[name][1]
+    def has(self, name, text):
+        if name == "raw_package_check.go": return True  # no lane file; the divergences are pinned by a test
+        return name in self.files and text in self.files[name][1]
 
     def table(self, name, var):
         """The entries "key": .. of a Go map or list literal."""
@@ -958,6 +964,9 @@ REFUSALS = {
     "an implementation proof with a body": ("raw_abs_call.go", '"an implementation proof with a body"'),
     "a proof for an interface method that is pure or must terminate": ("raw_abs_proof.go", "an implementation proof for a pure or an atomic method, or one with special clauses"),
     "a call of a built-in member of a channel, such as Init": ("raw_abs_channel.go", 'case "Init":'),
+    "new in ghost code": ("raw_ty_expr.go", '"new in ghost code, which gives a ghost pointer"'), "* of a ghost pointer": ("raw_ty_expr.go", '"a ghost pointer"'),
+    "& of a ghost place": ("raw_ty_expr.go", '"& of a ghost location, which gives a ghost pointer"'), "a whole array in memory that is copied to memory": ("raw_heap_lower.go", "a whole array in memory that is copied to memory"),
+    "a type error that native keeps and upstream does not have (parity-packages/divergences)": ("raw_package_check.go", "no new variables on left side of :="),
     "an ADT field without a name": ("raw_th_adt.go", "an embedded field of an ADT"),
     "a go statement with something other than a declared function or method": ("raw_abs_go.go", "a go statement with something other than a declared function or method"),
     "len of a type that is not Go's": ("raw_ty_expr.go", '"len of a %s"'), "cap of a type that is not Go's": ("raw_ty_expr.go", '"cap of a %s"'),
@@ -1202,11 +1211,13 @@ class File:
             return r if l == UNTYPED and r else l
         if k == "UnaryExpr":
             t = ex(e.X); self.need("un:" + e.Op, self.kind(t), e)
+            if e.Op == "&" and self.ghostly(unparen(e.X)): self.gate(e, "& of a ghost place")
             if e.Op == "&": return ("gpointer" if self.ghostly(unparen(e.X)) else "pointer", t)
             if e.Op == "<-": u = self.under(t); return u[1] if u and u[0] == "chan" else None
             return BOOL if e.Op == "!" else t
         if k == "StarExpr":
             t = ex(e.X); self.need("un:*", self.kind(t), e)
+            if self.kind(t) == "gpointer": self.gate(e, "* of a ghost pointer")
             u = self.under(t); return u[1] if u and u[0] in ("pointer", "gpointer") else None
         if k == "SelectorExpr": return self.select(e)
         if k == "IndexExpr":
@@ -1277,6 +1288,7 @@ class File:
             types = f.Name in ("new", "make")
             ts = [self.typ(a) if i == 0 and types else self.expr(a) for i, a in enumerate(e.Args)]
             e.stem = "call:" + f.Name; k = self.kind(ts[0]) if ts else ""; self.need(e.stem, k, e)
+            if f.Name == "new" and self.ghosting: self.gate(e, "new in ghost code")
             if f.Name in ("len", "cap") and k and k not in self.R.go and f"{e.stem}:{k}" not in self.R.typing["Exprs"]: self.gate(e, f"{f.Name} of a type that is not Go's")
             return UNTYPED if f.Name in ("len", "cap") else ("gpointer" if self.ghosting else "pointer", ts[0]) if f.Name == "new" else ts[0] if f.Name == "make" and ts else ("tuple", [])
         if self.istype(f):
@@ -1695,7 +1707,7 @@ class File:
                 else:
                     for e in v.Values or []: t = self.tval(v.Type) if v.Type else None; self.fit(e, t); self.value(e, t)
                 for x in v.Names or []:
-                    if x.mem: self.note("lowering", ("Declares",), ["mem"], x); self.content(x.t, x)
+                    if x.mem: self.note("lowering", ("Declares",), ["mem"], x); self.content(x.t, x); len(v.Values or []) == 1 and self.moved(v.Values[0], x.t)
                 if v.Type and not v.Values and v.Names: self.store("Zero", self.tval(v.Type), v)
             return
         if k in ("AssignStmt", "IncDecStmt"):
@@ -1704,7 +1716,9 @@ class File:
                 if s.Tok not in ("=", ":="): self.value(self.typedas(N("BinaryExpr", s.line, Op=s.Tok[:-1], X=left[0], Y=s.Rhs[0]), left[0].t))
                 elif len(left) != len(s.Rhs) and self.called(s.Rhs[0]): self.calling(self.called(s.Rhs[0]), False)
                 else:
-                    for e, to in zip(s.Rhs, left): self.fit(e, to.t); self.value(e, to.t)
+                    for e, to in zip(s.Rhs, left):
+                        self.fit(e, to.t); self.value(e, to.t)
+                        if to.k != "Ident" or to.mem: self.moved(e, to.t)
             for x in left:
                 if s.Tok == ":=":
                     if x.mem: self.content(x.t, x)
@@ -1818,6 +1832,16 @@ class File:
         if e.stem == "call": return self.args(e) or self.low("call of a function value", e)
         related = any(k.startswith(ks[-1] + ":") for k in self.R.lowering["Values"]) or e.k in ("BinaryExpr", "UnaryExpr") or e.Op in ("===", "?:", "let", "old")
         self.low(ks[0] if related and not ks[0].endswith(":?") else ks[-1], e); self.below(e)
+    def moved(self, e, t):
+        """heapArrayMoved: the value of e, a place in memory, for memory that has an array in it."""
+        def array(t, d=0):
+            u = self.under(t); return bool(u) and (u[0] == "array" or u[0] == "struct" and d < 9 and any(array(self.tval(f.Type), d + 1) for f in u[1].Fields))
+        def shared(x):
+            x = unparen(x)
+            if x.k == "SelectorExpr": return self.kind(unparen(x.X).t) in ("pointer", "gpointer") or shared(x.X)
+            if x.k == "IndexExpr": return self.kind(unparen(x.X).t) in ("slice", "ghostslice", "variadic", "pointer", "gpointer") or self.kind(unparen(x.X).t) == "array" and shared(x.X)
+            return x.k == "StarExpr" or x.k == "Ident" and bool(x.mem)
+        if array(t) and shared(e): self.hold(e, "a whole array in memory that is copied to memory")
     def sortable(self, t):
         """collSort: whether a value of t can be in a collection. Unknown counts as yes."""
         u = self.under(t); k = self.kind(t)
@@ -2062,14 +2086,16 @@ def owner(key, lowering):
     table, _, k = key.partition(" ") if lowering else ("", "", key)
     if table == "inhale,": k = k.split(" ", 1)[1]
     parts = k.split(":"); kind = parts[-1]
+    if "gomap" in parts or k == "type:map" or table in ("fresh", "zero") and k == "gomap": return "collections"
+    if k == "form:forall:assertion": return "heap"
     if table == "member" or parts[0] == "member":
         return {"@": "heap", "pkgInvariant": "integrator", "importRequires": "integrator", "friendPkg": "integrator"}.get(kind, "abstraction")
     if k == "call of a function value": return "abstraction"
-    if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "writes", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:type switch", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
+    if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "writes", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
     if k.startswith(("form:match", "form:?name", "stmt:match", "type:adt", "type:domain", "form:forall", "form:exists")) or kind in THEORY: return "solver"
     if k.startswith(("form:domain of", "form:range of")) or kind in COLL: return "collections"
     if k.startswith(("form:low", "form:rel", "stmt:outline", "stmt:openDupPkgInv")): return "integrator"
-    if k.startswith(("stmt:range", "stmt:switch", "stmt:defer", "stmt:goto", "stmt:fallthrough")): return "flow"
+    if k.startswith(("stmt:range", "stmt:switch", "stmt:type switch", "stmt:defer", "stmt:goto", "stmt:fallthrough")): return "flow"
     if k == "stmt::|": return "types"
     if k.startswith("form:acc"): return "abstraction" if kind in ("pred", "assertion") else "heap" if lowering else "types"
     if k.startswith(("stmt:share", "type:gpointer", "type:ghost slice")): return "heap" if k == "stmt:share" else "types"
@@ -2092,6 +2118,7 @@ def gate_owner(g):
                        ("the predeclared type any", "abstraction"), ("the predeclared type error", "abstraction"), ("Invariant", "abstraction"), ("PredTrue", "abstraction"), ("append", "types *"), ("copy", "types *"),
                        ("absLocations", "abstraction"), ("another assertion", "abstraction"), ("covers", "abstraction"), ("not Go's", "collections"), ("go statement", "abstraction"), ("(Extra)", "frontend")):
         if text in g: return lane
+    if "divergences" in g: return "integrator"
     m = re.match(r"raw_([a-z]+)_", REFUSALS.get(g, ("raw_fe_",))[0])
     return OWNER[m[1]]
 
@@ -2108,7 +2135,7 @@ def before(out):
 LANES = ["types", "collections", "heap", "abstraction", "solver", "flow"]
 
 
-def first_run(F, ready, rows):
+def first_run(F, ready, rows, source):
     """FIRST_RUN.txt: the files without a known obstacle, in the order to run them."""
     want, sites = {r["path"]: r["expected"] for r in rows}, {r["path"]: {s["line"] for s in r["sites"]} for r in rows}
     def lane(p):
@@ -2123,6 +2150,7 @@ def first_run(F, ready, rows):
               ("must fail to verify", [p for p in ready if want[p] == "verification-failure"]),
               ("the rest: must verify, and use memory", [p for p in ready if want[p] == "verified" and p in heap])]
     w = ["# The files without a known obstacle, in the order to run them first. Generated by keys.py: a prediction, not a result.",
+         f"# Read from {source}. For: goproof-parity survey -files FIRST_RUN.txt",
          "# One file per line below regressions/: the path, a tab, and the lane to ask first if the verdict is wrong.",
          "# In each group: files whose operands all have a known kind first, then those that involve fewer lanes and fewer nodes."]
     for title, ps in groups:
@@ -2136,6 +2164,7 @@ def main(native, out, *pins):
     here = pathlib.Path(__file__).resolve().parent
     root = native / "upstream/gobra-d2c5af5/src/test/resources/regressions"
     rows = json.loads((here / "blockers.json").read_text())["rows"]
+    kept = {x["upstream_path"].split("/regressions/")[1] for x in json.loads((here.parents[1] / "parity-packages/divergences/manifest.json").read_text())["cases"]}
     C, w, res, used = collections.Counter, [], {}, set()
     code = lambda ks: ", ".join(f"`{k}`" for k in ks)
     def table(head, body):
@@ -2148,6 +2177,7 @@ def main(native, out, *pins):
             f = Verdict({(e.line, "parser_error")}, sites); f.lines = [("frontend", e.line)]
         except Broken as e: f = Verdict(e.issues, sites)
         res[r["path"]] = f; used |= f.used
+        if r["path"] in kept: f.GT["a type error that native keeps and upstream does not have (parity-packages/divergences)"] = 1
         if r["expected"] == "parser-error" and isinstance(f, File): f.GT["an expected parse error that the parser does not find"] = 1
     F = {p: f for p, f in res.items() if not isinstance(f, str)}
     want = {r["path"]: r["expected"] for r in rows}; agrees = {r["path"] for r in rows if r["last_native"]["agrees"]}
@@ -2159,8 +2189,8 @@ def main(native, out, *pins):
     w += ["# Registry keys that the upstream files need", "",
           f"**Files without a known obstacle: {len(ready)}, before {len(was)}** (`{commit}`): {len(gained)} gained, {len(lost)} lost" + (": " + code(sorted(lost)) if lost else "") + ".", "", "Generated by `keys.py`; do not edit. **This is a prediction read from the sources, not a",
           "result.** Nothing was compiled or run. A file without a missing key has no known",
-          "obstacle; whether native then gives the right verdict is a different question.", "", "Read from the commits of the lanes: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
-          "A file `raw_PREFIX_*.go` counts only in the worktree of the lane that owns the prefix.", "", "## Keys registered twice", ""]
+          "obstacle; whether native then gives the right verdict is a different question.", "", f"Read from `{S.branch}` at `{next(iter(S.read.values()))}`, all lanes." if S.branch else "Read from the commits of the lanes: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
+          "The prefix of a file `raw_PREFIX_*.go` says whose it is.", "", "## Keys registered twice", ""]
     seen = collections.defaultdict(list)
     for what, lane, field, key, at in R.rows: seen[what, field, key].append((lane, at))
     twice = {k: v for k, v in seen.items() if len(v) > 1}
@@ -2238,7 +2268,7 @@ def main(native, out, *pins):
         return [f"`{r['path']}`" + ("?" if f.unsure else ""), r["expected"], code(f.T) or "-", (code(f.L) or "-") if low else "", " ".join(ids[g] for g in [*f.GT, *(f.GL if low else [])])]
     table(["file", "expected", "typing", "lowering", "refusals"], [row(r) for r in rows])
     pathlib.Path(out).write_text("\n".join(w).replace("\n\n\n", "\n\n").rstrip() + "\n")
-    text, counts = first_run(F, ready, rows); pathlib.Path(out).with_name("FIRST_RUN.txt").write_text(text)
+    text, counts = first_run(F, ready, rows, f"{S.branch} {next(iter(S.read.values()))}" if S.branch else "the lane heads that KEYS.md names"); pathlib.Path(out).with_name("FIRST_RUN.txt").write_text(text)
     print(f"without a known obstacle {len(ready)}, before {len(was)}: {len(gained)} gained, {len(lost)} lost;", counts)
     print("read", len(F), "typing complete", len(typed), "nothing more needed", dict(C(want[p] for p in ready)), "registered twice", len(twice))
     return F, R, want, verify, ready
