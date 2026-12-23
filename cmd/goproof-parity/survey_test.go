@@ -80,30 +80,30 @@ trusted func c()
 pred p(x int) { x > 0 }
 `
 	d := declaredMembers([]byte(src))
-	if d.count != 5 || d.others != 2 || !d.specified {
-		t.Errorf("got %+v; want a, b, c, the proof and p, and two types", d)
+	if d.others != 2 || !d.specified {
+		t.Errorf("got %+v; want two types and a contract", d)
 	}
 	if !maps.Equal(d.functions, map[int]int{5: 1, 6: 1, 11: 1}) || !maps.Equal(d.bodies, map[int]int{13: 1}) || d.proofs != 1 || d.contracts != 0 {
 		t.Errorf("got %+v; want functions on lines 5, 6 and 11, a predicate on 13, one proof and no contract", d)
 	}
-	// Methods with a contract are counted wherever the interface is. A predicate without a
+	// Methods with a contract are found wherever the interface is. A predicate without a
 	// body has no check, and in a clause implements makes no proof.
 	for text, want := range map[string]declarations{
 		"type I interface {\n\trequires n > 0 &&\n\t\tn < 5\n\tensures r == struct{ x int }{n}.x\n\tm(n int) (r int)\n\tplain()\n\tghost\n\tdecreases\n\tpure g() bool\n\tpred p()\n\tJ\n}\n": {contracts: 2, others: 1, specified: true},
 		"type I interface { requires true; m() }\n":                            {contracts: 1, others: 1, specified: true},
-		"func f() {\n\tvar x interface {\n\t\tensures true\n\t\tm()\n\t}\n}\n": {count: 1, functions: map[int]int{2: 1}, contracts: 1, specified: true},
-		"pred p(x int)\n\nghost pred (t T) q() {\n\ttrue\n}\n":                 {count: 2, bodies: map[int]int{4: 1}},
-		"requires f implements s\nfunc g() {\n}\n":                             {count: 2, functions: map[int]int{3: 1}, specified: true},
-		"func a() {}; func b() {}\n":                                           {count: 2, functions: map[int]int{2: 2}},
+		"func f() {\n\tvar x interface {\n\t\tensures true\n\t\tm()\n\t}\n}\n": {functions: map[int]int{2: 1}, contracts: 1, specified: true},
+		"pred p(x int)\n\nghost pred (t T) q() {\n\ttrue\n}\n":                 {bodies: map[int]int{4: 1}},
+		"requires f implements s\nfunc g() {\n}\n":                             {functions: map[int]int{3: 1}, specified: true},
+		"func a() {}; func b() {}\n":                                           {functions: map[int]int{2: 2}},
 	} {
 		got := declaredMembers([]byte("package p\n" + text))
-		if got.count != want.count || got.others != want.others || got.specified != want.specified || got.proofs != want.proofs || got.contracts != want.contracts ||
+		if got.others != want.others || got.specified != want.specified || got.proofs != want.proofs || got.contracts != want.contracts ||
 			!maps.Equal(got.functions, want.functions) || !maps.Equal(got.bodies, want.bodies) {
 			t.Errorf("%q: got %+v, want %+v", text, got, want)
 		}
 	}
 	grouped := "package p\nimport \"a\"\nconst (\n\tx = (1 +\n\t\t2)\n\ty, z = 1, 2\n)\ntype ()\nghost type G struct {\n\tx int\n}\n"
-	if got := declaredMembers([]byte(grouped)); got.count != 0 || got.others != 4 {
+	if got := declaredMembers([]byte(grouped)); got.others != 4 {
 		t.Errorf("got %+v, want no member and the import, two lines of constants and G", got)
 	}
 	for text, want := range map[string]bool{
@@ -111,7 +111,7 @@ pred p(x int) { x > 0 }
 		"type I interface {\n\trequires n > 0\n\tm(n int)\n}\n":            true,
 		"var x int = 1\n": true,
 	} {
-		if got := declaredMembers([]byte("package p\n" + text)); got.count != 0 || got.specified != want {
+		if got := declaredMembers([]byte("package p\n" + text)); got.specified != want {
 			t.Errorf("%q: got %+v", text, got)
 		}
 	}
@@ -427,6 +427,60 @@ func g(n int) {
 		if got.Class != classUndecided || got.FalseProof != want {
 			t.Errorf("%s: %+v", m, got)
 		}
+	}
+}
+
+// What needs no proof is not asked for, and whatever may need one still is: each file that
+// agrees is next to one that differs in little and lacks a proof (V8).
+func TestOnlyWhatNeedsAProofIsAskedFor(t *testing.T) {
+	const f = "func f() {\n}\n" // on line 2
+	for _, c := range []struct{ name, text, class string }{
+		{"a predicate without a body", "pred p(x int)\n", classAgree},
+		{"a method predicate without a body", "pred (t *T) p(x int)\n", classAgree},
+		{"a predicate with a body", "pred p(x int) { x > 0 }\n", classUndecided},
+		{"a method predicate with a body", "ghost pred (t *T) p(x int) {\n\tx > 0\n}\n", classUndecided},
+		{"one without and one with a body", "pred p(x int)\npred q(x int) { x > 0 }\n", classUndecided},
+
+		{"implements in a clause", "requires c implements s\nfunc g() {\n}\n", classUndecided}, // g is not listed
+		{"implements after a clause", "type I interface { m() }\nrequires true\nfunc f() {\n}\nT implements I\n", classUndecided},
+
+		{"any", "T implements any\n", classAgree},
+		{"any, declared here with a method", "type any interface { m() }\nT implements any\n", classUndecided},
+		{"an empty interface", "type I interface {}\nT implements I\n", classAgree},
+		{"predicates only", "type I interface {\n\tpred p()\n\tghost pred q(x int)\n}\n(*T) implements I\n", classAgree},
+		{"one method", "type I interface {\n\tpred p()\n\tm()\n}\n(*T) implements I\n", classUndecided},
+		{"one method after implements", "T implements I\ntype I interface { m() }\n", classUndecided},
+		{"one ghost method with a contract", "type I interface {\n\trequires true\n\tghost pure m() bool\n}\nT implements I\n", classUndecided},
+		{"embedded, predicates only", "type (\n\tA interface { pred p() }\n\tI interface {\n\t\tA\n\t\tpred p()\n\t}\n)\nT implements I {\n}\n", classAgree},
+		{"embedded, one method", "type (\n\tA interface { m() }\n\tB interface { A }\n\tI interface {\n\t\tB\n\t\tpred p()\n\t}\n)\nT implements I {\n}\n", classUndecided},
+		{"embedded, not in the file", "type I interface { A }\nT implements I\n", classUndecided},
+		{"embedded, of a package", "type I interface { q.A }\nT implements I\n", classUndecided},
+		{"embedded in itself", "type I interface { J }\ntype J interface { I }\nT implements I\n", classUndecided},
+		{"not in the file", "T implements I\n", classUndecided},
+		{"of a package", "type I interface {}\nT implements I.I\n", classUndecided},
+		{"another name for one", "type I = interface {}\nT implements I\n", classUndecided},
+		{"declared twice", "type I interface { m() }\ntype I interface {}\nT implements I\n", classUndecided},
+		{"another one of the name in a function", "type I interface { m() }\nfunc f() {\n\ttype I interface {}\n}\nT implements I\n", classUndecided},
+		{"two, one with a method", "type I interface {}\ntype J interface { m() }\nT implements I\nT implements J\n", classUndecided},
+	} {
+		src, entries := "package p\n"+f+c.text, []string{"function f 2 proved"}
+		if at := strings.Index(c.text, "func f("); at >= 0 {
+			src = "package p\n" + c.text
+			entries = []string{"function f " + strconv.Itoa(2+strings.Count(c.text[:at], "\n")) + " proved"}
+		}
+		// Contracts in interfaces are no matter here.
+		for range declaredMembers([]byte(src)).contracts {
+			entries = append(entries, "contract m 9 proved")
+		}
+		got := compareRun("a.gobra", []byte(src), expectation{}, withEntries(src, entries...))
+		if got.Class != c.class || c.class == classUndecided && got.Cause != "members-left-out" {
+			t.Errorf("%s: %+v", c.name, got)
+		}
+	}
+	// implements in a clause, with every function listed.
+	src := "package p\nrequires c implements s &&\n\td implements s\nfunc g() {\n}\n"
+	if got := compareRun("a.gobra", []byte(src), expectation{}, withEntries(src, "function g 4 proved")); got.Class != classAgree {
+		t.Errorf("implements in a clause: %+v", got)
 	}
 }
 

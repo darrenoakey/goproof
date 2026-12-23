@@ -180,7 +180,9 @@ above. The first rule that applies decides.
      methods, predicates and implementation proofs in the text itself, because the
      command once left refused functions out of its own count. All of them must be
      in the report's `functions`: a function, and a predicate with a body, by its line, and
-     an implementation proof and a contract in an interface by their number. A
+     an implementation proof and a contract in an interface by their number. A predicate
+     without a body needs none, nor does `implements` in a clause, or of an interface that by the
+     text of the file has no method (`any`, or predicates only, also in what it embeds). A
      check that the command made never stands in for an entry of another kind;
    - exit 0 with nothing in `functions`, although the file has a contract, an axiom, a
      package invariant or a global variable;

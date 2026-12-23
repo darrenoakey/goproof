@@ -13,7 +13,7 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | V5 | low: a report of an older verifier is read without a word | flow, `package.go:58`, `survey_compare.go:159` | fixed, `86799d2`: reports are version 2, and the survey refuses any other |
 | V6 | low: a weak control, older than the reviewed commit | `survey_compare.go`, `own < declared` | fixed, `0b4b745`, with S2 of `CROSS-solver.md` |
 | V7 | low: a weak control | `survey_compare.go`, exit 0 with an import that failed | fixed, `f1bec62`, at exit 1 too |
-| V8 | low: a right proof would count as undecided, older than V6 | `survey_compare.go`, `declaredMembers` | open, needs a decision |
+| V8 | low: a right proof would count as undecided, older than V6 | `survey_compare.go`, `declaredMembers` | fixed on `lane/inventory` ("V8:"); it turns undecided into agree |
 
 ## 1. lane/types, `f722503..8901de2`: `var x T :| P`
 
@@ -269,5 +269,12 @@ Lists `f` only, 1 of 2. Four files of `FIRST_RUN.txt` have such a predicate and 
 `features/defunc/includes/preds/predicate.gobra`, `issues/000308.gobra`, `issues/000169/pkg2/imported.gobra` and
 `issues/000351/pkg/f.gobra`. An `implements` in a clause is counted the same way; none of the files to run has one at the start
 of a line. A fifth file, `features/interfaces/embeddedInterfaces5.gobra`, has `(*X) implements C` where C has only predicates: that
-needs no proof, so none is listed. All of this only takes an agreement away. Not changed, because the fix turns undecided into agree: leave a
-predicate without a body, and `implements` in a clause, out of `count`, as `bodies` and `proofs` already do, and ask for no proof if the interface has no method.
+needs no proof, so none is listed. All of this only takes an agreement away.
+
+Fixed after the integrator's decision, for it turns undecided into agree. Left out: a
+predicate without a body, and `implements` in a clause, and `implements` of an interface that has no method for certain. `count` is gone, as
+functions, bodies and proofs are each asked for by their kind. An interface that is imported, unknown, declared twice, an
+alias, or embeds such a one is still asked for. `TestOnlyWhatNeedsAProofIsAskedFor` has a file that lacks a proof next to each.
+
+`embeddedInterfaces5.gobra` stays undecided all the same: native refuses it, since `uncovered` finds no function for its
+`implements`. That is request 15 of `inventory/REQUESTS.md`.

@@ -293,8 +293,8 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 			return say(classUndecided, "members-left-out", "proved without a function, but it lists %d of at least %d types, constants and imports of the file", checked, d.others)
 		case missing != "":
 			return say(classUndecided, "members-left-out", "proved, but it does not list %s", missing)
-		case len(own) < d.count || len(own) == 0 && d.specified:
-			return say(classUndecided, "members-left-out", "proved, but it lists %d of at least %d members of the file that need a proof", len(own), max(d.count, 1))
+		case len(own) == 0 && d.specified:
+			return say(classUndecided, "members-left-out", "proved, but it lists nothing that was proved, and the file has something that needs a proof")
 		case len(r.Errors) != 0:
 			return say(classUndecided, "contradictory-report", "proved, with %d functions and %d errors", len(own), len(r.Errors))
 		case len(x.Annotations) != 0:
@@ -369,10 +369,9 @@ func provedOver(name string, src []byte, x expectation, r nativeReport) (annotat
 
 // declarations is what a file has at its top level, from its text alone.
 type declarations struct {
-	count     int         // functions, methods, predicates and the word implements
 	functions map[int]int // how many func on a line
 	bodies    map[int]int // how many predicates with a body on a line
-	proofs    int         // implementation proofs
+	proofs    int         // implements of an interface that is not known to have no method
 	contracts int         // methods of an interface with a contract, at any depth
 	others    int         // see declaredMembers
 	specified bool        // see declaredMembers
@@ -415,7 +414,9 @@ var memberModifiers = []string{"ghost", "pure", "trusted", "opaque", "atomic"}
 
 // declaredMembers finds what must be verified in a file, from its text alone:
 // the functions and methods declared at the top level, also those without a
-// body, the predicates, the implementation proofs and the contracts in interfaces.
+// body, the predicates with one, the implementation proofs and the contracts in
+// interfaces. A predicate without a body has nothing to check, and implements needs a
+// proof only if the interface has a method: methodless says when that is certain.
 // The verifier's own count is not trusted: it once left out the functions it had
 // refused. others counts the types, constants and imports, a line of a group each.
 // specified says that the file has something else to verify, such as the contract of an
@@ -427,9 +428,14 @@ func declaredMembers(src []byte) declarations {
 	s.Init(file, src, nil, 0) // errors: Gobra has more tokens than Go
 	depth := 0
 	starts := true
-	group, before := false, token.SEMICOLON // inside type ( .. ) and its like
-	clause, predicate := false, 0           // in a clause at the top level; the line of a predicate whose body may follow
-	var in []*interfaceText                 // for each open bracket, nil if it is not of an interface
+	group := false                                      // inside type ( .. ) and its like
+	before, earlier := token.SEMICOLON, token.SEMICOLON // the last two tokens, the latest first
+	clause, predicate := false, 0                       // in a clause at the top level; the line of a predicate whose body may follow
+	var in []*interfaceText                             // for each open bracket, nil if it is not of an interface
+	interfaces := map[string]*interfaceText{}
+	var targets []string     // the interface of each implements, "" if it is not one name
+	target := 0              // 1 after implements, 2 after the token that follows it
+	name, declared := "", "" // the latest identifier; the type whose interface may follow
 	for {
 		pos, tok, lit := s.Scan()
 		line := 0
@@ -445,8 +451,31 @@ func declaredMembers(src []byte) declarations {
 		if depth == 0 && starts && tok == token.IDENT && slices.Contains(clauseWords, lit) {
 			clause = true
 		}
+		switch target {
+		case 1:
+			targets, target = append(targets, ""), 2
+			if tok == token.IDENT {
+				targets[len(targets)-1] = lit
+			}
+		case 2:
+			if target = 0; tok != token.LBRACE && tok != token.SEMICOLON {
+				targets[len(targets)-1] = "" // package.Name, or something else
+			}
+		}
+		if tok == token.INTERFACE {
+			declared = ""
+			// type Name interface at the top level, alone or as a line of a group
+			if before == token.IDENT && (depth == 0 && earlier == token.TYPE || depth == 1 && group && (earlier == token.LPAREN || earlier == token.SEMICOLON)) {
+				declared = name
+			}
+		}
 		switch tok {
 		case token.EOF:
+			for _, t := range targets {
+				if !methodless(interfaces, t, nil) {
+					d.proofs++
+				}
+			}
 			return d
 		case token.LBRACE, token.LPAREN, token.LBRACK:
 			if depth == 0 && tok == token.LPAREN && (before == token.TYPE || before == token.CONST || before == token.IMPORT) {
@@ -461,6 +490,12 @@ func declaredMembers(src []byte) declarations {
 			var i *interfaceText
 			if tok == token.LBRACE && before == token.INTERFACE {
 				i = &interfaceText{}
+				if declared != "" {
+					if interfaces[declared] != nil {
+						i.methods = true // declared twice: nothing is certain
+					}
+					interfaces[declared] = i
+				}
 			}
 			in = append(in, i)
 		case token.RBRACE, token.RPAREN, token.RBRACK:
@@ -474,18 +509,17 @@ func declaredMembers(src []byte) declarations {
 		case token.FUNC:
 			// A function type follows a name, =, or another type on its line.
 			if depth == 0 && starts {
-				d.count++
 				d.functions[line]++
 			}
 		case token.IDENT:
-			if depth == 0 && (lit == "implements" || lit == "pred" && starts) {
-				d.count++
-				if lit == "pred" {
-					predicate = line
-				} else if !clause { // in a clause it is an assertion
-					d.proofs++
-				}
+			switch {
+			case depth != 0:
+			case lit == "pred" && starts:
+				predicate = line
+			case lit == "implements" && !clause: // in a clause it is an assertion
+				target = 1
 			}
+			name = lit
 			d.specified = d.specified || slices.Contains(clauseWords, lit)
 		case token.VAR:
 			d.specified = d.specified || depth == 0
@@ -497,8 +531,22 @@ func declaredMembers(src []byte) declarations {
 				clause, predicate = false, 0
 			}
 		}
-		before = tok
+		before, earlier = tok, before
 	}
+}
+
+// methodless reports whether the interface of this name has no method for certain: it is
+// any, or the file declares it once, and all it embeds has none either. path has the
+// interfaces that embed it. Whatever is not in the file may have a method.
+func methodless(interfaces map[string]*interfaceText, name string, path []string) bool {
+	i := interfaces[name]
+	if i == nil {
+		return name == "any"
+	}
+	if i.methods || slices.Contains(path, name) {
+		return false
+	}
+	return !slices.ContainsFunc(i.embeds, func(e string) bool { return !methodless(interfaces, e, append(path, name)) })
 }
 
 // interfaceText reads what is directly in the braces of an interface.
@@ -506,6 +554,10 @@ type interfaceText struct {
 	begun    bool // after the first word of a clause, a method or an embedded name
 	clause   bool // it is a clause
 	contract bool // a clause was read, and the method it belongs to was not
+
+	words   []string // of the entry that was begun; "" for what is no identifier
+	embeds  []string // interfaces named alone
+	methods bool     // has an entry that is neither a clause, a predicate nor an embedded name
 }
 
 // method reports whether tok ends a method with a contract.
@@ -513,14 +565,28 @@ func (i *interfaceText) method(tok token.Token, lit string) bool {
 	switch {
 	case tok == token.SEMICOLON || tok == token.RBRACE:
 		ends := i.begun && !i.clause && i.contract
+		switch {
+		case !i.begun || i.clause || i.words[0] == "pred":
+		case len(i.words) == 1 && i.words[0] != "":
+			i.embeds = append(i.embeds, i.words[0])
+		default:
+			i.methods = true
+		}
+		i.words = nil
 		i.contract = i.contract && !ends
 		i.begun, i.clause = false, false
 		return ends
-	case i.begun || tok == token.IDENT && slices.Contains(memberModifiers, lit):
+	case !i.begun && tok == token.IDENT && slices.Contains(memberModifiers, lit):
 	default:
-		i.begun = true
-		i.clause = tok == token.IDENT && slices.Contains(clauseWords, lit)
-		i.contract = i.contract || i.clause
+		if !i.begun {
+			i.begun = true
+			i.clause = tok == token.IDENT && slices.Contains(clauseWords, lit)
+			i.contract = i.contract || i.clause
+		}
+		if tok != token.IDENT {
+			lit = ""
+		}
+		i.words = append(i.words, lit)
 	}
 	return false
 }
