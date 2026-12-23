@@ -82,6 +82,9 @@ func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
 	got := map[string]string{}
 	for _, f := range rep.Functions {
 		got[f.Package+"."+f.Function] = f.Status
+		if f.Imported != (f.Package == "q") {
+			t.Errorf("%s.%s: imported is %v", f.Package, f.Function, f.Imported)
+		}
 	}
 	want := map[string]string{"main.f": "proved", "q.Used": "proved", "q.Unused": "contract-only"}
 	if rep.Verdict != "proved" || !maps.Equal(got, want) {
