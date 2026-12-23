@@ -431,6 +431,10 @@ func (s *feSeparation) holds(e ast.Expr) bool {
 		ok := !feBad(s.types[e])
 		if f, is := e.(*feForm); is && f.Op == "func" {
 			lit := f.Extra.(*feClosure)
+			if !s.within[e] { // each parameter is of an actual type (GhostWellDef.scala:206)
+				ok = s.signatureHolds(&ast.FuncDecl{Name: ast.NewIdent("(literal)"), Type: lit.typ}) && ok
+				return s.statement(lit.body) && ok
+			}
 			for _, l := range []*ast.FieldList{lit.typ.Params, lit.typ.Results} {
 				if l != nil {
 					for _, p := range l.List {
@@ -519,7 +523,7 @@ func (s *feSeparation) name(id *ast.Ident) bool {
 		return true
 	case n.kind == "var" && n.from != nil:
 		return s.holds(n.from)
-	case n.kind == "func":
+	case n.kind == "func", n.kind == "closure":
 		return s.signatureHolds(n.fn)
 	}
 	return true

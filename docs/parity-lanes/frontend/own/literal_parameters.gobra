@@ -1,0 +1,16 @@
+package literals
+
+// The parameters and results of a function literal in actual code have actual types,
+// whether or not the literal returns a value (GhostWellDef.scala:206). Each line with
+// "error" has a type error in Gobra, no other line has one.
+func actual() {
+	a := func f1(s seq[int]) {} // error
+	b := func f2(ghost s seq[int]) {}
+	c := func f3(x int) (s seq[int]) {} // error
+	d := func f4(x int, q gpointer[int]) {} // error
+	e := func f5(s seq[int]) (r int) { return 1 } // error
+	g := func f6(x int) (ghost s seq[int]) {}
+	ghost h := func f7(s seq[int]) {}
+	var i int = 1
+	j := func f8(x int) (r int) { return x }
+}

@@ -24,6 +24,21 @@ type Pipe struct {
 	in chan Pipe
 }
 
+type Log struct {
+	value int
+	ghost older seq[Log]
+}
+
+ghost type History ghost struct {
+	parts seq[History]
+}
+
+ghost type Forest adt {
+	Trees {
+		all seq[Forest]
+	}
+}
+
 type First struct {
 	s Second
 }

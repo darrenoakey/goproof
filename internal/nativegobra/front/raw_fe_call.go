@@ -27,16 +27,19 @@ import (
 // variables that take them, in order.
 type feTargets []*ast.Ident
 
-// functionName is the name of a function or method in the program.
+// functionName is the name of a function or method in the program. The receivers T, *T
+// and gpointer[T] give p.T.m, p.(*T).m and p.gpointer[T].m.
 func (c *feCheck) functionName(fn *ast.FuncDecl) string {
 	name := c.home(fn) + "."
 	if fn.Recv != nil {
-		t := feUnparen(fn.Recv.List[0].Type)
+		t, form := feUnparen(fn.Recv.List[0].Type), "%s."
 		if p, ok := t.(*ast.StarExpr); ok {
-			t = feUnparen(p.X)
+			t, form = feUnparen(p.X), "(*%s)."
+		} else if f, ok := t.(*feForm); ok && f.Op == "gpointer" {
+			t, form = feUnparen(feFirstExpr(f.Args)), "gpointer[%s]."
 		}
 		if id, ok := t.(*ast.Ident); ok {
-			name += id.Name + "."
+			name += fmt.Sprintf(form, id.Name)
 		}
 	}
 	return name + fn.Name.Name
