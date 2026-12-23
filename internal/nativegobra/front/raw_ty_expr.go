@@ -76,9 +76,8 @@ func tyOperand(c *feCheck, e ast.Expr) *feType {
 // to when that is an array, or nil. The base is reduced once (upstream's
 // underlyingType(baseType), ExprTyping.scala:375), so a named array type has
 // its length; the pointer cases then name ActualPointerT(_: ArrayT) (:380,
-// 447, 590, 602), so a pointer must be the actual pointer type, and what it
-// points to is reduced again to be an array. A named type standing for a
-// pointer is not that (review T12). An array itself has its length: it was
+// 447, 590, 602), whose ArrayT is matched as it is: a pointer to a named type that
+// is an array has no length and no elements (:591-592, review T12). An array itself has its length: it was
 // dropped in the T12 fix, and a[0] then compared with nil (review T37).
 func tyArrayLen(t *feType) *big.Int {
 	u := tySingle(t)
@@ -89,11 +88,20 @@ func tyArrayLen(t *feType) *big.Int {
 	case "array":
 		return u.Len
 	case "pointer":
-		if e := feUnder(feSingle(u.Elem)); e != nil && e.Kind == "array" {
-			return e.Len
+		if u.Elem.Kind == "array" {
+			return u.Elem.Len
 		}
 	}
 	return nil
+}
+
+// tyWrapped reports whether t is the element of a map, or another value that could be
+// two, of a type without a name. underlyingType takes only a named type out of its
+// Single (UnderlyingType.scala:28), so the rules of len, cap and x[i:j], which do not
+// match Single themselves, find no array or slice in it (review T12, T24). x[i] does.
+func tyWrapped(t *feType) bool {
+	u := feUnder(t)
+	return u != nil && u.Kind == "single"
 }
 
 // tyIndex is x[i] on an array, a pointer to an array, a slice or a string.
@@ -197,7 +205,7 @@ func tySlice(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	}
 	u := tySingle(base)
 	low, high, max := x.Low, x.High, x.Max
-	if u == nil {
+	if u == nil || tyWrapped(base) {
 		// ExprTyping.scala:456-457, the last case: a base that is not a single
 		// type. Reported at the expression.
 		c.report(x.Pos(), "invalid slice with base %s and indexes %s, %s, and %s", base, low, high, max)
@@ -209,9 +217,10 @@ func tySlice(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		}
 		if t := tyOperand(c, b); t == feUnknown {
 			return feUnknown
-		} else if !feIsInt(tySingle(t)) {
-			// None of the patterns in 432-474 takes a non-integer bound, so
-			// the fallback reports.
+		} else if !feIsInt(t) {
+			// The patterns (:437-454) take IntT for a bound as it is: neither a
+			// named type nor the element of a map is one (review T12). The
+			// fallback reports.
 			c.report(x.Pos(), "invalid slice with base %s and indexes %s, %s, and %s", base, low, high, max)
 			return feInvalid
 		}
@@ -330,7 +339,7 @@ func tyLen(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		return feUnknown
 	}
 	u := tySingle(t)
-	if u == nil {
+	if u == nil || tyWrapped(t) {
 		// ExprTyping.scala:595: a call with no result or several is no array,
 		// string, sequence or slice type; at the argument.
 		c.report(x.Args[0].Pos(), "expected an array, string, sequence or slice type, but got %s", t)
@@ -366,7 +375,7 @@ func tyCap(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		return feUnknown
 	}
 	u := tySingle(t)
-	if u == nil {
+	if u == nil || tyWrapped(t) {
 		// ExprTyping.scala:606: at the argument.
 		c.report(x.Args[0].Pos(), "expected an array or slice type, but got %s", t)
 		return feInvalid

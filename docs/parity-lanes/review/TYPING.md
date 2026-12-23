@@ -220,6 +220,30 @@ Not judged: whether the terms are sound for the solver (`tyPacked`, `tyShape`), 
 
 **Part 3: T44 CLEARED at `75139b4`** (T55 and T56 are low and in no upstream file).
 
+## Fifth reading
+
+This section holds where it differs from those before it.
+
+### Part 1: types `ce19e3c..112cd4d`, typing files
+
+Only `raw_ty_expr.go` and `raw_ty_struct.go` changed.
+
+- **T10: closed.** Of two members of one depth the later one is selected, for fields and methods. That is what `union` keeps when the ranks are equal
+  (`AdvancedMemberSet.scala:32`), and the order of the chains is the order of the embeddings. The duplicate is reported at the struct only.
+- **T12: closed** for its rows in this lane. A pointer to a *named* array has no index, slice, `len` or `cap`; a bound of a slice is an integer type itself, no named one and no element of a map; `len`, `cap` and `x[i:j]` do not look into
+  `m[k]` unless the element type has a name; `x[i]` still does, as `ExprTyping.scala:375`. The row on `[]uint8("abc")` is the frontend's (`feConvertible`) and was not looked at again.
+
+These rules make more programs an error, so the upstream files were searched for each: `len`, `cap` or a slice of a map element, a use of a pointer to a named array, a named integer as a
+bound. **None occurs**, so no upstream file gets a false error from the change, as far as a text search can tell.
+
+- **T57. (a, b) Low.** `tyLookup` takes the *first* of two members that the struct itself has under one name. Upstream keeps the later one there too (`init`, `nmp.toMap`, `AdvancedMemberSet.scala:112`; for a field and an embedded type, the embedded one,
+  `MemberResolution.scala:56`). `struct{ a int; a bool }` has its error on both sides; only a second error in a use of `x.a` can differ.
+- **T58. (a) Low today, high once ghost pointers are typed.** Not part of this change, in phase2 since `9798456`. `tyIndex` reports `p[i]` for `p gpointer[[4]int]`, as `tyArrayLen` knows the actual pointer only. Upstream takes both for an index
+  (`PointerT(ArrayT)`, `ExprTyping.scala:380`), and the actual one only for a slice, `len` and `cap`. Nobody registers `type:gpointer`, so such a file is refused before.
+  When somebody does, `R/features/ghost_pointer/ghost-array-simple01.gobra:33` gets a false error.
+
+**Part 1: CLEARED at `112cd4d`** (typing files).
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

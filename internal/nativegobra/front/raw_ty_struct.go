@@ -457,7 +457,8 @@ func tyLookup(t *feType, name string) (feFieldType, bool) {
 	if len(chains) == 0 {
 		return feFieldType{}, false
 	}
-	u := tyStep(chains[0][len(chains[0])-1].Type)
+	last := chains[len(chains)-1] // as in tyMember
+	u := tyStep(last[len(last)-1].Type)
 	for _, f := range u.Fields {
 		if f.Name == name {
 			return f, true
@@ -477,10 +478,10 @@ func tyLookup(t *feType, name string) (feFieldType, bool) {
 // (MemberResolution.scala:346-372 tryDotLookup: tryMethodLikeLookup first,
 // tryFieldLookup only if both method sets have none). So a field of the same
 // name never competes with a method here, whatever the depths, and nothing is
-// refused for it. Two chains of the shallowest depth give no member, as union
-// makes a duplicate of one rank (AdvancedMemberSet.scala:26-40), which the
-// struct then reports (tyMemberTwice reads methods too); a deeper chain is
-// shadowed by a shallower one. nil if there is none.
+// refused for it. Of two chains of the shallowest depth the later one counts, as
+// union keeps it (AdvancedMemberSet.scala:26-40), and the struct reports the
+// duplicate (tyMemberTwice reads methods too); a deeper chain is shadowed by a
+// shallower one. nil if there is none.
 func tyMember(c *feCheck, t *feType, name string) (*feEntity, []string) {
 	// A method is keyed by the named type of its receiver, with one pointer
 	// taken off (raw_fe_check.go collect). So take one pointer off the embedded
@@ -500,12 +501,15 @@ func tyMember(c *feCheck, t *feType, name string) (*feEntity, []string) {
 		return c.methods[inner.Decl][name]
 	}
 	chains := tyChains(t, func(e feFieldType) bool { return method(e) != nil })
-	if len(chains) != 1 {
-		return nil, nil // none, or two of the shallowest depth
+	if len(chains) == 0 {
+		return nil, nil
 	}
-	m := method(chains[0][len(chains[0])-1])
-	path := make([]string, len(chains[0]))
-	for i, e := range chains[0] {
+	// Two at the shallowest depth are an error at the struct (tyStructMembers), and only
+	// there: union keeps the later one, and the selection finds it (review T10).
+	last := chains[len(chains)-1]
+	m := method(last[len(last)-1])
+	path := make([]string, len(last))
+	for i, e := range last {
 		path[i] = e.Name
 	}
 	return m, path
