@@ -28,6 +28,12 @@ func (t flowPkg) call(x *ast.CallExpr) (results int, runs, known bool) {
 	return len(callee.results), true, true
 }
 
+// The package lane has int and bool only.
+func (t flowPkg) makes(ast.Expr) bool                       { return false }
+func (t flowPkg) fields(*ast.CompositeLit) ([]string, bool) { return nil, false }
+
+func (t flowPkg) holds(_, _ ast.Expr) bool { return true } // the kinds were checked
+
 func (t flowPkg) declares(id *ast.Ident) bool { return t.q.declared[id] }
 
 func (t flowPkg) stays(st ast.Stmt) bool {

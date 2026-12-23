@@ -65,8 +65,14 @@ restart:
 			if o := base + p.Offset; o < len(src) && strings.IndexByte("?@#", src[o]) >= 0 && strings.HasPrefix(message, "illegal character") {
 				return
 			}
-			if err == nil {
-				err = unsupported(at(min(base+p.Offset, len(src))), "%s", message)
+			if off := min(base+p.Offset, len(src)); err != nil {
+				return
+			} else if strings.HasPrefix(message, "invalid digit") && !bytes.Contains(src, []byte("#backend")) {
+				// Gobra's lexer ends the number before the digit, and no rule has two
+				// numbers side by side, see numbers.
+				err = feReject{tf.Pos(off), message}
+			} else {
+				err = unsupported(at(off), "%s", message)
 			}
 		}, 0)
 		for {

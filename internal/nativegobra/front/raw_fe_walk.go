@@ -99,6 +99,9 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 		case n.kind == "multiple":
 			c.report(x.Pos(), "got duplicate identifier %s", x.Name)
 			return feInvalid
+		case n.kind == "constructor":
+			c.refuse(x.Pos(), "a constructor as a type")
+			return feUnknown
 		case n.kind != "type":
 			c.report(x.Pos(), "expected type, but got %s", x.Name)
 			return feInvalid
@@ -106,7 +109,10 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 		c.uses[x] = n
 		return c.aliased(n)
 	case *ast.SelectorExpr:
-		// Without imports, the only qualified type is a constructor of an ADT.
+		if t, own := c.qualifiedType(x); own {
+			return t
+		}
+		// Any other qualified type is a constructor of an ADT.
 		if base := c.typ(sc, x.X); feBad(base) {
 			return base
 		} else if c.member(base, x.Sel.Name) != nil || feUnder(base).Kind == "adt" {
@@ -168,17 +174,20 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 }
 
 func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType {
-	t := &feType{Kind: "struct", Ghost: ghost}
+	t, key := &feType{Kind: "struct", Ghost: ghost}, "type:struct"
+	if ghost {
+		key = "type:ghost struct"
+	}
 	var kids []*feType
 	seen := map[string]bool{}
 	for _, f := range x.Fields.List {
 		ft := c.fieldType(sc, f)
 		kids = append(kids, ft)
-		if len(f.Names) == 0 && feTypes["type:struct"] == nil {
+		if len(f.Names) == 0 && feTypes[key] == nil {
 			c.refuse(f.Pos(), "an embedded field")
 		}
 		for _, id := range f.Names {
-			if id.Name != "_" && seen[id.Name] && feTypes["type:struct"] == nil {
+			if id.Name != "_" && seen[id.Name] && feTypes[key] == nil {
 				c.refuse(id.Pos(), "two fields with one name")
 			}
 			seen[id.Name] = true
@@ -187,10 +196,6 @@ func (c *feCheck) structure(sc *feScope, x *ast.StructType, ghost bool) *feType 
 	}
 	if bad := feWorst(kids...); bad != nil {
 		return bad
-	}
-	key := "type:struct"
-	if ghost {
-		key = "type:ghost struct"
 	}
 	if f := feTypes[key]; f != nil { // a lane may take structs over
 		return c.guarded(x.Pos(), func() *feType { return f(c, sc, x) })
@@ -255,7 +260,10 @@ func (c *feCheck) isType(e ast.Expr) bool {
 		return feBasic(x.Name) != nil
 	case *ast.StarExpr:
 		return c.isType(x.X)
-	case *ast.SelectorExpr, *ast.BasicLit, *ast.CallExpr:
+	case *ast.SelectorExpr:
+		n, _ := c.qualified(x)
+		return n != nil && n.kind == "type"
+	case *ast.BasicLit, *ast.CallExpr:
 		return false
 	case *feForm:
 		switch x.Op {
@@ -331,11 +339,13 @@ func (c *feCheck) typeOperand(sc *feScope, e ast.Expr) *feType {
 		if bad := feWorst(t); bad != nil {
 			return bad
 		}
-		_, direct := feUnparen(x.Type).(*ast.Ident)
-		if ok := c.elements(sc, x, t, !direct); ok != nil {
-			return ok
+		if bad := c.elements(sc, x, t, feElementContext(x.Type)); bad != nil {
+			return bad
 		}
 		c.types[e] = t // for the handler
+		if !c.nestedLiterals(sc, x, e.Pos()) {
+			return feInvalid
+		}
 		kind = feUnder(t).Kind
 	case *feForm:
 		return c.form(sc, stem, x)
@@ -348,6 +358,9 @@ func (c *feCheck) typeOperand(sc *feScope, e ast.Expr) *feType {
 	}
 	if len(kids) != 0 {
 		kind = c.kindOf(kids[0])
+		if _, two := e.(*ast.BinaryExpr); two && kind == "nil" {
+			kind = c.kindOf(kids[1]) // nil == m belongs to the lane of m
+		}
 	}
 	if t, ok := c.rule(sc, stem, kind, e); ok {
 		return t
@@ -377,11 +390,64 @@ func (c *feCheck) literalType(sc *feScope, x *ast.CompositeLit) *feType {
 				return bad
 			}
 			t := &feType{Kind: "array", Elem: elem, Len: feNum(len(x.Elts))}
+			c.types[a.Len], c.within[a.Len] = feInt, c.ghost // so that [...] counts as read
 			c.types[a], c.asType[a], c.within[a] = t, true, c.ghost
 			return t
 		}
 	}
 	return c.typ(sc, x.Type)
+}
+
+// feElementContext reports whether the elements of a literal of this written type
+// take the element type as their context: not for a name and not for [...]T
+// (getTypeFromCtxt in ExprTyping.scala).
+func feElementContext(typ ast.Expr) bool {
+	switch x := feUnparen(typ).(type) {
+	case *ast.Ident, *ast.SelectorExpr:
+		return false
+	case *ast.ArrayType:
+		_, open := x.Len.(*ast.Ellipsis)
+		return !open
+	}
+	return true
+}
+
+// nestedLiterals applies the rule of its kind to each literal inside x that has no
+// type of its own, the inner ones first. Upstream has one property for the whole
+// literal, so there is one error, at the outermost one.
+func (c *feCheck) nestedLiterals(sc *feScope, x *ast.CompositeLit, at token.Pos) bool {
+	one := func(e ast.Expr) bool {
+		inner, ok := e.(*ast.CompositeLit)
+		if !ok || inner.Type != nil {
+			return true
+		}
+		if !c.nestedLiterals(sc, inner, at) {
+			return false
+		}
+		had, kind := len(c.issues), c.kindOf(c.typeOf(inner))
+		t, ok := c.rule(sc, "lit", kind, inner)
+		if !ok {
+			c.refuse(inner.Pos(), "a nested literal has no rule for %s", kind)
+			return false
+		}
+		if len(c.issues) != had {
+			why := c.issues[had].Message
+			c.issues = c.issues[:had]
+			c.report(at, "in a nested literal: %s", why)
+			return false
+		}
+		return feWorst(t) == nil
+	}
+	for _, e := range x.Elts {
+		if kv, keyed := e.(*ast.KeyValueExpr); keyed {
+			if !one(kv.Key) || !one(kv.Value) {
+				return false
+			}
+		} else if !one(e) {
+			return false
+		}
+	}
+	return true
 }
 
 // elements types what is between the braces. A literal inside without a type of
@@ -516,6 +582,9 @@ func (c *feCheck) asked(at token.Pos, ask func(t *feTyping) *feType) (own *feTyp
 
 // selection is x.f for a field or a method.
 func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
+	if t, own := c.qualifiedValue(x); own {
+		return t
+	}
 	ask := func(base *feType) *feType {
 		return c.asked(x.Pos(), func(t *feTyping) *feType {
 			if t.Select == nil {
@@ -582,6 +651,45 @@ func (c *feCheck) selection(sc *feScope, x *ast.SelectorExpr) *feType {
 	return feInvalid
 }
 
+// throughPointer reports whether a field that a struct has from embedded ones lies
+// behind an embedded pointer.
+func (c *feCheck) throughPointer(t *feType, name string) bool {
+	type place struct {
+		t       *feType
+		pointer bool
+	}
+	level, seen := []place{{feSingle(t), false}}, map[*feDecl]bool{}
+	for len(level) != 0 {
+		var next []place
+		for _, p := range level {
+			if feBad(p.t) || p.t.Kind == "named" && seen[p.t.Decl] {
+				continue
+			}
+			if p.t.Kind == "named" {
+				seen[p.t.Decl] = true
+			}
+			u := feUnder(p.t)
+			if u.Kind != "struct" {
+				continue
+			}
+			for _, f := range u.Fields {
+				if f.Name == name {
+					return p.pointer
+				}
+				if f.Embedded && !feBad(f.Type) {
+					in, behind := f.Type, p.pointer
+					if feIsPointer(in) {
+						in, behind = in.Elem, true
+					}
+					next = append(next, place{in, behind})
+				}
+			}
+		}
+		level = next
+	}
+	return false
+}
+
 // shared reports whether & may be applied: a variable declared with @, a part of
 // one, or anything behind a pointer or a slice.
 func (c *feCheck) shared(e ast.Expr) bool {
@@ -591,9 +699,10 @@ func (c *feCheck) shared(e ast.Expr) bool {
 	case *ast.StarExpr:
 		return true
 	case *ast.SelectorExpr:
-		return feIsPointer(feUnder(c.typeOf(x.X))) || c.shared(x.X)
+		base := c.typeOf(x.X)
+		return c.kindOf(base) == "pointer" || c.kindOf(base) == "gpointer" || c.throughPointer(base, x.Sel.Name) || c.shared(x.X)
 	case *ast.IndexExpr:
-		switch u := feUnder(c.typeOf(x.X)); u.Kind {
+		switch c.kindOf(c.typeOf(x.X)) {
 		case "slice", "ghostslice", "variadic", "pointer", "gpointer":
 			return true
 		case "array":
@@ -855,7 +964,13 @@ func (c *feCheck) form(sc *feScope, stem string, x *feForm) *feType {
 			return true
 		})
 	}
-	if f, ok := x.Extra.(*feSpecUse); ok || x.Extra != nil && f == nil {
+	if x.Extra != nil {
+		// A literal, a match or a use of a specification: the names inside do not mean
+		// what they mean outside, so the handler types the parts itself. What it
+		// leaves out is found by separate, which refuses what was not read.
+		if t, ok := c.rule(sc, stem, "", x); ok {
+			return t
+		}
 		c.refuse(x.Pos(), "%s has no rule", stem)
 		return feUnknown
 	}
@@ -1084,8 +1199,7 @@ func feFirst(ts []*feType) *feType {
 }
 
 func (c *feCheck) variables(sc *feScope, x *ast.ValueSpec) bool {
-	var typ *feType
-	want := feInt
+	var typ, want *feType // without a type, a constant stays untyped
 	if x.Type != nil {
 		typ = c.typ(sc, x.Type)
 		want = typ

@@ -15,6 +15,14 @@ type feLowering struct {
 	Entry func(r *jumpRun, s jumpState) jumpState
 	// Values gives a sliceInt, a sliceBool or a jumpValue.
 	Values map[string]func(r *jumpRun, e ast.Expr, s jumpState) any
+	// Makes is for expressions that make memory, such as new(T), with the keys of
+	// Values: a value and the state with the new cells. One runs only as the whole
+	// value of an assignment to one name, or as a statement. The flow lane lifts it
+	// out of larger expressions; anywhere else it stops the run.
+	Makes map[string]func(r *jumpRun, e ast.Expr, s jumpState) (any, jumpState)
+	// Declares makes the memory of a variable that is declared with @ and gives its
+	// reference. value is nil if there is none. One lane has it.
+	Declares func(r *jumpRun, id *ast.Ident, t *feType, value ast.Expr, s jumpState) (any, jumpState)
 	// Stmts runs one statement and hands on each state that follows it.
 	Stmts map[string]func(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState))
 	// Inhale and Exhale are for assertions that are more than a condition. Exhale
@@ -24,6 +32,10 @@ type feLowering struct {
 	// Fresh is any value of a type, Zero its zero value, both by feType.Kind.
 	Fresh map[string]func(r *jumpRun, name string, t *feType, s jumpState) (any, jumpState)
 	Zero  map[string]func(r *jumpRun, t *feType) any
+	// Convert gives the value for a place of another type, such as an interface, by the
+	// kind of that type. The core calls it for assignments, declarations, arguments,
+	// results and returns; a lane with places of its own calls r.converted.
+	Convert map[string]func(r *jumpRun, v any, from, to *feType, at token.Pos) any
 	// Writes names what a statement may assign. A statement without an entry
 	// refuses every loop around it.
 	Writes map[string]func(c *feCheck, st ast.Stmt) (names []string, known bool)
@@ -45,11 +57,13 @@ var feLowerings = struct {
 	feLowering
 }{feLowering: feLowering{
 	Values:  map[string]func(*jumpRun, ast.Expr, jumpState) any{},
+	Makes:   map[string]func(*jumpRun, ast.Expr, jumpState) (any, jumpState){},
 	Stmts:   map[string]func(*jumpRun, ast.Stmt, jumpState, func(jumpState)){},
 	Inhale:  map[string]func(*jumpRun, ast.Expr, jumpState) jumpState{},
 	Exhale:  map[string]func(*jumpRun, ast.Expr, jumpState, jumpState, string, token.Position) (jumpState, bool){},
 	Fresh:   map[string]func(*jumpRun, string, *feType, jumpState) (any, jumpState){},
 	Zero:    map[string]func(*jumpRun, *feType) any{},
+	Convert: map[string]func(*jumpRun, any, *feType, *feType, token.Pos) any{},
 	Writes:  map[string]func(*feCheck, ast.Stmt) ([]string, bool){},
 	Members: map[string]bool{},
 }}
@@ -70,11 +84,19 @@ func feAddLowering(lane string, l feLowering) {
 		feLowerings.entries = append(feLowerings.entries, l.Entry)
 	}
 	feMerge(lane, "value", feLowerings.Values, l.Values)
+	feMerge(lane, "make", feLowerings.Makes, l.Makes)
+	if l.Declares != nil {
+		if feLowerings.Declares != nil {
+			panic(fmt.Sprintf("native front: Declares of %s is registered already", lane))
+		}
+		feLowerings.Declares = l.Declares
+	}
 	feMerge(lane, "statement", feLowerings.Stmts, l.Stmts)
 	feMerge(lane, "inhale", feLowerings.Inhale, l.Inhale)
 	feMerge(lane, "exhale", feLowerings.Exhale, l.Exhale)
 	feMerge(lane, "fresh", feLowerings.Fresh, l.Fresh)
 	feMerge(lane, "zero", feLowerings.Zero, l.Zero)
+	feMerge(lane, "convert", feLowerings.Convert, l.Convert)
 	feMerge(lane, "writes", feLowerings.Writes, l.Writes)
 	feMerge(lane, "member", feLowerings.Members, l.Members)
 	if l.Functions != nil {
@@ -83,7 +105,12 @@ func feAddLowering(lane string, l feLowering) {
 }
 
 // feLowered is the jumpLowering of one checked file.
-type feLowered struct{ c *feCheck }
+type feLowered struct {
+	c  *feCheck
+	fn *ast.FuncDecl // the function that is lowered, nil for the check of a lane
+	// within has the recursive pure functions whose body is being put in.
+	within map[*ast.FuncDecl]bool
+}
 
 // record keeps what a typing handler found out about a node, for the lowering.
 func (c *feCheck) record(n ast.Node, meaning any) { c.meaning[n] = meaning }
@@ -131,6 +158,9 @@ func feConstOf(r *jumpRun, e ast.Expr) *big.Int {
 // keys are the keys of an expression, the most specific first.
 func (l feLowered) keys(e ast.Expr) []string {
 	c, stem := l.c, feExprStem(e)
+	if k := c.memory(e); k != "" {
+		return []string{k} // and no other: the name holds a reference
+	}
 	first := func(es ...ast.Expr) []string {
 		if len(es) == 0 || es[0] == nil {
 			return []string{stem}
@@ -150,8 +180,21 @@ func (l feLowered) keys(e ast.Expr) []string {
 			return []string{"call:pred"}
 		}
 	case *ast.BinaryExpr:
+		if (x.Op == token.EQL || x.Op == token.NEQ) && c.kindOf(c.typeOf(x.Y)) == "interface" {
+			return first(x.Y) // the lane of interfaces converts the other side
+		}
+		if c.kindOf(c.typeOf(x.X)) == "nil" {
+			return first(x.Y)
+		}
 		return first(x.X)
 	case *ast.UnaryExpr:
+		if lit, ok := feUnparen(x.X).(*ast.CompositeLit); ok && x.Op == token.AND {
+			stem = "un:&lit" // &T{..} makes memory, &x does not; no lane's un:& gets it
+			return first(lit)
+		}
+		if x.Op == token.AND && c.memory(x.X) != "" {
+			return []string{"un:&:mem"}
+		}
 		return first(x.X)
 	case *ast.StarExpr:
 		return first(x.X)
@@ -211,6 +254,10 @@ func feScalar(t *feType) string {
 
 func (l feLowered) fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (jumpState, bool) {
 	t := l.c.typeOf(typ)
+	if feBad(t) { // the executor would go by the spelling
+		r.stop(r.fail(typ.Pos(), "a type that was not checked"))
+		return s, true
+	}
 	if k := feScalar(t); k != "" {
 		return r.unknown(s, name, k), true
 	}
@@ -225,6 +272,10 @@ func (l feLowered) fresh(r *jumpRun, name string, typ ast.Expr, s jumpState) (ju
 
 func (l feLowered) zero(r *jumpRun, typ ast.Expr) (any, bool) {
 	t := l.c.typeOf(typ)
+	if feBad(t) {
+		r.stop(r.fail(typ.Pos(), "a type that was not checked"))
+		return nil, true
+	}
 	switch feScalar(t) {
 	case "int":
 		return sliceNum(0), true
@@ -246,14 +297,36 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 	if _, paren := e.(*ast.ParenExpr); paren {
 		return nil, false
 	}
+	if x, ok := e.(*ast.SelectorExpr); ok && l.c.isQualifier(x.X) {
+		return l.value(r, x.Sel, s)
+	}
 	if feBad(l.c.typeOf(e)) { // also a name, which the executor would look up
 		return l.stop(r, e, "a node that was not checked", ""), true
+	}
+	if id, ok := feIsNil(l.c, e); ok {
+		return l.nilValue(r, id), true
+	}
+	if _, ok := feFind(feLowerings.Makes, l.keys(e)); ok {
+		return l.stop(r, e, "an allocation inside an expression", ""), true
 	}
 	if f, ok := feFind(feLowerings.Values, l.keys(e)); ok {
 		return f(r, e, s), true
 	}
 	c, t := l.c, l.c.typeOf(e)
 	kind := feScalar(t)
+	if c.memory(e) != "" {
+		return l.stop(r, e, "a shared variable", kind), true
+	}
+	if x, n, revealed := l.called(e); n != nil {
+		want := c.context(e)
+		switch {
+		case !n.spec.pure:
+			return l.stop(r, e, "a call that is not pure, inside an expression", kind), true
+		case kind == "int" && want != nil && feScalar(want) != "int":
+			return l.stop(r, e, "an integer result in the place of another type", kind), true
+		}
+		return l.pureCall(r, x, n, revealed, s), true
+	}
 	if want := c.context(e); kind == "int" && want != nil && feScalar(want) != "int" {
 		kind = "" // 1/2 as a permission is no integer division
 	}
@@ -281,6 +354,11 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 		}
 	}
 	switch x := e.(type) {
+	case *ast.CallExpr:
+		// A conversion between types with the same values here changes nothing.
+		if c.asType[feUnparen(x.Fun)] && len(x.Args) == 1 && feScalar(c.typeOf(x.Args[0])) == kind {
+			return r.value(x.Args[0], s), true
+		}
 	case *ast.BinaryExpr:
 		// The right side has a value only if the left side leaves it to it.
 		switch x.Op {
@@ -372,6 +450,9 @@ func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) an
 				r.value(x.Args[i], s)
 				continue
 			}
+			if l.c.memory(id) != "" {
+				return l.stop(r, x, "a let with a shared variable", kind)
+			}
 			var ok bool
 			if inner, ok = r.set(inner, id.Name, r.value(x.Args[i], s), id.Pos()); !ok {
 				return l.stop(r, x, "this let", kind)
@@ -427,12 +508,139 @@ func (l feLowered) changed(r *jumpRun, e ast.Expr, s jumpState) (yes bool) {
 		} else if a, had := r.entry.bools[id.Name]; had {
 			b, now := s.bools[id.Name]
 			yes = yes || !now || !feSameLinear(a, b)
+		} else if a, had := r.entry.values[id.Name]; had {
+			// One builder makes one term for equal terms, so another term may differ.
+			b, now := s.values[id.Name]
+			if yes = yes || !now; !yes {
+				first, last := r.feTerm(a), r.feTerm(b)
+				yes = first == nil || first != last
+			}
 		} else {
 			yes = true
 		}
 		return true
 	})
 	return yes
+}
+
+// makeStatement runs a statement whose one value makes memory. own is false for any
+// other statement.
+func (l feLowered) makeStatement(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) (own bool) {
+	e, names, ok := feOneValue(st)
+	if !ok || len(names) > 1 {
+		return false
+	}
+	e = feUnparen(e)
+	f, ok := feFind(feLowerings.Makes, l.keys(e))
+	if !ok {
+		return false
+	}
+	if feBad(l.c.typeOf(e)) {
+		r.stop(r.fail(e.Pos(), "an allocation that was not checked"))
+		return true
+	}
+	if r.site = ""; len(names) == 1 {
+		r.site = "assignment_error"
+	}
+	v, s := f(r, e, s)
+	if r.err != nil {
+		return true
+	}
+	if len(names) == 1 && names[0].Name != "_" {
+		v = r.converted(v, l.c.typeOf(e), l.c.variableType(names[0]), e.Pos())
+		if s, ok = r.set(s, names[0].Name, v, names[0].Pos()); !ok {
+			return true
+		}
+	}
+	next(s)
+	return true
+}
+
+// converted is v, a value of type from, for a place of type to. Without a rule for
+// two types whose values differ in form it stops the run.
+func (r *jumpRun) converted(v any, from, to *feType, at token.Pos) any {
+	if r.err != nil || feSameForm(from, to) {
+		return v
+	}
+	if !feBad(from) && !feBad(to) && feSingle(to) != nil {
+		if f := feLowerings.Convert[feUnder(feSingle(to)).Kind]; f != nil {
+			return f(r, v, from, to, at)
+		}
+	}
+	r.stop(r.fail(at, "a value of type %s for a place of type %s", from, to))
+	return v
+}
+
+// returnOrder refuses a return whose operand reads a result that an earlier operand is
+// assigned to: Gobra assigns the results one after the other, Go all at once.
+func (l feLowered) returnOrder(r *jumpRun, x *ast.ReturnStmt) bool {
+	for i, e := range x.Results {
+		before := r.results[:min(i, len(r.results))]
+		l.c.f.feWalk(e, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok && l.c.uses[id] != nil && l.c.uses[id].kind == "result" && slices.Contains(before, id.Name) {
+				r.stop(r.fail(e.Pos(), "a return that reads a result it assigns first, where Gobra and Go differ"))
+			}
+			return true
+		})
+	}
+	return r.err == nil
+}
+
+// convertStatement runs an assignment, a declaration or a return in which a value and
+// its place differ in type. own is false if none does: the executor then runs it.
+func (l feLowered) convertStatement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpTarget, next func(jumpState)) (own bool) {
+	c := l.c
+	if x, ok := st.(*ast.ReturnStmt); ok {
+		fn := c.inside[x]
+		if fn == nil || len(x.Results) == 0 {
+			return false
+		}
+		var to []*feType
+		feParams(fn.Type.Results, func(f *ast.Field, _ *ast.Ident) { to = append(to, c.typeOf(f.Type)) })
+		if len(to) != len(x.Results) {
+			return false
+		}
+		differ := false
+		for i, e := range x.Results {
+			differ = differ || !l.fits(e, to[i])
+		}
+		if !differ {
+			return false
+		}
+		if !l.returnOrder(r, x) {
+			return true
+		}
+		r.site = "assignment_error"
+		var values []any
+		for i, e := range x.Results {
+			v := r.value(e, s)
+			if !l.fits(e, to[i]) {
+				v = r.converted(v, c.typeOf(e), to[i], e.Pos())
+			}
+			values = append(values, v)
+		}
+		if r.err != nil {
+			return true
+		}
+		for _, t := range slices.Backward(loops) {
+			if t.returns != nil {
+				t.returns(x.Pos(), values, s)
+				return true
+			}
+		}
+		r.stop(r.fail(st.Pos(), "a return without a function"))
+		return true
+	}
+	e, names, ok := feOneValue(st)
+	if !ok || len(names) != 1 || names[0].Name == "_" || c.memory(names[0]) != "" || l.fits(e, c.variableType(names[0])) {
+		return false
+	}
+	r.site = "assignment_error"
+	v := r.converted(r.value(e, s), c.typeOf(e), c.variableType(names[0]), e.Pos())
+	if s, ok := r.set(s, names[0].Name, v, st.Pos()); ok {
+		next(s)
+	}
+	return true
 }
 
 // ---- assertions
@@ -510,6 +718,9 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 		f(r, st, s, next)
 		return true
 	}
+	if l.sharedStatement(r, st, s, next) || l.callStatement(r, st, s, next) || l.makeStatement(r, st, s, next) || l.convertStatement(r, st, s, loops, next) {
+		return true
+	}
 	if keys := l.assignKeys(st); len(keys) != 0 {
 		f, ok := feFind(feLowerings.Stmts, keys)
 		if !ok {
@@ -521,20 +732,7 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 	}
 	switch x := st.(type) {
 	case *ast.ReturnStmt:
-		// Gobra assigns the results one after the other, Go all at once.
-		for i, e := range x.Results {
-			l.c.f.feWalk(e, func(n ast.Node) bool {
-				if id, ok := n.(*ast.Ident); ok && l.c.uses[id] != nil && l.c.uses[id].kind == "result" {
-					for _, name := range r.results[:min(i, len(r.results))] {
-						if name == id.Name {
-							r.stop(r.fail(e.Pos(), "a return that reads a result it assigns first, where Gobra and Go differ"))
-						}
-					}
-				}
-				return true
-			})
-		}
-		return r.err != nil
+		return !l.returnOrder(r, x)
 	case *feStmt:
 		switch x.Op {
 		case "ghost":

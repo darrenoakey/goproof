@@ -169,9 +169,13 @@ func (c *feCheck) special(sc *feScope, x *feStmt) bool {
 	}
 	key := feStmtKey(x)
 	f := feStmts[key]
-	if f == nil || x.Extra != nil {
+	if f == nil {
 		c.refuse(x.Pos(), "%s has no rule", key)
 		return false
+	}
+	if x.Extra != nil { // the handler types the parts itself, as for a form
+		c.guarded(x.Pos(), func() *feType { f(c, sc, x); return feNoResult })
+		return true
 	}
 	ok := true
 	if s := c.f.specs[x]; s != nil {

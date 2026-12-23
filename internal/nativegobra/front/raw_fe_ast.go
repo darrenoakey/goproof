@@ -133,6 +133,7 @@ type feFile struct {
 	// implicit marks a constant that repeats the expression above it.
 	implicit map[*ast.ValueSpec]*ast.ValueSpec
 	with     map[*ast.RangeStmt]*ast.Ident // for .. range e with name
+	more     map[*ast.RangeStmt][]ast.Expr // variables before range after the second
 	options  bool                          // the file has an option comment, ##(...)
 }
 

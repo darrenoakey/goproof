@@ -59,6 +59,9 @@ func (p *feParser) statement() ast.Stmt {
 			return &ast.DeclStmt{Decl: d}
 		}
 		v := d.Specs[len(d.Specs)-1].(*ast.ValueSpec)
+		if !d.Lparen.IsValid() && len(v.Names) > 1 {
+			p.reject("expected one variable before :|")
+		}
 		if d.Lparen.IsValid() || len(v.Names) != 1 || v.Type == nil || v.Values != nil || p.f.shared[v.Names[0]] {
 			p.refuse("expected one variable with a type before :|")
 		}
@@ -106,7 +109,7 @@ func (p *feParser) statement() ast.Stmt {
 	case "proof":
 		p.next()
 		var fn ast.Expr
-		p.control(func() { fn = p.binary(feBinaries["implements"].prec + 1) })
+		p.inside(func() { fn = p.binary(feBinaries["implements"].prec + 1) }) // the block comes later
 		p.want("implements")
 		use := p.specUse(p.twoBraces())
 		b := p.block()
@@ -210,6 +213,29 @@ func (p *feParser) round() []ast.Stmt {
 	return out
 }
 
+// beforeBlock reports whether the rest of a loop's head has no separator, so that
+// x = range(e) is a range over (e) and not an init statement.
+func (p *feParser) beforeBlock() bool {
+	depth := 0
+	for _, t := range p.ts[p.i:] {
+		switch t.kind {
+		case "(", "[":
+			depth++
+		case ")", "]":
+			depth--
+		case "{":
+			if depth == 0 {
+				return true
+			}
+		case ";", "":
+			if depth <= 0 {
+				return false
+			}
+		}
+	}
+	return false
+}
+
 // twoBraces reports whether the braces after the coming name are followed by
 // others: name{params} { .. }.
 func (p *feParser) twoBraces() bool {
@@ -249,7 +275,7 @@ func (p *feParser) simple() ast.Stmt {
 		}
 		p.next()
 		s := &ast.AssignStmt{Lhs: left, TokPos: at, Tok: tok}
-		if p.is("range") && !p.peekIs(1, "(") && p.level < 0 && (tok == token.ASSIGN || tok == token.DEFINE) {
+		if p.is("range") && (!p.peekIs(1, "(") || p.beforeBlock()) && p.level < 0 && (tok == token.ASSIGN || tok == token.DEFINE) {
 			return s
 		}
 		s.Rhs = p.exprs()
@@ -384,12 +410,12 @@ func (p *feParser) loop(spec *feSpec) ast.Stmt {
 	ranged := func(a *ast.AssignStmt) {
 		over = &ast.RangeStmt{For: at, Range: p.want("range")}
 		if a != nil {
-			if len(a.Lhs) > 2 {
-				p.refuse("a range has at most two variables")
-			}
 			over.Key, over.Tok, over.TokPos = a.Lhs[0], a.Tok, a.TokPos
-			if len(a.Lhs) == 2 {
+			if len(a.Lhs) > 1 {
 				over.Value = a.Lhs[1]
+			}
+			if len(a.Lhs) > 2 { // a type error, which the rule for range reports
+				p.f.more[over] = a.Lhs[2:]
 			}
 		}
 		over.X = p.expr()
@@ -690,6 +716,11 @@ func (f *feFile) feWalk(n ast.Node, visit func(ast.Node) bool) (unknown ast.Node
 	below := func(c ast.Node) {
 		if u := f.feWalk(c, visit); u != nil && unknown == nil {
 			unknown = u
+		}
+	}
+	if over, ok := n.(*ast.RangeStmt); ok {
+		for _, e := range f.more[over] {
+			below(e)
 		}
 	}
 	if s := f.specs[n]; s != nil {

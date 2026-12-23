@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra"
@@ -42,4 +43,90 @@ func TestSharedExecutorVerdicts(t *testing.T) {
 			}
 		}
 	}
+}
+
+// callVerdicts checks every function of a fixture. refuted has Gobra's id for those
+// that are wrong themselves; blocked are those that only rely on such a function.
+func callVerdicts(t *testing.T, file string, count int, refuted map[string]string, blocked ...string) {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-lanes", "frontend", "own", file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: file, Src: src}}, front.PackageOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Functions) != count || len(p.Outside) != 0 {
+		t.Fatalf("%d functions, want %d; outside: %v", len(p.Functions), count, p.Outside)
+	}
+	prover := nativegobra.NewProver(p.Functions)
+	for _, f := range p.Functions {
+		out := prover.Prove(context.Background(), f.Name)
+		switch want, wrong := refuted[f.Name]; {
+		case slices.Contains(blocked, f.Name):
+			if out.Status == "proved" || out.Status == "counterexample" {
+				t.Errorf("%s: %s (%s), want undecided", f.Name, out.Status, out.Reason)
+			}
+		case wrong:
+			if out.Status != "counterexample" || nativegobra.GobraError(out) != want {
+				t.Errorf("%s: %s %s (%s), want %s", f.Name, out.Status, nativegobra.GobraError(out), out.Reason, want)
+			}
+		case out.Status != "proved":
+			t.Errorf("%s: %s (%s), want proved", f.Name, out.Status, out.Reason)
+		}
+	}
+}
+
+func TestSharedCalls(t *testing.T) {
+	callVerdicts(t, "calls.gobra", 22, map[string]string{
+		"calls.badArgument":     "precondition_error:assertion_error",
+		"calls.badPureArgument": "precondition_error:assertion_error",
+		"calls.onlyTheContract": "assert_error:assertion_error",
+		"calls.same":            "function_termination_error",
+		"calls.mayNotEnd":       "function_termination_error",
+		"calls.badContract":     "postcondition_error:assertion_error",
+		"calls.three":           "function_termination_error",
+		"calls.meaningless":     "precondition_error:assertion_error",
+	}, "calls.trustsBadContract", "calls.four", "calls.callsMeaningless")
+}
+
+// TestSharedPureReads needs the heap lane's rules too. A pure function asks for read
+// access only, whatever amount its requires has, and may assume no more.
+func TestSharedPureReads(t *testing.T) {
+	callVerdicts(t, "pure_heap.gobra", 9, map[string]string{
+		"pureheap.withoutPermission": "precondition_error:permission_error",
+		"pureheap.distinct":          "postcondition_error:assertion_error",
+		"pureheap.wrongValue":        "assert_error:assertion_error",
+	}, "pureheap.usesDistinct")
+}
+
+// TestSharedCallsWithPermissions needs the heap lane's rules for acc and *p.
+func TestSharedCallsWithPermissions(t *testing.T) {
+	callVerdicts(t, "calls_heap.gobra", 7, map[string]string{
+		"callsheap.readsWhatWasGivenAway": "assert_error:permission_error",
+		"callsheap.givesItAwayTwice":      "precondition_error:permission_error",
+		"callsheap.keepsTheOldValue":      "assert_error:assertion_error",
+	})
+}
+
+// TestSharedVariables needs the heap lane's memory for variables declared with @.
+func TestSharedVariables(t *testing.T) {
+	callVerdicts(t, "shared.gobra", 7, map[string]string{
+		"shared.keepsTheOldValue":   "assert_error:assertion_error",
+		"shared.forgottenByTheLoop": "assert_error:assertion_error",
+		"shared.otherField":         "assert_error:assertion_error",
+	})
+}
+
+// TestSharedRecursion: a recursive pure function is proved by induction over its measure,
+// and one whose measure does not decrease gives its callers nothing. In
+// outside the measure is fine, since 0 is a bound for n itself, and the requires fails.
+// wrongEnsures is wrong upstream and undecided here: its point mentions the inner call.
+func TestSharedRecursion(t *testing.T) {
+	callVerdicts(t, "recursion.gobra", 9, map[string]string{
+		"recursion.forever":      "pure_function_termination_error",
+		"recursion.unbounded":    "pure_function_termination_error",
+		"recursion.outside":      "precondition_error:assertion_error",
+	}, "recursion.notKnown", "recursion.fromForever", "recursion.wrongEnsures")
 }

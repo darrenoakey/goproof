@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/token"
 	"slices"
+	"strings"
 )
 
 // Before a function is run, it is rewritten into the statements that the executor
@@ -21,13 +22,21 @@ type flowTree interface {
 	// call says how many results a call has and whether it runs as a statement.
 	// A conversion, a builtin or a pure function is only a value.
 	call(x *ast.CallExpr) (results int, runs, known bool)
+	// makes reports whether evaluating e itself makes cells, whatever is in e.
+	makes(e ast.Expr) bool
+	// fields are the fields of a literal in the order of their declaration. named
+	// is false if the keys of the literal are not fields.
+	fields(x *ast.CompositeLit) (names []string, named bool)
 	declares(id *ast.Ident) bool // whether := declares id there
 	stays(st ast.Stmt) bool      // an annotation that is filed by its position
 	prefix() string              // starts new names; no source has such a name
 	// The next four record what is known of a new node.
-	same(new, old ast.Node)                          // everything that is known of old
-	typed(new, like ast.Expr)                        // its type is that of like
-	condition(new ast.Expr)                          // it is a Boolean
+	same(new, old ast.Node)   // everything that is known of old
+	typed(new, like ast.Expr) // its type is that of like
+	condition(new ast.Expr)   // it is a Boolean
+	// holds reports whether the place to can hold the value of from as it is. It is
+	// asked for new names only.
+	holds(to, from ast.Expr) bool
 	result(name *ast.Ident, of *ast.CallExpr, i int) // it holds result i of a call
 	// targets says that the statement x, a call, assigns its results to names.
 	targets(x *ast.CallExpr, names []*ast.Ident)
@@ -38,6 +47,10 @@ type flowRewriter struct {
 	t       flowTree
 	returns []string // the names of the results
 	n       int
+	// Of defer statements, see raw_flow_defer.go: how many loops are around the
+	// present place, and what has been deferred so far.
+	loops    int
+	deferred []flowLater
 }
 
 // flowRefusal stops the rewriting of a function.
@@ -61,7 +74,8 @@ func flowRewrite(t flowTree, body *ast.BlockStmt, results []string) (out *ast.Bl
 			panic(x)
 		}
 	}()
-	return (&flowRewriter{t: t, returns: results}).block(body), nil
+	w := &flowRewriter{t: t, returns: results}
+	return w.afterwards(w.block(body)), nil
 }
 
 // walk refuses a tree with a node that is not known.
@@ -92,6 +106,13 @@ func (w *flowRewriter) block(b *ast.BlockStmt) *ast.BlockStmt {
 	out := &ast.BlockStmt{Lbrace: b.Lbrace, List: w.list(b.List), Rbrace: b.Rbrace}
 	w.t.same(out, b)
 	return out
+}
+
+// repeated is the body of a loop.
+func (w *flowRewriter) repeated(b *ast.BlockStmt) *ast.BlockStmt {
+	w.loops++
+	defer func() { w.loops-- }()
+	return w.block(b)
 }
 
 func (w *flowRewriter) list(in []ast.Stmt) (out []ast.Stmt) {
@@ -155,13 +176,9 @@ func (w *flowRewriter) statement(st ast.Stmt, label *ast.LabeledStmt) []ast.Stmt
 	case *ast.ForStmt:
 		return []ast.Stmt{w.loop(x, label)}
 	case *ast.RangeStmt:
-		out := *x
-		out.Body = w.block(x.Body)
-		w.t.same(&out, x)
-		if label != nil {
-			return []ast.Stmt{&ast.LabeledStmt{Label: label.Label, Colon: label.Colon, Stmt: &out}}
-		}
-		return []ast.Stmt{&out}
+		return []ast.Stmt{w.ranges(x, label)}
+	case *ast.DeferStmt:
+		return w.later(x)
 	case *feStmt:
 		if x.Op == "ghost" { // what it declares is in scope after it
 			return w.statement(x.Body[0], nil)
@@ -187,22 +204,24 @@ func (w *flowRewriter) runs(x *ast.CallExpr) bool {
 	return runs
 }
 
-// calls reports whether evaluating e runs a call.
-func (w *flowRewriter) calls(e ast.Expr) bool {
+// steps reports whether evaluating e takes steps of its own: a call that runs or
+// an allocation. Both change the state, which an expression cannot hand on.
+func (w *flowRewriter) steps(e ast.Expr) bool {
 	found := false
 	w.walk(e, func(n ast.Node) bool {
-		if x, ok := n.(*ast.CallExpr); ok && !found {
-			found = w.runs(x)
+		if x, ok := n.(ast.Expr); ok && !found {
+			call, isCall := x.(*ast.CallExpr)
+			found = isCall && w.runs(call) || w.t.makes(x)
 		}
 		return !found
 	})
 	return found
 }
 
-// hoist takes the calls out of e: they run first, from left to right, and e uses
-// their results.
+// hoist takes the calls and the allocations out of e: they run first, from left to
+// right and what they need before them, and e uses their results.
 func (w *flowRewriter) hoist(e ast.Expr) (pre []ast.Stmt, out ast.Expr) {
-	if !w.calls(e) {
+	if !w.steps(e) {
 		return nil, e
 	}
 	defer func() {
@@ -215,14 +234,24 @@ func (w *flowRewriter) hoist(e ast.Expr) (pre []ast.Stmt, out ast.Expr) {
 		pre, in := w.hoist(x.X)
 		return pre, &ast.ParenExpr{Lparen: x.Lparen, X: in, Rparen: x.Rparen}
 	case *ast.UnaryExpr:
-		if x.Op == token.AND || x.Op == token.ARROW {
+		if x.Op == token.AND {
+			lit, ok := feUnparen(x.X).(*ast.CompositeLit)
+			if !ok {
+				break
+			}
+			pre, in := w.literal(lit)
+			whole := &ast.UnaryExpr{OpPos: x.OpPos, Op: x.Op, X: in}
+			w.t.same(whole, x)
+			return w.lift(pre, whole)
+		}
+		if x.Op == token.ARROW {
 			break
 		}
 		pre, in := w.hoist(x.X)
 		return pre, &ast.UnaryExpr{OpPos: x.OpPos, Op: x.Op, X: in}
 	case *ast.BinaryExpr:
-		if (x.Op == token.LAND || x.Op == token.LOR) && w.calls(x.Y) {
-			w.refuse(x.Y.Pos(), "a call that only runs if the left operand of && or || asks for it")
+		if (x.Op == token.LAND || x.Op == token.LOR) && w.steps(x.Y) {
+			w.refuse(x.Y.Pos(), "a call or an allocation that only runs if the left operand of && or || asks for it")
 		}
 		first, a := w.hoist(x.X)
 		second, b := w.hoist(x.Y)
@@ -230,6 +259,9 @@ func (w *flowRewriter) hoist(e ast.Expr) (pre []ast.Stmt, out ast.Expr) {
 	case *ast.CallExpr:
 		pre, call := w.arguments(x)
 		results, runs, _ := w.t.call(x)
+		if !runs && w.t.makes(x) {
+			return w.lift(pre, call)
+		}
 		if !runs {
 			return pre, call
 		}
@@ -239,9 +271,58 @@ func (w *flowRewriter) hoist(e ast.Expr) (pre []ast.Stmt, out ast.Expr) {
 		to := w.name(x.Pos())
 		w.t.result(to, x, 0)
 		return append(pre, flowAssign(to, token.DEFINE, call)), to
+	case *ast.CompositeLit:
+		pre, lit := w.literal(x)
+		if w.t.makes(x) {
+			return w.lift(pre, lit)
+		}
+		return pre, lit
 	}
-	w.refuse(e.Pos(), fmt.Sprintf("a call inside a %T", e))
+	w.refuse(e.Pos(), fmt.Sprintf("a call or an allocation inside a %T", e))
 	return nil, e
+}
+
+// lift gives e, which makes cells, to a new name.
+func (w *flowRewriter) lift(pre []ast.Stmt, e ast.Expr) ([]ast.Stmt, ast.Expr) {
+	st, id := w.hold(e)
+	return append(pre, st), id
+}
+
+// literal is a copy of x whose values take no steps. Gobra evaluates the values of
+// fields in the order in which the fields are declared (Desugar.scala:3324), Go in
+// that of the source. If both orders matter and differ, x is refused.
+func (w *flowRewriter) literal(x *ast.CompositeLit) (pre []ast.Stmt, out *ast.CompositeLit) {
+	out = &ast.CompositeLit{Type: x.Type, Lbrace: x.Lbrace, Rbrace: x.Rbrace}
+	names, named := w.t.fields(x)
+	last := -1
+	for _, e := range x.Elts {
+		kv, keyed := e.(*ast.KeyValueExpr)
+		if !keyed {
+			first, value := w.hoist(e)
+			pre, out.Elts = append(pre, first...), append(out.Elts, value)
+			continue
+		}
+		one := &ast.KeyValueExpr{Key: kv.Key, Colon: kv.Colon}
+		if named {
+			if id, ok := kv.Key.(*ast.Ident); ok && w.steps(kv.Value) {
+				at := slices.Index(names, id.Name)
+				if last >= 0 && at <= last { // at is -1 if the order is not known
+					w.refuse(kv.Pos(), "calls or allocations in an order that is not that of the fields, where Gobra and Go differ")
+				}
+				last = max(at, 0)
+			}
+		} else {
+			var first []ast.Stmt
+			first, one.Key = w.hoist(kv.Key)
+			pre = append(pre, first...)
+		}
+		var first []ast.Stmt
+		first, one.Value = w.hoist(kv.Value)
+		pre, out.Elts = append(pre, first...), append(out.Elts, one)
+		w.t.same(one, kv)
+	}
+	w.t.same(out, x)
+	return pre, out
 }
 
 func (w *flowRewriter) hoistAll(in []ast.Expr) (pre []ast.Stmt, out []ast.Expr) {
@@ -252,13 +333,13 @@ func (w *flowRewriter) hoistAll(in []ast.Expr) (pre []ast.Stmt, out []ast.Expr) 
 	return pre, out
 }
 
-// arguments is a copy of x whose arguments run no call.
+// arguments is a copy of x whose arguments take no steps.
 func (w *flowRewriter) arguments(x *ast.CallExpr) ([]ast.Stmt, *ast.CallExpr) {
 	if x.Ellipsis.IsValid() {
 		w.refuse(x.Ellipsis, "a call with a variable number of arguments")
 	}
-	if w.calls(x.Fun) {
-		w.refuse(x.Fun.Pos(), "a call in what is called")
+	if w.steps(x.Fun) {
+		w.refuse(x.Fun.Pos(), "a call or an allocation in what is called")
 	}
 	pre, args := w.hoistAll(x.Args)
 	out := &ast.CallExpr{Fun: x.Fun, Lparen: x.Lparen, Args: args, Rparen: x.Rparen}
@@ -313,12 +394,21 @@ func (w *flowRewriter) oneByOne(to []*ast.Ident, values []ast.Expr, store func(*
 	return append(pre, out...)
 }
 
+// place refuses a lifted value of another form than the place that it goes to. The
+// assignment that was written would have been checked with its call or allocation.
+func (w *flowRewriter) place(to, value ast.Expr) {
+	if id, ok := value.(*ast.Ident); ok && strings.HasPrefix(id.Name, w.t.prefix()) && !w.t.holds(to, id) {
+		w.refuse(to.Pos(), "a result or an allocation of another form than the place that it is assigned to")
+	}
+}
+
 // unlessBlank evaluates a value and stores it, unless in the blank name.
 func (w *flowRewriter) unlessBlank(id *ast.Ident, value ast.Expr, store func(*ast.Ident, ast.Expr) ast.Stmt) ast.Stmt {
 	if id.Name == "_" {
 		st, _ := w.hold(value)
 		return st
 	}
+	w.place(id, value)
 	return store(id, value)
 }
 
@@ -389,8 +479,8 @@ var flowOps = map[token.Token]token.Token{
 
 func (w *flowRewriter) assignment(x *ast.AssignStmt) (out []ast.Stmt) {
 	for _, e := range x.Lhs {
-		if w.calls(e) {
-			w.refuse(e.Pos(), "a call in what is assigned to")
+		if w.steps(e) {
+			w.refuse(e.Pos(), "a call or an allocation in what is assigned to")
 		}
 	}
 	if op, ok := flowOps[x.Tok]; ok {
@@ -407,6 +497,7 @@ func (w *flowRewriter) assignment(x *ast.AssignStmt) (out []ast.Stmt) {
 		id, ok := feUnparen(e).(*ast.Ident)
 		if !ok && len(x.Lhs) == 1 && len(x.Rhs) == 1 { // the lane that owns the place assigns
 			pre, value := w.hoist(x.Rhs[0])
+			w.place(e, value)
 			return append(pre, flowAssign(e, x.Tok, value))
 		}
 		if !ok {
@@ -430,13 +521,14 @@ func (w *flowRewriter) assignment(x *ast.AssignStmt) (out []ast.Stmt) {
 	}
 	for i, id := range to {
 		if id.Name != "_" {
+			w.place(id, from[i])
 			out = append(out, flowAssign(id, token.ASSIGN, from[i]))
 		}
 	}
 	return out
 }
 
-// back keeps a return, without calls in its values. Gobra assigns the results
+// back keeps a return, without steps in its values. Gobra assigns the results
 // from left to right without temporaries, see oneByOne.
 func (w *flowRewriter) back(x *ast.ReturnStmt) []ast.Stmt {
 	if len(x.Results) == 0 {
@@ -479,9 +571,9 @@ func (w *flowRewriter) back(x *ast.ReturnStmt) []ast.Stmt {
 func (w *flowRewriter) conditional(x *ast.IfStmt) ast.Stmt {
 	var before []ast.Stmt
 	if x.Init != nil {
-		if w.calls(x.Cond) {
+		if w.steps(x.Cond) {
 			// Gobra runs these calls before the initializer assigns.
-			w.refuse(x.Cond.Pos(), "a call in a condition after an initializer, where Gobra and Go differ")
+			w.refuse(x.Cond.Pos(), "a call or an allocation in a condition after an initializer, where Gobra and Go differ")
 		}
 		before = w.statement(x.Init, nil)
 	}
@@ -499,9 +591,9 @@ func (w *flowRewriter) cases(x *ast.SwitchStmt) ast.Stmt {
 	w.noBreak(x.Body.List)
 	var out []ast.Stmt
 	if x.Init != nil {
-		if x.Tag != nil && w.calls(x.Tag) {
+		if x.Tag != nil && w.steps(x.Tag) {
 			// Gobra runs these calls before the initializer assigns.
-			w.refuse(x.Tag.Pos(), "a call in the value of a switch after an initializer, where Gobra and Go differ")
+			w.refuse(x.Tag.Pos(), "a call or an allocation in the value of a switch after an initializer, where Gobra and Go differ")
 		}
 		out = w.statement(x.Init, nil)
 	}
@@ -513,12 +605,15 @@ func (w *flowRewriter) cases(x *ast.SwitchStmt) ast.Stmt {
 		out = append(append(out, pre...), st)
 	}
 	var chain ast.Stmt
+	bodies := map[*ast.CaseClause]*ast.BlockStmt{} // made in source order, for defer
 	for _, st := range x.Body.List {
-		if c := st.(*ast.CaseClause); c.List == nil {
+		c := st.(*ast.CaseClause)
+		bodies[c] = &ast.BlockStmt{Lbrace: c.Colon, List: w.list(c.Body), Rbrace: c.End()}
+		if c.List == nil {
 			if chain != nil {
 				w.refuse(c.Pos(), "a second default")
 			}
-			chain = &ast.BlockStmt{Lbrace: c.Colon, List: w.list(c.Body), Rbrace: c.End()}
+			chain = bodies[c]
 		}
 	}
 	for _, st := range slices.Backward(x.Body.List) {
@@ -528,8 +623,8 @@ func (w *flowRewriter) cases(x *ast.SwitchStmt) ast.Stmt {
 		}
 		var cond ast.Expr
 		for _, e := range slices.Backward(c.List) {
-			if w.calls(e) {
-				w.refuse(e.Pos(), "a call in a case, where Gobra and Go differ")
+			if w.steps(e) {
+				w.refuse(e.Pos(), "a call or an allocation in a case, where Gobra and Go differ")
 			}
 			is := e
 			if value != nil {
@@ -542,8 +637,7 @@ func (w *flowRewriter) cases(x *ast.SwitchStmt) ast.Stmt {
 			}
 			cond = is
 		}
-		body := &ast.BlockStmt{Lbrace: c.Colon, List: w.list(c.Body), Rbrace: c.End()}
-		chain = &ast.IfStmt{If: c.Case, Cond: cond, Body: body, Else: chain}
+		chain = &ast.IfStmt{If: c.Case, Cond: cond, Body: bodies[c], Else: chain}
 	}
 	if chain != nil {
 		out = append(out, chain)
@@ -573,8 +667,8 @@ func (w *flowRewriter) noBreak(list []ast.Stmt) {
 }
 
 func (w *flowRewriter) loop(x *ast.ForStmt, label *ast.LabeledStmt) ast.Stmt {
-	if x.Cond != nil && w.calls(x.Cond) {
-		w.refuse(x.Cond.Pos(), "a call in the condition of a loop")
+	if x.Cond != nil && w.steps(x.Cond) {
+		w.refuse(x.Cond.Pos(), "a call or an allocation in the condition of a loop")
 	}
 	out := &ast.ForStmt{For: x.For, Cond: x.Cond} // its clauses are filed by its position
 	w.t.same(out, x)
@@ -584,7 +678,7 @@ func (w *flowRewriter) loop(x *ast.ForStmt, label *ast.LabeledStmt) ast.Stmt {
 			out.Init, before = before[0], nil
 		}
 	}
-	out.Body = w.block(x.Body)
+	out.Body = w.repeated(x.Body)
 	if x.Post != nil {
 		out.Post = flowOne(x.Post.Pos(), w.statement(x.Post, nil))
 	}

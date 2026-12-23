@@ -191,8 +191,11 @@ func (s *feSeparation) exprGhost(e ast.Expr) bool {
 		return s.partGhost(e)
 	}
 	if f, ok := e.(*feForm); ok && f.Op != "unfolding" && f.Op != "asserting" {
-		if f.Op == "func" || f.Op == "as" {
-			s.refuse(e.Pos(), "whether a closure is ghost")
+		switch f.Op {
+		case "func":
+			return false
+		case "as":
+			s.refuse(e.Pos(), "whether the call of a closure is ghost")
 		}
 		return true
 	}
@@ -422,6 +425,17 @@ func (s *feSeparation) holds(e ast.Expr) bool {
 	e = feUnparen(e)
 	return s.once(e, func() bool {
 		ok := !feBad(s.types[e])
+		if f, is := e.(*feForm); is && f.Op == "func" {
+			lit := f.Extra.(*feClosure)
+			for _, l := range []*ast.FieldList{lit.typ.Params, lit.typ.Results} {
+				if l != nil {
+					for _, p := range l.List {
+						ok = s.holds(p.Type) && ok
+					}
+				}
+			}
+			return s.statement(lit.body) && ok
+		}
 		feChildren(e, func(n ast.Node) {
 			ok = s.child(n) && ok
 		})
@@ -531,6 +545,9 @@ func (s *feSeparation) declaration(x *ast.TypeSpec) {
 
 // signatureHolds is the separation of all parameters and results.
 func (s *feSeparation) signatureHolds(fn *ast.FuncDecl) bool {
+	if !s.mine(fn.Pos()) {
+		return true // checked with its own package
+	}
 	return s.once(fn.Type, func() bool {
 		ok := true
 		for _, l := range []*ast.FieldList{fn.Type.Params, fn.Type.Results} {
@@ -548,7 +565,8 @@ func (s *feSeparation) signatureHolds(fn *ast.FuncDecl) bool {
 				if id != nil {
 					at = id.Pos()
 				}
-				s.error(!s.uses[fn.Name].ghost && !s.f.ghost[f] && s.typeGhost(f.Type), at, "expected an actual type")
+				own := s.uses[fn.Name] // nil for a function literal
+				s.error((own == nil || !own.ghost) && !s.f.ghost[f] && s.typeGhost(f.Type), at, "expected an actual type")
 			})
 		}
 	})

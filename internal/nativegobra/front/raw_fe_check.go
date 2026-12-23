@@ -21,15 +21,16 @@ type feEntity struct {
 	ghost  bool // declared ghost, or in ghost code
 	shared bool
 	// from and index: the value a local variable starts with, for its ghostness.
-	from  ast.Expr
-	index int
-	fn    *ast.FuncDecl
-	spec  *feSpec
-	con   *ast.ValueSpec
-	iota  int
-	state int // of a constant or an alias: 0 new, 1 in work, 2 done
-	alias *ast.TypeSpec
-	data  any // of the lane that made the entity
+	from   ast.Expr
+	index  int
+	fn     *ast.FuncDecl
+	spec   *feSpec
+	con    *ast.ValueSpec
+	iota   int
+	broken bool // a constant whose value has an error; with a type it can still be used
+	state  int  // of a constant or an alias: 0 new, 1 in work, 2 done
+	alias  *ast.TypeSpec
+	data   any // of the lane that made the entity
 }
 
 func (n *feEntity) variable() bool {
@@ -53,6 +54,7 @@ type feCheck struct {
 	covered  map[ast.Node][]string   // see covers
 	data     map[string]any          // of each lane
 	meaning  map[ast.Node]any        // see record
+	nils     map[*ast.Ident]*feType  // what each nil is the nil of, see nilTypes
 	values   map[*feEntity]*big.Int
 	want     map[ast.Expr]*feType // see context
 	pending  string               // the label of the statement that comes next
@@ -68,6 +70,7 @@ type feCheck struct {
 	inConst  bool
 	iota     int
 	locals   map[*ast.FuncDecl][]*feEntity
+	links    *flowLinks // to other packages, or nil
 }
 
 // report records a type error of Gobra's at its site.
@@ -117,29 +120,39 @@ func (c *feCheck) define(sc *feScope, id *ast.Ident, n *feEntity) {
 }
 
 func (c *feCheck) lookup(name string) *feEntity {
+	c.unsealed(name)
 	for e := c.env; e != nil; e = e.up {
 		if n := e.names[name]; n != nil {
 			return n
 		}
 	}
-	return c.pkg[name]
+	if n := c.pkg[name]; n != nil {
+		return n
+	}
+	return c.unqualified(name)
 }
 
 // feForeign are the predeclared names whose meaning is not modelled.
 var feForeign = map[string]bool{
 	"append": true, "copy": true, "close": true, "Invariant": true, "PredTrue": true, "any": true, "error": true, "panic": true,
 	"EstablishInvariant": true, "comparable": true, "complex64": true, "complex128": true, "print": true, "println": true,
+	"IsChannel": true, "SendChannel": true, "RecvChannel": true, "Closed": true, "ClosureDebt": true, "Token": true,
 	"min": true, "max": true, "clear": true, "delete": true, "recover": true, "real": true, "imag": true, "complex": true,
 }
 
 // ---- files
 
 // feCheckFile checks one file that is a package of its own.
-func feCheckFile(f *feFile) (c *feCheck, err error) {
+func feCheckFile(f *feFile) (c *feCheck, err error) { return feCheckIn(f, nil) }
+
+// feCheckIn checks one package, whose files are joined in f. The packages that links
+// names were checked before.
+func feCheckIn(f *feFile, links *flowLinks) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, nils: map[*ast.Ident]*feType{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
+	c.linked(links)
 	if err := feAdmit(f); err != nil {
 		return nil, err
 	}
@@ -185,15 +198,17 @@ func feCheckFile(f *feFile) (c *feCheck, err error) {
 			return nil, err
 		}
 	}
-	slices.SortStableFunc(c.issues, func(a, b RawTypeDiagnostic) int { return cmp.Compare(a.Position.Offset, b.Position.Offset) })
+	slices.SortStableFunc(c.issues, func(a, b RawTypeDiagnostic) int {
+		return cmp.Or(cmp.Compare(a.Position.Filename, b.Position.Filename), cmp.Compare(a.Position.Offset, b.Position.Offset))
+	})
 	// One annotation upstream stands for every error of its line.
-	c.issues = slices.CompactFunc(c.issues, func(a, b RawTypeDiagnostic) bool { return a.Position.Line == b.Position.Line })
+	c.issues = slices.CompactFunc(c.issues, feSameLine)
 	return c, nil
 }
 
 // unexplained refuses a file in which a node is not well-defined although no error
 // was reported and nothing was refused: some rule kept its reason to itself.
-func (c *feCheck) unexplained() error {
+func (c *feCheck) unexplained() error { // the maps may have nodes of other packages
 	var at token.Pos
 	note := func(p token.Pos) {
 		if !at.IsValid() || p < at {
@@ -201,12 +216,12 @@ func (c *feCheck) unexplained() error {
 		}
 	}
 	for e, t := range c.types {
-		if feBad(t) {
+		if feBad(t) && c.mine(e.Pos()) {
 			note(e.Pos())
 		}
 	}
 	for n, ok := range c.valid {
-		if !ok {
+		if !ok && c.mine(n.Pos()) {
 			note(n.Pos())
 		}
 	}
@@ -432,7 +447,7 @@ func (c *feCheck) general(g *ast.GenDecl) {
 		ok := true
 		for _, s := range g.Specs {
 			for _, id := range s.(*ast.ValueSpec).Names {
-				ok = c.constant(c.uses[id]) && ok
+				ok = c.constant(c.uses[id]) && !c.uses[id].broken && ok
 			}
 		}
 		for i, s := range g.Specs {
@@ -627,6 +642,22 @@ func (c *feCheck) function(fn *ast.FuncDecl) {
 		c.report(p, format, a...)
 		c.valid[fn] = false
 	}
+	last := 0
+	feParams(fn.Type.Params, func(f *ast.Field, id *ast.Ident) {
+		last++
+		if _, variadic := f.Type.(*ast.Ellipsis); !variadic || last == params && !spec.pure {
+			return
+		}
+		p := f.Type.Pos()
+		if id != nil {
+			p = id.Pos()
+		}
+		if spec.pure {
+			bad(p, "pure members cannot have variadic arguments")
+		} else {
+			bad(p, "only the last argument can be variadic")
+		}
+	})
 	if spec.pure {
 		if results != 1 {
 			bad(at, "for now, pure functions must have exactly one result argument")
@@ -739,4 +770,8 @@ func (c *feCheck) err() error {
 		return nil
 	}
 	return &RawTypeErrors{issues: slices.Clone(c.issues)}
+}
+
+func feSameLine(a, b RawTypeDiagnostic) bool {
+	return a.Position.Filename == b.Position.Filename && a.Position.Line == b.Position.Line
 }

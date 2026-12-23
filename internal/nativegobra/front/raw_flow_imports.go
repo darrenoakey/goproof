@@ -3,6 +3,8 @@ package front
 import (
 	"errors"
 	"fmt"
+	"go/token"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -45,6 +47,24 @@ func (e *pkgBroken) rejected() error {
 	return &RawTypeErrors{issues: e.types}
 }
 
+// take files err, the error of one import, or returns it if the import was not
+// understood. A missing package without a qualifier is an error of the parser, which
+// asks for the qualifier.
+func (e *pkgBroken) take(at token.Position, qualifier string, err error) error {
+	var none *pkgUnresolved
+	var below *pkgBroken
+	issue := RawTypeDiagnostic{Position: at, Message: err.Error()}
+	switch {
+	case errors.As(err, &none) && qualifier == "":
+		e.parse = append(e.parse, issue)
+	case errors.As(err, &none), errors.As(err, &below):
+		e.types = append(e.types, issue)
+	default:
+		return err
+	}
+	return nil
+}
+
 // resolve loads the packages that p imports. It returns a *pkgBroken only if
 // every import was understood; any other error refuses the package.
 func (L *pkgLoader) resolve(p *pkgPackage) error {
@@ -52,22 +72,11 @@ func (L *pkgLoader) resolve(p *pkgPackage) error {
 	for _, f := range p.files {
 		for _, imp := range f.imports {
 			q, err := L.imported(imp.path)
-			var none *pkgUnresolved
-			var below *pkgBroken
-			switch {
-			case errors.As(err, &none):
-				issue := RawTypeDiagnostic{Position: p.at(imp.pos), Message: err.Error()}
-				if imp.name == "" { // the qualifier is asked for while parsing
-					broken.parse = append(broken.parse, issue)
-				} else {
-					broken.types = append(broken.types, issue)
+			if err != nil {
+				if err := broken.take(p.at(imp.pos), imp.name, err); err != nil {
+					return err
 				}
 				continue
-			case errors.As(err, &below):
-				broken.types = append(broken.types, RawTypeDiagnostic{Position: p.at(imp.pos), Message: err.Error()})
-				continue
-			case err != nil:
-				return err
 			}
 			imp.pkg = q
 			if imp.name == "" {
@@ -111,4 +120,26 @@ func gobraImportPath(text string) bool {
 		}
 	}
 	return true
+}
+
+var inFileOptions = regexp.MustCompile(`##\((.*)\)`)
+
+// InFileIncludes reads the option comments of a file, ##(..), as Gobra does. It
+// returns the directories of -I as they are written; they are relative to the file.
+// Every other option is an error: none is known to change nothing.
+func InFileIncludes(name string, src []byte) (dirs []string, err error) {
+	for _, m := range inFileOptions.FindAllSubmatchIndex(src, -1) {
+		line := 1 + strings.Count(string(src[:m[0]]), "\n")
+		options := strings.Fields(string(src[m[2]:m[3]]))
+		for i := 0; i < len(options); i += 2 {
+			if options[i] != "-I" {
+				return nil, fmt.Errorf("line %d of %s asks for the unsupported option %s", line, name, options[i])
+			}
+			if i+1 == len(options) || strings.HasPrefix(options[i+1], "-") {
+				return nil, fmt.Errorf("line %d of %s asks for -I without a directory", line, name)
+			}
+			dirs = append(dirs, options[i+1])
+		}
+	}
+	return dirs, nil
 }

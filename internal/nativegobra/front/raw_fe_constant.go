@@ -65,11 +65,14 @@ func (c *feCheck) constant(n *feEntity) bool {
 	if copied && had != len(c.issues) {
 		c.refuse(n.id.Pos(), "an error in a repeated constant expression")
 	}
-	if t == nil {
-		return false
-	}
-	if n.typ = t; typ != nil {
+	n.broken = t == nil
+	switch {
+	case typ != nil:
 		n.typ = want
+	case t == nil:
+		return false
+	default:
+		n.typ = t
 	}
 	return true
 }
@@ -78,6 +81,9 @@ func (c *feCheck) constant(n *feEntity) bool {
 func (c *feCheck) cycle(e ast.Expr, seen map[*feEntity]bool) bool {
 	found := false
 	c.f.feWalk(e, func(x ast.Node) bool {
+		if s, ok := x.(*ast.SelectorExpr); ok && len(c.qualifier(s.X)) != 0 {
+			return false // of another package, which cannot refer back to this one
+		}
 		id, ok := x.(*ast.Ident)
 		if !ok || found {
 			return !found
@@ -103,7 +109,9 @@ func (c *feCheck) cycle(e ast.Expr, seen map[*feEntity]bool) bool {
 // constantLine is the rule of one well-defined line of a const block.
 func (c *feCheck) constantLine(s *ast.ValueSpec, value ast.Expr, n *feEntity, iota int) {
 	t := c.typeOf(value)
-	if !feAssignable(t, n.typ) && !feAssignable(t, feUnder(n.typ)) {
+	// Upstream asks whether the type of the constant is assignable to that of the
+	// value, not the other way round.
+	if !feAssignable(n.typ, t) && !feAssignable(feUnder(n.typ), t) {
 		c.report(s.Pos(), "%s cannot be assigned to %s", t, n.id.Name)
 		return
 	}
@@ -165,7 +173,7 @@ func (c *feCheck) constantNamed(e ast.Expr, f func(value ast.Expr)) {
 }
 
 func (c *feCheck) constInt(e ast.Expr) (out *big.Int) {
-	switch x := feUnparen(e).(type) {
+	switch x := c.plain(e).(type) {
 	case *ast.BasicLit:
 		return feLiteralInt(x)
 	case *ast.Ident:
@@ -181,7 +189,8 @@ func (c *feCheck) constInt(e ast.Expr) (out *big.Int) {
 		}
 		return out
 	case *ast.CallExpr:
-		if c.asType[feUnparen(x.Fun)] && len(x.Args) == 1 && feIsInt(feUnder(c.typeOf(x.Fun))) {
+		// integer(5) is no constant in Gobra.
+		if to := feUnder(c.typeOf(x.Fun)); c.asType[feUnparen(x.Fun)] && len(x.Args) == 1 && feIsInt(to) && to.Kind != "untypedint" {
 			return c.constInt(x.Args[0])
 		}
 	case *ast.UnaryExpr:
@@ -239,6 +248,14 @@ func (c *feCheck) constInt(e ast.Expr) (out *big.Int) {
 		case token.AND_NOT:
 			return out.AndNot(a, b)
 		case token.SHL, token.SHR:
+			if l := feSingle(c.typeOf(x.X)); x.Op == token.SHR && l != nil {
+				// Gobra has no constant for a named type, and its shift of an unsigned
+				// one takes the count modulo 64. Go differs in both.
+				if l.Kind == "named" || feIntBits[l.Kind] > 0 && (b.Cmp(feNum(63)) > 0 || a.BitLen() > 63) {
+					c.refuse(x.Pos(), "this constant shift, where Gobra and Go differ")
+					return nil
+				}
+			}
 			if b.Sign() < 0 || b.BitLen() > 12 || a.BitLen() > 1<<16 || x.Op == token.SHR && a.Sign() < 0 && feIntBits[c.kindOf(c.typeOf(x.X))] > 0 {
 				break
 			}
@@ -270,7 +287,7 @@ func feLiteralInt(x *ast.BasicLit) *big.Int {
 }
 
 func (c *feCheck) constBool(e ast.Expr) (value, ok bool) {
-	switch x := feUnparen(e).(type) {
+	switch x := c.plain(e).(type) {
 	case *ast.Ident:
 		if c.uses[x] == nil && (x.Name == "true" || x.Name == "false") {
 			return x.Name == "true", true
@@ -327,7 +344,7 @@ func (c *feCheck) constBool(e ast.Expr) (value, ok bool) {
 
 // constString knows literals and sums of them, but no names: neither does Gobra.
 func (c *feCheck) constString(e ast.Expr) (string, bool) {
-	switch x := feUnparen(e).(type) {
+	switch x := c.plain(e).(type) {
 	case *ast.BasicLit:
 		if x.Kind == token.STRING {
 			s, err := strconv.Unquote(x.Value)

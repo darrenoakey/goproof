@@ -1,33 +1,39 @@
 package front
 
 import (
-	"fmt"
 	"go/ast"
+	"go/token"
 )
 
 // flowShared is the tree of the shared parser, after it was checked and its
 // locals have names of their own.
 type flowShared struct{ c *feCheck }
 
-// flowSharedFunction is fn with the body that the executor runs. It must run
-// after uniqueLocals and before the clauses of fn are filed.
-func flowSharedFunction(c *feCheck, fn *ast.FuncDecl) (*ast.FuncDecl, error) {
-	var results []string
-	feParams(fn.Type.Results, func(_ *ast.Field, id *ast.Ident) {
-		name := fmt.Sprintf("$result%d", len(results))
-		if id != nil && id.Name != "_" {
-			name = id.Name
+// flowSharedFunctions gives every function of a checked file the body that the
+// executor runs. It must run after uniqueLocals, once, and before any function is
+// lowered. The declarations stay the same nodes: whether a call is part of a cycle,
+// and so whether its measure has to decrease, is decided by comparing them.
+func flowSharedFunctions(c *feCheck) error {
+	bodies := map[*ast.FuncDecl]*ast.BlockStmt{}
+	for _, d := range c.f.file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil || c.f.specs[fn] != nil && c.f.specs[fn].pure {
+			continue // the body of a pure function is one expression
 		}
-		results = append(results, name)
-	})
-	body, refused := flowRewrite(flowShared{c}, fn.Body, results)
-	if refused != nil {
-		return nil, unsupported(c.f.at(refused.at), "%s", refused.what)
+		var results []string
+		feParams(fn.Type.Results, func(_ *ast.Field, id *ast.Ident) {
+			results = append(results, feFieldName(id, "result", len(results)))
+		})
+		body, refused := flowRewrite(flowShared{c}, fn.Body, results)
+		if refused != nil {
+			return unsupported(c.f.at(refused.at), "%s", refused.what)
+		}
+		bodies[fn] = body
 	}
-	out := *fn
-	out.Body = body
-	flowShared{c}.same(&out, fn)
-	return &out, nil
+	for fn, body := range bodies {
+		fn.Body = body
+	}
+	return nil
 }
 
 func (t flowShared) walk(n ast.Node, visit func(ast.Node) bool) bool {
@@ -47,6 +53,63 @@ func (t flowShared) call(x *ast.CallExpr) (results int, runs, known bool) {
 	}
 	feParams(n.fn.Type.Results, func(*ast.Field, *ast.Ident) { results++ })
 	return results, true, true
+}
+
+// makes follows Desugar.scala: each of these writes a statement that allocates. An
+// address of anything but a literal, such as &x, makes nothing, although it has the
+// same lowering key. Other lanes add to this with feLowering.Makes.
+func (t flowShared) makes(e ast.Expr) bool {
+	switch x := e.(type) {
+	case *ast.ParenExpr:
+		return false // what is in it is asked for itself
+	case *ast.UnaryExpr:
+		if x.Op == token.AND {
+			_, literal := feUnparen(x.X).(*ast.CompositeLit)
+			return literal
+		}
+	case *ast.CallExpr:
+		switch feExprStem(x) {
+		case "call:new", "call:make":
+			return true
+		}
+	case *ast.CompositeLit:
+		switch u := feUnder(t.c.typeOf(x)); {
+		case feBad(u):
+			return false
+		case u.Kind == "slice" || u.Kind == "ghostslice" || u.Kind == "gomap":
+			return true
+		}
+	}
+	if t.c.asType[feUnparen(e)] || feBad(t.c.typeOf(e)) {
+		return false
+	}
+	_, ok := feFind(feLowerings.Makes, feLowered{c: t.c}.keys(e))
+	return ok
+}
+
+func (t flowShared) fields(x *ast.CompositeLit) (names []string, named bool) {
+	u := feUnder(t.c.typeOf(x))
+	if feBad(u) || u.Kind != "struct" {
+		// Of an ADT the order is not known here: literal refuses if it matters.
+		return nil, !feBad(u) && u.Kind == "adt"
+	}
+	for _, f := range u.Fields {
+		names = append(names, f.Name)
+	}
+	return names, true
+}
+
+// holds leaves plain variables to feLowered.convertStatement, which converts a value or
+// stops. Assignments to memory do not look at the form of the value.
+func (t flowShared) holds(to, from ast.Expr) bool {
+	typ := t.c.typeOf(to)
+	if id, ok := feUnparen(to).(*ast.Ident); ok {
+		if t.c.memory(id) == "" {
+			return true
+		}
+		typ = t.c.variableType(id)
+	}
+	return feSameForm(t.c.typeOf(from), typ)
 }
 
 func (t flowShared) declares(id *ast.Ident) bool {
@@ -76,19 +139,32 @@ func (t flowShared) same(new, old ast.Node) {
 		if n, ok := new.(*ast.ReturnStmt); ok {
 			c.inside[n] = c.inside[o]
 		}
-	case *ast.RangeStmt:
-		if n, ok := new.(*ast.RangeStmt); ok && c.f.with[o] != nil {
-			c.f.with[n] = c.f.with[o]
-		}
 	case ast.Expr:
-		if n, ok := new.(ast.Expr); ok {
-			t.typed(n, o)
+		n, ok := new.(ast.Expr)
+		if !ok {
+			return
+		}
+		if typ, had := c.types[feUnparen(o)]; had {
+			c.types[feUnparen(n)] = typ
+		}
+		if want, had := c.want[feUnparen(o)]; had {
+			c.want[feUnparen(n)] = want
 		}
 	}
 }
 
-func (t flowShared) typed(new, like ast.Expr) { t.c.types[feUnparen(new)] = t.c.typeOf(like) }
-func (t flowShared) condition(new ast.Expr)   { t.c.types[feUnparen(new)] = feBool }
+// typed gives new the type of the value of like. That is the type its place asks for
+// if like is an integer where, for example, a permission is wanted: feLowered.value
+// goes by the same rule.
+func (t flowShared) typed(new, like ast.Expr) {
+	typ, want := t.c.typeOf(like), t.c.context(like)
+	if feScalar(typ) == "int" && !feBad(want) && feScalar(want) != "int" {
+		typ = want
+	}
+	t.c.types[feUnparen(new)] = typ
+}
+
+func (t flowShared) condition(new ast.Expr) { t.c.types[feUnparen(new)] = feBool }
 
 func (t flowShared) result(name *ast.Ident, of *ast.CallExpr, i int) {
 	typ := t.c.typeOf(of)
@@ -101,10 +177,7 @@ func (t flowShared) result(name *ast.Ident, of *ast.CallExpr, i int) {
 	t.c.types[name] = typ
 }
 
-// targets is recorded as the meaning of the call: the names that hold its results.
+// targets is what the lowering of calls looks for.
 func (t flowShared) targets(x *ast.CallExpr, names []*ast.Ident) {
-	t.c.record(x, flowTargets(names))
+	t.c.record(x, feTargets(names))
 }
-
-// flowTargets are the variables that a call in a statement assigns to.
-type flowTargets []*ast.Ident

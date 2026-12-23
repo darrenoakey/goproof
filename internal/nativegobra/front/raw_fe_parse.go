@@ -2,6 +2,7 @@ package front
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/token"
@@ -22,12 +23,34 @@ type feParser struct {
 	// bare is set for the predicate of critical P ( .. ), which is not a call.
 	bare    bool
 	pattern bool // ?x is allowed
-	level   int  // below zero in a control clause, where T { starts a block
-	depth   int
+	// doubt is set where this parser chose between two readings and Gobra's may have
+	// taken the other, until the member ends. Nothing is called a syntax error then.
+	doubt bool
+	late  *feReject // found by Gobra after the whole file was read
+	level int       // below zero in a control clause, where T { starts a block
+	depth int
 }
 
 // feStop carries a refusal out of the parser.
 type feStop struct{ err error }
+
+// feReject is a syntax error of Gobra's. Only what no reading of its grammar allows is
+// one; whatever else this parser cannot read is refused. There is one for a file.
+type feReject struct {
+	at      token.Pos
+	message string
+}
+
+func (x feReject) Error() string { return x.message }
+
+// parseError makes a syntax error of a rejection. A file with options is refused:
+// they could change what is read.
+func (f *feFile) parseError(x feReject) error {
+	if f.options {
+		return unsupported(f.at(x.at), "%s, in a file with options", x.message)
+	}
+	return &RawParseErrors{issues: []RawTypeDiagnostic{{Position: f.at(x.at), Message: x.message}}}
+}
 
 // parseGobra reads one file. The positions of all nodes belong to fset.
 func parseGobra(fset *token.FileSet, name string, src []byte) (f *feFile, err error) {
@@ -36,25 +59,35 @@ func parseGobra(fset *token.FileSet, name string, src []byte) (f *feFile, err er
 	}
 	tf := fset.AddFile(name, -1, len(src))
 	tf.SetLinesForContent(src)
-	ts, err := feLex(tf, src)
-	if err != nil {
-		return nil, err
-	}
+	ts, lexed := feLex(tf, src)
 	f = &feFile{
 		name: name, fset: fset, specs: map[ast.Node]*feSpec{}, ghost: map[ast.Node]bool{},
-		shared: map[*ast.Ident]bool{}, implicit: map[*ast.ValueSpec]*ast.ValueSpec{}, with: map[*ast.RangeStmt]*ast.Ident{}, options: bytes.Contains(src, []byte("##(")),
+		shared: map[*ast.Ident]bool{}, implicit: map[*ast.ValueSpec]*ast.ValueSpec{}, with: map[*ast.RangeStmt]*ast.Ident{}, more: map[*ast.RangeStmt][]ast.Expr{}, options: bytes.Contains(src, []byte("##(")),
+	}
+	var bad feReject
+	if errors.As(lexed, &bad) {
+		return nil, f.parseError(bad)
+	} else if lexed != nil {
+		return nil, lexed
 	}
 	p := &feParser{f: f, tf: tf, ts: ts}
 	defer func() {
 		if r := recover(); r != nil {
-			stop, ok := r.(feStop)
-			if !ok {
+			switch x := r.(type) {
+			case feStop:
+				f, err = nil, x.err
+			case feReject:
+				f, err = nil, f.parseError(x)
+			default:
 				panic(r)
 			}
-			f, err = nil, stop.err
 		}
 	}()
+	p.numbers()
 	p.source()
+	if p.late != nil {
+		panic(*p.late)
+	}
 	return f, nil
 }
 
@@ -120,6 +153,36 @@ func (p *feParser) separator() {
 		p.refuse("expected the end of the line")
 	}
 }
+
+// reject reports a syntax error at the current token, or refuses the file if this
+// parser may have read something before it in another way than Gobra.
+func (p *feParser) reject(format string, a ...any) {
+	if p.doubt {
+		p.refuse(format, a...)
+	}
+	panic(feReject{p.pos(), fmt.Sprintf(format, a...)})
+}
+
+// closing reports whether a bracket closes here, where an expression or a type has to
+// start. Lists that may end in a comma, and clauses that may be empty, do not ask.
+func (p *feParser) closing() bool { return p.is(")", "]", "}") }
+
+// numbers rejects an integer that a name or a number follows on its line, as in 0b2,
+// which is 0 and b2 for Gobra's lexer. No rule has the two side by side, except the
+// annotations for a backend, which take any token.
+func (p *feParser) numbers() {
+	for i, t := range p.ts {
+		if t.kind == "#backend" {
+			return
+		}
+		if n := p.peekAt(i + 1).kind; t.kind == "int" && (n == "name" || n == "int") {
+			p.i = i + 1
+			p.reject("unexpected %q after a number", p.tok().lit)
+		}
+	}
+}
+
+func (p *feParser) peekAt(i int) feToken { return p.ts[min(i, len(p.ts)-1)] }
 
 func (p *feParser) deeper() func() {
 	if p.depth++; p.depth > maxFeDepth {
@@ -194,6 +257,7 @@ func (p *feParser) source() {
 	for !p.is("") {
 		p.member()
 		p.separator()
+		p.doubt = false
 	}
 	if p.ats != 0 {
 		p.refuse("@ is used outside a declaration")
@@ -270,6 +334,10 @@ func (p *feParser) member() {
 	case p.is("pred"):
 		add(p.predicate())
 	default:
+		if p.is("name") && p.peekIs(1, "name") { // T .. without implements
+			p.next()
+			p.reject("expected implements")
+		}
 		add(p.implementation())
 	}
 }
@@ -298,6 +366,9 @@ func (p *feParser) receiver() *ast.FieldList {
 		field.Names = []*ast.Ident{p.declared()}
 	}
 	field.Type = p.typ()
+	if at := field.Type; p.late == nil && !feReceiverType(at) {
+		p.late = &feReject{at.Pos(), "expected a declared type or a pointer to one"}
+	}
 	p.got(",")
 	l.List = []*ast.Field{field}
 	l.Closing = p.want(")")
@@ -319,7 +390,7 @@ func (p *feParser) signature(t *ast.FuncType) {
 	}
 }
 
-// parameters is a parenthesized list. As in Go, if one entry has a name all do.
+// parameters is a parenthesized list.
 func (p *feParser) parameters() *ast.FieldList {
 	type entry struct {
 		ghost bool
@@ -346,38 +417,44 @@ func (p *feParser) parameters() *ast.FieldList {
 		}
 	})
 	l.Closing = p.want(")")
-	if !named {
-		for _, e := range es {
-			f := &ast.Field{Type: e.typ}
-			p.f.ghost[f] = e.ghost
-			l.List = append(l.List, f)
-		}
-		return l
-	}
-	var group []*ast.Ident
-	ghost := false
-	for _, e := range es {
-		if len(group) == 0 {
-			ghost = e.ghost
-		} else if e.ghost {
-			p.refuse("ghost inside a group of parameters")
-		}
-		if e.name == nil {
-			id, ok := e.typ.(*ast.Ident)
-			if !ok {
-				p.refuse("parameters with and without names")
-			}
-			group = append(group, id)
-			continue
-		}
-		f := &ast.Field{Names: append(group, e.name), Type: e.typ}
-		p.f.ghost[f] = ghost
+	// Unlike Go, Gobra takes parameters with and without names in one list. Names
+	// separated by commas belong to the type that ends the group; without one, or
+	// before a type that is no name or a new ghost, they are types themselves.
+	var group []entry
+	add := func(e entry, names []*ast.Ident) {
+		f := &ast.Field{Names: names, Type: e.typ}
+		p.f.ghost[f] = e.ghost
 		l.List = append(l.List, f)
+	}
+	flush := func() {
+		for _, e := range group {
+			add(e, nil)
+		}
 		group = nil
 	}
-	if len(group) != 0 {
-		p.refuse("parameters with and without names")
+	for _, e := range es {
+		if e.ghost {
+			flush()
+		}
+		if e.name == nil {
+			if _, name := e.typ.(*ast.Ident); !named || !name {
+				flush()
+				add(e, nil)
+				continue
+			}
+			group = append(group, e)
+			continue
+		}
+		var names []*ast.Ident
+		ghost := e.ghost
+		for _, g := range group {
+			names = append(names, g.typ.(*ast.Ident))
+			ghost = ghost || g.ghost
+		}
+		group = nil
+		add(entry{ghost: ghost, typ: e.typ}, append(names, e.name))
 	}
+	flush()
 	return l
 }
 
@@ -685,8 +762,8 @@ func (p *feParser) typ() ast.Expr {
 		}
 		t := &ast.ArrayType{Lbrack: at}
 		if p.is("...") {
-			t.Len = &ast.Ellipsis{Ellipsis: p.pos()}
-			p.next()
+			// Only the type of a literal has no length, see operand.
+			p.reject("expected an array length")
 		} else {
 			p.inside(func() { t.Len = p.expr() })
 		}
@@ -795,6 +872,9 @@ func (p *feParser) typ() ast.Expr {
 		t.Extra = clauses
 		return t
 	}
+	if p.closing() {
+		p.reject("expected a type")
+	}
 	p.refuse("expected a type")
 	return nil
 }
@@ -862,4 +942,22 @@ func (p *feParser) interfaces() ast.Expr {
 	}
 	t.Methods.Closing = p.want("}")
 	return t
+}
+
+// feReceiverType is what Gobra's translator takes for the type of a receiver: a name
+// that is not predeclared, or a pointer to one.
+func feReceiverType(e ast.Expr) bool {
+	e = feUnparen(e)
+	if p, ok := e.(*ast.StarExpr); ok {
+		e = feUnparen(p.X)
+	} else if f, ok := e.(*feForm); ok && f.Op == "gpointer" {
+		e = feUnparen(f.Args[0])
+	}
+	switch x := e.(type) {
+	case *ast.Ident:
+		return feBasic(x.Name) == nil
+	case *ast.SelectorExpr:
+		return true // the checker refuses it
+	}
+	return false
 }

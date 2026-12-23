@@ -81,8 +81,12 @@ func (p *feParser) specUse(params bool) *feSpecUse {
 	if p.got(".") {
 		u.fn = &ast.SelectorExpr{X: u.fn, Sel: p.name()}
 	}
-	if params && p.is("{") {
-		u.params = p.elements()
+	if p.is("{") {
+		if params {
+			u.params = p.elements()
+		} else {
+			p.doubt = true // Gobra may read the braces as parameters
+		}
 	}
 	return u
 }
@@ -138,6 +142,9 @@ func (p *feParser) unary() ast.Expr {
 		}
 		if len(vars) == 0 {
 			p.refuse("expected a bound variable")
+		}
+		if p.is("name") {
+			p.reject("expected ::")
 		}
 		p.want(":")
 		p.want(":")
@@ -246,7 +253,17 @@ func (p *feParser) operand() ast.Expr {
 		return p.form(at, k, args...)
 	case "rel":
 		p.next()
-		args := p.call(2, 2)
+		p.want("(")
+		var args []ast.Expr
+		p.inside(func() {
+			args = append(args, p.expr())
+			p.want(",")
+			if p.is("-") {
+				p.reject("expected an integer") // the grammar has a literal here
+			}
+			args = append(args, p.expr())
+		})
+		p.want(")")
 		return p.form(at, k, args...)
 	case "range":
 		p.next()
@@ -316,8 +333,19 @@ func (p *feParser) operand() ast.Expr {
 		}
 		return p.form(at, k, lo)
 	}
+	if k == "[" && p.peekIs(1, "...") && p.peekIs(2, "]") {
+		p.next()
+		t := &ast.ArrayType{Lbrack: at, Len: &ast.Ellipsis{Ellipsis: p.pos()}}
+		p.next()
+		p.next()
+		t.Elt = p.typ()
+		return t
+	}
 	if p.typeStart() {
 		return p.typ()
+	}
+	if p.closing() {
+		p.reject("expected an expression")
 	}
 	p.refuse("expected an expression")
 	return nil
@@ -437,6 +465,7 @@ func (p *feParser) postfix(x ast.Expr) ast.Expr {
 			p.inside(func() { x = p.index(x, at) })
 		case "(":
 			if p.bare {
+				p.doubt = true
 				return x
 			}
 			p.next()
@@ -466,6 +495,7 @@ func (p *feParser) postfix(x ast.Expr) ast.Expr {
 		case "{":
 			named, ok := feLiteralType(x)
 			if !ok || named && p.level < 0 {
+				p.doubt = p.doubt || ok // T {..} may be a literal for Gobra
 				return x
 			}
 			l := &ast.CompositeLit{Type: x, Lbrace: at, Elts: p.elements()}
@@ -505,6 +535,9 @@ func (p *feParser) index(x ast.Expr, open token.Pos) ast.Expr {
 	}
 	if p.got(":") {
 		if s.High == nil {
+			if p.closing() {
+				p.reject("expected an expression")
+			}
 			p.refuse("a slice with a capacity needs a high index")
 		}
 		s.Max, s.Slice3 = p.expr(), true

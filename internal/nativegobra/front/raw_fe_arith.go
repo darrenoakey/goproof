@@ -63,8 +63,13 @@ func (c *feCheck) untyped(e ast.Expr) *feType {
 		return feUnknown
 	}
 	switch u := feUnder(want); {
-	case want != feInvalid && u.Kind == "interface":
+	case want.Kind == "interface":
 		want = feInt
+	case want != feInvalid && u.Kind == "interface":
+		// Go allows it; Gobra has the default type only for an interface that has no
+		// name.
+		c.refuse(e.Pos(), "an integer constant as the interface %s", want)
+		return feUnknown
 	case want != feInvalid && feIsFloat(u):
 		c.refuse(e.Pos(), "an integer constant as a float")
 		return feUnknown
@@ -332,6 +337,9 @@ func (c *feCheck) assigned(at token.Pos, tok token.Token, left []ast.Expr, value
 		c.report(at, "got %s, but expected a type compatible with %s", to[0], tok)
 	}
 	if value == nil {
+		if t != nil && u.Kind == "string" {
+			c.report(at, "1 is not assignable to %s", to[0])
+		}
 		return
 	}
 	want := to[0]
@@ -423,7 +431,7 @@ func (l feLowered) assignKeys(st ast.Stmt) []string {
 		return nil
 	}
 	to = feUnparen(to)
-	if _, name := to.(*ast.Ident); name {
+	if _, name := to.(*ast.Ident); name && l.c.memory(to) == "" {
 		return nil
 	}
 	var out []string
@@ -436,6 +444,9 @@ func (l feLowered) assignKeys(st ast.Stmt) []string {
 // assignedVariable is the variable that an assignment to e changes. name is "" if e
 // is behind a pointer or in a slice or map, where the stores answer for it.
 func (c *feCheck) assignedVariable(e ast.Expr) (name string, known bool) {
+	if c.memory(e) != "" {
+		return "", true // the reference stays
+	}
 	var base ast.Expr
 	switch x := feUnparen(e).(type) {
 	case *ast.Ident:
