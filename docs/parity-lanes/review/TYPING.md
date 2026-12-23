@@ -365,6 +365,23 @@ No upstream file is affected by either. `issues/001053-1.gobra` stays undecided 
 
 **Part 5: CLEARED at `f722503`.**
 
+### Part 6: heap `7c1dd37..8adcb2b`, handlers for ghost pointers and named pointer types
+
+Read: the changes to `raw_heap_cells.go`, `raw_heap_lower.go`, `raw_heap_slice.go`, the handlers behind the new keys whole, the document and the control; and the callers in native-parity-next `978cc88`.
+
+- **No handler assumes the other kind.** `heapLocOf`, `heapBase`, `heapElemSort`, `heapPointerEq` and `heapLenCap` ask `feIsPointer` of the reduced type. Both kinds are one reference, as in upstream, whose desugarer knows one pointer type.
+- **`Elem` comes from the reduced type** everywhere, also for `type P *S`. **`tySizeZero`** is asked for both kinds, on both sides of `==` and `!=`; the comparison with the literal `nil` stays exact. `fresh` is any reference, `zero` is nil.
+- **No access skips the permission check.** `sel:`, `index:`, `un:*` and the `assign:` keys of a ghost pointer lead to `heapReadValue` and `heapStoreStmt`, the same two functions as before; `(*z)[4] = 1` comes there through `tyMemory`.
+- `len`, `cap` and slices of a ghost pointer have a lowering now but a type error before it. Harmless.
+- No lowering key and no name is defined twice with these files in native-parity-next, and nothing they call is missing (by script).
+- **The five `simple01` files of T67 lacked only `fresh gpointer` and `zero gpointer`** (`KEYS.md`, and by hand). They have no obstacle left that I can see. `own/ghostpointers.gobra` has one:
+
+- **T70. Coverage, medium, because a test fails on it.** frontend, `functionName` in `raw_fe_call.go`. It takes `*T` and `T` apart but not `gpointer[T]`, so a method of `gpointer[A]` is named `pkg.same`, without its type. In `own/ghostpointers.gobra` the two methods `same` of
+  `gpointer[A]` and `gpointer[B]` get one name, and the file is refused with "two functions named". A function and such a method of one name collide too. Always a refusal, never a wrong verdict. `TestGhostPointerControls` fails until this is fixed. Fix: look through a `feForm` with `Op` `gpointer` as through a `StarExpr`.
+- **T71. Coverage, low.** `heapLeavesOf`, `raw_heap_cells.go:301`: `heapLocOf` now looks through a value that could be two, such as `x.(*S)`, but the next step takes `feUnder(..).Elem` without `feSingle` and gets `*S` for `S`. `acc(x.(*S))` is refused as "not one cell". It was refused before too. Fix: `feUnder(feSingle(..))`.
+
+**Part 6: CLEARED at `8adcb2b`.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

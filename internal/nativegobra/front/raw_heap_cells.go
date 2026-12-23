@@ -50,14 +50,18 @@ func heapTerm(r *jumpRun, e ast.Expr, s jumpState) *logic.Term {
 // heapLocOf is the location a target names, with the facts of its reference
 // term. A target is what acc's first argument addresses, after access()
 // split it: &x.f, &*p, &a[i], or a pointer p itself (acc(p) is acc(&*p)).
-// It refuses ghost pointers, which are not heap references.
+// A ghost pointer is a reference as any other: Gobra translates both kinds to
+// one.
 func heapLocOf(r *jumpRun, e ast.Expr, s jumpState) (HeapLoc, []*logic.Term, bool) {
 	e = feUnparen(e)
 	if x, ok := e.(*ast.UnaryExpr); ok && x.Op == token.AND {
 		return heapAddressOf(r, x.X, s)
 	}
 	t := feTypeOf(r, e)
-	if feBad(t) || !feIsPointer(t) || t.Kind == "gpointer" {
+	if !feBad(feSingle(t)) {
+		t = feUnder(feSingle(t))
+	}
+	if feBad(t) || !feIsPointer(t) {
 		heapRefuse(r, e.Pos(), "acc of %s, which is not a pointer", feExprStem(e))
 		return HeapLoc{}, nil, false
 	}
@@ -133,7 +137,7 @@ func heapBase(r *jumpRun, e ast.Expr, s jumpState) (HeapRef, []*logic.Term, *feT
 		return HeapRef{}, nil, nil, false
 	}
 	switch u := feUnder(t); u.Kind {
-	case "pointer":
+	case "pointer", "gpointer":
 		ref, err := HeapRefOf(heapTerm(r, e, s), pos(r, e.Pos()))
 		if err != nil {
 			r.stop(err)
@@ -142,7 +146,7 @@ func heapBase(r *jumpRun, e ast.Expr, s jumpState) (HeapRef, []*logic.Term, *feT
 	case "struct", "array":
 		loc, facts, ok := heapAddressOf(r, e, s)
 		return loc.Ref, facts, u, ok
-	default: // a ghost pointer is no heap reference
+	default:
 		heapRefuse(r, e.Pos(), "a field or an element of a %s", u.Kind)
 	}
 	return HeapRef{}, nil, nil, false
@@ -197,7 +201,7 @@ func heapElemSort(r *jumpRun, t *feType, at token.Pos) *logic.Sort {
 	}
 	u := feUnder(t)
 	switch {
-	case feIsPointer(t):
+	case feIsPointer(u):
 		return heapRefSort()
 	case u.Kind == "array", u.Kind == "struct":
 		return heapPlaceSort()

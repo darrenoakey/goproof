@@ -31,10 +31,12 @@ func heapRegister() {
 			// &x for a dereference, a field or an element: a pointer value.
 			"un:&": heapAddressValue,
 			// *p, p.f, a[i]: a read of a cell.
-			"un:*":          heapReadValue,
-			"sel:pointer":   heapReadValue,
-			"index:pointer": heapReadValue,
-			"index:slice":   heapReadValue,
+			"un:*":           heapReadValue,
+			"sel:pointer":    heapReadValue,
+			"sel:gpointer":   heapReadValue,
+			"index:pointer":  heapReadValue,
+			"index:gpointer": heapReadValue,
+			"index:slice":    heapReadValue,
 			// x, x.f and x[i] for x declared with @, and the address of one: the
 			// place starts at the reference that the executor holds under the
 			// name (raw_heap_shared.go).
@@ -48,10 +50,13 @@ func heapRegister() {
 			"call:len:ghostslice": heapLenCap,
 			"call:cap:ghostslice": heapLenCap,
 			"call:len:pointer":    heapLenCap,
+			"call:len:gpointer":   heapLenCap,
 			"call:cap:pointer":    heapLenCap,
+			"call:cap:gpointer":   heapLenCap,
 			"slice:slice":         heapSliceExpr,
 			"slice:ghostslice":    heapSliceExpr,
 			"slice:pointer":       heapSliceExpr,
+			"slice:gpointer":      heapSliceExpr,
 			"slice:array":         heapSliceExpr,
 			"bin:==:slice":        heapSliceEq,
 			"bin:!=:slice":        heapSliceEq,
@@ -59,8 +64,10 @@ func heapRegister() {
 			// p == q and p != q: equality of two references. Gobra's encoding is
 			// EqCmp of the two Ref terms (PointerEncoding.scala); a nil on either
 			// side is the nil reference. KEYS.md: 45 and 32 files.
-			"bin:==:pointer": heapPointerEq,
-			"bin:!=:pointer": heapPointerEq,
+			"bin:==:pointer":  heapPointerEq,
+			"bin:==:gpointer": heapPointerEq,
+			"bin:!=:pointer":  heapPointerEq,
+			"bin:!=:gpointer": heapPointerEq,
 			// NOT bin:==:nil. nil has a kind of its own, so `nil == x` is keyed
 			// by nil, and KEYS.md gives that key to heap by its default rule;
 			// but the corpus has exactly one `nil ==`, and it is `nil == m`
@@ -95,13 +102,15 @@ func heapRegister() {
 		// A store through a location. assignKeys gives "assign:" + each key of
 		// the left side; := and several values stay with the core.
 		Stmts: map[string]func(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)){
-			"assign:un:*":          heapStoreStmt,
-			"assign:sel:pointer":   heapStoreStmt,
-			"assign:index:pointer": heapStoreStmt,
-			"assign:index:slice":   heapStoreStmt,
-			"assign:mem:name":      heapStoreStmt,
-			"assign:mem:sel":       heapStoreStmt,
-			"assign:mem:index":     heapStoreStmt,
+			"assign:un:*":           heapStoreStmt,
+			"assign:sel:pointer":    heapStoreStmt,
+			"assign:sel:gpointer":   heapStoreStmt,
+			"assign:index:pointer":  heapStoreStmt,
+			"assign:index:gpointer": heapStoreStmt,
+			"assign:index:slice":    heapStoreStmt,
+			"assign:mem:name":       heapStoreStmt,
+			"assign:mem:sel":        heapStoreStmt,
+			"assign:mem:index":      heapStoreStmt,
 		},
 		// acc(...) in a clause with exactly one part.
 		Inhale: map[string]func(r *jumpRun, e ast.Expr, s jumpState) jumpState{
@@ -114,11 +123,13 @@ func heapRegister() {
 		// old one (the abstraction lane's finding 3).
 		Fresh: map[string]func(r *jumpRun, name string, t *feType, s jumpState) (any, jumpState){
 			"pointer":    heapFreshPointer,
+			"gpointer":   heapFreshPointer,
 			"slice":      heapFreshSlice,
 			"ghostslice": heapFreshSlice,
 		},
 		Zero: map[string]func(r *jumpRun, t *feType) any{
 			"pointer":    heapZeroPointer,
+			"gpointer":   heapZeroPointer,
 			"slice":      heapZeroSlice,
 			"ghostslice": heapZeroSlice,
 		},
@@ -262,7 +273,7 @@ func heapPointerEq(r *jumpRun, e ast.Expr, s jumpState) any {
 	if !heapIsNil(r, x.X) && !heapIsNil(r, x.Y) {
 		for _, side := range []ast.Expr{x.X, x.Y} {
 			t := feTypeOf(r, side)
-			if feBad(t) || feUnder(feSingle(t)).Kind != "pointer" {
+			if feBad(t) || !feIsPointer(feUnder(feSingle(t))) {
 				heapRefuse(r, side.Pos(), "a comparison with %s, which is not known to be a pointer", feExprStem(side))
 				return sliceFalse
 			}

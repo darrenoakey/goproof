@@ -1,0 +1,28 @@
+// heap lane control (not an upstream file). A ghost pointer is the same
+// reference as any other: the desugarer knows one kind of pointer only
+// (Desugar.scala has no GhostPointerT). So a write through one of two equal
+// ghost pointers is read through the other: PROVED but for the last assert,
+// on the old value, which is REFUTED: assert_error:assertion_error. The write
+// with half FAILS: assignment_error:permission_error.
+package pkg
+
+type cell struct {
+	val int
+}
+
+ghost
+requires acc(p) && p == q && p.val == 1
+func alias(p, q gpointer[cell]) {
+	q.val = 2
+	assert p != nil && p.val == 2
+	r := &p.val
+	*r += 1
+	assert q.val == 3
+	assert q.val == 1
+}
+
+ghost
+requires acc(p, 1/2)
+func half(p gpointer[int]) {
+	*p = 1
+}
