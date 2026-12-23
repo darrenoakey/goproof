@@ -126,6 +126,29 @@ func TestValuesInABodyDependOnItsVariable(t *testing.T) {
 	}
 }
 
+// A fact of r.always about a bound value would be missing for the variable (F40, P15).
+func TestFactsAboutBoundValuesAreNotLost(t *testing.T) {
+	r := termRun()
+	b := r.logic()
+	z := logic.IntSort()
+	f := b.Func("f", []*logic.Sort{z}, z)
+	n := r.intTerm(r.terms.fresh("n"))
+	r.always(b.Le(b.Int(0), b.Apply(f, n)))
+	from, known := thMark{names: r.terms.next, terms: b.Size()}, len(r.valid)
+	r.always(b.Le(b.Int(1), b.Apply(f, n)))
+	if len(r.valid) != known+1 || thLost(r, from, known) {
+		t.Errorf("a fact about a value from before the quantifier counts as lost")
+	}
+	i := r.intTerm(r.terms.fresh("i"))
+	r.always(b.Le(b.Int(0), b.Apply(f, i)))
+	if !thLost(r, from, known) {
+		t.Errorf("a fact about the bound value was not noticed")
+	}
+	if b.Err() != nil {
+		t.Fatal(b.Err())
+	}
+}
+
 func TestQuantifiersInsideQuantifiers(t *testing.T) {
 	r := termRun()
 	b := r.logic()

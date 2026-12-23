@@ -23,6 +23,8 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
 | P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
 | P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
+| P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | open |
+| P16 | **proved where Gobra reports an error**, and a wrong refutation | heap: the capacity of an empty slice literal | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -351,3 +353,60 @@ with `SharedStructComponent.scala:60-69`, `TypeEncoding.scala:371`, `Desugar.sca
 At `eeafdcc` the store test declares a function of the same name, so the tests of the package do not compile. `4cd9885` renames it. The other files of the lane that I read are the same there.
 
 **CLEARED at `eeafdcc`**, and at `4cd9885`, whose heap files outside the tests are the same. Not covered: `a5a7c72`, slices and arrays in memory.
+
+## 7. Heap, slices and arrays in memory, `4cd9885..a5a7c72`
+
+Read: `raw_heap_slice.go` whole, the differences of `raw_heap_cells.go` and `raw_heap_lower.go` (`shared` and `store` did not change), and `thQuantifier` with `thClose`. Compared with
+`SliceEncoding.scala`, `SlicesImpl.scala`, `ArrayEncoding.scala`, `SharedArrayComponentImpl.scala`, `Desugar.scala:2893-2899` and the fixtures in `features/slices`. Not read: the tests, the typing of these forms, and the merges after `a5a7c72`.
+
+### A correction, and `heapSlice.fresh` in phase2 at `8937811`
+
+I passed `0 < length ==> array != nil` in `heapSlice.fresh`, also when I cleared `4cd9885`. It is false: Gobra's nil array has length 1, so a slice of it can have length 1. The heap lane found
+it. No proof could rest on it, because at `4cd9885` nothing but `fresh` itself makes a `heapSlice`. At `8937811` the fact is gone and nothing else in the heap files changed. What is left,
+`0 <= offset` and `0 <= length`, is true of every slice, and the array is arbitrary. **Right as it is.**
+
+### P15. Facts about a bound variable
+
+`thQuantifier` evaluates the body for a constant and then makes a variable of it. `HeapField`, `HeapElement` and `heapSliceOf` give their facts to `r.always`, where they speak of the constant. The
+quantifier keeps none of them: `typed` has only what was added to the state.
+
+    requires p != nil
+    func f(p *[3]int) {
+        assert forall i, j int :: 0 <= i && i < j && j < 3 ==> &p[i] != &p[j]
+    }
+
+Gobra has the axiom of `ArraysImpl.scala:38` for all indices and proves it. In native a counterexample may take one reference for both, so it is refuted, and `refute` of the same assertion is proved. From
+`a5a7c72` on, `forall s []int :: len(s) >= 0` is refuted in the same way. An *assumed* quantifier is not affected, since the lost facts are true. This does not come from the new commit: `&p[i]` in
+a quantifier is in phase2, and I missed it in section 6. *Fix,* in `thQuantifier`: for each fact that `r.always` gained during the evaluation and that mentions a bound constant, give `r.always` the closed fact, quantified over the
+bound variables, with the term that it is about as its trigger. Until then, refuse the quantifier if there is such a fact.
+
+### P16. An empty slice literal
+
+Gobra allocates an array of type `[0]T` and slices it, so the capacity is `alen` of it, and nothing says whether that array is the nil array, of length 1 (`SliceEncoding.scala:216-233`). `heapNewSlice` gives the capacity as the number 0.
+
+    func f() {
+        s := []int{}
+        assert s != nil       // Gobra proves it, native refutes it
+        assert cap(s) == 0    // Gobra: assert_error:assertion_error, native proves it
+    }
+
+For Gobra `s` is never nil: either its array is not the nil array, or its capacity is 1. With the number 0 the nil array gives exactly the nil slice. The second line is true in Go, but it is not Gobra's verdict. *Fix:* `heapSliceLit` passes `heapAlen` of the new
+array as the capacity. With one element or more that is the length, since the array holds cells and so is not nil. `make` is right as it is: Gobra states its capacity.
+
+### Checked and right
+
+- *Axioms.* `heapSliceOf` states those of `SlicesImpl.scala` for its term. `heapSliceMade` states what `smake` says of its parts only for proper parts, so a path on which they are not proper is not contradicted. `heapArrayFacts` is `emb` with `arrayNil`. All hold together in a model.
+- *Aliasing.* An element is `elem(array, offset + i)` for a slice, for the slices of it and for the array itself. The sum of the offsets is one linear term, so overlapping slices meet in one cell. Permission to
+  one element through two names adds up, and more than 1 contradicts `held <= 1`, as in Gobra.
+- *`x[i:j]` and `x[i:j:k]`.* Offset, length and capacity as in the four functions of `SliceEncoding.scala`. Left out, `j` is `len` and `k` is `cap`. For an array both are `alen`, so slicing a nil pointer gives what Gobra gives. The check is `precondition_error:assertion_error`, as `slice-boundschecks2` has it.
+- *`s[i]`* asks for permission only, not for `i < len(s)`. So does Gobra: after `make([]int, 1, 3)` both read `s[2]`, where Go panics.
+- *nil.* `var s []int` is the nil slice, `s[:]` of it is nil again, and a slice of `a@ [0]int` or of `new([0]int)` is not: `slice-nil-simple1` and `slice-array-pointer-endpoint-simple1` come out right.
+- *`==`* is equality of the terms, as in Gobra. Two slices of equal parts are equal.
+- *`make`.* A length that is not constant, is negative or is above the capacity is refused, so is a capacity over 32. The elements between length and capacity are unknown.
+- *Literals.* Keys set the index and the next element follows it; gaps are zero; an index twice or from 32 on is refused, before anything is allocated.
+- *Arrays.* `acc` of one is `acc` of each element; of length 0 it says nothing, and it does not give `p != nil`. A new reference is no longer said not to be nil: with a cell that follows from what is held, and without one Gobra does not know it either.
+- *Slices in cells* have the sort Slice, start as the nil slice, and get the axioms for the value that is read.
+- *Loops.* `fresh` is a new slice, of which only the axioms are known. The old one is not kept.
+- *`heapSettled`.* The facts of the store are assumed once, after all goals of an operation. No caller of `heapGain` or `heapTake` leaves it out, and a goal is never recorded with facts that rest on it.
+
+**BLOCKED at `a5a7c72` by P16.** P15 is not new here, but it should be fixed or refused in phase2.

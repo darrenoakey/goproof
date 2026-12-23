@@ -55,6 +55,7 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 	}
 	b := r.logic()
 	from := thMark{names: r.terms.next, terms: b.Size()}
+	known := len(r.valid)
 	inner := s
 	var bound []*logic.Term
 	for _, field := range x.Vars {
@@ -102,6 +103,9 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 		return sliceFalse
 	}
 
+	if thLost(r, from, known) {
+		return stop(x.Pos(), "a fact about a value that depends on a quantified variable is not modelled")
+	}
 	q, err := thClose(r, from, bound, groups, b.And(typed...), body, x.Op == "exists")
 	if err != nil {
 		return stop(x.Pos(), "%v", err)
@@ -147,6 +151,20 @@ func (m thMark) isNew(c *logic.Term) bool {
 	if i := strings.LastIndexByte(c.Name(), '#'); i >= 0 {
 		n, err := strconv.Atoi(c.Name()[i+1:])
 		return err != nil || n > m.names
+	}
+	return false
+}
+
+// thLost reports whether r.always gained a fact, after the first known ones, that
+// names a constant made since the mark. Such a fact would stay with the constant
+// and be missing for the bound variable: the quantifier could then be refuted, and
+// its refute proved, although it holds (review F40 and P15). Until those facts are
+// closed as well, the quantifier is refused.
+func thLost(r *jumpRun, from thMark, known int) bool {
+	for _, f := range r.valid[known:] {
+		if slices.ContainsFunc(thConstants(r.boolTerm(f)), from.isNew) {
+			return true
+		}
 	}
 	return false
 }
