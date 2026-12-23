@@ -710,6 +710,14 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		// sequence, option or array type is not accepted (review T27b).
 		u := feSingle(arg)
 		at := u
+		// set, mset and dict look through a named ghost type
+		// (GhostExprTyping.scala:226,230,242 use underlyingType; review
+		// T44); only seq matches the type itself (:207-224).
+		if kind != collSeq {
+			if un := feUnder(arg); un != nil {
+				u, at = un, un
+			}
+		}
 		var accepted bool
 		switch kind {
 		case collSeq:

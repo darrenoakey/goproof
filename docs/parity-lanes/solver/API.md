@@ -228,6 +228,29 @@ Arrays are compared by all entries, dictionaries by keys and by the entries
 under those keys. A Gobra option turns into a collection with, for a sequence,
 `Ite(IsSome(o), SeqLit(e, Get(o)), SeqLit(e))`.
 
+### Datatypes
+
+```go
+type Constructor struct { Name string; Fields []Field }
+type Field struct { Name string; Sort *Sort }
+
+Datatype(name string) *Sort              // on *Builder; one sort per name
+Constructors(s *Sort, cons ...Constructor) // declares them, exactly once
+Complete() error                         // every datatype declared and inhabited
+Construct(s *Sort, con string, args ...*Term)
+Is(t, con string)                        // which constructor made t
+Field(t, con, field string)              // unspecified for another constructor
+Rank(t)                                  // Int, for termination measures
+```
+
+Values are finite trees: constructors differ, are injective, cover all values, and no
+value contains itself. Name all datatypes first, then declare constructors, so that
+types may refer to each other. `Check` refuses a builder that is not `Complete`: a
+type such as `A { x A }` has no value, and anything would follow.
+`Rank` is at least 0 and lower for each part that is itself of a datatype. Nothing
+else about it can be proved, as upstream (`AdtEncoding.scala`, `rank`).
+`Eq` of two applications is split into their parts when it is built.
+
 ### Unspecified values are your obligation
 
 `SeqAt` out of range, `Get(None)`, `DictGet` of an absent key and division by
@@ -270,6 +293,11 @@ bare variable as a trigger; leave such a group out. If no instance can be chosen
 
 An instance which the present candidate already satisfies is not added, so
 `0 <= i && i+1 < len(s) ==> s[i] < s[i+1]` does not run past the end of `s`.
+
+A body that was built with constants becomes a quantifier with
+`Abstract(t, map[constant]variable)`, which also reaches into inner quantifiers and
+refuses capture. `IsPattern(t)` and `Covers(vars, patterns)` tell what `Forall` accepts
+in a trigger.
 
 Running out of `Instances` gives Unknown. A counterexample is given
 in the presence of a true `Forall` only if replay can check it completely: that
@@ -317,12 +345,17 @@ Each of these can give Unknown, and none can give a wrong answer by design:
 - Products: signs, bounds and replacing equal factors are used until the values
   fit or a limit stops the search. Bounded problems normally end. Unbounded
   ones, and those that need an invariant of higher degree, may be Unknown.
-- Set sizes: only listed facts about sizes are used, not full reasoning over all
-  regions of a Venn diagram.
+- Set sizes: every operation relates its size to those of its operands, and each
+  size is held against the elements known to be present. Two unknown sets are
+  split into their common part and the two differences, so inclusion with equal
+  sizes gives equality. Facts that need the regions of three or more unknown
+  sets at once may be Unknown.
 - Sequences: equations such as `xs ++ ys == ys ++ xs` between unknowns may
   create positions until a limit stops them.
 - Models: every item is made explicit only for sequences of up to 64 items. In a
   longer one, items that no term names get a default value.
+- Datatypes: a candidate in which a value contains itself through a sequence, set,
+  option or dictionary ends the search with Unknown.
 - Arrays indexed by a finite sort other than Bool have no model.
 - Constant arrays: that two of them differ at some unnamed key is not derived.
 - Models: elements that nothing constrains are filled by a heuristic. If the
@@ -347,6 +380,7 @@ what `Holds` means here.
 | sequences, sets, multisets, options | written, not compiled |
 | rational permission amounts, `ToRat` | written, not compiled |
 | arrays and dictionaries | written, not compiled |
+| datatypes, `Rank` | written, not compiled |
 | quantifiers by trigger | written, not compiled |
 | products, `TruncDiv`, `TruncMod`, `RatDiv` | written, not compiled |
 | trigger inference | written, not compiled |

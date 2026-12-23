@@ -3,7 +3,10 @@
 // evaluating every term from its definition.
 package logic
 
-import "strconv"
+import (
+	"slices"
+	"strconv"
+)
 
 // Kind classifies a sort. The zero value is invalid.
 type Kind uint8
@@ -20,6 +23,7 @@ const (
 	KindOption
 	KindArray
 	KindDict
+	KindData
 )
 
 // Sort is an immutable type of terms. Compare sorts with Equal, not ==.
@@ -27,6 +31,7 @@ type Sort struct {
 	kind Kind
 	a, b *Sort
 	text string
+	data *datatype // KindData
 }
 
 var (
@@ -120,14 +125,30 @@ func (s *Sort) Equal(t *Sort) bool {
 }
 
 // finite reports whether the sort has finitely many values.
-func (s *Sort) finite() bool {
+func (s *Sort) finite() bool { return s.finiteWithin(nil) }
+
+func (s *Sort) finiteWithin(open []*datatype) bool {
 	switch s.kind {
+	case KindData:
+		// A type that contains itself has values of every depth.
+		if slices.Contains(open, s.data) {
+			return false
+		}
+		open = append(slices.Clip(open), s.data)
+		for _, c := range s.data.cons {
+			for _, f := range c.Fields {
+				if !f.Sort.finiteWithin(open) {
+					return false
+				}
+			}
+		}
+		return true
 	case KindBool:
 		return true
 	case KindSet, KindOption:
-		return s.a.finite()
+		return s.a.finiteWithin(open)
 	case KindArray, KindDict:
-		return s.a.finite() && s.b.finite()
+		return s.a.finiteWithin(open) && s.b.finiteWithin(open)
 	}
 	return false
 }

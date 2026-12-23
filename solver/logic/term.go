@@ -73,6 +73,10 @@ const (
 	OpArrayFill
 	OpSelect
 	OpStore
+	OpData  // constructor application
+	OpIs    // made by constructor Con
+	OpField // field Part of constructor Con
+	OpRank
 )
 
 // Func is a declared total function.
@@ -93,6 +97,8 @@ type Term struct {
 	args     []*Term
 	name     string
 	fn       *Func
+	con      string // OpData, OpIs, OpField
+	part     int    // OpField
 	num      *big.Rat
 	coef     []*big.Rat
 	vars     []*Term
@@ -182,6 +188,7 @@ type Builder struct {
 	consts map[string]*Term
 	bound  map[string]*Term
 	funcs  map[string]*Func
+	datas  map[string]*Sort
 	bad    *Term
 	yes    *Term
 	no     *Term
@@ -195,6 +202,7 @@ func NewBuilder() *Builder {
 		consts: make(map[string]*Term),
 		bound:  make(map[string]*Term),
 		funcs:  make(map[string]*Func),
+		datas:  make(map[string]*Sort),
 	}
 	b.bad = &Term{owner: b, op: OpInvalid, sort: invalidSort}
 	b.yes = b.mk(Term{op: OpTrue, sort: boolSort})

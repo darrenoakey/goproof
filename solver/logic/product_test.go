@@ -72,3 +72,36 @@ func TestDivisionIsGo(t *testing.T) {
 		t.Error("division by the numeral zero must be a term")
 	}
 }
+
+func TestAbstractReachesEverythingAndRefusesCapture(t *testing.T) {
+	b := logic.NewBuilder()
+	z := logic.IntSort()
+	c, x := b.Const("c", z), b.Const("x", z)
+	v, w := b.Var("v", z), b.Var("w", z)
+	f := b.Func("f", []*logic.Sort{z, z}, z)
+	body := func(c *logic.Term) *logic.Term {
+		return b.Forall([]*logic.Term{w}, [][]*logic.Term{{b.Apply(f, c, w)}}, b.Le(b.Apply(f, c, w), b.Add(c, x)))
+	}
+	if got := b.Abstract(body(c), map[*logic.Term]*logic.Term{c: v}); got != body(v) {
+		t.Errorf("got %s, want %s", got, body(v))
+	}
+	if b.Err() != nil {
+		t.Fatal(b.Err())
+	}
+	if b.Abstract(body(c), map[*logic.Term]*logic.Term{c: w}); b.Err() == nil {
+		t.Error("w was captured")
+	}
+}
+
+func TestSimplifiedPatternsAreDropped(t *testing.T) {
+	b := logic.NewBuilder()
+	z := logic.IntSort()
+	o, v := b.Const("o", logic.OptionOf(z)), b.Var("v", z)
+	f := b.Func("f", []*logic.Sort{z}, z)
+	q := b.Forall([]*logic.Term{v}, [][]*logic.Term{{b.Get(o), b.Apply(f, v)}}, b.Le(b.Get(o), b.Apply(f, v)))
+	got := b.Abstract(q, map[*logic.Term]*logic.Term{o: b.Some(b.Int(3))}) // Get(Some(3)) is 3, no pattern
+	want := b.Forall([]*logic.Term{v}, [][]*logic.Term{{b.Apply(f, v)}}, b.Le(b.Int(3), b.Apply(f, v)))
+	if b.Err() != nil || got != want {
+		t.Errorf("got %s (%v), want %s", got, b.Err(), want)
+	}
+}

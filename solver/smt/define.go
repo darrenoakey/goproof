@@ -65,6 +65,11 @@ func (e *engine) define(t *logic.Term) error {
 			le, ge := b.Le(xs[0], xs[1]), b.Le(xs[1], xs[0])
 			return e.assertAll(b.Implies(t, le), b.Implies(t, ge), b.Or(t, b.Not(le), b.Not(ge)))
 		}
+		if xs[0].Sort().Kind() == logic.KindData {
+			return e.defineDataEq(t, xs[0], xs[1])
+		}
+	case logic.OpRank:
+		return e.assert(b.Le(b.Int(0), t))
 	case logic.OpForall:
 		return e.parts(t)
 	case logic.OpTruncDiv, logic.OpTruncMod, logic.OpRatDiv:
@@ -106,6 +111,8 @@ func (e *engine) define(t *logic.Term) error {
 func (e *engine) defineSort(t *logic.Term) error {
 	b, s := e.b, t.Sort()
 	switch s.Kind() {
+	case logic.KindData:
+		return e.defineData(t)
 	case logic.KindSeq:
 		if err := e.register(b.SeqLen(t)); err != nil {
 			return err
@@ -298,6 +305,8 @@ func (e *engine) defineSize(t, m *logic.Term) error {
 		}
 		return b.BagCard(b.BagInter(xs[0], xs[1]))
 	}
+	// The part of x outside y; for multisets, what x has more of.
+	outside := func(x, y *logic.Term) *logic.Term { return e.size(e.minus(x, y)) }
 	switch m.Op() {
 	case logic.OpSetLit:
 		return e.assert(b.Eq(t, e.distinctSum(xs, func(*logic.Term) *logic.Term { return b.Int(1) })))
@@ -308,7 +317,11 @@ func (e *engine) defineSize(t, m *logic.Term) error {
 	case logic.OpBagUnion:
 		return e.assert(b.Eq(t, b.Add(b.BagCard(xs[0]), b.BagCard(xs[1]))))
 	case logic.OpSetInter, logic.OpBagInter:
-		return e.assertAll(b.Le(t, e.size(xs[0])), b.Le(t, e.size(xs[1])))
+		// Each operand is the common part and the rest. For multisets,
+		// min(p, q) + max(p-q, 0) = p for the counts of every element.
+		return e.assertAll(
+			b.Eq(b.Add(t, outside(xs[0], xs[1])), e.size(xs[0])),
+			b.Eq(b.Add(t, outside(xs[1], xs[0])), e.size(xs[1])))
 	case logic.OpSetMinus, logic.OpBagMinus:
 		return e.assert(b.Eq(b.Add(t, inter()), e.size(xs[0])))
 	case logic.OpSeqToSet:
@@ -324,6 +337,13 @@ func (e *engine) defineSize(t, m *logic.Term) error {
 		return e.assert(b.Eq(t, b.SetCard(xs[0])))
 	}
 	return nil
+}
+
+func (e *engine) minus(x, y *logic.Term) *logic.Term {
+	if x.Sort().Kind() == logic.KindSet {
+		return e.b.SetMinus(x, y)
+	}
+	return e.b.BagMinus(x, y)
 }
 
 // distinctSum adds f(x) over xs, taking equal elements once.

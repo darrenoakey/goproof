@@ -134,6 +134,9 @@ func validate(b *logic.Builder, q Query, lim Limits) error {
 	if err := b.Err(); err != nil {
 		return fmt.Errorf("a term was built wrongly: %w", err)
 	}
+	if err := b.Complete(); err != nil {
+		return err
+	}
 	for _, n := range []int{int(min(lim.Time, 1)), lim.Rounds, lim.Terms, lim.Clauses, lim.Pivots, lim.Bits, lim.Instances, lim.Elements} {
 		if n <= 0 {
 			return errors.New("every limit must be positive")
@@ -176,10 +179,11 @@ type engine struct {
 	sx       *simplex
 
 	// The present candidate.
-	sat  solver.Model
-	cc   *closure
-	vals []*big.Rat
-	memo map[int]logic.Value // values of collections by class
+	sat      solver.Model
+	cc       *closure
+	vals     []*big.Rat
+	building map[int]bool        // classes whose value is being made
+	memo     map[int]logic.Value // values of collections by class
 }
 
 func newEngine(ctx context.Context, b *logic.Builder, lim Limits) *engine {
@@ -256,8 +260,8 @@ func (e *engine) solve(q Query) (Verdict, *logic.Model, error) {
 // whether there were any.
 func (e *engine) refine() (bool, error) {
 	for _, stage := range []func() error{
-		e.branch, e.witnesses, e.options, e.positions, e.absences, e.elements,
-		e.materialise, e.counts, e.sizes, e.agree, e.instantiate,
+		e.branch, e.acyclic, e.ranks, e.witnesses, e.options, e.positions, e.absences, e.elements,
+		e.materialise, e.counts, e.sizes, e.distinguish, e.agree, e.instantiate,
 		e.products,
 	} {
 		terms, lemmas := len(e.terms), len(e.known)
@@ -388,7 +392,7 @@ func (e *engine) truth(t *logic.Term) bool {
 // excludes it, or nil if both accept it.
 func (e *engine) refute() ([]solver.Literal, error) {
 	e.cc = newClosure(e.args, e.heads)
-	e.memo = make(map[int]logic.Value)
+	e.memo, e.building = make(map[int]logic.Value), make(map[int]bool)
 	yes, no := e.node[e.b.True()], e.node[e.b.False()]
 	for i, t := range e.terms {
 		if t.Sort().Kind() != logic.KindBool {

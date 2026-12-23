@@ -21,6 +21,11 @@ func (e *engine) triggersOf(q *logic.Term) [][]*logic.Term {
 		return groups
 	}
 	groups := covers(patterns(q))
+	if len(groups[0]) != 0 && slices.ContainsFunc(q.Bound(), func(v *logic.Term) bool { return v.Sort().Kind() == logic.KindData }) {
+		// A test such as Is(v, Nil) matches only values that some term names;
+		// the empty group lets solutions name the constructor itself.
+		groups = append(groups, nil)
+	}
 	e.inferred[q] = groups
 	return groups
 }
@@ -184,6 +189,12 @@ func (e *engine) solutions(body, v *logic.Term) []*logic.Term {
 		}
 		seen[t] = true
 		switch xs := t.Args(); t.Op() {
+		case logic.OpIs:
+			for _, k := range v.Sort().Constructors() {
+				if xs[0] == v && k.Name == t.Con() && len(k.Fields) == 0 {
+					add(b.Construct(v.Sort(), k.Name))
+				}
+			}
 		case logic.OpEq:
 			if xs[0].Sort().Numeric() {
 				if x, ok := at(b.Sub(xs[0], xs[1])); ok {

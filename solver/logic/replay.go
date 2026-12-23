@@ -42,11 +42,11 @@ func NewModel() *Model {
 // ArgKey is the Funcs key for a list of arguments.
 func ArgKey(args ...Value) string { return strings.Join(keysOf(args), ";") }
 
-// AccessKey is the Partial key for a SeqAt, Get, DictGet or division on these
-// operands.
-func AccessKey(op Op, args ...Value) string {
+// AccessKey is the Partial key for a SeqAt, Get, DictGet, Field or division
+// term when its operands have these values.
+func AccessKey(t *Term, args ...Value) string {
 	name := map[Op]string{OpSeqAt: "at", OpGet: "get", OpDictGet: "entry",
-		OpTruncDiv: "div", OpTruncMod: "mod", OpRatDiv: "ratdiv"}[op]
+		OpTruncDiv: "div", OpTruncMod: "mod", OpRatDiv: "ratdiv", OpField: "field " + t.name, OpRank: "rank"}[t.op]
 	return name + " " + args[0].sort.text + " " + ArgKey(args...)
 }
 
@@ -235,11 +235,14 @@ func (e *evaluator) apply(t *Term, xs []Value) (Value, error) {
 	if t.op <= OpSeqToBag && t.op >= OpSeqLit {
 		return e.collection(t, xs)
 	}
+	if t.op >= OpData {
+		return e.data(t, xs)
+	}
 	return e.mapping(t, xs)
 }
 
 func (e *evaluator) partial(t *Term, xs []Value) (Value, error) {
-	k := AccessKey(t.op, xs...)
+	k := AccessKey(t, xs...)
 	if !e.noted[k] {
 		e.noted[k] = true
 		e.unspecified = append(e.unspecified, k)

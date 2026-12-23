@@ -126,6 +126,16 @@ func (b *Builder) Eq(x, y *Term) *Term {
 			return b.Bool(v)
 		}
 	}
+	if x.op == OpData && y.op == OpData {
+		if x.con != y.con {
+			return b.no
+		}
+		parts := make([]*Term, len(x.args))
+		for i := range parts {
+			parts[i] = b.Eq(x.args[i], y.args[i])
+		}
+		return b.And(parts...)
+	}
 	if y.key < x.key {
 		x, y = y, x
 	}
@@ -165,13 +175,11 @@ func (b *Builder) Forall(vars []*Term, triggers [][]*Term, body *Term) *Term {
 		if !b.usable(g...) {
 			return b.bad
 		}
-		for _, v := range vars {
-			if !slices.ContainsFunc(g, func(p *Term) bool { return slices.Contains(p.free, v) }) {
-				return b.fail("a trigger does not mention %s", v)
-			}
+		if !Covers(vars, g) {
+			return b.fail("a trigger does not mention every variable")
 		}
 		for _, p := range g {
-			if p.op != OpApp && p.op < OpSeqLit {
+			if !IsPattern(p) {
 				return b.fail("%s cannot be a trigger", p)
 			}
 		}

@@ -20,6 +20,7 @@ type Value struct {
 	counts  []*big.Int // Bag
 	entries []Value    // Array and Dict
 	other   *Value     // Array: the value at every key not listed
+	con     string     // Data; items are its parts
 	key     string
 }
 
@@ -240,6 +241,8 @@ func Default(s *Sort) Value {
 		return OptionValue(s.a, nil)
 	case KindDict:
 		return DictValue(s.a, s.b, nil, nil)
+	case KindData:
+		return defaultData(s)
 	case KindArray:
 		// The constant array over a default is canonical for every key sort.
 		other := Default(s.b)

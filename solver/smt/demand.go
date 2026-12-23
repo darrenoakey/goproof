@@ -365,7 +365,10 @@ func (e *engine) inclusions(all map[string]map[string]*logic.Term) error {
 			}
 		}
 		if e.has(e.size(s)) && e.has(e.size(u)) {
-			if err := e.assert(b.Implies(t, b.Le(e.size(s), e.size(u)))); err != nil {
+			// Nothing of s is outside u. With the sizes of the difference and
+			// the common part this gives |s| <= |u|, and s = u if they agree.
+			none := b.Eq(e.size(e.minus(s, u)), b.Int(0))
+			if err := e.assertAll(b.Implies(t, none), b.Implies(t, b.Le(e.size(s), e.size(u)))); err != nil {
 				return err
 			}
 		}

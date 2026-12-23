@@ -34,7 +34,12 @@ func (e *engine) value(t *logic.Term) (logic.Value, error) {
 	if v, ok := e.memo[c]; ok {
 		return v, nil
 	}
+	if e.building[c] { // ranks exclude it, except through a collection
+		return logic.Value{}, &stop{CauseIncomplete, "a candidate in which a value contains itself through a collection"}
+	}
+	e.building[c] = true
 	v, err := e.build(t)
+	delete(e.building, c)
 	if err == nil {
 		e.memo[c] = v
 	}
@@ -48,6 +53,8 @@ func (e *engine) build(t *logic.Term) (logic.Value, error) {
 	switch s.Kind() {
 	case logic.KindSeq:
 		return e.buildSeq(t)
+	case logic.KindData:
+		return e.buildData(t)
 	case logic.KindOption:
 		for _, o := range e.members(t) {
 			if o.Op() == logic.OpSome {
@@ -219,7 +226,7 @@ func (e *engine) model() (*logic.Model, error) {
 		}
 		switch op {
 		case logic.OpConst, logic.OpApp, logic.OpSeqAt, logic.OpGet, logic.OpDictGet,
-			logic.OpTruncDiv, logic.OpTruncMod, logic.OpRatDiv:
+			logic.OpTruncDiv, logic.OpTruncMod, logic.OpRatDiv, logic.OpField, logic.OpRank:
 		default:
 			continue
 		}
@@ -238,7 +245,7 @@ func (e *engine) model() (*logic.Model, error) {
 			}
 		}
 		if op != logic.OpApp {
-			m.Partial[logic.AccessKey(op, args...)] = v
+			m.Partial[logic.AccessKey(t, args...)] = v
 			continue
 		}
 		if m.Funcs[t.Name()] == nil {
