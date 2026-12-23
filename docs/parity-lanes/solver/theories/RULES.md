@@ -26,6 +26,30 @@ a trigger are ignored upstream. This lane registers no typing key.
 4. The constants become variables, named by level and place, so that two
    quantifiers that differ only in names are one term.
 
+5. Facts that `r.always` got meanwhile and that name a constant made since the start are closed the same
+   way (`F/raw_th_fact.go`), and the open ones dropped. The trigger is the smallest term that names all
+   variables, such as `&p[i]`. What the types say of the variables is a premise; the guards of the body are
+   not. An outer quantifier closes the result again, into one fact over both variables. A fact that
+   cannot be closed refuses the quantifier.
+
+What the other ways to state a fact do in a body:
+
+| Way | In a body |
+|---|---|
+| `r.always` | closed, or the quantifier is refused |
+| `r.define(c, c == t)`, `termInt`, a choice | `c` is replaced by what it names |
+| `r.define` with anything else, a call with `ensures` | refused; also `c == 1 or c == 2`, which was read as `c == 1` before |
+| `s.knowing` by the `Fresh` of a variable | becomes the premise, from its type |
+| `s.knowing` later in the body | an evaluation returns no state, so it reaches the obligations of the body only |
+
+A definition added in a body to a constant from *before* the quantifier would be lost. No lane does that.
+
+**What closing costs.** A closed fact joins every query over terms of its function, also the entry check.
+A counterexample then needs a model that makes it true everywhere. That can be checked if the fact has a range,
+like those of array and slice elements. It cannot for facts about all integers or pointers: a boxed value
+(`typeOf`), or a field of a pointer that is itself quantified over. A function with such a fact can be proved, but not
+refuted, and stays undecided if its `requires` needs terms.
+
 **Rule for lanes.** A constant that is made while an expression is evaluated must
 come from `sliceTerms.fresh` or `Builder.Fresh`. One made with `Builder.Const` under a
 name of the lane's own is taken to mean the same in every execution. It must not

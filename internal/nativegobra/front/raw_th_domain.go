@@ -157,8 +157,12 @@ func thAxioms(r *jumpRun, s jumpState) jumpState {
 			from := thMark{names: r.terms.next, terms: r.logic().Size()}
 			points := len(r.points)
 			axiom := r.boolTerm(r.bool(k.axiom, s))
-			r.points = r.points[:points] // functions in an axiom are total
 			if r.err != nil {
+				return s
+			}
+			// The value of such an axiom would rest on something that nobody proves.
+			if len(r.points) > points {
+				r.stop(r.fail(k.pos, "an axiom with an expression that may have no value"))
 				return s
 			}
 			// What the evaluation named has to go: no query mentions it.

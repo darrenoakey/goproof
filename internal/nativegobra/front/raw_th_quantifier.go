@@ -55,7 +55,6 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 	}
 	b := r.logic()
 	from := thMark{names: r.terms.next, terms: b.Size()}
-	known := len(r.valid)
 	inner := s
 	var bound []*logic.Term
 	for _, field := range x.Vars {
@@ -103,9 +102,6 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 		return sliceFalse
 	}
 
-	if thLost(r, from, known) {
-		return stop(x.Pos(), "a fact about a value that depends on a quantified variable is not modelled")
-	}
 	q, err := thClose(r, from, bound, groups, b.And(typed...), body, x.Op == "exists")
 	if err != nil {
 		return stop(x.Pos(), "%v", err)
@@ -155,26 +151,13 @@ func (m thMark) isNew(c *logic.Term) bool {
 	return false
 }
 
-// thLost reports whether r.always gained a fact, after the first known ones, that
-// names a constant made since the mark. Such a fact would stay with the constant
-// and be missing for the bound variable: the quantifier could then be refuted, and
-// its refute proved, although it holds (review F40 and P15). Until those facts are
-// closed as well, the quantifier is refused.
-func thLost(r *jumpRun, from thMark, known int) bool {
-	for _, f := range r.valid[known:] {
-		if slices.ContainsFunc(thConstants(r.boolTerm(f)), from.isNew) {
-			return true
-		}
-	}
-	return false
-}
-
 // thClose turns constants into the variables of a quantifier.
 //
 // A constant that was made while the body was evaluated may depend on the bound
 // ones, so it must not stay: as a constant it would have one value for all of
 // theirs. One that names a term is replaced by that term. Any other, such as what
-// was read from an unknown place, is refused.
+// was read from an unknown place, is refused. What r.always learned of the bound
+// constants is closed too, by thCloseFacts.
 func thClose(r *jumpRun, from thMark, bound []*logic.Term, groups [][]*logic.Term, typed, body *logic.Term, exists bool) (*logic.Term, error) {
 	b := r.logic()
 	expand := thExpand(r, from, bound)
@@ -183,6 +166,9 @@ func thClose(r *jumpRun, from thMark, bound []*logic.Term, groups [][]*logic.Ter
 		return nil, err
 	}
 	if body, err = expand(body); err != nil {
+		return nil, err
+	}
+	if err := thCloseFacts(r, from, bound, expand, typed); err != nil {
 		return nil, err
 	}
 	var patterns [][]*logic.Term
@@ -199,20 +185,13 @@ func thClose(r *jumpRun, from thMark, bound []*logic.Term, groups [][]*logic.Ter
 		patterns = append(patterns, out)
 	}
 
-	// Names follow from the structure, so that equal quantifiers are one term. The
-	// level is above that of every quantifier inside, so nothing is captured.
 	level := max(thLevel(body), thLevel(typed))
 	for _, g := range patterns {
 		for _, p := range g {
 			level = max(level, thLevel(p))
 		}
 	}
-	by := map[*logic.Term]*logic.Term{}
-	vars := make([]*logic.Term, len(bound))
-	for i, c := range bound {
-		vars[i] = b.Var(fmt.Sprintf("%d.%d %s", level, i, c.Sort()), c.Sort())
-		by[c] = vars[i]
-	}
+	vars, by := thVariables(b, level, bound)
 	var triggers [][]*logic.Term
 	for _, g := range patterns {
 		for i := range g {
@@ -234,7 +213,9 @@ func thClose(r *jumpRun, from thMark, bound []*logic.Term, groups [][]*logic.Ter
 	return b.Forall(vars, triggers, b.Implies(typed, body)), nil
 }
 
-// thLevel is the number of quantifiers around the innermost place of t.
+// thLevel is above the level of every quantifier in t: that in the names of its
+// variables, which thFact may have moved out of an inner quantifier, or else the
+// number of quantifiers inside each other.
 func thLevel(t *logic.Term) int {
 	seen := map[*logic.Term]int{}
 	var walk func(*logic.Term) int
@@ -252,6 +233,12 @@ func thLevel(t *logic.Term) int {
 			}
 		}
 		if t.Op() == logic.OpForall {
+			for _, v := range t.Bound() {
+				at, _, _ := strings.Cut(v.Name(), ".")
+				if k, err := strconv.Atoi(at); err == nil {
+					n = max(n, k)
+				}
+			}
 			n++
 		}
 		seen[t] = n
@@ -276,7 +263,13 @@ func thExpand(r *jumpRun, from thMark, bound []*logic.Term) func(*logic.Term) (*
 				if !ok {
 					return nil, fmt.Errorf("a value within a quantifier that is not a function of its variables")
 				}
-				d := thSolve(b, r.boolTerm(m), c)
+				says := r.boolTerm(m)
+				var d *logic.Term
+				// What r.define says of a constant of Builder.Fresh may hold for
+				// several values of it; only an equation names one.
+				if !strings.HasPrefix(c.Name(), "!") || says.Op() == logic.OpEq {
+					d = thSolve(b, says, c)
+				}
 				if d == nil {
 					return nil, fmt.Errorf("a division or another value within a quantifier that has no term")
 				}
@@ -323,7 +316,7 @@ func thConstants(t *logic.Term) []*logic.Term {
 }
 
 // thSolve is the value that a definition gives to the integer c, or nil. A
-// definition in jumpRun.meaning holds for exactly one value of its name, whatever
+// definition of a sliceTerms name holds for exactly one value of it, whatever
 // the rest is. So c == t gives t; and (P && c == t) || (Q && c == u) gives t where
 // P holds and otherwise u, since then the second part has to hold.
 func thSolve(b *logic.Builder, d, c *logic.Term) *logic.Term {

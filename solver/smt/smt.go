@@ -248,9 +248,12 @@ func (e *engine) solve(q Query) (Verdict, *logic.Model, error) {
 		if more {
 			continue
 		}
-		m, err := e.confirm(q)
+		m, again, err := e.confirm(q)
 		if err != nil {
 			return Unknown, nil, err
+		}
+		if again {
+			continue
 		}
 		return Counterexample, m, nil
 	}
@@ -602,14 +605,18 @@ func (e *engine) agree() error {
 	return nil
 }
 
-// confirm builds a model from the candidate and replays it.
-func (e *engine) confirm(q Query) (*logic.Model, error) {
-	m, err := e.model()
-	if err != nil {
-		return nil, err
+// confirm builds a model from the candidate and replays it. If the model fails at
+// a value of a quantifier that the candidate has as true, it adds that instance and
+// asks for another candidate.
+func (e *engine) confirm(q Query) (m *logic.Model, again bool, err error) {
+	if m, err = e.model(); err != nil {
+		return nil, false, err
 	}
 	if err := logic.Replay(q.Assume, q.Prove, m); err != nil {
-		return nil, &stop{CauseIncomplete, "no lemma is left and the candidate model was not confirmed: " + err.Error() + e.idle()}
+		if again, failed := e.correct(m); failed != nil || again {
+			return nil, again, failed
+		}
+		return nil, false, &stop{CauseIncomplete, "no lemma is left and the candidate model was not confirmed: " + err.Error() + e.idle()}
 	}
-	return m, nil
+	return m, false, nil
 }

@@ -159,3 +159,31 @@ func TestAmountsAndReferencesAgainstEveryInterpretation(t *testing.T) {
 		t.Errorf("the random queries are one-sided: %v", seen)
 	}
 }
+
+// A true quantifier over a range is checked at every value of it. Where a model
+// fails, the instance is added, also if no term of the query matches a trigger.
+func TestModelsOfBoundedQuantifiers(t *testing.T) {
+	b := logic.NewBuilder()
+	z, ref := logic.IntSort(), logic.Opaque("Ref")
+	elem, index := b.Func("elem", []*logic.Sort{ref, z}, ref), b.Func("index", []*logic.Sort{ref}, z)
+	p, q, null := b.Const("p", ref), b.Const("q", ref), b.Const("nil", ref)
+	i, j, n := b.Var("i", z), b.Var("j", z), b.Const("n", z)
+	in := func(i, n *logic.Term) *logic.Term { return b.And(b.Le(b.Int(0), i), b.Lt(i, n)) }
+	at := func(p, i *logic.Term) *logic.Term { return b.Apply(elem, p, i) }
+	all := func(body *logic.Term, vars ...*logic.Term) *logic.Term { return b.Forall(vars, nil, body) }
+	places := all(b.Implies(b.And(b.Not(b.Eq(p, null)), in(i, n)), b.Eq(b.Apply(index, at(p, i)), i)), i)
+	absent := all(b.Implies(b.Eq(p, null), b.Eq(at(p, i), null)), i) // for all integers, but only of nil
+	some := []*logic.Term{places, absent, b.Not(b.Eq(p, null)), b.Eq(n, b.Int(3))}
+	run(t, b, []obligation{
+		{"the facts have a model", smt.Counterexample, b.False(), some},
+		{"different places", smt.Holds, all(b.Implies(b.And(in(i, n), in(j, n), b.Lt(i, j)), b.Not(b.Eq(at(p, i), at(p, j)))), i, j), some},
+		{"places need not differ", smt.Counterexample, all(b.Implies(b.And(in(i, n), in(j, n), b.Le(i, j)), b.Not(b.Eq(at(p, i), at(p, j)))), i, j), some},
+		{"outside the range", smt.Counterexample, b.Not(b.Eq(at(p, b.Int(3)), at(p, b.Int(4)))), some},
+		{"another place", smt.Counterexample, b.Not(b.Eq(q, at(p, b.Int(2)))), some},
+	})
+	// Over all integers nothing can be checked completely.
+	open := ask(t, b, b.False(), all(b.Eq(b.Apply(index, at(p, i)), i), i))
+	if open.Verdict != smt.Unknown {
+		t.Errorf("a fact about all integers: %+v", open)
+	}
+}

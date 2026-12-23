@@ -44,7 +44,7 @@ not upstream's.
 | F15 | low | `smt.Check` tells Holds by a nil model and a nil error | fixed in `3ab3e80`, read: Holds is returned only at UNSAT |
 | F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | fixed in `d0dd4b1`, read: `absThrough` checks it first; connected in `334dfdf` |
 | F39 | medium | `incomplete()` was never called outside its test, so no query was ever `Partial` | fixed in `native-parity-next` `59f4bb9`, read: `pureCall` marks every recursive function whose body a call may see |
-| F40 | **false proof through `refute`** (first filed as a false refutation only) | facts given to `r.always` in the body of a quantifier are lost for the bound variable | fixed in `6658018`, read: `thLost` refuses such a quantifier |
+| F40 | **false proof through `refute`** (first filed as a false refutation only) | facts given to `r.always` in the body of a quantifier are lost for the bound variable | fixed in `6658018`, read: `thLost` refuses such a quantifier; the proper fix, `lane/solver` `72a23d5`, closes the facts and is cleared |
 | F37 | medium | `wellFormed` clears the dependency map, and `relies` records only `unfolding` targets in a body | fixed in `1d663c5`, read: `uses` records every callee and opened predicate before the walk, on a run of its own, and `absFunctions` now sets `Dependencies` |
 | F16 | low | tests of `smt` leave branching and rationals thin | branching fixed in `790b319`, read; I did not check the tests over Rat |
 
@@ -1550,6 +1550,69 @@ compiled or run. The flow lane reads this commit as well.
   interfaces are refused, as is a `T` whose values are no integer, Boolean or pointer.
 - *Channels.* A built-in method of a channel has no receiver either; the new test of the
   kind keeps it out of these rules.
+
+## Facts about bound variables closed into the quantifier, `lane/solver` `d89634f..72a23d5`
+
+Read: the whole change with its tests, the files of `solver/logic` and `solver/smt` that it
+rests on, and every caller of `r.always` and `r.define` in `native-parity-next` at `70170b3`,
+which has lanes that `72a23d5` does not. By reading only: nothing was compiled or run.
+
+**CLEARED at `72a23d5`.** It may replace `thLost`. `git merge-tree` with `70170b3` gives no
+conflict, and the six files are there as they were before this change.
+
+*Is a closed fact ever stronger than the open one?* No.
+
+- A handler states a fact for a constant of which it knows only the type, so it has to hold for
+  every value of the type. I checked each: `rev(field(p)) == p` and nil to nil; `first` and
+  `second` of an element, with `a != nil`, `0 <= i` and `i < length` inside the fact; the type
+  and the content of a boxed value; `put(get(i)) == i` under the type test; `comparable`; the
+  parts of a packed struct. None uses a guard of the body, and all together have a model.
+- What `Fresh` says of the variable by `s.knowing` is the premise, with the parts that it is
+  linked to. A part about other variables only is left out, which is right, as every type
+  has a value. No `Fresh` hook uses `r.define` or `r.always`.
+- A constant made in the body is replaced by what it names, also inside what it names. Without a
+  definition the quantifier is refused.
+
+*Does each fact that `thLost` refused end closed or refused?* Yes. `thCloseFacts` goes through
+all of `r.valid` by the same test, after the triggers were evaluated and with what the hook in
+`thBound` added. `r.always` drops a fact only if the same term is there already.
+`s.knowing` in a body reaches the obligations only, where the constant is an arbitrary value.
+Those obligations lose the open fact and get the closed one. If no trigger matches there, the
+replay still asks for the closed fact, so the result is undecided and not a refutation.
+
+*Nested quantifiers.* An inner one leaves the constant of the outer one alone, and the outer one
+closes the fact again. The level is above every level in the names inside, so a variable that
+`thFact` moved out does not meet a new one, and `Abstract` and `Forall` report a capture or a
+double name as an error. Terms are shared only if their structure is the same, names and
+sorts included, so two that become one mean the same.
+
+*`thExpand`.* `r.define` takes constants of `Fresh` only, and for those only an equation is
+solved now, with factor 1 or -1 and without the constant on the other side: one value. The
+names of `sliceTerms` have four kinds of definition: `termInt` and the choice name one value;
+a division, and an `unfolding` or a call with more than the equation, are refused.
+
+*The solver.*
+
+- `Holds`: the only new clause is `not q or body[values]`, valid for any values.
+- `Counterexample`: still only after `Replay` has found every assumption true and the goal
+  false. It evaluates everything itself and trusts neither `correct` nor `Failing`. An instance
+  that was not tried cannot be missed: a quantifier is true there only if its body is true
+  at each value of a finite domain, or true with its variables unbound. In the second case
+  each read of a variable is an error, and only a deciding operand of `and` or `or` gets past one.
+- An inner quantifier with an unbound outer variable drops the guards that name it, which
+  widens the range or leaves it undecided. Only closed terms are remembered.
+- `correct` adds each instance once and counts it, so the search ends by a limit, as `Unknown`.
+
+Notes, none blocking:
+
+- If a `Fresh` hook ever states a type bound by `r.define`, it is lost for the variable, in the
+  body and in the premise, and the closed fact would be too strong. `thBound` should refuse a constant
+  that has an entry in `r.meaning`. Today none has.
+- `Model.Failing` says that it returns none if the quantifier is true. It also returns none if a
+  recorded witness made it false. `correct` asks only for quantifiers that the candidate has as
+  true, which have no witness, so nothing depends on it; the comment should say so.
+- The controls in `quant_facts.gobra` cover elements and boxed values, but no field `&p.f` of a pointer
+  that is quantified over.
 
 ## Fixtures
 

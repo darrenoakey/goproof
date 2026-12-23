@@ -186,3 +186,53 @@ func (e *engine) parts(q *logic.Term) error {
 	}
 	return nil
 }
+
+// correct adds the instances of true quantifiers that a model violates, and
+// reports whether there were any. Each instance is valid like that of a trigger.
+func (e *engine) correct(m *logic.Model) (more bool, err error) {
+	for _, q := range e.old() {
+		if q.Op() != logic.OpForall || !e.truth(q) {
+			continue
+		}
+		values, err := m.Failing(q)
+		if err != nil || len(values) != len(q.Bound()) {
+			continue // true, or not to be told
+		}
+		by := make(map[*logic.Term]*logic.Term, len(values))
+		for i, v := range q.Bound() {
+			if x := e.literalOf(values[i]); x != nil {
+				by[v] = x
+			}
+		}
+		if len(by) != len(values) {
+			continue
+		}
+		lemma := e.b.Or(e.b.Not(q), e.b.Replace(q.Args()[0], by))
+		if e.known[lemma] {
+			continue
+		}
+		if e.instances >= e.lim.Instances {
+			return false, overLimit("Instances")
+		}
+		e.instances++
+		if err := e.assert(lemma); err != nil {
+			return false, err
+		}
+		more = true
+	}
+	return more, nil
+}
+
+// literalOf is the closed term of a Boolean or a number, or nil.
+func (e *engine) literalOf(v logic.Value) *logic.Term {
+	if t, ok := v.Bool(); ok {
+		return e.b.Bool(t)
+	}
+	if n, ok := v.Int(); ok {
+		return e.b.BigInt(n)
+	}
+	if r, ok := v.Rat(); ok {
+		return e.b.Rat(r)
+	}
+	return nil
+}

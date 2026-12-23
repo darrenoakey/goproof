@@ -67,6 +67,19 @@ func (m *Model) Eval(t *Term) (Value, error) {
 	return m.evaluator().eval(t)
 }
 
+// Failing returns values for the variables of a closed quantifier at which its
+// body is false in m, and none if it is true. An error means that m does not tell.
+func (m *Model) Failing(q *Term) ([]Value, error) {
+	if q == nil || q.op != OpForall || !q.Closed() {
+		return nil, errors.New("only a closed quantifier can fail at a value")
+	}
+	e := m.evaluator()
+	if _, err := e.eval(q); err != nil {
+		return nil, err
+	}
+	return e.failing[q], nil
+}
+
 // Replay returns nil exactly when every assumption is true and prove is false
 // in m. An error wrapping ErrUndecided means that it could not tell.
 func Replay(assume []*Term, prove *Term, m *Model) error {
@@ -107,6 +120,7 @@ type evaluator struct {
 	elements    int
 	unspecified []string
 	noted       map[string]bool
+	failing     map[*Term][]Value // where the body of a quantifier was false
 }
 
 func (m *Model) evaluator() *evaluator {
@@ -114,7 +128,7 @@ func (m *Model) evaluator() *evaluator {
 	if n <= 0 {
 		n = defaultElements
 	}
-	return &evaluator{m: m, env: make(map[*Term]Value), memo: make(map[*Term]Value), left: maxReplaySteps, elements: n, noted: make(map[string]bool)}
+	return &evaluator{m: m, env: make(map[*Term]Value), memo: make(map[*Term]Value), left: maxReplaySteps, elements: n, noted: make(map[string]bool), failing: make(map[*Term][]Value)}
 }
 
 func (e *evaluator) eval(t *Term) (Value, error) {
@@ -282,6 +296,26 @@ func (e *evaluator) forall(q *Term) (Value, error) {
 			return BoolValue(false), nil
 		}
 	}
+	// Without values for its variables, a body has a value only if that does not
+	// depend on them, such as a disjunction with a part that is true anyway.
+	saved := e.env
+	e.env = make(map[*Term]Value, len(saved))
+	for v, x := range saved {
+		if !contains(q.vars, v) {
+			e.env[v] = x
+		}
+	}
+	fixed, err := e.eval(q.args[0])
+	e.env = saved
+	if err == nil {
+		if !fixed.truth {
+			e.failing[q] = make([]Value, len(q.vars))
+			for i, x := range q.vars {
+				e.failing[q][i] = Default(x.sort)
+			}
+		}
+		return fixed, nil
+	}
 	guards := rangeGuards(q.args[0])
 	var walk func(rest []*Term) error
 	walk = func(rest []*Term) error {
@@ -289,6 +323,13 @@ func (e *evaluator) forall(q *Term) (Value, error) {
 			v, err := e.eval(q.args[0])
 			if err != nil {
 				return err
+			}
+			if !v.truth {
+				at := make([]Value, len(q.vars))
+				for i, x := range q.vars {
+					at[i] = e.env[x]
+				}
+				e.failing[q] = at
 			}
 			return try(v)
 		}

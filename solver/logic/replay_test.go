@@ -93,3 +93,33 @@ func TestReplayRejectsAndAbstains(t *testing.T) {
 		t.Errorf("unspecified access: %v, noted %v", err, m.Unspecified)
 	}
 }
+
+func TestQuantifiersWithoutARange(t *testing.T) {
+	b, z := logic.NewBuilder(), logic.IntSort()
+	x, i := b.Const("x", z), b.Var("i", z)
+	f := b.Func("f", []*logic.Sort{z}, z)
+	m := logic.NewModel()
+	m.Consts["x"] = number(t, 3)
+	fi := b.Le(b.Apply(f, i), b.Int(-1)) // false, but nothing evaluates it for all i
+	all := func(body *logic.Term) *logic.Term { return b.Forall([]*logic.Term{i}, nil, body) }
+	if v, err := m.Eval(all(b.Or(b.Eq(x, b.Int(3)), fi))); err != nil || v.Key() != "true" {
+		t.Errorf("a part that is true for every i: %s, %v", v, err)
+	}
+	if v, err := m.Eval(all(b.And(b.Eq(x, b.Int(4)), fi))); err != nil || v.Key() != "false" {
+		t.Errorf("a part that is false for every i: %s, %v", v, err)
+	}
+	if _, err := m.Eval(all(b.Or(b.Eq(x, b.Int(4)), fi))); !errors.Is(err, logic.ErrUndecided) {
+		t.Errorf("a body that depends on i: %v", err)
+	}
+	in := func(n int64) *logic.Term { return b.And(b.Le(b.Int(0), i), b.Lt(i, b.Int(n))) }
+	at, err := m.Failing(all(b.Implies(in(5), b.Not(b.Eq(i, x)))))
+	if err != nil || len(at) != 1 || at[0].Key() != "3" {
+		t.Errorf("fails at %v, %v; want 3", at, err)
+	}
+	if at, err := m.Failing(all(b.Implies(in(3), b.Not(b.Eq(i, x))))); err != nil || at != nil {
+		t.Errorf("a true quantifier fails at %v, %v", at, err)
+	}
+	if b.Err() != nil {
+		t.Fatal(b.Err())
+	}
+}

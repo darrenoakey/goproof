@@ -14,7 +14,7 @@ import (
 // TestTheoryVerdicts runs this lane's controls. The name of a function says
 // what is expected: bad_ is wrong, open_ stays undecided, all others hold.
 func TestTheoryVerdicts(t *testing.T) {
-	for file, atLeast := range map[string]int{"quant_ints.gobra": 15, "quant_seqs.gobra": 9, "adts.gobra": 13, "matches.gobra": 6, "domains.gobra": 4} {
+	for file, atLeast := range map[string]int{"quant_ints.gobra": 15, "quant_seqs.gobra": 9, "adts.gobra": 13, "matches.gobra": 6, "domains.gobra": 4, "quant_facts.gobra": 12} {
 		src, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-lanes", "solver", "theories", "own", file))
 		if err != nil {
 			t.Fatal(err)

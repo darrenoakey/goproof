@@ -126,26 +126,118 @@ func TestValuesInABodyDependOnItsVariable(t *testing.T) {
 	}
 }
 
-// A fact of r.always about a bound value would be missing for the variable (F40, P15).
-func TestFactsAboutBoundValuesAreNotLost(t *testing.T) {
+// valid lists what r.always knows, as terms.
+func validTerms(r *jumpRun) (out []*logic.Term) {
+	for _, f := range r.valid {
+		out = append(out, r.boolTerm(f))
+	}
+	return out
+}
+
+// A fact of r.always about a bound value has to hold for the variable (F40, P15).
+func TestFactsAboutBoundValuesAreClosed(t *testing.T) {
+	r := termRun()
+	b := r.logic()
+	z := logic.IntSort()
+	f, g := b.Func("f", []*logic.Sort{z}, z), b.Func("g", []*logic.Sort{z, z, z}, z)
+	v := func(level string) *logic.Term { return b.Var(level+".0 Int", z) }
+	zero := b.Int(0)
+	n := r.intTerm(r.terms.fresh("n"))
+	before := b.Le(zero, b.Apply(f, n))
+	r.always(before)
+
+	// One about a value from before the quantifier stays as it is.
+	_, err := bodyOf(t, r, func(i sliceInt) sliceBool {
+		r.always(b.Le(b.Int(1), b.Apply(f, n)), b.Le(zero, b.Apply(f, r.intTerm(i))))
+		return sliceRel("le", i, i)
+	})
+	about := func(vars []*logic.Term, x *logic.Term) *logic.Term {
+		return b.Forall(vars, [][]*logic.Term{{x}}, b.Le(zero, x))
+	}
+	want := []*logic.Term{before, b.Le(b.Int(1), b.Apply(f, n)), about([]*logic.Term{v("0")}, b.Apply(f, v("0")))}
+	if got := validTerms(r); err != nil || !slices.Equal(got, want) {
+		t.Errorf("got %v (%v), want %v", got, err, want)
+	}
+
+	// Three quantifiers: each closes over its own variable, and the result is one
+	// fact over all three, with names that do not meet.
+	r.valid = nil
+	in := func(body func(sliceInt)) func(sliceInt) sliceBool {
+		return func(i sliceInt) sliceBool { body(i); return sliceTrue }
+	}
+	_, err = bodyOf(t, r, in(func(i sliceInt) {
+		_, err := bodyOf(t, r, in(func(j sliceInt) {
+			if _, err := bodyOf(t, r, in(func(k sliceInt) {
+				r.always(b.Le(zero, b.Apply(g, r.intTerm(i), r.intTerm(j), r.intTerm(k))))
+			})); err != nil {
+				t.Error(err)
+			}
+		}))
+		if err != nil {
+			t.Error(err)
+		}
+	}))
+	want = []*logic.Term{about([]*logic.Term{v("2"), v("1"), v("0")}, b.Apply(g, v("2"), v("1"), v("0")))}
+	if got := validTerms(r); err != nil || !slices.Equal(got, want) {
+		t.Errorf("nested: got %v (%v), want %v", got, err, want)
+	}
+	if b.Err() != nil {
+		t.Fatal(b.Err())
+	}
+}
+
+func TestClosedFactsKeepTheirTypes(t *testing.T) {
 	r := termRun()
 	b := r.logic()
 	z := logic.IntSort()
 	f := b.Func("f", []*logic.Sort{z}, z)
-	n := r.intTerm(r.terms.fresh("n"))
-	r.always(b.Le(b.Int(0), b.Apply(f, n)))
-	from, known := thMark{names: r.terms.next, terms: b.Size()}, len(r.valid)
-	r.always(b.Le(b.Int(1), b.Apply(f, n)))
-	if len(r.valid) != known+1 || thLost(r, from, known) {
-		t.Errorf("a fact about a value from before the quantifier counts as lost")
+	from := thMark{names: r.terms.next, terms: b.Size()}
+	i, k := r.intTerm(r.terms.fresh("i")), r.intTerm(r.terms.fresh("k"))
+	range8 := func(x *logic.Term) *logic.Term { return b.And(b.Le(b.Int(0), x), b.Le(x, b.Int(255))) }
+	r.always(b.Lt(b.Apply(f, i), b.Int(256)))
+	_, err := thClose(r, from, []*logic.Term{i, k}, nil, b.And(range8(i), range8(k)), b.Eq(i, k), false)
+	v := b.Var("0.0 Int", z)
+	want := b.Forall([]*logic.Term{v}, [][]*logic.Term{{b.Apply(f, v)}}, b.Implies(range8(v), b.Lt(b.Apply(f, v), b.Int(256))))
+	if got := validTerms(r); err != nil || b.Err() != nil || !slices.Equal(got, []*logic.Term{want}) {
+		t.Errorf("got %v (%v, %v), want %s", got, err, b.Err(), want)
 	}
-	i := r.intTerm(r.terms.fresh("i"))
-	r.always(b.Le(b.Int(0), b.Apply(f, i)))
-	if !thLost(r, from, known) {
-		t.Errorf("a fact about the bound value was not noticed")
+}
+
+func TestFactsThatCannotBeClosedRefuseTheQuantifier(t *testing.T) {
+	z := logic.IntSort()
+	for name, body := range map[string]func(r *jumpRun, b *logic.Builder, i *logic.Term) sliceBool{
+		"an unknown value in the fact": func(r *jumpRun, b *logic.Builder, i *logic.Term) sliceBool {
+			r.always(b.Le(i, b.Fresh("read", z)))
+			return sliceTrue
+		},
+		// r.define gives c one of two values; taking the first would be a false proof.
+		"a definition with two solutions": func(r *jumpRun, b *logic.Builder, i *logic.Term) sliceBool {
+			c := b.Fresh("c", z)
+			r.define(c, b.Or(b.Eq(c, b.Int(1)), b.Eq(c, b.Int(2))))
+			return termBool(b.Le(c, i))
+		},
+		"a definition that is a bound": func(r *jumpRun, b *logic.Builder, i *logic.Term) sliceBool {
+			c := b.Fresh("c", z)
+			r.define(c, b.Le(b.Int(0), c))
+			return termBool(b.Le(c, i))
+		},
+	} {
+		r := termRun()
+		b := r.logic()
+		if q, err := bodyOf(t, r, func(i sliceInt) sliceBool { return body(r, b, r.intTerm(i)) }); err == nil {
+			t.Errorf("%s: closed to %s", name, q)
+		}
 	}
-	if b.Err() != nil {
-		t.Fatal(b.Err())
+	r := termRun()
+	b := r.logic()
+	q, err := bodyOf(t, r, func(i sliceInt) sliceBool {
+		c := b.Fresh("c", z)
+		r.define(c, b.Eq(c, b.Add(r.intTerm(i), b.Int(1))))
+		return termBool(b.Le(c, b.Int(9)))
+	})
+	v := b.Var("0.0 Int", z)
+	if want := b.Forall([]*logic.Term{v}, nil, b.Le(b.Add(v, b.Int(1)), b.Int(9))); err != nil || q != want {
+		t.Errorf("a definition by an equation: got %v, %v", q, err)
 	}
 }
 

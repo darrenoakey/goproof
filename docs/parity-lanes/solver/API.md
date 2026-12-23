@@ -291,6 +291,11 @@ Given triggers are used as they are and nothing is added to them. Gobra allows a
 bare variable as a trigger; leave such a group out. If no instance can be chosen,
 `Reason` names the variable.
 
+If a model fails at a value of a quantifier assumed to be true, `Check` adds that instance and goes
+on, so quantifiers over a range get models also where no trigger matches. `Model.Failing(q)`
+gives such a value. A quantifier whose body does not depend on its variables in a model,
+such as `p == nil ==> f(i) == nil` with `p` not nil, needs no range.
+
 An instance which the present candidate already satisfies is not added, so
 `0 <= i && i+1 < len(s) ==> s[i] < s[i+1]` does not run past the end of `s`.
 
