@@ -1,0 +1,154 @@
+# Hand traces of the pinned files
+
+For every pinned file with a `type_error` annotation: which rule reports, at
+which node, and whether that node is on the annotated line. Read from the
+sources and the handler files, by hand; nothing was compiled or run. The line
+numbers are those of the upstream file. `E:` is `ExprTyping.scala`, `S:`
+`StmtTyping.scala`, `T:` `TypeTyping.scala`, `P:` `Assignability.scala`.
+
+A site is **mine** when a handler of this lane reports it, **core** when the
+frontend's checker does, **other lane** when a construct of another lane is
+what carries the error, and **open** when a rule upstream applies is not run by
+anyone yet (see REQUESTS.md). The line is the node upstream places the message
+on, read from its source.
+
+## Arrays
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `array-type-fail1:8` | `func foo(a [-12]int)` | `type:array`, `array length should be positive, but got -12` at the length (`T:44`) | 8 | mine |
+| `array-type-fail2:9` | `b = a` | `b` is `[42]int`, `a` `[12]int`: not assignable (`feAssignableAll`), at the statement (`S:72`) | 9 | core (`stmt` AssignStmt). The core reports "the values are not assignable to the variables" at `x.Pos()` — no: that is `short` (`:=`). For `=` the core types both sides and runs **no** assignability check (`raw_fe_walk.go:879-898`). **open**, REQUESTS §5 |
+| `array-type-fail3:7` | `requires a == b` | `bin:==`, `[1]int` and `[2]int`: neither assignable to the other, "neither operand is assignable to the type of the other operand" at the operator (`E:491`) | 7 | mine |
+| `array-type-fail5:10` | `var a [N]int` | `type:array`, `N` = −4, at `N` | 10 | mine |
+| `array-literal-fail1:8` | `a := [1]int{false}` | `lit:array`, `false` not assignable to `int`, at the literal (`P:236`, `E:236`) | 8 | mine |
+| `array-literal-fail3:8` | `a := [2]int{1, 2, 3}` | `lit:array`, unkeyed keys are `0,1,2`; `2 >= len 2`: "found out-of-bound keys" at the literal | 8 | mine |
+| `array-literal-fail5:9` | `a := [n]bool { false, true }` | `type:array`, `n` is a parameter, not a constant: "expected constant array length" at the type | 9 | mine |
+| `array-literal-fail8:8` | `assert [3]int{..} == [4]int{..}` | `bin:==`, different lengths, at the operator | 8 | mine |
+| `array-literal-fail12:8` | `a := [2]int{1: 10, 20}` | `lit:array`, keys `1,1`: "found overlapping keys" at the literal | 8 | mine |
+| `array-literal-fail13:8` | `a := [1]int{1: 42}` | `lit:array`, key `1 >= 1`: "found out-of-bound keys" | 8 | mine |
+| `array-literal-fail14:8` | `a := [2]int{1: 42, 1: 24}` | `lit:array`, "found overlapping keys" | 8 | mine |
+| `array-literal-fail15:10` | `a := [ONE]int{12, 24}` | `const ONE = 1`, so `[1]int{12, 24}`: key `1 >= 1`, "found out-of-bound keys" at the literal | 10 | mine, through `feConstInt` on `ONE` (frontend's constant) |
+| `array-index-fail1:8` | `assert a[2]` | the index is in bounds; the assertion has type `int`, not an assertion: `assertion` reports at the expression (frontend) | 8 | core |
+| `array-index-fail2:8` | `n := a[-2]` | `index:array`, constant `-2 < 0`: "index -2 is out of bounds" at the index (`E:373-374`) | 8 | mine |
+| `array-index-fail3:8` | `n := a[2][0]` | inner `a[2]` is `int`; outer `[0]` on `int`: "int index is not a proper index of int" at the outer index (`E:427`) | 8 | mine |
+| `array-index-fail4:8` | `n := ([4]int{1,2,3,4})[16]` | `index:array`, `16 >= 4` | 8 | mine |
+| `array-literal-fail9:8` | `n := ([3]int{1,2,3})[5]` | `index:array`, `5 >= 3` | 8 | mine |
+| `array-literal-fail10:8` | `([3]int{1,2,3})[1] = 42` | the left side is an element of a literal: `assignable` is false for an index of a non-addressable array (`P:145-147`: `PointerT(_: ArrayT)` no, `ArrayT` needs `assignable(b)`, a literal is not). Reported by `PAssignment` at... `assignable.errors(a)(a)`, at the left side (`S:71`) | 8 | **open**: the core runs no `assignable` check, REQUESTS §5 |
+| `array-type-simple1`, `-simple2`, `array-index-simple3`, `-simple4`, `array-length-simple2` | — | no annotation; every construct is this lane's and must type | — | mine (positive) |
+
+## Structs
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `issues/000043:7` | `type Wrong struct { w Wrong }` | "invalid recursive struct": `wellDefType` reports at the struct (`T:121`), `PTypeDecl` reports "invalid recursive type Wrong" at the declaration (`S:47-48`). Two rules, one line | 7 | core (`structs`, `cyclic`) |
+| `issues/000043:13` | `w struct { w Wrong2 }` | the inner struct is recursive through its name: at the inner struct | 13 | core |
+| `issues/000043:19`, `:24` | `Wrong3 { w Wrong4 }`, `Wrong4 { w Wrong3 }` | a cycle of two names: each declaration reports | 19, 24 | core |
+| `issues/000043:39`, `:44` | `Wrong7`, `Wrong8 { w Wrong8 }` | the same | 39, 44 | core |
+| `global-const-2:11` | `const Answer = cell{42}` | a global constant: `wellDefConstSpec` (`MemberTyping.scala:97-113`), not the statement rule. The value is assignable to `cell`, so the assignability check is silent, and `wellDefIfConstExpr` runs on it: its type is a struct, the last case, "expected a constant expression, but got cell{42} instead" at the expression (`ExprTyping.scala:1168`). The literal is well-formed, so no rule of this lane speaks. | 11 | core (constants) |
+| `issues/000249:18` | `a = b` | `a` is `*cell`, `b` `*pair`: not assignable (`feSame` of the elements fails), at the statement | 18 | **open**, REQUESTS §5 |
+| `000021`, `000028`, `structs-simple4`, `000042-1`, `structs-simple5`, `literals`, `literals2` | — | no `type_error` annotation (`literals:21` is a failing assertion) | — | mine (positive) |
+
+## Pointers
+
+`issues/000016` and `zero_sized_equality/equality` have no `type_error`
+annotation. `000016:12` `(*c).val` goes through `un:*` then `sel`: both mine.
+
+## Sized integers
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `int-bounds1:8` | `var x int8 = 200000` | `PIntLit => numExprWithinTypeBounds` (`E:225`): the literal's type is the untyped integer, the context `int8`; `assignableWithinBounds` fails: "constant expression 200000 overflows int8" at the literal | 8 | core (`literal`, context) — REQUESTS §6 |
+| `int-bounds1:14` | `y -= 32768` | `PAssignmentWithOp`: the right side `32768` with context `int16` (the left's type) overflows, at the literal (`S:83`) | 14 | core — REQUESTS §6 |
+| `int-bounds1:19` | `u = -1` | `u` is `uint`; `-1` is untyped, context `uint`, `intValInBounds(-1, uint)` fails, at `-1` | 19 | core — REQUESTS §6 |
+| `000133-2:11` | `var y IntType = x` | `x` is `int`, `y` `IntType` (a defined type): not assignable, one is defined and not identical (`P:118-119` needs one not defined); `variables` reports at `x.Pos()` of the **spec** (`raw_fe_walk.go:993`) = the `var` keyword's line | 11 | core (`variables`) |
+| `000128-2:9` | `return int64(i) + int(1)` | the function's result is `int64`; `int(1)` is `int`; `int64 + int` not mergeable: `mergeableTypes` "int64 is not mergeable with int" at the operator (`E:515`) | 9 | core (`bin:+`) |
+| `000128-2:37` | `snd = T2(fst)` | `T2(fst)` with `fst: T3`: `convertibleTo` fails (underlying types differ in field names), "T3 is not convertible to T2" at the call (`Convertibility.scala:18-20`, `E:268`) | 37 | mine (`call:conversion`) |
+| `000128-2:46` | `var snd T4 = T4(fst)` | the same, `T1` to `T4` (fields in another order) | 46 | mine |
+| `000128-2:54`, `:64` | `var snd = T4(fst)`, `snd := T4(fst)` | the same | 54, 64 | mine |
+| `000128-2:57`, `:67` | `assert snd.x == 1` | `snd` got no type (the conversion was invalid): `snd.x` is skipped as a child is invalid... upstream reports because `snd` is `UnknownType` and `x` is not a member: at `x` (`E:98`) | 57, 67 | core (a use of an invalid value; `typeOperand` returns the child's `feInvalid` and the parent is skipped) — **the second site needs upstream's behaviour on an invalid value**, see below |
+
+**`000128-2` second sites.** Upstream's `createWellDef` runs a node's rule only
+when all children are well-defined. `snd` after a failed conversion is
+`UnknownType`; `isExpr(snd)`... is `snd` well-defined? A `PNamedOperand` whose
+declaration had an error: upstream's `wellDefID` on the use reports nothing
+(the error is on the declaration), and `exprType` gives `UnknownType`. So
+`wellDefExprAndType(PDot)` runs, `resolve` finds no member, and `E:98` reports
+at the selector. In the frontend's walk, `c.typeOf(snd)` would be `feInvalid`
+(the declared type of a failed `declare` is `feInvalid`), and `typeOperand`
+returns the child's `feInvalid` without a report. So the line 57 would have no
+message and the annotation is unused: a **disagreement** unless the core
+reports a member of an invalid value. This is recorded for the frontend
+(REQUESTS.md §8).
+
+## Index and slice
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `slice-init-fail1:10` | `s := a[:]` with `var a [4]int` | `PSliceExp`: `arraySliceBounds` pass; `!addressable(a)`: `a` has no `@`, so it is Exclusive, not Shared; "array a is not addressable" at `a` (`E:453`) | 10 | mine (`slice`, kind `array`). `tyAddressable` now follows `c.shared` |
+| `string-slice-fail0:8` | `x := "hello"[0:100]` | length 5; `high = 100 > 5`: "index 100 is out of bounds" at the high bound (`E:722`) | 8 | mine |
+| `string-slice-fail0:10` | `y := "hello"[-1:100]` | `low = -1`: at the low bound | 10 | mine |
+| `string-slice-fail0:12` | `w := "world"[2:0]` | both within bounds, `2 > 0`: "invalid slice indices: low > high" at the expression (`E:726-727`) | 12 | mine |
+| `string-slice-fail0:14` | `z := "world"[0:2:-1]` | a string takes no third index: the pattern `(StringT, .., None)` fails; "invalid slice with base string and indexes ..." at the expression (`E:472`) | 14 | mine |
+
+## len and cap
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `slice-length-fail1:8` | `n := len(nil)` | `underlyingType(NilType)` is `nil`, which prints `nil`: "expected an array, string, sequence or slice type, but got nil" at the argument (`E:596`) | 8 | mine (`call:len`, kind `nil`) |
+| `slice-cap-fail1:8` | `n := cap(nil)` | "expected an array or slice type, but got nil" at the argument (`E:607`) | 8 | mine (`call:cap`, kind `nil`) |
+| `seq-length-fail1:8` | `requires 0 < len(n)` with `n int` | the same `len` message at `n` | 8 | mine (`call:len`, kind `int`); the handler's fallback |
+
+## What the traces changed
+
+- An unknown struct key is reported at the key, not at the literal (`IdTyping.scala:23`
+  through `NameResolution.scala:373-380`); two earlier rows and REQUESTS §2, §9 said
+  otherwise and are corrected. No pinned `type_error` site is a keyed literal.
+- `tyAddressable` accepted every variable. Upstream's `addressable` is Gobra's
+  Shared (a name declared with `@`), not Go's; `slice-init-fail1` depends on
+  it. Now `c.shared`, with a composite literal as the one addition
+  (`effAddressable`, `P:20-23`).
+- The message of `&x` is the binary property's, "got X that is not effective
+  addressable", at `x`.
+- Five sites are **open**: an assignment's right side is not checked for `=` by
+  the core (`array-type-fail2`, `000249`), a left side's assignability is not
+  checked (`array-literal-fail10`), and three constant bounds are the
+  frontend's (`int-bounds1`). REQUESTS.md §5, §6.
+- One likely disagreement: `000128-2:57` and `:67`. REQUESTS.md §8.
+
+## acc for memory
+
+The rule is `GhostExprTyping.scala:92-107`: the amount at the amount, the
+operand at the whole `acc`. Of the seven annotated sites in the four pinned
+files, my handler reports at two; the other five are reported by a child's rule
+(an invalid division, an address that is not addressable), which skips `acc`,
+as `createWellDef` skips a node with a child that is not well-defined.
+
+| File: line | Code | Rule and node | Line | Who |
+|---|---|---|---|---|
+| `perm-fail2:8` | `acc(i, "test")` | `i` is `*int`, kind `pointer`; the amount `"test"` is a string, not assignable to `perm`: "expected perm or integer division expression, but got \"test\"" at the amount (`GhostExprTyping.scala:95`) | 8 | mine |
+| `perm-fail2:14` | `acc(i, int8(1)/uint64(2))` | `int8` and `uint64` are not mergeable: the division's rule reports at the division; `acc` is skipped | 14 | core (`bin:/`) |
+| `perm-fail2:20` | `acc(i, true)` | `bool` is not assignable to `perm`: at `true` | 20 | mine |
+| `fields/fail2:11` | `acc(&x.val, true/2)` | `true/2`: the division reports at its operand; the operand `&x.val` is a pointer, well-formed | 11 | core (`bin:/`) |
+| `fields/fail2:15` | `acc(&x.val, 1/true)` | the same, at `true` | 15 | core (`bin:/`) |
+| `array-index-fail8:10` | `acc(&a[2])` | `a` has no `@`: `&a[2]` is not effectively addressable, "got a[2] that is not effective addressable" at `a[2]` (`Addressability.scala:20-23`); `acc` is skipped | 10 | mine (`un:&`) |
+| `wildcard-perm:12` | `var x int :\| acc(p, _) && ..` | the wildcard is typed `perm` by the dispatcher and passes; the error is `:\|`'s (the condition is not pure), the core's | 12 | core (`:\|`) |
+
+`acc(e)` has one operand in this parser; upstream's implicit `PFullPerm` has
+type `PermissionT`, so no amount is checked in either.
+
+## Second reading of the fixes (T37 to T40), traced through the final code
+
+| Input | Path through the code | Line |
+|---|---|---|
+| `a[0]`, `a` a `[4]int` | `tyArrayLen`: kind `array`, returns `u.Len` = 4; `v.Cmp(4)`. (T37: the T12 rewrite had returned nil for an array itself, and this crashed.) | the index |
+| `a[0:9]`, `a` a `[3]int` | `tySlice`: `length` = 3; `high` 9 is within neither bound: "index 9 is out of bounds" at `9` | the bound |
+| `acc(&x.f)` in a `requires` | `tyAddress` asks `feSeparation.location(x.X)` and nothing about the context; `x.f` is an actual field, so `*int`. (T38: `c.within[x]` had refused every `&` in a contract, 147 files.) | no error |
+| `maps-fail3.gobra:17`, `map[ActualStruct]int` in a signature | `Bodies` runs after the functions, so the map type is in `c.types`; `tyMapKey` → `tyGhostFields` sees the `ghost f` field: at the map type | 17 |
+| `maps-fail1.gobra:15`, `map[map[int]int]string` in a body | the same pass; `feComparableType` of a map is false: at the map type | 15 |
+| `maps-fail1.gobra:17`, `make(map[map[int]int]string)` | `tyMake`, at the type argument, as upstream from `PMake` (`ExprTyping.scala:631-632`); `tyResolve` also reports the map type on that line; `feCheckFile` keeps one per line (`raw_fe_check.go:190`) | 17, once |
+| `S{A; B}`, `A{C; x}`, `B{D}`, `C{x}`, `D{x}` | `tyTwice`: `A`'s set is `C`, `x`(0) and then `C`'s `x` at 1 loses to it; `B`'s is `D`, `x`(1). Promoted into `S`: `x` at 1 and `x` at 2, not equal: no duplicate. (T40) | none |
+| `E{v; A; B}`, `A{v}`, `B{v}` | the promoted sets are unioned among themselves first: `v` at 1 twice, a duplicate, which the union with `E`'s own `v` carries (`MemberResolution.scala:248-252`, then `:66`). (T10) | the struct |
+
+`tyTwice` is `init` and `union` as `AdvancedMemberSet` has them, over the same
+recursion as `pastPromotions`; checked by a mirror on seven shapes.
+

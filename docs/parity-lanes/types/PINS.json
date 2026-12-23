@@ -1,0 +1,1265 @@
+{
+ "upstream": "Gobra v26.09, d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "root": "src/test/resources/regressions",
+ "note": "Pinned byte for byte by script before the handlers were written: sha256 of the file, and every ExpectedOutput annotation with the line it speaks about, by the rules of review/COMPARISON.md (//:: starts an annotation; it speaks about the next line that is neither an annotation nor a comment). expected is the verdict the annotations imply: type-error if every annotation is type_error, else verification-failure if there are annotations, else verified. Nothing here comes from native output. blockers is the inventory's list, read-only.",
+ "slices": [
+  {
+   "slice": "arrays",
+   "files": [
+    {
+     "path": "features/arrays/array-type-fail1.gobra",
+     "sha256": "29062bbc48aded629f2a0092462c788ada06a95bc571f2d8eace56c3a14a9924",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-type-fail2.gobra",
+     "sha256": "80737121a3e4199cbe1888b5574c59f42a5013d0fa12ff1f256e5e371a7e89be",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 9,
+       "annotations": [
+        {
+         "line": 8,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-type-fail3.gobra",
+     "sha256": "a26e8ff293f96660ef95ef0f7d40b17d3113ba21d83587bfbad1fd0fc86663a4",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 7,
+       "annotations": [
+        {
+         "line": 6,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-type-fail5.gobra",
+     "sha256": "a4985ffde495dc5efc0da053f49771819eb969b27f968d70071860db6aca29ee",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 10,
+       "annotations": [
+        {
+         "line": 9,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-type-simple1.gobra",
+     "sha256": "2fac07bd7d695e071b523bf27aa1020197553483468e8eb4dc077c48c2a0bb21",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/arrays/array-literal-fail1.gobra",
+     "sha256": "1c22f5cd7a47249e10b84406ce9b5bdf342c2e23cd77053d906a02d48aef102d",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail3.gobra",
+     "sha256": "cb391f5a1085e1f14a5311d865334fe1b65dd6305009a0b667025ccfffea943b",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail5.gobra",
+     "sha256": "fd1aea28b8afce3bd04cbf6b090c0adfddd455a19f4e5a8e80cb0aca53436d1b",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 9,
+       "annotations": [
+        {
+         "line": 8,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail8.gobra",
+     "sha256": "c7b2d4bd05484303801a0d4f7162fadc5c80b81b527e9c711dc3be6096b633f9",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail12.gobra",
+     "sha256": "13880d583418f35d5bc49a3346b31b80c535c1a3cc48612272e71a8350744c26",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail13.gobra",
+     "sha256": "b0bb2e97a1fae0b47e6c6cc78c16a92a18e6a2d64ad6677f4aaece8e5dc58a1a",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail14.gobra",
+     "sha256": "82c070ce1185bbe3541d0f381e3e5d4f4a242babdf1a72e4bdbcfada4e27f785",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail15.gobra",
+     "sha256": "f8e0bbb6063df83781ee76d2b0ea1daf4e7311b7f59f87cd0fc266cb10ecc280",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 10,
+       "annotations": [
+        {
+         "line": 9,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type"
+     ],
+     "inventory_owner": "frontend"
+    }
+   ]
+  },
+  {
+   "slice": "structs",
+   "files": [
+    {
+     "path": "features/structs/structs-simple4.gobra",
+     "sha256": "9af1104ad9f07662a19af25f32958df108b520fb36f115ce823f9f0878c7e8d2",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000021.gobra",
+     "sha256": "468802dc4e03e0dbda0ef6c69e1cc2e1e5e2a9143474538e7da90d35bb5f8292",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000028.gobra",
+     "sha256": "16edf15c76d9b5917424aa7b00dafddc851ad9bc1adaf71c2700854d2b086c3a",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000043.gobra",
+     "sha256": "8a2bd8d3d0cf0ab77c87a5a8601cdbf561eb5ba4b04823424815bc949bc6961e",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 7,
+       "annotations": [
+        {
+         "line": 6,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 13,
+       "annotations": [
+        {
+         "line": 12,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 19,
+       "annotations": [
+        {
+         "line": 18,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 24,
+       "annotations": [
+        {
+         "line": 23,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 39,
+       "annotations": [
+        {
+         "line": 38,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 44,
+       "annotations": [
+        {
+         "line": 43,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/global_consts/global-const-2.gobra",
+     "sha256": "8ac78f9a5bad2bb1a7b0d9496fc66b496588b6719959a6dbb3ac5ec89b8aba1c",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 11,
+       "annotations": [
+        {
+         "line": 10,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000249.gobra",
+     "sha256": "e19b72dbc3ba85288d2eb71474ee49ff001ab778150dc086144ebc13eb123243",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 18,
+       "annotations": [
+        {
+         "line": 17,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "address-of",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    }
+   ]
+  },
+  {
+   "slice": "pointers",
+   "files": [
+    {
+     "path": "issues/000016.gobra",
+     "sha256": "95deb5c7259226139397c6455ebf46d118c0d94ba46d723f92f67f3de334a495",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "address-of",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/zero_sized_equality/equality.gobra",
+     "sha256": "748fd60a954243137fe7eef6e85314918f13111c29c013866bb32e153342e01b",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 9,
+       "annotations": [
+        {
+         "line": 8,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 15,
+       "annotations": [
+        {
+         "line": 14,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 21,
+       "annotations": [
+        {
+         "line": 20,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 27,
+       "annotations": [
+        {
+         "line": 26,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 33,
+       "annotations": [
+        {
+         "line": 32,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "array-type",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    }
+   ]
+  },
+  {
+   "slice": "sized integers",
+   "files": [
+    {
+     "path": "features/integers/int-bounds1.gobra",
+     "sha256": "584d2266a71778bd4b464197af0950b5b8e16f1ce36b00457628603a3fa3b422",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 19,
+       "annotations": [
+        {
+         "line": 18,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "sized-integer"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000133-1.gobra",
+     "sha256": "2d19bcffe1c365bbbac9a1b993df964e65d32ce4a22ba825bc4c6408ae0c6731",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "sized-integer",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000133-2.gobra",
+     "sha256": "64c5d8202a9fb9060a4c83c964dbf820d70bd380a0fd57811b8b6582ac255feb",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 11,
+       "annotations": [
+        {
+         "line": 10,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "named-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "issues/000128-2.gobra",
+     "sha256": "890cc85442e32cc523a285d9cbc12c1cdceb6e8dfd76855689412dde9bfe7d7b",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 9,
+       "annotations": [
+        {
+         "line": 8,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 37,
+       "annotations": [
+        {
+         "line": 36,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 46,
+       "annotations": [
+        {
+         "line": 45,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 54,
+       "annotations": [
+        {
+         "line": 53,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 57,
+       "annotations": [
+        {
+         "line": 56,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 64,
+       "annotations": [
+        {
+         "line": 63,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 67,
+       "annotations": [
+        {
+         "line": 66,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "integer-conversion",
+      "sized-integer",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    }
+   ]
+  },
+  {
+   "slice": "index and slice",
+   "files": [
+    {
+     "path": "features/arrays/array-index-fail1.gobra",
+     "sha256": "411c79fed735265db1bc80bdd7e802253252ed08d3fcab9e555d17347d6e1c37",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-index-fail2.gobra",
+     "sha256": "ed442349e943be724a5389bb313d9b336b3684c7eb2c19645d60fc0b47deca06",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-index-fail3.gobra",
+     "sha256": "541cc010400b02249b908f230a0fdee0c6b78d21332bc20facbec0b6a33dcfea",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-index-fail4.gobra",
+     "sha256": "5213a40fd43caed45ddbe490da54219a18445bb474700f233a24beb7ce49e9dc",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail9.gobra",
+     "sha256": "9f0628d6691273d4370617309a74dbe7c86e624cf2976fcdb11398952175e6fa",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-literal-fail10.gobra",
+     "sha256": "3a93704e2f67ff8ede0ef9d9a49ce86b91afb71f7c375f3dac469db3ef19548d",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/slices/slice-init-fail1.gobra",
+     "sha256": "b91c7a045ad811f9a44a22c5c0d081f1a83ffb9f446cd25b61afa01bf9772f9a",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 10,
+       "annotations": [
+        {
+         "line": 9,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "array-type",
+      "slice-expression"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/strings/string-slice-fail0.gobra",
+     "sha256": "b08fd7194fe23839b476d7071f60d555a62c12374015418ec320c111d9390084",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 10,
+       "annotations": [
+        {
+         "line": 9,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 12,
+       "annotations": [
+        {
+         "line": 11,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "slice-expression",
+      "string-literal"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-index-simple3.gobra",
+     "sha256": "97ff696e7c1a204a3cc65e36d2bd8a5902c4174ab5cd2377d8451c679b7d4b6e",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/arrays/array-index-simple4.gobra",
+     "sha256": "f2c70d30435320cd37f18955bc17fc206d6f58af53f24765f3c7fdee2e712d06",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "heap"
+    }
+   ]
+  },
+  {
+   "slice": "len and cap",
+   "files": [
+    {
+     "path": "features/slices/slice-length-fail1.gobra",
+     "sha256": "d63aa54b2d5c8dfe948e56b80bec8ecbd7d404bb40358c0b2c2200724940e6be",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "len-cap",
+      "nil"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/slices/slice-cap-fail1.gobra",
+     "sha256": "862a6b07888216343a6092439d066db5793970f2c02988a744d91f8decf24482",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "len-cap",
+      "nil"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/sequences/seq-length-fail1.gobra",
+     "sha256": "f77b2d859a37549faa012ef686301130733e2d74de44343a96ddf7c06f910b5d",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "len-cap"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-length-simple2.gobra",
+     "sha256": "567f3acf8df2660d0c35297c1d94eb11eea9a00b538a92ec2b5c7e31b84e5054",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "array-type",
+      "len-cap"
+     ],
+     "inventory_owner": "heap"
+    }
+   ]
+  },
+  {
+   "slice": "embedding and selection",
+   "files": [
+    {
+     "path": "issues/000042-1.gobra",
+     "sha256": "f50338bea9cd4c9eabb703e6aaaec658142541a2c056a49af4222cca03bf55a8",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "address-of",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "issues/000042-2.gobra",
+     "sha256": "d0c3091d82e4e205c7d033244de73e8a4c116d3b284a7849367b4abdd51e12b9",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "address-of",
+      "array-type",
+      "method",
+      "pointer",
+      "sized-integer",
+      "slice-type",
+      "struct-type",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/structs/structs-simple1.gobra",
+     "sha256": "59811a814c20571cffe6eb7778a667018d8465a6f96cb5a611aa5ccc64288e13",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 30,
+       "annotations": [
+        {
+         "line": 29,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 40,
+       "annotations": [
+        {
+         "line": 39,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 55,
+       "annotations": [
+        {
+         "line": 54,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "address-of",
+      "pointer",
+      "shared-variable",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/structs/structs-simple2.gobra",
+     "sha256": "6977c4cfbbfe6303b545d5a04a2d58c9d2d582c25986d1d4099def166065f23d",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 37,
+       "annotations": [
+        {
+         "line": 36,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "method",
+      "multi-assignment",
+      "pointer",
+      "shared-variable",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/structs/structs-simple5.gobra",
+     "sha256": "1ae276f64fb501c09409dbcf9536c91b26429258a0908982cf0ae89bd187b095",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "method",
+      "named-type",
+      "permission-amount",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/structs/literals.gobra",
+     "sha256": "d55d4310d563b5e13d2b470c5486561c5fd717ac96aeb912042a2545ea1a009f",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 21,
+       "annotations": [
+        {
+         "line": 20,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "address-of",
+      "nil",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/structs/literals2.gobra",
+     "sha256": "375eacdb3acfb3e0f65bb3b19afdd6ad14fe38c87f61557ab2831c1281351792",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "address-of",
+      "bodyless-function",
+      "interface",
+      "method",
+      "pointer",
+      "struct-type",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    }
+   ]
+  },
+  {
+   "slice": "acc for memory",
+   "files": [
+    {
+     "path": "features/fractional_permissions/perm-fail2.gobra",
+     "sha256": "b34643f8c4e98fe44f4a0016fee21848b8b51a08a9f8c65a8832f0275de6cbaa",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 8,
+       "annotations": [
+        {
+         "line": 7,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 20,
+       "annotations": [
+        {
+         "line": 19,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "integer-conversion",
+      "permission-amount",
+      "pointer",
+      "string-literal",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/fractional_permissions/fields/fail2.gobra",
+     "sha256": "557ab293623d01b348f48c935b2442b9fa7563794f363d931fb7401e46023b21",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 11,
+       "annotations": [
+        {
+         "line": 10,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 15,
+       "annotations": [
+        {
+         "line": 14,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "permission-amount",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/arrays/array-index-fail8.gobra",
+     "sha256": "97faf4aa0078f2006645fd8b233981da462e72e293fec186babc8c007bb2b576",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 10,
+       "annotations": [
+        {
+         "line": 9,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "array-type",
+      "index"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/assign-such-that/wildcard-perm.gobra",
+     "sha256": "275394c1ab85fa59d971001b2fc1274833ce681e8d584edc1ecaa1b99bc25641",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 12,
+       "annotations": [
+        {
+         "line": 11,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "assign-such-that",
+      "blank-identifier",
+      "new",
+      "permission-amount",
+      "pointer"
+     ],
+     "inventory_owner": "frontend"
+    }
+   ]
+  }
+ ]
+}
