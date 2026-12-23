@@ -119,6 +119,9 @@ type jumpRun struct {
 	give  func(at token.Pos, values []any, s jumpState) (jumpState, bool)
 	leave func(s jumpState) (jumpState, bool)
 	site  string // Gobra's id of the construct whose expressions are evaluated, "" if not known
+	// running is where the innermost statement starts that runs, not valid outside the
+	// statements of a body. See statement and defined.
+	running token.Position
 }
 
 // jumpSites gives the id that Gobra reports for each assertion that the executor
@@ -150,10 +153,22 @@ func GobraID(reason string) (string, bool) { return strings.CutPrefix(reason, go
 // permission to read. Gobra reports a failure as SITE:WHY, SITE being that of the
 // statement or clause that is evaluated. If the site is not known, nothing is
 // decided.
+//
+// at is the place of the expression. For an assignment and an assert Viper reports the
+// statement (AssignmentFailed, AssertFailed), so there the place is that of the innermost
+// statement; for a condition it is that of the condition, and for a clause that of the
+// clause.
 func (r *jumpRun) defined(s jumpState, goal sliceBool, why string, at token.Position) (jumpState, bool) {
 	if r.site == "" {
 		r.stop(unsupported(at, "an expression that may have no value, in a place without a known error"))
 		return s, false
+	}
+	site := r.site
+	if id := jumpSites[site]; id != "" {
+		site = id
+	}
+	if r.running.IsValid() && (site == "assignment_error" || site == "assert_error") {
+		at = r.running
 	}
 	return r.check(s, goal, failure(r.site, why), at)
 }
@@ -373,6 +388,9 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 		r.results = append(r.results, p.name)
 	}
 	done := func(at token.Pos, values []any, end jumpState) {
+		// The end of the function belongs to no statement, also when a return leads here.
+		defer func(was token.Position) { r.running = was }(r.running)
+		r.running = token.Position{}
 		if len(values) != 0 && len(values) != len(results) {
 			r.stop(r.fail(at, "a return that forwards several results"))
 			return
@@ -498,7 +516,22 @@ func (r *jumpRun) block(list []ast.Stmt, s jumpState, loops []jumpTarget, next f
 	r.statement(list[0], "", s, loops, func(s jumpState) { r.block(list[1:], s, loops, next) })
 }
 
+// statement runs st and hands each state after it to next. What next does comes after st,
+// so it belongs to the statement around st again, until that hands on in its turn.
 func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jumpTarget, next func(jumpState)) {
+	outer, after := r.running, next
+	defer func() { r.running = outer }()
+	next = func(s jumpState) {
+		defer func(was token.Position) { r.running = was }(r.running)
+		r.running = outer
+		after(s)
+	}
+	r.running = r.at(st.Pos())
+	if d, ok := st.(*ast.DeclStmt); ok { // Gobra has the variable's place, not that of var
+		if g, ok := d.Decl.(*ast.GenDecl); ok && len(g.Specs) == 1 {
+			r.running = r.at(g.Specs[0].Pos())
+		}
+	}
 	if r.lowering != nil && r.lowering.statement(r, st, s, loops, next) {
 		return
 	}

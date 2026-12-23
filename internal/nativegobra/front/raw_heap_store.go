@@ -89,14 +89,27 @@ func heapRevFunc(b *logic.Builder, index int) *logic.Func {
 // HeapField is `&p.f`: the reference of the i-th field of the struct at p.
 // The facts returned are true of Gobra's encoding and are added where the
 // term is made (INTEGRATION.md section 3):
-//   - rev_i(field_i(p)) == p;
-//   - field_i(nil) == nil.
+//   - rev_i(field_i(p)) == p, for every p, nil as well;
+//   - field_i(nil) == nil;
+//   - rev_i(nil) == nil.
+//
+// The third is PROOFS2.md P31, and it is a fact, not a consequence. Gobra's
+// domain of each struct type says rev_i(get_i(x)) == x for every x, also for
+// the nil struct, whose every field is nil (StructEncoding.scala shDfltFunc).
+// So there field_i(p) == nil gives p == rev_i(nil), which is that type's nil.
+// Here one field_i serves every struct type (all pointers have sort Ref), so
+// the type of rev_i(nil) is nowhere: it is stated. With it, a field of a
+// struct that is not nil is not nil either, as in Gobra: were field_i(p) nil,
+// p would be rev_i(nil), which is nil. Nothing more follows: the two
+// implications together say only field_i(p) == nil <==> p == nil. Control
+// only-nil-has-nil-fields.
 func HeapField(b *logic.Builder, p HeapRef, index int, fieldSort *logic.Sort) (HeapLoc, []*logic.Term) {
 	ref := b.Apply(heapFieldFunc(b, index), p.t)
 	nilRef := HeapNilRef(b).t
 	facts := []*logic.Term{
 		b.Eq(b.Apply(heapRevFunc(b, index), ref), p.t),
 		b.Implies(b.Eq(p.t, nilRef), b.Eq(ref, nilRef)),
+		b.Eq(b.Apply(heapRevFunc(b, index), nilRef), nilRef),
 	}
 	return HeapLoc{Ref: HeapRef{t: ref}, Sort: fieldSort}, facts
 }
@@ -125,7 +138,18 @@ func heapSecondFunc(b *logic.Builder) *logic.Func {
 // elements; without the nil case the two together would be contradictory
 // for a == nil (INTEGRATION.md section 3):
 //   - a != nil && 0 <= i < len(a)  ==>  first(e) == a && second(e) == i;
-//   - a == nil                     ==>  e == nil.
+//   - a == nil                     ==>  e == nil;
+//   - first(nil) == nil and second(nil) == 0, for every reference.
+//
+// The last line is PROOFS2.md P31. Gobra's arrayNil has length 1 and nil for
+// every element (SharedArrayComponentImpl.scala arrayNilFunc), and first and
+// second have no axiom outside the bounds (ArraysImpl.scala), so there an
+// element of the nil array is nil, its array is the nil array and its index
+// is 0. Stated here, since one elem serves every array type. With it an
+// element of an array that is not nil is not nil: were elem(a, i) nil, its
+// array would be first(nil), which is nil. It agrees with alen(nil) == 1
+// (heapArrayFacts) and with an element of a slice of the nil array, which
+// stays nil. Control only-nil-has-nil-fields.
 //
 // length is len(a), a term the caller supplies since only it knows the array.
 // For a slice, the caller passes sarray(s), soffset(s) + i and the array's
@@ -142,6 +166,8 @@ func HeapElement(b *logic.Builder, a HeapRef, i, length *logic.Term, elemSort *l
 		b.Implies(inBounds, b.Eq(b.Apply(heapFirstFunc(b), e), a.t)),
 		b.Implies(inBounds, b.Eq(b.Apply(heapSecondFunc(b), e), i)),
 		b.Implies(b.Eq(a.t, nilRef), b.Eq(e, nilRef)),
+		b.Eq(b.Apply(heapFirstFunc(b), nilRef), nilRef),
+		b.Eq(b.Apply(heapSecondFunc(b), nilRef), b.Int(0)),
 	}, nil
 }
 
@@ -159,6 +185,7 @@ type HeapChunk struct {
 	Loc    HeapLoc
 	Amount HeapAmount
 	Value  *logic.Term
+	Many   *HeapMany // nil for one cell; see raw_heap_quantified.go
 }
 
 // HeapStore is an ordered list of chunks. Every operation returns a new
@@ -235,7 +262,8 @@ func (s *HeapStore) Held(l HeapLoc) HeapAmount {
 	sum := heapZero(s.b)
 	for k := range s.chunks {
 		c := &s.chunks[k]
-		sum = s.b.Add(sum, s.b.Ite(s.same(c.Loc, l), c.Amount.t, heapZero(s.b)))
+		there, amount, _ := s.at(c, l)
+		sum = s.b.Add(sum, s.b.Ite(there, amount, heapZero(s.b)))
 	}
 	return HeapAmount{t: sum}
 }
@@ -282,8 +310,12 @@ func (s *HeapStore) Exhale(l HeapLoc, amount HeapAmount) (after *HeapStore, goal
 	still := amount.t
 	for _, c := range s.chunks {
 		share := s.b.Ite(s.same(c.Loc, l), s.heapMin(c.Amount.t, still), heapZero(s.b))
-		still = s.b.Sub(still, share)
-		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Sub(c.Amount.t, share)}, Value: c.Value}
+		nc := c
+		nc.Amount = HeapAmount{t: s.b.Sub(c.Amount.t, share)}
+		// For many cells, share is that of any index, and what the next chunk
+		// still has to give depends on the cell at l.
+		there, amount, _ := s.at(&c, l)
+		still = s.b.Sub(still, s.b.Ite(there, s.heapMin(amount, still), heapZero(s.b)))
 		if alive(&nc) {
 			out = append(out, nc)
 		}
@@ -303,7 +335,8 @@ func (s *HeapStore) Write(l HeapLoc, value *logic.Term) (after *HeapStore, goals
 	zero := HeapNone(s.b)
 	for _, c := range s.chunks {
 		same := s.same(c.Loc, l)
-		nc := HeapChunk{Loc: c.Loc, Amount: HeapAmount{t: s.b.Ite(same, zero.t, c.Amount.t)}, Value: c.Value}
+		nc := c
+		nc.Amount = HeapAmount{t: s.b.Ite(same, zero.t, c.Amount.t)}
 		if alive(&nc) {
 			out = append(out, nc)
 		}
@@ -344,30 +377,30 @@ func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, facts []*logic.Term, hel
 	any := false
 	for k := range s.chunks {
 		c := &s.chunks[k]
-		same := s.same(c.Loc, l)
-		if isFalse(same) {
+		there, amount, content := s.at(c, l)
+		if isFalse(there) {
 			continue
 		}
 		any = true
-		facts = append(facts, s.b.Implies(s.b.And(same, s.b.Lt(heapZero(s.b), c.Amount.t)), s.b.Eq(v, c.Value)))
+		facts = append(facts, s.b.Implies(s.b.And(there, s.b.Lt(heapZero(s.b), amount)), s.b.Eq(v, content)))
 	}
 	return v, facts, heldGoal, any
 }
 
 // ReadTerm is the value at l as ONE term, for a caller that has no state to
-// add facts to (a Values handler) and must define a constant: it is
+// add facts to (a Values handler):
 //
-//	Ite(same(c1, l) && 0 < amount(c1), value(c1),
-//	Ite(same(c2, l) && 0 < amount(c2), value(c2),
-//	… fresh))
+//	Ite(c1 at l && 0 < amount(c1), value(c1),
+//	Ite(c2 at l && 0 < amount(c2), value(c2),
+//	… nothing(l)))
 //
-// over the chunks in order, with a fresh constant of the cell's sort as the
-// last case. For every value of all other terms there is a value of the
-// fresh constant that satisfies it, so it is sound to DEFINE by (the rule a
-// definition must meet: it joins every query that mentions the constant,
-// on every path). Where two chunks at one location have equal values, which
-// store.Facts states on the path, it means the same as Read's implications.
-// heldGoal is the read's own obligation, 0 < held(l), to record first.
+// over the chunks in order. The last case is one fixed function of the
+// reference, of which nothing is known; it is no new constant, so that a read
+// inside a quantifier can be closed over the index. It is reached only where
+// nothing is held, and heldGoal, the read's own obligation 0 < held(l), is
+// recorded before the value is used. Where two chunks at one location have
+// equal values, which store.Facts states on the path, the term means the same
+// as Read's implications.
 func (s *HeapStore) ReadTerm(l HeapLoc) (term, heldGoal *logic.Term, ok bool) {
 	held := s.Held(l)
 	heldGoal = s.b.Lt(heapZero(s.b), held.t)
@@ -375,17 +408,18 @@ func (s *HeapStore) ReadTerm(l HeapLoc) (term, heldGoal *logic.Term, ok bool) {
 		return c.Value, heldGoal, true
 	}
 	b := s.b
-	term = s.freshValue(l)
+	nothing := b.Func("heap:nothing:"+l.Sort.String(), []*logic.Sort{heapRefSort()}, l.Sort)
+	term = b.Apply(nothing, l.Ref.t)
 	ok = false
 	for k := len(s.chunks) - 1; k >= 0; k-- { // outermost is the first chunk
 		c := &s.chunks[k]
-		same := s.same(c.Loc, l)
-		if isFalse(same) {
+		there, amount, content := s.at(c, l)
+		if isFalse(there) {
 			continue
 		}
 		ok = true
-		guard := b.And(same, b.Lt(heapZero(b), c.Amount.t))
-		term = b.Ite(guard, c.Value, term)
+		guard := b.And(there, b.Lt(heapZero(b), amount))
+		term = b.Ite(guard, content, term)
 	}
 	return term, heldGoal, ok
 }
@@ -396,8 +430,8 @@ func (s *HeapStore) onlyChunkAt(l HeapLoc) (*HeapChunk, bool) {
 	var found *HeapChunk
 	for k := range s.chunks {
 		c := &s.chunks[k]
-		same := s.same(c.Loc, l)
-		if same.Op() == logic.OpTrue {
+		same, _, _ := s.at(c, l)
+		if same.Op() == logic.OpTrue && c.Many == nil {
 			if found != nil {
 				return nil, false
 			}
@@ -434,20 +468,29 @@ func (s *HeapStore) Facts(b *logic.Builder) []*logic.Term {
 	nilRef := HeapNilRef(b).t
 	positive := func(a HeapAmount) *logic.Term { return b.Lt(heapZero(b), a.t) }
 	for k := range s.chunks {
-		l := s.chunks[k].Loc
+		// Each fact is one for every index of the chunk, if it has any.
+		c, when := &s.chunks[k], b.True()
+		if c.Many != nil {
+			when = c.Many.When
+		}
+		l := c.Loc
 		held := s.Held(l).t
-		out = append(out, b.Le(held, one.t))
-		out = append(out, b.Implies(b.Lt(heapZero(b), held), b.Not(b.Eq(l.Ref.t, nilRef))))
-		if s.chunks[k].Value == nil || s.chunks[k].Amount.IsPositive() == HeapNo {
+		say := func(fact *logic.Term) { out = append(out, heapForall(b, c, fact)) }
+		say(b.Implies(when, b.Le(held, one.t)))
+		say(b.Implies(b.And(when, b.Lt(heapZero(b), held)), b.Not(b.Eq(l.Ref.t, nilRef))))
+		if c.Value == nil || c.Amount.IsPositive() == HeapNo {
 			continue
 		}
 		for j := range s.chunks {
 			if j == k || s.chunks[j].Value == nil || s.chunks[j].Amount.IsPositive() == HeapNo {
 				continue
 			}
-			m := s.chunks[j].Loc
-			premise := b.And(positive(s.chunks[k].Amount), positive(s.chunks[j].Amount), s.same(m, l))
-			out = append(out, b.Implies(premise, b.Eq(s.chunks[k].Value, s.chunks[j].Value)))
+			there, amount, value := s.at(&s.chunks[j], l)
+			if isFalse(there) { // also for values of two sorts, which have no equation
+				continue
+			}
+			premise := b.And(when, positive(c.Amount), positive(HeapAmount{t: amount}), there)
+			say(b.Implies(premise, b.Eq(c.Value, value)))
 		}
 	}
 	return out
@@ -462,6 +505,9 @@ func (s *HeapStore) key() string {
 		sb.WriteString("chunk{ref=" + c.Loc.Ref.t.Key() + ";amount=" + c.Amount.t.Key() + ";")
 		if c.Value != nil {
 			sb.WriteString("value=" + c.Value.Key())
+		}
+		if c.Many != nil {
+			sb.WriteString(";when=" + c.Many.When.Key())
 		}
 		sb.WriteString("}")
 	}

@@ -350,34 +350,68 @@ as the value has the same form. No upstream file needs it.
 
 ## 16. Integrator: the line of `r.defined` is that of the statement (review S3)
 
-Gobra reports an expression without a value at the statement (`AssignmentFailed`,
-`AssertFailed`, `DefaultErrorBackTranslator.scala:114, 134`), so on its first line. The
-lanes only know the expression. This lane now records an index at the start of the
-expression, which is right for `xs[..] = v` and for an index on a line of its own. It stays
-wrong where the whole expression is on a later line:
+**Written, in `raw_jump_exec.go` only** (not compiled). Viper gives `AssignmentFailed` and
+`AssertFailed` the statement as the offending node (`DefaultErrorBackTranslator.scala:114,
+134`), so the error is on its first line, wherever the expression is. 278 of the 279
+upstream annotations with `assert_error` or `assignment_error` stand before the first line
+of a statement; the other one is before an `if` (`hyper_properties/commitment.go`).
 
-```go
-	assert len(xs) == 3 &&
-		xs[3] == 0
-```
+`jumpRun.running` is where the innermost running statement starts, and `defined` uses it for
+these two sites. The name `from` of my first sketch is taken by a method (`raw_fe_call.go`).
+The executor hands on states by calling `next`, so a nested statement does not return before
+what follows it runs. `statement` therefore gives `next` the statement around it again, and
+the nested one back afterwards.
 
-In `raw_jump_exec.go`, a field of `jumpRun`, set first in `statement`, and used in `defined`:
+### Every way to `r.defined` with one of these sites
 
-```go
-	from  token.Position // of the statement that runs, see defined
-```
-```go
-	r.from = r.at(st.Pos())
-```
-```go
-	if r.site == "assignment_error" || r.site == "assert_error" {
-		at = r.from // Gobra's position is that of the statement
-	}
-```
+| Who sets the site | What runs | Place now |
+|---|---|---|
+| `raw_jump_exec.go`, return, declaration, assignment | the operands | the statement; for `var x = e` the variable `x`, as Gobra has it (`ParseTreeTranslator.scala:806-810`) |
+| `demand` with `"assertion"` | an assert, also of a lane that gets the reason as the site: `defined` looks it up in `jumpSites` | the assert |
+| `raw_fe_lower.go` makes, several, converted, places; `raw_fe_shared.go`; `raw_heap_lower.go`, `raw_ty_lower.go`, `raw_coll_assign.go`, `raw_coll_gomap.go` | the operands and the place of one assignment | the statement |
+| `raw_heap_share.go`, `heapGiveResults` | the write of a shared result at a return | not reached: `heapCheck` with the place of the return, which is right |
+| `raw_heap_share.go`, `heapReadResults` | the read of a shared result at the end | **means another place**, the result (`Desugar.scala:697-701`, heap control `share-result`, `forgotten`). It runs inside the return. So the end of the function clears `running` and the given place stays |
+| `raw_ty_suchthat.go` | `:|` | not reached: its site is `assign_such_that_error`, and it sets the place itself (V1) |
+| `raw_fe_call.go`, a call that is not pure | the arguments | not reached: the site is empty, and `defined` refuses |
+| `raw_fe_call.go`, a pure call | the arguments, inside an assignment or an assert | the statement, as in Gobra, where the call is a part of the expression. The clauses of the callee have the site of a contract |
+| `raw_flow_defer.go` | the arguments, at the defer; the calls, at the end | statements of their own, each with its place; what follows the last one is the end of the function |
+| `raw_flow_range.go` | the value of the range | the variable, as before: the made assignment starts there |
+| loops | a body, `Post` and `Init` are statements; a `break` and a `continue` call into the loop, whose `next` gives the outer statement again | the innermost statement |
+| conditions, invariants, contracts, `fold`, proofs, tables of lanes that run without a statement | | not reached: other sites, or `running` is not valid |
 
-Not for the other sites: for `if` and `for` it is that of the condition, and for a contract
-that of the clause, whose errors I have not traced. Pinned by
-`controls/statement-lines-fail.gobra`.
+Not for `if` and `for`: Viper reports the condition there (`IfFailed`, `WhileFailed`;
+`seq-index-fail9` has `for` on the annotated line and its first clause two lines above). The
+exact place is the start of the condition, and `defined` gets that of the expression. The
+lines differ only for a condition over several lines.
+
+### Whoever calls `r.check` or `heapCheck` itself
+
+Not reached, and that is right for each of them:
+
+- The error belongs to an expression, since Gobra asserts it by a function application whose
+  source is that expression: `load_error` (whole arrays, `seq(s)`), `precondition_error` of a
+  pure call, of a slice expression, of a conversion and of a division,
+  `assert_error:key_not_comparable_reason`, `assert_error:repeated_map_key_reason`. For
+  `match_error` and `comparison_error` I only read the lanes' code, which gives the match and
+  the comparison, and not upstream.
+- The caller gives the place of the statement: `heapStoreStmt`, `collMapAssign`, `acc` in an
+  assert, `fold`, `unfold`, `go`, calls.
+- `make_precondition_error` has the source of the statement in Gobra (`makeStmt.vprMeta`,
+  `MapEncoding.scala:205-222`), and `collMapMake` gives that of the expression. The lines
+  differ for `m :=` with `make(..)` on the next line. Not changed here.
+
+### Open: statements that the rewriting makes
+
+For `a, b = xs[0],` with `ys[9]` on the next line, `flowRewriter.assignment` makes a
+statement for each value (`hold`), which starts at the value. So the error stays on the line
+of the value, as before this change. Gobra has the source of the whole assignment
+(`Desugar.scala:1717-1733`). The same for `a, b := ..` with `b` on another line, and for an
+argument that is held before a call. It needs the place of the original statement in the made
+one, for example as `TokPos`, which only the older `raw_heap_scope.go` reads, and not of
+made statements. In the annotated upstream files no error is on such a line.
+
+Pinned by `controls/statement-lines-fail.gobra`, `statement-lines-nested-fail.gobra` and the
+heap lane's `share-result.gobra`.
 
 ## 17. Heap: a read that fails gives a value of its type (review S4)
 
@@ -398,3 +432,30 @@ in place of `if !ok || r.err != nil {`. `v` is there also when nothing is held: 
 ends in a new constant, and the state knows from the failed check that the path is over. `ok`
 of the two calls is then unused: `s, _ =`. Pinned by
 `controls/array-seq-nothing-held-fail.gobra`.
+
+## 18. Solver: `thLosesType` and what is inside structs and slices (P28)
+
+Since `raw_coll_element.go`, a collection may have structs and slices as elements, so a
+bound `seq[Box]` with `type Box struct { p *S }` is a constant, and so is a bound
+`seq[[]S]`. `thLosesType` does not look into either and lets both through. In Gobra they have
+the sort of `S` in them; here a `seq` of a struct with a `*T` has the same sort, and P28
+is back. Please add
+
+```go
+	case "struct":
+		for _, f := range u.Fields {
+			if thLosesType(c, f.Type, seen) {
+				return true
+			}
+		}
+	case "slice", "ghostslice": // of arrays of the sort of a shared element
+		e := feUnder(feSingle(u.Elem))
+		return feBad(e) || e.Kind == "array" || e.Kind == "struct"
+	case "array":
+		return true
+```
+
+Until then `collFreshValue` gives such a constant a definition that says nothing, and
+`thBound` refuses a constant with a definition. With the hunk, `collLosesType` and those
+three lines can go. Two struct types with fields of the same sorts share a sort in
+Gobra as well. Pinned by `controls/elements-other-struct-fail.gobra`.

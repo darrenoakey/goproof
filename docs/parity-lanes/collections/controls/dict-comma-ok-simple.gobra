@@ -1,0 +1,27 @@
+package pkg
+
+// Lane collections, not an upstream file. v, ok := d[k] needs no key: without it v is
+// the zero value (Desugar.scala:2118-2135).
+
+type Pair struct {
+  a, b int
+}
+
+ghost
+func lookups() {
+  d := dict[int]Pair{1: Pair{2, 3}}
+  v, ok := d[1]
+  assert ok && v == Pair{2, 3}
+  w, there := d[4]
+  assert !there && w == Pair{0, 0}
+}
+
+// Both results are found before either is assigned.
+ghost
+func own() {
+  d := dict[int]int{1: 5}
+  k := 1
+  ok := false
+  k, ok = d[k]
+  assert k == 5 && ok
+}

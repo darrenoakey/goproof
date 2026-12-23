@@ -17,10 +17,11 @@ type feTyping struct {
 	Stmts map[string]func(c *feCheck, sc *feScope, st ast.Stmt)
 
 	Members map[string]bool // the feMember.Op that the lane types
-	// Steps for the whole file. Names runs with the other names in collect;
-	// Resolve when all types and methods are known; Bodies after the functions;
-	// Last after ghost separation, also if there are errors.
+	// Steps for the whole file. Names runs with the other names in collect,
+	// and Late after it; Resolve when all types and methods are known; Bodies after the
+	// functions; Last after ghost separation, also if there are errors.
 	Names   func(c *feCheck, add func(*ast.Ident, *feEntity))
+	Late    func(c *feCheck, add func(*ast.Ident, *feEntity)) // see collectLate
 	Resolve func(c *feCheck)
 	Bodies  func(c *feCheck)
 	Last    func(c *feCheck)

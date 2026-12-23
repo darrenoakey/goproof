@@ -94,6 +94,13 @@ the first operand after reducing named types: `form:unfolding`, `index:seq`,
 and `feUnknown` after a refusal; both silence what depends on them. Errors are
 the existing `RawTypeErrors` and `RawTypeDiagnostic`.
 
+**Names looked up last.** Constructors of ADTs and functions of domains go through `Late`, not
+`Names`. `lookup` asks for them after locals, the package and imports with a dot, and another
+member of that name is no duplicate (`collectLate`). `c.pkg` has both tables, as an import sees
+them; `feEntity.late` tells them apart. Refused: the use of a constructor name that two types
+declare, a domain function with the name of a function, a predicate or another domain function,
+and a constructor behind another member where a type is expected.
+
 ## Lowering: `F/raw_fe_lower.go`
 
 The executor is the integrator's `jumpRun`. It keeps paths, loops, jumps, blocks
@@ -198,7 +205,7 @@ is refused until the flow lane's rewriting is merged.
 
 **Forms of other kinds.** `c ? a : b` of a collection, an ADT, a pointer, an interface or a
 slice is `Ite` of the two terms (`oneOf`), each evaluated under its own condition. Both sides
-must have the type of the whole, and a `nil` there is a type error: a permission beside `1/2` is refused, as the
+must have the type of the whole, or be `nil`: a permission beside `1/2` is refused, as the
 second would be read as an integer. `old(e)` of any type but an assertion is `e` with the
 stores of the entry. `===` of slices compares the headers. Of pointers it is still refused:
 for a type of size zero Gobra knows nothing (T54). A literal in the place of a permission is

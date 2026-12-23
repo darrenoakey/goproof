@@ -16,6 +16,7 @@ import (
 // feEntity is what a name means.
 type feEntity struct {
 	kind   string // var, param, result, bound, const, type, func, method, field, multiple
+	late   bool   // looked up after all others, see collectLate
 	id     *ast.Ident
 	typ    *feType
 	ghost  bool // declared ghost, or in ghost code
@@ -52,6 +53,7 @@ type feCheck struct {
 	inside   map[*ast.ReturnStmt]*ast.FuncDecl
 	asType   map[ast.Expr]bool       // expressions that were read as types
 	endless  map[*feDecl]bool        // types that contain themselves, see closes
+	hidden   map[string]bool         // names of constructors that mean another member, see collectLate
 	promoted map[*ast.Ident][]string // the embedded fields that lead to a selected method
 	covered  map[ast.Node][]string   // see covers
 	data     map[string]any          // of each lane
@@ -121,17 +123,33 @@ func (c *feCheck) define(sc *feScope, id *ast.Ident, n *feEntity) {
 	c.locals[sc.fn] = append(c.locals[sc.fn], n)
 }
 
+// lookup is what a name means where the check is.
 func (c *feCheck) lookup(name string) *feEntity {
+	if n := c.declared(name); n != nil {
+		return n
+	}
+	if n := c.unqualified(name); n != nil {
+		return n
+	}
+	n := c.pkg[name]
+	if n != nil && n.kind == "ambiguous" {
+		c.refuse(n.id.Pos(), "a use of %s, which two types declare", name)
+	}
+	return n
+}
+
+// declared is lookup without members of an import with a dot and names looked up last.
+func (c *feCheck) declared(name string) *feEntity {
 	c.unsealed(name)
 	for e := c.env; e != nil; e = e.up {
 		if n := e.names[name]; n != nil {
 			return n
 		}
 	}
-	if n := c.pkg[name]; n != nil {
+	if n := c.pkg[name]; n != nil && !n.late {
 		return n
 	}
-	return c.unqualified(name)
+	return nil
 }
 
 // feForeign are the predeclared names whose meaning is not modelled.
@@ -151,7 +169,7 @@ func feCheckFile(f *feFile) (c *feCheck, err error) { return feCheckIn(f, nil) }
 // names were checked before.
 func feCheckIn(f *feFile, links *flowLinks) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, endless: map[*feDecl]bool{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, nils: map[*ast.Ident]*feType{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, endless: map[*feDecl]bool{}, hidden: map[string]bool{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, nils: map[*ast.Ident]*feType{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	c.linked(links)
@@ -302,6 +320,37 @@ func feAdmit(f *feFile) error {
 
 // ---- package members
 
+// collectLate adds a constructor of an ADT or a function of a domain. Upstream has a table
+// for them that is looked up last, after the package and the imports with a dot
+// (NameResolution.scala:295-318, 441-448), and reports no duplicate in it or with it: the
+// other member has the name. c.pkg has both tables, as topLevelEnvironment (:343-348), which
+// is what an import sees. An entity in it that is late has no other member before it.
+//
+// Upstream makes that table of a sequence, and I did not read which of two entries of one
+// name it keeps, so lookup refuses the name then. Refused here is what would give two
+// functions of the Viper program one name (Desugar.scala:4070-4078).
+func (c *feCheck) collectLate(id *ast.Ident, n *feEntity) {
+	n.id, n.late = id, true
+	c.uses[id] = n
+	if id.Name == "_" {
+		return
+	}
+	had := c.pkg[id.Name]
+	named := func(n *feEntity) bool { return n.kind == "func" || n.kind == "pred" }
+	switch {
+	case feForeign[id.Name] || feBasic(id.Name) != nil:
+		c.refuse(id.Pos(), "redeclaration of %s", id.Name)
+	case had == nil:
+		c.pkg[id.Name] = n
+	case had.kind == "multiple" || n.kind == "func" && (named(had) || had.kind == "ambiguous"):
+		c.refuse(id.Pos(), "a second declaration of %s", id.Name)
+	case had.late:
+		c.pkg[id.Name] = &feEntity{kind: "ambiguous", late: true, id: id, typ: feUnknown}
+	default:
+		c.hidden[id.Name] = true
+	}
+}
+
 func (c *feCheck) collect() {
 	add := func(id *ast.Ident, n *feEntity) {
 		n.id = id
@@ -368,6 +417,11 @@ func (c *feCheck) collect() {
 	feEach(func(t *feTyping) {
 		if t.Names != nil {
 			t.Names(c, add)
+		}
+	})
+	feEach(func(t *feTyping) {
+		if t.Late != nil {
+			t.Late(c, c.collectLate)
 		}
 	})
 	// Types first, since everything else refers to them.

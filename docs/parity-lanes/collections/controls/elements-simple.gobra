@@ -1,0 +1,58 @@
+package pkg
+
+// Lane collections, not an upstream file. The elements of a collection may be structs,
+// pointers and interfaces. A struct is the values of its fields, as in Gobra, where it
+// is a tuple (StructEncoding.scala).
+
+type Pair struct {
+  a int
+  b bool
+}
+
+func structs() {
+  xs := seq[Pair]{Pair{1, true}, Pair{2, false}}
+  assert xs[0].a == 1 && xs[1] == Pair{2, false}
+  ys := xs[1 = Pair{3, true}]
+  assert ys[1].a == 3 && ys[0] == xs[0] && len(ys) == 2
+  assert Pair{2, false} elem xs && !(Pair{2, true} elem xs)
+}
+
+// A position without an element has the default of the type (Desugar.scala:3266-3274).
+func gap() {
+  xs := seq[Pair]{1: Pair{1, true}}
+  assert xs[0] == Pair{0, false}
+}
+
+func pointers() {
+  p := new(int)
+  q := new(int)
+  s := set[*int]{p}
+  assert p elem s && !(q elem s)
+  xs := seq[*int]{1: p}
+  assert xs[0] == nil && xs[1] == p
+  *p = 3
+  assert *(xs[1]) == 3
+}
+
+func nested() {
+  xss := seq[seq[Pair]]{seq[Pair]{Pair{1, true}}}
+  assert xss[0][0].b
+}
+
+func others() {
+  p := new(int)
+  d := dict[Pair]*int{Pair{1, true}: p}
+  assert d[Pair{1, true}] == p
+  m := mset[Pair]{Pair{1, true}, Pair{1, true}}
+  assert (Pair{1, true} # m) == 2
+  o := some(Pair{4, false})
+  assert get(o).a == 4 && o != none[Pair]
+}
+
+// The left side of elem is converted to the type of the elements (Desugar.scala:4648).
+func interfaces() {
+  p := new(int)
+  var i interface{} = p
+  s := set[interface{}]{p}
+  assert i elem s && p elem s
+}

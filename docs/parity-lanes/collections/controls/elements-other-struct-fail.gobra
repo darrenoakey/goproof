@@ -1,0 +1,43 @@
+package pkg
+
+// Review P28, not an upstream file. Gobra has a sort for each shape of a struct behind
+// a pointer (SharedStructComponentImpl.scala:119-130), here all pointers have one. So a
+// quantifier over collections that have pointers to S inside must not speak of those to T.
+
+type S struct {
+  x int
+}
+
+type T struct {
+  y, z int
+}
+
+type BoxS struct {
+  p *S
+}
+
+type BoxT struct {
+  q *T
+}
+
+ensures forall s seq[BoxS] :: { s[0] } len(s) == 1 ==> s[0].p == nil
+func inStruct()
+
+func otherStruct(q *T) {
+  inStruct()
+  xs := seq[BoxT]{BoxT{q}}
+  assert xs[0].q == q
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert q == nil
+}
+
+ensures forall s seq[[]S] :: { s[0] } len(s) == 1 ==> len(s[0]) == 0
+func inSlice()
+
+func otherSlice(q []T) {
+  inSlice()
+  xs := seq[[]T]{q}
+  assert len(xs[0]) == len(q)
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert len(q) == 0
+}

@@ -110,13 +110,15 @@ func TestHeapStoreWriteUpdatesEveryChunkByTerm(t *testing.T) {
 	var facts []*logic.Term
 	facts, s = heapInhale(t, facts, s, x, half, b.Const("vx", logic.IntSort()))
 	facts, s = heapInhale(t, facts, s, y, half, b.Const("vy", logic.IntSort()))
-	facts = append(facts, b.Eq(x.Ref.t, y.Ref.t), s.Facts(b)...)
+	facts = append(facts, b.Eq(x.Ref.t, y.Ref.t))
+	facts = append(facts, s.Facts(b)...)
 	// held(x) = 1/2 + 1/2 = 1 when x == y: the write rule holds.
 	heapHolds(t, b, facts, b.Le(HeapFull(b).t, s.Held(x).t))
 
 	var after []*logic.Term
 	after, s = heapWrite(t, nil, s, x, b.Int(1))
-	after = append(after, b.Eq(x.Ref.t, y.Ref.t), s.Facts(b)...)
+	after = append(after, b.Eq(x.Ref.t, y.Ref.t))
+	after = append(after, s.Facts(b)...)
 	// held(x) is exactly 1 after the write, not 3/2.
 	heapHolds(t, b, after, b.Eq(s.Held(x).t, HeapFull(b).t))
 	// assert false must be REFUTED, never proved.
@@ -253,6 +255,55 @@ func TestHeapStoreFieldAndPointerAreOneCell(t *testing.T) {
 	heapHolds(t, b, fieldFacts, b.Implies(b.Eq(p.t, HeapNilRef(b).t), b.Eq(val.Ref.t, HeapNilRef(b).t)))
 }
 
+// control-only-nil-has-nil-fields (PROOFS2 P31): only nil has nil fields.
+// With p != nil, &p.x != nil follows from the axioms alone: were field_0(p)
+// nil, p would be rev_0(nil), which is nil. The test also checks that the
+// fact is load-bearing: from the two facts Gobra's domain has, rev_0(field_0
+// (p)) == p and field_0(nil) == nil, the goal does NOT follow, since nothing
+// says what rev_0(nil) is.
+func TestHeapStoreOnlyNilHasNilFields(t *testing.T) {
+	b := logic.NewBuilder()
+	nilRef := HeapNilRef(b)
+	p := HeapRef{t: b.Const("p", heapRefSort())}
+	field, ff := HeapField(b, p, 0, logic.IntSort())
+	before := ff[:2] // the facts as they were before P31
+	notNilP := b.Not(b.Eq(p.t, nilRef.t))
+	goal := b.Not(b.Eq(field.Ref.t, nilRef.t))
+	// Without the nil case of the inverse, the goal is not proved.
+	heapRefuted(t, b, append([]*logic.Term{notNilP}, before...), goal)
+	// With it, it is; and so for a field of a field.
+	heapHolds(t, b, append([]*logic.Term{notNilP}, ff...), goal)
+	inner, fi := HeapField(b, HeapRef{t: field.Ref.t}, 1, logic.IntSort())
+	both := append(append([]*logic.Term{notNilP}, ff...), fi...)
+	heapHolds(t, b, both, b.Not(b.Eq(inner.Ref.t, nilRef.t)))
+	// The inverse applied to nil is nil, and to a non-nil field is non-nil.
+	heapHolds(t, b, ff, b.Eq(b.Apply(heapRevFunc(b, 0), nilRef.t), nilRef.t))
+	heapHolds(t, b, ff, b.Implies(b.Not(b.Eq(field.Ref.t, nilRef.t)), b.Not(b.Eq(b.Apply(heapRevFunc(b, 0), field.Ref.t), nilRef.t))))
+
+	// The same for arrays: first(nil) == nil and second(nil) == 0.
+	a := HeapRef{t: b.Const("a", heapRefSort())}
+	length := b.Int(2)
+	e0, ef0, err := HeapElement(b, a, b.Int(0), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e1, ef1, err := HeapElement(b, a, b.Int(1), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	notNilA := b.Not(b.Eq(a.t, nilRef.t))
+	all := []*logic.Term{notNilA, b.Eq(length, b.Int(2))}
+	all = append(all, ef0...)
+	all = append(all, ef1...)
+	heapHolds(t, b, all, b.Not(b.Eq(e0.Ref.t, nilRef.t)))
+	heapHolds(t, b, all, b.Not(b.Eq(e1.Ref.t, nilRef.t)))
+	heapHolds(t, b, ef0, b.Eq(b.Apply(heapFirstFunc(b), nilRef.t), nilRef.t))
+	heapHolds(t, b, ef0, b.Eq(b.Apply(heapSecondFunc(b), nilRef.t), b.Int(0)))
+	// The nil side, which was there before, still holds: an element of the
+	// nil array is nil.
+	heapHolds(t, b, ef0, b.Implies(b.Eq(a.t, nilRef.t), b.Eq(e0.Ref.t, nilRef.t)))
+}
+
 // control-two-fields-apart: the inverses do not make two fields differ.
 // They differ through held <= 1 while 1 is held at each: were field_0(p) ==
 // field_1(p), held there would be 2.
@@ -326,4 +377,19 @@ func mustFraction(b *logic.Builder, n, d int64) HeapAmount {
 		panic(err)
 	}
 	return a
+}
+
+// Two cells whose values have different sorts are never one cell, and their
+// values are not compared: an equation between sorts fails the builder, and
+// with it every query of the function.
+func TestHeapStoreFactsOfTwoSorts(t *testing.T) {
+	b := logic.NewBuilder()
+	x := heapTestCell(b, "x")
+	y := HeapLoc{Ref: HeapRef{t: b.Const("y", heapRefSort())}, Sort: logic.BoolSort()}
+	s, _, _ := HeapEmpty(b).Inhale(x, HeapFull(b), nil)
+	s, _, _ = s.Inhale(y, HeapFull(b), nil)
+	s.Facts(b)
+	if err := b.Err(); err != nil {
+		t.Fatal(err)
+	}
 }

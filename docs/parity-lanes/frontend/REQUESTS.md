@@ -171,3 +171,20 @@ An assignment to a part has the lowering keys `assign:index:slice`,
 ## 4. Integrator: a point whose failure decides nothing
 
 Done in another form: `r.incomplete` (`994a223`).
+
+## 5. Abstraction: `absHidden` and names looked up last (E1, T72)
+
+`absHidden` asks `c.lookup`, which also finds constructors, domain functions and members of an
+import with a dot. `tryLookupAt` looks in the first table only (`NameResolution.scala:457`),
+so upstream reports no hidden name there, and native reports one. What the name then means in
+the proof was not read, so refuse. `c.declared` is that first table. In `raw_abs_closure.go`:
+
+```diff
+-		if c.lookup(id.Name) != nil || len(c.qualifier(id)) != 0 {
++		if c.declared(id.Name) != nil || len(c.qualifier(id)) != 0 {
+ 			out = id
+-		} else if feForeign[id.Name] {
++		} else if feForeign[id.Name] || c.lookup(id.Name) != nil {
+ 			known = false
+ 		}
+```
