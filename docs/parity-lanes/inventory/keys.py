@@ -74,10 +74,15 @@ def go_tokens(src):
     return [Tok(m.lastgroup, m.group(), src.count("\n", 0, m.start()) + 1) for m in TOK.finditer(src) if m.lastgroup not in ("ws", "nl", "com")]
 
 
+GO_OPS = {"MUL": "*", "QUO": "/", "REM": "%", "ADD": "+", "SUB": "-", "AND": "&", "OR": "|", "XOR": "^", "SHL": "<<", "SHR": ">>", "AND_NOT": "&^",
+          "LAND": "&&", "LOR": "||", "EQL": "==", "NEQ": "!=", "LSS": "<", "LEQ": "<=", "GTR": ">", "GEQ": ">="}  # token.Token.String
+
+
 def built(name, src, T, var, close, entries, call):
     """The keys of a map that is made in steps in the function around T[call]: var := map[..]..{..},
     then loops `for _, x := range []string{..} {`, also nested, whose bodies have nothing but such
-    loops and var[KEY] = NAME, KEY a sum of strings and loop variables. Every mention of var has to be
+    loops and var[KEY] = NAME, KEY a sum of strings and loop variables. A loop may also be over
+    []token.Token{token.MUL, ..}; its variable is op.String() in a key. Every mention of var has to be
     one of these, the definition, or the one in the registration; anything else stops the script."""
     def stop(i, why): raise SystemExit(f"{name}:{T[i].line}: {why}, so the keys of {var} cannot be read")
     def text(i):
@@ -90,28 +95,42 @@ def built(name, src, T, var, close, entries, call):
     end, seen, out = close(top), set(), []
     def loop(i, env):
         """The loop at T[i]; gives the index after it."""
-        if [t.lit for t in T[i:i + 2]] != ["for", "_"] or T[i + 2].lit != "," or [t.lit for t in T[i + 4:i + 10]] != [":=", "range", "[", "]", "string", "{"]: stop(i, "a statement that is no loop over a list of strings")
-        x, last = T[i + 3].lit, close(i + 9)
+        lits = [t.lit for t in T[i:i + 12]]
+        if lits[:3] != ["for", "_", ","] or lits[4:8] != [":=", "range", "[", "]"]: stop(i, "a statement that is no loop over a list")
+        if lits[8:10] == ["string", "{"]: first, ops = i + 9, False
+        elif lits[8:12] == ["token", ".", "Token", "{"]: first, ops = i + 11, True
+        else: stop(i, "a loop over a list of neither strings nor tokens")
+        x, last = T[i + 3].lit, close(first)
         if x == var or x in env: stop(i + 3, "a loop variable that hides another name")
-        values = [text(j) for j in range(i + 10, last) if T[j].lit != ","]
+        if ops:
+            values = []
+            for j in range(first + 1, last, 4):  # token . NAME ,
+                if [t.lit for t in T[j:j + 2]] != ["token", "."] or T[j + 2].lit not in GO_OPS or j + 3 < last and T[j + 3].lit != ",": stop(j, "an operator was expected")
+                values.append(GO_OPS[T[j + 2].lit])
+        else: values = [text(j) for j in range(first + 1, last) if T[j].lit != ","]
         if T[last + 1].lit != "{": stop(last, "a loop body was expected")
         after = close(last + 1)
         for v in values or [None]:
+            inner = {**env, x: (v or "", ops)}
             j = last + 2
             while j < after:
                 if T[j].lit == var and T[j + 1].lit == "[":
-                    k = close(j + 1); parts = T[j + 2:k]; key = ""
-                    if len(parts) % 2 == 0 or any(t.lit != "+" for t in parts[1::2]): stop(j, "a key that is no sum")
-                    for n in range(j + 2, k, 2):
+                    k = close(j + 1); key = ""; n = j + 2
+                    while True:
                         if T[n].kind == "id":
-                            if T[n].lit != x and T[n].lit not in env: stop(n, "a key with a name that is no loop variable")
-                            key += (v or "") if T[n].lit == x else env[T[n].lit]
-                        else: key += text(n)
+                            if T[n].lit not in inner: stop(n, "a key with a name that is no loop variable")
+                            value, op = inner[T[n].lit]; key += value
+                            if op != ([t.lit for t in T[n + 1:n + 5]] == [".", "String", "(", ")"]): stop(n, "a token without String(), or a string with it")
+                            n += 5 if op else 1
+                        else: key += text(n); n += 1
+                        if n == k: break
+                        if T[n].lit != "+": stop(n, "a key that is no sum")
+                        n += 1
                     if T[k + 1].lit != "=" or T[k + 2].kind != "id" or T[k + 3].lit in (".", "(", "[", "{") : stop(j, "a value that is not one name")
                     seen.add(j)
                     if v is not None: out.append((key, T[j].line))
                     j = k + 3
-                else: j = loop(j, {**env, x: v or ""})
+                else: j = loop(j, inner)
         return after + 1
     i = top + 1
     defined = False
@@ -124,7 +143,7 @@ def built(name, src, T, var, close, entries, call):
                 if len(k) != 1: stop(j, "a key that is not one string")
                 out.append((text(T.index(k[0], j)), k[0].line))
             i = close(j) + 1
-        elif T[i].lit == "for" and any(t.lit == var for t in T[i:close(next(j for j in range(i, end) if T[j].lit == "{" and T[j - 1].lit != "string")) + 1]): 
+        elif T[i].lit == "for" and any(t.lit == var for t in T[i:close(next(j for j in range(i, end) if T[j].lit == "{" and T[j - 1].lit not in ("string", "Token"))) + 1]):
             if not defined: stop(i, "a loop before the definition")
             i = loop(i, {})
         elif i == call: i = close(i + 1) + 1
@@ -2089,12 +2108,13 @@ def owner(key, lowering):
     if "gomap" in parts or k == "type:map" or table in ("fresh", "zero") and k == "gomap": return "collections"
     if k == "form:forall:assertion": return "heap"
     if table == "member" or parts[0] == "member":
-        return {"@": "heap", "pkgInvariant": "integrator", "importRequires": "integrator", "friendPkg": "integrator"}.get(kind, "abstraction")
+        return {"@": "heap", "pkgInvariant": "flow", "importRequires": "flow", "friendPkg": "integrator"}.get(kind, "abstraction")
     if k == "call of a function value": return "abstraction"
     if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "writes", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
     if k.startswith(("form:match", "form:?name", "stmt:match", "type:adt", "type:domain", "form:forall", "form:exists")) or kind in THEORY: return "solver"
     if k.startswith(("form:domain of", "form:range of")) or kind in COLL: return "collections"
-    if k.startswith(("form:low", "form:rel", "stmt:outline", "stmt:openDupPkgInv")): return "integrator"
+    if k == "stmt:openDupPkgInv": return "flow"
+    if k.startswith(("form:low", "form:rel", "stmt:outline")): return "integrator"
     if k.startswith(("stmt:range", "stmt:switch", "stmt:type switch", "stmt:defer", "stmt:goto", "stmt:fallthrough")): return "flow"
     if k == "stmt::|": return "types"
     if k.startswith("form:acc"): return "abstraction" if kind in ("pred", "assertion") else "heap" if lowering else "types"

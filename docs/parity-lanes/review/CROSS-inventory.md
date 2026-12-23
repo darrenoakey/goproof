@@ -10,9 +10,10 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | V2 | low: a wrong error id, not of the reviewed commit | collections, `raw_coll_convert.go:48` | open |
 | V3 | low: a correct file is refused | abstraction and types, `tyFromInside` without depths | open |
 | V4 | medium: a type error for legal Go and Gobra, older than the reviewed commit | front end, `raw_fe_walk.go`, `method` | open |
-| V5 | low: a report of an older verifier is read without a word | flow, `package.go:58`, `survey_compare.go:159` | open |
-| V6 | low: a weak control, older than the reviewed commit | `survey_compare.go`, `own < declared` | open |
-| V7 | low: a weak control | `survey_compare.go`, exit 0 with an import that failed | open |
+| V5 | low: a report of an older verifier is read without a word | flow, `package.go:58`, `survey_compare.go:159` | fixed, `86799d2`: reports are version 2, and the survey refuses any other |
+| V6 | low: a weak control, older than the reviewed commit | `survey_compare.go`, `own < declared` | fixed, `0b4b745`, with S2 of `CROSS-solver.md` |
+| V7 | low: a weak control | `survey_compare.go`, exit 0 with an import that failed | fixed, `f1bec62`, at exit 1 too |
+| V8 | low: a right proof would count as undecided, older than V6 | `survey_compare.go`, `declaredMembers` | open, needs a decision |
 
 ## 1. lane/types, `f722503..8901de2`: `var x T :| P`
 
@@ -253,3 +254,20 @@ neither `proved` nor `contract-only` a `contradictory-report`.
 
 **CLEARED at `60d5dd5`.** None of the three changes a verdict of native, and each needs an older binary or a mistake in
 native to matter. V5 is the one to fix before the first real run, since its rows will be kept.
+
+### V8. A predicate without a body is asked for and never listed
+
+Found while V6 was fixed. `declaredMembers` counts every `pred`, but `absFunctions` makes a check only for one with a body
+(`m.Body == nil` returns). If nothing makes up for it in the count, a proof of the file is `members-left-out`:
+
+    package p
+    pred P(i int)
+    func f() {
+    }
+
+Lists `f` only, 1 of 2. Four files of `FIRST_RUN.txt` have such a predicate and no annotation:
+`features/defunc/includes/preds/predicate.gobra`, `issues/000308.gobra`, `issues/000169/pkg2/imported.gobra` and
+`issues/000351/pkg/f.gobra`. An `implements` in a clause is counted the same way; none of the files to run has one at the start
+of a line. A fifth file, `features/interfaces/embeddedInterfaces5.gobra`, has `(*X) implements C` where C has only predicates: that
+needs no proof, so none is listed. All of this only takes an agreement away. Not changed, because the fix turns undecided into agree: leave a
+predicate without a body, and `implements` in a clause, out of `count`, as `bodies` and `proofs` already do, and ask for no proof if the interface has no method.
