@@ -1,0 +1,56 @@
+package matches
+
+// Every function named bad_ is wrong, at the line marked. The first case that
+// fits is taken. A match statement in which none does is an error, also with
+// no default; a match expression needs one only if no case may fit.
+
+ghost type tree adt {
+	leaf { value int }
+	node { left, right tree }
+}
+
+func first(ghost x tree) {
+	ghost var y int
+	match x {
+	case node{leaf{5}, _}: y = 4
+	case node{_, _}: y = 3
+	case _: y = 2
+	}
+	assert x.isleaf ==> y == 2
+	assert x == node{leaf{5}, leaf{1}} ==> y == 4
+}
+
+func bad_first(ghost x tree) {
+	ghost var y int
+	match x {
+	case node{leaf{5}, _}: y = 4
+	case node{_, _}: y = 3
+	case _: y = 2
+	}
+	assert x.isnode ==> y == 3 // here
+}
+
+func bound(ghost x tree) {
+	assert x.isnode ==> x.left == match x { case node{?l, _}: l
+		case leaf{_}: x }
+}
+
+func bad_none_fits(ghost x tree) {
+	ghost var y int
+	match x { // here
+	case leaf{?v}: y = v
+	}
+}
+
+func bad_none_fits_in_an_expression(ghost x tree) {
+	assert match x { case leaf{?v}: v == x.value } // here
+}
+
+requires n == 1
+func numbers(n int) {
+	v := match n {
+		case 1: leaf{2}
+		default: node{leaf{3}, leaf{4}}
+	}
+	assert v.value == 2
+}

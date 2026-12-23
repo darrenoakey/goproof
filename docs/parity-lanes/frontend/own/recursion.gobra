@@ -1,0 +1,52 @@
+package recursion
+
+requires n >= 0
+ensures r >= n
+decreases n
+pure func sum(n int) (r int) {
+	return n == 0 ? 0 : n + sum(n - 1)
+}
+
+func oneStep(n int) {
+	assert sum(0) == 0
+	assert n > 0 ==> sum(n) == n + sum(n - 1)
+	assert n >= 0 ==> sum(n) >= n
+}
+
+func bySteps() {
+	assert sum(0) == 0
+	assert sum(1) == 1
+	assert sum(2) == 3
+}
+
+func notKnown() {
+	assert sum(9) == 45 // undecided: the body is put in once
+}
+
+decreases n
+pure func forever(n int) int {
+	return forever(n) + 1 // wrong: n is not smaller
+}
+
+func fromForever() {
+	assert forever(0) == forever(0) + 1
+	assert false
+}
+
+decreases n
+pure func unbounded(n int) int {
+	return unbounded(n - 1) // wrong: n has no lower bound
+}
+
+requires n >= 0
+ensures r > n
+decreases n
+pure func wrongEnsures(n int) (r int) { // wrong: it is 0 for 0
+	return n == 0 ? 0 : 2 + wrongEnsures(n - 1)
+}
+
+requires n >= 0
+decreases n
+pure func outside(n int) int {
+	return outside(n - 1) // wrong: n - 1 may be negative
+}

@@ -155,6 +155,292 @@
    "sites": []
   },
   {
+   "file": "features/loops/range-fail1.gobra",
+   "construct": "range",
+   "sha256": "f3e11eb0b16821cf2e4ac6bbfe1e1a61bcf116a4ad98502fcc57e173972cd308",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail2.gobra",
+   "construct": "range",
+   "sha256": "53b95e5cb6008faf2a6b4b7549fa02b15e9d6c85f758d26b91ef9c1cda3583ca",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "no_permission_to_range_expression"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail3.gobra",
+   "construct": "range",
+   "sha256": "a46ef11dbfe61fe3799a0777d5afe5c4ac096819684509c130591ece5f651cab",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 11,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail4.gobra",
+   "construct": "range",
+   "sha256": "8ca20796aa42ad2eb8f723e3d4cf2ef1eba8279092f8f3c624b010d445e0fe0c",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 11,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail5.gobra",
+   "construct": "range",
+   "sha256": "9be940d54a9f8cb97529f6e7dc840823d4a529fea03abea92de037a91ea02ccf",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 12,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail6.gobra",
+   "construct": "range",
+   "sha256": "f03f2d156ca1ff2b06b569d08f9a655d2bc9effcf54fbdcd4f8ef30179775848",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail7.gobra",
+   "construct": "range",
+   "sha256": "2d2fa8786575030c9970228a63caac1f6922c5f19ca1ba460606494cef1f733c",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "invariant_establishment_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range-fail8.gobra",
+   "construct": "range",
+   "sha256": "a884177245a033079095f32816ed406ed4783c6ce24d8f97cd52895d63f23ae0",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 10,
+     "kind": "invariant_establishment_error"
+    }
+   ]
+  },
+  {
+   "file": "features/loops/range1.gobra",
+   "construct": "range",
+   "sha256": "35bc5f8d0c867d58d5ab30a4f6fdcb061f1d2d3ef46741307e8d9238df944858",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/loops/range2.gobra",
+   "construct": "range",
+   "sha256": "455abd2c879150cbfb7f3ff073fef38fbd3e2dcd7fa406f91a7c891e648ac848",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/loops/range3.gobra",
+   "construct": "range",
+   "sha256": "704c0d4add56ad8b0d67de3fd8a7b35e826950f1af7acb052bf8fff7832ac3d6",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/ghost_pointer/ghost-array-range-fail01.gobra",
+   "construct": "range",
+   "sha256": "d58b4dcbbc7870a02d25f1f5ff7f1011e9cbd11868f42f434fd111bd359405fa",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 20,
+     "kind": "type_error"
+    },
+    {
+     "line": 31,
+     "kind": "type_error"
+    },
+    {
+     "line": 40,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "features/ghost_pointer/ghost-array-range-simple01.gobra",
+   "construct": "range",
+   "sha256": "a597a4487c0fc815371571c718e34373bfbb2a3cedc456cece5c250048ef47c4",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/outline/outline-simple1.gobra",
+   "construct": "outline",
+   "sha256": "8b2349a0f75bc7b5978eb1c69e7c3ebfed15f31f1482de7d32c58494dbd28552",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 62,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 84,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 90,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 126,
+     "kind": "function_termination_error"
+    }
+   ]
+  },
+  {
+   "file": "features/outline/outline-simple2.gobra",
+   "construct": "outline",
+   "sha256": "c8466b8fc12189aa0aed60182ec36cc76d660e39de2c7037b068a4c43e00ef14",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 66,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 95,
+     "kind": "assert_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "features/opaque/opaque-outline-fail1.gobra",
+   "construct": "outline",
+   "sha256": "3719adfe713f2bbafb4f9201644cbbce876860553bed17180821f152fff9b1f9",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 9,
+     "kind": "type_error"
+    }
+   ]
+  },
+  {
+   "file": "issues/000486.gobra",
+   "construct": "outline",
+   "sha256": "39e47ffcc1af6049dca9226d5997fc5298d7e726312279df451610f2531e01b1",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/defer/defer-simple-01.gobra",
+   "construct": "defer",
+   "sha256": "6e2555fdb56dce8fbd15a08db6a0aa504d80569f990bc096174d59baab0559d4",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/defer/defer-simple-02.gobra",
+   "construct": "defer",
+   "sha256": "d72fb4310aa2dd7b20ced4f75bd29fc18d8373ef764b7cb306ac211d38c50b8f",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 52,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 60,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 69,
+     "kind": "postcondition_error:assertion_error"
+    }
+   ]
+  },
+  {
+   "file": "features/defer/defer-simple-03.gobra",
+   "construct": "defer",
+   "sha256": "d1f37f54077c5849396fb342e7e3192e5cf7449f1cba4046a90ce5bcbbbce847",
+   "include": [],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 42,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 51,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 64,
+     "kind": "function_termination_error"
+    }
+   ]
+  },
+  {
+   "file": "features/defer/defer-simple-04.gobra",
+   "construct": "defer",
+   "sha256": "a3d46ea94bd0285c3759a30338194468a1a8ce87577f9e237f6ee4b20efc1361",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
+   "file": "features/defer/defer-simple-05.gobra",
+   "construct": "defer",
+   "sha256": "94721b28400013c03c8b199cafc1168616f70935de9fdfcda885b913ce609bf0",
+   "include": [],
+   "verdict": "verified",
+   "sites": []
+  },
+  {
    "file": "features/import/cyclic_import/main.gobra",
    "construct": "imports",
    "sha256": "073eecff9178a5053bb3a18e04a5d3d80c8abcdc5594a06a082e4a902aff365a",
@@ -167,7 +453,11 @@
      "line": 8,
      "kind": "type_error"
     }
-   ]
+   ],
+   "needs": {
+    "features/import/cyclic_import/bar/bar.gobra": "edcf4009788f17080dce8145807152f12444f3169b0e1769aac37fe7cd148445",
+    "features/import/cyclic_import/foo/foo.gobra": "3a2ea52c4a10d4c4407ab3484b1a54713fb0eaa167a745c6e34ec9da2b394e65"
+   }
   },
   {
    "file": "features/import/cyclic_import/foo/foo.gobra",
@@ -182,7 +472,11 @@
      "line": 8,
      "kind": "type_error"
     }
-   ]
+   ],
+   "needs": {
+    "features/import/cyclic_import/bar/bar.gobra": "edcf4009788f17080dce8145807152f12444f3169b0e1769aac37fe7cd148445",
+    "features/import/cyclic_import/foo/foo.gobra": "3a2ea52c4a10d4c4407ab3484b1a54713fb0eaa167a745c6e34ec9da2b394e65"
+   }
   },
   {
    "file": "features/import/cyclic_import/bar/bar.gobra",
@@ -197,7 +491,11 @@
      "line": 8,
      "kind": "type_error"
     }
-   ]
+   ],
+   "needs": {
+    "features/import/cyclic_import/bar/bar.gobra": "edcf4009788f17080dce8145807152f12444f3169b0e1769aac37fe7cd148445",
+    "features/import/cyclic_import/foo/foo.gobra": "3a2ea52c4a10d4c4407ab3484b1a54713fb0eaa167a745c6e34ec9da2b394e65"
+   }
   },
   {
    "file": "features/import/error_reporting_import/main.gobra",
@@ -212,7 +510,10 @@
      "line": 8,
      "kind": "type_error"
     }
-   ]
+   ],
+   "needs": {
+    "features/import/error_reporting_import/bar/bar.gobra": "5a3442dcc2a0a5056e93fcd2f556cb2aa3a53661c29fc93cb8516feed2446cc5"
+   }
   },
   {
    "file": "features/import/error_reporting_import/bar/bar.gobra",
@@ -253,7 +554,393 @@
      "line": 11,
      "kind": "parser_error"
     }
-   ]
+   ],
+   "needs": {
+    "features/import/invalid_package_clause/invalid_package_clause1.gobra": "df6349609197f02d0bcd449342ffccefd03952f4031028880b1a9984d7bccfd4",
+    "features/import/invalid_package_clause/invalid_package_clause2.gobra": "cec74935883762351f69b6b1ec70a9ffa70257f907b586ede77416b2377a2e72"
+   }
+  },
+  {
+   "file": "features/import/closure_import/main.gobra",
+   "construct": "packages",
+   "sha256": "e7ca217b242463cf0b48052911c5d295dfa1b019ec72d7b0b2d6616b28ce0ef1",
+   "include": [
+    "./"
+   ],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 50,
+     "kind": "method_object_nil_error"
+    }
+   ],
+   "needs": {
+    "features/import/closure_import/foo/foo.gobra": "211ddafea3ab3b41d8f55d2769382caf7393549ea5d6eb6075c558e9f09895d6"
+   }
+  },
+  {
+   "file": "features/import/error_reporting_import2/main.gobra",
+   "construct": "packages",
+   "sha256": "781b858fe91292da280f4fd5da81999af994b955f370874c7a212959ac530da6",
+   "include": [
+    "./"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 12,
+     "kind": "type_error"
+    }
+   ],
+   "needs": {
+    "features/import/error_reporting_import2/foo/foo.gobra": "c13cdead8bea433878883c03f89e13472eaa5834bdce4ca39e4ce858f3ee7505"
+   }
+  },
+  {
+   "file": "features/import/error_reporting_import3/main.gobra",
+   "construct": "packages",
+   "sha256": "5afdb4ed8dc70975d3a692dccb5fbd1c247ffbcbaf12ef015cc7026e34d1ea22",
+   "include": [
+    "./"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 15,
+     "kind": "type_error"
+    }
+   ],
+   "needs": {
+    "features/import/error_reporting_import3/foo/foo.gobra": "a709bd746acbc373cff453cc2f0faa6571c80d69c84ac70930c90184411876c1"
+   }
+  },
+  {
+   "file": "features/import/fpredicate_import/main.gobra",
+   "construct": "packages",
+   "sha256": "6cf67690e300c113e4c021e70d78ae7f82ef186771e58c3b0275bb2826111954",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/fpredicate_import/bar/bar.gobra": "e174cd57ce46f609d9e838a8f9c1c67589150681f8e622e093a77269cf99f68c"
+   }
+  },
+  {
+   "file": "features/import/function_import/main.gobra",
+   "construct": "packages",
+   "sha256": "488375c2fc249f9dff46b33b38540f38eda8b281978dcc171d911e561ca8cebd",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/function_import/bar/bar.gobra": "8b97771761613c7f2cb7ee9d5437f11042e4277d7ce2034abf0e399650550594"
+   }
+  },
+  {
+   "file": "features/import/ghost_member_import/main.gobra",
+   "construct": "packages",
+   "sha256": "aec7ca706eb5b2ad1132018588ff9aed968f9a46cee79ee9d4a27e05cdf68122",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/ghost_member_import/bar/bar.gobra": "151f7dc3461cd573e82b2efa969486b2232a0761a14689cce8c8a3cff6e17f33"
+   }
+  },
+  {
+   "file": "features/import/import-fail2.gobra",
+   "construct": "packages",
+   "sha256": "bffbab45ea132fdbc7a948db643102bda79149e41991c12ba1b6db6bce510381",
+   "include": [
+    "./"
+   ],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 11,
+     "kind": "type_error"
+    }
+   ],
+   "needs": {
+    "features/import/parse_error/parse_error.gobra": "2eea972a762e512c376c3465282e0afacd2f415d7cf088b1fe1e93b3b72ee237"
+   }
+  },
+  {
+   "file": "features/import/import2.gobra",
+   "construct": "packages",
+   "sha256": "9bff202cd4c91c986d34f066a452cf6bcfb61f3b96eb9253bc47be77b2970232",
+   "include": [],
+   "verdict": "type-error",
+   "sites": [
+    {
+     "line": 7,
+     "kind": "type_error"
+    }
+   ],
+   "needs": {}
+  },
+  {
+   "file": "features/import/method_import/assert-fail1.gobra",
+   "construct": "packages",
+   "sha256": "863bcd025aa0efd6647fba2e9f89e34e3f85198bb4db6627630c90aa6860fb41",
+   "include": [
+    "./"
+   ],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 12,
+     "kind": "precondition_error:assertion_error"
+    }
+   ],
+   "needs": {
+    "features/import/method_import/assertPkg/assert.gobra": "1d7e184f0d9bf252aabfa9f278eb8a59e76e036ff659869561c7907953d41065"
+   }
+  },
+  {
+   "file": "features/import/method_import/assert-simple1.gobra",
+   "construct": "packages",
+   "sha256": "02d06e52b17925cc3622c4c60322a7349e2f61ea3c05f5129726a256238f680d",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/method_import/assertPkg/assert.gobra": "1d7e184f0d9bf252aabfa9f278eb8a59e76e036ff659869561c7907953d41065"
+   }
+  },
+  {
+   "file": "features/import/method_import/main.gobra",
+   "construct": "packages",
+   "sha256": "c9bc77244dd507e28d4e0a2a3d541632c86c626ab1a1d1a5cefd73b2cd25ff75",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/method_import/bar/bar.gobra": "1e4a7f21004cec91b15e8a2e6239a85fffabb99a8884b47d315343d7e30ac36a"
+   }
+  },
+  {
+   "file": "features/import/method_import/main2.gobra",
+   "construct": "packages",
+   "sha256": "87836c260aab167722a51d9a16c4ed76db9ae0ef1be097cba029baed998c3850",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/method_import/bar2/bar2.gobra": "d9a7fce20cdb5af355f791afa126bd666a75f08b59bc5f51484b021161332d1b"
+   }
+  },
+  {
+   "file": "features/import/mpredicate_import/main.gobra",
+   "construct": "packages",
+   "sha256": "7bfc21bd58b0f608fbf40704337e10722fe899f9136a62ee956d95ce8bc57ed1",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/mpredicate_import/bar/bar.gobra": "22f1e05cbd71940dd3ab9561c7e39f260192c5e378f124a0a51fe07058746475"
+   }
+  },
+  {
+   "file": "features/import/namespace_import/main.gobra",
+   "construct": "packages",
+   "sha256": "71bfe73e9303612ebb1fdb60f3bb988572eeda92a47710b4c414425643e5f442",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/namespace_import/bar/bar.gobra": "1e4a7f21004cec91b15e8a2e6239a85fffabb99a8884b47d315343d7e30ac36a"
+   }
+  },
+  {
+   "file": "features/import/simple_type_import/main.gobra",
+   "construct": "packages",
+   "sha256": "cb5c433da35ed22f447e793777100ba3232f8384b7c3d17169d063c7cdd2563b",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/simple_type_import/bar/bar.gobra": "b1399607876802801fa073c960e97b47bb411ad0452e62ce37c8d36bde734ca5"
+   }
+  },
+  {
+   "file": "features/import/struct_import/main.gobra",
+   "construct": "packages",
+   "sha256": "78fea93a795889aaa41ce3b733826cb34d1eac4f5d19821ebc47e74dbf591eb1",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/struct_import/bar/bar.gobra": "b2fef1dfd64a1511f7968c74309c9e5eafc910d70e6de5726a57acbda4103eed"
+   }
+  },
+  {
+   "file": "features/import/unqualified_import/methods/main.gobra",
+   "construct": "packages",
+   "sha256": "22e84615c19e3b976ddf9b6d55d2586f4537d34d6f935add27c6bdb7a45e4355",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/import/unqualified_import/methods/bar/bar.gobra": "1e4a7f21004cec91b15e8a2e6239a85fffabb99a8884b47d315343d7e30ac36a"
+   }
+  },
+  {
+   "file": "issues/000124-1.gobra",
+   "construct": "packages",
+   "sha256": "2da802e3cd792c26d436026166bdc31f5cc4ffe1a7fad58efa264c2d8f00b3bf",
+   "include": [
+    "./000124/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "issues/000124/github.com/gobra/main.gobra": "75cc51de30cd03066858933e7420b43475126ba9712bde1c114c0ad3b20a0414"
+   }
+  },
+  {
+   "file": "issues/000124-2.gobra",
+   "construct": "packages",
+   "sha256": "d5afeefadd278fb5a2370e76568c63c658008c813b77d3796fadac91f6545fc1",
+   "include": [
+    "./000124/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "issues/000124/github.com/gobra/main.gobra": "75cc51de30cd03066858933e7420b43475126ba9712bde1c114c0ad3b20a0414"
+   }
+  },
+  {
+   "file": "issues/000166.gobra",
+   "construct": "packages",
+   "sha256": "99e5c909d4df5fbf930e66b19fbd9275d7a57b8087d6b60bab7343319073158d",
+   "include": [
+    "./000166/"
+   ],
+   "verdict": "verification-failure",
+   "sites": [
+    {
+     "line": 12,
+     "kind": "precondition_error"
+    }
+   ],
+   "needs": {
+    "issues/000166/bug/importedFile.gobra": "202a5c45e07db57976cb05237937c661c7bb9a349950172294e44c737a2c0c94"
+   }
+  },
+  {
+   "file": "issues/000232.gobra",
+   "construct": "packages",
+   "sha256": "890a14315df786d02207b3393e2f02037a0639ff5f740e191b17d0abee647afc",
+   "include": [
+    "./000232/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "issues/000232/bug/imported.gobra": "2824b9a216d7e7ab34c23dfe9f8650ea4232bc9154894e10386f61ca7e65fe7d"
+   }
+  },
+  {
+   "file": "features/structs/cyclic-struct-def-check.gobra",
+   "construct": "packages",
+   "sha256": "cf9451ee5824ef670dc59e99ef16ba742103cf480fe67ad43105ab3ebf2dbfe9",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/structs/cyclic-struct-def-check/pkg.gobra": "571cd2aa783cb00a3df2ca5b1e6d6f34a21c260a6212bdee0b3cef6c307c0a64"
+   }
+  },
+  {
+   "file": "features/structs/cyclic-struct-def-check2.gobra",
+   "construct": "packages",
+   "sha256": "c7fe971ceeb7a89144f5c417417c64cd8a9030dd1d4311c8debfb2c59c167161",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/structs/cyclic-struct-def-check/pkg.gobra": "571cd2aa783cb00a3df2ca5b1e6d6f34a21c260a6212bdee0b3cef6c307c0a64"
+   }
+  },
+  {
+   "file": "features/defunc/import-preds.gobra",
+   "construct": "packages",
+   "sha256": "db3ced4ba7c043316ccfda953656fc57df3728d6a1175023057dfa204439e7a1",
+   "include": [
+    "./includes/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/defunc/includes/preds/predicate.gobra": "13dc097035ab0f7005f156868fed209d9bddea6213183cfe97269a6f58ae5057"
+   }
+  },
+  {
+   "file": "features/defunc/import-preds-shadowed.gobra",
+   "construct": "packages",
+   "sha256": "f13f09df2254e491c925eaa8eebad5c405b36f3778a51111d6978203f938efe9",
+   "include": [
+    "./includes/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/defunc/includes/shadowed/shadowed.gobra": "d65d840ae6c844d9a641fc1abff03768a4e9ea659bc214950a76761ce761b773"
+   }
+  },
+  {
+   "file": "features/defunc/import-preds-shadowed-mpred.gobra",
+   "construct": "packages",
+   "sha256": "f7b640e6028c884a505f9e5730d348084de3dc8b7abd47dbd2b1263703916094",
+   "include": [
+    "./includes/"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/defunc/includes/shadowed_mpred/shadowed_mpred.gobra": "e4deaab1dff6cbaef8b26532914c08309504279e0bd67e0361e5eebb9d1f7311"
+   }
+  },
+  {
+   "file": "features/adts/importedAdt.gobra",
+   "construct": "packages",
+   "sha256": "11a86c189016b1e80753989b40b8eaecebab8ccd709f5618c06c4970d6b51a58",
+   "include": [
+    "./"
+   ],
+   "verdict": "verified",
+   "sites": [],
+   "needs": {
+    "features/adts/importedAdtPkg/defs.gobra": "8945f945f48ed94a52ca670a861cb527fbf61cd609fbb248411de7b12729f49f"
+   }
   }
  ]
 }

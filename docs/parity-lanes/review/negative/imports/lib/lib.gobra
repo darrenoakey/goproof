@@ -1,0 +1,6 @@
+package lib
+
+ensures r == 1
+func f() (r int) {
+	r = 1
+}

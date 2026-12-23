@@ -1,0 +1,34 @@
+package domains
+
+// A function named open_ stays undecided: its assertion is false, but a model
+// of an axiom over all values of a domain cannot be checked completely.
+
+ghost type pairs domain {
+	func fst(pairs) int
+	func snd(pairs) int
+	func pair(int, int) pairs
+	axiom {
+		forall p pairs :: {fst(p)}{snd(p)} p == pair(fst(p), snd(p))
+	}
+	axiom {
+		forall l, r int :: {pair(l, r)} l == fst(pair(l, r)) && r == snd(pair(l, r))
+	}
+}
+
+func parts() {
+	ghost x := pair(1, 2)
+	assert fst(x) == 1 && snd(x) == 2
+}
+
+func extensional(ghost x pairs, ghost y pairs) {
+	assert fst(x) == fst(y) && snd(x) == snd(y) ==> x == y
+}
+
+func open_wrong_part() {
+	ghost x := pair(1, 2)
+	assert fst(x) == 2
+}
+
+func open_not_extensional(ghost x pairs, ghost y pairs) {
+	assert fst(x) == fst(y) ==> x == y
+}

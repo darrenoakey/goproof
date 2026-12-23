@@ -1,0 +1,10 @@
+package lib
+
+// ##(-I ./)
+import x "lib"
+
+//:: ExpectedOutput(postcondition_error:assertion_error)
+ensures r == 2
+func f() (r int) {
+	r = 1
+}

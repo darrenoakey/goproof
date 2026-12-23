@@ -403,12 +403,10 @@ func (L *pkgLoader) link(p *pkgPackage) error {
 	return nil
 }
 
-// imported returns the package of an import path, loading it once. The package
-// is the first directory DIR/PATH below an include directory, in order, that
-// exists, as in Gobra. Gobra also reads its .go files, which this lane does not,
-// so a directory with one is refused.
-func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
-	var dir string
+// find is the directory of an import path: the first DIR/PATH below an include
+// directory, in order, that exists, as in Gobra. Gobra also reads .go files, which we
+// do not, so a directory with one is refused.
+func (L *pkgLoader) find(ipath string) (dir string, err error) {
 	for _, inc := range L.inc {
 		d := filepath.Join(inc, filepath.FromSlash(ipath))
 		entries, err := os.ReadDir(d)
@@ -416,30 +414,39 @@ func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
 			continue
 		}
 		if err != nil {
-			return nil, fmt.Errorf("import %q: %v", ipath, err)
+			return "", fmt.Errorf("import %q: %v", ipath, err)
 		}
 		gobra := false
 		for _, e := range entries {
 			n := e.Name()
 			if strings.HasSuffix(n, ".go") && !strings.HasSuffix(n, "_test.go") && !e.IsDir() {
-				return nil, fmt.Errorf("import %q: %s is a Go file of the package, which is not read", ipath, n)
+				return "", fmt.Errorf("import %q: %s is a Go file of the package, which is not read", ipath, n)
 			}
 			gobra = gobra || strings.HasSuffix(n, ".gobra")
 		}
 		if strings.Contains("/"+filepath.ToSlash(d)+"/", "/testdata/") {
-			return nil, fmt.Errorf("import %q: Gobra ignores files below testdata", ipath)
+			return "", fmt.Errorf("import %q: Gobra ignores files below testdata", ipath)
 		}
 		if !gobra {
-			return nil, &pkgUnresolved{fmt.Sprintf("import %q: %s has no file of a package", ipath, d)}
+			return "", &pkgUnresolved{fmt.Sprintf("import %q: %s has no file of a package", ipath, d)}
 		}
 		dir = d
 		break
 	}
 	if dir == "" {
 		if slices.Contains(gobraStubs, ipath) {
-			return nil, fmt.Errorf("import %q: a stub of Gobra's, which is not read", ipath)
+			return "", fmt.Errorf("import %q: a stub of Gobra's, which is not read", ipath)
 		}
-		return nil, &pkgUnresolved{fmt.Sprintf("import %q: no directory of this name below the include directories", ipath)}
+		return "", &pkgUnresolved{fmt.Sprintf("import %q: no directory of this name below the include directories", ipath)}
+	}
+	return dir, nil
+}
+
+// imported returns the package of an import path, loading it once.
+func (L *pkgLoader) imported(ipath string) (*pkgPackage, error) {
+	dir, err := L.find(ipath)
+	if err != nil {
+		return nil, err
 	}
 	if p, ok := L.pkgs[dir]; ok {
 		if p.loading {

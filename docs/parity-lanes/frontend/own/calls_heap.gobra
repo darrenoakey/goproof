@@ -1,0 +1,44 @@
+package callsheap
+
+requires acc(p)
+ensures r == old(*p)
+func take(p *int) (r int) {
+	r = *p
+}
+
+requires acc(p)
+ensures acc(p) && *p == old(*p) + 1
+func inc(p *int) {
+	*p = *p + 1
+}
+
+requires acc(p) && *p == 7
+func oldOfWhatWasGivenAway(p *int) {
+	r := take(p)
+	assert r == 7
+}
+
+requires acc(p) && *p == 7
+func readsWhatWasGivenAway(p *int) {
+	take(p)
+	assert *p == 7 // wrong: take kept the permission
+}
+
+requires acc(p)
+func givesItAwayTwice(p *int) {
+	take(p)
+	take(p) // wrong: the permission is gone
+}
+
+requires acc(p) && *p == 1
+func inARow(p *int) {
+	inc(p)
+	inc(p)
+	assert *p == 3
+}
+
+requires acc(p) && *p == 1
+func keepsTheOldValue(p *int) {
+	inc(p)
+	assert *p == 1 // wrong: inc changed it
+}

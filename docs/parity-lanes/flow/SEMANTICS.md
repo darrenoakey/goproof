@@ -10,6 +10,11 @@ Go's, the statement is refused.
 expression uses their results. `&&` and `||` run the right one only if needed (`D:2802`). A call there,
 or in the condition of a loop, is refused.
 
+**Allocations in expressions**: `new(T)`, `make`, `&T{..}`, and slice and map literals write a statement too (`D:2676`,
+`D:2929`, `D:2955`, `D:3267`, `D:3287`), so they run in order with the calls, their values first. The keyed values
+of a struct literal run in the order in which the *fields are declared* (`D:3324`); Go takes that of the source. If two of them
+are calls or allocations and the orders differ, the literal is refused.
+
 **`return e1, .., en`** (`D:624-645`, `D:1809`): `r1 := e1; ..; rn := en`, *one after the other, without
 temporaries*, then a jump to the end (`ControlEncoding.scala:41`). For results `a, b`, `return b, a` gives
 `b` the new `a`; Go reads both first. Refused if a value reads a result assigned before

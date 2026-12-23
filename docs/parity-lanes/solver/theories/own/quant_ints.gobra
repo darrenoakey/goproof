@@ -1,0 +1,78 @@
+package quant
+
+// Every function named bad_ is wrong at its last assertion or postcondition,
+// and one named open_ is left undecided.
+
+func bounds(n int) {
+	assert forall i int :: 0 <= i && i < n ==> i < n
+	assert forall i int :: 0 <= i && i < n ==> 0 <= n - i
+}
+
+func bad_bounds(n int) {
+	assert forall i int :: 0 <= i && i < n ==> i + 1 < n
+}
+
+requires forall i int :: 0 <= i && i < n ==> i != k
+requires 0 <= k
+ensures n <= k
+func outside(n int, k int) {
+}
+
+requires forall i int :: 0 <= i && i < n ==> i != k
+ensures n <= k
+func bad_outside(n int, k int) {
+}
+
+requires 3 <= n
+func witness(n int) {
+	assert exists i int :: 0 <= i && i < n && i + i == n || exists i int :: 0 <= i && i < n && i + 1 == n
+}
+
+func bad_witness(n int) {
+	assert exists i int :: 0 <= i && i < n
+}
+
+func nested(n int) {
+	assert forall i int :: 0 <= i && i < n ==> exists j int :: i < j && j <= n
+}
+
+func bad_nested(n int) {
+	assert forall i int :: 0 <= i && i < n ==> exists j int :: i < j && j < n
+}
+
+// The inner i is another variable, and after the quantifier i is the parameter.
+requires i == 7
+func hidden(i int) {
+	assert forall i int :: 0 <= i && i < 3 ==> i < 7
+	assert forall i int :: i == 2 ==> (forall i int :: i == 5 ==> i == 5) && i == 2
+	assert i == 7
+}
+
+requires i == 7
+func bad_hidden(i int) {
+	assert forall i int :: 0 <= i && i < 3 ==> i == 7
+}
+
+// What a quantifier says about its variable is not known afterwards.
+func bad_leak(n int) {
+	assert forall i int :: i == 4 ==> i == 4
+	assert n == 4
+}
+
+// A choice in the body has another value for each i.
+func choice(n int) {
+	assert forall i int :: 0 <= i && i < 4 ==> (i < 2 ? i : 3 - i) <= 1
+}
+
+func bad_choice(n int) {
+	assert forall i int :: 0 <= i && i < 4 ==> (i < 2 ? i : 3 - i) == 0
+}
+
+func booleans() {
+	assert forall a bool, b bool :: a && b ==> b
+	assert exists a bool :: !a
+}
+
+func bad_booleans() {
+	assert forall a bool, b bool :: a ==> b
+}

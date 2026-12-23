@@ -1,0 +1,51 @@
+package typing
+
+type Pair struct {
+	a, b int
+}
+
+type Named [2]int
+
+const small int8 = 3
+
+const broken int8 = 300 // error
+
+const amount perm = small // error
+
+// Each line with "error" has a type error in Gobra, no other line has one.
+func literals() {
+	a := [][2]int{{1, 2}, {3}}
+	b := [][2]int{{1, 2, 3}} // error
+	c := []Pair{{1, 2}, {a: 3}}
+	d := []Pair{{1, true}} // error
+	e := [2][2]int{{1: 5}, {2: 5}} // error
+	f := [1][1][1]int{{{1, 2}}} // error
+	g := Named{1, 2}
+	h := [...]int8{1, 2}
+}
+
+func untyped(s string) {
+	var x = 5 // of Gobra's type integer, so it fits any integer type
+	var y int8 = x
+	z := 5
+	var w int8 = z // error
+	var q = 9223372036854775808
+	v := 9223372036854775808 // error
+	var u int8 = broken
+	s++ // error
+}
+
+func variadicFirst(
+	a ...int, // error
+	b int) {
+}
+
+func variadicLast(a int, b ...int) {
+}
+
+decreases
+pure func variadicPure(
+	a ...int, // error
+) int {
+	return 1
+}

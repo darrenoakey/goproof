@@ -1,0 +1,79 @@
+package adts
+
+// Every function named bad_ is wrong at its last assertion.
+
+ghost type tree adt {
+	leaf { value int }
+	node { left, right tree }
+}
+
+ghost type list adt {
+	Cons {
+		head int
+		tail list
+	}
+	Nil {}
+}
+
+func literals() {
+	ghost y := leaf{value: 3}
+	assert y == leaf{3}
+	assert y.value == 3
+	assert y.isleaf && !y.isnode
+}
+
+func bad_literals() {
+	ghost y := leaf{3}
+	assert y == leaf{4}
+}
+
+func keyed(ghost a tree, ghost b tree) {
+	assert node{right: a, left: b} == node{b, a}
+}
+
+func bad_keyed(ghost a tree, ghost b tree) {
+	assert node{right: a, left: b} == node{a, b}
+}
+
+func cases(ghost x tree) {
+	assert x.isleaf || x.isnode
+	assert !(x.isleaf && x.isnode)
+	assert x.isnode ==> x == node{x.left, x.right}
+}
+
+func bad_cases(ghost x tree) {
+	assert x == node{x.left, x.right}
+}
+
+// The value of a field that x does not have is not known.
+requires x.isnode
+func bad_field(ghost x tree) {
+	assert x.value == 0
+}
+
+func finite(ghost l list, n int) {
+	assert l != Cons{n, l}
+}
+
+func bad_finite(ghost l list, ghost m list, n int) {
+	assert l != Cons{n, m}
+}
+
+requires l.isCons
+func measure(ghost l list) {
+	assert 0 <= len(l.tail) && len(l.tail) < len(l)
+}
+
+requires l.isCons
+func bad_measure(ghost l list, ghost m list) {
+	assert len(m) < len(l)
+}
+
+func quantified() {
+	assert forall l list :: l.isCons ==> l == Cons{l.head, l.tail}
+	assert exists l list :: l.isNil
+}
+
+func bad_quantified() {
+	assert forall l list :: l.isCons
+}

@@ -39,24 +39,72 @@ more. Its report should say so, for example in the `Reason` of `proveCycle`.
 
 ## 4. Frontend: `F/raw_fe_load.go`, `program`
 
-Reason: this turns `switch`, several assignments and results, assignment operators and
-calls inside expressions into statements that the executor has. It returns a copy of
-`fn` and files specifications, types and enclosing functions of new nodes.
+Reason: this turns `switch`, `range`, several assignments and results, assignment
+operators and calls inside expressions into statements that the executor has. It
+replaces the bodies in place, all of them before one is lowered. It does not copy the
+`*ast.FuncDecl`: `feLowered.ends` finds a cycle by comparing declarations, and a copy
+would make a recursive call look like an ordinary one.
 
 ```diff
- 		names[name] = true
-+		fn, err := flowSharedFunction(c, fn)
-+		if err != nil {
-+			return nil, err
-+		}
- 		if err := c.clauses(lane, fn); err != nil {
+ 	if err := c.uniqueLocals(); err != nil {
+ 		return nil, err
+ 	}
++	if err := flowSharedFunctions(c); err != nil {
++		return nil, err
++	}
 ```
 
-After it, a call that is not pure is found in two places only: as the whole of a
-statement, or as the one value of an assignment to a new name. If it has several
-results and they are used, `r.resolved(call)` is a `flowTargets`: the names to give the
-results to, in order. The lowering of calls, which is yours, has to read it.
+After it, a call that runs is found in two places only: as the whole of a statement, or
+as the one value of an assignment to a new name. If it has several results and they are
+used, your `feTargets` are recorded for it.
 
-A function with a call of a closure or of an interface method is refused by
-`flowShared.call`, which does not know whether such a call runs. If `abstraction` lowers them,
-please tell me what the checker records for one.
+## 5. Frontend: `F/raw_fe_stmt.go`, `loop`
+
+Reason: Gobra's grammar takes any number of variables before `range`, and more than two
+are a type error at the range clause (`loops/range-fail1.gobra`, `range-fail5.gobra`).
+The parser refuses such a file. Please keep the others in a new
+`feFile.more map[*ast.RangeStmt][]ast.Expr` in place of the refusal, and let `feChildren`
+visit them; I then report the error in `flowRangeTyping`.
+
+## 6. Heap: variables that a range declares with `@`
+
+`for _, v@ := range x` (`loops/range3.gobra`) is refused: for an empty `x`, `v` is a new
+location with any value, and I have no way to make one.
+
+## 7. Integrator: `cmd/goproof-native/package.go`, `readFrom`
+
+Reason: one reader for option comments. The loader reads them again and refuses a file
+whose `-I` was not given to it. The rules are those that `readFrom` has now.
+
+```diff
+ 	for _, s := range sources {
+-		(the loop over inFilePackageOptions)
++		dirs, err := front.InFileIncludes(s.Name, s.Src)
++		if err != nil {
++			return err
++		}
++		for _, path := range dirs {
++			if !filepath.IsAbs(path) {
++				path = filepath.Join(dir, path)
++			}
++			o.Includes = append(o.Includes, path)
++			o.FromFile = append(o.FromFile, "-I")
++		}
+ 	}
+```
+
+## 8. All lanes: names in lowering
+
+After its package was checked, `c.lookup` stops the run if there are imports. A direct
+`c.pkg[..]` cannot be stopped: please use `c.uses[id]` in lowering. As far as I read them,
+`raw_abs_typing.go`, `raw_abs_interface.go` and `raw_th_adt.go` ask by text; I did not
+check whether each does so before the check ends.
+
+## 9. Frontend, heap, types: assignments to memory
+
+`feLowered.convertStatement` converts or stops for a variable. For a place in memory
+(`assign:mem:name`, `assign:sel`, `assign:index`) nothing compares the type of the value
+with that of the place, so an `int` may go as it is into a `perm`, or a pointer into an
+interface. My rewriting now refuses that for the values that it lifts. An ordinary
+`x.f = y` does not come through it and needs the same check in `feLowered.statement`,
+before the handler of the assignment runs.

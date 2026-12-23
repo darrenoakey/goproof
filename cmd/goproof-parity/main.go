@@ -18,10 +18,13 @@ import (
 func main() { os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "survey" {
+		return runSurvey(ctx, args[1:], stdout, stderr)
+	}
 	fs := flag.NewFlagSet("goproof-parity", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: goproof-parity [flags]\nStrict native-only matrix: every pinned case must match for exit 0.")
+		_, _ = fmt.Fprintln(stderr, "usage: goproof-parity [flags]\n       goproof-parity survey -help\nStrict native-only matrix: every pinned case must match for exit 0.")
 		fs.PrintDefaults()
 	}
 	root := fs.String("fixtures", "docs/parity-fixtures", "directory containing the pinned manifest and sources for the selected matrix")

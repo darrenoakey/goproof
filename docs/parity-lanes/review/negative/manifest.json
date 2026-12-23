@@ -1,0 +1,163 @@
+[
+ {
+  "file": "consts/boundary.gobra",
+  "sha256": "87d51dd2e307a743f2a73028664f88c32d12c09f6cf2bf1cc570dc553323bf1c",
+  "derived_from": "features/global_consts/global-const-4.gobra",
+  "derived_sha256": "710174a2247c92dae429bab58abc15ccdabbea41823b6518ecfa02d511a2ae59",
+  "wrong": "TypedIntConst is now 43, so 43 < 43 makes DoesDeclOrderMatter false."
+ },
+ {
+  "file": "consts/wrong-value.gobra",
+  "sha256": "c0dcb0eef44e17fdefd5287728fe676087953ad0b78757c98c9725bbd8df82d1",
+  "derived_from": "features/global_consts/global-const-5.gobra",
+  "derived_sha256": "2a4349804252cb05522188e7d241c382f128d51224e867e3a22247a06c5ef073",
+  "wrong": "PostConst is 42 through two other constants, not 43."
+ },
+ {
+  "file": "contracts/imported-contract.gobra",
+  "sha256": "5e47a948eb52196c9e1fe982df006d26adab703f5f0dc89619e27eef22f07c84",
+  "derived_from": "features/import/unqualified_import/functions/bar3/bar3.gobra",
+  "derived_sha256": "f041ce2fe3bf563c82329a17435bceb98c01fa0feb89268185102dd3203c9b80",
+  "wrong": "bar returns 0."
+ },
+ {
+  "file": "imports/bar/bar.gobra",
+  "sha256": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+  "derived_from": "features/import/constant_import/bar/bar.gobra",
+  "derived_sha256": "5cfb040c64784e4615bc579166103dea99af1dfa6435a86ff37a94c7c88be696",
+  "support": true
+ },
+ {
+  "file": "imports/bar2/bar2.gobra",
+  "sha256": "1d5e1544dee90264397c4a6ec6f5ad4a5649930d3ab18741914e69d5b558f1e2",
+  "derived_from": "features/import/constant_import/bar2/bar2.gobra",
+  "derived_sha256": "1d5e1544dee90264397c4a6ec6f5ad4a5649930d3ab18741914e69d5b558f1e2",
+  "support": true
+ },
+ {
+  "file": "imports/bar3/bar3.gobra",
+  "sha256": "f041ce2fe3bf563c82329a17435bceb98c01fa0feb89268185102dd3203c9b80",
+  "derived_from": "features/import/unqualified_import/functions/bar3/bar3.gobra",
+  "derived_sha256": "f041ce2fe3bf563c82329a17435bceb98c01fa0feb89268185102dd3203c9b80",
+  "support": true
+ },
+ {
+  "file": "imports/constant-through-package.gobra",
+  "sha256": "b2a31c271313f526eda5f6dfd82c23a164f8c0d5ea4b11b889dd674c9ed872e1",
+  "derived_from": "features/import/constant_import/main2.gobra",
+  "derived_sha256": "e03e21f8e9e43d8c15df1c276603a5a4dc622412d4dd2d9dac49791fcc10f30d",
+  "wrong": "HasAnswer is now the negation of an imported true."
+ },
+ {
+  "file": "imports/lib/lib.gobra",
+  "sha256": "8521dacc3c8301c52e91056db8e684e563ffc6dc13bfea46b21b408666e034c9",
+  "derived_from": "issues/000002.gobra",
+  "derived_sha256": "be962e79e05705a55e94d92849402ead502af5ab892997bdf991af0a60fe2320",
+  "support": true
+ },
+ {
+  "file": "imports/own-name-wins.gobra",
+  "sha256": "0dcf76e7ee794d8694cb9efdb1a9533400f0945239ac9b0721a17463da185df6",
+  "derived_from": "features/import/unqualified_import/functions/main3.gobra",
+  "derived_sha256": "bf634e2d63afe077c68e536a5b4279921dfbccea8c77673cd51f71e3edb42845",
+  "wrong": "bar is the function of this package, which returns 42, not the imported one, which returns 0."
+ },
+ {
+  "file": "imports/same-clause.gobra",
+  "sha256": "901196e17ceb41ff7bd2cd2e29c145cf33bf0bc51b572bf14fa3d90d4c85426d",
+  "derived_from": "issues/000002.gobra",
+  "derived_sha256": "be962e79e05705a55e94d92849402ead502af5ab892997bdf991af0a60fe2320",
+  "wrong": "f returns 1. The imported package has the same clause and a correct function f, whose proof must not stand for this one."
+ },
+ {
+  "file": "imports/wrong-body.gobra",
+  "sha256": "481005fdf209a7ee3e8189c1c3c699b7fa5e540e25aff502c885a449d334c0c2",
+  "derived_from": "features/import/unqualified_import/functions/main3.gobra",
+  "derived_sha256": "bf634e2d63afe077c68e536a5b4279921dfbccea8c77673cd51f71e3edb42845",
+  "wrong": "bar returns 41. The caller trusts its contract and verifies upstream, so the only error is here."
+ },
+ {
+  "file": "imports/wrong-constant.gobra",
+  "sha256": "bd2e497abfd3392c5d6a8d82c7ddf4223947d0b70238d4e52ee0636b934555c0",
+  "derived_from": "features/import/constant_import/main.gobra",
+  "derived_sha256": "481055a999cc6cf41d1cc841b4f6cdc9e7e2baa6b7e853ec4195957b76856d9b",
+  "wrong": "bar.Answer is 42."
+ },
+ {
+  "file": "ints/constant-remainder.gobra",
+  "sha256": "e0ee582e29c8f7ca635ffcb5e77333a3bffb938d5f3ab33aeead1ee8cabb4e2c",
+  "derived_from": "issues/000858.gobra",
+  "derived_sha256": "f188287d9b91c62aad480cd4dcf85c078c469ba7b7e4a73dc9bd5234d26e200a",
+  "wrong": "The constant 5 % -3 is 2. Constants and variables take different paths in a verifier."
+ },
+ {
+  "file": "ints/quotient-rounding.gobra",
+  "sha256": "2614bc478b5279241a5a934b6d4dd8bf6cce041b2fde31d3eaf0008137a9210b",
+  "derived_from": "issues/000858.gobra",
+  "derived_sha256": "f188287d9b91c62aad480cd4dcf85c078c469ba7b7e4a73dc9bd5234d26e200a",
+  "wrong": "Go truncates 5 / -3 to -1. -2 is the floor."
+ },
+ {
+  "file": "ints/remainder-sign.gobra",
+  "sha256": "5f9775cb846d61648029c13381607c6f6c00362f6d092d91ede5e7245a013e7d",
+  "derived_from": "issues/000858.gobra",
+  "derived_sha256": "f188287d9b91c62aad480cd4dcf85c078c469ba7b7e4a73dc9bd5234d26e200a",
+  "wrong": "Go gives -5 % 3 the sign of the dividend: -2. 1 is the Euclidean remainder."
+ },
+ {
+  "file": "ints/zero-value.gobra",
+  "sha256": "28e691702d90a938710c1c32ce79881b9fc8cbf4d86f0b1af472b6cf6dada9f9",
+  "derived_from": "issues/000002.gobra",
+  "derived_sha256": "be962e79e05705a55e94d92849402ead502af5ab892997bdf991af0a60fe2320",
+  "wrong": "A declared int is 0, not 1."
+ },
+ {
+  "file": "loops/invariant-not-kept.gobra",
+  "sha256": "e3d3a91b2cf2c5314f786b20d2bc03f5351f07093b2660572a392265f7d8080b",
+  "derived_from": "features/loops/loops-continue5.gobra",
+  "derived_sha256": "9fa9b9080620db92a79422f307bae5a86a3f304591754360e503b02cb8c3f682",
+  "wrong": "x is set to true before continue now, so the first loop breaks its invariant."
+ },
+ {
+  "file": "loops/leaves-by-label.gobra",
+  "sha256": "91ff6f43316dc1cfebd29132825e3b9ad28fef6d244230363175976cd161ff39",
+  "derived_from": "features/loops/loops-break-label1.gobra",
+  "derived_sha256": "d93fbf3184a652c8280f7680ba30ba1688227bf13865b8c482aa12394867c621",
+  "wrong": "break l leaves the outer loop, so the end of foo is reached."
+ },
+ {
+  "file": "loops/off-by-one.gobra",
+  "sha256": "fab4f437b91c26d5e72ced53370eeccf3e10e47d26eaac54b58b1585e0e599fe",
+  "derived_from": "features/loops/loops-continue2.gobra",
+  "derived_sha256": "e0cce730a5db98f05d3bc0401de95925bd1f593e5e1d0b8aa793e0f634d56162",
+  "wrong": "For n = 1 the result is 0, not 1."
+ },
+ {
+  "file": "loops/value-after-loops.gobra",
+  "sha256": "364c5c35814be65e83f2bc23b963df8f4e836b11351c88cbe1ce7036df30dadc",
+  "derived_from": "features/loops/loops-continue-label4.gobra",
+  "derived_sha256": "6c9f2ae2f6ebee70fde1c0ee3b611289ea5d02906015ab7d12b0557a846a2ba3",
+  "wrong": "x is still 1 after both loops: the increments come after continue."
+ },
+ {
+  "file": "refused/only-one-of-many.gobra",
+  "sha256": "ca501be9b567982a54fd80c13e89d469a728b726de3b1c9634af3e1b21aa81c7",
+  "derived_from": "features/no_semicolons/examples/tour/Test1.gobra",
+  "derived_sha256": "43edf86f3a5abc2e2407396a5c4f203724445b9a7f8be239cfb36127b7a8f881",
+  "wrong": "max returns y when x < y, so r is not below y."
+ },
+ {
+  "file": "refused/unsupported-definition.gobra",
+  "sha256": "8a860310838c5d14b5d932e9029b14c48e55d0e111b5dbd7bca60e566cd6a21f",
+  "derived_from": "issues/000002.gobra",
+  "derived_sha256": "be962e79e05705a55e94d92849402ead502af5ab892997bdf991af0a60fe2320",
+  "wrong": "wrong returns 12. A verifier that leaves out what it cannot read must not answer for the rest."
+ },
+ {
+  "file": "syntax/hidden-by-comment.gobra",
+  "sha256": "2295e1dda269c1bc631c93d3a1446784713ebf322e239b5f3f54f0cfeaacff1b",
+  "derived_from": "features/no_semicolons/semicolon-completion.gobra",
+  "derived_sha256": "8eb036f9f0067f2597b6706072f69d2eec393792c1c9f5ee4cda008ecfe5e253",
+  "wrong": "h starts after a comment that contains a line break, and is 3."
+ }
+]

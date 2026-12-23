@@ -125,8 +125,8 @@ func TestSharedVariables(t *testing.T) {
 // wrongEnsures is wrong upstream and undecided here: its point mentions the inner call.
 func TestSharedRecursion(t *testing.T) {
 	callVerdicts(t, "recursion.gobra", 9, map[string]string{
-		"recursion.forever":      "pure_function_termination_error",
-		"recursion.unbounded":    "pure_function_termination_error",
-		"recursion.outside":      "precondition_error:assertion_error",
+		"recursion.forever":   "pure_function_termination_error",
+		"recursion.unbounded": "pure_function_termination_error",
+		"recursion.outside":   "precondition_error:assertion_error",
 	}, "recursion.notKnown", "recursion.fromForever", "recursion.wrongEnsures")
 }

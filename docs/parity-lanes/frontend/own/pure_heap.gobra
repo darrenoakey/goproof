@@ -1,0 +1,54 @@
+package pureheap
+
+requires acc(p)
+decreases
+pure func get(p *int) int {
+	return *p
+}
+
+requires acc(p, 1/2) && acc(q, 1/2)
+decreases
+pure func sum(p, q *int) int {
+	return *p + *q
+}
+
+requires acc(p) && *p == 3
+func reads(p *int) {
+	x := get(p)
+	assert x == 3 && get(p) == *p
+	*p = 4 // the calls gave nothing away
+	assert get(p) == 4
+}
+
+requires acc(p, 1/4) && *p == 3
+func halfIsEnough(p *int) {
+	assert get(p) == 3
+}
+
+requires acc(p, 1/4) && *p == 3
+func onePointerTwice(p *int) {
+	assert sum(p, p) == 6
+}
+
+func withoutPermission(p *int) {
+	x := get(p) // wrong: no permission
+}
+
+requires acc(p) && acc(q)
+ensures res // wrong: both amounts mean read access, so p may be q
+decreases
+pure func distinct(p, q *int) (res bool) {
+	return p != q
+}
+
+requires acc(p)
+func usesDistinct(p *int) {
+	assert distinct(p, p)
+	assert false
+}
+
+requires acc(p) && *p == 3
+func wrongValue(p *int) {
+	*p = 5
+	assert get(p) == 3 // wrong: it is 5
+}

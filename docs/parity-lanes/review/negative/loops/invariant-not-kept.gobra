@@ -1,0 +1,20 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package pkg
+
+func foo() {
+	var x = false
+	//:: ExpectedOutput(invariant_preservation_error:assertion_error)
+	invariant (false == x)
+	for i := 1; i < 10; i++ {
+		x = true
+		continue
+	}
+	invariant x == false
+	for i := 1; i < 10; i++ {
+		continue
+		x = true
+	}
+	assert x == false
+}

@@ -1,0 +1,134 @@
+package calls
+
+type Num int
+
+requires a >= 0
+ensures r == a + 1
+func next(a int) (r int) {
+	return a + 1
+}
+
+decreases
+ensures r > a
+func abstract(a int) (r int)
+
+decreases
+pure func double(x int) int {
+	return x + x
+}
+
+requires x > 0
+decreases
+pure func positive(x int) int {
+	return x
+}
+
+ensures res == double(int(n))
+func (n Num) twice(k int) (res int) {
+	return int(n) + int(n)
+}
+
+func good() {
+	x := next(1)
+	assert x == 2
+	next(x)
+	assert x == 2
+	y := abstract(x)
+	assert y > 2
+	assert double(3) == 6
+	assert positive(y) == y
+	var n Num = 4
+	z := n.twice(0)
+	assert z == 8
+}
+
+func badArgument(k int) {
+	next(k) // wrong: k may be negative
+}
+
+func badPureArgument(k int) {
+	assert positive(k) == k // wrong: k may not be positive
+}
+
+func onlyTheContract() {
+	y := abstract(1)
+	assert y == 2 // wrong: the contract says more than 1
+}
+
+decreases n
+func down(n int) {
+	if n > 0 {
+		down(n - 1)
+	}
+}
+
+decreases n
+func same(n int) {
+	if n > 0 {
+		same(n) // wrong: n is not smaller
+	}
+}
+
+decreases
+func mayNotEnd() {
+	good() // wrong: good does not promise to end
+}
+
+ensures r == 1
+func badContract() (r int) {
+	return 2
+}
+
+func trustsBadContract() {
+	r := badContract()
+	assert r == 1
+}
+
+requires a > 0
+ensures r > a
+func bigger(a int) (r int) {
+	return a + a
+}
+
+func inARow() {
+	x := bigger(1)
+	y := bigger(x)
+	assert y > 2
+}
+
+decreases n
+func one(n int) {
+	if n > 0 {
+		two(n-1, n)
+	}
+}
+
+decreases a, b
+func two(a, b int) {
+	if a > 0 {
+		one(a - 1)
+	}
+}
+
+decreases n
+func three(n int) {
+	if n > 0 {
+		four(n, 0) // wrong: what both measures have is equal
+	}
+}
+
+decreases a, b
+func four(a, b int) {
+	if a > 0 {
+		three(a - 1)
+	}
+}
+
+requires positive(a) < 10 // wrong: a may not be positive
+func meaningless(a int) {
+}
+
+requires k < 5
+func callsMeaningless(k int) {
+	meaningless(k)
+}

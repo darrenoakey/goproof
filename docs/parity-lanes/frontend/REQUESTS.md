@@ -167,3 +167,7 @@ an array, nothing for what is behind a pointer or in a slice or map. In `set`:
 
 An assignment to a part has the lowering keys `assign:index:slice`,
 `assign:sel:pointer`, `assign:un:*:pointer` and so on, in `feLowering.Stmts`.
+
+## 4. Integrator: a point whose failure decides nothing
+
+Done in another form: `r.incomplete` (`994a223`).

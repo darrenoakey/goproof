@@ -1,0 +1,205 @@
+{
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "rows": [
+  {
+   "file": "features/arrays/array-literal-fail11.gobra",
+   "sha256": "30fc454a6411f69f7d092b608cedf034bf7559e9d4c6b3ab225363142e2ddf7a",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/arrays/array-literal-fail4.gobra",
+   "sha256": "246686f5f8474c7165a97b859b6361066dbf13b08b3629f8cd32e52e6d67224c",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/assign-such-that/multi-rejected.gobra",
+   "sha256": "30bb1a04a71a419064d8943864c8c05e4006e2abb8178892a54014712dafbddf",
+   "group": "decided",
+   "parser_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/hyper_properties/rel-fail03.gobra",
+   "sha256": "428546f00ca70c5e75646587736fae64e25ab67968d303c0a6548c878f0b3886",
+   "group": "decided",
+   "parser_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/import/import-fail1.gobra",
+   "sha256": "0bd4ea047f563a45394f9964b5567443ba1d6909c20cba540a8904bfe257aeed",
+   "group": "open",
+   "parser_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/import/import-fail3.gobra",
+   "sha256": "2a321ad5f35a3d2e786fd6b7f90fd9a80e2188831c05218541cdc14832655eb9",
+   "group": "open",
+   "parser_error_lines": [
+    11
+   ]
+  },
+  {
+   "file": "features/import/parse_error/parse_error.gobra",
+   "sha256": "2eea972a762e512c376c3465282e0afacd2f415d7cf088b1fe1e93b3b72ee237",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail2.gobra",
+   "sha256": "8f3cee2b3dc916e33c76664eda03b00ac7c626c9d653c79d208cd69e5fb46388",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail3.gobra",
+   "sha256": "1cf8c38e58b41f2ccfe4b3fbb2196a221efb4bb8b5279bbaad96da1030d8a7cc",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail4.gobra",
+   "sha256": "118d84bb55d50854b6b671c30e4554e179055b307e0c9a7215abe4dde3ba37b6",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/integers/int-lit-bases-fail5.gobra",
+   "sha256": "d9e961c1b68a7c7b1a8f9d53e4d0260115a06bae30e2fed9c6b18847b37cc257",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "features/quantifiers/exists-fail1.gobra",
+   "sha256": "24db4652253e81b645953bedec9f7dbac1fc32afa7915d9a38fe6fe176c18d96",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/exists-fail3.gobra",
+   "sha256": "9ee01dfcb01183c67d7e0fbb6b86d9a665750b0d6420d15c6abe067a72ee39f5",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail1.gobra",
+   "sha256": "24a4d883a0801b2cae5cf80f16726339cc282c6a6875e40448d50536b7750da7",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail2.gobra",
+   "sha256": "d5b0ce39a1ef4d2a9c7b45a6f0d592a0961935632e5b7f14a63d3f7d1f9260d3",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail4.gobra",
+   "sha256": "b83de8b0d5f59aee34ddec73ca95f1fcf0b9b4a16e4b072aa89c57dfa2589408",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/forall-fail5.gobra",
+   "sha256": "3bce82fb5c5af66e7614764d89001224d4b01048c680355388699a274ec66ec4",
+   "group": "decided",
+   "parser_error_lines": [
+    7
+   ]
+  },
+  {
+   "file": "features/quantifiers/quantperms-fail2.gobra",
+   "sha256": "d2bbfc5459724383e60235619ac5e3ea1c105379f96de47fa19a20347df73a17",
+   "group": "decided",
+   "parser_error_lines": [
+    12
+   ]
+  },
+  {
+   "file": "features/quantifiers/quantperms-fail3.gobra",
+   "sha256": "24fe19bcb45cefd1d8e2146a47bcebc10357dfd7ef052a3edd37b5dd9c4ef8c6",
+   "group": "decided",
+   "parser_error_lines": [
+    13
+   ]
+  },
+  {
+   "file": "features/sequences/seq-slice-fail5.gobra",
+   "sha256": "e90cd2b537507d456bc65f845015c11e97816efdba81b50640b2fbf858999cd6",
+   "group": "decided",
+   "parser_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/sequences/seq-slice-fail6.gobra",
+   "sha256": "1a3a84cd59b61e1630ff12be1514db9a541915e9b4d59652c4becfc5e4e5bf77",
+   "group": "decided",
+   "parser_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/sequences/seq-update-fail7.gobra",
+   "sha256": "3399a7e6fed7cb1fdb18eb22953540d2351ced56787adf14120bd2de38979eaf",
+   "group": "decided",
+   "parser_error_lines": [
+    9
+   ]
+  },
+  {
+   "file": "features/slices/slice-type-fail3.gobra",
+   "sha256": "2c9440124230cc9b950da3d4c0e24b468b00344ac7fb6765fd66116811f1a0aa",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  },
+  {
+   "file": "issues/000034-1.gobra",
+   "sha256": "b8e9bbb015385aa546df0ad3d8e40abd78700dc9ad9ee1591d6cb167f4887072",
+   "group": "decided",
+   "parser_error_lines": [
+    41
+   ]
+  },
+  {
+   "file": "issues/000034-2.gobra",
+   "sha256": "43b15109e17a64e9c100a2e5336aaf5efffe6a6d1317ecb1cc784856855de3c8",
+   "group": "decided",
+   "parser_error_lines": [
+    8
+   ]
+  }
+ ]
+}

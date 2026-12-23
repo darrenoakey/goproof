@@ -1,0 +1,12 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package bar3
+
+//:: ExpectedOutput(postcondition_error:assertion_error)
+ensures res == 1
+func bar() (res int) {
+    return 0
+}
+
+func unusedFunc() { }

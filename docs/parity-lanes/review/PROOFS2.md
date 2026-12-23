@@ -21,6 +21,7 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P10 | low | solver: a `match` without a default in an axiom of a domain | open |
 | P11 | parity, not confirmed | solver: native can prove facts about ranks that Gobra's triggers do not reach | note only |
 | P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
+| P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -292,3 +293,33 @@ much. *Fix:* a mark on `Function`, and a status or reason such as "contract only
 ## Unread at the end of this queue
 
 The parts of the solver and of the packages named above. All tests. No test file was added.
+
+## 5. Front end, `d507413..95c904b`
+
+Read: the differences of `raw_fe_call.go`, `raw_fe_expr.go`, `raw_fe_ghost.go`, `raw_fe_lower.go`, `raw_fe_shared.go`, `raw_fe_walk.go` and `raw_fe_load.go`, with the
+functions around them. Not read: `raw_fe_lex.go`, `raw_fe_parse.go`, the change in `closure` about results or operands (all three decide what
+parses, not what is proved), the tests, and the handlers of the abstraction lane that `Through`, `Several`, `Convert` and `assert type` call.
+
+- *A place of another type.* Arguments and receivers (`bound`), several results (`callStatement`), returns and one variable (`convertStatement`), several values
+  (`severalStatement`) and places in memory (`assignPlace`) all ask `fits` or `feSameForm`, and then `converted`, which converts or stops. The initial
+  value of a shared variable, an operator such as `+=`, and the body of a pure function refuse another form. A comparison with an interface on
+  either side goes to the lane of interfaces, for `==`, `!=`, `===` and `!==`.
+- *Evaluated once, in order.* `assignPlace` evaluates the value once, before the place, as before, and gives it on as `$converted`. No source has that
+  name, its type is recorded, and `within` drops it afterwards. `severalStatement` calls the rule once, uses the state that it returns, and only
+  then assigns, from left to right.
+- *Interfaces.* `reaches` takes a call through an interface to lead to every declared method of that name, in all packages, since they share `methods`. That
+  is more than can run, never less: an embedded method is found under the type that declares it. `ends` stops if one of them leads back, and otherwise asks for the
+  measure of the interface's method; that the implementations keep it is for their proofs. `bound` refuses such a call while nobody registers `Through`,
+  and a pure method of an interface is refused. The dependencies are the duty of `Through`; I did not read one.
+- *`x.(T)`* has no meaning of its own here. Without a handler under `assert type` it stops the run, so it cannot succeed for nothing. `x.(type)` outside a switch is refused.
+- *`reveal f(x).y`.* The parser puts the form around the call and leaves the selection outside, as `REVEAL primaryExpr arguments` in `GobraParser.g4:417` does. The operand
+  is then evaluated like any other: `called` finds the call behind the form, and `pureCall` records `requires` and the dependency. Two calls in the chain
+  are refused, unless the last one ends it, which is then the one revealed.
+- *Shared names.* Only names that the walk still finds are asked for. A construct that the walk does not know is refused by `everyNodeTyped`. A type of another package is ghost if its declaration is.
+
+### P13. `v, ok := e`
+
+`fromCall` in `raw_flow_rewrite.go` refuses several variables with one value that is not a call, and the rewriting runs first. So `v, ok := m[k]` and
+`v, ok := i.(T)` stay undecided. When the flow lane lets them through, it must still lift calls out of the operands.
+
+**CLEARED at `95c904b`**, for the files named above.

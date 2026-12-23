@@ -1,0 +1,13 @@
+// Any copyright is dedicated to the Public Domain.
+// http://creativecommons.org/publicdomain/zero/1.0/
+
+package main
+
+// ##(-I ./)
+import b "bar"
+
+func foo() {
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert(b.Answer == 41)
+  assert b.DoesDeclOrderMatter && b.BoolExprConst
+}

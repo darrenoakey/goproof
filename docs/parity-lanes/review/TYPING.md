@@ -1,0 +1,520 @@
+# Review of the typing rules
+
+By lane/review-typing. Everything here is read from source: nothing was compiled or
+run, and no verdict of upstream was measured. `F/` is `internal/nativegobra/front/`,
+`I/` is `upstream/gobra-d2c5af5/src/main/scala/viper/gobra/frontend/info/implementation/`,
+`R/` is `upstream/gobra-d2c5af5/src/test/resources/regressions/`.
+
+Written so far: literals, arithmetic, constants, Go's own types, collections, predicates,
+interfaces and channels. **Not finished**, see "Not read".
+
+## What was read, at which commit
+
+| Lane | Commit | Read |
+|---|---|---|
+| frontend | `717a940` (contains `19f877c`) | `raw_fe_arith.go`, `raw_fe_constant.go`, `raw_fe_types.go`, `raw_fe_registry.go`, `raw_fe_walk.go`; most of `raw_fe_check.go`; the fixes for F27 to F30 |
+| types | `ac97bc7` | `raw_ty_type.go`, `raw_ty_expr.go`, `raw_ty_lit.go` (all three unchanged since `25a8ee9`, by `git diff`), `raw_ty_struct.go` |
+| collections | `7565b8d` | `raw_coll_types.go`, `raw_coll_typing.go`, complete |
+| abstraction | `1d663c5` | `raw_abs_typing.go`, `raw_abs_interface.go`, `raw_abs_channel.go`, complete |
+
+The fixes were read later, at the commits named in "Second reading of the fixes".
+
+### Not read
+
+- The other `raw_abs_*` files: closures, state, fold, proofs.
+- `raw_fe_stmt.go`, `raw_fe_control.go`, `raw_fe_parse.go`, `raw_th_*`, `raw_flow_*`, and
+  `raw_fe_ghost.go` beyond `separate`, `plainNames` and `holds`.
+- Upstream: `MiscTyping`, and the parts for closures and `match`.
+
+## May it be merged, from the typing side
+
+State of types `9798456`, frontend `faea06e`, collections `23f502f`, abstraction `1d663c5`.
+
+- **lane/types at `9798456`, with `raw_ty_acc.go`: yes**, as code that decides nothing yet. No crash or compile error found by reading,
+  and no typing key or top-level name twice when these files join phase2 `d937f26`. Before a verdict counts: T40 for methods, T18, T12, T46.
+- **lane/frontend, the files read: yes.** T30 and T36 are closed. Before a `parser_error` counts: T47 and T48.
+- **lane/collections, the two files: yes.** Before a verdict counts: T44, a type error on correct programs. It is in phase2 already (`bcf7d5c`).
+- **lane/abstraction, the three files: yes.** The lane reports T29 fixed in `bee523e`; that fix has not been read here in full.
+
+## Second reading of the fixes
+
+This section holds where it differs from the findings below. Read: types `6ef123d`, frontend `c108717`
+(typing in `efdcc0e`; `f1008da` adds only a refusal), collections `c3db1fd`.
+
+**Closed.** types: T1, T2, T5, T13, T20. frontend: T3, T7, T8, T11, T14 to T17 (T8, T14 and parts of T16 by refusal).
+collections: T21 except string keys, T23 for Go maps, T24, T26, T28.
+
+**lane/types must not be merged at `6ef123d`.** New:
+- **T37. Blocker: `a[0]` on an array crashes.** `tyArrayLen` (`raw_ty_expr.go:76-85`) gives nil for an array itself, only a
+  pointer still has a length. `tyIndex` (`:115-117`) then runs `v.Cmp(nil)`. In `tySlice` the length is nil too, so
+  `a[0:9]` of a `[3]int` has no error.
+- **T38. High, coverage: `&` is refused in every contract and assertion.** `tyAddress` refuses if `c.within[x]`, and contracts are
+  ghost code. A text search finds 147 upstream files with an `&` there, such as `acc(&x.f)`. Upstream asks only whether the *location* is ghost
+  (`ExprTyping.scala:834-836`). `feSeparation.location` (`raw_fe_ghost.go:351`) answers that. For `new` the test is right.
+- **T39. High (b): map keys in function bodies and signatures are not checked.** `tyResolve` runs once, before functions are typed.
+  `R/features/maps/maps-fail1.gobra:15` and `maps-fail3.gobra:17` lose their error. The other annotated lines on map keys keep one, from
+  `make` (`maps-fail1:17`) and from ghost separation (`maps-fail3:22,27`). Run it from `Bodies` as well, or check in the
+  handler when the key is known.
+- **T40. Medium (a): false duplicates.** `tyTwiceWalk` counts at all depths. `union` keeps only the shallower member of each embedded
+  type, so a hidden one never counts. `S{A; B}`, `A{C; x}`, `B{D}`, `C{x}`, `D{x}` is legal Go and accepted upstream: `C.x` is
+  hidden by `A.x`, so only `D.x` is left at depth 2. Here both count and `x` is reported. (An earlier version of this entry embedded one
+  type `C` in both `A` and `B`. That is a duplicate upstream as well, of the name `C`.)
+
+Still open there: T4 only through T37; T10 also reports at the selection, where upstream finds a member; T12 for pointers to a named array,
+bounds of a named type, `len(m[k])` and `[]uint8(..)`; T18, T19, T22; embedded interfaces (T29).
+
+**collections at `c3db1fd`**: T25 is **not** fixed. `feSingle` does not reduce a name; it needs `feUnder(feSingle(idx))` in both index
+handlers, and the same for a sequence key of a named type (T27). String keys (T21) and the rest of T27 are open. New:
+- **T41. (a, b) Medium.** `x elem d` for a *dictionary* now compares with the key. Upstream takes the first case, `t.elem`, the value type
+  (`GhostExprTyping.scala:169`); only a Go map uses the key.
+- **T42. Low.** `x # o` with an option returns `feInvalid` without a report.
+- **T43. High, coverage, once merged with `efdcc0e`.** The new check of nested literals calls the `lit:` rules with a literal whose `Type` is
+  nil. `collLit` and `collDictLit` refuse that, so `seq[seq[int]]{{1}}` refuses the file (`seq-literal-simple2`, `set-literal-fail8`,
+  `multiset-literal-fail13`). Use `c.typeOf(l)`, as lane/types does.
+
+## Third reading
+
+This section holds where it differs from the two before it. Read: types `9798456`, collections `23f502f`, frontend `faea06e`.
+
+**Closed.** types: T4, T37, T38, T39. collections: T21, T25, T41, T42, T43, and T27 except as below. frontend: T30, T36.
+
+**T40 is closed for fields and open for methods. (a) Medium.** `tyTwice` returns as the methods of an embedded type only what *it* embeds.
+Its own methods are added one level up, by `methods.init(promoted)`, after the deeper sets have been united. So a method that
+hides a deeper one comes too late:
+
+    type S struct { A; B }
+    type A struct { C }     func (A) m() {}
+    type B struct { D }
+    type C struct{}         func (C) m() {}
+    type D struct{}         func (D) m() {}
+
+Legal Go. Upstream unites `A`'s methods with those promoted into `A` before it promotes them (`MemberResolution.scala:251`,
+`cont(et) union go(..)(et)`), so `C.m` is gone and `m` has one member of depth 2. Native reports `m` twice. A model of both algorithms gives
+the same. Fix: for each embedded field, unite the methods of its named type at rank 0 with `pm`, then unite the result into `promotedM`
+at 1, and drop `methods.init(promoted)`.
+
+**T44. (a) High. `set(x)`, `mset(x)` and `dict(x)` reject a named type.** collections, `collConversion`. The fix for T27 took the name away
+from all four conversions. Only `seq(x)` looks at the type itself (`GhostExprTyping.scala:207`); the other three use `underlyingType`
+(`:226`, `:230`, `:242`). With `type T seq[int]` and `x T`, `set(x)` is an error only here. My T27 named only `seq(a)` and `get(o)`. Fix: `feUnder(arg)` for `set` and
+`mset`, `feUnder(feSingle(arg))` for `dict`.
+
+**T45. (b) Low.** types, `raw_ty_acc.go`, `tyAccessKind`: a ghost slice is accepted in `acc`. Upstream has `SliceT` only
+(`GhostExprTyping.scala:103`), and `GhostSliceT` is another type. The rest of the `acc` rule agrees.
+
+**T46. (a) Low.** types, since T39. A bad map key is now reported after the functions, but the variable keeps its map type. Upstream
+gives such a variable no type and is silent about its uses (`IdTyping.scala:72-74`). After `var m map[map[int]int]string`, the line `m[0] = "a"` has an error only here.
+
+Also still open there: T10 at the selection, T12, T18, T19, T22.
+
+### Syntax errors
+
+Asked: is there text that upstream's grammar accepts and native rejects with an error? Read: the lexer, `raw_fe_parse.go`, `raw_fe_stmt.go`,
+`raw_fe_expr.go` at `faea06e`, against `GobraLexer.g4`, `GoLexer.g4`, `GobraParser.g4`, `GoParser.g4`, `Parser.scala` and `ParseTreeTranslator.scala`. The keyword tables are equal,
+also in which keywords end a line.
+
+`reject` is called in about a dozen places, and each was compared with the rules that can stand there. **Three can be reached by text that upstream reads.** All
+are contrived, and no upstream file has them:
+
+- **T47. (a) Low.** `func()(f())`, a conversion to a function type. The parser takes the second parentheses for results, reads `f` as a name, and rejects at `)`:
+  "expected a type". The grammar has the conversion (`GoParser.g4`, `conversion`). Go itself reads results here. Refuse inside the results of a function type in an expression.
+- **T48. (a) Low.** The receiver of a method in an implementation proof, `(x int) m()`. `late` applies the rule of `visitReceiver`, but upstream uses
+  `visitNonLocalReceiver`, which takes any type name. Upstream may report a `type_error` instead. Set `late` only for functions and predicates.
+- **T49. (a) Low.** `{ const x }` on one line. `constants` does not stop at `}`, so `typ` rejects. The grammar allows a constant without a value.
+
+**T50. (c) Low.** `numbers` runs over the whole file before the parser. In a file with two syntax errors it reports a number on a later line, not the first error.
+
+**What native cannot read but does not reject.** All of this ends in a refusal, as it should, and must stay out of `reject`:
+
+- `T{..}` with a plain name in the head of `if`, `for`, `switch`, `match` or `package`, as in `if p == T{1} {`. Go forbids it. Upstream reads it: `Parser.scala:717`
+  parses again in full LL mode for exactly this. `doubt` covers it.
+- `critical f(x) (..)`, where `doubt` covers it too.
+- `reveal f(x).y` and `reveal f(x)[i]`. **Worth reading properly**, as real specifications can have it.
+- A statement that starts with the contract of a function literal; a function literal with a contract or a name, but no body.
+- `for range (x) with i {`; an empty assertion before `;`; `x + = 1`, which is two tokens upstream.
+- In the lexer: a line break in a string in double quotes; `"\'"` and `'\"'`; `0x1..3`, where Go's scanner wants an exponent; a lone carriage return.
+
+**The other way round.** Not asked and not complete: the parser reads some text that upstream rejects, such as `invariant` after `decreases`, `x.(type)` outside a
+`switch`, several `;` in a row, and `fallthrough`. The checker then has to refuse it, or a file with a `parser_error` could get another verdict.
+
+Whether the reported *line* is upstream's was compared only for the shape of the 25 annotated files, not traced.
+
+## Fourth reading
+
+This section holds where it differs from those before it.
+
+### Part 1: the parser, frontend `95c904b`
+
+Read: the whole change to `raw_fe_parse.go`, `raw_fe_lex.go` and `raw_fe_expr.go` since `faea06e`; `raw_fe_stmt.go` did not change. Not read: `flowLoad`
+in `raw_flow_imports.go`, which now loads every package and collects the syntax errors of several files.
+
+| Finding | State |
+|---|---|
+| T47, `func()(f())` | closed as written: `closure` sets `doubt` while it reads the signature, so the file is refused. Another way in is open, T51 |
+| T48, `(x int) m()` in a proof | closed: `late` is put back after the receiver of a proof method, and one from an earlier member is kept |
+| T49, `{ const x }` | closed: `constants` stops at `}` |
+| T50, the first of two errors | closed. The error at a number is held back and used only if the parser stops at or after it, or not at all. Upstream keeps the first error of its first pass too (`Parser.scala:704-710`) |
+
+`reveal f(x).y`, `reveal f(x)[i]` and slices of them are now read. The call that is revealed is the only one in the chain. With a second call, as in
+`reveal f(x).g(y).z`, the file is refused, and `reveal f(x).g(y)` reveals the last call, as the greedy rule upstream does.
+
+**Does the change reject a file that upstream accepts? None of the upstream files, as far as a text search can tell:** no number is followed by a name or
+number outside the annotated files, and no file has the forms of T47, T48, T49 or T51. The change itself adds no new `reject`. In general there is one case left:
+
+- **T51. (a) Low. T47 through another type.** `[]func()(f())`, `map[int]func()(f())` and `chan func()(f())` in an expression. `operand` goes to
+  `typ`, whose `func` case reads the signature without `doubt`, takes `(f())` for results and rejects at `)`. The grammar has the conversion (`GoParser.g4`,
+  `conversion`, `nonNamedType`). Go itself reads results there. Fix: set `doubt` in the `func` case of `typ` as in `closure`, or around the call of `p.typ()` at the end of `operand`.
+
+**Part 1: CLEARED at `95c904b`** (T47 to T50 closed as reported; T51 is low, contrived and in no upstream file).
+
+## The limit on promoted members
+
+Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the
+union of both sets. **Upstream does not.** There are two separate sets: `structMemberSet` has
+fields and embedded fields (`I/resolution/MemberResolution.scala:64-68`), and
+`addressableMethodSet` and `nonAddressableMethodSet` have methods and predicates (`:272-291`).
+`tryDotLookup` (`:346-373`) asks for a method first, at any depth, and looks for a field only
+if both method sets have none. The struct check reports duplicates inside each set, never
+between them (`I/typing/TypeTyping.scala:119`).
+
+    type A struct { B; m int }
+    type B struct { C }
+    type C struct { x int }
+    func (c C) m() int { return 1 }
+    type S struct { A }        // s.m: field at depth 1, method at depth 3
+
+Go takes the field. Upstream takes the method, whatever the depths, and reports no duplicate.
+
+- At `54212bb` the core asks for a method first too, so once T2 is fixed native and upstream
+  choose the same member, also at equal depths. The limit was no difference.
+- At `ac97bc7` `tyMember` refuses such a file. That is sound but costs a verdict for no reason,
+  and its comment ("union is over fields and methods together") is wrong. **Remove the
+  refusal.** While T2 is open it is never reached.
+- What does differ is two *methods* of one name at one depth: T10.
+
+## Findings
+
+(a) type error on what upstream accepts, (b) upstream's error is missed, (c) wrong line,
+(d) guessed instead of refused. Severity: *blocker* stops the build or crashes, *high* gives a
+wrong verdict on plausible code, *medium* needs an unusual program, *low* a contrived one.
+All are open unless marked.
+
+### Blockers
+
+**T1. Does not compile.** types, `F/raw_ty_expr.go:218,223,228`. `lc, _ = feConstInt(..)`, but
+`feConstInt` returns one value (`F/raw_fe_constant.go:151`). Also found by the review lane.
+
+**T4. Crash on a call without exactly one result.** types, `F/raw_ty_expr.go:109` (index), `:192`
+(slice), `:301` (len), `:331` (cap), `:428` (`*x`). `feSingle` of a tuple is nil, `feUnder(nil)` is nil,
+and `u.Kind` panics; `guarded` passes on every panic that is not a `feStop`.
+Input: `func g() (int, int)`, then `x := g()[0]` or `len(g())`. Upstream: `type_error`
+(`I/typing/ExprTyping.scala:427`, `:594`, `:457`, `:605`, `:52`).
+Review found the first three; `cap` and `*x` are the same.
+
+### High
+
+**T2. (a) No promoted method is ever found.** types, `F/raw_ty_struct.go:365-373`. `method` takes
+`feUnder` of the embedded type, which removes the name, and then demands `Kind == "named"`. It
+returns nil for every type, so the hook always answers "none", and `tySelection` reports
+"got unknown identifier" at `:231`. Input: `R/issues/000042-2.gobra:47`, `x.IncPath()` with
+`IncPath` on `*Base` and `Base` embedded. Upstream expects the file to verify; native, as far as I
+can follow it, reports a type error on line 47. Upstream: `MemberResolution.scala:241-291`.
+Fix: take off one pointer, then compare the type itself, without `feUnder`.
+Two more cases then still give the false error, and should at least be refused: a method of an
+embedded *interface*, and a promoted *predicate* (`absSelect` asks only for the type's own).
+
+**T3. (b) The inside of a nested literal is not checked.** frontend, `F/raw_fe_walk.go:394-401`.
+A literal without a type gets the element type recorded, and only its operands are typed. No `lit:` rule
+runs for it, and the rule of the outer literal sees the recorded type, which always fits.
+Input: `x := [][2]int{{1, 2, 3}}`, or `[]T{{true}}` with `T struct{ f int }`. Upstream recurses:
+`I/property/Assignability.scala:175` and `:178-277`, error at the outer literal. A program with such
+an error passes as well typed.
+
+**T5. (b, d) A selection on a value that is no struct loses its error.** types,
+`F/raw_ty_struct.go:223-227`. It returns `feUnknown` and says that the dispatcher then refuses.
+It does not: `selection` returns the answer as it is (`F/raw_fe_walk.go:567-568`), and `guarded` refuses
+only nil. The core's own error and its refusal for `adt` and `domain` (`:575-582`) are now
+dead code. If the file has no other error, `unexplained` refuses it. If it has one, the
+file is decided with an incomplete list. Input:
+
+    func f() {
+        x := 5
+        y := x.g          // upstream: type_error, IdTyping.scala:23
+        var b bool = 1    // the only line native reports
+    }
+
+Fix: report at the name for the kinds that have no members, and refuse the others.
+The review lane's version, that every *method* ends here, is **closed**: methods are asked for first.
+
+**T7 (F31). (a, b) `var x = 5` has type `integer` upstream, `int` here.** frontend,
+`F/raw_fe_walk.go:1086-1093`, `want := feInt`. Upstream gives no context (`ExprTyping.scala:972`), so the
+literal and then `x` stay untyped. Confirmed. `var x = 5; var y int8 = x` and
+`var x = 9223372036854775808` are errors only here; `var x = 5; y := x & 1` is an error only
+upstream (`:535`). `x := 5` is `int` in both (`:943-950`). Fix: `var want *feType`.
+
+### Medium
+
+**T6. (a, b) Pointers made in ghost code are actual pointers.** types, `F/raw_ty_expr.go:355` (`new`)
+and `:453` (`&x`). Upstream: `GhostPointerT` for `new` in ghost code and for `&` of a ghost location
+(`ExprTyping.scala:863`, `:836`). Input: a ghost function with result `x *int` and body `x = new(int)`,
+an error upstream (`R/features/ghost_pointer/pointer-creation-fail01.gobra:14`), accepted here;
+`ghost var p gpointer[int] = new(int)` is the reverse. Nobody in this tree registers `type:gpointer`, so files that write
+it are refused, but the first input needs no such type. Refuse both in ghost code until modelled.
+
+**T8. (a) A ghost struct loses its embedded fields.** frontend, `F/raw_fe_walk.go:174-198`. The core adds
+fields per name, so an embedded one adds nothing. It used to refuse that; now the refusal is
+off because `type:struct` is registered, but nobody registers `type:ghost struct`. Input: `ghost type G ghost struct { T1 }`,
+then `g.T1` or a literal `G{T1{1}}`: false errors. Upstream: `TypeTyping.scala:222-241`. Duplicate
+members of a ghost struct are missed for the same reason.
+
+**T9. (b) Type rules run before later types are known.** types, `F/raw_ty_type.go:118` and
+`F/raw_ty_struct.go:97`, called while `collect` fills `Decl.Under` in source order
+(`F/raw_fe_check.go:357-371`). For a name declared further down, `feUnder` is `feInvalid`, which counts as
+comparable and as no struct. Input: `type M map[K]int` above `type K []int`; upstream reports the map
+(`TypeTyping.scala:58`), native nothing. The same for a duplicate member through an embedded
+type declared later. Fix: run these checks in `Resolve`.
+
+**T10. (b, c) Duplicate members are missed.** types, `F/raw_ty_struct.go:97-188`. Upstream also reports
+duplicates of `addressableMethodSet` at the struct (`TypeTyping.scala:119`), and `union` never drops a
+duplicate again (`I/resolution/AdvancedMemberSet.scala:39`). So
+- two embedded types with one method name are an error at the struct even if nobody calls it;
+  native has none there, and at a call an unknown name on another line;
+- two embedded types with one *field* name are an error even if the struct has a field of that name
+  itself. `tyRanks` starts counting again at the smaller depth and accepts it, as Go does.
+
+**T11. (a) `shared` misses pointers.** frontend, `F/raw_fe_walk.go:594,596`. `feUnder(c.typeOf(x.X))` without `feSingle`:
+for a map element the kind is `single`, so `&m[k].f` with `map[int]*T` and `&m[k][0]` with `map[int][]int`
+are errors here only. The same function does not see an embedded *pointer* on the way to a promoted
+field: `&x.f` with `f` from an embedded `*Base` is shared upstream (`I/property/Addressability.scala:74`, `:120-125`).
+
+**T12. (b) Rules that look through a name where upstream does not.** types. Upstream matches the
+exact type in these places, so legal Go is a `type_error` there and accepted here:
+
+| Input | Native | Upstream |
+|---|---|---|
+| `type A [3]int; var p *A`: `p[0]`, `p[:]`, `len(p)`, `cap(p)` | `raw_ty_expr.go:109,197,302,332` | `ExprTyping.scala:380,447,589,601` |
+| `type P *int; var p P`: `*p` | `:427-436` | `:50-52` |
+| `type T int; var i T`: `s[i:]`; also `s[m[k]:]` | `:182` | `:437-457` |
+| `m[k]` with an unnamed element type, in `len`, `cap`, `[:]` (T24) | same lines | `:436`, `:587`, `:599` |
+| `gpointer[[3]int]` in `[:]`, `len`, `cap` | same lines | `:447`, `:589`, `:601`, actual pointers only |
+| `[]uint8("abc")` and `string(b)` with `b []uint8` | `raw_fe_types.go:484` | `I/property/Convertibility.scala:30-31`: `Byte` only, a different object from `UInt8` |
+
+**T14. (b) An integer constant where a named interface is wanted.** frontend, `F/raw_fe_arith.go:66`. Upstream takes the
+default type only if the wanted type *is* an `InterfaceT` (`ExprTyping.scala:926`); a declared one is a
+`DeclaredT` and gives "not assignable" (`:739`). Input: `type I interface{}; var x I = 5`, accepted here.
+
+### Low
+
+- **T13. (b)** types, `raw_ty_expr.go:193,274`. `[3]int{1, 2, 3}[:]` is accepted. Upstream asks for
+  `addressable`, not `effAddressable`, when slicing (`ExprTyping.scala:439`). Use `c.shared`.
+- **T15. (b)** frontend, `raw_fe_arith.go:331-336`. `s++` with a string `s` gives no error. Upstream types the
+  literal 1 in the place of a string (`ExprTyping.scala:956`, `:739`).
+- **T16. Constants**, frontend, `raw_fe_constant.go`:
+  - (b) `:106`: upstream asks the other way round, constant type to value type (`MemberTyping.scala:107-108`).
+    `const a int = 1; const p perm = a` is an error only there.
+  - (b) `:242`: `>>` of a value of a named unsigned type is no constant upstream (`ConstantEvaluation.scala:130-148`);
+    neither is `integer(5)` (`:88-91`, `PIntegerGhostType` is no `PIntegerType`). Both are evaluated here.
+  - (b) `:68-70`: a constant with a declared type stays valid upstream if its value has an error
+    (`IdTyping.scala:68-70`), so later errors in its uses are reported. Here they are silent.
+  - `:248`: `uint64(8) >> 64` is 0 here and 8 upstream, whose `>>>` on a JVM long counts modulo 64
+    (`:145`). Refuse a count above 63.
+- **T17. (a, c)** frontend, `raw_fe_walk.go:334`. `[...]uint8{300}` is an error here only: a literal of implicit size gives
+  its elements no context upstream (`ExprTyping.scala:1084-1092`). For `[...]bool{1}` the error is at the element, not the literal.
+- **T18. (a)** types, `raw_ty_lit.go:190-198`. `seen[s] = true` also runs for a key that is no constant, with `s == ""`. So
+  `map[string]int{x: 1, "": 2}` is a false error. And a key that is a plain name is not evaluated
+  upstream (`Assignability.scala:332-335`): `map[int]int{A: 1, B: 2}` with equal constants is accepted there.
+- **T19. (c)** types, `raw_ty_expr.go:506,512,518`. The errors of a comparison are at the operator. Upstream has them at the start of
+  the left operand, and for `<` at the operand itself (`ExprTyping.scala:487-499`). It matters if the
+  comparison goes over several lines.
+- **T20.** types, `raw_ty_struct.go:379-394`. The needless refusal at `ac97bc7`; see "The limit on promoted members".
+- **T22. (a, b)** types, `raw_ty_type.go:138`: a map key that is a ghost struct *without* ghost fields is
+  reported, but upstream looks only for fields declared ghost (`TypeTyping.scala:123-135`, `NameResolution.scala:77-80`).
+  Frontend, `raw_fe_types.go:450-456`: a struct with an embedded `*B` is comparable here even if `B` has a slice;
+  upstream looks at the promoted fields too (`Comparability.scala:44-48`).
+
+### Collections, `raw_coll_types.go` and `raw_coll_typing.go` at `7565b8d`
+
+**T21, handed over by the review lane: closed except for two points.** Checked at `7565b8d`:
+
+| Point | State |
+|---|---|
+| `return c.refuse(..)` does not compile | closed: every place refuses and then returns `feUnknown` |
+| mixed keyed and unkeyed elements of a sequence | closed: an unkeyed element has the index of its position, as in `Assignability.scala:347-353` |
+| errors at the key or element | closed: all at the literal |
+| "key appears twice" in a dictionary | closed for integers and Booleans, **open for strings**: `collConstKey` (`:296-308`) has no string case, though its comment names it. `dict[string]int{"a": 1, "a": 2}` is an error only upstream (`Assignability.scala:336-341`) |
+| type of `xs ++ ys` | closed: the merged type, as `GhostExprTyping.scala:342-348` |
+
+The second open point is new with the fix: a key that is a plain *name* is not evaluated upstream
+(`Assignability.scala:332-335`), so `dict[int]int{A: 1, B: 2}` with equal constants is a false error (a, low; as T18).
+
+**T23. (a) High. `x elem m` for a Go map is a type error.** `:348-352`. `collOf` knows no `gomap`, so the
+handler reports "expected a ghost collection". Upstream compares `x` with the key type
+(`GhostExprTyping.scala:170`). `R/features/maps/maps-simple1.gobra:57` (`3 elem m`) and
+`R/issues/001081.gobra:45` (`b elem m`) are correct files. An ADT on the right is accepted too (`:171`).
+Fix: `feGhostComparable(left, u.Key)` for `gomap`, refuse `adt`.
+
+**T24. (a) High. Indexing what came out of a map or dictionary.** `:494-498`, `:513-517`. `m[k]` has the kind
+`single`. The walk looks through it to choose `index:seq` (`raw_fe_walk.go`, `kindOf`), but `collOf` does
+not: `feUnder` of a `single` around an unnamed type gives the `single` back. So `m[k][0]` with
+`dict[int]seq[int]`, and `d[a][b]` with `dict[int]dict[int]int`, are reported. Upstream takes them
+(`ExprTyping.scala:375`, `Single(base)`). Fix: `feSingle` first, **in the two index handlers only**. For `len`, `elem`, `++`,
+the set operators, updates and slices upstream does not look through it either, so
+there the error is right: `len(m[k])` is a `type_error` upstream if the element type has no name.
+`tyLen`, `tyCap` and `tySlice` of lane/types do look through it and accept `len(m[k])` with
+`map[int][]int` (b, medium, added to T12).
+
+**T25. (a) Medium. An index of a named type.**
+- `:499`, `xs[i]` with `type I int`: `collInt` does not reduce the name. Upstream reduces it for an index (`ExprTyping.scala:374`).
+- `:518`, `d[k]` with `type K int` and `dict[int]int`: upstream tries the reduced type as well (`:417-419`). `tyMapIndex` does.
+
+In ranges, slices and updates upstream wants the integer type itself (`GhostExprTyping.scala:195`, `:284`,
+`ExprTyping.scala:442`), and so does this file. `xs[m[k]]` has the first problem too.
+
+**T26. (a) Medium. `==` asks for more than upstream.** `:477`. The extra condition `collMerge(lt, rt) == nil` is not
+in `comparableTypes` (`Comparability.scala:18-29`). `typeMerge` has no case for `option`, so
+`o == some(5)` with `o option[int]` is an error only here: `some(5)` is `option[integer]`, which is
+assignable but does not merge. The same for `set[I]` against `set[int]` with an interface `I`. No upstream file found
+that writes it. Fix: drop the condition.
+
+**T27. Low.**
+- (a) `:383`: `x # d` for a dictionary is reported; upstream types it with the element type (`:176-181`). Refuse, as `elem` does.
+- (a) `:192`: a sequence key that is a constant of a named type is reported. Upstream asks only for a constant.
+- (a) `:613`: `len` of a dictionary needs no pure operand upstream (`ExprTyping.scala:588`).
+- (a) `:645`: `dict(x)` with `x` out of a map, `map[int]map[int]int`: `u` is the `single`; upstream has `Single(_: MapT)` (`:243`).
+- (b) `:633-639`, `:699`: `seq(a)` and `get(o)` accept a named array, slice or option; upstream looks at the type itself (`:150`, `:207-212`).
+
+**T28. Refuses every `none[T]`. High for coverage, no wrong verdict.** `:666-671`. The parser puts the type of `none[T]`
+in `Type` and leaves `Args` empty (`F/raw_fe_expr.go:264-272`). `collNone` asks for one element of `Args`, so it
+refuses every file with `none`, 11 upstream files, among them the pinned `options-fail2`. The table in the lane's
+REQUESTS.md has `Args: [T]`, which is not what the parser does. Fix: read `f.Type`. Still so at `c25bb54`.
+The lowering's `collNoneValue` should be checked for the same.
+
+**Coverage, not an error.** Nobody registers `domain(m)` and `range(m)`, so every file with them is refused.
+The typing of `acc` has no key either at this commit. Those two refusals hide T23 in `maps-simple1.gobra` and
+`001081.gobra` today; it becomes a false type error as soon as they are lifted.
+
+**Agrees**, apart from the above: the five types, literals, ranges, `elem` and `#` on `seq`, `set`, `mset`, the
+four set operators with the left type as result, conversions and their operand types, updates, slices, `len`, `none`, `some`.
+
+### Abstraction: `raw_abs_typing.go`, `raw_abs_interface.go`, `raw_abs_channel.go` at `1d663c5`
+
+No blocker, and nothing that lets a wrong program of a common kind pass.
+
+**T29. (a) Medium, hidden by T2. A type that has its method from an embedded field.** `raw_abs_interface.go:239-246`.
+`absMemberOf` gives nil for a method with a pointer receiver unless the type itself is a pointer. For a promoted method
+that is wrong twice: with an embedded `*B`, `S{b}` has the methods of `*B` in Go too; and with an embedded `B` Gobra
+accepts it, though Go does not (`MemberResolution.scala:264-270`, `receiverSet(ActualPointerT(t)).deref`). So `var i I = S{..}`
+becomes "has no member" as soon as `tyMember` finds anything. Apply the test only if the method is not promoted.
+- A struct that embeds an *interface* gets its methods upstream (`:266`) and has none here, so
+  `type S struct { I }` does not implement `I`: the same false error today. Refuse until modelled.
+- `n.fn.Recv.List[0]` crashes if the hook ever returns a method of an interface. The core expects that it may
+  (`raw_fe_walk.go`, "a method of an embedded interface").
+
+**T30. (b) Medium. Six more names are taken.** frontend, `feForeign` in `F/raw_fe_check.go:129`. Upstream puts the built-in
+predicates of channels into the root scope with the other built-in names (`I/resolution/NameResolution.scala:168-183`), so a package member called
+`IsChannel`, `SendChannel`, `RecvChannel`, `Closed`, `ClosureDebt` or `Token` is a duplicate identifier there
+(`:217-221`). `type Token struct{}` is legal Go and passes here. Add them to `feForeign`: refused, not reported. No upstream file declares one.
+
+**T31. (b, c) Low.** `raw_abs_interface.go:301-304`. Two own members with one name are reported at the `interface` line only.
+Upstream also reports each of the two names (`NameResolution.scala:252-253`, `IdTyping.scala:24`).
+
+**T32. (b) Low.** `raw_abs_channel.go:38-46`. A channel out of a map, `<-m[k]`, `m[k] <- v` and `close(m[k], ..)`, is accepted.
+Upstream wants the channel type itself (`ExprTyping.scala:471`, `StmtTyping.scala:62`); the same matter as T24.
+
+**T33. (a) Low.** `raw_abs_channel.go:158-167`. `go close(c, 1, 2, P{})` is reported as not executable. A call of a built-in function
+is executable (`Executability.scala:15-21`). Refuse it.
+
+**T34. (a) Low.** `raw_abs_typing.go`, `absSignature`: a variadic parameter of a predicate *in an interface* is reported. Upstream
+checks only declared predicates (`GhostMemberTyping.scala:22-28`).
+
+**T35. (a) Low.** `raw_abs_typing.go`, `absSelect`: `T{}.P()` with a pointer receiver is reported. A literal is effectively addressable
+upstream (`Addressability.scala:20-23`).
+
+**T36. (b) Medium. Nobody checks where a variadic parameter may stand.** frontend, `function` in `F/raw_fe_check.go:592-665` and `signature`.
+Upstream reports every variadic parameter that is not the last one (`MemberTyping.scala:25`, `:33`, `:115-118`) and any in a pure
+function or method (`GhostMemberTyping.scala:67`, `:94`). `func f(a ...int, b ...int)` and `pure func g(...int) int` pass here.
+Seen in `R/features/variadic/variadic-fail1.gobra:33-45,56`. That file itself is refused for another reason (`Set(1...)`), so
+no wrong verdict there today. Still so at `c108717`.
+
+Refused where upstream reports, which is allowed: an amount in `acc(P(x), e)` that is no permission. The comment
+says upstream has no rule for it. It has one in an assertion (`GhostExprTyping.scala:94-95`; `visitAccess` always makes a
+`PAccess`), not in `fold` and `unfold`.
+
+**Agrees**: the choice between predicate constructor and literal, as `PredicateConstructorRewriter` in `Parser.scala`
+decides it, also for interfaces; constructors with holes; instances and the purity of their arguments; `fold`, `unfold`,
+`unfolding`; receivers; all members of channels with their directions and types; `make` and `close`; embedded, recursive and redeclaring
+interfaces; `implements` with aliases; which types may be in an interface; the termination rule. Not compared: the ghost separation of
+`close`, and the shape of proof bodies, which can only refuse.
+
+## Upstream files traced
+
+By hand through the shared path at `7565b8d`: parser, `feAdmit`, checker, `separate`. Not followed: whether the
+package loader, which has the first try, really refuses these files. If it understood one, its answer
+would count. "Agree" means that the source gives a `type_error` on exactly the annotated lines.
+
+All from the collections lane's pinned typing files, the first 14 in its order. Paths are under `R/features/`.
+
+| File | Annotated | Rule that reports it | Result |
+|---|---|---|---|
+| `multisets/multiset-cardinality-fail2` | 9 | set operator: `mset` and `set` do not merge | agree |
+| `multisets/multiset-contains-fail2` | 11 | `elem`: not comparable | agree |
+| `multisets/multiset-contains-fail3` | 10 | unknown name `m` | agree |
+| `multisets/multiset-contains-fail6` | 8 | `elem`: not comparable | agree |
+| `multisets/multiset-convert-fail1` | 8 | `mset(int)` | agree |
+| `multisets/multiset-convert-fail12` | 8 | `mset(set)` | agree |
+| `multisets/multiset-convert-fail2` | 9 | `mset(set)` | agree |
+| `multisets/multiset-convert-fail3` | 8 | `union` does not merge | agree |
+| `multisets/multiset-convert-fail4` | 8 | literal: element not assignable | agree |
+| `multisets/multiset-convert-fail7` | 8 | the same for `seq` | agree |
+| `multisets/multiset-intersection-fail1` | 8 | does not merge | agree |
+| `multisets/multiset-intersection-fail2` | 8 | does not merge | agree |
+| `multisets/multiset-literal-fail11` | 8 | literal: element not assignable | agree |
+| `multisets/multiset-literal-fail12` | 9 | keys in a multiset | agree |
+| `options/options-fail2` | 10 | none: refused, T28 | **undecided** |
+| `options/options-fail3` | 10 | assignment | agree |
+| `sequences/seq-append-fail1` | 9 | `++` does not merge | agree |
+| `sequences/seq-contains-fail5` | 9 | inner `elem` | agree |
+| `sequences/seq-index-fail2` | 9 | index of an `int`, from `tyIndex` | agree |
+| `sequences/seq-literal-fail2`, `-fail3` | 9 | literal: element not assignable | agree |
+| `sequences/seq-literal-fail5` | 9 | negative key | agree |
+| `sequences/seq-literal-fail6` | 9 | overlapping keys, one unkeyed | agree |
+| `sequences/seq-literal-fail8` | 10 | key is no constant | agree |
+| `sequences/seq-slice-fail2` | 9 | bound is no integer | agree |
+| `sequences/seq-slice-fail4` | 9 | capacity | agree |
+| `sequences/seq-update-fail1`, `-fail2`, `-fail3` | 9 | update | agree |
+| `sequences/seq-range-fail1` | 9 | range | agree |
+| `sets/set-cardinality-fail1` | 9 | `len(int)`, from `tyLen` | agree |
+
+From `R/features/interfaces/`, with the abstraction lane at `1d663c5`:
+
+| File | Annotated | Rule that reports it | Result |
+|---|---|---|---|
+| `embeddedInterfaces-fail1` | 21 | `implements`: member missing | agree |
+| `embeddedInterfaces-fail2` | 27, 31 | termination of the implementation | agree |
+| `embeddedInterfaces-fail3` | 23 | `implements`: `pure` differs | agree |
+| `embeddedInterfaces-fail4` | 29 | assignment: member missing | agree |
+| `embeddedInterfaces-fail5` | 7 | member twice through two embeddings | agree |
+| `embeddedInterfaces-fail6` | 8 | recursive interface | agree |
+| `embeddedInterfaces-fail7` | 11, 13 | redeclared methods, at the start of the contract | agree |
+| `ghostnessOfImplementation-fail1` | 37, 39, 41, 43 | `implements`: `ghost` differs | agree |
+
+39 files: 38 agree, one is undecided, none disagrees. These files are small and each has one error, and they were chosen by
+the lane whose rules they test, so they say little about false errors. The correct files that T2, T23 and
+T28 name are the better test of that.
+
+## Rules that agree
+
+Read against upstream without a difference other than those above: Boolean and string literals, floats,
+`!`, `&&`, `||`, `+ - * / %` with the permission case, bounds of both operands and the result,
+`&, |, ^, &^` and `^x` on `integer`, both shifts, `=` and the operators with their positions, cyclic constants,
+`iota`, array lengths, `make`, conversions with the bounds of the operand, keyed and unkeyed
+struct literals, keys of array and slice literals.
+
+Refused where upstream has an answer, which is allowed: sums of strings of a named type, floats of a named
+type, a shift in a place that wants no integer, constant division by zero (upstream crashes).
+
+Fixes in `19f877c`: F28 (`_, _ = 1` is now an error) and F30 (`plainNames`) do what the findings asked.
+F27 and F29 are not about typing and were not checked again.
+
+For the integrator, not a typing matter: `tySelection` records a promoted *field* without the
+embedded fields that lead to it (`raw_ty_struct.go:234`), while a method has them in `promoted`. The
+lowering must not read `x.f` as a field of `x` itself.

@@ -103,7 +103,8 @@ feLowering{..})`. The fields are in the source; these are the rules:
 - `Values`, `Stmts`, `Inhale` and `Exhale` use the keys of the typing registry:
   `stem:kind` of the first operand, then `stem`. A conversion is
   `call:conversion:KIND` of its target, a literal `lit:KIND`, a call of a predicate
-  `call:pred`, and `acc` of one `form:acc:pred`.
+  `call:pred`, and `acc` of one `form:acc:pred`. `&T{..}` is `un:&lit:KIND` when it is lowered, and
+  never `un:&`; for typing both are `un:&`.
 - `Exhale(r, e, read, s, reason, at)` reads values in `read` and takes permissions
   out of `s`. For a conjunction, the facts of the left side are in `read` on the right.
 - `Fresh` and `Zero` go by `feType.Kind`. `int`, `integer` and `bool` are the
@@ -152,8 +153,38 @@ when it lowers.
 return whose operand reads a result that an earlier operand is assigned to is
 refused (F21). Several values in one `:=`, `var` or `=` are refused by the executor.
 
-**Not lowered yet:** calls, methods, functions without a body, `assume`, `inhale`,
-`exhale`, `refute`, `:|`, quantifiers, labelled `old`, closures, ADTs, domains.
+**Calls** (`F/raw_fe_call.go`). A call that is not pure is a whole statement or the
+one value of an assignment; if its results are used otherwise, `r.resolved(call)` is
+a `feTargets`, the variables that take them. It takes `requires` out of the state,
+gets any results and assumes `ensures`, with `old` the state of the call. A pure call
+is its body with the arguments put in, or an unknown function if the body is not
+visible. Each function has the checks of its contract first. A caller depends on the
+callee and drops the points that only ask whether a clause has a value: those with
+the site `contract_not_well_formed`, and the `requires` of a pure function called in a
+clause. So a lane's `Exhale` names what it demands with the reason that it is given,
+never with that site. `CycleRule` is set for functions that are not
+pure.
+
+**A pure function that calls itself** has no `CycleRule` and is not among its own
+`Dependencies`. It is proved by induction over its measure instead. At each inner call,
+under the conditions that lead there, two points are recorded: the measure is smaller
+than at the function's entry, from a bound of zero, and `requires` holds. What `ensures`
+says of the inner call is known only under both, so a function whose measure does not
+decrease learns nothing from itself, and is refuted. `inductive` says which functions
+qualify; a call in the contract, under a quantifier or in a match, a measure with `_` or
+`if`, and a circle through another function are refused. A caller depends on it as on any
+callee, gets the value as an unknown function with `ensures`, and the body put in once;
+calls inside that body stay unknown, which `r.incomplete` tells the queries.
+
+**Refused in calls:** pure functions that call each other in a circle, those that read
+memory and are recursive or have no visible body,
+variadic parameters, a receiver that Go would dereference or take the address of,
+promoted methods, and an argument of another form than the parameter (`nil` for a
+pointer, an integer for a permission). A call that is not pure inside an expression
+is refused until the flow lane's rewriting is merged.
+
+**Not lowered by the core:** shifts, bit operations, sized integers, floats and
+strings.
 
 ## What stays with whom
 

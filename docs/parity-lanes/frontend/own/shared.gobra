@@ -1,0 +1,65 @@
+package shared
+
+type Pair struct {
+	a, b int
+}
+
+func throughAPointer() {
+	x@ := 1
+	p := &x
+	*p = 2
+	assert x == 2
+	x = 3
+	assert *p == 3
+}
+
+func keepsTheOldValue() {
+	x@ := 1
+	p := &x
+	*p = 2
+	assert x == 1 // wrong: the write through p changed x
+}
+
+func inALoop() {
+	x@ := 0
+	p := &x
+	invariant acc(&x) && 0 <= x && x <= 7
+	for i := 0; i < 3; i++ {
+		*p = 5
+		x = x + 1
+	}
+	assert *p == x
+	assert x <= 7
+}
+
+func forgottenByTheLoop() {
+	x@ := 0
+	p := &x
+	invariant acc(&x)
+	for i := 0; i < 3; i++ {
+		x = x + 1
+	}
+	assert *p == 0 // wrong: the loop wrote x, which is what p points to
+}
+
+func fields() {
+	s@ := Pair{1, 2}
+	q := &s.a
+	*q = 5
+	assert s.a == 5 && s.b == 2
+	s.b = 6
+	assert *q == 5 && s.b == 6
+}
+
+func otherField() {
+	s@ := Pair{1, 2}
+	s.a = 5
+	assert s.b == 5 // wrong: only a was written
+}
+
+func zero() {
+	var x@ int
+	assert x == 0
+	x++
+	assert x == 1
+}

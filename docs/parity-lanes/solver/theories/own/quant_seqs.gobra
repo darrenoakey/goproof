@@ -1,0 +1,49 @@
+package quant
+
+requires forall i int :: 0 <= i && i < len(xs) ==> xs[i] == 0
+requires 2 < len(xs)
+func use(ghost xs seq[int]) {
+	assert xs[2] == 0
+}
+
+requires forall i int :: 0 <= i && i < len(xs) ==> xs[i] == 0
+func bad_use(ghost xs seq[int], n int) {
+	assert forall i int :: 0 <= i && i < len(xs) ==> xs[i] == n
+}
+
+requires forall i int :: { xs[i] } 0 <= i && i < len(xs) ==> xs[i] < n
+ensures forall j int :: { xs[j] } 0 <= j && j < len(xs) ==> xs[j] <= n
+func explicit(ghost xs seq[int], n int) {
+}
+
+requires forall i int :: 0 <= i && i + 1 < len(xs) ==> xs[i] < xs[i + 1]
+requires len(xs) == 3
+func neighbours(ghost xs seq[int]) {
+	assert xs[0] < xs[2]
+}
+
+// The index is out of range for i == len(xs): the error is that of the index.
+func bad_index(ghost xs seq[int]) {
+	assert forall i int :: 0 <= i && i <= len(xs) ==> xs[i] == xs[i]
+}
+
+// A trigger is no use of the index: nothing has to be shown for it.
+func trigger_only(ghost xs seq[int]) {
+	assert forall i int :: { xs[i] } i == i
+}
+
+requires x elem xs
+func found(ghost xs seq[int], x int) {
+	assert exists i int :: 0 <= i && i < len(xs) && xs[i] == x
+}
+
+func bad_found(ghost xs seq[int], x int) {
+	assert exists i int :: 0 <= i && i < len(xs) && xs[i] == x
+}
+
+// Undecided: that the precondition can be met is not shown, because a model of a
+// quantifier over all sequences cannot be checked completely.
+requires forall s seq[int] :: { len(s) } len(s) < 5 ==> s != xs
+ensures 5 <= len(xs)
+func open_over_sequences(ghost xs seq[int]) {
+}
