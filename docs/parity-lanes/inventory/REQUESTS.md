@@ -14,10 +14,13 @@ Read from the lanes at the commits that `KEYS.md` names. The counts are there to
 
 | # | To | Finding |
 |---|---|---|
-| 4 | `integrator` | No document gives the typing of `acc(e)` for a location to a lane. `form:acc` exists only for predicates and assertions. Proposed: `heap`, which has its lowering |
-| 5 | `frontend` | `raw_fe_walk.go` refuses every form with `Extra`, and `raw_fe_control.go` every such statement, before looking for a handler. So `form:func`, `form:as`, `form:implements` and `stmt:proof` of `abstraction` never run; `match` will meet the same |
-| 6 | `frontend`, `flow` | `flowSharedFunction` is called by nobody, so several assignments, declarations and operators stay refused on the shared path |
+| 4 | `integrator` | No document gives the typing of `acc(e)` for a location to a lane. `form:acc` exists only for predicates and assertions. **Decided**: `types` |
+| 5 | `frontend` | `raw_fe_walk.go` refuses every form with `Extra`, and `raw_fe_control.go` every such statement, before looking for a handler (**done**, `201dc3b`). So `form:func`, `form:as`, `form:implements` and `stmt:proof` of `abstraction` never run; `match` will meet the same |
+| 6 | `frontend`, `flow` | `flowSharedFunction` is called by nobody, so several assignments, declarations and operators stay refused on the shared path. **Done**, `e9b85e9` |
 | 7 | `heap` | `un:&` is registered for every operand, but refuses `&T{..}` and `&x` |
 | 8 | `heap` | `RESOURCES.md` names the keys `call:acc`, `form:&` and `sel:field`, which the registry never asks for |
 | 9 | `frontend` | The parser refuses 12 files that upstream parses: `KEYS.md`, "Files that the parser refuses" |
 | 10 | `frontend` | A parse error is a refusal, never a verdict, so none of the 25 files that expect one can agree |
+| 11 | `review` | `survey` takes no list of files. Please add `-files FILE`: the first field of each line that does not start with `#`, run in that order. `FIRST_RUN.txt` has this form |
+| 12 | `flow`, `abstraction` | The rewriting refuses a function that calls an interface method in its code: such an entity has a contract but no declaration (`flowShared.call`, `n.fn == nil`). Lowering interfaces does not help until it is allowed |
+| 13 | `flow` | It also refuses `v, ok := m[k]`, `v, ok := <-c` and `v, ok := x.(T)` |

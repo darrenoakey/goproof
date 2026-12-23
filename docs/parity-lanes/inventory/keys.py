@@ -1,6 +1,6 @@
 """Which registry keys the shared front end needs for the upstream files, and which nobody has.
 
-Reads only; writes KEYS.md. Standard library only. About a minute.
+Reads only; writes KEYS.md and, next to it, FIRST_RUN.txt. Standard library only. About a minute.
 
   python3 -I keys.py NATIVE OUT_MD
 
@@ -113,7 +113,7 @@ def registrations(S):
         for i, t in enumerate(T):
             if t.lit not in ("feAddTyping", "feAddLowering") or T[i + 1].lit != "(" or T[i - 1].lit == "func": continue
             if T[i + 2].kind != "string" or T[i + 4].lit not in ("feTyping", "feLowering"): raise SystemExit(f"{name}:{t.line}: a registration this script cannot read")
-            what, by = "typing" if t.lit == "feAddTyping" else "lowering", T[i + 2].lit.strip('"')
+            what, by = "typing" if t.lit == "feAddTyping" else "lowering", lane  # the owner of the file; solver registers under names of its own
             for key, a, b in entries(i + 6, close(i + 5)):
                 field = key[0].lit
                 hooks[what].add((by, field))
@@ -146,6 +146,7 @@ class Grammar:
         self.words = {m[1]: m[2] == "true" for m in re.finditer(r'"([\w]+)": (true|false)', S.table("raw_fe_lex.go", "feKeywords"))}
         self.prec = {m[1]: int(m[2]) for m in re.finditer(r'"([^"]+)": \{(\d+), token\.\w+\}', S.table("raw_fe_expr.go", "feBinaries"))}
         self.gobra = {m[1] for m in re.finditer(r'"([^"]+)": \{\d+, token\.ILLEGAL\}', S.table("raw_fe_expr.go", "feBinaries"))}
+        self.more = S.has("raw_fe_stmt.go", "p.f.more[over]")  # a third range variable is a type error, not a refusal
         if len(self.words) < 80 or len(self.prec) < 30: raise SystemExit("the tables of the parser were not read")
 
     def lex(self, src):
@@ -741,7 +742,7 @@ class Parser:
         l = self.want("for"); s = N("ForStmt", l, spec=spec)
         def ranged(a):
             self.want("range"); s.k = "RangeStmt"
-            if a is not None and len(a.Lhs) > 2: self.refuse("a range has at most two variables")
+            if a is not None and len(a.Lhs) > 2 and not self.G.more: self.refuse("a range has at most two variables")
             s.Lhs, s.Tok = (a.Lhs, a.Tok) if a else ([], None)
             s.X = self.expr()
             if self.got("with") and self.at("name"): s.With = self.name()
@@ -772,6 +773,7 @@ class Registry:
     def __init__(self, S):
         self.rows, self.hooks = registrations(S)
         self.typing = collections.defaultdict(set); self.lowering = collections.defaultdict(set)
+        self.lane = {(what, field, key): lane for what, lane, field, key, at in self.rows}
         for what, lane, field, key, at in self.rows: getattr(self, what)[field].add(key)
         text = re.search(r"var feCore = .*?\{(.*?)\n\}\(\)", S.check, re.S)[1]
         self.core = set(re.findall(r'"([^"]+:[^"]+|name|sel|call)"', text.split("} {")[0]))
@@ -792,8 +794,7 @@ class Registry:
         self.extra = {"form": S.has("raw_fe_walk.go", "ok || x.Extra != nil && f == nil"), "stmt": S.has("raw_fe_control.go", "f == nil || x.Extra != nil")}
         self.cases = "CaseClause" in S.registry or "CaseClause" in S.check
         code = {n: "\n".join(re.sub(r"(^|\s)//.*", "", x) for x in t.splitlines()) for n, (l, t) in S.files.items()}  # a comment sets and calls nothing
-        flow = "".join(t for n, t in code.items() if n != "raw_flow_shared.go")
-        self.rewritten = "flowSharedFunction(" in flow
+        if "flowSharedFunctions(" not in code["raw_fe_load.go"]: raise SystemExit("raw_fe_load.go does not call flowSharedFunctions: read again how bodies are rewritten and correct File.rewrite")
         self.cells = bool(re.search(r"\babsLocations(\s+absCells)?\s*=[^=]", "".join(code.values())))
         self.covers = bool(re.search(r"\bc\.covers\(", "".join(t for n, t in code.items() if n != "raw_fe_load.go")))
 
@@ -824,6 +825,18 @@ REFUSALS = {
     "* of a ghost pointer": ("raw_ty_expr.go", '"a ghost pointer"'),
     "& of a literal": ("raw_heap_cells.go", '"& of %s, which is not a heap location"'), "& of a variable": ("raw_heap_cells.go", '"& of %s, which is not a heap location"'),
     "memory that holds a value of this kind": ("raw_heap_cells.go", '"a cell of type %s is not in this slice"'), "memory that holds a slice": ("raw_heap_cells.go", '"a slice stored in a cell is not in this slice"'),
+    "a call that only runs if the left operand of && or || asks for it": ("raw_flow_rewrite.go", "a call that only runs if the left operand of && or || asks for it"),
+    "a call inside an index, a field, a literal or a form": ("raw_flow_rewrite.go", '"a call inside a %T"'), "a call in what is assigned to": ("raw_flow_rewrite.go", "a call in what is assigned to"),
+    "a call in the condition of a loop": ("raw_flow_rewrite.go", "a call in the condition of a loop"), "a call in a case of a switch": ("raw_flow_rewrite.go", "a call in a case, where"),
+    "a call after an initializer": ("raw_flow_rewrite.go", "a call in a condition after an initializer"), "a break or fallthrough of a switch": ("raw_flow_rewrite.go", "a break that leaves a switch in Go"),
+    "several assignments, one to something that is not a variable": ("raw_flow_rewrite.go", "several assignments, one to something that is not a variable"),
+    "several variables with one value that is not a call": ("raw_flow_rewrite.go", "several variables with one value that is not a call"),
+    "a return that reads a result it assigns first": ("raw_flow_rewrite.go", "a return that reads a result it assigns first"),
+    "a call of an interface method or a closure in code: the rewriting knows declared functions only": ("raw_flow_rewrite.go", "a call of something that is not one function"),
+    "a defer in a loop": ("raw_flow_defer.go", "defer in a loop"), "a defer of a method whose receiver is not a pointer": ("raw_flow_defer.go", "defer of a method whose receiver is not a pointer"),
+    "a defer of something that is not a call that runs": ("raw_flow_defer.go", "defer of something that is not a call that runs"), "a range over a map": ("raw_flow_range.go", '"a range over a map"'),
+    "a go statement in a loop": ("raw_fe_lower.go", "*ast.GoStmt"),
+    "a termination measure of an outline that is not bare": ("raw_flow_outline.go", "a termination measure of an outline that is not a bare decreases"),
     "a product, quotient or remainder of two unknowns": ("raw_fe_lower.go", "token.ADD, token.SUB, token.MUL, token.QUO, token.REM"),
 }
 
@@ -832,7 +845,7 @@ class File:
     """One upstream file: the keys it needs (T typing, L lowering) and what refuses it without a key (GT, GL)."""
     def __init__(self, R, tree, src, shared):
         self.R, self.src, self.f = R, src, tree
-        self.T, self.L, self.GT, self.GL, self.used, self.calls, self.inside, self.todo, self.bodies = {}, {}, {}, {}, set(), {}, None, [], []
+        self.T, self.L, self.GT, self.GL, self.used, self.calls, self.inside, self.todo, self.bodies, self.lines, self.memory = {}, {}, {}, {}, set(), {}, None, [], [], [], bool(shared)
         self.pkg, self.methods, self.env, self.unsure = {}, {}, [{}], 0
         if "##(" in src: self.gate(tree, "an option comment")
         self.collect()
@@ -844,10 +857,15 @@ class File:
 
     # ---- typing
     def need(self, stem, kind, n, exact=False):
-        self.used |= {stem, f"{stem}:{kind}"}
+        self.used |= {stem, f"{stem}:{kind}"}; self.note("typing", ("Types", "Exprs", "Stmts"), [f"{stem}:{kind}", stem], n)
         k = self.R.missing(self.R.typing, stem, kind, exact)
         if k and k not in self.R.core and stem not in self.R.core: self.T.setdefault(k, n.line)
         elif kind is None: self.unsure += 1
+    def note(self, what, fields, ks, n):
+        """Remember the lane whose handler takes the node, and the line."""
+        for k in ks:
+            lane = next((self.R.lane[what, f, k] for f in fields if (what, f, k) in self.R.lane), None)
+            if lane: return self.lines.append((lane, n.line))
     def gate(self, n, what): what in self.R.gone or self.GT.setdefault(what, n.line)
     def look(self, name):
         for s in reversed(self.env):
@@ -966,6 +984,7 @@ class File:
                 if c.axiom: self.expr(c.axiom)
                 else: self.fields(c.Type.Params + c.Type.Results)
         if key: self.need("type:" + key, "", e)
+        if key in ("pointer", "slice", "map", "chan", "gpointer", "ghost slice"): self.memory = True
         return self.tval(e)
     def fields(self, fs):
         for f in fs: self.typ(f.Type)
@@ -1240,7 +1259,9 @@ class File:
         elif k == "ForStmt":
             self.env.append({}); s.Init and self.stmt(s.Init); s.Cond and self.expr(s.Cond); self.spec(s.spec, s); s.Post and self.stmt(s.Post); self.stmt(s.Body); self.env.pop()
         elif k == "RangeStmt":
-            self.env.append({}); u = self.under(self.expr(s.X)); ts = [INT, u[1]] if u and u[0] in ("slice", "array", "variadic") else [u[2], u[1]] if u and len(u) > 2 else [None, None]
+            self.env.append({}); u = self.under(self.expr(s.X))
+            if u and u[0] == "gomap": self.gate(s, "a range over a map")
+            ts = [INT, u[1]] if u and u[0] in ("slice", "array", "variadic") else [u[2], u[1]] if u and len(u) > 2 else [None, None]
             if s.Tok == ":=":
                 for x, t in zip(s.Lhs, ts): self.env[-1][x.Name] = ["local", t]
             else: [self.expr(x) for x in s.Lhs if unparen(x).Name != "_"]
@@ -1261,6 +1282,8 @@ class File:
         if self.R.extra["stmt"] and op in ("match", "proof") and key not in self.T: self.gate(s, f"{key} is registered, but raw_fe_control.go refuses it before its handler runs (Extra)")
         if op != "share": [self.expr(e) for e in s.Args]
         if s.spec: self.spec(s.spec, s)
+        if op == "outline" and any(m.tuple or m.cond or m.wildcard for m in s.spec.measures): self.gate(s, "a termination measure of an outline that is not bare")
+        if op == "defer": self.gate(s, "a defer of something that is not a call that runs")
         if s.use: self.use(s.use)
         for c in s.cases or []: self.env.append({}); c.pattern and self.pattern(c.pattern); [self.stmt(b) for b in c.body]; self.env.pop()
         if op in ("ghost", "outline"): [self.stmt(b) for b in s.Body]
@@ -1271,6 +1294,7 @@ class File:
         """key, written after the table of feLowering that lacks it."""
         head = key.split(":")[0]
         if head in ("fresh", "zero"): key = key.replace(":", " ", 1)
+        elif key.startswith("writes "): pass
         elif head in ("stmt", "assign"): key = "statement " + key
         elif key.startswith("!"): key = "inhale, exhale " + key[1:]
         else: key = "value " + key
@@ -1283,7 +1307,9 @@ class File:
         for f in d.Type.Results if d.Body else []: self.store("Zero", self.tval(f.Type), f)
         self.measured(d.spec, d)
         for kind, _, e in d.spec.clauses: self.assertion(e)
-        if d.Body: self.lblock(d.Body.List, bool(d.spec.measures))
+        if d.Body:
+            if "pure" not in d.spec.flags: self.rewrite(d.Body)
+            self.lblock(d.Body.List, bool(d.spec.measures))
     def measured(self, s, d):
         for m in s.measures:
             if m.cond: self.hold(d, "a termination measure with a condition")
@@ -1299,7 +1325,7 @@ class File:
         return e if e.k == "CallExpr" and e.stem == "call" and e.callee and not e.callee.interface else None
     def calling(self, x, inside):
         d = x.callee; pure = d.spec and "pure" in d.spec.flags; f = unparen(x.Fun)
-        if inside and not pure: self.hold(x, "a call that is not pure, inside an expression")
+        if inside and not pure and not x.hoisted: self.hold(x, "a call that is not pure, inside an expression")
         params = [self.tval(p.Type) for p in d.Type.Params for _ in (p.Names or [0])]
         if pure and self.reaches(d, d, set()): self.hold(x, "a call of a recursive pure function")
         if pure and any(k == "requires" and self.kind(e.t) == "assertion" for k, _, e in d.spec.clauses): self.hold(x, "a call of a pure function that needs a permission")
@@ -1315,12 +1341,110 @@ class File:
         if id(a) in seen: return False
         seen.add(id(a))
         return any(c is b or self.reaches(c, b, seen) for c in self.calls.get(id(a), []))
-    def several(self, s, what):
-        if not self.R.rewritten: self.hold(s, what + ": flowSharedFunction, which rewrites it, is called by nobody")
+    # ---- raw_flow_rewrite.go: which calls it takes out of expressions, and what it refuses
+    def nodes(self, n):
+        yield n
+        for k, v in list(n.__dict__.items()):
+            if k in ("callee", "like", "m", "t"): continue
+            for x in v if isinstance(v, list) else [v]:
+                if isinstance(x, tuple): x = x[-1]
+                if isinstance(x, N): yield from self.nodes(x)
+    def runs(self, x):
+        if x.k != "CallExpr" or x.stem != "call": return False
+        d = x.callee
+        if not d or d.interface: self.hold(x, "a call of an interface method or a closure in code: the rewriting knows declared functions only"); return False
+        return bool(d.spec) and "pure" not in d.spec.flags
+    def runcalls(self, e): return any([self.runs(x) for x in self.nodes(e)])
+    def hoist(self, e):
+        if not self.runcalls(e): return
+        self.flowed(e)
+        if e.k == "ParenExpr" or e.k == "UnaryExpr" and e.Op not in ("&", "<-"): return self.hoist(e.X)
+        if e.k == "BinaryExpr":
+            if e.Op in ("&&", "||") and self.runcalls(e.Y): self.hold(e, "a call that only runs if the left operand of && or || asks for it")
+            self.hoist(e.X); return self.hoist(e.Y)
+        if e.k == "CallExpr": self.arguments(e); e.hoisted = True; return
+        self.hold(e, "a call inside an index, a field, a literal or a form")
+    def arguments(self, x):
+        if self.runcalls(x.Fun): self.hold(x, "a call inside an index, a field, a literal or a form")
+        for a in x.Args: self.hoist(a)
+    def spread(self, s, values):
+        x = unparen(values[0])
+        if len(values) != 1 or x.k != "CallExpr" or not self.runs(x): return self.hold(s, "several variables with one value that is not a call")
+        self.arguments(x); x.hoisted = True
+    def flowed(self, n): self.lines.append(("flow", n.line))
+    def rewrite(self, s, loop=False):
+        k, R = s.k, lambda x: x and self.rewrite(x, loop)
+        if k == "BlockStmt": [R(x) for x in s.List]
+        elif k == "LabeledStmt": R(s.Stmt)
+        elif k == "DeclStmt":
+            for v in s.Decl.Specs:
+                if len(v.Names or [0]) != 1: self.flowed(s)
+                if v.Values: self.spread(s, v.Values) if len(v.Values) != len(v.Names) else [self.hoist(e) for e in v.Values]
+        elif k == "AssignStmt":
+            if any([self.runcalls(e) for e in s.Lhs]): self.hold(s, "a call in what is assigned to")
+            if len(s.Lhs) != 1 or s.Tok not in ("=", ":="): self.flowed(s)
+            if len(s.Lhs) != 1 and any(unparen(e).k != "Ident" for e in s.Lhs): self.hold(s, "several assignments, one to something that is not a variable")
+            self.spread(s, s.Rhs) if len(s.Lhs) != len(s.Rhs) else [self.hoist(e) for e in s.Rhs]
+        elif k == "ExprStmt":
+            x = unparen(s.X)
+            if x.k == "CallExpr" and self.runs(x): self.arguments(x)
+        elif k == "ReturnStmt" and s.Results:
+            names = [x.Name if x else "" for f in self.fn.Type.Results for x in (f.Names or [None])]
+            if len(names) > 1 and len(s.Results) == 1: return self.spread(s, s.Results)
+            for i, e in enumerate(s.Results):
+                self.hoist(e)
+                if any(x.k == "Ident" and x.Name in names[:i] and x.Name != "_" for x in self.nodes(e)): self.hold(s, "a return that reads a result it assigns first")
+        elif k == "IfStmt":
+            if s.Init and self.runcalls(s.Cond): self.hold(s, "a call after an initializer")
+            R(s.Init); self.hoist(s.Cond); R(s.Body); R(s.Else)
+        elif k == "SwitchStmt":
+            self.flowed(s); R(s.Init)
+            if s.Tag: s.Init and self.runcalls(s.Tag) and self.hold(s, "a call after an initializer"); self.hoist(s.Tag)
+            for c in s.Cases:
+                if any([self.runcalls(e) for e in c.List]): self.hold(c, "a call in a case of a switch")
+                if self.leaves(c.Body): self.hold(c, "a break or fallthrough of a switch")
+                [R(x) for x in c.Body]
+        elif k in ("ForStmt", "RangeStmt"):
+            R(s.Init)
+            if s.Cond and self.runcalls(s.Cond): self.hold(s, "a call in the condition of a loop")
+            if k == "RangeStmt": self.flowed(s); self.hoist(s.X)
+            self.rewrite(s.Body, True); s.Post and self.rewrite(s.Post, True)
+            for x in self.nodes(s.Body):
+                if x.k == "GoStmt": self.hold(x, "a go statement in a loop")
+                if x.k == "FStmt" and x.Op not in ("ghost", "assert", ":|", "share") and "stmt:" + x.Op not in self.R.lowering["Writes"]: self.low("writes stmt:" + x.Op, x)
+        elif k == "DeferStmt":
+            self.flowed(s); x = s.Call; f = unparen(x.Fun)
+            if loop: self.hold(s, "a defer in a loop")
+            if not self.runs(x): return self.hold(s, "a defer of something that is not a call that runs")
+            self.arguments(x)
+            if f.k == "SelectorExpr" and not (x.callee.Recv and unparen(x.callee.Recv[0].Type).k == "StarExpr" and self.kind(unparen(f.X).t) == "pointer"): self.hold(s, "a defer of a method whose receiver is not a pointer")
+        elif k == "FStmt" and s.Op == "ghost": R(s.Body[0])
+        elif k == "FStmt" and not s.cases and not s.use: [R(x) for x in s.Body or []]
+    def leaves(self, ss):
+        for s in ss:
+            if s.k == "BranchStmt" and (s.Tok == "break" and not s.Label or s.Tok == "fallthrough"): return True
+            if s.k in ("ForStmt", "RangeStmt", "SwitchStmt", "TypeSwitchStmt", "SelectStmt"): continue
+            below = [x for x in (s.List or []) + (s.Body if isinstance(s.Body, list) else [s.Body]) + [s.Else, s.Stmt] if isinstance(x, N)]
+            if self.leaves(below): return True
+        return False
+    def equal(self, a, b): return self.typedas(N("BinaryExpr", b.line, Op="==", X=a, Y=b), BOOL)
+    def typedas(self, n, t): n.t = t; return n
+    def ranged(self, s, total):
+        """The len, the elements and the comparison that raw_flow_range.go makes of a range."""
+        self.value(s.X); over = N("Ident", s.line, Name="$range"); over.t = unparen(s.X).t; u = self.under(over.t)
+        if not u or u[0] not in ("array", "slice"): self.unsure += u is None; return
+        n = N("CallExpr", s.line, Fun=N("Ident", s.line, Name="len"), Args=[over], stem="call:len"); n.t = INT; self.value(n)
+        if len(s.Lhs) > 1 and unparen(s.Lhs[1]).Name != "_":
+            i = N("BasicLit", s.line, Kind="int", Value="0"); i.t = UNTYPED
+            e = N("IndexExpr", s.line, X=over, Index=i); e.t = u[1]; self.value(e)
+            v = N("Ident", s.line, Name="$element"); v.t = u[1]
+            q = N("Form", s.line, Op="===", stem="bin:===", Args=[v, e]); q.t = BOOL; self.value(q)
+            if s.Tok == ":=": self.store("Fresh", u[1], s)
     def lstmt(self, s, total):
         k, key = s.k, "stmt:" + self.key(s); do = lambda x: x and self.lstmt(x, total)
         if k == "BlockStmt": return self.lblock(s.List, total)
         if key in self.R.lowering["Stmts"]:
+            self.note("lowering", ("Stmts",), [key], s)
             if k == "FStmt" and s.Op in ("fold", "unfold"): [self.held(unparen(a)) for a in s.Args]
             elif k == "FStmt" and s.Op in ("assume", "inhale", "exhale"): [self.walked(a) for a in s.Args]
             elif k == "FStmt": [self.value(a) for a in s.Args if self.kind(unparen(a).t) != "assertion"]
@@ -1333,20 +1457,22 @@ class File:
         v = [s.X] if k == "ExprStmt" else s.Rhs if k == "AssignStmt" and s.Tok in ("=", ":=") and all(unparen(e).k == "Ident" for e in s.Lhs) else s.Decl.Specs[0].Values if k == "DeclStmt" and len(s.Decl.Specs) == 1 else None
         x = self.called(v[0]) if v and len(v) == 1 else None
         if x and (k == "ExprStmt" or not (x.callee.spec and "pure" in x.callee.spec.flags)): return self.calling(x, False)
-        if k == "ReturnStmt": return [self.value(e) for e in s.Results]
+        if k == "ReturnStmt":
+            if len(s.Results) == 1 and unparen(s.Results[0]).hoisted: return self.calling(unparen(s.Results[0]), False)
+            return [self.value(e) for e in s.Results]
         if k == "DeclStmt":
             vs = s.Decl.Specs
-            if len(vs) != 1 or len(vs[0].Names or [0]) != 1: self.several(s, "a declaration of several variables")
             for v in vs:
-                [self.value(e) for e in v.Values or []]
+                if v.Values and len(v.Values) != len(v.Names) and self.called(v.Values[0]): self.calling(self.called(v.Values[0]), False)
+                else: [self.value(e) for e in v.Values or []]
                 if v.Type and not v.Values and v.Names: self.store("Zero", self.tval(v.Type), v)
             return
         if k in ("AssignStmt", "IncDecStmt"):
             left = [unparen(e) for e in (s.Lhs or [s.X])]
             if k == "AssignStmt":
-                [self.value(e) for e in s.Rhs]
-                if len(left) != 1: self.several(s, "an assignment of several values")
-                elif s.Tok not in ("=", ":=", "+=", "-="): self.several(s, "an assignment with another operator")
+                if s.Tok not in ("=", ":="): self.value(self.typedas(N("BinaryExpr", s.line, Op=s.Tok[:-1], X=left[0], Y=s.Rhs[0]), left[0].t))
+                elif len(left) != len(s.Rhs) and self.called(s.Rhs[0]): self.calling(self.called(s.Rhs[0]), False)
+                else: [self.value(e) for e in s.Rhs]
             for x in left:
                 if x.k != "Ident":
                     ks = self.keys(x)
@@ -1355,7 +1481,8 @@ class File:
                 elif k == "IncDecStmt" and self.scalar(x.t) != "int" and x.t: self.low(f"{key} of {self.kind(x.t)}", s)
             return
         if k == "IfStmt": do(s.Init); self.value(s.Cond); do(s.Body); do(s.Else); return
-        if k == "ForStmt":
+        if k in ("ForStmt", "RangeStmt"):
+            if k == "RangeStmt": self.ranged(s, total)
             do(s.Init); s.Cond and self.value(s.Cond); do(s.Post); [self.assertion(e) for _, _, e in s.spec.clauses]
             for m in s.spec.measures:
                 if m.cond or not m.wildcard and not (len(m.tuple) == 1 and self.scalar(unparen(m.tuple[0]).t) == "int"): self.hold(s, "a loop measure that is not one integer")
@@ -1364,7 +1491,11 @@ class File:
         if k == "ExprStmt": self.low("stmt:expression", s); return self.args(unparen(s.X))
         if k == "FStmt" and s.Op in ("ghost", "assert"):
             [self.assertion(e) for e in s.Args]; return self.lblock(s.Body, total)
-        if k == "SwitchStmt" and self.R.rewritten: s.Tag and self.value(s.Tag); return [self.lblock(c.Body, total) for c in s.Cases]
+        if k == "SwitchStmt":
+            do(s.Init); s.Tag and self.value(s.Tag)
+            for c in s.Cases: [self.value(self.equal(unparen(s.Tag), e) if s.Tag else e) for e in c.List]; self.lblock(c.Body, total)
+            return
+        if k == "DeferStmt" and "stmt:$deferred" in self.R.lowering["Stmts"]: x = self.called(s.Call); return x and self.calling(x, False)
         self.low(key, s)
         for c in (s.Cases or []) + (s.cases or []): self.lblock(c.Body or c.body or [], total)
         if isinstance(s.Body, list): self.lblock(s.Body, total)
@@ -1408,7 +1539,7 @@ class File:
             elif e.t and e.t[0] in ("func", "pred") and self.look(e.Name) and self.look(e.Name)[0] == "func": self.low("name:func", e)
             elif e.t and not self.scalar(e.t) and (self.pkg.get(e.Name) or [0])[0] == "const": self.low(f"name:{self.kind(e.t)}", e)
             return
-        if self.has("Values", ks): self.cell(e); return self.below(e)
+        if self.has("Values", ks): self.note("lowering", ("Values",), ks, e); self.cell(e); return self.below(e)
         if x := self.called(e): return self.calling(x, True)
         if self.scalar(e.t) == "int" and self.folded(e): return
         if e.k == "BasicLit": return self.low("literal", e)
@@ -1511,16 +1642,18 @@ def owner(key, lowering):
     parts = k.split(":"); kind = parts[-1]
     if table == "member" or parts[0] == "member":
         return {"@": "heap", "pkgInvariant": "integrator", "importRequires": "integrator", "friendPkg": "integrator"}.get(kind, "abstraction")
-    if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:type switch", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
+    if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "writes", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:type switch", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
     if k.startswith(("form:match", "form:?name", "stmt:match", "type:adt", "type:domain", "form:forall", "form:exists")) or kind in THEORY: return "solver"
     if k.startswith(("form:domain of", "form:range of")) or kind in COLL: return "collections"
     if k.startswith(("form:low", "form:rel", "stmt:outline", "stmt:openDupPkgInv")): return "integrator"
     if k.startswith(("stmt:range", "stmt:switch", "stmt:defer", "stmt:goto", "stmt:fallthrough")): return "flow"
     if k == "stmt::|": return "types"
-    if k.startswith("form:acc"): return "abstraction" if kind in ("pred", "assertion") else "heap *"
+    if k.startswith("form:acc"): return "abstraction" if kind in ("pred", "assertion") else "heap" if lowering else "types"
     if k.startswith(("stmt:share", "type:gpointer", "type:ghost slice")): return "heap" if k == "stmt:share" else "types"
     if kind in ABS: return "abstraction"
     if not lowering: return "types"
+    if table == "writes": return "flow"
+    if kind in ("struct", "array") and not k.startswith(("un:&", "slice:")): return "types"  # values that are not in memory
     if k in ("call", "stmt:expression", "form:reveal", "literal") or k.startswith(("form:?:", "form:let", "form:old", "name:func", "bin:===", "bin:!==")): return "frontend"
     if k.startswith("call:conversion") or kind in SIZES or k.startswith("call:len:string"): return "types *"
     return "heap"
@@ -1530,11 +1663,46 @@ SIZES = set("string int8 int16 int32 int64 rune uint uint8 byte uint16 uint32 ui
 
 
 def gate_owner(g):
-    for text, lane in (("(Extra)", "frontend"), ("import", "flow"), ("option", "integrator"), ("function value", "abstraction"), ("parse error", "frontend"), ("mayInit", "integrator"), ("any", "abstraction"), ("error", "abstraction"),
-                       ("Invariant", "abstraction"), ("PredTrue", "abstraction"), ("append", "types *"), ("copy", "types *"), ("flowSharedFunction", "flow"), ("case clause", "frontend"),
+    if REFUSALS.get(g, ("",))[0].startswith("raw_flow_"): return "flow"
+    for text, lane in (("(Extra)", "frontend"), ("go statement", "abstraction"), ("import", "flow"), ("option", "integrator"), ("function value", "abstraction"), ("parse error", "frontend"), ("mayInit", "integrator"), ("any", "abstraction"), ("error", "abstraction"),
+                       ("Invariant", "abstraction"), ("PredTrue", "abstraction"), ("append", "types *"), ("copy", "types *"), ("case clause", "frontend"),
                        ("a call ", "frontend"), ("argument", "frontend"), ("measure", "frontend"), ("product", "solver"), ("covers", "abstraction"), ("not Go's", "collections"), ("ghost pointer", "types"), ("& of", "heap"), ("memory", "heap"), ("absLocations", "abstraction"), ("another assertion", "abstraction"), ("(Extra)", "frontend")):
         if text in g: return lane
     return "frontend"
+
+
+def before(out):
+    """The files without a known obstacle in the last committed KEYS.md, and its commit."""
+    here = pathlib.Path(__file__).resolve().parent
+    git = lambda *a: subprocess.run(["git", "-C", str(here), *a], capture_output=True, text=True).stdout
+    text = git("show", "HEAD:./KEYS.md")
+    part = text.partition("## Files that need nothing more")[2].partition("\n## ")[0]
+    return {p for l in part.splitlines() if l.startswith("**") for p in re.findall(r"`([^`]+)`", l)}, git("log", "-1", "--format=%h", "--", "KEYS.md").strip()
+
+
+LANES = ["types", "collections", "heap", "abstraction", "solver", "flow"]
+
+
+def first_run(F, ready, rows):
+    """FIRST_RUN.txt: the files without a known obstacle, in the order to run them."""
+    want, sites = {r["path"]: r["expected"] for r in rows}, {r["path"]: {s["line"] for s in r["sites"]} for r in rows}
+    def lane(p):
+        """Whose handler takes most of the nodes, on the annotated lines if it takes any there."""
+        for lines in (sites[p], None):
+            n = collections.Counter(l for l, line in set(F[p].lines) if l != "frontend" and (lines is None or line in lines))
+            if n: return max(LANES, key=lambda l: n[l])
+        return "frontend"
+    heap = {p for p in ready if F[p].memory or any(l == "heap" for l, _ in F[p].lines)}
+    groups = [("type errors: parsing and typing alone decide them", [p for p in ready if want[p] == "type-error"]),
+              ("must verify, and use no memory", [p for p in ready if want[p] == "verified" and p not in heap]),
+              ("must fail to verify", [p for p in ready if want[p] == "verification-failure"]),
+              ("the rest: must verify, and use memory", [p for p in ready if want[p] == "verified" and p in heap])]
+    w = ["# The files without a known obstacle, in the order to run them first. Generated by keys.py: a prediction, not a result.",
+         "# One file per line below regressions/: the path, a tab, and the lane to ask first if the verdict is wrong.",
+         "# In each group: files whose operands all have a known kind first, then those that involve fewer lanes and fewer nodes."]
+    for title, ps in groups:
+        w += [f"# {title}: {len(ps)}"] + [f"{p}\t{lane(p)}" for p in sorted(ps, key=lambda p: (F[p].unsure > 0, len({l for l, _ in F[p].lines}), len(F[p].lines), p))]
+    return "\n".join(w) + "\n", {t: len(ps) for t, ps in groups}
 
 
 def main(native, out):
@@ -1559,7 +1727,9 @@ def main(native, out):
     typed = {p for p, f in F.items() if not f.T and not f.GT}
     ready = {p for p in typed if want[p] == "type-error" or p in verify and not F[p].L and not F[p].GL}
 
-    w += ["# Registry keys that the upstream files need", "", "Generated by `keys.py`; do not edit. **This is a prediction read from the sources, not a",
+    was, commit = before(out); gained, lost = ready - was, was - ready
+    w += ["# Registry keys that the upstream files need", "",
+          f"**Files without a known obstacle: {len(ready)}, before {len(was)}** (`{commit}`): {len(gained)} gained, {len(lost)} lost" + (": " + code(sorted(lost)) if lost else "") + ".", "", "Generated by `keys.py`; do not edit. **This is a prediction read from the sources, not a",
           "result.** Nothing was compiled or run. A file without a missing key has no known",
           "obstacle; whether native then gives the right verdict is a different question.", "", "Read from each lane's own worktree: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
           "A file `raw_PREFIX_*.go` counts only in the worktree of the lane that owns the prefix.", "", "## Keys registered twice", ""]
@@ -1637,6 +1807,8 @@ def main(native, out):
         return [f"`{r['path']}`" + ("?" if f.unsure else ""), r["expected"], code(f.T) or "-", (code(f.L) or "-") if low else "", " ".join(ids[g] for g in [*f.GT, *(f.GL if low else [])])]
     table(["file", "expected", "typing", "lowering", "refusals"], [row(r) for r in rows])
     pathlib.Path(out).write_text("\n".join(w).replace("\n\n\n", "\n\n").rstrip() + "\n")
+    text, counts = first_run(F, ready, rows); pathlib.Path(out).with_name("FIRST_RUN.txt").write_text(text)
+    print(f"without a known obstacle {len(ready)}, before {len(was)}: {len(gained)} gained, {len(lost)} lost;", counts)
     print("read", len(F), "typing complete", len(typed), "nothing more needed", dict(C(want[p] for p in ready)), "registered twice", len(twice))
     return F, R, want, verify, ready
 
