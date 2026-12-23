@@ -641,13 +641,7 @@ func (l feLowered) convertStatement(r *jumpRun, st ast.Stmt, s jumpState, loops 
 		if r.err != nil {
 			return true
 		}
-		for _, t := range slices.Backward(loops) {
-			if t.returns != nil {
-				t.returns(x.Pos(), values, s)
-				return true
-			}
-		}
-		r.stop(r.fail(st.Pos(), "a return without a function"))
+		r.goBack(x.Pos(), values, s, loops)
 		return true
 	}
 	e, names, ok := feOneValue(st)

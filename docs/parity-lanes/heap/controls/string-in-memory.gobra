@@ -1,0 +1,29 @@
+// heap lane control (not an upstream file). A string is a value in one cell, of
+// a variable, behind a pointer, and as a field. The first three asserts are
+// PROVED, and the last, on the old value, is REFUTED:
+// assert_error:assertion_error. With half of the cell the write FAILS:
+// assignment_error:permission_error.
+package pkg
+
+type named struct {
+	name string
+	n    int
+}
+
+func f() {
+	s@ := "a"
+	p := &s
+	*p = "b"
+	assert s == "b" && s != "a"
+	q := new(string)
+	assert *q == "" && len(*q) == 0
+	r := &named{name: "x", n: 1}
+	r.n = 2
+	assert r.name == "x"
+	assert s == "a"
+}
+
+requires acc(p, 1/2)
+func half(p *string) {
+	*p = "c"
+}

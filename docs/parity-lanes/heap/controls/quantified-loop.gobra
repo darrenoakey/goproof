@@ -1,0 +1,29 @@
+// heap lane control (not an upstream file). A loop with a quantified invariant:
+// made slices of an unknown length are zero up to the length, and the loop
+// sets each element. set is PROVED. Without the value in the invariant the
+// loop forgets it: the assert of forgets is REFUTED:
+// assert_error:assertion_error.
+package pkg
+
+requires 0 <= n
+func set(n int) {
+	s := make([]int, n)
+	assert forall i int :: 0 <= i && i < n ==> s[i] == 0
+	invariant 0 <= k && k <= n && len(s) == n
+	invariant forall i int :: 0 <= i && i < n ==> acc(&s[i])
+	invariant forall i int :: 0 <= i && i < k ==> s[i] == 3
+	for k := 0; k < n; k++ {
+		s[k] = 3
+	}
+	assert forall i int :: 0 <= i && i < n ==> s[i] == 3
+}
+
+requires len(s) == 2 && acc(s) && s[0] == 1
+func forgets(s []int) {
+	invariant len(s) == 2
+	invariant forall i int :: 0 <= i && i < len(s) ==> acc(&s[i])
+	for k := 0; k < 2; k++ {
+		s[k] = 3
+	}
+	assert s[0] == 1
+}

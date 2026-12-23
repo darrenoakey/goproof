@@ -132,7 +132,7 @@ func heapLenCap(r *jumpRun, e ast.Expr, s jumpState) any {
 		heapRefuse(r, e.Pos(), "len or cap of %d arguments", len(x.Args))
 		return sliceNum(0)
 	}
-	if t := feTypeOf(r, x.Args[0]); !feBad(t) && feIsPointer(feUnder(t)) {
+	if t := feSingle(feTypeOf(r, x.Args[0])); !feBad(t) && feIsPointer(feUnder(t)) {
 		ref, facts, base, ok := heapBase(r, x.Args[0], s)
 		if !ok || base.Kind != "array" || base.Len == nil {
 			heapRefuse(r, e.Pos(), "len or cap through a pointer to no array")
@@ -159,7 +159,7 @@ func heapLenCap(r *jumpRun, e ast.Expr, s jumpState) any {
 func heapSliceExpr(r *jumpRun, e ast.Expr, s jumpState) any {
 	x := e.(*ast.SliceExpr)
 	b := r.logic()
-	t := feTypeOf(r, x.X)
+	t := feSingle(feTypeOf(r, x.X))
 	if feBad(t) {
 		heapRefuse(r, e.Pos(), "a slice of what was not checked")
 		return sliceNum(0)

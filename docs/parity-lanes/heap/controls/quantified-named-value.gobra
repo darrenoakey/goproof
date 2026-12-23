@@ -1,0 +1,15 @@
+// heap lane control (not an upstream file), PROOFS2.md P23. The condition reads
+// b[i], which has another value for each i. Only s[0] is held: the first
+// write is PROVED, and the second FAILS with
+// assignment_error:permission_error. If b[i] stayed one name in the chunk, to
+// hold one cell would be to hold them all.
+package pkg
+
+requires len(s) == 2 && len(b) == 2
+requires forall i int :: 0 <= i && i < len(s) ==> acc(&b[i], 1/2)
+requires b[0] == 1 && b[1] == 2
+requires forall i int :: 0 <= i && i < len(s) && b[i] == 1 ==> acc(&s[i])
+func f(s, b []int) {
+	s[0] = 1
+	s[1] = 1
+}

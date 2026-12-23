@@ -131,7 +131,7 @@ func heapVariable(r *jumpRun, id *ast.Ident, s jumpState) (HeapLoc, []*logic.Ter
 // struct or array, the facts of that reference, and its type. e is a pointer
 // to it, whose value is the reference, or the place itself.
 func heapBase(r *jumpRun, e ast.Expr, s jumpState) (HeapRef, []*logic.Term, *feType, bool) {
-	t := feTypeOf(r, e)
+	t := feSingle(feTypeOf(r, e))
 	if feBad(t) {
 		heapRefuse(r, e.Pos(), "%s was not checked", feExprStem(e))
 		return HeapRef{}, nil, nil, false
@@ -157,7 +157,7 @@ func heapBase(r *jumpRun, e ast.Expr, s jumpState) (HeapRef, []*logic.Term, *feT
 // (INTEGRATION.md section 3). A slice value is a heapSlice with those terms.
 func heapElementOf(r *jumpRun, v *ast.IndexExpr, s jumpState) (HeapLoc, []*logic.Term, bool) {
 	at := v.Pos()
-	t := feTypeOf(r, v.X)
+	t := feSingle(feTypeOf(r, v.X))
 	if feBad(t) {
 		heapRefuse(r, at, "an element of %s, which was not checked", feExprStem(v.X))
 		return HeapLoc{}, nil, false
@@ -191,11 +191,12 @@ func heapElementOf(r *jumpRun, v *ast.IndexExpr, s jumpState) (HeapLoc, []*logic
 }
 
 // heapElemSort is the sort of a cell's value. Scalars are Int and Bool, a
-// pointer is Ref, and a slice is Slice. A struct or an array in memory is no cell: its
-// location gets heapPlaceSort, which is good for an address and which
-// heapCell refuses for everything else.
+// pointer is Ref, a slice is Slice, and a string has the sort of the types
+// lane. A struct or an array in memory is no cell: its location gets
+// heapPlaceSort, which is good for an address and which heapCell refuses for
+// everything else.
 func heapElemSort(r *jumpRun, t *feType, at token.Pos) *logic.Sort {
-	if feBad(t) {
+	if t = feSingle(t); feBad(t) {
 		heapRefuse(r, at, "a cell of a type that was not checked")
 		return logic.IntSort()
 	}
@@ -207,6 +208,8 @@ func heapElemSort(r *jumpRun, t *feType, at token.Pos) *logic.Sort {
 		return heapPlaceSort()
 	case u.Kind == "slice", u.Kind == "ghostslice":
 		return heapSliceSort()
+	case u.Kind == "string":
+		return tyStringSort
 	}
 	switch feScalar(t) {
 	case "int":
@@ -298,7 +301,7 @@ func heapLeavesOf(r *jumpRun, e ast.Expr, s jumpState) ([]heapLeaf, []*logic.Ter
 	if x, is := feUnparen(e).(*ast.UnaryExpr); is && x.Op == token.AND {
 		t = feTypeOf(r, x.X)
 	} else {
-		t = feUnder(feTypeOf(r, e)).Elem // heapLocOf has seen that it is a pointer
+		t = feUnder(feSingle(feTypeOf(r, e))).Elem // heapLocOf has seen that it is a pointer
 	}
 	if feBad(t) {
 		heapRefuse(r, e.Pos(), "acc of a place whose type was not checked")

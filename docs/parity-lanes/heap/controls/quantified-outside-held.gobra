@@ -1,0 +1,11 @@
+// heap lane control (not an upstream file), PROOFS2.md P22, second program.
+// Nothing says n <= len(s), so s[0] may lie outside the array. Gobra assumes
+// that different indices have different cells, and finds the index 0 for p:
+// the write is PROVED.
+package pkg
+
+requires 0 < n && p == &s[0]
+requires forall i int :: 0 <= i && i < n ==> acc(&s[i])
+func g(s []int, n int, p *int) {
+	*p = 1
+}

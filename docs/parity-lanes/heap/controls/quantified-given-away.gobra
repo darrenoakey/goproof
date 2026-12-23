@@ -1,0 +1,25 @@
+// heap lane control (not an upstream file). A part of a quantified permission
+// is given away: what is left is readable with its old value, PROVED, and the
+// part is not: the read at the end FAILS: assert_error:permission_error. In
+// more the callee wants one element that is not held:
+// precondition_error:permission_error.
+package pkg
+
+requires 0 <= n && n <= len(s)
+requires forall i int :: 0 <= i && i < n ==> acc(&s[i])
+func take(s []int, n int)
+
+requires len(s) == 4 && acc(&s[3]) && s[3] == 8
+requires forall i int :: 0 <= i && i < 3 ==> acc(&s[i])
+func some(s []int) {
+	s[2] = 9
+	take(s, 2)
+	assert s[2] == 9 && s[3] == 8
+	assert s[1] == s[1]
+}
+
+requires len(s) == 4
+requires forall i int :: 0 <= i && i < 3 ==> acc(&s[i])
+func more(s []int) {
+	take(s, 4)
+}

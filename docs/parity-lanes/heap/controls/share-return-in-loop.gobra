@@ -1,0 +1,39 @@
+// heap lane control (not an upstream file), PROOFS2.md P25. A return writes a
+// shared result where it stands (Desugar.scala:628-645), and in a loop only
+// what the invariants hold is held there. Without acc(&r) the write FAILS:
+// assignment_error:permission_error. With it kept is PROVED. In deferred the
+// call runs after the return has written 5: PROVED.
+package pkg
+
+ensures r == 5
+func missing() (r int) {
+	share r
+	for {
+		return 5
+	}
+}
+
+ensures r == 5 && b
+func kept() (r int, b bool) {
+	share r
+	invariant acc(&r)
+	for {
+		return 5, true
+	}
+}
+
+requires acc(p)
+ensures  acc(p) && *p == old(*p) + 1
+func inc(p *int) {
+	*p += 1
+}
+
+ensures r == 6
+func deferred() (r int) {
+	share r
+	defer inc(&r)
+	invariant acc(&r)
+	for {
+		return 5
+	}
+}

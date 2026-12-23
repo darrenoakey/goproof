@@ -465,6 +465,128 @@
     "struct-type"
    ],
    "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-array-ownership-simple1",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/array-ownership-simple1.gobra",
+   "sha256": "04f068837c8b4cf174cd5d7e7a493cfeee0d3c5ed9811fda98ed504a233a9ddf",
+   "what": "`share` of parameters and results: permission to the elements, and a write that the postcondition sees",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-ownership-simple1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-array-index-simple6",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/array-index-simple6.gobra",
+   "sha256": "dd5d75376394d350121b32989862ab49d2d2a1364e384712a84fecb8ea60a2d9",
+   "what": "a shared result, read by the caller",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/arrays/array-index-simple6.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-000009",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000009.gobra",
+   "sha256": "608fe4538c249927c8efd773a238197460fe3923a08bff47c6dc846c927b53c7",
+   "what": "the address of a shared parameter",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000009.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-000475-1",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/000475-1.gobra",
+   "sha256": "a54703f5ae1162c3b5df207b14330ed776865b9ca107e0e0659b96894bf7418f",
+   "what": "a method that writes through its receiver, called on a shared parameter and a shared receiver",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000475-1.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-defer-simple-02",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/defer-simple-02.gobra",
+   "sha256": "d72fb4310aa2dd7b20ced4f75bd29fc18d8373ef764b7cb306ac211d38c50b8f",
+   "what": "a deferred call that writes to a shared result after the return",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/defer/defer-simple-02.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 52,
+      "kind": "postcondition_error:assertion_error"
+     },
+     {
+      "line": 60,
+      "kind": "postcondition_error:assertion_error"
+     },
+     {
+      "line": 69,
+      "kind": "postcondition_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 52,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 60,
+     "kind": "postcondition_error:assertion_error"
+    },
+    {
+     "line": 69,
+     "kind": "postcondition_error:assertion_error"
+    }
+   ],
+   "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-strings0",
+   "category": "heap-resources",
+   "kind": "positive",
+   "path": "reference/strings0.gobra",
+   "sha256": "19bbdd278feb2750510ef8a8f0e6b4188487572699325172983f7b4fb3767c43",
+   "what": "a string in memory, read through its address (`sharedStrTest`); its two conversions need quantified permission",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/strings/strings0.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verified",
+    "annotations": []
+   },
+   "diagnostics_from_source": [],
+   "inventory_owner": "heap"
   }
  ],
  "controls": [
@@ -1066,6 +1188,208 @@
     "field": 20,
     "old": 21,
     "half": 27
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-cells",
+   "path": "controls/quantified-cells.gobra",
+   "sha256": "bfc7bcb7a1e63cf6e361c8bba0c8ee5bbdd8a58917f1064c6f9e672c26f0c33f",
+   "rule": "s11 Quantified permission",
+   "expected": "the asserts at lines 14 and 15 PROVED; the assert at line 16 REFUTED: assert_error:assertion_error; the read at line 23 and the write at line 30 FAIL: assignment_error:permission_error",
+   "catches": "a write that forgets the other elements or keeps the old one, and a range that is ignored",
+   "sites": {
+    "write": 14,
+    "any": 15,
+    "old": 16,
+    "past": 23,
+    "half": 30
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-given-away",
+   "path": "controls/quantified-given-away.gobra",
+   "sha256": "33cbfec4a7f1732282b57711d5e5b988f89aa02b3cc18e638888f4058fe4bca7",
+   "rule": "s11 Quantified permission",
+   "expected": "the assert at line 17 PROVED; the read at line 18 FAILS: assert_error:permission_error; the call at line 24 FAILS: precondition_error:permission_error",
+   "catches": "an exhale that takes nothing, or all",
+   "sites": {
+    "kept": 17,
+    "gone": 18,
+    "more": 24
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-apart",
+   "path": "controls/quantified-apart.gobra",
+   "sha256": "fd20cff2462907a81f4c387eee70089e30114dde89c422bc51691af55782a0ce",
+   "rule": "s11 Quantified permission",
+   "expected": "the assert at line 14 PROVED; the write at line 21 FAILS: assignment_error:permission_error. That its first function is PROVED is not confirmed: the sources here do not show that Silicon uses the bound of 1 for quantified chunks",
+   "catches": "facts about held that are not said of quantified chunks, and permission summed over cells that may differ",
+   "sites": {
+    "apart": 14,
+    "halves": 21
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-not-injective",
+   "path": "controls/quantified-not-injective.gobra",
+   "sha256": "c3d5d17b2929166cfccf2b655c43bba8b040b6c213d1dabf6ea549d3cc26f6e7",
+   "rule": "s11 Quantified permission",
+   "expected": "the assert at line 10 FAILS: assert_error:qp_assertion_not_injective. Undecided is accepted; proved never is",
+   "catches": "one cell counted once for two indices",
+   "sites": {
+    "assert": 10
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-loop",
+   "path": "controls/quantified-loop.gobra",
+   "sha256": "86a41d25dd06bfe52774a4f53e78b665bdbe2342de7bd92d942e30cc7c764345",
+   "rule": "s11 Quantified permission",
+   "expected": "the asserts at lines 11 and 18 PROVED; the assert at line 28 REFUTED: assert_error:assertion_error",
+   "catches": "old values that survive a loop",
+   "sites": {
+    "zero": 11,
+    "set": 18,
+    "forgets": 28
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-share-parameter",
+   "path": "controls/share-parameter.gobra",
+   "sha256": "337ff2c9b0aedd0de52858dcca57ab6f0aa236893d8d91c9fa86d79308e4c3c8",
+   "rule": "a shared parameter or result is a copy of it in memory (Desugar.scala:674-725)",
+   "expected": "the asserts at lines 23 and 49 and kept PROVED; the postcondition at line 28 REFUTED: postcondition_error:assertion_error; the read at line 37 FAILS: assert_error:permission_error",
+   "catches": "a parameter that the body changes for the contract, and a copy that nothing can point to",
+   "sites": {
+    "kept": 23,
+    "post": 28,
+    "given": 37,
+    "loop": 49
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-share-result",
+   "path": "controls/share-result.gobra",
+   "sha256": "a4ba924a47a1063d45987fa224355594e59d4298794b58bfc289500de7c5df92",
+   "rule": "a shared parameter or result is a copy of it in memory (Desugar.scala:674-725), and a result is read from it at the end",
+   "expected": "by, named and the assert at line 25 PROVED; the return at line 33 FAILS: assignment_error:permission_error; the result at line 36 FAILS: assignment_error:permission_error",
+   "catches": "a result that keeps the value it had before a write through its address, or one that is read without permission",
+   "sites": {
+    "zero": 25,
+    "lost": 33,
+    "forgotten": 36
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-outside-given",
+   "path": "controls/quantified-outside-given.gobra",
+   "sha256": "8fc866b42372ff1d4e4e92e825c26d00995ad7b2050744d4ea781560b4060ba7",
+   "rule": "s11 Quantified permission; PROOFS2 P22",
+   "expected": "the call at line 17 PROVED; the write at line 18 FAILS: assignment_error:permission_error",
+   "catches": "an index that is missed when permission is given up: permission that is gone is kept",
+   "sites": {
+    "call": 17,
+    "write": 18
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-outside-held",
+   "path": "controls/quantified-outside-held.gobra",
+   "sha256": "0ef1a824b3ee849ed16adb049cf2ba7be3f23c2c742ee8730f99e86435d23f74",
+   "rule": "s11 Quantified permission; PROOFS2 P22",
+   "expected": "POSITIVE, PROVED: the write at line 10",
+   "catches": "an index that is missed where permission is held: a wrong refutation",
+   "sites": {
+    "write": 10
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-quantified-named-value",
+   "path": "controls/quantified-named-value.gobra",
+   "sha256": "43429990120df6e6d4838ba904985437a2166a0bd19369c30d55ab1b38ff09ba",
+   "rule": "s11 Quantified permission; PROOFS2 P23",
+   "expected": "the write at line 13 PROVED; the write at line 14 FAILS: assignment_error:permission_error",
+   "catches": "a name for a value that depends on the index, kept in the chunk",
+   "sites": {
+    "held": 13,
+    "other": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-pointer-from-interface",
+   "path": "controls/pointer-from-interface.gobra",
+   "sha256": "a9a587be96a7f65c7b72961bd9a678b21d7e34676a0e1a4901208799bea71210",
+   "rule": "a place behind a type assertion; TYPING T71",
+   "expected": "POSITIVE, PROVED: the assert at line 14. Undecided is accepted; refuted never is",
+   "catches": "a pointer to the pointer: acc refused as not one cell",
+   "sites": {
+    "assert": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-share-return-in-loop",
+   "path": "controls/share-return-in-loop.gobra",
+   "sha256": "933dd4a64dac2924d35966749845bce639ecb3a2422ed4c9f51e5424315b009e",
+   "rule": "a return writes a shared result where it stands; PROOFS2 P25",
+   "expected": "the return at line 12 FAILS: assignment_error:permission_error; kept and deferred PROVED",
+   "catches": "a return that writes with the permission that the loop set aside",
+   "sites": {
+    "missing": 12
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-share-slice-in-contract",
+   "path": "controls/share-slice-in-contract.gobra",
+   "sha256": "da8c94c32de72051f121f8f7c4d48f292785f642aa6b830805c6a78c6c727f61",
+   "rule": "a contract with the address of a shared name is refused; PROOFS2 P26",
+   "expected": "UNDECIDED: no type error at line 7",
+   "catches": "a type error that Gobra does not report",
+   "sites": {
+    "ensures": 7
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-string-in-memory",
+   "path": "controls/string-in-memory.gobra",
+   "sha256": "30a1e75cfaf746fed3acb6feb5be98b3ce2a9e446083266ea1c03131f9945efb",
+   "rule": "a string in memory is one cell (types request 19)",
+   "expected": "the asserts at lines 17, 19 and 22 PROVED; the assert at line 23 REFUTED: assert_error:assertion_error; the write at line 28 FAILS: assignment_error:permission_error",
+   "catches": "a string without a cell, and a zero that is not the empty string",
+   "sites": {
+    "shared": 17,
+    "zero": 19,
+    "field": 22,
+    "old": 23,
+    "half": 28
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-ghost-slice",
+   "path": "controls/ghost-slice.gobra",
+   "sha256": "2ae3974ee6fe89ac637bf4078448d2220757a4094acb96b1cad139bd4f876e5a",
+   "rule": "a ghost slice is a slice as any other (types request 22)",
+   "expected": "the asserts at lines 12 and 15 PROVED; the assert at line 16 REFUTED: assert_error:assertion_error",
+   "catches": "ghost memory of another kind",
+   "sites": {
+    "literal": 12,
+    "make": 15,
+    "old": 16
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }

@@ -432,6 +432,37 @@ The proof side is review-2's; what is said of it here is only what this reading 
 
 **CLEARED at bb43e35 (cf17a00)**, from the typing side: strings, P19 and ghost `[]T`.
 
+### Part 9: heap `9af86cd` and `3011643`, T71
+
+Read: the five places in `raw_heap_cells.go` and `raw_heap_slice.go`, every other `feTypeOf` in the `raw_heap_*` files, and the lowering of `x.(T)` and `m[k]`.
+
+- **T71: closed.** `heapBase`, `heapElementOf`, `heapElemSort`, `heapLeavesOf`, `heapLenCap` and `heapSliceExpr` take the single type first; `heapLocOf`, `heapReadValue` and `heapStoreStmt` did before.
+  Those left without `feSingle` get a declared name, a type operand or a literal, which are never a choice.
+- **The condition of the value itself is still demanded.** The change is about types only; the reference still comes from `r.value(e, s)`:
+  - `x.(*S)`: `typeAssertion` checks the dynamic type under `type_assertion_error:failed_type_assertion` at the assertion, the ids of `InterfaceEncoding.scala:211-214` and
+    `VerifierError.scala:512-513`. It is checked in the state of the clause, so `typeOf(x) == type[*S] &&` before it counts. The content is not used without it: `absTypeAssertion`'s term is tied to `x` only where the type is right.
+  - `m[k]` of a Go map has no lowering, so it is refused before any cell is named; no zero value is guessed. `d[k]` of a dict demands the key (`map_key_not_contained`), and a pointer from one
+    has the sort `pointer` and not `Ref`, which `HeapRefOf` refuses.
+- `x.(S).f` for a struct `S` is no location; `heapAddressOf` refuses it if it comes there.
+- `controls/pointer-from-interface.gobra`: well typed upstream, and the expectation is right.
+
+**CLEARED at 3011643.**
+
+### Part 10: heap `a645a8d` and `1146b55`, strings in memory and ghost slices
+
+Read: both commits, and what the new keys lead to: `heapStoreStmt`, `heapMakeSlice`, `heapSliceLit`, `heapElements`, `heapSplit`, `heapJoin`.
+
+- **A string cell has one sort everywhere**, `tyStringSort`: in `heapElemSort`, in `heapValueOfSort` (a `collValue`, as `raw_ty_string.go` wants it) and in `heapZeroOf`. The zero is `tyString(r, "")`, the literal `""` with length 0
+  (`StringEncoding.scala:65-66`). A stored value of another sort is refused. `s += "x"` on a string in memory is refused, since the sum of cells is for integers only.
+- **`[]byte(s)` is not in these commits.** No key `call:conversion:slice` exists, so it is refused, and nothing is stated about `s`. Request 19 is therefore half done; what `StringEncoding.scala:94-160` asks for is still to be read when it is written.
+- **Ghost slices go through the same functions as `[]T`**, as upstream has one kind after the desugarer (`Desugar.scala:2943`, `:4001`): `make` and a literal give new cells owned in full, and `g[i] = v` demands the full permission under
+  `assignment_error:permission_error`, by the element that `heapElementOf` names for both kinds. Kinds are told apart by the typing, which has run before, so no store through a `[]T` in ghost code comes here.
+- **`==`:** of `[]string`, as of every slice, the terms of the slices are compared and not the strings; of arrays of strings, the values, and in memory it is refused (P19). `==` on ghost slices has no key and is refused, also `s == nil`: allowed.
+- `controls/ghost-slice.gobra`, `controls/string-in-memory.gobra`: well typed upstream, with the lines as the README says. The ghost function has no `decreases`; that is no error with the configuration of the comparison (`disableCheckTerminationPureFns`, `COMPARISON.md:53`).
+- `strings0`, line 34 (`s@ := "test"`, `getStr(&s)`): the string part can be lowered now; the file waits for its conversions, as the README says.
+
+**CLEARED at 1146b55.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

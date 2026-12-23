@@ -30,6 +30,12 @@ every byte and every site.
 | `issues/000008` | verified | the smallest heap file: `requires acc(p)` and an empty body |
 | `issues/000026-2` | verified | two fields, one a pointer: a read through `l.next.val` |
 | `zero_sized_equality/equality` | 5 sites | `x == y \|\| x != y` is not known for pointers to types of size zero (T54) |
+| `features/strings/strings0` | verified | a string in memory, read through its address (`sharedStrTest`); its two conversions need quantified permission |
+| `features/arrays/array-ownership-simple1` | verified | `share` of parameters and results: permission to the elements, and a write that the postcondition sees |
+| `features/arrays/array-index-simple6` | verified | a shared result, read by the caller |
+| `issues/000009` | verified | the address of a shared parameter |
+| `issues/000475-1` | verified | a method that writes through its receiver, called on a shared parameter and a shared receiver |
+| `features/defer/defer-simple-02` | 3 sites | a deferred call that writes to a shared result after the return |
 
 ## Against the inventory
 
@@ -113,6 +119,21 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `memory-not-nil` | memory of a variable declared with @ is not nil, that of new is so only by its cells; PROOFS2 P17 | the asserts at lines 18, 20 and 22 PROVED; the asserts at lines 27 and 32 FAIL: assert_error:assertion_error. Undecided is accepted for these two; proved never is |
 | `array-self-store` | a whole array is stored after its permission was given away; PROOFS2 P18 | the assert at line 13 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is. The assert at line 20 PROVED |
 | `ghost-pointer` | a ghost pointer is a reference as any other | the asserts at lines 17 and 20 PROVED; the assert at line 21 REFUTED: assert_error:assertion_error; the write at line 27 FAILS: assignment_error:permission_error |
+| `quantified-cells` | s11 Quantified permission | the asserts at lines 14 and 15 PROVED; the assert at line 16 REFUTED: assert_error:assertion_error; the read at line 23 and the write at line 30 FAIL: assignment_error:permission_error |
+| `quantified-given-away` | s11 Quantified permission | the assert at line 17 PROVED; the read at line 18 FAILS: assert_error:permission_error; the call at line 24 FAILS: precondition_error:permission_error |
+| `quantified-apart` | s11 Quantified permission | the assert at line 14 PROVED; the write at line 21 FAILS: assignment_error:permission_error. That its first function is PROVED is not confirmed: the sources here do not show that Silicon uses the bound of 1 for quantified chunks |
+| `quantified-not-injective` | s11 Quantified permission | the assert at line 10 FAILS: assert_error:qp_assertion_not_injective. Undecided is accepted; proved never is |
+| `quantified-loop` | s11 Quantified permission | the asserts at lines 11 and 18 PROVED; the assert at line 28 REFUTED: assert_error:assertion_error |
+| `share-parameter` | a shared parameter or result is a copy of it in memory (Desugar.scala:674-725) | the asserts at lines 23 and 49 and kept PROVED; the postcondition at line 28 REFUTED: postcondition_error:assertion_error; the read at line 37 FAILS: assert_error:permission_error |
+| `share-result` | a shared parameter or result is a copy of it in memory (Desugar.scala:674-725), and a result is read from it at the end | by, named and the assert at line 25 PROVED; the return at line 33 FAILS: assignment_error:permission_error; the result at line 36 FAILS: assignment_error:permission_error |
+| `quantified-outside-given` | s11 Quantified permission; PROOFS2 P22 | the call at line 17 PROVED; the write at line 18 FAILS: assignment_error:permission_error |
+| `quantified-outside-held` | s11 Quantified permission; PROOFS2 P22 | POSITIVE, PROVED: the write at line 10 |
+| `quantified-named-value` | s11 Quantified permission; PROOFS2 P23 | the write at line 13 PROVED; the write at line 14 FAILS: assignment_error:permission_error |
+| `pointer-from-interface` | a place behind a type assertion; TYPING T71 | POSITIVE, PROVED: the assert at line 14. Undecided is accepted; refuted never is |
+| `share-return-in-loop` | a return writes a shared result where it stands; PROOFS2 P25 | the return at line 12 FAILS: assignment_error:permission_error; kept and deferred PROVED |
+| `share-slice-in-contract` | a contract with the address of a shared name is refused; PROOFS2 P26 | UNDECIDED: no type error at line 7 |
+| `string-in-memory` | a string in memory is one cell (types request 19) | the asserts at lines 17, 19 and 22 PROVED; the assert at line 23 REFUTED: assert_error:assertion_error; the write at line 28 FAILS: assignment_error:permission_error |
+| `ghost-slice` | a ghost slice is a slice as any other (types request 22) | the asserts at lines 12 and 15 PROVED; the assert at line 16 REFUTED: assert_error:assertion_error |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program
