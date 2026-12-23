@@ -83,7 +83,7 @@ func TestSizedIntegers(t *testing.T) {
 // the shared executor does not do. So nothing may be decided there about these functions.
 func TestSizedIntegersWithOverflow(t *testing.T) {
 	const src = "package p\n\nfunc f(x uint8) (y uint8) {\n\treturn x + 1\n}\n"
-	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "p.gobra", Src: []byte(src)}}, front.PackageOptions{Overflow: true})
+	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "p.gobra", Src: []byte(src)}}, front.PackageOptions{RawOptions: front.RawOptions{Overflow: true}})
 	if err != nil {
 		return
 	}

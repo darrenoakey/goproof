@@ -12,7 +12,7 @@ list may not be complete. All are in `internal/nativegobra/front`. While they st
 | M3 | `raw_coll_typing.go:260` | `kv` declared and not used | use `_`, or remove it |
 | M4 | `raw_fe_call.go:452` | `i` declared and not used | `for _, id := range names` |
 | M5 | `raw_package_check.go:361` | `lane` declared and not used | remove the line |
-| M6 | `raw_coll_test.go:203`, `:207`, `:210`, `:213` | `collSliceTerm` is not declared | call what replaced it, or remove the test |
+| M6 | `raw_coll_test.go:203`, `:207`, `:210`, `:213` | `collSliceTerm` is not visible: the file is `package front_test`, the function is not exported (corrected: I wrote that it does not exist, which is wrong) | move this one test to a file of `package front`, such as a new `raw_coll_slice_test.go`; do not remove it, it guards against a false proof |
 | M7 | `raw_heap_store_test.go:281`, `:283`, `:307` | `HeapElement` and `HeapSliceElement` give 3 results, 2 are taken | take the `error` and check it |
 
 M1 to M5 stop the build, M6 and M7 only the tests of the package.
@@ -87,3 +87,21 @@ too, or those stay refused.
   dropped, it is listed as outside. Whatever relies on a contract alone refuses the program.
 - *Not used:* `collSeqPosition` gives `HeapSliceElement` the length of the slice where the length of the array belongs. The fact is
   only weaker. Nothing calls it.
+
+# The merges after it, `fd4f47c..55a5e60`
+
+## Part 1: what a compiler would reject
+
+By the same script, over the whole tree at `55a5e60` with tests, and by reading. The Go tools were not run.
+
+M1 to M5 and M7 are fixed. Two places are left, both in tests; the script finds nothing that stops the build itself.
+
+| # | Place | Error | Fix |
+|---|---|---|---|
+| M6 | `front/raw_coll_test.go:204`, `:208`, `:211`, `:214` | still open: `collSliceTerm` of `package front` used in `package front_test` | as above: the test belongs in a file of `package front` |
+| M8 | `internal/nativegobra/raw_ty_statement_test.go:86` | `front.PackageOptions{Overflow: true}`: the field is that of the embedded `RawOptions`, and a literal cannot name it | `front.PackageOptions{RawOptions: front.RawOptions{Overflow: true}}` |
+
+M6 stops the external tests of `front`, M8 all tests of `internal/nativegobra`.
+
+Also looked for, and not found: a name declared twice, a registry key registered twice (317 keys), an initialization cycle, unused or
+missing imports, a wrong number of verbs in a format, unused labels, and names newer than Go 1.23. About `go.mod` nothing has changed.
