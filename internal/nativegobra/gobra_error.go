@@ -35,6 +35,7 @@ var gobraErrors = map[string]string{
 	"slice postcondition: permission":                            "postcondition_error:permission_error",
 	"permission postcondition":                                   "postcondition_error:assertion_error",
 	"package call precondition":                                  "precondition_error:assertion_error",
+	"main function precondition":                                 "main_pre_error:assertion_error",
 }
 
 // GobraError is the id Gobra gives the failure that o reports, or "" if there is

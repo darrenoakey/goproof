@@ -146,6 +146,9 @@ func LoadGobraPackage(sources []PackageSource, options PackageOptions) (*Program
 		}
 		return nil, &RawTypeErrors{issues: slices.Clone(main.issues)}
 	}
+	if at, required := main.mainRequires(); required {
+		return orShared(sources, options, nil, fmt.Errorf("%s: %w", main.at(at), ErrMainRequires))
+	}
 	p, err := L.lower(main)
 	if err != nil || len(p.Outside) != 0 {
 		return orShared(sources, options, p, err)

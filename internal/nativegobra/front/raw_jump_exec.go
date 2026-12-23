@@ -129,6 +129,7 @@ var jumpSites = map[string]string{
 	"loop invariant is not established": "invariant_establishment_error",
 	"loop invariant is not preserved":   "invariant_preservation_error",
 	"package call precondition":         "precondition_error",
+	flowMainReason:                      "main_pre_error",
 }
 
 const gobraReason = "gobra: "

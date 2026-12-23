@@ -56,6 +56,9 @@ func LoadGobraSnapshot(name string, src []byte, options RawOptions) (*Program, e
 	if err != nil {
 		return nil, err
 	}
+	if at, required := rawMainRequires(ts); required {
+		return nil, fmt.Errorf("%s: %w", at, ErrMainRequires)
+	}
 	if !options.Overflow && rawSliceStart(ts) {
 		return loadRawSlices(name, src, ts, arch)
 	}

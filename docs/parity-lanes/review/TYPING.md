@@ -500,6 +500,26 @@ Two refusals that `KEYS.md` does not list. Both are allowed and cost a verdict o
 
 What this does not show: the files are upstream's own tests, mostly small, and the reading covers the paths they take and no others.
 
+### Part 12: flow `8ea672c`, and its correction `94634c4`: what `func main` requires
+
+Read: both commits, `demand`, `exhale`, `finish`, `demandsOnly`, `lowerInto`, and where the package lane and the raw lanes start; against `Desugar.scala:3590-3617` and `:3758-3790`, `Ast.scala:913-930`,
+`VerifierError.scala:292` and `DefaultErrorBackTranslator.scala`.
+
+- **The rule is upstream's.** The obligation exists for the verified package only, if it is named `main` and has a function `main`. `requires` and `preserves` both count (`pres`, `Ast.scala:924-927`), in order. Whether the body is there or `trusted` does not matter.
+- **Nothing is assumed.** Upstream assumes the package invariants there. A package with an invariant, a global variable or an `init` is refused before, so less is never assumed without a refusal.
+- **Id and place.** `main_pre_error:assertion_error`, or `:permission_error` for a predicate, at the expression of the clause and not at `requires`, as upstream has it (`visitSpecification` gives the clause's expression). A clause over two lines is reported at its start.
+- **What is left out of the obligation is asked elsewhere.** `demandsOnly` drops the checks that a clause has a value. They are made with the contract of `main`, on which the obligation depends, so the package is not proved without them.
+  For `requires 1/0 == 1` upstream should report the line a second time, under `main_pre_error`; here it is reported once. The file fails in both.
+- **The name** `main.main.requires` cannot be that of a method: `requires` is a keyword.
+- **The other lanes refuse.** The package lane goes on to the shared path, and `LoadGobraSnapshot` refuses before any raw lane sees the tokens. `rawMainRequires` finds `requires` and `preserves` outside braces up to the next declared function.
+  With `94634c4` a clause of a method no longer counts for `main`. The comment "can only refuse more" then holds only while no raw lane reads a function literal or type inside a contract; the scan ends a clause at one that looks like a declaration.
+- **T76 (low, a wrong error).** `raw_flow_init.go`, `flowMainFunction`: a ghost `main` gets the obligation. Upstream looks for a `PFunctionDecl` among the members, and `ghost func main()` is a `PExplicitGhostMember` around one (`Desugar.scala:3760-3762`, `Ast.scala:960`), so it has none.
+  Input: `package main`, `ghost`, `requires false`, `decreases`, `func main() {}`: verified in Gobra, `main_pre_error` here. Skip `fn` if `c.f.ghost[fn]`. Go has no such program.
+
+No file of `regressions/` has a `package main` whose `main` requires something or is ghost, so none shows a difference.
+
+**CLEARED at 8ea672c, and at 94634c4.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the
