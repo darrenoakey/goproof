@@ -177,6 +177,8 @@ func (w *flowRewriter) statement(st ast.Stmt, label *ast.LabeledStmt) []ast.Stmt
 		return []ast.Stmt{w.conditional(x)}
 	case *ast.SwitchStmt:
 		return []ast.Stmt{w.cases(x)}
+	case *ast.TypeSwitchStmt:
+		return []ast.Stmt{w.typeCases(x)}
 	case *ast.ForStmt:
 		return []ast.Stmt{w.loop(x, label)}
 	case *ast.RangeStmt:
@@ -677,56 +679,26 @@ func (w *flowRewriter) conditional(x *ast.IfStmt) ast.Stmt {
 // last. The value is read once.
 func (w *flowRewriter) cases(x *ast.SwitchStmt) ast.Stmt {
 	w.noBreak(x.Body.List)
-	var out []ast.Stmt
-	if x.Init != nil {
-		if x.Tag != nil && w.steps(x.Tag) {
-			// Gobra runs these calls before the initializer assigns.
-			w.refuse(x.Tag.Pos(), "a call or an allocation in the value of a switch after an initializer, where Gobra and Go differ")
+	out, value := w.switched(x.Init, x.Tag)
+	chain := w.chain(x.Body.List, func(c *ast.CaseClause) []ast.Stmt { return w.list(c.Body) }, func(e ast.Expr) ast.Expr {
+		if w.steps(e) {
+			w.refuse(e.Pos(), "a call or an allocation in a case, where Gobra and Go differ")
 		}
-		out = w.statement(x.Init, nil)
-	}
-	var value *ast.Ident
-	if x.Tag != nil {
-		pre, tag := w.hoist(x.Tag)
-		var st ast.Stmt
-		st, value = w.hold(tag)
-		out = append(append(out, pre...), st)
-	}
-	var chain ast.Stmt
-	bodies := map[*ast.CaseClause]*ast.BlockStmt{} // made in source order, for defer
-	for _, st := range x.Body.List {
-		c := st.(*ast.CaseClause)
-		bodies[c] = &ast.BlockStmt{Lbrace: c.Colon, List: w.list(c.Body), Rbrace: c.End()}
-		if c.List == nil {
-			if chain != nil {
-				w.refuse(c.Pos(), "a second default")
-			}
-			chain = bodies[c]
+		if value == nil {
+			return e
 		}
-	}
-	for _, st := range slices.Backward(x.Body.List) {
-		c := st.(*ast.CaseClause)
-		if c.List == nil {
-			continue
+		if t, ok := w.t.(flowShared); ok {
+			if _, isNil := feIsNil(t.c, e); isNil { // a type error is out by now
+				w.refuse(e.Pos(), "nil as a case of a switch over a value, where Gobra stops (Enclosing.scala:233)")
+			}
 		}
-		var cond ast.Expr
-		for _, e := range slices.Backward(c.List) {
-			if w.steps(e) {
-				w.refuse(e.Pos(), "a call or an allocation in a case, where Gobra and Go differ")
-			}
-			is := e
-			if value != nil {
-				is = &ast.BinaryExpr{X: value, OpPos: e.Pos(), Op: token.EQL, Y: &ast.ParenExpr{Lparen: e.Pos(), X: e, Rparen: e.End()}}
-				w.t.condition(is)
-			}
-			if cond != nil {
-				is = &ast.BinaryExpr{X: is, OpPos: e.Pos(), Op: token.LOR, Y: cond}
-				w.t.condition(is)
-			}
-			cond = is
-		}
-		chain = &ast.IfStmt{If: c.Case, Cond: cond, Body: bodies[c], Else: chain}
-	}
+		// The comparison is at the case, where its error is (Desugar.scala:2018).
+		here := &ast.Ident{NamePos: e.Pos(), Name: value.Name}
+		w.t.typed(here, value)
+		is := &ast.BinaryExpr{X: here, OpPos: e.Pos(), Op: token.EQL, Y: &ast.ParenExpr{Lparen: e.Pos(), X: e, Rparen: e.End()}}
+		w.t.condition(is)
+		return is
+	})
 	if chain != nil {
 		out = append(out, chain)
 	}

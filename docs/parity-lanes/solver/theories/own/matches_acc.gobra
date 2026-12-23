@@ -1,0 +1,78 @@
+package matches
+
+// A permission in the case of a match is held if that case is the first that fits.
+// Every function named bad_ is wrong, where the comment says.
+
+ghost type X adt {
+	A { a int }
+	B { b bool }
+}
+
+requires match x {
+	case A{5}: acc(c)
+	case _: acc(c)
+}
+func either(c *int, ghost x X) {
+	*c = 1
+}
+
+requires match x {
+	case A{_}: acc(c)
+	case _: true
+}
+requires x.isA
+func right_case(c *int, ghost x X) {
+	*c = 1
+}
+
+requires match x {
+	case A{_}: acc(c)
+	case _: true
+}
+func bad_right_case(c *int, ghost x X) {
+	*c = 1 // here: no permission if x is a B
+}
+
+// Only the first case that fits counts, also if a later one fits as well.
+requires match x {
+	case A{?n}: 0 <= n
+	case A{5}: acc(c)
+	case _: acc(c)
+}
+requires x == A{5}
+func bad_first(c *int, ghost x X) {
+	*c = 1 // here
+}
+
+requires acc(c) && *c == 5
+ensures match x {
+	case A{5}: acc(c) && *c == 5
+	case A{?n}: acc(c) && *c != 6
+	case _: acc(c)
+}
+func gives(c *int, ghost x X) {
+}
+
+requires acc(c) && *c == 5
+ensures match x {
+	case A{?n}: acc(c) && *c == n // here
+	case _: acc(c)
+}
+func bad_gives(c *int, ghost x X) {
+}
+
+requires acc(c)
+func caller(c *int) {
+	either(c, A{3})
+}
+
+func bad_caller(c *int) {
+	either(c, A{3}) // here
+}
+
+// Without a default some case has to fit.
+requires match x { // here
+	case A{_}: acc(c)
+}
+func bad_none_fits(c *int, ghost x X) {
+}

@@ -33,6 +33,21 @@ A domain function is an entity of kind `func`, ghost and pure, with a declaratio
 result may be of a domain, for which `pureCall` refuses, and it must not become a dependency, since no
 `Function` proves it. Until this is in, a file with a function like `pair` is refused.
 
+## `--disableNL` (integrator)
+
+Today every path refuses the option, which is safe. To decide `examples/disableNL.gobra`, which upstream expects to
+fail:
+
+- `raw_package.go`, `PackageOptions`: `DisableNL bool`.
+- `raw_flow_packages.go`, `check`, after `u.check = c`: set `c.data["--disableNL"] = true` if the option is set. The
+  loader has to keep the options for that.
+- `raw_flow_imports.go`, `InFileIncludes`: accept `--disableNL`, which has no argument, and refuse the file if
+  `options.DisableNL` is not set, as it does for `-I` without directories.
+- `cmd/goproof-native/package.go`, `readFrom`: accept it, set the option, and add it to `FromFile`.
+- With the option, only the shared path may run. The older loaders do not know it.
+
+The lowering is written (`raw_th_arith.go`).
+
 ## Domain axioms and the entry check (integrator)
 
 Axioms go to `r.always`, so they join the entry query when an entry condition has a term. No model of an

@@ -269,7 +269,7 @@ func feAdmit(f *feFile) error {
 			bad(n, "a mayInit, opensInvariants, atomic or backend specification")
 		}
 		switch x := n.(type) {
-		case *ast.File, *ast.ValueSpec, *ast.TypeSpec, *ast.Field, *ast.FuncDecl, *ast.KeyValueExpr, *ast.ParenExpr:
+		case *ast.File, *ast.CaseClause, *ast.ValueSpec, *ast.TypeSpec, *ast.Field, *ast.FuncDecl, *ast.KeyValueExpr, *ast.ParenExpr:
 		case *ast.GenDecl:
 			if x.Tok == token.IMPORT {
 				bad(n, "an import")

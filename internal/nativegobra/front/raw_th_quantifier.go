@@ -127,7 +127,10 @@ func thArrayPointer(t *feType) bool {
 	return e != nil && e.Kind == "array"
 }
 
-// thBound gives a bound variable a constant for its value.
+// thBound gives a bound variable a constant for its value, or nil. A constant that
+// something is known of by r.define or r.meaning is refused: thClose takes the bounds
+// of a type from the facts of the state, so that one would be missing in the
+// quantifier, and as a premise of the facts that thFact closes.
 func thBound(r *jumpRun, id *ast.Ident, typ ast.Expr, s jumpState) (*logic.Term, jumpState) {
 	b, t := r.logic(), feTypeOf(r, typ)
 	var v any
@@ -148,6 +151,11 @@ func thBound(r *jumpRun, id *ast.Ident, typ ast.Expr, s jumpState) (*logic.Term,
 		v, s = f(r, id.Name, t, s)
 	}
 	c := thTerm(r, v)
+	if c != nil && c.Op() == logic.OpConst {
+		if _, defined := r.meaning[c.Name()]; defined {
+			return nil, s
+		}
+	}
 	s, _ = r.set(s, id.Name, v, id.Pos())
 	return c, s
 }

@@ -347,7 +347,8 @@ Counterexample rests on replay alone.
 Each of these can give Unknown, and none can give a wrong answer by design:
 
 - Integers: branching may not end on unbounded problems with no integer solution.
-- Products: signs, bounds and replacing equal factors are used until the values
+- Products: signs, bounds, replacing equal factors and the order of products with a common
+  factor are used until the values
   fit or a limit stops the search. Bounded problems normally end. Unbounded
   ones, and those that need an invariant of higher degree, may be Unknown.
 - Set sizes: every operation relates its size to those of its operands, and each
