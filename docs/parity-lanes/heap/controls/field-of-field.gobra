@@ -1,0 +1,24 @@
+// heap lane control (not an upstream file). &p.in.a is field_0(field_0(p)):
+// each step has a reference of its own, and the write through it leaves
+// p.in.b and p.a, which has the same name as a field of in, alone. PROVED.
+package pkg
+
+type inner struct {
+	a, b int
+}
+
+type outer struct {
+	in inner
+	a  int
+}
+
+requires acc(q)
+ensures  acc(q) && *q == 9
+func set(q *int)
+
+requires acc(&p.in.a) && acc(&p.in.b) && acc(&p.a)
+requires *(&p.in.b) == 7 && p.a == 8
+func f(p *outer) {
+	set(&p.in.a)
+	assert *(&p.in.a) == 9 && *(&p.in.b) == 7 && p.a == 8
+}

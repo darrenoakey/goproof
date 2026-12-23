@@ -1,0 +1,9 @@
+// heap lane control (not an upstream file), PROOFS2.md P3. The read of *y is
+// part of the assignment, and nothing is held at y: it FAILS with
+// assignment_error:permission_error, not with the site of the requires.
+package pkg
+
+requires acc(x)
+func f(x, y *int) {
+	*x = *y
+}

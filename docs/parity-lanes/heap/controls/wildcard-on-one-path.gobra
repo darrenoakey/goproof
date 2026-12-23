@@ -1,0 +1,31 @@
+// heap lane control (not an upstream file), the integrator's correction of
+// r.define for a wildcard. Rule: a definition joins every query that mentions
+// c, on EVERY path, so for every value of the other terms some c must satisfy
+// it. 0 < c < h has no solution for h == 0.
+// takeStar takes acc(x, _) on the path where b holds. On the other path x
+// was given away entirely, so held(x) is 0 there. A definition 0 < c < h
+// would state 0 < held(x) on that other path too, and prove the final
+// assert, which is false for n == 0. The definition must be
+// 0 < held ==> 0 < c && c < held; the goal 0 < held is recorded only on the
+// path that takes the wildcard. The final assert must be REFUTED:
+// assert_error:permission_error, since x holds nothing after the loop.
+package pkg
+
+func f(x *int, n int) {
+	invariant acc(x, _)
+	for i := 0; i < n; i++ {
+		if b {
+			takeStar(x)
+		} else {
+			giveAll(x)
+		}
+	}
+	assert *x == 1
+}
+
+requires acc(x, _)
+ensures acc(x, _)
+func takeStar(x *int) {}
+
+ensures acc(x)
+func giveAll(x *int) {}

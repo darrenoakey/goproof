@@ -204,12 +204,12 @@ The exact rule for `Exhale(l, d)`, in this order:
    inhaled or exhaled, and the obligation is recorded by `heap`
    (`NonNegative`), not left to typing: with `p == -1/2`, `Le(p, held)`
    passes, `min(amount, p)` is negative, and the share would make the store
-   **gain** permission. The id is `failure("contract_not_well_formed",
-   "negative_permission_error")` for a clause and
-   `failure("invariant_not_well_formed", "negative_permission_error")` for
-   an invariant: the reason is `NegativePermissionReason`
-   (`VerifierError.scala:537`). **No upstream fixture carries the id**; it is
-   taken from the source. Division by zero is typing's. Control
+   **gain** permission. The reason is
+   `negative_permission_error` (`NegativePermissionReason`,
+   `VerifierError.scala:537`), under the site of what is evaluated: `r.site`
+   for an inhale, so a contract, an invariant or a predicate
+   (`predicate_not_well_defined` in `issues/001057-2.gobra`), and the site of
+   the demand for an exhale. Division by zero is typing's. Control
    `control-negative-amount`.
 2. **Nil. [corrected]** `held(l) > 0 ==> !IsNil(l.Ref)` is a fact of every
    chunk. So exhaling any positive `d` at a location whose reference is nil

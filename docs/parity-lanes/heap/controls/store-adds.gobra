@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file). x op= e reads x and then writes
+// it, and ++ and -- are the same with 1. The first function is PROVED. In
+// the second half of x is held: enough to read, not to write, so it FAILS
+// with assignment_error:permission_error.
+package pkg
+
+requires acc(x) && *x == 1
+ensures  acc(x) && *x == 3
+func adds(x *int) {
+	*x++
+	*x += 3
+	*x -= 2
+}
+
+requires acc(x, 1/2)
+func half(x *int) {
+	*x++
+}

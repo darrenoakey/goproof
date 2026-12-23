@@ -608,9 +608,9 @@
   {
    "id": "control-negative-amount",
    "path": "controls/negative-amount.gobra",
-   "sha256": "7689b77b1d165bf0f09c772916667523b9e39ff300b45f399dd7d488139ade12",
+   "sha256": "b05c9241cc0cd97a907daf3b3ce100b12c252b07f08c644d8a0dd8064e7ee1ff",
    "rule": "0 <= amount before inhale or exhale; integrator third review",
-   "expected": "exhale at line 14 fails: contract_not_well_formed:negative_permission_error; the write at line 15 is never proved (id from VerifierError.scala, no fixture)",
+   "expected": "exhale at line 14 fails: exhale_error:negative_permission_error; the write at line 15 is never proved",
    "catches": "gaining permission from a negative share",
    "sites": {
     "exhale": 14,
@@ -698,6 +698,98 @@
     "write": 15,
     "new": 16,
     "stale": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-wildcard-on-one-path",
+   "path": "controls/wildcard-on-one-path.gobra",
+   "sha256": "ef5bcf9077eb98970e5c97fe793246c881f22cb9e55694707833a5e309f2a8f3",
+   "rule": "a definition must have a solution for every value of the other terms; integrator correction of r.define",
+   "expected": "the invariant at line 15 exhales a wildcard; takeStar at line 18 takes one where held > 0; giveAll at line 20 leaves held == 0 on its path; assert *x == 1 at line 23 is REFUTED: assert_error:permission_error. A definition 0 < c < h states 0 < held on the empty path and proves it",
+   "catches": "defining a taken wildcard by 0 < c < h without the guard 0 < h, which contradicts the path where h == 0",
+   "sites": {
+    "invariant": 15,
+    "take": 18,
+    "give": 20,
+    "assert": 23
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-empty-struct-no-cell",
+   "path": "controls/empty-struct-no-cell.gobra",
+   "sha256": "6ebe24bf89934a8f75f7a31db4eb1b7a5c5f4a21e112862870686aa21cc558dd",
+   "rule": "s3 a pointer to a struct without fields is refused; PROOFS2 P1",
+   "expected": "assert p != nil at line 10 REFUTED: assert_error:assertion_error. Undecided is accepted until acc of such a struct has a meaning; proved never is",
+   "catches": "a cell where Gobra has none: 0 < held ==> p != nil",
+   "sites": {
+    "assert": 10
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-struct-is-its-fields",
+   "path": "controls/struct-is-its-fields.gobra",
+   "sha256": "174ab294feeed27c3ff20d29aa89cfecc02f336533db02c33f256bb7400a0216",
+   "rule": "a struct in memory is its fields; PROOFS2 P2",
+   "expected": "set PROVED, with the write at line 14; the refute at line 19 FAILS: refute_error:refutation_true_error",
+   "catches": "one chunk at p, unrelated to the chunks at its fields",
+   "sites": {
+    "write": 14,
+    "refute": 19
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-store-reads-site",
+   "path": "controls/store-reads-site.gobra",
+   "sha256": "c33752105991bc461816121d3211265754913db175ea2b70224e54701cea1868",
+   "rule": "an assignment sets its site before its operands are read; PROOFS2 P3",
+   "expected": "the read of *y at line 8 FAILS: assignment_error:permission_error",
+   "catches": "a site left over from the statement or clause that ran before",
+   "sites": {
+    "write": 8
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-store-adds",
+   "path": "controls/store-adds.gobra",
+   "sha256": "a59f96a5bb606a2ea8b1bf173c5e37a7c17c84bab10c7a23829581917c06c173",
+   "rule": "x op= e is x = x op e",
+   "expected": "adds PROVED; the ++ at line 17 FAILS: assignment_error:permission_error",
+   "catches": "a handler for = only, which would panic on ++, and a store of the operand instead of the sum",
+   "sites": {
+    "inc": 10,
+    "half": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-shared-variable",
+   "path": "controls/shared-variable.gobra",
+   "sha256": "40c5e2f418731e0d3a618b3ed2ac80c1dc8cdb90d07d56894d9a2dc48488935c",
+   "rule": "a variable declared with @ is memory, and its name holds the reference",
+   "expected": "the asserts at lines 14 and 30 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error; the read at line 24 FAILS: assert_error:permission_error",
+   "catches": "a name that keeps its value beside the cell, and a read without permission",
+   "sites": {
+    "new": 14,
+    "old": 15,
+    "gone": 24,
+    "zero": 30
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-field-of-field",
+   "path": "controls/field-of-field.gobra",
+   "sha256": "749c2bc65dacf635993832f5f3a7db95452cdc3a0685a4b70e0cdd2b5094c185",
+   "rule": "s3 one form for each cell, for a path of several fields",
+   "expected": "POSITIVE, PROVED: the assert at line 23",
+   "catches": "a path read as one step, so that p.in.a and p.a are one cell",
+   "sites": {
+    "assert": 23
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }

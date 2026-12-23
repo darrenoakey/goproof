@@ -5,6 +5,7 @@ package front
 // abstraction lane multiplies the amounts and keeps predicate instances in
 // its own store, "abs"; this file is only the locations: acc of a pointer,
 // a field, an element. docs/parity-lanes/heap/RESOURCES.md sections 2 to 5.
+// Read by the abstraction lane at 062e7c3; its findings are fixed here.
 // Nothing here is compiled yet: the hold in CONTRACT.md forbids it.
 
 import (
@@ -14,11 +15,20 @@ import (
 	"github.com/darrenoakey/goproof/solver/logic"
 )
 
-// heapCells is absCells. The abstraction lane owns the variable: when it
-// takes this branch it sets absLocations = heapCells{} in ITS init, since
-// absLocations is declared in its raw_abs_lower.go and this branch does not
-// declare it.
+// heapCells is absCells. The abstraction lane owns the variable: it sets
+// absLocations = heapCells{} in ITS init, since absLocations is declared in
+// its raw_abs_lower.go and this branch does not declare it.
 type heapCells struct{}
+
+// pos is the token.Position of a token.Pos, through the run's file set.
+// unsupported, HeapRefOf, HeapOfTerm and HeapElement take a token.Position;
+// a token.Pos does not compile there.
+func pos(r *jumpRun, p token.Pos) token.Position { return r.at(p) }
+
+// heapRefuse stops the run with a heap message at p.
+func heapRefuse(r *jumpRun, p token.Pos, format string, args ...any) {
+	r.stop(unsupported(pos(r, p), "heap: "+format, args...))
+}
 
 // heapTerm is the logic term of a value the executor holds: a sliceInt, a
 // sliceBool, or a lane value that gives its term.
@@ -31,7 +41,7 @@ func heapTerm(r *jumpRun, e ast.Expr, s jumpState) *logic.Term {
 	case interface{ term(*jumpRun) *logic.Term }:
 		return v.term(r)
 	}
-	r.stop(unsupported(e.Pos(), "heap: %s has no value this lane can read as a term", feExprStem(e)))
+	heapRefuse(r, e.Pos(), "%s has no value this lane can read as a term", feExprStem(e))
 	return r.logic().Fresh("heap:none", logic.IntSort())
 }
 
@@ -41,20 +51,15 @@ func heapTerm(r *jumpRun, e ast.Expr, s jumpState) *logic.Term {
 // It refuses ghost pointers, which are not heap references.
 func heapLocOf(r *jumpRun, e ast.Expr, s jumpState) (HeapLoc, []*logic.Term, bool) {
 	e = feUnparen(e)
-	b := r.logic()
 	if x, ok := e.(*ast.UnaryExpr); ok && x.Op == token.AND {
 		return heapAddressOf(r, x.X, s)
 	}
 	t := feTypeOf(r, e)
-	if feBad(t) || !feIsPointer(t) {
-		r.stop(unsupported(e.Pos(), "heap: acc of %s, which is not a pointer", feExprStem(e)))
+	if feBad(t) || !feIsPointer(t) || t.Kind == "gpointer" {
+		heapRefuse(r, e.Pos(), "acc of %s, which is not a pointer", feExprStem(e))
 		return HeapLoc{}, nil, false
 	}
-	if t.Kind == "gpointer" {
-		r.stop(unsupported(e.Pos(), "heap: acc of a ghost pointer is not a heap location"))
-		return HeapLoc{}, nil, false
-	}
-	ref, err := HeapRefOf(heapTerm(r, e, s), e.Pos())
+	ref, err := HeapRefOf(heapTerm(r, e, s), pos(r, e.Pos()))
 	if err != nil {
 		r.stop(err)
 		return HeapLoc{}, nil, false
@@ -62,117 +67,142 @@ func heapLocOf(r *jumpRun, e ast.Expr, s jumpState) (HeapLoc, []*logic.Term, boo
 	return HeapLoc{Ref: ref, Sort: heapElemSort(r, t.Elem, e.Pos())}, nil, true
 }
 
-// heapAddressOf is `&x` for a dereference, a field or an element. A local
-// variable without the address-of is refused: it has no heap cell here.
+// heapAddressOf is the place that x names, for &x and for a read of x or a
+// store to it: *p, a field, an element, or a variable declared with @. A
+// path such as p.inner.f or x.a[i] goes through the reference of each step,
+// as in Gobra's encoding of an address. A variable that is not declared
+// with @ is refused: it has no reference.
 func heapAddressOf(r *jumpRun, x ast.Expr, s jumpState) (HeapLoc, []*logic.Term, bool) {
 	x = feUnparen(x)
-	b := r.logic()
 	at := x.Pos()
 	switch v := x.(type) {
+	case *ast.Ident: // &x, x declared with @
+		return heapVariable(r, v, s)
 	case *ast.StarExpr: // &*p is p
 		return heapLocOf(r, v.X, s)
-	case *ast.SelectorExpr: // &p.f or &s.f
-		base := feTypeOf(r, v.X)
-		if feBad(base) {
-			r.stop(unsupported(at, "heap: & of a field of %s, which was not checked", v.X))
+	case *ast.SelectorExpr: // &p.f and &x.f
+		ref, facts, base, ok := heapBase(r, v.X, s)
+		if !ok {
 			return HeapLoc{}, nil, false
 		}
-		if base.Kind == "gpointer" || feUnder(base).Kind == "gpointer" {
-			r.stop(unsupported(at, "heap: & of a field through a ghost pointer"))
+		if base.Kind != "struct" {
+			heapRefuse(r, at, "a field of a %s", base.Kind)
 			return HeapLoc{}, nil, false
 		}
-		if !feIsPointer(base) { // an addressable struct variable is not in this slice
-			r.stop(unsupported(at, "heap: & of a field of a value that is not a pointer"))
+		index := fieldIndex(base.Fields, v.Sel.Name)
+		if index < 0 { // promoted from an embedded one, or a method
+			heapRefuse(r, at, "%s is not a field of the struct itself", v.Sel.Name)
 			return HeapLoc{}, nil, false
 		}
-		fields := feUnder(base.Elem).Fields
-		index, field := -1, feType(nil)
-		for i := range fields {
-			if fields[i].Name == v.Sel.Name {
-				index, field = i, fields[i].Type
-				break
-			}
-		}
-		if index < 0 {
-			r.stop(unsupported(at, "heap: %s has no field %s", base.Elem, v.Sel.Name))
-			return HeapLoc{}, nil, false
-		}
-		ref, err := HeapRefOf(heapTerm(r, v.X, s), at)
-		if err != nil {
-			r.stop(err)
-			return HeapLoc{}, nil, false
-		}
-		loc, facts := HeapField(b, ref, index, heapElemSort(r, field, at))
-		return loc, facts, true
+		loc, more := HeapField(r.logic(), ref, index, heapElemSort(r, base.Fields[index].Type, at))
+		return loc, append(facts, more...), r.err == nil
 	case *ast.IndexExpr: // &a[i], a an array in memory or a slice
 		return heapElementOf(r, v, s)
 	}
-	r.stop(unsupported(at, "heap: & of %s, which is not a heap location", feExprStem(x)))
+	heapRefuse(r, at, "& of %s, which is not a heap location", feExprStem(x))
 	return HeapLoc{}, nil, false
+}
+
+// heapVariable is the place of a variable declared with @. The executor's
+// variable of that name holds the reference (Declares), and it is read from
+// the state itself: r.value of the name is mem:name, which reads the cell.
+func heapVariable(r *jumpRun, id *ast.Ident, s jumpState) (HeapLoc, []*logic.Term, bool) {
+	l, ok := r.lowering.(feLowered)
+	if !ok || l.c.memory(id) == "" {
+		heapRefuse(r, id.Pos(), "%s is not declared with @ and has no reference", id.Name)
+		return HeapLoc{}, nil, false
+	}
+	p, ok := s.values[id.Name].(heapPointer)
+	if !ok {
+		heapRefuse(r, id.Pos(), "%s is declared with @ and holds no reference here", id.Name)
+		return HeapLoc{}, nil, false
+	}
+	loc := HeapLoc{Ref: p.ref, Sort: heapElemSort(r, feTypeOf(r, id), id.Pos())}
+	return loc, nil, r.err == nil
+}
+
+// heapBase is what a field or an element is taken of: the reference of the
+// struct or array, the facts of that reference, and its type. e is a pointer
+// to it, whose value is the reference, or the place itself.
+func heapBase(r *jumpRun, e ast.Expr, s jumpState) (HeapRef, []*logic.Term, *feType, bool) {
+	t := feTypeOf(r, e)
+	if feBad(t) {
+		heapRefuse(r, e.Pos(), "%s was not checked", feExprStem(e))
+		return HeapRef{}, nil, nil, false
+	}
+	switch u := feUnder(t); u.Kind {
+	case "pointer":
+		ref, err := HeapRefOf(heapTerm(r, e, s), pos(r, e.Pos()))
+		if err != nil {
+			r.stop(err)
+		}
+		return ref, nil, feUnder(u.Elem), r.err == nil
+	case "struct", "array":
+		loc, facts, ok := heapAddressOf(r, e, s)
+		return loc.Ref, facts, u, ok
+	default: // a ghost pointer is no heap reference
+		heapRefuse(r, e.Pos(), "a field or an element of a %s", u.Kind)
+	}
+	return HeapRef{}, nil, nil, false
 }
 
 // heapElementOf is &a[i]. a is ALWAYS reduced to the array in memory: for a
 // slice, elem(sarray(s), soffset(s) + i) with the array's bounds
 // (INTEGRATION.md section 3). A slice value is a heapSlice with those terms.
 func heapElementOf(r *jumpRun, v *ast.IndexExpr, s jumpState) (HeapLoc, []*logic.Term, bool) {
-	b := r.logic()
 	at := v.Pos()
-	base := feTypeOf(r, v.X)
-	if feBad(base) {
-		r.stop(unsupported(at, "heap: an element of %s, which was not checked", v.X))
+	t := feTypeOf(r, v.X)
+	if feBad(t) {
+		heapRefuse(r, at, "an element of %s, which was not checked", feExprStem(v.X))
 		return HeapLoc{}, nil, false
 	}
-	elem := heapElemSort(r, feUnder(base).Elem, at)
-	i := heapTerm(r, v.Index, s)
-	switch u := feUnder(base); u.Kind {
-	case "array":
-		if !feIsPointer(base) {
-			r.stop(unsupported(at, "heap: & of an element of an array that is not in memory"))
-			return HeapLoc{}, nil, false
-		}
-		ref, err := HeapRefOf(heapTerm(r, v.X, s), at)
-		if err != nil {
-			r.stop(err)
-			return HeapLoc{}, nil, false
-		}
-		n := u.Len
-		loc, facts, err := HeapElement(b, ref, i, b.BigInt(n), elem, at)
-		if err != nil {
-			r.stop(err)
-			return HeapLoc{}, nil, false
-		}
-		return loc, facts, true
-	case "slice", "ghostslice":
+	if u := feUnder(t); u.Kind == "slice" || u.Kind == "ghostslice" {
 		sv, ok := r.value(v.X, s).(heapSlice)
 		if !ok {
-			r.stop(unsupported(at, "heap: a slice value this lane did not make"))
+			heapRefuse(r, at, "a slice value this lane did not make")
 			return HeapLoc{}, nil, false
 		}
-		loc, facts, err := HeapSliceElement(b, sv.array, sv.offset, i, sv.length, elem, at)
+		loc, facts, err := HeapSliceElement(r.logic(), sv.array, sv.offset, heapTerm(r, v.Index, s), sv.length, heapElemSort(r, u.Elem, at), pos(r, at))
 		if err != nil {
 			r.stop(err)
-			return HeapLoc{}, nil, false
 		}
-		return loc, facts, true
+		return loc, facts, r.err == nil
 	}
-	r.stop(unsupported(at, "heap: & of an element of a %s", u.Kind))
-	return HeapLoc{}, nil, false
+	ref, facts, base, ok := heapBase(r, v.X, s)
+	if !ok {
+		return HeapLoc{}, nil, false
+	}
+	if base.Kind != "array" || base.Len == nil {
+		heapRefuse(r, at, "an element of a %s without a known length", base.Kind)
+		return HeapLoc{}, nil, false
+	}
+	b := r.logic()
+	loc, more, err := HeapElement(b, ref, heapTerm(r, v.Index, s), b.BigInt(base.Len), heapElemSort(r, base.Elem, at), pos(r, at))
+	if err != nil {
+		r.stop(err)
+	}
+	return loc, append(facts, more...), r.err == nil
 }
 
-// heapElemSort is the sort of a cell's value. Scalars are Int and Bool; a
-// pointer is Ref; a struct in memory is Ref; anything else is refused.
+// heapElemSort is the sort of a cell's value. Scalars are Int and Bool, a
+// pointer is Ref, and a slice is carried as a value and never stored in a
+// cell in this slice. A struct or an array in memory is no cell: its
+// location gets heapPlaceSort, which is good for an address and which
+// heapCell refuses for everything else.
 func heapElemSort(r *jumpRun, t *feType, at token.Pos) *logic.Sort {
-	b := r.logic()
 	if feBad(t) {
-		r.stop(unsupported(at, "heap: a cell of a type that was not checked"))
+		heapRefuse(r, at, "a cell of a type that was not checked")
 		return logic.IntSort()
 	}
 	u := feUnder(t)
 	switch {
-	case feIsPointer(t), u.Kind == "array", u.Kind == "struct":
+	case feIsPointer(t):
 		return heapRefSort()
+	case u.Kind == "array", u.Kind == "struct":
+		return heapPlaceSort()
 	case u.Kind == "slice", u.Kind == "ghostslice":
-		return heapSliceSort(r, u, at)
+		heapRefuse(r, at, "a slice stored in a cell is not in this slice")
+		return logic.IntSort()
 	}
 	switch feScalar(t) {
 	case "int":
@@ -180,16 +210,22 @@ func heapElemSort(r *jumpRun, t *feType, at token.Pos) *logic.Sort {
 	case "bool":
 		return logic.BoolSort()
 	}
-	r.stop(unsupported(at, "heap: a cell of type %s is not in this slice", t))
+	heapRefuse(r, at, "a cell of type %s is not in this slice", t)
 	return logic.IntSort()
 }
 
-// heapSliceSort is the sort of a slice value: Ref for the array and Int for
-// the offset and the length, as one product. Until logic has products, a
-// slice is carried as a Go value (heapSlice) and never stored in a cell.
-func heapSliceSort(r *jumpRun, u *feType, at token.Pos) *logic.Sort {
-	r.stop(unsupported(at, "heap: a slice stored in a cell is not in this slice"))
-	return logic.IntSort()
+// heapCell reports whether loc is one cell of the store. Inhale, exhale,
+// held, read, write and every allocation ask it before they touch the
+// store. A struct or an array in memory is refused until these run over its
+// fields or elements: as one opaque chunk at p, acc(p) of a *struct{} would
+// prove p != nil, and acc(p) would give nothing at p.x, so that
+// `refute acc(&p.x)` is proved (PROOFS2.md, P1 and P2). It is false too
+// when the location itself was refused.
+func heapCell(r *jumpRun, loc HeapLoc, at token.Position) bool {
+	if r.err == nil && loc.Sort.Equal(heapPlaceSort()) {
+		r.stop(unsupported(at, "heap: a struct or an array in memory is its fields or elements, not one cell"))
+	}
+	return r.err == nil
 }
 
 // heapSlice is a slice value: the array it is a view of, the offset and the
@@ -198,14 +234,29 @@ type heapSlice struct {
 	array  HeapRef
 	offset *logic.Term
 	length *logic.Term
+	elem   *logic.Sort // the sort of the slice's ELEMENT: the sort of its cells
 }
 
 func (v heapSlice) key() string {
-	return "slice(" + v.array.t.Key() + "," + v.offset.Key() + "," + v.length.Key() + ")"
+	return "slice(" + v.array.t.Key() + "," + v.offset.Key() + "," + v.length.Key() + "," + v.elem.String() + ")"
 }
 
+// fresh is an arbitrary slice of the same type at a loop head: a fresh
+// array, offset and length, with 0 <= offset, 0 <= length and, only under
+// 0 < length, a non-nil array. A nil slice has the default array, offset,
+// length and cap 0 (SliceEncoding.scala:709-722), so "the array is not nil"
+// on its own is not true in every execution for a slice a loop may set to
+// nil (the abstraction lane, on fe079d0). Keeping the old value would leave
+// a slice that a loop assigns unchanged at the head: a false proof.
 func (v heapSlice) fresh(r *jumpRun, name string, s jumpState) jumpState {
-	return s.with(name, v)
+	b := r.logic()
+	arr := b.Fresh("heap:array", heapRefSort())
+	off := b.Fresh("heap:offset", logic.IntSort())
+	ln := b.Fresh("heap:length", logic.IntSort())
+	s = s.knowing(termBool(b.Le(b.Int(0), off)))
+	s = s.knowing(termBool(b.Le(b.Int(0), ln)))
+	s = s.knowing(termBool(b.Implies(b.Lt(b.Int(0), ln), b.Not(b.Eq(arr, HeapNilRef(b).t)))))
+	return s.with(name, heapSlice{array: HeapRef{t: arr}, offset: off, length: ln, elem: v.elem})
 }
 
 // heapPointer is a pointer value: its reference term. It is a jumpValue.
@@ -215,16 +266,17 @@ type heapPointer struct {
 
 func (v heapPointer) key() string { return "ptr(" + v.ref.t.Key() + ")" }
 
+// fresh is an arbitrary pointer of the same type at a loop head: a fresh
+// reference. Keeping the old value would leave a pointer that a loop
+// assigns unchanged at the head: a false proof (finding 3).
 func (v heapPointer) fresh(r *jumpRun, name string, s jumpState) jumpState {
-	return s.with(name, v)
+	return s.with(name, heapPointer{ref: HeapRef{t: r.logic().Fresh("heap:pointer", heapRefSort())}})
 }
 
 func (v heapPointer) term(r *jumpRun) *logic.Term { return v.ref.t }
 
 // amount reads a permission amount, as absCells asks. An amount is a
-// RatSort term; a wildcard is wild == true with t nil. The context decides
-// whether an integer expression is a permission (1/2): feConstOf and the
-// checker's context give it, as the frontend's own value does.
+// RatSort term; a wildcard is wild == true with t nil.
 func (heapCells) amount(r *jumpRun, e ast.Expr, read jumpState) (t *logic.Term, wild bool) {
 	e = feUnparen(e)
 	if id, ok := e.(*ast.Ident); ok && id.Name == "_" {
@@ -238,7 +290,7 @@ func (heapCells) amount(r *jumpRun, e ast.Expr, read jumpState) (t *logic.Term, 
 
 // heapStoreOf is the heap store of a state; a state without one is refused,
 // since entry puts one at every function's entry.
-func heapStoreOf(r *jumpRun, s jumpState, at token.Pos) *HeapStore {
+func heapStoreOf(r *jumpRun, s jumpState, at token.Position) *HeapStore {
 	h, ok := heapOf(s)
 	if !ok {
 		r.stop(unsupported(at, "heap: no heap store in this state"))
@@ -247,12 +299,16 @@ func heapStoreOf(r *jumpRun, s jumpState, at token.Pos) *HeapStore {
 	return h
 }
 
-// heapPut returns s with the heap store h.
+// heapPut returns s with the heap store h. The stores map is COPIED first:
+// a state is never changed in place, since the exhale of an assert or a
+// refute must leave the state that goes on untouched (finding 1).
 func heapPut(s jumpState, h *HeapStore) jumpState {
-	if s.stores == nil {
-		s.stores = map[string]jumpStore{}
+	stores := make(map[string]jumpStore, len(s.stores)+1)
+	for lane, store := range s.stores {
+		stores[lane] = store
 	}
-	s.stores[heapLane] = h
+	stores[heapLane] = h
+	s.stores = stores
 	return s
 }
 
@@ -266,16 +322,58 @@ func heapKnow(s jumpState, facts []*logic.Term) jumpState {
 	return s
 }
 
-// inhale gains amount of the cell(s) e addresses. value gives a cell's
-// content; cell names the cells of one e apart and depends only on its
-// type. For a location it is "". The goals of an inhale are recorded here.
+// heapCheck records each goal in order under why; false ends the path.
+func heapCheck(r *jumpRun, s jumpState, why string, at token.Position, goals ...*logic.Term) (jumpState, bool) {
+	var ok bool
+	for _, g := range goals {
+		if g == nil {
+			continue
+		}
+		if s, ok = r.check(s, termBool(g), why, at); !ok {
+			return s, false
+		}
+	}
+	return s, true
+}
+
+// heapTaken records the goals of an Exhale in order. The first is
+// 0 <= amount, for which Gobra has a reason of its own
+// (DefaultErrorBackTranslator.scala:73); the others are what must be held.
+func heapTaken(r *jumpRun, s jumpState, site string, at token.Position, goals Goals) (jumpState, bool) {
+	s, ok := heapCheck(r, s, failure(site, "negative_permission_error"), at, goals[0])
+	if !ok {
+		return s, false
+	}
+	return heapCheck(r, s, failure(site, "permission_error"), at, goals[1:]...)
+}
+
+// heapGained records the goals of an Inhale, 0 <= amount. The site is
+// r.site: that of the contract, the invariant or the predicate the acc is
+// in (PROOFS2.md, P5). An amount that is a numeral has nothing to record.
+func heapGained(r *jumpRun, s jumpState, at token.Position, goals Goals) jumpState {
+	for _, g := range goals {
+		if g.Op() == logic.OpTrue {
+			continue
+		}
+		var ok bool
+		if s, ok = r.defined(s, termBool(g), "negative_permission_error", at); !ok {
+			return s
+		}
+	}
+	return s
+}
+
+// inhale gains amount of the cell e addresses. value gives the cell's
+// content; cell names the cells of one e apart and depends only on its type
+// ("" for a location). The goal of an inhale is recorded here: 0 <= amount.
 func (heapCells) inhale(r *jumpRun, e ast.Expr, read, s jumpState, amount *logic.Term, value func(cell string, sort *logic.Sort) *logic.Term) jumpState {
 	loc, facts, ok := heapLocOf(r, e, read)
-	if !ok {
+	if !ok || !heapCell(r, loc, pos(r, e.Pos())) {
 		return s
 	}
-	h := heapStoreOf(r, s, e.Pos())
-	a, err := HeapOfTerm(amount, e.Pos())
+	b := r.logic()
+	h := heapStoreOf(r, s, pos(r, e.Pos()))
+	a, err := HeapOfTerm(amount, pos(r, e.Pos()))
 	if err != nil {
 		r.stop(err)
 		return s
@@ -286,65 +384,83 @@ func (heapCells) inhale(r *jumpRun, e ast.Expr, read, s jumpState, amount *logic
 	}
 	out, goals, more := h.Inhale(loc, a, v)
 	s = heapPut(s, out)
-	// The store's section 3 facts are added after every inhale: the store
-	// returns none in HeapFacts, so without this held <= 1 is never known.
-	s = heapKnow(s, append(append(append([]*logic.Term{}, facts...), more...), out.Facts(b)...))
-	for _, g := range goals {
-		if s, ok = r.check(s, termBool(g), failure("contract_not_well_formed", "negative_permission_error"), e.Pos()); !ok {
-			return s
-		}
-	}
-	return s
+	s = heapKnow(s, append(append([]*logic.Term{}, facts...), more...))
+	// 0 <= amount first, then the store's section 3 facts, which the store
+	// returns nowhere else: without them held <= 1 is never known.
+	s = heapGained(r, s, pos(r, e.Pos()), goals)
+	return heapKnow(s, out.Facts(b))
 }
 
-// exhale gives up amount of the cell(s) e addresses, and reports each
-// content to keep. With small the amount is a wildcard's: the obligation is
-// that something is held, and then that amount is less than what is held.
-// A failure is failure(site, "permission_error"). Values are read in read.
+// exhale gives up amount of the cell e addresses, and reports the content
+// to keep. Values are read in read, before anything is taken. With small
+// the amount is a wildcard's. A failure is failure(site, "permission_error").
 func (heapCells) exhale(r *jumpRun, e ast.Expr, read, s jumpState, amount *logic.Term, small bool, site string, at token.Position, keep func(cell string, value *logic.Term)) (jumpState, bool) {
 	loc, facts, ok := heapLocOf(r, e, read)
+	if !ok || !heapCell(r, loc, at) {
+		return s, false
+	}
+	b := r.logic()
+	h := heapStoreOf(r, s, at)
+	s = heapKnow(s, facts)
+	if small {
+		return heapExhaleSmall(r, h, loc, amount, s, site, at, keep)
+	}
+	a, err := HeapOfTerm(amount, at)
+	if err != nil {
+		r.stop(err)
+		return s, false
+	}
+	if keep != nil {
+		// The content is read and reported to keep. The read's own goal,
+		// 0 < held, is NOT assumed here: as a fact it folds to false when
+		// nothing is held, and false proves the demand (the abstraction lane
+		// found this on fe079d0: foldWithoutThePermission was proved). The
+		// Exhale goals below imply 0 < held wherever amount > 0, and they are
+		// checked. With an amount of 0 nothing is required, so `x != nil ==>
+		// acc(x)` holds for a nil x. readFacts say only what v is where
+		// something is held, and may be assumed.
+		v, readFacts, _, _ := h.Read(loc)
+		s = heapKnow(s, readFacts)
+		keep("", v)
+	}
+	// The goals are checked BEFORE the store's facts are assumed. out.Facts
+	// has held <= 1 for the after-amounts; assumed first, with 0 <= p not yet
+	// known it admits a negative p, and 0 <= p is itself one of the goals
+	// (the abstraction lane, on a44a781). The facts hold on the path once
+	// the amounts are known non-negative.
+	out, goals, more := h.Exhale(loc, a)
+	s = heapPut(s, out)
+	s = heapKnow(s, more)
+	s, ok = heapTaken(r, s, site, at, goals)
 	if !ok {
 		return s, false
 	}
-	h := heapStoreOf(r, s, at)
+	return heapKnow(s, out.Facts(b)), r.err == nil
+}
+
+// heapExhaleSmall is exhale for a wildcard's amount. The abstraction lane's
+// amount is used as it stands, NOT a part of HeapWildcardPart: the goal is
+// 0 < amount ==> 0 < held, and the fact assumed is 0 < amount ==>
+// amount < held. Assuming 0 < held outright would be a contradiction when
+// a condition makes the amount 0, and prove anything (finding 2).
+func heapExhaleSmall(r *jumpRun, h *HeapStore, loc HeapLoc, amount *logic.Term, s jumpState, site string, at token.Position, keep func(cell string, value *logic.Term)) (jumpState, bool) {
 	b := r.logic()
-	why := failure(site, "permission_error")
-	s = heapKnow(s, facts)
+	positive := b.Lt(heapZero(b), amount)
+	held := h.Held(loc).t
+	goal := b.Implies(positive, b.Lt(heapZero(b), held))
+	s, ok := heapCheck(r, s, failure(site, "permission_error"), at, goal)
+	if !ok {
+		return s, false
+	}
+	// Now, and only now, 0 < amount ==> 0 < held is known on the path: the
+	// goal was checked. So the content may be read and reported to keep; a
+	// wildcard fold that forgot its values could only cost proofs.
 	if keep != nil {
-		// The content is read in the state before the exhale, as Viper does.
-		v, readFacts, held, _ := h.Read(loc)
+		v, readFacts, _, _ := h.Read(loc)
 		s = heapKnow(s, readFacts)
-		if _, ok = r.check(s, termBool(held), why, at); !ok {
-			return s, false
-		}
 		keep("", v)
 	}
-	if small {
-		// 0 < amount ==> 0 < held, then amount < held is known.
-		held := h.Held(loc).t
-		something := b.Implies(b.Lt(heapZero(b), amount), b.Lt(heapZero(b), held))
-		if s, ok = r.check(s, termBool(something), why, at); !ok {
-			return s, false
-		}
-		// Take a wildcard part c with 0 < c < held: its goal 0 < held was just
-		// recorded; its fact is assumed, never checked.
-		hh := HeapAmount{t: held}
-		part, goal, fact := HeapWildcardPart(b, hh)
-		s = heapKnow(s, []*logic.Term{goal, fact})
-		out, goals, more := h.Exhale(loc, part)
-		s = heapPut(s, out)
-		s = heapKnow(s, append(append([]*logic.Term{}, more...), out.Facts(b)...))
-		for _, g := range goals {
-			g := g
-			if g == nil {
-				continue
-			}
-			if s, ok = r.check(s, termBool(g), why, at); !ok {
-				return s, false
-			}
-		}
-		return s, r.err == nil
-	}
+	s = heapKnow(s, []*logic.Term{b.Implies(positive, b.Lt(amount, h.Held(loc).t))})
 	a, err := HeapOfTerm(amount, at)
 	if err != nil {
 		r.stop(err)
@@ -352,11 +468,71 @@ func (heapCells) exhale(r *jumpRun, e ast.Expr, read, s jumpState, amount *logic
 	}
 	out, goals, more := h.Exhale(loc, a)
 	s = heapPut(s, out)
-	s = heapKnow(s, append(append([]*logic.Term{}, more...), out.Facts(b)...))
-	for _, g := range goals {
-		if _, ok = r.check(s, termBool(g), why, at); !ok {
-			return s, false
-		}
+	s = heapKnow(s, more)
+	s, ok = heapTaken(r, s, site, at, goals)
+	if !ok {
+		return s, false
 	}
-	return s, r.err == nil
+	return heapKnow(s, out.Facts(b)), r.err == nil
+}
+
+// held is the condition that s holds amount of the cell e addresses. It
+// moves nothing; assume needs it. A wildcard asks only that something is
+// held.
+func (heapCells) held(r *jumpRun, e ast.Expr, s jumpState, amount *logic.Term) *logic.Term {
+	loc, facts, ok := heapLocOf(r, e, s)
+	if !ok || !heapCell(r, loc, pos(r, e.Pos())) {
+		return r.logic().False()
+	}
+	b := r.logic()
+	h := heapStoreOf(r, s, pos(r, e.Pos()))
+	heldTerm := h.Held(loc).t
+	var cond *logic.Term
+	if amount == nil {
+		cond = b.Lt(heapZero(b), heldTerm)
+	} else {
+		a, err := HeapOfTerm(amount, pos(r, e.Pos()))
+		if err != nil {
+			r.stop(err)
+			return b.False()
+		}
+		cond = b.Le(a.t, heldTerm)
+	}
+	for _, f := range facts {
+		cond = b.And(cond, f)
+	}
+	return cond
+}
+
+// sliceReadable is the condition that some positive amount is held to every
+// cell of the slice v within v.length, as ONE term:
+//
+//	forall i :: 0 <= i && i < length ==> 0 < held(elem(array, offset + i))
+//
+// held is the store's sum over its chunks by term equality, so this holds
+// for acc(s) of a whole slice and for a quantified forall i :: ... ==> acc(&s[i])
+// alike, whichever way the permission was inhaled. It moves nothing. nil
+// when the store cannot say: no store in s, or no heap slice value. The
+// caller records it as the precondition of a conversion (load_error:
+// permission_error, slices/slice-to-seq-fail1). Collections' CONVERT.md asks
+// for it.
+func sliceReadable(r *jumpRun, s jumpState, v heapSlice) *logic.Term {
+	h, ok := heapOf(s)
+	if !ok {
+		return nil
+	}
+	b := r.logic()
+	i := b.Var("heap:i", logic.IntSort())
+	// The cell's sort is the ELEMENT's, which the slice value carries; the
+	// length's sort is Int and would make every []bool or []*T cell a
+	// stranger to its own chunks, so held would sum to 0.
+	if v.elem == nil || v.elem.Equal(heapPlaceSort()) {
+		return nil
+	}
+	elem, _, err := HeapSliceElement(b, v.array, v.offset, i, v.length, v.elem, token.Position{})
+	if err != nil {
+		return nil
+	}
+	inRange := b.And(b.Le(b.Int(0), i), b.Lt(i, v.length))
+	return b.Forall([]*logic.Term{i}, nil, b.Implies(inRange, b.Lt(heapZero(b), h.Held(elem).t)))
 }

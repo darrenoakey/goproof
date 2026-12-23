@@ -1,0 +1,31 @@
+// heap lane control (not an upstream file). A variable declared with @ is a
+// cell: a write through its address changes what the name reads. first is
+// PROVED but for its last assert, on the old value, which is REFUTED:
+// assert_error:assertion_error. In given the permission is gone, so the
+// read FAILS: assert_error:permission_error.
+package pkg
+
+func first() {
+	x@ := 1
+	y@ := 5
+	p := &x
+	*p = 2
+	x += 1
+	assert x == 3 && y == 5 && *p == 3
+	assert x == 1
+}
+
+requires acc(p)
+func take(p *int)
+
+func given() {
+	x@ := 1
+	take(&x)
+	assert x == 1
+}
+
+func zero() {
+	var x@ int
+	var b@ bool
+	assert x == 0 && !b
+}

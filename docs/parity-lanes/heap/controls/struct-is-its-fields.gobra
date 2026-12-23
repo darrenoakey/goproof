@@ -1,0 +1,20 @@
+// heap lane control (not an upstream file), PROOFS2.md P2. acc(p) of a
+// struct in memory is acc of every field. One opaque cell at p would refute
+// the write in set, which is PROVED, and prove the refute in g, which FAILS:
+// refute_error:refutation_true_error.
+package pkg
+
+type pair struct {
+	x, y int
+}
+
+requires acc(p)
+ensures  acc(p) && p.x == 1
+func set(p *pair) {
+	p.x = 1
+}
+
+requires acc(p)
+func g(p *pair) {
+	refute acc(&p.x)
+}

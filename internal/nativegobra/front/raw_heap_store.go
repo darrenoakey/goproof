@@ -31,6 +31,14 @@ const HeapNilName = "heap:nil"
 
 func heapRefSort() *logic.Sort { return logic.Opaque("Ref") }
 
+// heapPlaceSort is the Sort of a location whose type is a struct or an
+// array. Such a place has a reference, so &p.inner is a pointer, but it is
+// no cell: in Gobra its footprint is that of its fields or elements, which
+// is `true` when there are none (SharedStructComponent.scala:60-69). No
+// value has this sort. heapCell refuses it for every operation on the store
+// (review PROOFS2.md, P1 and P2).
+func heapPlaceSort() *logic.Sort { return logic.Opaque("heap:place") }
+
 // HeapNilRef is nil.
 func HeapNilRef(b *logic.Builder) HeapRef { return HeapRef{t: b.Const(HeapNilName, heapRefSort())} }
 
@@ -346,6 +354,42 @@ func (s *HeapStore) Read(l HeapLoc) (value *logic.Term, facts []*logic.Term, hel
 	return v, facts, heldGoal, any
 }
 
+// ReadTerm is the value at l as ONE term, for a caller that has no state to
+// add facts to (a Values handler) and must define a constant: it is
+//
+//	Ite(same(c1, l) && 0 < amount(c1), value(c1),
+//	Ite(same(c2, l) && 0 < amount(c2), value(c2),
+//	… fresh))
+//
+// over the chunks in order, with a fresh constant of the cell's sort as the
+// last case. For every value of all other terms there is a value of the
+// fresh constant that satisfies it, so it is sound to DEFINE by (the rule a
+// definition must meet: it joins every query that mentions the constant,
+// on every path). Where two chunks at one location have equal values, which
+// store.Facts states on the path, it means the same as Read's implications.
+// heldGoal is the read's own obligation, 0 < held(l), to record first.
+func (s *HeapStore) ReadTerm(l HeapLoc) (term, heldGoal *logic.Term, ok bool) {
+	held := s.Held(l)
+	heldGoal = s.b.Lt(heapZero(s.b), held.t)
+	if c, one := s.onlyChunkAt(l); one && c.Amount.IsPositive() == HeapYes {
+		return c.Value, heldGoal, true
+	}
+	b := s.b
+	term = s.freshValue(l)
+	ok = false
+	for k := len(s.chunks) - 1; k >= 0; k-- { // outermost is the first chunk
+		c := &s.chunks[k]
+		same := s.same(c.Loc, l)
+		if isFalse(same) {
+			continue
+		}
+		ok = true
+		guard := b.And(same, b.Lt(heapZero(b), c.Amount.t))
+		term = b.Ite(guard, c.Value, term)
+	}
+	return term, heldGoal, ok
+}
+
 // onlyChunkAt is the one chunk whose location is SYNTACTICALLY l, when the
 // store has exactly one such chunk and every other is syntactically apart.
 func (s *HeapStore) onlyChunkAt(l HeapLoc) (*HeapChunk, bool) {
@@ -446,7 +490,7 @@ func (s *HeapStore) Sum(b *logic.Builder, other *HeapStore) (*HeapStore, []*logi
 func (s *HeapStore) add(r *jumpRun, other jumpStore) (jumpStore, []sliceBool) {
 	o, ok := other.(*HeapStore)
 	if !ok {
-		r.stop(unsupported(token.NoPos, "the heap store was added to a store of another lane"))
+		r.stop(unsupported(token.Position{}, "the heap store was added to a store of another lane"))
 		return s, nil
 	}
 	sum, facts := s.Sum(r.logic(), o)

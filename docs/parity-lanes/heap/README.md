@@ -83,13 +83,20 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `instance-args-equal` | instances by argument equality [corrected] | unfold at line 17 succeeds; write at line 18 proves |
 | `instance-args-notequal` | instances by argument equality [corrected] | unfold at line 12 refuted: unfold_error:permission_error |
 | `frame-stale-value` | s3 values on each chunk's own amount; integrator review | write at line 15 proves; assert at line 17 REFUTED: assert_error:assertion_error (proved by a store that states the value rule on held(l)) |
-| `negative-amount` | 0 <= amount before every inhale and exhale; integrator review | exhale at line 14 fails: contract_not_well_formed:negative_permission_error; the write at line 15 is never proved (id from VerifierError.scala, no fixture) |
+| `negative-amount` | 0 <= amount before every inhale and exhale; integrator review | exhale at line 14 fails: exhale_error:negative_permission_error; the write at line 15 is never proved |
 | `read-alias-order` | one constant, a fact per chunk that may be at l; integrator fourth review | PROVED: the read n := *x at line 11 and assert n == 1 at line 12; y's chunk comes first and may be x |
 | `read-after-exhale` | no numeral amount needed; integrator fourth review | PROVED: the assert *x == 1 at line 13 after take(x) at line 12; x kept half throughout |
 | `read-same-twice` | s5 Inhale always stores a value; integrator fourth review | PROVED: a == b at line 13 over the two reads at lines 11 and 12; acc(x) is inhaled with no value known |
 | `field-pointer-plain-pointer` | &p.f is field(p); FINDINGS F22 | POSITIVE, PROVED: set(&p.val) at line 16 passes acc(x) in set at line 21; p.val and *x are one cell when x == &p.val (the program of F22) |
 | `two-fields-apart` | s3 one form for each cell; integrator F22 | POSITIVE, PROVED: the write p.a = 1 at line 19 takes only p.a; assert p.b == 7 at line 20 holds. The fields differ through held <= 1 with 1 at each, not through the inverses |
 | `slice-element-is-array-element` | a is always an array, never a slice; integrator review | t := s[1:] at line 14 and t[0] = 5 at line 15 write s[1]: assert s[1] == 5 at line 16 PROVED; assert s[1] == 3 at line 17 (the old value) REFUTED: assert_error:assertion_error |
+| `wildcard-on-one-path` | a definition holds on every path; integrator correction | the invariant at line 15 exhales a wildcard; takeStar at line 18 takes one where held > 0; giveAll at line 20 leaves held == 0 on its path; assert *x == 1 at line 23 is REFUTED: assert_error:permission_error. A definition 0 < c < h states 0 < held on the empty path and proves it |
+| `empty-struct-no-cell` | s3 a pointer to a struct without fields is refused; PROOFS2 P1 | assert p != nil at line 10 REFUTED: assert_error:assertion_error. Undecided is accepted until acc of such a struct has a meaning; proved never is |
+| `struct-is-its-fields` | a struct in memory is its fields; PROOFS2 P2 | set PROVED, with the write at line 14; the refute at line 19 FAILS: refute_error:refutation_true_error |
+| `store-reads-site` | an assignment sets its site before its operands are read; PROOFS2 P3 | the read of *y at line 8 FAILS: assignment_error:permission_error |
+| `store-adds` | x op= e is x = x op e | adds PROVED; the ++ at line 17 FAILS: assignment_error:permission_error |
+| `shared-variable` | a variable declared with @ is memory, and its name holds the reference | the asserts at lines 14 and 30 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error; the read at line 24 FAILS: assert_error:permission_error |
+| `field-of-field` | s3 one form for each cell, for a path of several fields | POSITIVE, PROVED: the assert at line 23 |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

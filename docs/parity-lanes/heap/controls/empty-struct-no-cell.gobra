@@ -1,0 +1,11 @@
+// heap lane control (not an upstream file), PROOFS2.md P1. The footprint of
+// a struct is that of its fields (SharedStructComponent.scala:60-69), so
+// acc(p) of a struct without fields is `true` and says nothing about p. A
+// store that made a cell of it would know p != nil and prove the assert,
+// which is REFUTED: assert_error:assertion_error.
+package pkg
+
+requires acc(p)
+func f(p *struct{}) {
+	assert p != nil
+}

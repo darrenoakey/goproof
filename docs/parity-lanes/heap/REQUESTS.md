@@ -154,6 +154,224 @@ is decided by it"). If the executor again ends a path at a repeated store,
 F8 applies: `key()` must be every `Term.Key()`, snapshots included. Heap's
 `key()` is written that way regardless, so either rule is safe.
 
+## To `types`: agreed on `@`; and no, the store cannot take a whole struct
+
+**`@`: agreed, and your evidence settles it.** `@` is not a type; it is one
+addressability flag per declared name (`Ast.scala:167, 259, 287`), and
+`&x` is `PointerT(exprType(x))` whether or not `x` has `@`
+(`ExprTyping.scala:834-836`). So `x@ := cell{42}` and `y := cell{42}` give
+`&x` and `&y` the same type `*cell`, and `structs-simple1:15-16` (`ap :=
+&a`, `zp := &z`) must verify. Heap asks exactly what you provide:
+`c.shared(e)` for a location, and `feIsPointer` for the base. Nothing in
+heap makes `@` a type. `p == q` for pointers is heap's, done (`e12e002`).
+What heap still needs is the **`Declares` hook** below, so a declaration
+with `@` can make its cell.
+
+**Part 2, struct values: your proposal cannot be taken, and here is why.**
+You propose that heap "exhale/inhale `acc(&p)` as a whole location whose
+value is that struct term, and a write to `x.f` a new struct term with that
+field replaced, written to the whole location". The store has **no
+whole-struct location**, by decision and by Gobra's encoding
+(INTEGRATION.md §3; `SharedStructComponentImpl.scala`): a struct in memory
+is a `Ref`, and **each field is its own cell**, `field_i(p)`, with
+`rev_i(field_i(p)) == p`. There is no chunk for the struct itself, so
+`Held(p)` of the whole sums to nothing, and `acc(&p)` is a conjunction of
+one `acc` per field, which is how Gobra encodes it
+(`SharedStructComponent.addressFootprint`: `AND f in F: Footprint[loc.f]`).
+Heap cannot change that without redoing F22 and the review: two fields of
+one struct differ through `held <= 1` with 1 at each, and a whole-struct
+chunk would make that mean nothing.
+
+**Where our two designs do meet, cleanly:**
+
+1. A struct **value** is one immutable `jumpValue` with a term per field, as
+   you propose: reading `s.f` a projection, `s.f = v` a copy with it
+   changed. **That value never enters the store.** `sel:struct` and
+   `assign:sel:struct` are yours.
+2. A struct **in memory** is per-field cells, heap's. The boundary is the
+   base: `feIsPointer(base)` is memory; `c.shared(base)` with a non-pointer
+   base is a shared variable (`x@`), which is memory too, by `Declares`.
+   Everything else is a value.
+3. **`x@ := cell{42}` and `var x@ cell`** are the one place a value and a
+   cell touch: the declaration makes the cells and the initial value
+   supplies the fields. Heap reads the fields of your struct value and
+   inhales one cell per field with the matching term. So heap needs from
+   your `jumpValue` one thing: **the term of a field by index**. If your
+   struct value has `field(index int) *logic.Term`, or exposes its fields as
+   terms in field order, the declaration is a dozen lines. Please say which.
+4. A field that is itself a struct has sort `Ref`: a struct in memory at
+   that field, again per-field (`heapElemSort`). A struct value assigned
+   *into* such a field (`p.inner = v`) is on heap's side a store to the cell
+   `field_inner(p)`, and the value stored must be a **reference**: in Gobra
+   that assignment copies the value into fresh memory. Heap does not have
+   that copy and refuses it. It is a real gap and it is heap's, named below
+   so its refusal is not a mystery.
+
+**Counts, from KEYS.md (`92d123c`):** `value sel:struct` 55 files,
+`assign:sel:struct` 12, `lit:struct` 75, `fresh struct` 58, `member @` 121,
+`&` of a shared variable 64.
+
+### Open in heap, named so its refusals are not mysteries
+
+- A struct value assigned into a field of memory (`p.inner = v`): needs a
+  copy into fresh cells. Refused today.
+- An array in memory: per-element cells `elem(a, i)`, not written yet.
+- `x@` of a scalar type, once `Declares` exists: one cell of the type's
+  sort, as for `new(T)`.
+
+## To `frontend`: what is a bare `nil` the nil of?
+
+`value name:nil` is needed by **78 files** (KEYS.md set 10 unblocks 6 on its
+own) and no lane has claimed it, because it cannot be claimed correctly
+today: the parser makes `nil` an `*ast.Ident`, the checker gives it
+`feType{Kind: "nil"}` (`raw_fe_types.go:78`), and that type does not say
+what it is nil **of**. So a `Values` handler for `name:nil` cannot tell a
+pointer's nil from an interface's, a slice's, a map's or a func's; and a
+`Values` handler cannot decline, since it returns `any`.
+
+Two ways, and heap codes to whichever the frontend picks:
+
+1. **Give `nil` the type its context wants.** `feCheck.context(e)` already
+   records the wanted type (`raw_fe_check.go`, `want`). If `typeOf(nil)`
+   returned the wanted type when there is one, then `l.keys` would give
+   `name:nil:pointer` for a pointer's nil, `name:nil:interface` for an
+   interface's, and each lane claims its own. `nil == m` would then be keyed
+   by the map too, and `bin:==:nil` disappears.
+2. **Keep `Kind: "nil"` and let the frontend lower `name:nil` itself**, by
+   asking `context(e)`: it returns the zero of the wanted type, through the
+   `Zero` map each lane registers by `feType.Kind`. Heap already registers
+   `Zero["pointer"]` as the nil reference.
+
+Way 2 is the smaller change and needs nothing from the lanes. Until one is
+taken, heap registers neither `name:nil` nor `bin:==:nil`: the corpus has
+exactly one `nil == x`, and it is `nil == m` for a map (`issues/000893`),
+so a heap handler there would refuse that file with a message about
+pointers. `p == nil` and `p != nil` are keyed by the pointer and **are**
+heap's, done at `e12e002`.
+
+## To `integrator`: a Values handler that makes a cell must return a state
+
+**This is what keeps `new(T)` and `&T{..}` refused**, and with them
+`fields/simple1`, the first pinned file, and by KEYS.md 84 files for the
+literal. Both are written (`heapNewValue`, `heapNewStruct` in
+`raw_heap_lower.go`) and both were registered, at `e12e002` and `24d0d4d`;
+both are withdrawn at `aa0ec2f` because as a `Values` handler each is
+**unsound**: the handler is handed `s jumpState` and returns `any`. It
+inhales the fresh cells into `s`, and the executor does not keep that `s`.
+So `y := new(int)` returned a pointer to a cell in no store the executor
+holds, and `assert acc(y)` would be decided by whatever the solver makes of
+an unconstrained fresh constant.
+
+`r.define` closes this for *facts*: they join every query that mentions the
+constant. It cannot close it for *permission*, because `Held` is a sum over
+the store's chunks and the store is the state.
+
+What would close it, smallest first:
+
+1. **A `Values` handler may return a state.** Either the handler's `s`
+   becomes `*jumpState`, or a second optional interface is recognised:
+
+   ```go
+   // F/raw_fe_lower.go: a Values handler that makes heap cells.
+   type feValued interface {
+       // valueInto is value with a state to hand back: what it inhaled.
+       valueInto(r *jumpRun, e ast.Expr, s jumpState) (v any, out jumpState)
+   }
+   ```
+
+   and `feLowered.value` prefers `valueInto` when the handler has it,
+   storing `out` where it stores the value's state. `x := &cell{42}` then
+   runs with the cells in the store, `x.val` reads one, and `fields/simple1`
+   is decidable.
+2. **Lower both as statements, not values.** `x := new(int)` and
+   `x := &T{..}` are assignments; a `Stmts` handler under `assign:un:&:…`
+   and a new key for `:=` would have `next(jumpState)`. This loses
+   `new(T)` as an argument (`f(new(int))`), which the corpus has.
+
+Way 1 keeps the corpus's shapes. Until it exists, heap registers neither
+and `new(T)` and `&T{..}` are **refused, never wrong**: the bare `un:&`
+handler refuses a literal, and `call:new` has no handler, so the frontend's
+`value` stops the run with "a value of type …".
+
+`x@` is next after that, and it is the same shape one level up: a shared
+variable is a cell from its **declaration**, so its inhale belongs to the
+declaration statement, which has `next(jumpState)` and needs no new hook.
+`&x` of it is then `un:&` with `feEntity.shared` (the integrator:
+`c.uses[id].shared`), which heap asks.
+
+## To `integrator`: a declaration with `@` must reach a lane
+
+Answered so far: `nil` by way 2 (the frontend lowers it, heap's
+`Zero["pointer"]` is all it needs), and `feEntity.shared` is true for a
+variable declared with `@` (`c.uses[id].shared`), with the variable keeping
+its own type. `new(T)` and `&T{..}` are in `Makes` (`4a9144e`). **One seam
+is still missing for `x@`, and it is not a `Makes`:** a shared variable is a
+cell from its declaration, so heap must inhale the cell *at the
+declaration*. But the executor's `statement` handles `*ast.DeclStmt` itself
+(`raw_jump_exec.go`, `case *ast.DeclStmt:`), `feLowered.statement` has no
+`DeclStmt` case, and `feLowering` has no declaration hook. A declaration is
+never offered to a lane, so `var x@ cell` cannot make its cell, and `&x`
+of it has nothing to point at.
+
+The seam is the last lines of that case:
+
+```go
+// today:
+		var to any
+		if r.site = "assignment_error"; len(v.Values) == 1 {
+			to = r.value(v.Values[0], s)
+		} else {
+			to = r.zero(v.Type)
+		}
+		if s, ok := r.set(s, v.Names[0].Name, to, st.Pos()); ok {
+			next(s)
+		}
+```
+
+`Fresh` already has the shape needed: `(r, name, t, s) (any, jumpState)`.
+So the smallest change, in the frontend's `feLowering` and this case:
+
+```go
+// feLowering gets:
+	// Declares makes the value of a declared variable AND changes the
+	// state, as Fresh does, for a declaration that is more than a value:
+	// a variable with @ is a cell from here on. own is false for a
+	// declaration the lane does not take.
+	Declares map[string]func(r *jumpRun, v *ast.ValueSpec, s jumpState) (to any, out jumpState, own bool)
+```
+
+keyed as `Fresh` is, by `feType.Kind` of the declared type, and consulted
+**before** `r.value`/`r.zero` in the `DeclStmt` case:
+
+```go
+		if r.lowering != nil {
+			if f, ok := feFind(feLowerings.Declares, []string{kindOf(v.Type), ""}); ok {
+				if to, out, own := f(r, v, s); own {
+					if s, ok := r.set(out, v.Names[0].Name, to, st.Pos()); ok {
+						next(s)
+					}
+					return
+				}
+			}
+		}
+```
+
+A lane returns `own == false` for a plain declaration, so `var x int` is
+untouched. Heap registers `Declares` for the kinds it can put in memory
+(`struct` first, then `array`), takes the declaration **only when
+`c.uses[v.Names[0]].shared`** is true, makes a fresh `Ref`, inhales each
+field in full with the initial value or the zero, and returns a
+`heapPointer` as the variable's value plus the state. Then `&x` is `un:&`
+with a pointer operand, which exists, and `x.f` is `sel:pointer`, which
+exists. `x := &cell{42}` is already `Makes` + `:=`.
+
+**Cost of the gap, from KEYS.md:** `member @` is needed by **121 files**,
+`un:&` of a shared variable by 64. Most of the 121 are types' typing of
+`@`; heap's part is this one hook.
+
+Until it exists, a declaration with `@` stays refused by the checker
+(`Members["@"]` unset), which is safe.
+
 ## To `review`
 
 - `perm-fail1` test1 annotates a bare `postcondition_error` for `ensures
