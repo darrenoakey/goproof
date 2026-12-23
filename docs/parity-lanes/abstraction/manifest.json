@@ -249,6 +249,54 @@
         "controls.main"
       ],
       "sha256": "ae2a92160e4f4c0d5878e93d5273271bdee425e5e981adf3791444779ed6e843"
+    },
+    {
+      "path": "controls/closure-pure-body.gobra",
+      "expectation": "must not be proved: Gobra proves it, and it is false",
+      "not_proved": [
+        "controls.wrong"
+      ],
+      "sha256": "990ee6ed9d2affd3c42292c7ddae966dd696c105c614960c7ddd5eff92ea8bf9"
+    },
+    {
+      "path": "controls/closure-captured.gobra",
+      "expectation": "derived from CLOSURES.md; not confirmed by Gobra",
+      "sha256": "6d6fd3dc1c09c6caec613e5816499e556e587059b2f2d614ff6705ed3b997e37"
+    },
+    {
+      "path": "controls/interface-names.gobra",
+      "expectation": "derived from INTERFACES.md; not confirmed by Gobra (E2 of the types lane)",
+      "sha256": "e9683d6bb0787c91ec313ea16ead154d91632de99d00803eede9ddff5cbe2448"
+    },
+    {
+      "path": "controls/interface-late-names.gobra",
+      "expectation": "must not be refuted (E2 of the types lane)",
+      "not_refuted": [
+        "controls.nothing"
+      ],
+      "sha256": "40c69a444957fac436c192e9dac10eb2fdbbc72c4d25f955a6bd8b50ccd92f47"
+    },
+    {
+      "path": "controls/interface-dot-names.gobra",
+      "expectation": "derived from INTERFACES.md; not confirmed by Gobra (T74)",
+      "include": [
+        "controls/includes"
+      ],
+      "not_refuted": [
+        "controls.right"
+      ],
+      "not_proved": [
+        "controls.wrong"
+      ],
+      "sha256": "5c5cd16ae30c28d691e817e52a2bff142cdff447e01b6c598525f6bc947ebcde"
+    },
+    {
+      "path": "controls/interface-predeclared.gobra",
+      "expectation": "must not be proved: the contract means the built-in Token (review finding T77)",
+      "not_proved": [
+        "controls.nothing"
+      ],
+      "sha256": "a72d39f1ef39e64ba4aeed92e439c096e9022d55c18faa063c430900f541c811"
     }
   ],
   "typing": [
@@ -1563,6 +1611,14 @@
       "path": "interfaces/interfaces-embeddedInterfaces4.gobra",
       "sha256": "4ad3cd6e9b32031db4799864d711f8442a0437e491d22505b5da5aae4253f9c8",
       "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces4.gobra",
+      "step": "calls",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "interfaces/issues-000229.gobra",
+      "sha256": "acd41b6aefc929364d72fc38c7855815859f5eda5efea03b3260c375b963edd3",
+      "upstream_path": "src/test/resources/regressions/issues/000229.gobra",
       "step": "calls",
       "expected": "verified",
       "sites": []

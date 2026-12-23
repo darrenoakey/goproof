@@ -1,0 +1,29 @@
+package controls
+
+import . "dotnames"
+
+// A name of an import with a dot comes before the members of an interface too, and
+// before a constructor of this package (NameResolution.scala:409-448).
+
+ghost type tree adt {
+	low { value int }
+}
+
+type I interface {
+	low(n int) (r int)
+
+	ensures r >= low(n)
+	get(n int) (r int)
+}
+
+requires i != nil
+func right(i I) {
+	x := i.get(5)
+	assert x >= 6
+}
+
+requires i != nil
+func wrong(i I) {
+	x := i.get(5)
+	assert x >= 7
+}

@@ -1,0 +1,87 @@
+package integers
+
+// Without --overflow every integer type is the unbounded one (IntEncoding.scala), and a
+// rune is one too. Nothing may be said of the bounds of a type.
+
+type Count uint16
+
+type Pair struct {
+	x int
+	y uint32
+}
+
+func runes(r rune) {
+	assert 'a' == 97 && '\n' == 10 && '\xff' == 255
+	var b byte = 'b'
+	assert b == 98
+	assert r == 'x' ==> r == 120
+}
+
+func literals() {
+	p := Pair{x: 1, y: 2}
+	assert p.y == 2
+	var c Count = 0x10
+	c++
+	assert int(c) == 17
+	var i int8 = -128
+	assert i < 0
+}
+
+requires n == 255
+func grows(n uint8) {
+	assert int(n + 1) == 256
+}
+
+func upperBound(n uint8) {
+	assert n <= 255 // wrong: Gobra does not know it
+}
+
+func lowerBound(n uint) {
+	assert 0 <= n // wrong
+}
+
+// Values of int8 and int are the same numbers, but not in an interface: there the type
+// counts too (TypeComponentImpl.scala:59).
+func dynamicTypes(x int8, y int) {
+	var i interface{} = x
+	var j interface{} = y
+	assert i != j
+}
+
+func sameNumber(x int8) {
+	var i interface{} = x
+	y := int(x)
+	var j interface{} = y
+	assert i == j // wrong
+}
+
+requires 0 <= n
+decreases n
+func ends(n uint8) {
+	if n != 0 {
+		ends(n - 1)
+	}
+}
+
+decreases n
+func mayNotEnd(n uint8) {
+	if n != 0 {
+		mayNotEnd(n - 1) // wrong: n may be negative for Gobra
+	}
+}
+
+ghost
+decreases
+func collections(ghost s seq[byte], ghost d dict[uint8]int16) {
+	t := s ++ seq[byte]{'a', 98}
+	assert t[len(s)] == 97 && t[len(s) + 1] == 'b'
+	e := d[7 = -1]
+	assert e[7] == -1 && uint8(7) elem domain(e)
+}
+
+requires y != 0
+func division(x int16, y int16) {
+	var a int8 = -7
+	assert a / 2 == -3 && a % 2 == -1
+	assert int(x) == int(int64(uint8(x)))
+}

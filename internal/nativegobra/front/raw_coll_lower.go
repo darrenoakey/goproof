@@ -357,8 +357,8 @@ func collIndexValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	// After a failed bound the path is over: the point that failed is recorded
 	// and decides. Going on gives the solver's unspecified value to a path the
 	// executor ends; returning here lost the point (review F36).
-	s, _ = r.defined(s, termBool(b.Le(b.Int(0), idx)), "seq_index_negative_error", r.at(x.Index.Pos()))
-	s, _ = r.defined(s, termBool(b.Lt(idx, b.SeqLen(base))), "seq_index_exceeds_length_error", r.at(x.Index.Pos()))
+	s, _ = r.defined(s, termBool(b.Le(b.Int(0), idx)), "seq_index_negative_error", r.at(e.Pos()))
+	s, _ = r.defined(s, termBool(b.Lt(idx, b.SeqLen(base))), "seq_index_exceeds_length_error", r.at(e.Pos()))
 	if r.err != nil {
 		return nil
 	}
@@ -381,7 +381,7 @@ func collDictIndexValue(r *jumpRun, e ast.Expr, s jumpState) any {
 		return nil
 	}
 	b := r.logic()
-	s, _ = r.defined(s, termBool(b.SetHas(b.DictKeys(base), idx)), "map_key_not_contained", r.at(x.Index.Pos()))
+	s, _ = r.defined(s, termBool(b.SetHas(b.DictKeys(base), idx)), "map_key_not_contained", r.at(e.Pos()))
 	if r.err != nil {
 		return nil
 	}
@@ -430,6 +430,8 @@ func collSliceTerm(b *logic.Builder, base, lo, hi *logic.Term) *logic.Term {
 
 // collUpdateValue lowers xs[i := v, j := w]: clauses nest from the left,
 // and each index carries the two checks before its value is used.
+// They are recorded at the start of the expression. Gobra reports the statement, which
+// starts there for an assignment to an element (raw_coll_assign.go; review S3).
 func collUpdateValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	f := collFeForm(e)
 	if f == nil || len(f.Args) < 3 || len(f.Args)%2 != 1 {
@@ -451,8 +453,8 @@ func collUpdateValue(r *jumpRun, e ast.Expr, s jumpState) any {
 			t = b.DictPut(t, idx, val)
 			continue
 		}
-		s, _ = r.defined(s, termBool(b.Le(b.Int(0), idx)), "seq_index_negative_error", r.at(f.Args[i].Pos()))
-		s, _ = r.defined(s, termBool(b.Lt(idx, b.SeqLen(t))), "seq_index_exceeds_length_error", r.at(f.Args[i].Pos()))
+		s, _ = r.defined(s, termBool(b.Le(b.Int(0), idx)), "seq_index_negative_error", r.at(e.Pos()))
+		s, _ = r.defined(s, termBool(b.Lt(idx, b.SeqLen(t))), "seq_index_exceeds_length_error", r.at(e.Pos()))
 		if r.err != nil {
 			return nil
 		}

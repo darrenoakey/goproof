@@ -2,9 +2,14 @@ package nativegobra_test
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/darrenoakey/goproof/internal/nativegobra"
@@ -145,4 +150,111 @@ func TestSharedInterfaceCalls(t *testing.T) {
 		"interfacecalls.assumed":     "precondition_error:receiver_is_nil_error",
 		"interfacecalls.nilReceiver": "precondition_error:receiver_is_nil_error",
 	})
+}
+
+// TestSharedIntegers: every integer type is the unbounded one for Gobra without --overflow
+// (request 20 of the types lane). Only the dynamic type of an interface tells them apart.
+func TestSharedIntegers(t *testing.T) {
+	callVerdicts(t, "integers.gobra", 11, map[string]string{
+		"integers.upperBound": "assert_error:assertion_error",
+		"integers.lowerBound": "assert_error:assertion_error",
+		"integers.sameNumber": "assert_error:assertion_error",
+		"integers.mayNotEnd":  "function_termination_error",
+	})
+}
+
+// TestBitsAreNotFolded: Gobra computes 1 | 2 in the declaration of a constant only
+// (Desugar.scala:565). In code nothing is known of it, so nothing here may be proved.
+func TestBitsAreNotFolded(t *testing.T) {
+	for _, claim := range []string{
+		"1 | 2 == 3", "1 & 3 == 1", "3 ^ 1 == 2", "3 &^ 1 == 2", "1 << 3 == 8", "8 >> 1 == 4", "^uint8(1) == 254", "^5 == -6",
+		"(1 | 2) + 1 == 4", "int8(1 | 2) == 3", "-(1 | 2) == -3", "(1 | 2) * 2 < 7",
+	} {
+		src := []byte("package p\n\nfunc f() {\n\tassert " + claim + "\n}\n")
+		p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "p.gobra", Src: src}}, front.PackageOptions{})
+		if err != nil {
+			t.Errorf("%s: %v", claim, err)
+			continue
+		}
+		for _, f := range p.Functions {
+			if out := nativegobra.NewProver(p.Functions).Prove(context.Background(), f.Name); out.Status == "proved" {
+				t.Errorf("%s is proved", claim)
+			}
+		}
+	}
+}
+
+// TestSharedBits: the operations on bits are functions of which nothing is known, but for
+// a shift count, which must not be negative.
+func TestSharedBits(t *testing.T) {
+	callVerdicts(t, "bits.gobra", 12, map[string]string{
+		"bits.literals":         "assert_error:assertion_error",
+		"bits.inASum":           "assert_error:assertion_error",
+		"bits.otherOrder":       "assert_error:assertion_error",
+		"bits.otherOperation":   "assert_error:assertion_error",
+		"bits.complement":       "assert_error:assertion_error",
+		"bits.negativeCount":    "shift_precondition_error",
+		"bits.negativeAssigned": "shift_precondition_error",
+	})
+}
+
+// TestSharedChoices: c ? a : b, old of a pointer and === of slices. Each side of a choice
+// is evaluated under its own condition.
+func TestSharedChoices(t *testing.T) {
+	callVerdicts(t, "choices.gobra", 10, map[string]string{
+		"choices.otherSequence": "assert_error:assertion_error",
+		"choices.noCondition":   "assignment_error:seq_index_negative_error",
+		"choices.otherPointer":  "postcondition_error:assertion_error",
+		"choices.otherSlices":   "assert_error:assertion_error",
+		"choices.notTheSame":    "assert_error:assertion_error",
+	})
+}
+
+// TestSharedVerdictsUpstream: unchanged upstream files, whose errors come from their
+// annotations (pin_verdicts.py). Those in open also need what other lanes are writing.
+// They may be undecided, but not decided otherwise.
+func TestSharedVerdictsUpstream(t *testing.T) {
+	root := filepath.Join("..", "..", "docs", "parity-lanes", "frontend")
+	b, err := os.ReadFile(filepath.Join(root, "manifest_verdicts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct {
+		Rows []struct {
+			File, SHA256 string
+			Errors       []struct {
+				Line int
+				ID   string
+			}
+		}
+	}
+	if err := json.Unmarshal(b, &m); err != nil || len(m.Rows) != 13 {
+		t.Fatalf("%d files, %v", len(m.Rows), err)
+	}
+	open := []string{"examples/tutorial-examples/ghost-code.gobra", "issues/000182.gobra", "features/options/options-nested-maps.gobra"}
+	for _, row := range m.Rows {
+		path := filepath.Join(root, "upstream", filepath.FromSlash(row.File))
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sum := sha256.Sum256(src); hex.EncodeToString(sum[:]) != row.SHA256 {
+			t.Errorf("%s is not the pinned file", row.File)
+		}
+		var sites []string
+		for _, e := range row.Errors {
+			sites = append(sites, fmt.Sprintf("%s:%d %s", filepath.Base(path), e.Line, e.ID))
+		}
+		want := "proved"
+		if slices.Sort(sites); len(sites) != 0 {
+			want = strings.Join(sites, ", ")
+		}
+		switch got, reason := decideFlow(t, path, nil); {
+		case got == want:
+		case got == "undecided" && slices.Contains(open, row.File):
+			t.Logf("%s: undecided: %s", row.File, reason)
+		default:
+			t.Errorf("%s: %s (%s), want %s", row.File, got, reason, want)
+		}
+	}
 }

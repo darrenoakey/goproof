@@ -231,7 +231,7 @@ func TestFlowControls(t *testing.T) {
 		{"a callee that promises nothing", "func g() {\n}\n\ndecreases\nfunc f() {\n\tg()\n}\n", "f.gobra:8" + ends},
 		{"a callee that promises to end", "decreases\nfunc g() {\n}\n\ndecreases\nfunc f() {\n\tg()\n}\n", "proved"},
 		{"termination comes before requires", "requires x == 1\ndecreases x\nfunc f(x int) {\n\tf(2)\n}\n", "f.gobra:6" + ends},
-		{"a cycle through a function that is refused", "ensures false\nfunc f() {\n\tg()\n}\n\nensures false\nfunc g() {\n\tvar x int8\n\tf()\n}\n", "undecided|proved"},
+		{"a cycle through a function that is refused", "ensures false\nfunc f() {\n\tg()\n}\n\nensures false\nfunc g() {\n\tvar x float64\n\tf()\n}\n", "undecided|proved"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "f.gobra")

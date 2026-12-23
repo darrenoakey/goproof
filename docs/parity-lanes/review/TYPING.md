@@ -520,6 +520,90 @@ No file of `regressions/` has a `package main` whose `main` requires something o
 
 **CLEARED at 8ea672c, and at 94634c4.**
 
+### Part 13: abstraction `10045a9`, `fbeddf4` and `8df3524`, names in the contracts of an interface (E2, T74); `71358c3`, request 23
+
+Read: `(*absInterface).method`, `absRegular`, `absNamesIn`, `feChildren`, `lookup`, `unqualified`, the controls; against `NameResolution.scala:168-184`, `:225-318`, `:402-448` and `MemberResolution.scala:390-420`.
+
+- **T74: closed.** Nothing is refused for a name that a contract does not use, so `nonUniqueInterfaceMembers` and `issues/000229` pass this place.
+- **The order is upstream's for the names of the package:** what the package declares, then imports with a dot, then the members of the interface, then constructors and domain functions (`level0` to `level3`). Parameters and results are in an inner scope and come before all.
+  Types in a signature were typed before the members are visible, so `S() S` means the type.
+- **`absRegular` tells the two kinds of function apart correctly.** The parser gives every declared function a specification, also an empty one (`raw_fe_parse.go`), and a domain function gets a `FuncDecl` of its own that is never entered in `c.f.specs` (`raw_th_domain.go:86`).
+  A name declared twice counts as regular, as `MultipleEntity` does.
+- **`absNamesIn` misses no name:** `feWalk` goes through triggers, matches, closures and bound variables. It can find too many, such as a selected field; that only makes a member visible that nothing looks up.
+- **T77 (medium, older than this commit; closed in `c4cdc70`).** Gobra's predeclared names are in `level0` too (`initialEnv`): the functions `append`, `copy`, `close`, the predicates `PredTrue`, `Invariant`, `IsChannel`, `SendChannel`, `RecvChannel`, `Closed`, `ClosureDebt`, `Token`, and the basic types;
+  `any`, `error`, `panic` and `EstablishInvariant` are in `level1`. So they come before a member. Here `c.pkg[name]` is nil for them, `absRegular` says no, and the member is taken.
+  Input: `type L interface { pred Token(); requires Token(); f() }`: `Token` is the built-in one for Gobra and not the member; here the contract means the member and may be proved.
+  Fix, in the loop of `method`: refuse if `feForeign[name] || feBasic(name) != nil`. No interface in upstream's tests has such a member.
+- **T78 (low, frontend).** `lookup` (`raw_fe_check.go:131`) takes a constructor or a domain function of the package before a name of an import with a dot; upstream takes the import (`level1` before `level3`). `method` corrects this for members of the interface only.
+  Input: `import . "q"` with a function `low` in `q`, and `ghost type tree adt { low { value int } }`: `low(1)` is the function in Gobra and the constructor here. Refuse where both exist.
+- **`71358c3`, request 23: right.** `tyInsideBefore` compares lengths of paths of the same kind: the method is at depth `len(path)`, and a member from inside at its chain's length or deeper. Only a strictly shorter path goes on; the same depth is still refused. A `T` whose own method is not in the set still asks `tyFromInside`.
+  On the lane it is `93f1c66`, the same change, and `tyInsideBefore` of the types lane is there (`raw_ty_struct.go:362`).
+- **Names that mean something else than before `8df3524`:** a member with the name of a dot import was the member and is the import now. A member with a name of the package was refused; now the name is that of the package, or the member's if the other is a constructor or a domain function. No other name changes, since a member that no contract names was never looked up.
+
+**CLEARED at 93f1c66** (`60f2bec..93f1c66`, the lane's own commits), **and at c4cdc70**, which refuses a contract with a predeclared name that is also a member (T77). It names all of `initialEnv` and the four of the built-in package. It refuses `x.Token()` in such a contract too, which costs a verdict only.
+
+### Part 14: 40 files of `features/` with type errors, native-parity-next `2493afb`
+
+The question was: does each file get an error on every annotated line, and on no other? The files are from the first group of `FIRST_RUN.txt` and had not been traced in "Upstream files traced".
+Chosen are those with several rules or several errors, where one error may hide or cause another. Traced by hand through `feCheckIn`, the handlers and `separate`, and for the last file through the parser.
+Looked at as well: whether something refuses the file, since a refusal comes before the errors.
+
+**All 40 agree: 109 annotated lines have their error, no other line has one, and nothing refuses a file.**
+
+| File | Lines | Rule |
+|---|---|---|
+| `channels/channel-fail1` | 10, 13, 17, 21 | no such member for this direction; `chan<-` and `<-chan` are not assignable to `chan` |
+| `channels/channel-fail3` | 9, 15, 17, 25, 27, 29, 32, 34, 36 | no such member |
+| `channels/channel-fail7` | 8 | redeclared built-in predicate |
+| `global_consts/global-const-2` | 11 | not constant |
+| `global_consts/global-const-3` | 11 | not constant |
+| `global_consts/global-const-6` | 7 | cyclic constant |
+| `global_consts/global-const-7` | 8, 10, 12 | cyclic constant, at each |
+| `global_consts/global-const-9` | 7, 11 | divisor 0; `i0` with `iota` 0 only |
+| `ghost_field/ghost-field-ghost-type-fail01` | 10 | actual field of a ghost type |
+| `ghost_field/ghost-embedding-fail01` | 21, 33, 38 | ghost embedding; ghost code writes an actual field, also a promoted one |
+| `ghost_field/ghost-field-map-fail01` | 24, 26 | map key with a ghost field |
+| `ghost_field/ghost-field-fail01` | 22 | ghost code writes an actual field |
+| `ghost_field/ghost-field-interface-fail01` | 52 | a struct with a ghost field in an interface |
+| `ghost_members/ghost-method-fail01` | 14, 20 | actual method with a ghost receiver |
+| `ghost_type/ghost-type-decl-fail01` | 7, 9, 14, 19 | kind of the type and of its declaration, or of the parameter, differ |
+| `ghost_type/ghost-type-decl-fail02` | 18, 23, 28, 33 | kind of the type and of its declaration, or of the parameter, differ |
+| `ghost_type/ghost-type-decl-fail03` | 7, 9, 11, 13 | kind of the type and of its declaration, or of the parameter, differ |
+| `ghost_type/ghost-struct-type-fail01` | 9, 14, 19, 24 | kind of the type and of its declaration, or of the parameter, differ |
+| `ghost_type/ghost-struct-type-fail02` | 15 | ghost argument for an actual parameter |
+| `ghost_type/ghost-struct-comparison-fail01` | 18, 20, 46, 48 | types not assignable, `==` and `===` |
+| `integers/int-assign-fail1` | 10, 14, 22, 29 | redeclared `int64`; types do not fit |
+| `integers/int-assign-fail2` | 10, 19 | `int` with `uint16` |
+| `integers/int-bounds1` | 8, 14, 19 | constant out of bounds |
+| `integers/int-sizes1` | 109, 112 | argument of another integer type |
+| `integers/integer_bitwise_rejected` | 10, 17, 24, 31, 38, 45, 52 | bit operations and shifts on `integer` |
+| `integers/integer_ghost_type_fail1` | 8 | actual variable of a ghost type |
+| `integers/bitwise-operators-const-fail1` | 11, 15, 19, 23, 27, 31, 35, 39, 43, 49 | bounds, shift counts, types that do not merge |
+| `arrays/array-index-fail4` | 8 | index out of bounds |
+| `arrays/array-ownership-fail1` | 9 | `&` of what is not shared |
+| `arrays/array-literal-fail12` | 8 | overlapping keys: the second element has index 1 for Gobra |
+| `slices/slice-boundschecks1` | 9, 15, 22, 28, 34, 41, 48 | constant bounds |
+| `slices/slice-boundschecks3` | 9, 15, 21, 28 | constant bounds |
+| `slices/slice-array-pointer-endpoint-fail1` | 11, 13, 19, 21, 27, 29 | constant bounds; array not addressable |
+| `loops/loops-ghost-fail1` | 9 | ghost condition of an actual loop, at `for` |
+| `loops/loops-break-label-fail1` | 9 | unknown label |
+| `loops/range-fail3` | 11 | `uint` element for an `int` variable |
+| `opaque/reveal-fail1` | 14 | `reveal` of a function that is not opaque |
+| `blank_identifier/blank-identifier-fail1` | 10 | `_` as a value |
+| `assign-such-that/impure-rhs` | 17 | impure call after `:|` |
+| `quantifiers/exists-fail3` | 7 | parser: a trigger ends in a comma |
+
+Places that looked doubtful and are right:
+
+- `perm(1/0)` as a constant: the division is an untyped constant without a context, so nobody computes it before `constantLine` finds the divisor 0. The refusal "a constant division by zero" is not reached.
+- `func int64(x int32) int64`: the name is reported once, and `int64` as a type still means the basic type, because `feBasic` is asked before the names of the package.
+- The lines of a `const` block are checked one by one only if all their expressions are typed. In `bitwise-operators-const-fail1` each expression has its own error, so nothing is lost; in `global-const-9` all are typed.
+- `s.actualEmbeddedField = 42` in ghost code: the location is behind a `*T`, whatever is embedded on the way. `s.ghostEmbeddedField = 42` is allowed, since the field is ghost.
+- A function whose contract has an error still has its body checked (`channel-fail1`, lines 13 and 21).
+- `return (1 & 3) | (8 >> 1)` as an `integer`: constant operands are not "of type `integer`", so there is no error.
+
+With Part 11 and "Upstream files traced" this makes 119 files read. In none did a type error stand on a line without one upstream. The agreement is by reading; the lines were not compared by a run.
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

@@ -1,0 +1,83 @@
+{
+ "gobra_commit": "d2c5af5450540c502855e53f4a5af1ba7630c41f",
+ "rows": [
+  {
+   "file": "features/runes/rune_values.gobra",
+   "sha256": "94d9e843fdbdb2c6201244b50ec3696a1988df503fe7b4dc70d57b54c474332c",
+   "errors": []
+  },
+  {
+   "file": "issues/000133-1.gobra",
+   "sha256": "2d19bcffe1c365bbbac9a1b993df964e65d32ce4a22ba825bc4c6408ae0c6731",
+   "errors": []
+  },
+  {
+   "file": "features/integers/bitwise-or-assign.gobra",
+   "sha256": "28d45508cbb6872e72594301cf17341feff0a06c2fd90e14e83f54a0ce77f46b",
+   "errors": []
+  },
+  {
+   "file": "features/integers/bitwise-operators-fail1.gobra",
+   "sha256": "76a9b532d1634a5bfbbf0028f73ed07e4c42cb2d589dcf58e60e2ff05202adce",
+   "errors": [
+    {
+     "line": 12,
+     "id": "assert_error:assertion_error"
+    },
+    {
+     "line": 20,
+     "id": "shift_precondition_error"
+    },
+    {
+     "line": 28,
+     "id": "shift_precondition_error"
+    }
+   ]
+  },
+  {
+   "file": "features/integers/bitwise-operators-const-simple1.gobra",
+   "sha256": "4c2463ee1203544d03803dd85ab0788085ac186f625b8966a48fd550bff11c4f",
+   "errors": []
+  },
+  {
+   "file": "features/options/options-nested-maps.gobra",
+   "sha256": "287442fb0ad7dd95311b27e3798fcaf5084cbfec2a862119c739d2fa08ddda67",
+   "errors": []
+  },
+  {
+   "file": "examples/tutorial-examples/ghost-code.gobra",
+   "sha256": "c3fc3bd0977e01fa3600aba6561e26951e2738df0f359bbea6c67a2741609ae6",
+   "errors": []
+  },
+  {
+   "file": "issues/000182.gobra",
+   "sha256": "223f58912b6f3982dc3c40ffe6615b2bb86aae963e65b8ec735f821e2c93a85d",
+   "errors": []
+  },
+  {
+   "file": "issues/000027-1.gobra",
+   "sha256": "b2154a0a3366dfbaf16017a4788a7fb976413e8424ce5e21b9c91a6189a253b9",
+   "errors": []
+  },
+  {
+   "file": "issues/000027-2.gobra",
+   "sha256": "483e34d49ac04dc63dcfea51de62f5b1183d56feada601646672573dbd910dcf",
+   "errors": []
+  },
+  {
+   "file": "features/slices/slice-type-simple3.gobra",
+   "sha256": "5e4563906b51a7d76a33adf0b4cb735013844329b9801a2817e8d2dbdd018ac0",
+   "errors": []
+  },
+  {
+   "file": "issues/000362.gobra",
+   "sha256": "c45697ec24161283c544b70348dfac3516e112fdc1f51f5b7ecb46eb72e08ccc",
+   "errors": []
+  },
+  {
+   "file": "issues/000655/pkg/f.gobra",
+   "sha256": "97ff191245baba5a4bf11d42ef82f97bdde951091023a1677b59a5aa45f7e7e5",
+   "errors": []
+  }
+ ]
+}

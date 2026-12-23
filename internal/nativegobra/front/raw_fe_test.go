@@ -87,7 +87,7 @@ func checkOnly(name string, src []byte) (*feCheck, error) {
 
 // TestLegalFileHasNoTypeError: legal code must never get a type error.
 func TestLegalFileHasNoTypeError(t *testing.T) {
-	for _, name := range []string{"legal.gobra", "values.gobra", "hiding.gobra", "swapped_return.gobra", "recursive_types_legal.gobra"} {
+	for _, name := range []string{"legal.gobra", "values.gobra", "hiding.gobra", "swapped_return.gobra", "recursive_types_legal.gobra", "late_names.gobra"} {
 		c, err := checkOnly(name, frontendDoc(t, "own", name))
 		if err != nil {
 			t.Fatalf("%s was refused: %v", name, err)
@@ -825,6 +825,9 @@ func TestRecursiveTypesThatAreRefused(t *testing.T) {
 		"keys of a dictionary":                "ghost type S dict[S]int\n",
 		"two names and a set":                 "ghost type S set[T]\n\nghost type T mset[S]\n",
 		"an array of sequences":               "ghost type S [2]seq[S]\n",
+		"through a struct without a name, S1": "ghost type S seq[struct{ parts S }]\n",
+		"the same with two names":             "ghost type S option[struct{ parts T }]\n\nghost type T set[S]\n",
+		"a struct in a struct":                "ghost type S dict[int]struct{ a struct{ b [2]S } }\n",
 		"one is reported, one is not":         "type R struct {\n\tr R\n}\n\ntype S [2]S\n",
 	} {
 		for _, src := range []string{src, src + use} {
@@ -952,5 +955,88 @@ func TestNamesOfMethods(t *testing.T) {
 			t.Errorf("receivers %d and %d: both are named %s", j, i, name)
 		}
 		seen[name] = i
+	}
+}
+
+// TestStructTypeWithoutAName: it has the methods of what it embeds, as a declared struct
+// type has (findings V4 and S5; pastPromotions, MemberResolution.scala:241-260).
+func TestStructTypeWithoutAName(t *testing.T) {
+	const decls = "package p\n\ntype I interface {\n\tm() (r int)\n}\n\ntype B struct{}\n\nfunc (b B) m() (r int) {\n\treturn 1\n}\n\ntype D struct {\n\tB\n}\n\ntype N struct{}\n\ntype P *D\n\n"
+	for body, legal := range map[string]bool{
+		"var i I = struct{ B }{B{}}":          true,
+		"var i I = struct{ D }{D{}}":          true,
+		"var x struct{ B }\n\ty := x.m()":     true,
+		"var i I = struct{ N }{N{}}":          false,
+		"var i I = struct{ b B }{B{}}":        false,
+		"var x struct{ N }\n\ty := x.m()":     false,
+		"var x struct{ B }\n\ty := x.other()": false,
+		// One pointer is followed and no second one (finding S5).
+		"var p *D\n\tvar i I = p":            true,
+		"var p **D\n\tvar i I = p":           false,
+		"var p *P\n\tvar i I = p":            false,
+		"var p *struct{ B }\n\tvar i I = p":  true,
+		"var p **struct{ B }\n\tvar i I = p": false,
+		"var p **D\n\ty := p.m()":            false,
+		"var p *P\n\ty := p.m()":             false,
+	} {
+		c, err := checkOnly("p.gobra", []byte(decls+"func f() {\n\t"+body+"\n}\n"))
+		if err != nil {
+			t.Errorf("%s: refused: %v", body, err)
+		} else if got := c.err(); (got == nil) != legal {
+			t.Errorf("%s: type errors %v, legal: %v", body, got, legal)
+		}
+	}
+}
+
+// TestNamesLookedUpLast: a constructor or a domain function is no duplicate of another
+// member (finding E1). What a name means that two types declare was not read, so its use is
+// refused; so is a domain function that shares the name that Gobra gives a function.
+func TestNamesLookedUpLast(t *testing.T) {
+	const x = "ghost type X adt {\n\tA { a int }\n\tB {}\n}\n"
+	const domain = "ghost type D domain {\n\tfunc g(D) int\n}\n"
+	for _, row := range []struct {
+		name, src string
+		lines     []int
+		refused   bool
+	}{
+		{"a type", x + "type A int\nfunc f() {\n\tvar y A = 1\n\tghost z := B{}\n}\n", nil, false},
+		{"two types with one constructor", x + "ghost type Y adt {\n\tA {}\n}\n", nil, false},
+		{"its use", x + "ghost type Y adt {\n\tA {}\n}\nfunc f() {\n\tghost z := A{}\n}\n", nil, true},
+		{"two functions", x + "func h() {\n}\nfunc h() {\n}\n", []int{7, 9}, false},
+		{"two functions and a constructor", x + "func A() {\n}\nfunc A() {\n}\n", nil, true},
+		{"two clauses", "ghost type X adt {\n\tA {}\n\tA {}\n}\n", []int{3}, false},
+		{"a domain function", domain + "func f() {\n}\n", nil, false},
+		{"a domain function and a function", domain + "func g() {\n}\n", nil, true},
+		{"a domain function and a type", domain + "type g int\n", nil, false},
+		{"two domains", domain + "ghost type E domain {\n\tfunc g(E) int\n}\n", nil, true},
+		{"a constructor behind a function", x + "func A() {\n}\nfunc f() {\n\tghost z := A{}\n}\n", nil, true},
+	} {
+		c, err := checkOnly("p.gobra", []byte("package p\n\n"+row.src))
+		if (err != nil) != row.refused {
+			t.Errorf("%s: refused: %v, want %v", row.name, err, row.refused)
+		}
+		if err != nil {
+			continue
+		}
+		var lines []int
+		for _, i := range c.issues {
+			lines = append(lines, i.Position.Line)
+		}
+		if slices.Sort(lines); !slices.Equal(slices.Compact(lines), row.lines) {
+			t.Errorf("%s: type errors in lines %v, want %v", row.name, lines, row.lines)
+		}
+	}
+}
+
+// TestDotImportComesBeforeAConstructor: level1 and level3 of NameResolution.scala.
+func TestDotImportComesBeforeAConstructor(t *testing.T) {
+	own, other := &feEntity{kind: "constructor", id: ast.NewIdent("A"), late: true}, &feEntity{kind: "func", id: ast.NewIdent("A")}
+	links := &flowLinks{imports: []*flowImport{{name: ".", unit: &flowUnit{check: &feCheck{pkg: map[string]*feEntity{"A": other}}}}}}
+	c := &feCheck{f: &feFile{fset: token.NewFileSet()}, pkg: map[string]*feEntity{"A": own}, links: links}
+	if got := c.lookup("A"); got != other {
+		t.Errorf("got the %s", got.kind)
+	}
+	if links.imports = nil; c.lookup("A") != own {
+		t.Error("the constructor was not found")
 	}
 }

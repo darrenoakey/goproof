@@ -8,8 +8,10 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | S2 | low: a check of the survey never sees a method | `survey_compare.go`, `provedOver` | fixed, `0b4b745` on `lane/inventory`; older than the range |
 | S3 | low: the line of an error, if an assignment is written over several lines | `raw_coll_lower.go`, `collUpdateValue` | open |
 | S4 | low, not reachable yet: where nothing at all is held, no error but a refusal | `raw_coll_convert.go` | open |
-| S5 | **false proof**: a file with a type error is accepted | `raw_fe_walk.go`, `method`, since `d29bcc0` (V4) | open, blocks `d29bcc0` |
-| S6 | **false proof**, once `1b76092` and `raw_th_arith.go` are in one tree | `raw_th_arith.go`, `thArithmetic` (solver lane) | open, the solver lane's to fix |
+| S5 | **false proof**: a file with a type error is accepted | `raw_fe_walk.go`, `method`, since `d29bcc0` (V4) | fixed in `dec1727`, read |
+| S6 | **false proof**, once `1b76092` and `raw_th_arith.go` are in one tree | `raw_th_arith.go`, `thArithmetic` (solver lane) | fixed in `54a265a` |
+| S7 | low: a false type error, legal in Gobra and not in Go | `raw_fe_walk.go`, `method`: a method with the receiver `*B`, for `**B` | open, older than the range |
+| S8 | low: a false type error, legal in Gobra and not in Go | `raw_abs_interface.go`, `absEmbeds`: `type P *S` with an embedded interface in `S` | open, older than the range |
 
 ## 1. lane/frontend, `9b903ac..be3feeb`
 
@@ -295,3 +297,74 @@ Finding E1 of FALSE_ERRORS.md is right: `thConstructors` and `thDomainFunctions`
 another declaration. The two callers are mine; the table that they need is the front end's.
 
 **CLEARED at `fa9d4ab`.**
+
+## 5. lane/frontend, `d29bcc0` and `dec1727` together
+
+Read: both changes to `method` with their controls, every caller of `method`, `member`, `tyStep`, `tyChains`, `tyMember` and `tyLookup`, and
+`MemberResolution.scala:140-300`, `Implements.scala:55-75`, `UnderlyingType.scala`.
+
+**At most one pointer in total.** `method` takes one off where the type itself is a pointer, and `tyStep` in the hook one more. `method` now stops
+between the two if what is left is a pointer under its names. `go(pastDeref)` in `pastPromotions` does the same.
+
+| Type | Upstream | Here |
+|---|---|---|
+| `*S`, `*struct{ B }` | promoted | `method` takes the pointer off, the hook none |
+| `P` with `type P *S` | promoted, not the methods of `S` itself | `method` takes none, the hook one |
+| `**S`, `*P`, `**struct{ B }` | nothing promoted | stops in `method` |
+| `gpointer[S]`, and `*` and `gpointer` mixed | as `*`: the pattern `PointerT` matches both (`Type.scala:81-91`) | `feIsPointer` is both |
+| `*P` with a method declared on `P` | has it | found before the stop, as `impl-shorthand-simple01.gobra` needs for `P` |
+| an embedded `*A`, or `P` with `type P *A` | followed, each embedded field starts anew | `tyStep` for each field takes one |
+| an embedded `*P` | not followed | `tyStep` ends at a pointer |
+
+*Around it.* Fields go through `tyStep` or `fieldOf` alone, which take one. `tyInsideBefore` starts from the type itself, so one too. `tySelect` calls `tyMember`
+after it has taken one off, but only to choose between a refusal and an error, and only if a method was found that the type does not have.
+
+**No legal selection or conversion gets a new type error.** The new stop is reached only for a pointer to a pointer. Before `d29bcc0` such a type
+had no promoted methods either. The corpus has one such type, in `issues/000034-2.gobra`, which is a parser error.
+
+### S7. The methods of `*B` for a `**B`
+
+Older than this range, found while comparing.
+
+    package p
+
+    type I interface {
+        k()
+    }
+
+    type B struct{}
+
+    func (b *B) k() {}
+
+    func f(pp **B) {
+        var i I = pp
+    }
+
+Gobra gives a pointer type the methods of its own type and of what it points to:
+`case pt@ PointerT(st) => receiverSet(pt) union receiverSet(st).ref` (`MemberResolution.scala:271-277`). For `**B` the second is `*B`, so `k` is there and the
+conversion has no error, although Go has one. Here `method` looks for methods only if a named type is left, and `missing` reports. *Fix:* refuse a pointer to a pointer to
+a named type that has a method of this name with a `*` receiver. No upstream file has it.
+
+### S8. An interface embedded behind a named pointer type
+
+    package p
+
+    type I interface {
+        m()
+    }
+
+    type S struct {
+        I
+    }
+
+    type P *S
+
+    func f(p P) {
+        var i I = p
+    }
+
+`pastPromotions` follows `P` to `S` and has `m` from the interface. Here `c.method` leaves such members out, and `absEmbeds`, which should refuse, takes a pointer off
+only if the type is written as one, so it sees no struct in `P` and the conversion is reported as an error. *Fix:* use `tyStep` there. The file is the
+abstraction lane's. No upstream file has it.
+
+**CLEARED at `dec1727`.** That includes `d29bcc0`.

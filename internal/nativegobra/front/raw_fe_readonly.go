@@ -82,7 +82,7 @@ func (c *feCheck) readOnly(e ast.Expr) (ast.Expr, error) {
 // positive reports whether a permission amount is a constant above zero.
 func (c *feCheck) positive(e ast.Expr) bool {
 	above := func(e ast.Expr) bool {
-		v := c.constInt(e)
+		v := c.constInCode(e)
 		return v != nil && v.Sign() > 0
 	}
 	switch x := feUnparen(e).(type) {

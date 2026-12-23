@@ -1,0 +1,74 @@
+package choices
+
+type List struct {
+	val int
+	next *List
+}
+
+// c ? a : b for values that are neither integers nor Booleans.
+ghost
+decreases
+func sequences(c bool, s seq[int]) {
+	r := c ? s : seq[int]{1}
+	assert c ==> r == s
+	assert !c ==> len(r) == 1 && r[0] == 1
+	assert len(c ? s : s) == len(s)
+}
+
+ghost
+decreases
+func otherSequence(c bool, s seq[int]) {
+	r := c ? s : seq[int]{1}
+	assert r == s // wrong
+}
+
+// Each side is evaluated under its own condition.
+ghost
+decreases
+func ownCondition(i int, s seq[int]) (r option[int]) {
+	r = (0 <= i && i < len(s)) ? some(s[i]) : none[int]
+	assert i == -1 ==> r == none[int]
+}
+
+ghost
+decreases
+func noCondition(c bool, i int, s seq[int]) (r option[int]) {
+	r = c ? some(s[i]) : none[int] // wrong
+}
+
+ghost
+decreases
+func pointers(ghost c bool, p, q *List) (ghost r *List) {
+	r = c ? p : q
+	assert r == p || r == q
+}
+
+// old of a pointer is the pointer that was there, not what it points to.
+requires acc(&l.val) && acc(&l.next) && acc(&l.next.val)
+ensures acc(&l.val) && acc(&l.next) && acc(&old(l.next).val)
+ensures l.next == nil && old(l.next).val == 7
+func pointerBefore(l *List) {
+	l.next.val = 7
+	l.next = nil
+}
+
+requires acc(&l.next)
+ensures acc(&l.next) && l.next == old(l.next) // wrong
+func otherPointer(l *List) {
+	l.next = nil
+}
+
+requires s === t
+ensures len(s) == len(t)
+func sameSlices(s, t []int) {
+	u := s
+	assert u === t
+}
+
+func otherSlices(s, t []int) {
+	assert s !== t // wrong: they may be the same
+}
+
+func notTheSame(s, t []int) {
+	assert s === t // wrong
+}

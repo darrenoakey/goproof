@@ -1,0 +1,38 @@
+package pkg
+
+// Review S3, not an upstream file. The error of an index that is out of range is that
+// of the statement, and so on its first line, wherever the index is written.
+
+requires len(xs) == 3
+func assigned(ghost xs seq[int]) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost xs[
+    3] = 1
+}
+
+requires len(xss) == 2 && len(xss[0]) == 2
+func nested(ghost xss seq[seq[int]]) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost xss[0][
+    2] = 1
+}
+
+requires len(xs) == 3
+func updated(ghost xs seq[int]) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost ys := xs[
+    3 = 1]
+}
+
+requires len(xs) == 3
+func read(ghost xs seq[int]) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost y := xs[
+    3]
+}
+
+func key(ghost d dict[int]int) {
+  //:: ExpectedOutput(assignment_error:map_key_not_contained)
+  ghost y := d[
+    1]
+}

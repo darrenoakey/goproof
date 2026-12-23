@@ -4768,6 +4768,84 @@
      }
     ]
    }
+  },
+  {
+   "id": "coll-control-index-lines-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/index-lines-fail.gobra",
+   "sha256": "cabb7dd18a4c161f208460c6079959823068e634d3764768a074876425bd5b88",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/CROSS-solver.md S3",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 9
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 16
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 23
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 30
+     },
+     {
+      "id": "assignment_error:map_key_not_contained",
+      "line": 36
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-statement-lines-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/statement-lines-fail.gobra",
+   "sha256": "82a4cc6db613544e1aa57c944e4be16b0c563b38392dbbc9faa7d8d0c3b8f5de",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/CROSS-solver.md S3",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 9
+     },
+     {
+      "id": "assert_error:seq_index_exceeds_length_error",
+      "line": 16
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-array-seq-nothing-held-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-seq-nothing-held-fail.gobra",
+   "sha256": "e6a787e27dda28fc860f9aac422ae438f92325204f6acb4364a549b3bf4d8f8a",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/CROSS-solver.md S4",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "load_error:permission_error",
+      "line": 8
+     },
+     {
+      "id": "load_error:permission_error",
+      "line": 20
+     }
+    ]
+   }
   }
  ],
  "controls_note": "Cases with category collections/control are negative controls written by a lane, not upstream files; their expected verdict comes from the finding named in evidence.",

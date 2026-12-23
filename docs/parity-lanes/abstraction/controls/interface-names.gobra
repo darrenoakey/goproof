@@ -1,0 +1,31 @@
+package controls
+
+// A name in the contract of a member of an interface is first one of the package, and
+// only then a member (NameResolution.scala:402-448).
+
+type S []int
+
+type listed interface {
+	S() S
+}
+
+ensures r == n + 1
+pure func low(n int) (r int) {
+	return n + 1
+}
+
+type I interface {
+	low(n int) (r int)
+
+	// This low is the function: the member is not pure.
+	ensures r >= low(n)
+	get(n int) (r int)
+}
+
+requires i != nil
+func call(i I) {
+	x := i.get(5)
+	assert x >= 6
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x >= 7
+}

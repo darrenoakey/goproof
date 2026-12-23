@@ -1,10 +1,9 @@
 # Collections from arrays and slices: `seq(a)`, `seq(s)` and their uses
 
-Lane `collections`. Status: **rule, interface, and the three functions of
+Lane `collections`. Status: **rule, interface, and the two functions of
 section 5 unwired.** The heap lane built the interface of section 4
-(`sliceReadable`, `af47826`). `raw_coll_convert.go` has `collSliceToSeq`,
-`collSeqPosition` and `collArrayToSeq`, each taking the state in and
-returning it. They are not called from `collConvertTerm` yet: the heap lane
+(`sliceReadable`, `af47826`). `raw_coll_convert.go` has `collSliceToSeq`
+and `collSeqPosition`. They are not called from `collConvertTerm` yet: the heap lane
 makes a `heapSlice` in one place today, the fresh at a loop head, so a slice
 parameter or `make([]T, n)` has no slice value to convert. Wiring it now
 would be a path nothing can exercise. Not compiled, not run.
@@ -49,10 +48,12 @@ them. Pinned by `controls/array-type-fail.gobra`.
 
 ### 3.1 Array to collection: total and structural
 
-An array that is **not in memory** is lowered (`collContainer` in
-`raw_coll_lower.go`): lane types' `tyArray.sequence()` is `toSeq`, for elements of
-type `int` or `bool`; any other element type is refused. An array in memory is
-refused until `collArrayToSeq` is wired.
+Lowered by `collContainer` in `raw_coll_lower.go`: lane types' `tyArray.sequence()` is
+`toSeq`, for elements of type `int` or `bool`; any other element type is refused. An array
+in memory is read whole by the heap lane's `heapReadValue`, which asks for the permission
+to each element under `load_error:permission_error` and gives the same kind of value. So
+the sequence is that of the store at that moment. This lane had a second reader of its own,
+`collArrayToSeq`, never called; it is gone (review S4).
 
 `ArrayEncoding.scala:200-212`:
 
@@ -112,8 +113,8 @@ marked incomplete, with the store that it was read in:
   only for `0 <= i < len(s)`, as in `:694`, and has no permission goal of its own, as
   the conversion had it.
 
-`collArrayToSeq` has no such fault: it builds the sequence from the values that the store
-has at that moment, so a write gives another sequence and no write gives the same one.
+`seq(a)` of an array has no such fault: its items are the values that the store has at that
+moment, so a write gives another sequence and no write gives the same one.
 
 `SliceEncoding.scala:131-137, 655-703`:
 
@@ -196,9 +197,7 @@ permission error is the read's own (`array-convert-fail7`). A large `n`
 
 ## 5. What is written, in order, once the heap lane answers
 
-1. `arrayToCollection` in `raw_coll_lower.go`: `form:to seq` with the first
-   operand an array builds `SeqLit` of the `n` reads; `to set` and `to mset`
-   wrap it. Records each read's `held` as `load_error:permission_error`.
+1. Arrays: done, 3.1.
 2. `sliceToSequence`: a new constant for each evaluation with its length, after (3)'s
    goal is recorded (3.2). Positions are stated at use, per (2).
 3. `sliceToSet`, `sliceToMultiset`: `SetToBag`/`SeqToBag` of the function,

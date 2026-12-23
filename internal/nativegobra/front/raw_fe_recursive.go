@@ -1,6 +1,9 @@
 package front
 
-import "go/ast"
+import (
+	"go/ast"
+	"slices"
+)
 
 // Types that contain themselves. No walk over the values of such a type ends, and a stack
 // overflow ends the program, so one is broken up as soon as it is complete: the
@@ -19,7 +22,7 @@ import "go/ast"
 func (c *feCheck) closes(d *feDecl) {
 	holds, inStruct := feHolds(d.Under, d, map[*feDecl]bool{})
 	if !holds {
-		if feMadeOf(d.Under, d, map[*feDecl]bool{}) {
+		if !feIsStruct(d) && feMadeOf(d.Under, d, map[*feDecl]bool{}) {
 			c.endless[d] = true
 			d.Under = feInvalid
 			c.refuse(d.Name.Pos(), "type %s is made of itself through a mathematical type", d.Name.Name)
@@ -64,11 +67,13 @@ func feHolds(t *feType, d *feDecl, seen map[*feDecl]bool) (holds, inStruct bool)
 
 // feMadeOf is feHolds with the way through the mathematical types open. A value of such a
 // type has an end, as a sequence may be empty, but the walks that look for its sort or for
-// what == means on it go from the type to its parts and have none (finding P21). They stop
-// at an ADT and at a struct, through which a type may come back to itself: absComparableType
-// goes into a struct, but not if a field is ghost, and a field of a mathematical type that
-// is not ghost is a type error (GhostTyping.scala:169), so nothing is lowered. What Gobra
-// says of the types that are refused is not known, and no upstream file has one.
+// what == means on it go from the type to its parts and have none (findings P21 and S1).
+// They stop at an ADT. absComparableType goes into a struct for which absHead gives parts:
+// not a ghost struct, and no field ghost or embedded. In a declared struct a field of a
+// mathematical type that is not ghost is a type error (GhostTyping.scala:169), so nothing
+// is lowered, and the error must not become a refusal: the search stops there. In a struct
+// without a name inside a ghost type it is legal. What Gobra says of the types that are
+// refused is not known, and no upstream file has one.
 func feMadeOf(t *feType, d *feDecl, seen map[*feDecl]bool) bool {
 	if t = feSingle(t); t == nil {
 		return false
@@ -82,13 +87,24 @@ func feMadeOf(t *feType, d *feDecl, seen map[*feDecl]bool) bool {
 			return false
 		}
 		seen[t.Decl] = true
-		return feMadeOf(t.Decl.Under, d, seen)
+		return !feIsStruct(t.Decl) && feMadeOf(t.Decl.Under, d, seen)
+	case "struct":
+		if t.Ghost || slices.ContainsFunc(t.Fields, func(f feFieldType) bool { return f.Ghost || f.Embedded }) {
+			return false
+		}
+		return slices.ContainsFunc(t.Fields, func(f feFieldType) bool { return feMadeOf(f.Type, d, seen) })
 	case "array", "seq", "set", "mset", "option":
 		return feMadeOf(t.Elem, d, seen)
 	case "dict":
 		return feMadeOf(t.Key, d, seen) || feMadeOf(t.Elem, d, seen)
 	}
 	return false
+}
+
+// feIsStruct reports whether what a declaration has on its right side is a struct itself.
+func feIsStruct(d *feDecl) bool {
+	t := feSingle(d.Under)
+	return t != nil && t.Kind == "struct"
 }
 
 // isEndless reports whether a value of type t has one of a type in c.endless in it.

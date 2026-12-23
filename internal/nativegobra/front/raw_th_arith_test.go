@@ -53,6 +53,20 @@ func TestProductsWithDisableNL(t *testing.T) {
 	}
 }
 
+// Gobra has no value for a bit operation in code, so nothing may be folded that has one
+// in it (S6 of CROSS-solver.md). It needs the front end's 1b76092 as well.
+func TestProductsDoNotFoldBitOperations(t *testing.T) {
+	for _, e := range []string{"(1 | 2) * 1 == 3", "(1 << 3) / 2 == 4", "7 % (6 & 3) == 1"} {
+		lines, p, err := sharedLines("bits.gobra", []byte("package bits\n\nfunc f() {\n\tassert "+e+"\n}\n"))
+		if len(lines) != 0 {
+			t.Errorf("%s: type errors in lines %v", e, lines)
+		}
+		if err == nil && (p == nil || len(p.Outside) == 0) {
+			t.Errorf("%s: lowered: %+v", e, p)
+		}
+	}
+}
+
 // Every quotient by an unknown demands that the divisor is not zero; one by a number
 // demands nothing.
 func TestDivisorObligations(t *testing.T) {

@@ -107,9 +107,11 @@ feLowering{..})`. The fields are in the source; these are the rules:
   never `un:&`; for typing both are `un:&`.
 - `Exhale(r, e, read, s, reason, at)` reads values in `read` and takes permissions
   out of `s`. For a conjunction, the facts of the left side are in `read` on the right.
-- `Fresh` and `Zero` go by `feType.Kind`. `int`, `integer` and `bool` are the
-  executor's. Sized integers, permissions and strings have no meaning until a lane
+- `Fresh` and `Zero` go by `feType.Kind`. Integers of every type and `bool` are the
+  executor's, see "Integers" below. Permissions and strings have no meaning until a lane
   registers one.
+- `Values["constant:KIND"]` gives the value of a named constant that is neither an integer
+  nor a Boolean.
 - `Members` and `Functions`: predicates, implementation proofs, interface types
   (`"interface"`) and shared variables (`"@"`) refuse a file until a lane names
   them, because the checks that they need would be missing from the result.
@@ -192,8 +194,61 @@ promoted methods, and an argument of another form than the parameter (`nil` for 
 pointer, an integer for a permission). A call that is not pure inside an expression
 is refused until the flow lane's rewriting is merged.
 
-**Not lowered by the core:** shifts, bit operations, sized integers, floats and
-strings.
+**Not lowered by the core:** floats and strings.
+
+**Forms of other kinds.** `c ? a : b` of a collection, an ADT, a pointer, an interface or a
+slice is `Ite` of the two terms (`oneOf`), each evaluated under its own condition. Both sides
+must have the type of the whole, and a `nil` there is a type error: a permission beside `1/2` is refused, as the
+second would be read as an integer. `old(e)` of any type but an assertion is `e` with the
+stores of the entry. `===` of slices compares the headers. Of pointers it is still refused:
+for a type of size zero Gobra knows nothing (T54). A literal in the place of a permission is
+the heap lane's.
+
+## Integers
+
+Read in Gobra d2c5af5, not run. Without `--overflow` all integer types are one:
+
+- `IntEncoding.typ` (`:40-46`) gives Viper's `Int` for every `in.IntT`, whatever its kind
+  (`TypePatterns.scala:79-82`). No rule there reads the kind.
+- `TypeBounds` is read in `Assignability`, `ExprTyping`, `TypeComponentImpl` and
+  `OverflowChecksTransform` only. The last runs only with `checkOverflows`
+  (`Gobra.scala:353`), and `loadSharedPackage` refuses `--overflow` and `--int32`;
+  `InFileIncludes` refuses them in a file.
+- Bound variables get their type and no range (`Desugar.scala:4798-4815`).
+
+So `feScalar` is `"int"` for all of them. Its callers:
+
+| Caller | With a sized integer |
+|---|---|
+| `raw_fe_lower.go` `fresh`, `zero` | an integer without a range; zero is 0 |
+| `value`: `kind` | names, `+ - *`, comparisons: as for `int`. `==` of two integers goes by the kind of the left side, which the typing made that of the right |
+| `value`: result of a call, and `context` | the test asks whether the place is one for integers. `int8` for `int` cannot come here, it is a type error. A permission or an interface still stops |
+| `value`: conversion | `T(x)` is `x` (`TypeEncoding.scala:252`), also if `x` is out of the range of `T`. From a float, permission or string: `feScalar` is empty, refused as before |
+| `value`: constants | a constant outside the range of its type is a type error (`bounded`). `/` and `%` truncate, as `goIntDiv` and `goIntMod` do |
+| `inhale`, `exhale`, `readOnly`, `pureCall` on `requires`, `thQuantifier` on its body | ask for `"bool"` only: no change |
+| `raw_fe_call.go` `feSameForm` | one integer type for another is the same value. For an interface the other side is empty, so `Convert` gets the static type |
+| `smaller`, loop measures in `raw_fe_load.go` | the order on `Int`, which needs a lower bound that is shown. `decreases n` with `n uint` fails without `0 <= n`, as upstream |
+| `pureCall`: result | an integer; the term for a function without a body has the type of its arguments in no name, and needs none: the function has one signature |
+| `raw_flow_shared.go` `typed` | copies the type that the place asks for, by the rule of `value` |
+| `raw_heap_cells.go` cell sort | `Int`. Pointers to `int8` and to `int` may be equal in Viper too, where a field is chosen by the Viper type. Nothing is concluded from two integer types |
+| `raw_heap_lower.go`, `raw_ty_lower.go` `+=`, `++` | without wrapping round |
+| `raw_ty_lower_value.go` leaves, built, zero, fresh | one scalar of sort `Int` |
+| `raw_ty_lower_value.go` `sequence` | `seq(a)` of an array of sized integers has a term now; `collSort` had one sort for all before |
+| `raw_abs_value.go` `sortOf` | the sort is `Int`, but the functions into and out of an interface, and the type itself, go by `absTypeKey`. That keeps `int8` and `int` apart and has `rune` as `int32`, `byte` as `uint8`, as `TypeComponentImpl.scala:59-65` |
+| `raw_th_quantifier.go` `thBound` | a number without a range, as upstream |
+| `raw_th_adt.go` `thZero`; `raw_th_domain.go` `refuse` | 0; a placeholder after a refusal |
+
+`thPlain` does not ask `feScalar` and still refuses a sized integer in a field of an ADT or
+in a domain function. Its reason, that a counterexample could leave the range, does not
+hold for Gobra without `--overflow`; the change is the solver lane's.
+
+**Bit operations.** Gobra computes them only in the declaration of a constant
+(`Desugar.scala:559-568`). In code `&`, `|`, `^`, `&^`, `<<`, `>>` and `^x` are functions
+without a body (`IntEncoding.scala:108-198`), also of literals: `assert 1 | 2 == 3` fails.
+`constInCode` therefore knows no value for an expression with one of them, and `feConstOf`
+goes by it. `constInt` stays what the type checker uses. `raw_fe_bits.go` has the functions;
+a shift asks that its count is not negative (`shift_precondition_error`). `x op= e` is
+`x = x op e` there for every operator but `+=` and `-=` of integers (`withoutOperator`).
 
 ## What stays with whom
 

@@ -106,8 +106,14 @@ of chunks: a location or a predicate instance, an amount and a value, all terms.
   `Ite(m = l, amount(m), 0)`, where `m = l` is equality of terms, not of syntax.
   The same holds for instances, with equality of all arguments. A demand `d` is
   the one obligation `held(l) >= d`; a write needs `held(l) >= 1`.
-  Two cells whose values have different sorts are never one cell, as Gobra has a
-  field for each sort: `m = l` is then false, not an equation.
+  Two cells whose values have different sorts are never one cell: `m = l` is then
+  false, not an equation. Gobra is finer. It has a field for each *type* of a cell
+  (`LeafTypeEncoding.scala`, `ctx.field.field(t)`; `Names.serializeType`), so with
+  `type A int` a cell of `A` and one of `int` are never one cell either, though their
+  sorts are equal. Here only the sort is kept. That is right as long as nothing
+  brings a reference of one type to a cell of another, which is why `thBound` and
+  `heapTyped` refuse to bind pointers. They may be relaxed only when a cell has the
+  name of its type as well as the sort of its value (`heap/REQUESTS.md`, answers to D1).
 - **Facts.** For every location, `held(l) <= 1`, and `held(l) > 0` implies that
   its reference is not nil. Instances have no upper bound.
 - **Values.** Two chunks with equal locations and positive amounts have equal

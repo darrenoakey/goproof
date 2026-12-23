@@ -1,0 +1,27 @@
+package controls
+
+// Constructors and domain functions come after the members of an interface
+// (NameResolution.scala:441-448), so both contracts mean the predicate.
+
+ghost type tree adt {
+	leaf { value int }
+}
+
+ghost type numbers domain {
+	func even(n int) bool
+}
+
+type I interface {
+	pred leaf(n int)
+
+	pred even(n int)
+
+	requires leaf(1)
+	first()
+
+	requires even(1)
+	second()
+}
+
+func nothing() {
+}

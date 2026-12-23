@@ -1,0 +1,21 @@
+package pkg
+
+// Review S4, not an upstream file. Without any permission the conversion is an error
+// and no refusal, also where nothing at all is held (ArrayEncoding.scala:225-237).
+
+func nothing(p *[2]int) {
+  //:: ExpectedOutput(load_error:permission_error)
+  ghost xs := seq(*p)
+}
+
+requires acc(p, 1/2)
+func some1(p *[2]int) {
+  assert len(seq(*p)) == 2
+}
+
+func givenAway() {
+  a@ := [2]int{1, 2}
+  exhale acc(&a)
+  //:: ExpectedOutput(load_error:permission_error)
+  assert len(seq(a)) == 2
+}

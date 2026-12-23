@@ -347,3 +347,54 @@ and test6). A map is never comparable, which `absComparableType` already says:
 
 `tyLeaves` and `tyBuilt` have `case "pointer"`; `case "pointer", "gomap"` is right for both,
 as the value has the same form. No upstream file needs it.
+
+## 16. Integrator: the line of `r.defined` is that of the statement (review S3)
+
+Gobra reports an expression without a value at the statement (`AssignmentFailed`,
+`AssertFailed`, `DefaultErrorBackTranslator.scala:114, 134`), so on its first line. The
+lanes only know the expression. This lane now records an index at the start of the
+expression, which is right for `xs[..] = v` and for an index on a line of its own. It stays
+wrong where the whole expression is on a later line:
+
+```go
+	assert len(xs) == 3 &&
+		xs[3] == 0
+```
+
+In `raw_jump_exec.go`, a field of `jumpRun`, set first in `statement`, and used in `defined`:
+
+```go
+	from  token.Position // of the statement that runs, see defined
+```
+```go
+	r.from = r.at(st.Pos())
+```
+```go
+	if r.site == "assignment_error" || r.site == "assert_error" {
+		at = r.from // Gobra's position is that of the statement
+	}
+```
+
+Not for the other sites: for `if` and `for` it is that of the condition, and for a contract
+that of the clause, whose errors I have not traced. Pinned by
+`controls/statement-lines-fail.gobra`.
+
+## 17. Heap: a read that fails gives a value of its type (review S4)
+
+`heapReadValue` returns `sliceNum(0)` when a check cannot hold. The point is recorded and
+would decide, but for a type other than int the caller then finds a value of another form
+and stops the run, so the function ends undecided. `seq(*p)` where nothing is held
+(`arrays/array-convert-fail7`) is such a case, and so is `q := *pp` for a `**int`. In the
+loop over the leaves, go on instead, as `collIndexValue` does since F36:
+
+```go
+		if r.err != nil {
+			return sliceNum(0)
+		}
+		cells[c.path] = v
+```
+
+in place of `if !ok || r.err != nil {`. `v` is there also when nothing is held: `ReadTerm`
+ends in a new constant, and the state knows from the failed check that the path is over. `ok`
+of the two calls is then unused: `s, _ =`. Pinned by
+`controls/array-seq-nothing-held-fail.gobra`.

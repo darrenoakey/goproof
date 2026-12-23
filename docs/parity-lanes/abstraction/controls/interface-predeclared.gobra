@@ -1,0 +1,14 @@
+package controls
+
+// Predeclared names come before the members of an interface (NameResolution.scala:168-184,
+// 402-448), so this Token is the built-in predicate of channels and not the member.
+
+type I interface {
+	pred Token()
+
+	requires Token()
+	get()
+}
+
+func nothing() {
+}

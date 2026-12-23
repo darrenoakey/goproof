@@ -294,7 +294,8 @@ func TestQuantifiedPermissionsAreRefused(t *testing.T) {
 // would lose it: thBound refuses the variable.
 func TestABoundConstantWithADefinitionIsRefused(t *testing.T) {
 	id := ast.NewIdent("p")
-	typ := &feType{Kind: "test only"}
+	typ := &feType{Kind: "domain"} // a kind that thLosesType lets through
+	defer func(f func(*jumpRun, string, *feType, jumpState) (any, jumpState)) { feLowerings.Fresh[typ.Kind] = f }(feLowerings.Fresh[typ.Kind])
 	c := &feCheck{types: map[ast.Expr]*feType{id: typ}, data: map[string]any{}, uses: map[*ast.Ident]*feEntity{}, meaning: map[ast.Node]any{}}
 	z := logic.IntSort()
 	for _, defines := range []bool{false, true} {
@@ -309,7 +310,6 @@ func TestABoundConstantWithADefinitionIsRefused(t *testing.T) {
 			return thData{v}, s
 		}
 		got, _ := thBound(r, ast.NewIdent("x"), id, jumpState{})
-		delete(feLowerings.Fresh, typ.Kind)
 		if r.err != nil || (got == nil) != defines {
 			t.Errorf("defined %t: got %v, %v", defines, got, r.err)
 		}
@@ -346,20 +346,24 @@ func TestLengthsOfBoundArraysAreRefused(t *testing.T) {
 	array := &feType{Kind: "array", Elem: feInt, Len: three}
 	record := &feType{Kind: "struct", Fields: []feFieldType{{Name: "x", Type: feInt}}}
 	c := &feCheck{data: map[string]any{}}
-	for _, typ := range []*feType{pointer(array), pointer(record), seq(pointer(record)), {Kind: "dict", Key: feInt, Elem: pointer(array)}} {
+	for _, typ := range []*feType{
+		pointer(array), pointer(record), pointer(feInt), pointer(pointer(record)), seq(pointer(record)), seq(pointer(feInt)),
+		{Kind: "dict", Key: feInt, Elem: pointer(array)}, {Kind: "array", Elem: pointer(feInt), Len: three}, {Kind: "array", Elem: pointer(record), Len: three},
+		{Kind: "gomap", Key: feInt, Elem: feInt}, {Kind: "struct", Fields: []feFieldType{{Name: "p", Type: pointer(feInt)}}}, {Kind: "a kind of the future"},
+	} {
 		if !thLosesType(c, typ, map[*thAdt]bool{}) {
 			t.Errorf("a quantifier over %v would take in values of other types", typ)
 		}
 	}
-	for _, typ := range []*feType{feInt, pointer(feInt), pointer(pointer(record)), seq(feInt)} {
+	for _, typ := range []*feType{feInt, seq(feInt), array, record, {Kind: "interface"}} {
 		if thLosesType(c, typ, map[*thAdt]bool{}) {
 			t.Errorf("a quantifier over %v is refused without need", typ)
 		}
 	}
 }
 
-// The first four were, or could be, proved by a length that a quantifier gave to all
-// arrays, or by a quantifier that took in pointers of another type (F41, P28). The last
+// All but the last were, or could be, proved by a length that a quantifier gave to all
+// arrays, or by a quantifier that took in pointers of another type (F41, P28, P29). The last
 // one holds in Gobra too, and can be decided once pointers have the sorts of Gobra.
 func TestQuantifiersOverPointersToCellsAreRefused(t *testing.T) {
 	for name, src := range map[string]string{
@@ -389,6 +393,25 @@ func g()
 func f(q *T) {
 	g()
 	assert &q.y == nil
+}`,
+		"arrays of pointers to another struct": `type S struct { x int }
+type T struct { y, z int }
+
+ensures forall a [1]*S :: { &a[0].x } &a[0].x == nil
+func g()
+
+func f(b [1]*T) {
+	g()
+	assert &b[0].y == nil
+}`,
+		"arrays of other pointers": `type S struct { x int }
+
+ensures forall a [1]*int :: { a[0] } a[0] == nil
+func h()
+
+func k(b [1]*S) {
+	h()
+	assert b[0] == nil
 }`,
 		"fields of one struct": `type pair struct { f, g int }
 

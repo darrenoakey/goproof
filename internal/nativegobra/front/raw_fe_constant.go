@@ -172,6 +172,30 @@ func (c *feCheck) constantNamed(e ast.Expr, f func(value ast.Expr)) {
 	c.iota = old
 }
 
+// constInCode is the value that Gobra knows of e in code, or nil. It computes a constant
+// expression as such only where a constant is declared (Desugar.scala:559-568). Elsewhere
+// the operators are encoded one by one, and those on bits are functions of which nothing
+// is known (IntEncoding.scala:108-198).
+func (c *feCheck) constInCode(e ast.Expr) *big.Int {
+	bits := false
+	c.f.feWalk(e, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.BinaryExpr:
+			switch x.Op {
+			case token.AND, token.OR, token.XOR, token.AND_NOT, token.SHL, token.SHR:
+				bits = true
+			}
+		case *ast.UnaryExpr:
+			bits = bits || x.Op == token.XOR
+		}
+		return !bits
+	})
+	if bits {
+		return nil
+	}
+	return c.constInt(e)
+}
+
 func (c *feCheck) constInt(e ast.Expr) (out *big.Int) {
 	switch x := c.plain(e).(type) {
 	case *ast.BasicLit:

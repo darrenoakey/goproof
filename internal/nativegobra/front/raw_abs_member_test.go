@@ -157,3 +157,22 @@ func TestAbsMemberOfGhostPointer(t *testing.T) {
 		{"GhostOver", true, "?"},
 	})
 }
+
+// Request 23 of the types lane: Shallow has M of Deep at depth 1 and that of I at depth 2,
+// so the method counts (AdvancedMemberSet.scala:28-37).
+func TestAbsMemberBeforeInterface(t *testing.T) {
+	src := absMemberSource + `
+type OverI struct{ I }
+
+type Shallow struct {
+	Deep
+	OverI
+}
+`
+	absMembersOf(t, src, []absMemberCase{
+		{"Shallow", false, "Deep"},
+		{"Shallow", true, "Deep"},
+		{"OverI", false, "?"},
+		{"Both", false, "?"},
+	})
+}
