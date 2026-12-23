@@ -146,3 +146,35 @@ func TestSharedInterfaceCalls(t *testing.T) {
 		"interfacecalls.nilReceiver": "precondition_error:receiver_is_nil_error",
 	})
 }
+
+// TestSharedIntegers: every integer type is the unbounded one for Gobra without --overflow
+// (request 20 of the types lane). Only the dynamic type of an interface tells them apart.
+func TestSharedIntegers(t *testing.T) {
+	callVerdicts(t, "integers.gobra", 11, map[string]string{
+		"integers.upperBound": "assert_error:assertion_error",
+		"integers.lowerBound": "assert_error:assertion_error",
+		"integers.sameNumber": "assert_error:assertion_error",
+		"integers.mayNotEnd":  "function_termination_error",
+	})
+}
+
+// TestBitsAreNotFolded: Gobra computes 1 | 2 in the declaration of a constant only
+// (Desugar.scala:565). In code nothing is known of it, so nothing here may be proved.
+func TestBitsAreNotFolded(t *testing.T) {
+	for _, claim := range []string{
+		"1 | 2 == 3", "1 & 3 == 1", "3 ^ 1 == 2", "3 &^ 1 == 2", "1 << 3 == 8", "8 >> 1 == 4", "^uint8(1) == 254", "^5 == -6",
+		"(1 | 2) + 1 == 4", "int8(1 | 2) == 3", "-(1 | 2) == -3", "(1 | 2) * 2 < 7",
+	} {
+		src := []byte("package p\n\nfunc f() {\n\tassert " + claim + "\n}\n")
+		p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "p.gobra", Src: src}}, front.PackageOptions{})
+		if err != nil {
+			t.Errorf("%s: %v", claim, err)
+			continue
+		}
+		for _, f := range p.Functions {
+			if out := nativegobra.NewProver(p.Functions).Prove(context.Background(), f.Name); out.Status == "proved" {
+				t.Errorf("%s is proved", claim)
+			}
+		}
+	}
+}

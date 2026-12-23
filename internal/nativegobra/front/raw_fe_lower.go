@@ -151,7 +151,7 @@ type feTyped interface {
 }
 
 func (l feLowered) typeOf(e ast.Expr) *feType    { return l.c.typeOf(e) }
-func (l feLowered) constInt(e ast.Expr) *big.Int { return l.c.constInt(e) }
+func (l feLowered) constInt(e ast.Expr) *big.Int { return l.c.constInCode(e) }
 
 // feTypeOf is the type that the checker gave to e. It is feUnknown for a node that
 // was not checked and for a file of another loader; the caller then refuses. A
@@ -257,13 +257,15 @@ func (l feLowered) entry(r *jumpRun, s jumpState) jumpState {
 	return s
 }
 
-// feScalar is "int" or "bool" for a type that the executor knows by itself. A sized
-// integer, a permission and a string are not: arithmetic on them is other than
-// that of unbounded integers.
+// feScalar is "int" or "bool" for a type that the executor knows by itself. Every integer
+// type is the unbounded one in Gobra: IntEncoding.scala has one Viper type for all, a
+// conversion between them changes nothing, and bounds are stated and asked for only with
+// --overflow, which loadSharedPackage refuses. A permission and a string are neither.
+// LOWERING.md says for each caller why that is right.
 func feScalar(t *feType) string {
 	switch u := feUnder(feSingle(t)); {
 	case u == nil:
-	case u.Kind == "int" || u.Kind == "untypedint":
+	case feIsInt(u):
 		return "int"
 	case u.Kind == "bool":
 		return "bool"
@@ -357,6 +359,9 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 			if b, ok := c.constBool(e); ok && kind == "bool" {
 				return map[bool]sliceBool{true: sliceTrue, false: sliceFalse}[b], true
 			}
+			if f := feLowerings.Values["constant:"+c.kindOf(t)]; f != nil {
+				return f(r, e, s), true
+			}
 			return l.stop(r, e, "this constant", kind), true
 		}
 		if n := c.uses[id]; n != nil && !n.variable() {
@@ -368,7 +373,7 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 		return l.stop(r, e, fmt.Sprintf("a value of type %s", t), kind), true
 	}
 	if kind == "int" {
-		if v := c.constInt(e); v != nil {
+		if v := l.constInt(e); v != nil {
 			return sliceInt{c: new(big.Int).Set(v)}, true
 		}
 	}

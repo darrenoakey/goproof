@@ -38,7 +38,7 @@ func thArithmetic(r *jumpRun, e ast.Expr, s jumpState) any {
 	if kind != "int" {
 		return l.stop(r, x, fmt.Sprintf("a value of type %s", l.c.typeOf(x)), kind)
 	}
-	if v := l.c.constInt(x); v != nil {
+	if v := feConstOf(r, x); v != nil { // not of an expression with a bit operation, S6
 		return sliceInt{c: new(big.Int).Set(v)}
 	}
 	a, b := r.int(x.X, s), r.int(x.Y, s)
