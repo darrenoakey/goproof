@@ -1,0 +1,193 @@
+# Review of the proof side, second reader
+
+Everything here is from reading. Nothing was compiled or run, so each program is a
+prediction to be confirmed after the hold. No test was written yet. "False proof" means native
+would answer proved where Gobra reports an error. `U` is
+`upstream/gobra-d2c5af5/src/main/scala/viper/gobra`, `F` is `internal/nativegobra/front`.
+Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named. This branch has
+`39ba65b` and `ae43bf0` merged; the later commits named below were read as differences, not merged.
+
+| | Severity | Where | State |
+|---|---|---|---|
+| P1 | **false proof** | heap: `acc(p)` of a struct without fields or an array of length 0 makes a cell | open |
+| P2 | wrong refutation, and **false proof** through `refute` | heap: a struct or an array in memory is one opaque cell | open |
+| P3 | wrong error id | heap: a store reads its operands before it sets the site | open |
+| P4 | build | heap: `token.Pos` and `token.Position` mixed in three places | open |
+| P5 | wrong error id | heap: a negative amount at an exhale is reported as `permission_error` | open |
+| P6 | **false proof** | flow: `ensures` of an outline is not checked by itself | open |
+| P7 | wrong refutation | flow: an outline in a function with `decreases _` | open |
+| P8 | low, nothing reaches it that I found | flow: results given to several variables skip the check of their form | open |
+
+## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
+
+Read whole: `raw_heap_cells.go`, `raw_heap_lower.go`, `raw_heap_store.go`, `raw_heap_amount.go`,
+`raw_heap_entry.go`. In `1bde824` the difference of `cells`, `lower` and `store` to `39ba65b`, which is
+`new(T)` and `&T{..}` as `Makes`. Not read: `raw_heap.go`, `raw_heap_scope.go` beyond a glance, the tests, and
+whether the types lane admits each program below.
+
+**From the proof side: not to be merged before P1 and P2.** One refusal closes both.
+
+### P1. A cell where Gobra has none
+
+`heapElemSort` (`raw_heap_cells.go:181`) gives sort Ref for a struct or an array of any size, and
+`heapLocOf` (`:67`) makes a location of it. `INTEGRATION.md` section 3 says that a pointer to a struct
+without fields is refused; only `heapNewStruct` does so.
+
+    requires acc(p)
+    func f(p *struct{}) {
+        assert p != nil
+    }
+
+Native: inhales a chunk at `p`, and `Facts` gives `0 < held ==> p != nil`: proved. Gobra: the footprint of
+a struct is the conjunction over its fields (`U/translator/encodings/structs/SharedStructComponent.scala:60-69`),
+here `true`, so `assert_error:assertion_error`. In the same way `acc(p) && acc(q)` proves `p != q`, and
+`*[0]int` does both.
+
+### P2. A struct in memory is not its fields
+
+The same location for a struct *with* fields is one chunk at `p` of sort Ref. Nothing relates it
+to the chunks at `field_i(p)`, which every read of `p.x` asks for.
+
+    type pair struct { x, y int }
+
+    requires acc(p)
+    ensures  acc(p) && p.x == 1
+    func set(p *pair) { p.x = 1 }
+
+Gobra verifies it. Native refutes it with `assignment_error:permission_error`. By a rough search of the text, 53
+files have `acc` of a parameter that is a pointer to a struct. `new(T)` of a struct has the same fault
+(`heapNewValue`): one cell with the value nil, and `p := new(pair); p.x = 1` is refuted. The other way round,
+
+    requires acc(p)
+    func g(p *pair) { refute acc(&p.x) }
+
+is proved by native, and is `refute_error:refutation_true_error` in Gobra.
+
+*Fix for both.* An address of type struct or array stays a reference, since `&p.inner` is needed. But inhale,
+exhale, `held`, read, write and `new` must refuse a location whose cell has such a type, until they run over
+the fields, and a struct without fields always. The check belongs in one function that all six call.
+`heapNewStruct` makes a cell of its own for a field that is itself a struct or an array: it needs the same check.
+
+### P3. The site of a store
+
+`heapStoreStmt` evaluates the right side (`raw_heap_lower.go:332`) and the place (`:336`) and sets `r.site` at `:347`.
+`feLowered.statement` sets none before it calls the handler. So the reads report the site of whatever ran before:
+
+    requires acc(x)
+    func f(x, y *int) { *x = *y }
+
+Native: `contract_not_well_formed:permission_error`, left over from `requires`. Gobra:
+`assignment_error:permission_error`. After a call the site can be empty, and the function is refused. *Fix:*
+`r.site = "assignment_error"` as the first line, and no restoring: every statement sets its own.
+
+### P4. Three places do not compile
+
+`heapStoreOf` takes a `token.Pos` (`raw_heap_cells.go:258`) and gets a `token.Position` at `raw_heap_cells.go:341`
+and `raw_heap_lower.go:194`. `unsupported` takes a `token.Position` and gets `token.NoPos` at `raw_heap_store.go:485`.
+
+### P5. The reason of a negative amount
+
+`exhale`, `heapExhaleClause` and the wildcard case pass all goals of `Exhale` to `heapCheck` with
+`permission_error`. The first goal is `0 <= amount`, for which Gobra has `negative_permission_error`
+(`U/reporting/DefaultErrorBackTranslator.scala:73`). *Fix:* record `goals[0]` under that reason. Both
+`inhale`s name `contract_not_well_formed` themselves; in a predicate Gobra says `predicate_not_well_defined`
+(`issues/001057-2.gobra`), and in an invariant `invariant_not_well_formed`. Take `r.site`.
+
+### Checked and right
+
+- *`r.define`.* The wildcard that is inhaled has `0 < c` only: some `c` satisfies it whatever the rest is.
+  A name for a term is equal to that term: the same. No other call in this lane.
+- *`r.always`.* `rev_i(field_i(p)) == p` and `field_i(nil) == nil`: true. `first` and `second` need
+  `a != nil && 0 <= i < len`, and elements of nil are nil: true, and there is a model of all of them. A new
+  reference is not nil: true of the constant wherever it is mentioned. The slice functions pass the length of the slice for that of
+  the array. That gives fewer facts, never a false one, but with an offset it will refute
+  true programs once slices arrive.
+- *`ReadTerm`.* The nested `Ite` always has a value. Where two chunks are at one place and both hold something,
+  `Facts` makes them equal on the path, so the order of the list proves nothing more. A chunk with amount 0 is passed over.
+  The goal `0 < held` is recorded before the value is used.
+- *Goals before facts.* `held <= 1` is assumed after `0 <= amount` was recorded, in every inhale and exhale. A
+  wildcard that is taken has `0 < held` recorded first; in `heapExhaleSmall` the fact is guarded by `0 < amount`. An
+  inhale records `0 <= amount`, so no path goes on with a negative chunk unrecorded.
+- *Aliasing.* Everything asks equality of terms. Cells with different sorts are never one.
+- *`p == q`* is equality of references, as in `PointerEncoding.scala:44-47`.
+- *`Makes`.* The state with the new cells is handed on, and the store's facts after the goals. Values are read before
+  the cells exist. Nothing says that a new cell differs from another except what is held, as in Gobra.
+- *States are copied* before a store is replaced, so an `assert` gives nothing away.
+
+## 3. Flow on the shared path, `ae43bf0`, and its changes up to `336c8a1`
+
+Read whole: `raw_flow_range.go`, `raw_flow_outline.go`, `raw_flow_defer.go`, `raw_flow_shared.go`, `raw_flow_rewrite.go`, and
+of the last commits the difference of these five (allocations are lifted like calls). Read for them: `loop`, `framed`,
+`loopWrites`, `writes`, `callStatement`, `ends`, `program`, `clauses`, `cycle`, `proveCycle`.
+Not read: `raw_flow_packages.go` and everything else of `2173afa`, which the lane calls in progress.
+
+**From the proof side: range, defer and the shared rewriting are cleared. Outline is not, because of P6.** Refusing
+`stmt:outline` would be enough to merge the rest.
+
+### P6. `ensures` of an outline by itself
+
+Gobra makes a method of the outline (`U/translator/library/outlines/OutlinesImpl.scala:43`), and Viper checks that a
+postcondition has a value from `requires` alone, with a heap that holds only what `ensures` itself has named so far.
+`flowOutlineFunction` evaluates it only at the end of the body, with what the body still holds (`raw_flow_outline.go:301`), and
+`flowOutlineCall` with what the caller holds.
+
+    requires acc(x)
+    func f(x *int) {
+        requires acc(x, 1/2)
+        ensures  *x == *x
+        outline (
+            y := 1
+        )
+    }
+
+Native: the body has its half, the caller has kept the other half, and all is proved. Gobra:
+`contract_not_well_formed:permission_error` at `ensures`. For functions `feLowered.contract` does this check.
+
+*Fix,* after `r.entry = s` in `flowOutlineFunction`: a copy of `s` with every store empty and with the variables of
+`flowOutlineWrites` given to `flowUnset`; under `r.from(s, ..)`, `r.assume` each `ensures` in it, stop when it is
+impossible, keep the points, and drop the state. The points that `flowOutlineCall` records while it assumes
+`ensures` are then superfluous.
+
+### P7. An outline in a function with `decreases _`
+
+`flowOutlineCall` (`:239`) refutes an outline without a measure if the function has any measure. Silver asks only if
+the function has a *tuple* (`MethodCheck.scala`, `getMethodDecreasesSpecification(..).tuple`; `None` makes no check),
+and a wildcard is none.
+
+    decreases _
+    func f() { outline ( x := 1 ) }
+
+Gobra verifies it, native reports `function_termination_error`. No file of the corpus has both. *Fix:* skip the check if
+the measure is a wildcard.
+
+### P8. Several results
+
+`x = f()` is checked with `feSameForm`. `x, y = f()` goes through new names (`fromCall`), which have the types of the results, and
+the assignment from them checks nothing. So an `int` can be put as it is into a variable of type `perm` or of an interface.
+Whatever I followed from there is refused later, by its sort. It should not rest on that. *Fix:* in `fromCall`, on the shared path,
+refuse a result whose form is not that of the variable.
+
+### Checked and right
+
+- *Outline, what is forgotten.* `flowOutlineWrites` has assignments, `++`, declarations, `:|`, the havoc of a range and nested
+  outlines; a closure or an unknown statement makes it unknown, and that refuses. Temporaries of the rewriting are not read outside.
+  What is forgotten is what Gobra has as results: variables that the body modifies. Memory is given away by `requires`.
+- *Outline, its body* starts with an empty store, any value for every variable, and `requires`. `before` reads the start, variables
+  included.
+- *Outline with `decreases`.* Calls, loops without a measure, `go` and nested outlines without one are refused. Loops
+  in it check their measures. Without `decreases`, a function with a tuple is refuted, as upstream.
+- *Outline, recursion.* The function depends on its outlines, and the outline on what it calls. No outline has the
+  `CycleRule`, so a cycle through one is undecided.
+- *Range.* The rewriting has the same statements and invariants as `Desugar.scala:1150-1257` and `:1296-1398`, in the same order: also
+  `i0 == i` after the user's invariants with `=`, arbitrary `i` and `v` for length 0 with `:=`, and none changed with `=`. The slice
+  and its length are read once. The value needs permission under `no_permission_to_range_expression`. A range over a map is refused.
+- *Defer.* Every `return`, also one inside a loop, gets the frames back, assigns the results, runs the calls whose flag is set, last statement first,
+  and then meets `ensures`, as `DeferEncoding.scala` has it. Arguments and a pointer receiver are read at the statement. In a loop, and two on
+  one line, are refused.
+- *Shared rewriting.* `same` and `typed` give a new node only the type of a node with the same value, or that of its place where an integer
+  stands for a permission. `everyNodeTyped` refuses what has none. Declarations stay the same nodes, so `ends` finds cycles. Calls
+  and allocations are lifted from left to right; behind `&&` and `||`, in conditions of loops and in cases they are refused.
+
+## 2 and 4. Not read yet
+
+The solver (`solver/logic/data.go`, `solver/smt/data.go`, `F/raw_th_*`, sizes of sets and multisets) and packages on the shared path.
