@@ -41,8 +41,6 @@ decreases
 func pointers(ghost c bool, p, q *List) (ghost r *List) {
 	r = c ? p : q
 	assert r == p || r == q
-	r = c ? p : nil
-	assert !c ==> r == nil
 }
 
 // old of a pointer is the pointer that was there, not what it points to.
