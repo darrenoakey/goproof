@@ -268,5 +268,6 @@ Found while V6 was fixed. `declaredMembers` counts every `pred`, but `absFunctio
 Lists `f` only, 1 of 2. Four files of `FIRST_RUN.txt` have such a predicate and no annotation:
 `features/defunc/includes/preds/predicate.gobra`, `issues/000308.gobra`, `issues/000169/pkg2/imported.gobra` and
 `issues/000351/pkg/f.gobra`. An `implements` in a clause is counted the same way; none of the files to run has one at the start
-of a line. Both only take an agreement away. Not changed, because the fix turns undecided into agree: leave a
-predicate without a body, and `implements` in a clause, out of `count`. `bodies` and `proofs` already do.
+of a line. A fifth file, `features/interfaces/embeddedInterfaces5.gobra`, has `(*X) implements C` where C has only predicates: that
+needs no proof, so none is listed. All of this only takes an agreement away. Not changed, because the fix turns undecided into agree: leave a
+predicate without a body, and `implements` in a clause, out of `count`, as `bodies` and `proofs` already do, and ask for no proof if the interface has no method.
