@@ -340,7 +340,7 @@ func (r *jumpRun) lowerFunction(fn *ast.FuncDecl, f Function) (Function, error) 
 		}
 	}
 	var ensures []jumpClause
-	for _, q := range r.specs[r.at(fn.Pos()).Offset] {
+	for _, q := range r.specs[r.key(fn.Pos())] {
 		switch q.kind {
 		case "requires":
 			s = r.assume(q, s)
@@ -560,7 +560,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 			next(s)
 		}
 	case *ast.AssignStmt:
-		if q, ok := r.asserts[r.at(st.Pos()).Offset]; ok {
+		if q, ok := r.asserts[r.key(st.Pos())]; ok {
 			if out, ok := r.demand(q, s.stores, s, "assertion"); ok {
 				out.stores = s.stores // an assert gives nothing away
 				next(out)
@@ -657,7 +657,7 @@ func (r *jumpRun) statement(st ast.Stmt, label string, s jumpState, loops []jump
 func (r *jumpRun) loop(x *ast.ForStmt, label string, outside, s jumpState, loops []jumpTarget, next func(jumpState)) {
 	var invariants []jumpClause
 	var measure *jumpClause
-	for _, q := range r.loops[r.at(x.Pos()).Offset] {
+	for _, q := range r.loops[r.key(x.Pos())] {
 		if q.kind == "decreases" {
 			measure = &q
 		} else {

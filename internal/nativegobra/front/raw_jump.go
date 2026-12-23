@@ -68,6 +68,7 @@ type jumpClause struct {
 
 type jumpLane struct {
 	fset    *token.FileSet
+	several bool // see key; only the shared path sets it
 	asserts map[int]jumpClause
 	loops   map[int][]jumpClause // by the offset of `for`
 	specs   map[int][]jumpClause // by the offset of `func`
@@ -88,6 +89,15 @@ type pkgKinds interface {
 }
 
 func (l *jumpLane) at(p token.Pos) token.Position { return l.fset.PositionFor(p, false) }
+
+// key is where asserts, loops and specs have the clauses of a node: its offset in
+// the one file of the lane, or its position in the file set if the lane has several.
+func (l *jumpLane) key(p token.Pos) int {
+	if l.several {
+		return int(p)
+	}
+	return l.at(p).Offset
+}
 
 func (l *jumpLane) fail(p token.Pos, format string, a ...any) error {
 	return unsupported(l.at(p), format, a...)
@@ -300,7 +310,7 @@ func (l *jumpLane) checkFunction(fn *ast.FuncDecl) error {
 		return err
 	}
 	total := false
-	for _, q := range l.specs[l.at(fn.Pos()).Offset] {
+	for _, q := range l.specs[l.key(fn.Pos())] {
 		switch {
 		case q.kind == "decreases" && len(q.parts) == 0 && !total:
 			total = true
@@ -536,7 +546,7 @@ func (l *jumpLane) checkStatement(st ast.Stmt, scope jumpScope, loops []jumpLoop
 		}
 		return nil
 	case *ast.AssignStmt:
-		if q, ok := l.asserts[l.at(st.Pos()).Offset]; ok {
+		if q, ok := l.asserts[l.key(st.Pos())]; ok {
 			return l.checkClause(q, scope)
 		}
 		if len(x.Lhs) != 1 || len(x.Rhs) != 1 {
@@ -572,7 +582,7 @@ func (l *jumpLane) checkStatement(st ast.Stmt, scope jumpScope, loops []jumpLoop
 			}
 		}
 		measures := 0
-		for _, q := range l.loops[l.at(x.Pos()).Offset] {
+		for _, q := range l.loops[l.key(x.Pos())] {
 			if q.kind == "decreases" {
 				if measures++; measures > 1 || len(q.parts) != 1 {
 					return unsupported(q.pos, "a loop can have one measure of one int")

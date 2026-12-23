@@ -290,10 +290,12 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 	}
 	// A function outside the fragment is undecided, with its reason, and is
 	// never proved. One of the verified package keeps the package undecided.
-	prover, own, ownTotal := nativegobra.NewProver(p.Functions), 0, 0
+	prover, own, ownTotal, missing := nativegobra.NewProver(p.Functions), 0, 0, 0
 	for _, o := range p.Outside {
 		if !o.Imported {
 			ownTotal++
+		} else if o.Needed {
+			missing++
 		}
 		pkg, name := o.Package, o.Name
 		if i := strings.IndexByte(o.Name, '.'); i >= 0 {
@@ -318,6 +320,8 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		ours := !f.Imported
 		if ours {
 			ownTotal++
+		} else if f.Needed && out.Status != "proved" {
+			missing++
 		}
 		switch {
 		case out.Status == "proved":
@@ -333,17 +337,18 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 		}
 		rep.Functions = append(rep.Functions, r)
 	}
-	rep.Verdict, rep.ExitCode = packageVerdict(len(rep.Errors), own, ownTotal, len(p.Outside), p.NoFunction)
+	rep.Verdict, rep.ExitCode = packageVerdict(len(rep.Errors), own, ownTotal, missing, len(p.Outside), p.NoFunction)
 }
 
 // packageVerdict is proved only if every function of the package is. A package
 // without one needs the word of the loader that it checked all the rest, and
-// nothing may have been refused, not even in an import.
-func packageVerdict(errors, proved, own, outside int, noFunction bool) (string, int) {
+// nothing may have been refused, not even in an import. missing counts what an
+// imported package needs for the verdict and has not proved.
+func packageVerdict(errors, proved, own, missing, outside int, noFunction bool) (string, int) {
 	switch {
 	case errors != 0:
 		return "refuted", 1
-	case proved != own:
+	case proved != own || missing != 0:
 	case own != 0, noFunction && outside == 0:
 		return "proved", 0
 	}

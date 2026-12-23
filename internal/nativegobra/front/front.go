@@ -164,8 +164,12 @@ type Goal struct {
 // Inputs lists the parameters, then any fresh loop-head values; the latter
 // are named "<variable>#<n>", which no Go identifier can collide with.
 type Function struct {
-	Name        string
-	Imported    bool // of a package that the verified one imports
+	Name     string
+	Imported bool // of a package that the verified one imports
+	// Needed marks an imported function that has to be proved for the verdict, also
+	// if nothing calls it: Gobra checks the contracts and the pure functions of
+	// imported packages too.
+	Needed      bool
 	Position    token.Position
 	End         token.Position // just after the body; only the jump executor sets it
 	Inputs      []*Expr
@@ -260,6 +264,7 @@ type PackageMember struct {
 type OutsideFunction struct {
 	Name     string // PACKAGE.NAME
 	Imported bool   // of a package that the verified one imports
+	Needed   bool   // as for a Function
 	Package  string
 	File     string
 	Position token.Position
