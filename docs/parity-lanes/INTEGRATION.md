@@ -36,6 +36,12 @@ joins every query that mentions `c`. What is true in every execution, such as
 `rev_i(field_i(p)) == p`, goes to `r.always(facts...)`. **A fact that holds only on the
 path must not go to `always`.**
 
+**An expression cannot hand a state on, so an allocation is a statement.** `new(T)`,
+`&T{..}` and `make` are lifted out of larger expressions into `tmp := ..` (`flow`, in the
+order of calls), run by a handler in `feLowering.Makes` that returns the value and the
+state with the new cells, and refused anywhere else (`frontend`). A handler in `Values`
+must never create a cell: nothing would hold it.
+
 The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
 differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
 loops; `r.entry` is the state that `old` means; and `LoadGobraPackage` calls the
