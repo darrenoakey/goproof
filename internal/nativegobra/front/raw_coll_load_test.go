@@ -111,3 +111,33 @@ func readCollFixture(t *testing.T, c collCase) ([]byte, error) {
 	}
 	return raw, nil
 }
+
+// TestCollectionsControlsAreWellTypedThroughLoadGobraPackage pins the
+// controls that must load as a program with no type error, through the real
+// entry point. t25-named-index (review T25): an index and a dictionary key of
+// a named integer type, and a sequence literal key that is a constant of one.
+// A type error on one is a false type error on a correct program; a refusal
+// is undecided and is reported. Not compiled and not run.
+func TestCollectionsControlsAreWellTypedThroughLoadGobraPackage(t *testing.T) {
+	for _, c := range collCases(t) {
+		if c.Category != "collections/control" || len(c.Reference.Diagnostics) != 0 {
+			continue
+		}
+		c := c
+		t.Run(c.ID, func(t *testing.T) {
+			raw, err := readCollFixture(t, c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, loadErr := front.LoadGobraPackage([]front.PackageSource{{Name: "control.gobra", Src: raw}}, front.PackageOptions{})
+			var typed *front.RawTypeErrors
+			switch {
+			case loadErr == nil:
+			case errors.As(loadErr, &typed):
+				t.Fatalf("false type error on a correct program: %v", collSites(typed.Diagnostics()))
+			default:
+				t.Errorf("refused (undecided): %v", loadErr)
+			}
+		})
+	}
+}

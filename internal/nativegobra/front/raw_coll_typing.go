@@ -191,14 +191,18 @@ func collDictType(c *feCheck, sc *feScope, e ast.Expr) *feType {
 //
 // Gobra reports each of these at the literal (the rule is the literal's), so
 // one error on the literal's line and nothing at an element.
+//
+// The literal's type is the one the checker recorded for it, c.typeOf(l): a
+// literal nested in another has no Type of its own (seq[seq[int]]{{1}}; review
+// T43), and the walk records the element's type for it.
 func collLit(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	return func(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		l, ok := feUnparen(e).(*ast.CompositeLit)
-		if !ok || l.Type == nil {
+		if !ok {
 			c.refuse(e.Pos(), "%s literal outside what is modelled", kind)
 			return feUnknown
 		}
-		base := collChild(c, sc, l.Type)
+		base := collChild(c, sc, e)
 		if base == nil {
 			return feInvalid
 		}
@@ -213,14 +217,14 @@ func collLit(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feType {
 			for n, item := range l.Elts {
 				kv, keyed := item.(*ast.KeyValueExpr)
 				index := feNum(n) // an unkeyed element sits at its position
-				var kt *feType
 				if keyed {
-					// areAllKeysConstant: every key is a constant integer. The
-					// value decides; the type is reduced for a name (review T27).
-					kt = collChild(c, sc, kv.Key)
+					// areAllKeysConstant (Assignability.scala): every key has a
+					// constant value, "expected integers as keys in the literal".
+					// Upstream asks nothing of the key's type: a constant of a
+					// named integer type is a key.
 					index = feConstInt(c, sc, kv.Key)
-					if kt == nil || index == nil || !collInt(feSingle(kt)) {
-						c.report(l.Pos(), "keys must be constant")
+					if index == nil {
+						c.report(l.Pos(), "expected integers as keys in the literal")
 						return feInvalid
 					}
 					// areAllKeysNonNegative
@@ -275,11 +279,12 @@ func collLit(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feType {
 // appears twice in map literal"). Reported at the literal.
 func collDictLit(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	l, ok := feUnparen(e).(*ast.CompositeLit)
-	if !ok || l.Type == nil {
+	if !ok {
 		c.refuse(e.Pos(), "dictionary literal outside what is modelled")
 		return feUnknown
 	}
-	base := collChild(c, sc, l.Type)
+	// The recorded type, as for every literal (review T43).
+	base := collChild(c, sc, e)
 	if base == nil {
 		return feInvalid
 	}
@@ -334,6 +339,9 @@ func collConstKey(c *feCheck, sc *feScope, e ast.Expr, key *feType) string {
 	if b, ok := c.constBool(e); ok && u.Kind == "bool" {
 		return "bool:" + strconv.FormatBool(b)
 	}
+	if sv, ok := c.constString(e); ok && u.Kind == "string" {
+		return "string:" + sv
+	}
 	return ""
 }
 
@@ -375,18 +383,23 @@ func collElem(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if left == nil || right == nil {
 		return feInvalid
 	}
-	// GhostExprTyping.scala:165-180: the element type of a ghost collection,
-	// the KEY type of a Go map or a dict, nothing to check for an ADT, and
-	// "expected a ghost collection" for the rest.
+	// GhostExprTyping.scala:166-180. A dict is a GhostCollectionType, so it
+	// takes the FIRST case and compares with t.elem, its value type; only a
+	// Go map (MapT) uses the key (review T41). An ADT checks nothing.
 	u := feUnder(right)
 	switch {
 	case u == nil:
 		return feInvalid
 	case u.Kind == "adt":
 		return &feType{Kind: "bool"} // typed; its lowering is the ADT's owner
-	case u.Kind == "gomap" || u.Kind == collDict:
+	case u.Kind == "gomap":
 		if !feGhostComparable(left, u.Key) {
 			c.report(e.Pos(), "%s is not comparable in ghost with %s", left, u.Key)
+			return feInvalid
+		}
+	case u.Kind == collDict:
+		if !feGhostComparable(left, u.Elem) {
+			c.report(e.Pos(), "%s is not comparable in ghost with %s", left, u.Elem)
 			return feInvalid
 		}
 	case u.Kind == collSeq || u.Kind == collSet || u.Kind == collMset:
@@ -418,7 +431,11 @@ func collMultiplicity(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	// reports "expected a ghost collection" there. This lane refuses a dict
 	// in the lowering only (T27a is typing; the meaning is not modelled).
 	u := feUnder(right)
-	if u == nil || u.Kind == collOption {
+	if u == nil {
+		return feInvalid
+	}
+	if u.Kind == collOption {
+		c.report(f.Args[1].Pos(), "expected a ghost collection, but got %s", right)
 		return feInvalid
 	}
 	var elem *feType
@@ -547,8 +564,9 @@ func collSeqIndex(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		c.report(e.Pos(), "%s index is not a proper index of %s", idx, base)
 		return feInvalid
 	}
-	// T25: the index is an integer after its name is reduced (:374).
-	if i := feSingle(idx); i == nil || !collInt(i) {
+	// T25: the index is an integer after its name is reduced (:374). feUnder
+	// reduces the name; feSingle only unwraps a map lookup's single.
+	if i := feUnder(feSingle(idx)); i == nil || !collInt(i) {
 		c.report(x.Index.Pos(), "%s index is not a proper index of %s", idx, base)
 		return feInvalid
 	}
@@ -570,7 +588,7 @@ func collDictIndex(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	}
 	// ExprTyping.scala:413-421: the index as written, or its underlying type
 	// (T25: a named key type).
-	if !feAssignable(idx, ct.Key) && !feAssignable(feSingle(idx), ct.Key) {
+	if !feAssignable(idx, ct.Key) && !feAssignable(feUnder(feSingle(idx)), ct.Key) {
 		c.report(x.Index.Pos(), "%s is not assignable to map key of %s", idx, ct.Key)
 		return feInvalid
 	}
@@ -687,8 +705,11 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		if arg == nil {
 			return feInvalid
 		}
-		u := feUnder(arg)
-		at := collOf(arg)
+		// GhostExprTyping.scala:207-212, 217-224 match exprType(op) itself,
+		// with no underlyingType (unlike ++ two lines above): a NAMED
+		// sequence, option or array type is not accepted (review T27b).
+		u := feSingle(arg)
+		at := u
 		var accepted bool
 		switch kind {
 		case collSeq:
@@ -699,6 +720,7 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		case collMset:
 			accepted = at != nil && (at.Kind == collSeq || at.Kind == collMset || at.Kind == collOption)
 		case collDict:
+			// Single(_: MapT) at :243 looks through a map lookup's single.
 			accepted = u != nil && u.Kind == "gomap"
 		}
 		if !accepted {
@@ -756,9 +778,11 @@ func collGet(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if arg == nil {
 		return feInvalid
 	}
-	if !collIs(arg, collOption) {
+	// ghostExprType POptionGet matches exprType(e) itself: a named option
+	// type is "expected an option type" (review T27b).
+	if o := feSingle(arg); o == nil || o.Kind != collOption {
 		c.report(f.Args[0].Pos(), "expected an option type, but got %s", arg)
 		return feInvalid
 	}
-	return collOf(arg).Elem
+	return feSingle(arg).Elem
 }

@@ -754,7 +754,9 @@ func collGetValue(r *jumpRun, e ast.Expr, s jumpState) any {
 // without an element holds the element type's default value
 // (Desugar.scala:3266-3274; SequenceEncoding emptySequence).
 func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string) *logic.Term {
-	t := collChecked(r, l.Type)
+	// The recorded type of the literal itself: a literal nested in another
+	// has no Type of its own (review T43, in the lowering too).
+	t := collChecked(r, l)
 	c := collOf(t)
 	if c == nil || c.Kind != kind {
 		r.stop(unsupported(r.at(l.Pos()), "a %s literal whose checked type is not one", kind))

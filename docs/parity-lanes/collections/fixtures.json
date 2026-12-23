@@ -3796,6 +3796,18 @@
      }
     ]
    }
+  },
+  {
+   "id": "coll-control-t25-named-index",
+   "category": "collections/control",
+   "path": "collections/controls/t25-named-index.gobra",
+   "sha256": "302207ac8b6b7ffe3f2ffc9bcc75fa5573d2b6cd04a6f5a74016a6c4196322b0",
+   "reference": {
+    "upstream_path": "none: written from review TYPING.md T25 (lane/review-typing)",
+    "evidence": "review-finding",
+    "verdict": "verified",
+    "annotations": []
+   }
   }
  ],
  "controls_note": "Cases with category collections/control are negative controls written by a lane, not upstream files; their expected verdict comes from the finding named in evidence.",

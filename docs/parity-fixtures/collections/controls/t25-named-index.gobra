@@ -1,0 +1,25 @@
+package pkg
+
+// Review T25, controls: an index of a named integer type, a dictionary key
+// of one, and a sequence literal key that is a constant of one. Correct upstream
+// (ExprTyping.scala:374 reduces the name for an index). Must type without
+// error. Written by lane collections; not an upstream file.
+
+type I int
+
+func seqIndex(xs seq[int], i I) (ghost e int) {
+	requires 0 <= i && i < len(xs)
+	e = xs[i]
+}
+
+func dictIndex(d dict[int]int, k I) (ghost e int) {
+	requires k elem domain(d)
+	e = d[k]
+}
+
+const FORTYTWO I = 42
+
+func literalKeyConst() {
+	ghost s := seq[int] { FORTYTWO: 1 }
+	assert len(s) == 43
+}
