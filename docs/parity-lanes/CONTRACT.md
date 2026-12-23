@@ -38,6 +38,7 @@ use the lane's prefix, tests included. A lane also owns
 | collections | sequences, sets, multisets, dictionaries, options, their comprehensions and conversions | new `F/raw_coll_*.go`, `V/raw_coll_*` |
 | solver | theories: integers, arrays and maps, collections, quantifiers, rational permission amounts | `solver/**`, `V/linear.go`, `V/affine.go`, `V/replay.go` |
 | review | independent verdict comparison, receipts, negative controls | `cmd/goproof-parity/**`, new `V/raw_review_*_test.go` |
+| review-2 | independent reading of the proof side, second reader: the heap store, cells and lowering, solver theories and `F/raw_th_*`, `F/raw_flow_range.go`, `F/raw_flow_outline.go`, `F/raw_flow_defer.go`, packages on the shared path | `docs/parity-lanes/review/PROOFS2.md`, new `V/raw_review2_*_test.go` |
 | review-typing | independent reading of parsing and typing rules against upstream: `F/raw_fe_*` except lowering, `F/raw_ty_*`, `F/raw_coll_typ*`, `F/raw_abs_typing.go`, `F/raw_abs_channel.go`, `F/raw_th_*` typing | `docs/parity-lanes/review/TYPING.md`, new `V/raw_review_typing_*_test.go` |
 | integrator | control flow, scoping, packages, prover interface, decision receipts | everything else, including `F/raw_jump*.go`, `V/prove.go`, `go.mod`, `docs/parity-packages/**` |
 
