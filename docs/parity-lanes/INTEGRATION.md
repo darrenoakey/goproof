@@ -42,6 +42,15 @@ order of calls), run by a handler in `feLowering.Makes` that returns the value a
 state with the new cells, and refused anywhere else (`frontend`). A handler in `Values`
 must never create a cell: nothing would hold it.
 
+**A variable declared with `@` is memory.** It keeps its own type. The executor's
+variable of that name holds its *reference*, from the declaration on, and never its
+value. A place is in such memory if, with every field of a struct and element of an
+array taken off, the variable itself is left; a pointer or slice on the way ends that.
+For those places `frontend` uses keys of their own, `mem:name`, `mem:sel` and `mem:index`,
+for reading, with `assign:` before them for writing and `un:&:mem` for the address, and
+`Declares` for the declaration; `heap` registers them. A write to such a place assigns no
+variable, so a loop must not give the name a new reference.
+
 The hooks of `frontend/REQUESTS.md` are in `F/raw_jump_exec.go`, with these
 differences: the field is `r.lowering`; `jumpLowering` also has `writes`, for
 loops; `r.entry` is the state that `old` means; and `LoadGobraPackage` calls the
