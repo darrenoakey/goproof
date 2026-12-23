@@ -170,7 +170,12 @@ above. The first rule that applies decides.
    - the run went over its time or memory bound;
    - exit 2, or no readable report, or a report whose exit code, verdict or
      source digest contradicts the run;
-   - exit 0 with a function that is not `proved`;
+   - a report of another version than the one the survey reads. No such report is
+     interpreted, and a survey that runs the verifier stops at the first one;
+   - a function of which the report does not say whether it is imported, or whether
+     it is needed;
+   - exit 0 with a function that is not `proved`, or with an imported one that the verdict
+     needs and that is neither `proved` nor `contract-only`;
    - exit 0 with fewer members than the file declares. The survey counts functions,
      methods, predicates and implementation proofs in the text itself, because the
      command once left refused functions out of its own count. All of them must be
@@ -189,6 +194,8 @@ above. The first rule that applies decides.
      verification errors and some function is still undecided, else **disagree**;
    - an error matches only because upstream ignores file names, being in another
      file: **undecided**;
+   - an imported function that the verdict needs is not proved: **undecided**, since
+     upstream reports the errors of an import too;
    - otherwise **agree**.
 
 An id that is too coarse is not repaired: a native `precondition_error` does not

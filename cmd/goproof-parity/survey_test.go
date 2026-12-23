@@ -128,9 +128,9 @@ func (r reported) observation(src string) observation {
 	if r.errors == "" {
 		r.errors = "[]"
 	}
-	functions := `{"function":"f","file":"a.gobra","imported":false,"status":"` + r.f + `","line":2}`
+	functions := `{"function":"f","file":"a.gobra","imported":false,"needed":false,"status":"` + r.f + `","line":2}`
 	if r.g != "" {
-		functions += `,{"function":"g","file":"a.gobra","imported":false,"status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
+		functions += `,{"function":"g","file":"a.gobra","imported":false,"needed":false,"status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
 	}
 	sum := sha256Hex([]byte(src))
 	return observation{SHA256: sum, Ended: endedExit, Exit: r.exit, Report: json.RawMessage(`{"schema":"` + nativeSchema + `","verdict":"` + verdict +
@@ -138,9 +138,9 @@ func (r reported) observation(src string) observation {
 }
 
 // withImported adds an imported function f with a status, from a file of the same base
-// name, on the line where the verified file has its own f.
+// name, on the line where the verified file has its own f. The verdict needs it.
 func withImported(o observation, status string) observation {
-	o.Report = json.RawMessage(strings.Replace(string(o.Report), `"functions":[`, `"functions":[{"function":"f","file":"a.gobra","status":"`+status+`","line":2,"imported":true},`, 1))
+	o.Report = json.RawMessage(strings.Replace(string(o.Report), `"functions":[`, `"functions":[{"function":"f","file":"a.gobra","status":"`+status+`","line":2,"imported":true,"needed":true},`, 1))
 	return o
 }
 
@@ -235,9 +235,11 @@ func TestReportOfAnotherVersionIsRefused(t *testing.T) {
 			!strings.Contains(got.Detail, v1) || !strings.Contains(got.Detail, nativeSchema) {
 			t.Errorf("%s, version 1: %+v", c.name, got)
 		}
-		got = compareRun("a.gobra", []byte(c.src), x, edit(o, `"imported":false,`, ""))
-		if got.Class != classUndecided || got.Cause != "contradictory-report" || got.FalseProof != c.falseProof {
-			t.Errorf("%s, without the field: %+v", c.name, got)
+		for _, field := range []string{`"imported":false,`, `"needed":false,`} {
+			got = compareRun("a.gobra", []byte(c.src), x, edit(o, field, ""))
+			if got.Class != classUndecided || got.Cause != "contradictory-report" || got.FalseProof != c.falseProof {
+				t.Errorf("%s, without %s: %+v", c.name, field, got)
+			}
 		}
 	}
 	// The survey stops at the first such report and keeps no row of it.
@@ -263,6 +265,47 @@ func TestReportOfAnotherVersionIsRefused(t *testing.T) {
 	src, err := os.ReadFile("../goproof-native/package.go")
 	if err != nil || !strings.Contains(string(src), `packageSchema = "`+nativeSchema+`"`) {
 		t.Errorf("goproof-native does not write %s (%v)", nativeSchema, err)
+	}
+}
+
+// An import that the verdict needs and that failed is never passed over, whatever the
+// exit status. It takes an agreement away and leaves a disagreement as it is.
+func TestNeededImportThatFailedIsNoAgreement(t *testing.T) {
+	const at4 = `[{"kind":"assert_error:assertion_error","file":"a.gobra","line":4}]`
+	const at7 = `[{"kind":"assert_error:assertion_error","file":"a.gobra","line":7}]`
+	proved, refuted := reported{"proved", "proved", "", 0}, reported{"refuted", "proved", at4, 1}
+	for _, c := range []struct {
+		name, src     string
+		r             reported
+		status, class string
+		cause         string
+	}{
+		{"proved", surveyRight, proved, "proved", classAgree, ""},
+		{"contract only", surveyRight, proved, "contract-only", classAgree, ""},
+		{"refuted, exit 0", surveyRight, proved, "refuted", classUndecided, "contradictory-report"},
+		{"undecided, exit 0", surveyRight, proved, "undecided", classUndecided, "contradictory-report"},
+		{"proved, exit 1", surveyWrong, refuted, "proved", classAgree, ""},
+		{"refuted, exit 1", surveyWrong, refuted, "refuted", classUndecided, "import-not-proved"},
+		{"undecided, exit 1", surveyWrong, refuted, "undecided", classUndecided, "import-not-proved"},
+		{"refuted, another error at exit 1", surveyWrong, reported{"refuted", "refuted", at7, 1}, "refuted", classDisagree, "unexpected-error"},
+		{"refuted, exit 2", surveyRight, reported{"proved", "proved", "", 2}, "refuted", classUndecided, "native"},
+	} {
+		x, err := expected([]byte(c.src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		o := withImported(c.r.observation(c.src), c.status)
+		if got := compareRun("a.gobra", []byte(c.src), x, o); got.Class != c.class || got.Cause != c.cause || got.FalseProof {
+			t.Errorf("%s: %+v", c.name, got)
+		}
+		if c.class != classUndecided || c.r.exit == 2 {
+			continue
+		}
+		// An import that nothing needs may be undecided, as in the older route.
+		o.Report = json.RawMessage(strings.Replace(string(o.Report), `"needed":true`, `"needed":false`, 1))
+		if got := compareRun("a.gobra", []byte(c.src), x, o); got.Class != classAgree {
+			t.Errorf("%s, not needed: %+v", c.name, got)
+		}
 	}
 }
 

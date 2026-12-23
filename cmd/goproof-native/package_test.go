@@ -86,6 +86,9 @@ func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
 		if f.Imported != (f.Package == "q") {
 			t.Errorf("%s.%s: imported is %v", f.Package, f.Function, f.Imported)
 		}
+		if f.Needed != f.Imported { // of the package itself every function is
+			t.Errorf("%s.%s: needed is %v", f.Package, f.Function, f.Needed)
+		}
 	}
 	want := map[string]string{"main.f": "proved", "q.Used": "proved", "q.Unused": "contract-only"}
 	if rep.Verdict != "proved" || !maps.Equal(got, want) {
@@ -96,13 +99,15 @@ func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
 // A reader must be able to tell a function of the package from one whose report says nothing.
 func TestReportAlwaysSaysWhetherAFunctionIsImported(t *testing.T) {
 	for _, imported := range []bool{false, true} {
-		b, err := json.Marshal(packageFunction{Imported: imported})
+		b, err := json.Marshal(packageFunction{Imported: imported, Needed: imported})
 		var fields map[string]any
 		if err == nil {
 			err = json.Unmarshal(b, &fields)
 		}
-		if got, ok := fields["imported"].(bool); err != nil || !ok || got != imported {
-			t.Errorf("imported %v is written as %s (%v)", imported, b, err)
+		for _, name := range []string{"imported", "needed"} {
+			if got, ok := fields[name].(bool); err != nil || !ok || got != imported {
+				t.Errorf("%s, %v, is written as %s (%v)", name, imported, b, err)
+			}
 		}
 	}
 }

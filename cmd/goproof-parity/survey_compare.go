@@ -172,12 +172,19 @@ type nativeFunction struct {
 	Reason   string `json:"reason"`
 	Line     int    `json:"line"`
 	Imported *bool  `json:"imported"` // nil: the report does not say, and is refused
+	Needed   *bool  `json:"needed"`   // as Imported
 }
 
 // of reports whether f is a function of the verified file. File is a base name, which
 // an imported file may share.
 func (f nativeFunction) of(name string) bool {
 	return f.Imported != nil && !*f.Imported && f.File == name
+}
+
+// missing reports whether f is an imported function that the verdict needs and that was
+// not proved, nor its contract checked if nothing calls it.
+func (f nativeFunction) missing() bool {
+	return f.Imported != nil && *f.Imported && (f.Needed == nil || *f.Needed) && f.Status != "proved" && f.Status != "contract-only"
 }
 
 // comparison is the class of one file and why.
@@ -238,13 +245,13 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 		return say(classUndecided, "contradictory-report", "exit %d, but the report has exit %d, verdict %q", o.Exit, r.Exit, r.Verdict)
 	}
 	for _, f := range r.Functions {
-		if f.Imported == nil {
-			return say(classUndecided, "contradictory-report", "the report does not say whether function %s is imported", f.Function)
+		if f.Imported == nil || f.Needed == nil {
+			return say(classUndecided, "contradictory-report", "the report does not say whether function %s is imported, or whether it is needed", f.Function)
 		}
 	}
 	if o.Exit == 2 {
 		for _, f := range r.Functions {
-			if r.Error == "" && f.Status == "undecided" {
+			if r.Error == "" && (f.Status == "undecided" || f.missing()) {
 				r.Error = f.Function + ": " + f.Reason
 			}
 		}
@@ -261,6 +268,9 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 	if o.Exit == 0 {
 		own := 0
 		for _, f := range r.Functions {
+			if f.missing() {
+				return say(classUndecided, "contradictory-report", "proved, but the imported function %s, which it needs, is %s", f.Function, f.Status)
+			}
 			if !f.of(name) {
 				continue
 			}
@@ -286,7 +296,13 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 		}
 		return comparison{Class: classAgree}
 	}
-	return refuted(name, x, r, say)
+	c := refuted(name, x, r, say)
+	// Upstream checks what an import needs too, and reports its errors with those of
+	// the file. The verdict of native does not: it is refuted by the file alone.
+	if i := slices.IndexFunc(r.Functions, nativeFunction.missing); c.Class == classAgree && i >= 0 {
+		return say(classUndecided, "import-not-proved", "every error is annotated, but the imported function %s, which it needs, is %s", r.Functions[i].Function, r.Functions[i].Status)
+	}
+	return c
 }
 
 // refuted is Silver's OutputMatcher: every error needs an annotation, one
