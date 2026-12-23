@@ -1,0 +1,48 @@
+// heap lane control (not an upstream file). A struct or an array read from
+// memory is a value: later writes to the memory do not change it. A store of
+// one writes every cell (StructEncoding.scala, assignment). copies and store
+// are PROVED but for the last assert of copies, which is REFUTED:
+// assert_error:assertion_error. With permission to one field of two, the store
+// in half and the read in part FAIL: assignment_error:permission_error.
+package pkg
+
+type pair struct {
+	a, b int
+}
+
+type line struct {
+	from, to pair
+	n        int
+}
+
+func copies() {
+	x@ := pair{1, 2}
+	y := x
+	x.a = 5
+	assert y.a == 1 && y.b == 2 && x.a == 5
+	l@ := line{to: y}
+	l.from = pair{b: 7}
+	x = l.from
+	assert l.to.b == 2 && x.a == 0 && x.b == 7 && l.n == 0
+	a@ := [3]int{1, 2, 3}
+	b := a
+	a[1] = 9
+	assert b[1] == 2 && a[1] == 9 && a[2] == 3
+	assert y.a == 5
+}
+
+requires acc(p) && acc(q, 1/2)
+ensures  acc(p) && acc(q, 1/2) && p.a == q.a && p.b == q.b
+func store(p, q *pair) {
+	*p = *q
+}
+
+requires acc(&p.a)
+func half(p *pair) {
+	*p = pair{1, 2}
+}
+
+requires acc(&p.a)
+func part(p *pair) {
+	v := *p
+}

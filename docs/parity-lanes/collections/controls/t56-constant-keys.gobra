@@ -1,0 +1,26 @@
+package pkg
+
+// Review T56, not an upstream file. A key that is a plain name is not evaluated,
+// even if it names a constant (Assignability.scala:332-335). Numbers are, and so
+// are true and false, which are literals and no names (T53).
+
+const A = 1
+const B = 1
+
+func names() {
+	ghost d := dict[int]int{A: 1, B: 2}
+}
+
+func nameAndNumber() {
+	ghost d := dict[int]int{A: 1, 1: 2}
+}
+
+func numbers() {
+	//:: ExpectedOutput(type_error)
+	ghost d := dict[int]int{1: 1, 1: 2}
+}
+
+func booleans() {
+	//:: ExpectedOutput(type_error)
+	ghost d := dict[bool]int{true: 1, true: 2}
+}

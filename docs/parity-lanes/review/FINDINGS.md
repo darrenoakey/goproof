@@ -37,13 +37,14 @@ not upstream's.
 | F30 | medium | a name that no handler read passes ghost separation in silence | fixed in `19f877c`, read |
 | F31 | type error on accepted code | `var x = 5` has type `int` instead of Gobra's `integer` | open: `raw_fe_walk.go`, `variables`; handed to `lane/review-typing` |
 | F32 | **false proof** (upstream: `type_error`) | the package lane does not check that a constant fits its type | open, reachable today: `raw_package_check.go`, `raw_flow_forms.go` |
-| F33 | medium | proofs that an assignment to an interface calls for are not counted | still open, read at `lane/frontend` `201dc3b` and `lane/abstraction`: `generated` has no caller and `program` never asks for a generated proof; harmless only while every file with an interface stays refused |
+| F33 | medium | proofs that an assignment to an interface calls for are not counted | fixed in `d0dd4b1`, read: `absProofs` makes one for every recorded need, or the file is refused |
 | F34 | **wrong proofs** | `d[k]` of a dictionary without a check that `k` is a key | fixed in `6c05908`, read: `map_key_not_contained` is recorded before the value |
 | F35 | crash | `set(o)` and `mset(o)` of an option | fixed in `6c05908`, read: the element sort comes from the operand's checked type |
 | F36 | build, lost verdicts | `raw_coll_lower.go`: positions, `collArgs(f, -1)`, a constant bad index | fixed in `6c05908` and `855fdae`, read: `r.at` throughout, updates lowered, a failed bound goes on with the point recorded, literals over `1<<16` refused |
 | F15 | low | `smt.Check` tells Holds by a nil model and a nil error | fixed in `3ab3e80`, read: Holds is returned only at UNSAT |
-| F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | open: `raw_fe_call.go` has none; unreachable while files with interfaces stay refused |
-| F39 | medium | `incomplete()` is never called outside its test, so no query is ever `Partial` | open: `raw_jump_terms.go` (`994a223`); whoever puts a recursive body in once must mark it |
+| F38 | medium, before interface calls are lowered | no `receiver_is_nil` check on a call through an interface | fixed in `d0dd4b1`, read: `absThrough` checks it first; connected in `334dfdf` |
+| F39 | medium | `incomplete()` was never called outside its test, so no query was ever `Partial` | fixed in `native-parity-next` `59f4bb9`, read: `pureCall` marks every recursive function whose body a call may see |
+| F40 | **false proof through `refute`** (first filed as a false refutation only) | facts given to `r.always` in the body of a quantifier are lost for the bound variable | fixed in `6658018`, read: `thLost` refuses such a quantifier; the proper fix, `lane/solver` `72a23d5`, closes the facts and is cleared |
 | F37 | medium | `wellFormed` clears the dependency map, and `relies` records only `unfolding` targets in a body | fixed in `1d663c5`, read: `uses` records every callee and opened predicate before the walk, on a run of its own, and `absFunctions` now sets `Dependencies` |
 | F16 | low | tests of `smt` leave branching and rationals thin | branching fixed in `790b319`, read; I did not check the tests over Rat |
 
@@ -1371,6 +1372,247 @@ checker's `uncovered` (F29), not this lane. `absLabels.add` keeps the later
 state of a label a loop passed again, which matches `old` at a label inside
 a loop only while the label store itself is never set aside by the loop
 rule; I found no input where the kept state is one the path has not passed.
+
+## Review of `lane/abstraction` at `d0dd4b1`, for the merge into `phase2`
+
+Read: `raw_abs_call.go`, `raw_abs_value.go`, the changes since `6abb2ec` to the other
+`raw_abs_*.go`, and their use by `raw_fe_call.go` and `raw_fe_lower.go` in `phase2` at
+`2dde317`. By reading only: nothing was compiled or run.
+
+**Mergeable. I found no false proof.** Take the lane's own files only (`raw_abs_*.go`,
+`raw_abs_fixture_test.go`, `docs/parity-lanes/abstraction`), as was done for the heap.
+A merge of the branch (tried with `git merge-tree` against `75139b4`) has 15 conflicts, all in files of
+other lanes that `phase2` has newer. A textual comparison of declarations shows that every function
+and hook of other lanes that `raw_abs_*.go` names has the same signature in `2dde317`, and
+that no top-level name is declared twice. That is no type check.
+
+**Two hooks are not connected.** `raw_abs_lower.go` and `raw_abs_value.go` do not
+register `Through: absThrough` or a `Several` entry for `assert type` with
+`absRun.safeAssertion`. `phase2` has both fields. Until they are set, `bound` refuses
+every call through an interface, and `v, ok := x.(T)` has no handler. So the merge
+alone decides no file with such a call; it is safe with or without them.
+
+F38 and F33, in the code:
+
+- *Nil check (F38).* `absThrough` records `receiver_is_nil_error` before the
+  parameters are bound, so before any `requires`, as upstream's extra first
+  precondition does. `demandsOnly` cannot drop it: `call` counts its points later.
+  A receiver that is a struct or a pointer with an embedded interface would pass the
+  check as a value that is not nil; the checker refuses such a selection, and `bound`
+  tests `promoted` before `Through`.
+- *Proofs (F33).* `implemented` is the one way by which the checker accepts a type for
+  an interface, and it records the need. `absProofs` makes a proof for each and looks
+  again at the end; `demanded` stops at a conversion without a record; `uncovered`
+  wants a check for every written `implements` and every contract in an interface. A
+  call depends on the contract and on all proofs for that method.
+- *One interface as another.* No proof exists upstream. It is allowed only if both have
+  the same declaration of the method; otherwise the file is refused. Two literals with
+  equal signatures and two contracts set `alike`, which refuses the file as well.
+- *Cycles.* A proof has `CycleRule` and uses contracts only, so a method that calls
+  itself through the interface counts only when the whole cycle is proved. The check
+  of a contract has no `CycleRule` and stays undecided in a cycle. A call of a method
+  with a measure is refused.
+- *Predicates of interfaces* are not recorded for the executor, so each use refuses the
+  file. Two interfaces with a `mem` each cannot share an instance.
+- *Values.* `get(put(x)) = x`, the dynamic type of `put(x)`, and `put(get(i)) = i` where
+  `i` has the type: true in every execution. Different heads have different numbers.
+  `x.(interface{})` is proved for nil too, as in upstream (`behavioralSubtype(a, empty)`
+  is an axiom), though Go panics.
+
+Conditions for later, not for this merge:
+
+- Before `"interface"` is added to `flowImportable`: heads are numbered in
+  `feCheck.data`, which each package has for itself. Two checkers in one run would give
+  one head two numbers, and with that a contradiction, which proves everything.
+- `absHead` names a type without its package. That is right only while `distinctTypes`
+  refuses one name in two packages, and while local types are refused.
+
+**F40. Facts about a bound variable do not get into its quantifier** (false refutation).
+`thBound` gives the variable a constant, and `thClose` puts a variable in its place in
+the body. A fact that `r.always` got while the body was read still names the constant.
+So the solver knows it of a constant that the closed quantifier does not mention, and
+not of the values in the quantifier. A failing input, once the abstraction lane is merged:
+
+    func f(i interface{}) {
+      assert forall n int :: i == n ==> typeOf(i) == type[int]
+    }
+
+Upstream has the type of a boxed value from an axiom and should prove this. Here
+nothing is known of the dynamic type of `put(n)`, so a solution is reported as a
+failure. No proof of an
+assertion can come from it, since facts are only missing; but a `refute` succeeds on such a
+solution, so that one is proved wrongly. (I had missed this; review-2 found it as P15.) `phase2` has the
+same gap for references: `raw_heap_lower.go` gives `r.always` the facts of a place,
+also of one that depends on a bound variable. Fix in `raw_th_quantifier.go` (`thClose`):
+close each fact that was added since the mark and names a bound constant over the same
+variables, and give that to `r.always`; or refuse the quantifier.
+
+## Review of the lowering of struct and array values, `lane/types` at `9aaacab`
+
+Read: `raw_ty_lower.go` (the same as at `616d3b3`) and `raw_ty_lower_value.go`, with their
+use by `raw_fe_lower.go`, `raw_jump_exec.go` and the heap lane. By reading only: nothing
+was compiled or run. The typing side belongs to the typing review.
+
+**CLEARED at `9aaacab`**, to be taken together with the heap lane's T54 commit
+(`46d2e1c`): `p == q` outside a struct is the heap's `bin:==:pointer`, and it is that commit
+that refuses it for a type of size zero.
+
+- *Copies.* No value is changed in place. `tyWith` clones the parts, `put` makes new
+  columns, `tyBuilt` clones the columns of an inner array. One zero value may stand in many
+  elements, which is harmless for the same reason.
+- *An update of a part.* The variable gets a new value and other variables keep theirs. A
+  loop that writes `x.f` or `a[i]` forgets all of `x` or `a` (`assignedVariable` follows
+  structs and arrays to the name), and `fresh` states the lengths of all arrays again.
+- *Order and number of parts.* `tyLeaves`, `tyFlat` and `tyBuilt` use one order. A literal
+  refuses an unknown field, one given twice, an index outside the array, and an element
+  after a key where Gobra and Go count differently.
+- *Equality.* As `structEqual`: `==` leaves ghost fields out unless the struct is a ghost
+  struct, and inside one everything counts; `===` looks at all. Elements of arrays are
+  compared by `===` upstream; where that differs from Go it is refused, as is a blank field.
+  An embedded field is a field like any other. T54 agrees with `isZeroSize`; `x == x` for
+  such pointers is true upstream and refused here.
+- *Bounds.* `0 <= i`, then `i < n`, each at the index, with the site of the statement or
+  clause. A bound is left out only if the same condition is a fact of the path.
+- *Integers.* Only `int` has a value here, which Gobra does not bound. A sized integer has
+  no zero, no arbitrary value and no leaf, so each type with one is refused.
+- *Length 0.* No columns or empty ones; every index fails the second bound; two such
+  arrays are equal.
+- *Memory.* A place that `c.shared` finds goes to the handler of `mem:sel` or `mem:index`,
+  and the run stops if there is none. The heap refuses to read a whole struct or array, so
+  no reference can pass for a struct value. A field behind an embedded pointer is refused.
+- *Terms.* `tyPacked` gives its facts to `r.always`. Under a quantifier they would be lost
+  (F40), which `6658018` now refuses.
+
+Two notes, neither blocking. `tyReplaced` does not hand on that the indices were in range,
+so the next statement asks again; that costs queries, not verdicts. That an index out of
+range in `a[i] = v` is `assignment_error:seq_index_...` rests on Silicon checking the bounds
+of `SeqUpdate`. Gobra does make a `SeqUpdate`, but Silicon's source is not here. Of the
+`array-index-fail` files, 5 to 8 have no such write, and the text of 1 to 4 is not in the
+tree, so that is not confirmed. A wrong id would be a lost verdict, not a false proof.
+
+## F39 and F40 checked (`59f4bb9`, `6658018`)
+
+**F39 CLOSED at `59f4bb9`.** `pureCall` is the one place that puts the body of a pure
+function in. The paths of a recursive one:
+
+- *Its body may be seen* (`result != nil`): `r.incomplete(name)` comes before the choice
+  between putting it in and leaving it out. So it is marked when the body is put in once,
+  at the call inside that body (`within`), and while the function itself is checked
+  (`itself`). `name` is the name of the term, also for a function without parameters, where
+  it is a constant; `leavesOut` looks for both.
+- *`opaque` without `reveal`*: not marked, and rightly. Gobra does not have the body
+  either, so a solution is a real one. A `reveal` in the same run marks the name for all
+  queries, which can only lose verdicts.
+- *Refused before that point*: recursion that `inductive` does not accept, also through
+  another function; a function without a body in a cycle; one that reads memory; a method
+  of an interface.
+- *Under a quantifier*: `thSolve` gives the bare term only where nothing else is known of
+  it, and otherwise the quantifier is refused. The term keeps its name, and `leavesOut`
+  looks into quantifiers.
+- *Each run* has its own marks and its own terms, and makes both in the same call.
+
+The mark also counts for the entry. A function whose `requires` mentions such a function is
+therefore undecided unless it contradicts itself. That is a loss of verdicts, not an error.
+
+**F40 CLOSED at `6658018`.** `thLost` looks at each fact that `r.always` gained since the
+mark and refuses the quantifier if it names a constant made since then, bound or not. That
+is before the closed term is made, and covers the triggers as well.
+
+## Review of `lane/abstraction` at `334dfdf`, the two hooks
+
+Read: the change of `raw_abs_*` since `d0dd4b1`, and `bound`, `call`, `ends`,
+`callStatement` and `severalStatement` as they use it. By reading only: nothing was
+compiled or run. The flow lane reads this commit as well.
+
+**CLEARED at `334dfdf`.** `Through` and `Several` for `assert type` are connected.
+
+- *All proofs.* The checker types every function before any is lowered, and it is only then
+  that `implemented` and `demand` record a use; no code of the lowering calls them, nor
+  `feAssignable` with an interface. So `absPairs` is the same at the first call as at
+  `absProofs`, wherever the conversion stands. If a rule of lowering ever records a use,
+  a function lowered before it would lack that dependency, and the second look in
+  `absProofs` would not see it; `demanded` stops only conversions without a record.
+- *An embedded interface.* Its method is the same entity in both interfaces, so `p.want == n`
+  finds the types used as either one, and the contract is checked once. A call through an
+  interface embedded in a struct is refused by the checker.
+- *The receiver* is evaluated in `s`, as the arguments are. An expression has no effect
+  here: a call that is not pure inside one stops the run. One that may have no value stops
+  it too, since `call` clears the site first.
+- *`absThis`* is in the state of the callee only. The caller gets facts and stores back, and
+  no variables. No parameter can have that name.
+- *The nil check* is recorded in `bound`, before the measure and every `requires`. On
+  a receiver that is nil the path ends there. No argument can report before it, as one that
+  may fail refuses the file.
+- *`v, ok := x.(T)`.* The operand is evaluated once, before `v` is set, so `v, ok := v.(T)`
+  reads the old one. For nil and a `T` that is no interface, `ok` is false and `v` is zero.
+  For `interface{}`, `ok` is true and `v` is the operand, also for nil: upstream asserts
+  that `behavioralSubtype` holds, which is an axiom there, and Go differs. Other
+  interfaces are refused, as is a `T` whose values are no integer, Boolean or pointer.
+- *Channels.* A built-in method of a channel has no receiver either; the new test of the
+  kind keeps it out of these rules.
+
+## Facts about bound variables closed into the quantifier, `lane/solver` `d89634f..72a23d5`
+
+Read: the whole change with its tests, the files of `solver/logic` and `solver/smt` that it
+rests on, and every caller of `r.always` and `r.define` in `native-parity-next` at `70170b3`,
+which has lanes that `72a23d5` does not. By reading only: nothing was compiled or run.
+
+**CLEARED at `72a23d5`.** It may replace `thLost`. `git merge-tree` with `70170b3` gives no
+conflict, and the six files are there as they were before this change.
+
+*Is a closed fact ever stronger than the open one?* No.
+
+- A handler states a fact for a constant of which it knows only the type, so it has to hold for
+  every value of the type. I checked each: `rev(field(p)) == p` and nil to nil; `first` and
+  `second` of an element, with `a != nil`, `0 <= i` and `i < length` inside the fact; the type
+  and the content of a boxed value; `put(get(i)) == i` under the type test; `comparable`; the
+  parts of a packed struct. None uses a guard of the body, and all together have a model.
+- What `Fresh` says of the variable by `s.knowing` is the premise, with the parts that it is
+  linked to. A part about other variables only is left out, which is right, as every type
+  has a value. No `Fresh` hook uses `r.define` or `r.always`.
+- A constant made in the body is replaced by what it names, also inside what it names. Without a
+  definition the quantifier is refused.
+
+*Does each fact that `thLost` refused end closed or refused?* Yes. `thCloseFacts` goes through
+all of `r.valid` by the same test, after the triggers were evaluated and with what the hook in
+`thBound` added. `r.always` drops a fact only if the same term is there already.
+`s.knowing` in a body reaches the obligations only, where the constant is an arbitrary value.
+Those obligations lose the open fact and get the closed one. If no trigger matches there, the
+replay still asks for the closed fact, so the result is undecided and not a refutation.
+
+*Nested quantifiers.* An inner one leaves the constant of the outer one alone, and the outer one
+closes the fact again. The level is above every level in the names inside, so a variable that
+`thFact` moved out does not meet a new one, and `Abstract` and `Forall` report a capture or a
+double name as an error. Terms are shared only if their structure is the same, names and
+sorts included, so two that become one mean the same.
+
+*`thExpand`.* `r.define` takes constants of `Fresh` only, and for those only an equation is
+solved now, with factor 1 or -1 and without the constant on the other side: one value. The
+names of `sliceTerms` have four kinds of definition: `termInt` and the choice name one value;
+a division, and an `unfolding` or a call with more than the equation, are refused.
+
+*The solver.*
+
+- `Holds`: the only new clause is `not q or body[values]`, valid for any values.
+- `Counterexample`: still only after `Replay` has found every assumption true and the goal
+  false. It evaluates everything itself and trusts neither `correct` nor `Failing`. An instance
+  that was not tried cannot be missed: a quantifier is true there only if its body is true
+  at each value of a finite domain, or true with its variables unbound. In the second case
+  each read of a variable is an error, and only a deciding operand of `and` or `or` gets past one.
+- An inner quantifier with an unbound outer variable drops the guards that name it, which
+  widens the range or leaves it undecided. Only closed terms are remembered.
+- `correct` adds each instance once and counts it, so the search ends by a limit, as `Unknown`.
+
+Notes, none blocking:
+
+- If a `Fresh` hook ever states a type bound by `r.define`, it is lost for the variable, in the
+  body and in the premise, and the closed fact would be too strong. `thBound` should refuse a constant
+  that has an entry in `r.meaning`. Today none has.
+- `Model.Failing` says that it returns none if the quantifier is true. It also returns none if a
+  recorded witness made it false. `correct` asks only for quantifiers that the candidate has as
+  true, which have no witness, so nothing depends on it; the comment should say so.
+- The controls in `quant_facts.gobra` cover elements and boxed values, but no field `&p.f` of a pointer
+  that is quantified over.
 
 ## Fixtures
 

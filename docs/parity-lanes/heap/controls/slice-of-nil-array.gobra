@@ -1,0 +1,16 @@
+// heap lane control (not an upstream file). An array of type [4]int in memory
+// has length 4 or is the nil array, whose length is 1
+// (SharedArrayComponentImpl.scala). unknown FAILS at the slice:
+// precondition_error:assertion_error. In known the permission says that p is
+// not nil: PROVED.
+package pkg
+
+func unknown(p *[4]int) {
+	s := p[:4]
+}
+
+requires acc(p)
+func known(p *[4]int) {
+	s := p[:4]
+	assert len(s) == 4
+}

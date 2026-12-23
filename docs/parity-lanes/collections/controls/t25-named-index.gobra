@@ -1,0 +1,26 @@
+package pkg
+
+// Review T25, not an upstream file. An index and a dictionary key of a named
+// integer type, and a sequence literal key that is a constant of one, are
+// correct (ExprTyping.scala:413-421).
+
+type I int
+
+const FORTYTWO I = 42
+
+ghost
+requires 0 <= i && i < 3 && len(xs) == 3
+func seqIndex(xs seq[int], i I) (e int) {
+	e = xs[i]
+}
+
+ghost
+requires k == 1 && 1 elem domain(d)
+func dictIndex(d dict[int]int, k I) (e int) {
+	e = d[k]
+}
+
+func literalKey() {
+	ghost s := seq[int]{FORTYTWO: 1}
+	assert len(s) == 43
+}

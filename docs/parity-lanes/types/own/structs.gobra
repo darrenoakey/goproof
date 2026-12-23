@@ -1,0 +1,127 @@
+package structs
+
+type Pair struct {
+	a, b int
+}
+
+type Line struct {
+	from, to Pair
+	solid    bool
+}
+
+type Named struct {
+	Pair
+	id int
+}
+
+type Marked struct {
+	n int
+	ghost g int
+}
+
+type Empty struct{}
+
+func onlyOneField(p Pair) (q Pair) {
+	q = p
+	q.a = 7
+	assert q.a == 7 && q.b == p.b
+	assert p == q ==> p.a == 7
+}
+
+func otherField(p Pair) {
+	q := p
+	q.a = q.b + 1
+	assert q.b == q.a // wrong: only a was written
+}
+
+func copied() {
+	p := Pair{1, 2}
+	q := p
+	q.a = 5
+	assert p.a == 5 // wrong: q is a copy
+}
+
+func differInOne() {
+	assert Pair{1, 2} != Pair{1, 3}
+	assert Pair{1, 2} != Pair{0, 2}
+	assert Pair{b: 2, a: 1} == Pair{1, 2}
+}
+
+func sameWithOneOther() {
+	assert Pair{1, 2} == Pair{1, 3} // wrong: b differs
+}
+
+requires p.a == q.a
+func oneFieldIsNotAll(p, q Pair) {
+	assert p == q // wrong: nothing is known of b
+}
+
+requires p.a == q.a && p.b == q.b
+func allFields(p, q Pair) {
+	assert p == q
+}
+
+func nested(l Line) {
+	m := l
+	m.to.a = 3
+	m.to.a += 1
+	m.to.b++
+	assert m.to == Pair{4, l.to.b + 1}
+	assert m.from == l.from && m.solid == l.solid
+}
+
+func nestedOther(l Line) {
+	m := l
+	m.to.a = 3
+	assert m.from.a == 3 // wrong: from is another field
+}
+
+func missing() {
+	l := Line{to: Pair{b: 4}}
+	var z Pair
+	assert l.from == z && l.to.a == 0 && !l.solid
+}
+
+func zero() {
+	var l Line
+	assert l.from.a == 0 && l.to == Pair{} && l.solid == false
+}
+
+func promoted(n Named) {
+	n.a = 3
+	assert n.Pair.a == 3 && n.a == 3
+	n.Pair = Pair{8, 9}
+	assert n.b == 9
+}
+
+func arbitrary() (p Pair) {
+	i := 0
+	invariant 0 <= i
+	for i < 3 {
+		p.a = i
+		i = i + 1
+	}
+	assert p.b == 0 // wrong: the loop writes p, and no invariant says what is left
+}
+
+func kept() (p Pair) {
+	i := 0
+	invariant 0 <= i && p.b == 0
+	for i < 3 {
+		p.a = i
+		i = i + 1
+	}
+	assert p.b == 0
+}
+
+func ghostFieldInGo(m, n Marked) {
+	assert m.n == n.n ==> m == n // == of Go looks at the actual fields
+}
+
+func ghostFieldInGhost(m, n Marked) {
+	assert m.n == n.n ==> m === n // wrong: === looks at g too
+}
+
+func empty(e, f Empty) {
+	assert e == f
+}

@@ -31,21 +31,28 @@ The rest of the 34 are examples and issues that mix `len(seq(s))` with a
 
 ## 2. Typing (Gobra's rule, unchanged)
 
-`seq(x)`, `set(x)`, `mset(x)` accept an array, a slice, a ghost slice or a
-variadic (`GhostExprTyping.scala`, `PSequenceConversion`, `PSetConversion`,
-`PMultisetConversion`). The result's element type is the operand's. This
+Only `seq(x)` accepts an array, a slice, a ghost slice or a variadic
+(`GhostExprTyping.scala:207-212`). `set(x)` and `mset(x)` take a sequence, an
+option or their own kind (`:226-233`), so `set(a)` of an array is a type error and
+a program writes `set(seq(a))`. The result's element type is the operand's. This
 lane's `collConversion` already types it (`raw_coll_typing.go`). The
 type-error files are decided by rules already written: `array-convert-fail6`
 (`cap(seq(a))`: a sequence has no capacity), `array-type-fail4` and
 `-fail7`, `slice-type-fail2` and `-fail4` (ghost types and element types).
 
-`x elem a`, `x # a` and `len(a)` on an array are also typed by this lane's
-`collElem`, `collMultiplicity` and `collLen`; `ArrayEncoding.scala:218-228`
-routes `elem` and `#` through `toSeq`.
+`x elem a` and `x # a` on an array are type errors as well: `:168-181` asks for a
+`GhostCollectionType`, a Go map or an ADT. `ArrayEncoding.scala:204-228` has cases for
+`set`, `mset`, `elem` and `#` of an array, but the typing lets no program reach
+them. Pinned by `controls/array-type-fail.gobra`.
 
 ## 3. Meaning: two different things
 
 ### 3.1 Array to collection: total and structural
+
+An array that is **not in memory** is lowered (`collContainer` in
+`raw_coll_lower.go`): lane types' `tyArray.sequence()` is `toSeq`, for elements of
+type `int` or `bool`; any other element type is refused. An array in memory is
+refused until `collArrayToSeq` is wired.
 
 `ArrayEncoding.scala:200-212`:
 

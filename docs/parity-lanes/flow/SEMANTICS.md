@@ -10,6 +10,14 @@ Go's, the statement is refused.
 expression uses their results. `&&` and `||` run the right one only if needed (`D:2802`). A call there,
 or in the condition of a loop, is refused.
 
+**`v, ok := e`** (`D:2078-2130`) for `m[k]` of a map or a dictionary, `<-c` and `x.(T)`: both values are computed, then assigned from left to
+right; a key that is not there or a wrong type gives the zero value. Calls in the operands run before, from left to right.
+Go orders calls, but not a read of memory in one operand and a call in the other (`n[f()]` with a shared `n`): refused. So is
+a place that is not a variable, as with `x, y = f()`.
+
+**A call of an interface's method** runs like any other. What it relies on, the contract in the interface and a proof for each
+type that is used as one, is for `feLowering.Through` to add; without that hook the rewriting refuses the call. Deferred, it is refused.
+
 **Allocations in expressions**: `new(T)`, `make`, `&T{..}`, and slice and map literals write a statement too (`D:2676`,
 `D:2929`, `D:2955`, `D:3267`, `D:3287`), so they run in order with the calls, their values first. The keyed values
 of a struct literal run in the order in which the *fields are declared* (`D:3324`); Go takes that of the source. If two of them

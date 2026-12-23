@@ -210,3 +210,72 @@ it may do without a collision: nothing of this lane's is shared with it, by
 script. Upstream rewrites such an access to `PPredicateAccess`
 (`ParseTreeTranslator.scala:2340`), so the two never meet.
 
+
+## 12. Heap: the form of a struct value, and places in memory
+
+Written in `raw_ty_lower_value.go` and `raw_ty_lower.go`. A struct value is
+`tyStruct{t, parts}`: one executor value for each of `feUnder(t).Fields`, in that order,
+ghost and embedded ones too; a field that is a struct is a `tyStruct` again. An array
+value is `tyArray{t, cols}`, one sequence for each scalar of the element type.
+
+Two functions go between a value and the terms of its scalars, in the order in which
+`heapLeaves` lists the cells of a struct (fields in order, nested ones in place):
+
+- `tyFlat(r, v) ([]*logic.Term, bool)`: value to terms, for a store of a whole struct,
+  `*p = v`, `x = v` and `p.in = v`;
+- `tyBuilt(r, t, terms) (any, rest)`: terms to value, for a read of a whole struct, `*p`
+  or `x` for `x@`. Ask `tyLeaves(t)` first: it is false for a type with a part that is not
+  one term. An array in a struct is one leaf here for each scalar of its element, not one
+  for each cell, so refuse a struct with an array until arrays in memory exist.
+
+`sel:struct`, `index:array` and their `assign:` keys ask `c.shared(place)` first and hand a
+place in memory to what is registered for `mem:sel`, `mem:index`, `assign:mem:sel` and
+`assign:mem:index`, which are your `heapReadValue` and `heapStoreStmt`. A field behind an
+embedded pointer is refused.
+
+`term(r)` of a struct is a constructor term of a sort of its own, for arguments of
+functions and predicates. It is never the value of a cell; its sort is not that of any
+cell, so your check of the sorts refuses it.
+
+## 13. Collections: `seq(a)`, `set(a)` and `mset(a)` of an array that is a value
+
+Needed by `array-convert-fail4`, `array-convert-fail5`, `array-convert-simple1` and
+`array-literal-simple3`. `tyArray.sequence()` is `ex_array_toSeq` (ArrayEncoding.scala:200-212)
+for elements that are integers or Booleans, and nil for others. In `raw_coll_lower.go`,
+`collOperand`, before the `r.stop`:
+
+```go
+	case tyArray:
+		if t := x.sequence(); t != nil {
+			return t
+		}
+```
+
+and in `collConvertTerm`, after `from := ...`:
+
+```go
+	if u := feUnder(feSingle(collChecked(r, f.Args[0]))); u != nil && u.Kind == "array" {
+		from = collSeq // collOperand gave its sequence
+	}
+```
+
+An array in memory gives no `tyArray` (heap refuses to read it whole), so it stays yours.
+`x elem a` and `x # a` choose by `collKind`, which is "" for an array, so they need the same
+line; without it the builder refuses the term and the file stays undecided.
+
+## 14. Solver: facts from `r.always` inside a quantifier
+
+`thClose` turns the constants made in a body into variables or their terms, in `body` and
+`typed`. A fact that the body added with `r.always` (the inverse of a field in heap, the
+parts of a struct term here) keeps the constant, so inside the quantifier it is missing.
+No proof becomes wrong, but a counterexample may be none: with `f` a function of a
+`Pair`, `forall i int :: f(Pair{i, 1}) == 0` may be given a model in which `Pair{1, 1}` and
+`Pair{2, 1}` are one term. Please either close such facts over the bound variables as well,
+or make the query Partial when `r.valid` has one that mentions a constant that `from.isNew`.
+
+## 15. Heap: `==` of pointers to a type of size zero (review T54)
+
+`tySizeZero(t *feType) bool` in `raw_ty_lower_value.go` takes the type that is pointed to. In
+`heapPointerEq` and `heapPointerNe`: if it is true and neither term is `HeapNilRef(b).t`, stop the
+run. With one side nil the comparison of the references is exact. The operand's type can be
+that of either side, except that of a literal `nil`.

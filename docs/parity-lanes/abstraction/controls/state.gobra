@@ -1,0 +1,101 @@
+package controls
+
+func assumeIsKnown(x int) {
+	assume x > 3
+	assert x > 2
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x > 4
+}
+
+func inhaleIsKnown(x int) {
+	inhale x > 3
+	assert x > 2
+}
+
+func exhaleIsChecked(x int) {
+	//:: ExpectedOutput(exhale_error:assertion_error)
+	exhale x > 3
+}
+
+func refuteLeavesNothingBehind(x int) {
+	refute x > 3
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x <= 3
+}
+
+func refuteOfAnAssertionThatAlwaysHolds(x int) {
+	assume x > 3
+	//:: ExpectedOutput(refute_error:refutation_true_error)
+	refute x > 2
+}
+
+func refuteThatNoPathReaches(x int) {
+	if x != x {
+		//:: ExpectedOutput(refute_error:refutation_true_error)
+		refute false
+	}
+}
+
+// One path on which the assertion can fail is enough.
+func refuteOnOneOfTwoPaths(b bool) {
+	y := 0
+	if b {
+		y = 1
+	}
+	refute y == 0
+}
+
+func refuteThatFailsOnBothPaths(b bool) {
+	y := 0
+	if b {
+		y = 1
+	}
+	//:: ExpectedOutput(refute_error:refutation_true_error)
+	refute y >= 0
+}
+
+// Either conjunct may be the one that fails.
+func refuteOfTheSecondConjunct(x int) {
+	assume x > 3
+	refute x > 2 && x > 4
+}
+
+func contraNeedsAContradiction(x int) {
+	//:: ExpectedOutput(assert_by_error:assert_by_contra_body_error)
+	assert x > 3 by contra {
+		assert x <= 3
+	}
+}
+
+func contraGivesTheAssertion(x int) {
+	assume x > 5
+	assert x > 3 by contra {
+		assert x <= 3
+	}
+	assert x > 3
+}
+
+func whatContraAssumesStaysInside(x int) {
+	assume x > 5
+	assert x > 3 by contra {
+		inhale x == 100
+	}
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == 100
+}
+
+func assertingIsCheckedAndKnownInside(x int) {
+	assume x > 5
+	assert asserting x > 3 in x > 2
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert asserting x > 6 in true
+}
+
+func oldOfALocalIsItsValueNow() {
+	x := 5
+	L:
+	x = 8
+	assert old[L](x) == 8
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert old[L](x) == 5
+}

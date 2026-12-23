@@ -1,0 +1,79 @@
+package pointers
+
+type E struct{}
+
+type Nested struct {
+	e E
+	a [3]E
+	b [0]int
+}
+
+type Alias Nested
+
+type S struct {
+	p *E
+	n int
+}
+
+type T struct {
+	p *Alias
+}
+
+type Q struct {
+	p *int
+}
+
+type Sized struct {
+	p *[1]int
+}
+
+func sameZeroSize(x S) {
+	y := x
+	assert x == y // Go leaves it open whether the pointers are equal
+}
+
+func differZeroSize(x, y S) {
+	assert x == y || x != y // the same: each comparison has an unknown value
+}
+
+func sameZeroSizeNested(x T) {
+	y := x
+	assert x == y // the same: every part of Alias has size zero
+}
+
+func sameZeroSizeGhost(x S) {
+	y := x
+	assert x === y // === asks the same of the pointers
+}
+
+func inAnArray(a [2]*E) {
+	b := a
+	assert a == b
+}
+
+func inAnArrayOfStructs(a [2]S) {
+	b := a
+	assert a == b
+}
+
+func bothNil() {
+	var x S
+	assert x == S{} && x == S{nil, 0}
+}
+
+func oneIsNil(x S) {
+	assert x == S{nil, x.n} // wrong: x.p may be another pointer than nil
+}
+
+func noElements(a, b [0]*E) {
+	assert a == b
+}
+
+func withASize(x Q, z Sized, a [2]*int) {
+	y := x
+	w := z
+	b := a
+	assert x == y
+	assert z == w
+	assert a == b
+}

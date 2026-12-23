@@ -35,15 +35,16 @@ var feKeywords = map[string]bool{
 
 // feLex reads a file with Go's scanner and corrects the places where Gobra's
 // lexer differs: its words, its operators and the range "..", which Go would
-// read as the end of one number and the start of another.
-func feLex(tf *token.File, src []byte) (out []feToken, err error) {
+// read as the end of one number and the start of another. digit is the first digit that
+// a number cannot have, as in 0b2: a syntax error, but not always the first of the file.
+func feLex(tf *token.File, src []byte) (out []feToken, digit *feReject, err error) {
 	at := func(off int) token.Position { return tf.PositionFor(tf.Pos(off), false) }
 	if bytes.HasPrefix(src, []byte("\uFEFF")) {
-		return nil, unsupported(at(0), "UTF-8 byte order mark is unsupported")
+		return nil, nil, unsupported(at(0), "UTF-8 byte order mark is unsupported")
 	}
 	for i, b := range src {
 		if b == '\r' && (i+1 == len(src) || src[i+1] != '\n') {
-			return nil, unsupported(at(i), "only LF and CRLF line endings are supported")
+			return nil, nil, unsupported(at(i), "only LF and CRLF line endings are supported")
 		}
 	}
 	base := 0
@@ -70,7 +71,9 @@ restart:
 			} else if strings.HasPrefix(message, "invalid digit") && !bytes.Contains(src, []byte("#backend")) {
 				// Gobra's lexer ends the number before the digit, and no rule has two
 				// numbers side by side, see numbers.
-				err = feReject{tf.Pos(off), message}
+				if digit == nil {
+					digit = &feReject{tf.Pos(off), message}
+				}
 			} else {
 				err = unsupported(at(off), "%s", message)
 			}
@@ -87,7 +90,7 @@ restart:
 			}
 			if dots >= 0 {
 				if err != nil {
-					return nil, err
+					return nil, nil, err
 				}
 				if dots > off {
 					add("int", string(src[off:dots]), off, dots-off)
@@ -97,12 +100,12 @@ restart:
 				continue restart
 			}
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			switch {
 			case tok == token.EOF:
 				add("", "", len(src), 0)
-				return out, nil
+				return out, digit, nil
 			case tok == token.SEMICOLON:
 				if lit == "\n" && len(out) > 0 {
 					last := out[len(out)-1]
@@ -126,7 +129,7 @@ restart:
 				add(kind, lit, off, len(lit))
 			case tok == token.ILLEGAL:
 				if len(lit) != 1 || strings.IndexByte("?@#", lit[0]) < 0 {
-					return nil, unsupported(at(off), "illegal character")
+					return nil, nil, unsupported(at(off), "illegal character")
 				}
 				add(lit, "", off, 1)
 			case tok == token.GTR && joined("==", off):

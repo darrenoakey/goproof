@@ -140,7 +140,7 @@ func TestLocalsGetNamesOfTheirOwn(t *testing.T) {
 
 // TestTypingErrors: the lines that say "error" have one, and no other.
 func TestTypingErrors(t *testing.T) {
-	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra"} {
+	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra"} {
 		src := frontendDoc(t, "own", name)
 		var want []int
 		for i, line := range strings.Split(string(src), "\n") {
@@ -497,6 +497,12 @@ func TestNoSyntaxErrorInDoubt(t *testing.T) {
 		"assert rel(let a, b := 1, -2 in a, 0) == 1", // the comma of the let
 		"y := [...]int{1, 2}",
 		"##(--chop 2)\n\ty := x[]", // options may change what is read
+		"y := func()(f())(1)",      // a conversion for Gobra
+		"{ const x }",
+		"y := []func()(f())(1)", // T51: the same conversion behind another type
+		"y := map[int]func()(f())(1)",
+		"y := chan func()(f())(1)",
+		"y := [2]func()(f())(1)",
 	} {
 		_, err := parseGobra(token.NewFileSet(), "d.gobra", []byte("package d\n\nfunc f() {\n\t"+body+"\n}\n"))
 		var syntax *RawParseErrors
@@ -595,5 +601,201 @@ func TestConvert(t *testing.T) {
 	r, after := try()
 	if n, ok := after.ints["x"].known(); r.err != nil || !ok || n != 42 {
 		t.Errorf("got %v (%v), want 42", after.ints["x"], r.err)
+	}
+}
+
+// TestSharedNamesOfThisPackage: the map of names declared with @ is common to all
+// packages of a run; one in a body that was taken away refuses nothing, and one that is
+// still there and is no local variable does.
+func TestSharedNamesOfThisPackage(t *testing.T) {
+	gone, here := ast.NewIdent("gone"), ast.NewIdent("here")
+	c := &feCheck{uses: map[*ast.Ident]*feEntity{}, f: &feFile{fset: token.NewFileSet(), specs: map[ast.Node]*feSpec{}, shared: map[*ast.Ident]bool{gone: true},
+		file: &ast.File{Decls: []ast.Decl{&ast.FuncDecl{Name: ast.NewIdent("f"), Type: &ast.FuncType{Params: &ast.FieldList{List: []*ast.Field{{Names: []*ast.Ident{here}, Type: ast.NewIdent("int")}}}}}}}}}
+	if err := c.sharedNames(); err != nil {
+		t.Errorf("a name that the package has not: %v", err)
+	}
+	c.f.shared[here], c.uses[here] = true, &feEntity{kind: "param", id: here, shared: true}
+	if c.sharedNames() == nil {
+		t.Error("a shared parameter was accepted")
+	}
+}
+
+// TestGhostTypeOfAnotherPackage: q.T is ghost if T is declared so.
+func TestGhostTypeOfAnotherPackage(t *testing.T) {
+	name := ast.NewIdent("T")
+	q := &ast.SelectorExpr{X: ast.NewIdent("q"), Sel: name}
+	for _, ghost := range []bool{true, false} {
+		c := &feCheck{f: &feFile{fset: token.NewFileSet()}, uses: map[*ast.Ident]*feEntity{name: {kind: "type", id: name, ghost: ghost}}}
+		s := &feSeparation{feCheck: c}
+		if s.typeGhost(&ast.StarExpr{X: q}) != ghost || c.refused != nil {
+			t.Errorf("ghost %v: %v", ghost, c.refused)
+		}
+	}
+}
+
+// TestCycleThroughAnInterface: a call of an interface's method may run any method of that
+// name, so a function that is reached that way calls itself.
+func TestCycleThroughAnInterface(t *testing.T) {
+	c := &feCheck{f: &feFile{specs: map[ast.Node]*feSpec{}}, uses: map[*ast.Ident]*feEntity{}, asType: map[ast.Expr]bool{}, methods: map[*feDecl]map[string]*feEntity{}}
+	declare := func(kind, name string, recv bool, calls ...*feEntity) *feEntity {
+		fn := &ast.FuncDecl{Name: ast.NewIdent(name), Type: &ast.FuncType{}, Body: &ast.BlockStmt{}}
+		if recv {
+			fn.Recv = &ast.FieldList{List: []*ast.Field{{Type: ast.NewIdent("T")}}}
+		}
+		for _, callee := range calls {
+			id := ast.NewIdent(callee.fn.Name.Name)
+			c.uses[id] = callee
+			fn.Body.List = append(fn.Body.List, &ast.ExprStmt{X: &ast.CallExpr{Fun: id}})
+		}
+		return &feEntity{kind: kind, id: fn.Name, fn: fn, spec: &feSpec{}}
+	}
+	wanted := declare("method", "m", false)
+	wanted.fn.Body = nil
+	g := declare("func", "g", false, wanted)
+	f := declare("func", "f", false, g)
+	if c.reaches(g.fn, f.fn, false) {
+		t.Error("nothing implements the interface yet")
+	}
+	c.methods[&feDecl{}] = map[string]*feEntity{"m": declare("method", "m", true, f), "other": declare("method", "other", true)}
+	if !c.reaches(g.fn, f.fn, false) || !c.reaches(f.fn, f.fn, false) {
+		t.Error("the way back through the interface was not seen")
+	}
+}
+
+// TestValueForAPlace: x.f = y converts y, or stops, before the handler of the place reads it.
+func TestValueForAPlace(t *testing.T) {
+	const kind, key = "test place", "assign:sel:pointer"
+	if feLowerings.Stmts[key] != nil || feLowerings.Convert[kind] != nil {
+		t.Skip("a lane has this key; its own tests cover it")
+	}
+	p, f, e := ast.NewIdent("p"), ast.NewIdent("f"), &ast.BasicLit{Kind: token.INT, Value: "1"}
+	sel := &ast.SelectorExpr{X: p, Sel: f}
+	c := &feCheck{f: &feFile{fset: token.NewFileSet(), specs: map[ast.Node]*feSpec{}}, uses: map[*ast.Ident]*feEntity{}, asType: map[ast.Expr]bool{}, want: map[ast.Expr]*feType{},
+		values: map[*feEntity]*big.Int{}, types: map[ast.Expr]*feType{e: feInt, p: {Kind: "pointer", Elem: feInt}, sel: {Kind: kind}}}
+	l, start := feLowered{c: c}, jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
+	var got sliceInt
+	feLowerings.Stmts[key] = func(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
+		id, ok := st.(*ast.AssignStmt).Rhs[0].(*ast.Ident)
+		if !ok {
+			t.Fatal("the value was not converted")
+		}
+		got = s.ints[id.Name]
+		next(s)
+	}
+	defer delete(feLowerings.Stmts, key)
+	try := func() (*jumpRun, int) {
+		r, after := &jumpRun{jumpLane: &jumpLane{fset: c.f.fset}, lowering: l}, -1
+		l.statement(r, &ast.AssignStmt{Lhs: []ast.Expr{sel}, Tok: token.ASSIGN, Rhs: []ast.Expr{e}}, start, nil, func(s jumpState) { after = len(s.ints) })
+		return r, after
+	}
+	if r, _ := try(); r.err == nil {
+		t.Error("a value of another form was stored without a rule")
+	}
+	feLowerings.Convert[kind] = func(_ *jumpRun, v any, _, _ *feType, _ token.Pos) any { return v.(sliceInt).add(41) }
+	defer delete(feLowerings.Convert, kind)
+	r, after := try()
+	if n, ok := got.known(); r.err != nil || !ok || n != 42 || after != 0 {
+		t.Errorf("got %v (%v), %d variables left", got, r.err, after)
+	}
+}
+
+// TestReceiverOfAProof: only a declared method needs a declared type.
+func TestReceiverOfAProof(t *testing.T) {
+	for src, wrong := range map[string]bool{
+		"package r\n\nT implements I {\n\t(x int) m() {\n\t}\n}\n": false,
+		"package r\n\nfunc (x int) m() {\n}\n":                     true,
+	} {
+		_, err := parseGobra(token.NewFileSet(), "r.gobra", []byte(src))
+		var syntax *RawParseErrors
+		if errors.As(err, &syntax) != wrong {
+			t.Errorf("%s: %v", src, err)
+		}
+	}
+}
+
+// TestFirstSyntaxError: an error at a number does not hide one before it.
+func TestFirstSyntaxError(t *testing.T) {
+	for body, line := range map[string]int{"y := x[]\n\tz := 0b2": 4, "z := 0 2\n\ty := x[]": 4, "y := x\n\tz := 1 f": 5} {
+		_, err := parseGobra(token.NewFileSet(), "f.gobra", []byte("package f\n\nfunc f() {\n\t"+body+"\n}\n"))
+		var syntax *RawParseErrors
+		if !errors.As(err, &syntax) || syntax.issues[0].Position.Line != line {
+			t.Errorf("%q: %v, want line %d", body, err, line)
+		}
+	}
+}
+
+// TestRevealThenUse: reveal f(x).y reveals the call and selects from its result.
+func TestRevealThenUse(t *testing.T) {
+	f, err := parseGobra(token.NewFileSet(), "r.gobra", []byte("package r\n\nfunc g() {\n\ty := reveal p.f(x).y[2]\n}\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := f.file.Decls[0].(*ast.FuncDecl).Body.List[0].(*ast.AssignStmt).Rhs[0]
+	index, ok := e.(*ast.IndexExpr)
+	if !ok {
+		t.Fatalf("%T, want an index", e)
+	}
+	sel, ok := index.X.(*ast.SelectorExpr)
+	if !ok || feOp(sel.X) != "reveal" {
+		t.Fatalf("%T, want a selection from a revealed call", index.X)
+	}
+	if _, err := parseGobra(token.NewFileSet(), "r.gobra", []byte("package r\n\nfunc g() {\n\ty := reveal f(x).g(y).z\n}\n")); err == nil {
+		t.Error("two calls: which one is revealed is not clear")
+	}
+}
+
+// TestSyntaxErrorBesideAFunctionType: only the results of a function type in an
+// expression are in doubt, not what stands before or after it.
+func TestSyntaxErrorBesideAFunctionType(t *testing.T) {
+	for _, body := range []string{"y := []]int{}", "y := []func(){}\n\tz := x[]", "var y []func()(])"} {
+		_, err := parseGobra(token.NewFileSet(), "f.gobra", []byte("package f\n\nfunc f() {\n\t"+body+"\n}\n"))
+		var syntax *RawParseErrors
+		if !errors.As(err, &syntax) {
+			t.Errorf("%q: got %v, want a syntax error", body, err)
+		}
+	}
+}
+
+// TestComparableThroughACircle: a struct can have itself behind an embedded pointer. The
+// question ends, and finds a slice wherever it is in the circle.
+func TestComparableThroughACircle(t *testing.T) {
+	named := func(name string) *feType {
+		return &feType{Kind: "named", Decl: &feDecl{Name: ast.NewIdent(name)}}
+	}
+	circle := func(last *feType) *feType {
+		outer, inner := named("Outer"), named("Inner")
+		outer.Decl.Under = &feType{Kind: "struct", Fields: []feFieldType{{Name: "Inner", Type: &feType{Kind: "pointer", Elem: inner}, Embedded: true}}}
+		inner.Decl.Under = &feType{Kind: "struct", Fields: []feFieldType{
+			{Name: "Outer", Type: &feType{Kind: "pointer", Elem: outer}, Embedded: true}, {Name: "outer", Type: outer}, {Name: "last", Type: last}}}
+		return outer
+	}
+	if !feComparableType(circle(feInt)) {
+		t.Error("nothing in the circle forbids ==")
+	}
+	if feComparableType(circle(&feType{Kind: "slice", Elem: feInt})) {
+		t.Error("the slice was not found")
+	}
+}
+
+// TestComparableWithBlankFields: no field named _ hides another one.
+func TestComparableWithBlankFields(t *testing.T) {
+	blank := func(ts ...*feType) *feType {
+		out := &feType{Kind: "struct"}
+		for _, f := range ts {
+			out.Fields = append(out.Fields, feFieldType{Name: "_", Type: f})
+		}
+		return out
+	}
+	slice := &feType{Kind: "slice", Elem: feInt}
+	inner := &feType{Kind: "named", Decl: &feDecl{Name: ast.NewIdent("Inner"), Under: blank(slice, feInt)}}
+	outer := blank(feInt)
+	outer.Fields = append(outer.Fields, feFieldType{Name: "Inner", Type: &feType{Kind: "pointer", Elem: inner}, Embedded: true})
+	for _, s := range []*feType{blank(slice, feInt), blank(feInt, slice), outer} {
+		if feComparableType(s) {
+			t.Errorf("%s has a slice", s)
+		}
+	}
+	if !feComparableType(blank(feInt, feInt)) {
+		t.Error("two integers are comparable")
 	}
 }

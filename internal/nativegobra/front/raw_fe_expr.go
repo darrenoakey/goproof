@@ -307,7 +307,14 @@ func (p *feParser) operand() ast.Expr {
 		p.next()
 		x := p.postfix(p.operand())
 		if _, ok := x.(*ast.CallExpr); !ok {
-			p.refuse("reveal needs a call")
+			// In reveal f(x).y and reveal f(x)[i] the call is revealed and then used.
+			place := feRevealedCall(&x)
+			if place == nil {
+				p.refuse("reveal needs a call")
+			}
+			call := (*place).(*ast.CallExpr)
+			*place = &feForm{BadExpr: feSpan(at, call.End()), Op: k, Args: []ast.Expr{call}}
+			return x
 		}
 		return p.form(at, k, x)
 	case "seq", "set", "mset", "dict":
@@ -342,13 +349,39 @@ func (p *feParser) operand() ast.Expr {
 		return t
 	}
 	if p.typeStart() {
-		return p.typ()
+		old := p.operandType
+		p.operandType = true
+		t := p.typ()
+		p.operandType = old
+		return t
 	}
 	if p.closing() {
 		p.reject("expected an expression")
 	}
 	p.refuse("expected an expression")
 	return nil
+}
+
+// feRevealedCall finds the one call that e selects from or indexes, or gives nil if
+// there is none or if a second call makes it unclear which one is revealed.
+func feRevealedCall(e *ast.Expr) *ast.Expr {
+	for found := (*ast.Expr)(nil); ; {
+		switch x := (*e).(type) {
+		case *ast.CallExpr:
+			if found != nil {
+				return nil
+			}
+			found, e = e, &x.Fun
+		case *ast.SelectorExpr:
+			e = &x.X
+		case *ast.IndexExpr:
+			e = &x.X
+		case *ast.SliceExpr:
+			e = &x.X
+		default:
+			return found
+		}
+	}
 }
 
 func (p *feParser) matchCase() feMatchClause {
@@ -374,8 +407,11 @@ func (p *feParser) closure() ast.Expr {
 	if p.is("name") {
 		c.name = p.name()
 	}
-	p.signature(c.typ)
-	if !p.is("{") {
+	doubt := p.doubt
+	p.resultsOrOperand(c.typ)
+	if p.is("{") {
+		p.doubt = doubt // a body: they were results
+	} else {
 		if c.name != nil || !spec.empty() {
 			p.refuse("expected a function body")
 		}

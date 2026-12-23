@@ -1,0 +1,123 @@
+package controls
+
+type any0 interface{}
+
+type apple int
+
+type pear int
+
+func aNilHasNoType() {
+	var x interface{}
+	assert x == nil
+	//:: ExpectedOutput(type_assertion_error:failed_type_assertion)
+	y := x.(int)
+}
+
+func aNilPointerIsNotNil(p *int) {
+	var x interface{} = p
+	assert x != nil
+}
+
+func theValueComesBack(n int) {
+	var x interface{} = n
+	assert x.(int) == n
+	assert typeOf(x) == type[int]
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x.(int) == n + 1
+}
+
+func twoTypesAreNeverEqual() {
+	var x interface{} = apple(1)
+	var y interface{} = pear(1)
+	assert x != y
+	assert typeOf(x) != typeOf(y)
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == y
+}
+
+func twoTypesWithoutTheirNames(n int, m int32) {
+	var x interface{} = n
+	var y interface{} = m
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == y
+}
+
+func anAssertionThatFails() {
+	var x interface{} = apple(1)
+	//:: ExpectedOutput(type_assertion_error:failed_type_assertion)
+	y := x.(pear)
+}
+
+func anAssertionOfAnUnknownValue(x interface{}) {
+	//:: ExpectedOutput(type_assertion_error:failed_type_assertion)
+	y := x.(int)
+}
+
+requires typeOf(x) == type[int]
+func anAssertionOfAKnownType(x interface{}) {
+	y := x.(int)
+	assert x == y
+}
+
+func theSafeFormNeverFails(x interface{}) {
+	y, ok := x.(int)
+	assert ok ==> x == y
+	assert !ok ==> y == 0
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert ok
+}
+
+func anUnknownComparison(x interface{}, y interface{}) {
+	//:: ExpectedOutput(comparison_error:incomparable_error)
+	assert x == y || x != y
+}
+
+func aComparisonWithNilNeedsNothing(x interface{}) {
+	assert x == nil || x != nil
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x != nil
+}
+
+requires typeOf(x) == type[int]
+func oneComparableOperandIsEnough(x interface{}, y interface{}) {
+	assert x == y || x != y
+}
+
+// The loop may give x another type, so what was known before it is gone.
+func aLoopForgetsTheType(n int) {
+	var x interface{} = n
+	invariant true
+	for i := 0; i < n; i++ {
+		x = apple(i)
+	}
+	//:: ExpectedOutput(type_assertion_error:failed_type_assertion)
+	y := x.(int)
+}
+
+func anAssignmentChangesTheType(n int) {
+	var x interface{} = n
+	x = apple(n)
+	assert typeOf(x) == type[apple]
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) == type[int]
+}
+
+// No assertion with ok of a pointer type is in this file, so upstream does not
+// know that these two types differ.
+func pointerTypesAreNotKnownToDiffer(p *int, q *bool) {
+	var x interface{} = p
+	var y interface{} = q
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) != typeOf(y)
+}
+
+ensures typeOf(r) == type[int]
+func theResultIsConverted(n int) (r interface{}) {
+	return n
+}
+
+func anArgumentIsConverted(n int, b bool) {
+	anAssertionOfAKnownType(n)
+	//:: ExpectedOutput(precondition_error:assertion_error)
+	anAssertionOfAKnownType(b)
+}

@@ -40,11 +40,12 @@ func init() {
 			// The operand's kind after one reduction of a name: nil, an actual
 			// pointer, a slice, a map. A kind no lane has is refused by the
 			// fallback, never typed.
-			"form:acc":         tyAccess,
-			"form:acc:pointer": tyAccess,
-			"form:acc:slice":   tyAccess,
-			"form:acc:gomap":   tyAccess,
-			"form:acc:nil":     tyAccess,
+			"form:acc":          tyAccess,
+			"form:acc:pointer":  tyAccess,
+			"form:acc:gpointer": tyAccess,
+			"form:acc:slice":    tyAccess,
+			"form:acc:gomap":    tyAccess,
+			"form:acc:nil":      tyAccess,
 		},
 	})
 }
@@ -63,15 +64,13 @@ func tyAccess(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if t == feUnknown {
 		return feUnknown
 	}
-	// The operand's rule, at the whole acc. The kinds that are a location in
-	// memory and this lane's; one that is another lane's (a ghost pointer, a
-	// ghost slice, a predicate) never reaches a key of this lane, and the
-	// fallback refuses it rather than reporting an error upstream does not have.
+	// The operand's rule, at the whole acc. A kind that no rule here is about, such
+	// as a predicate's, is refused rather than reported.
 	if u := tySingle(t); u == nil {
 		c.report(x.Pos(), "expected expression with pointer or predicate type, but got %s", t)
 		return feInvalid
 	} else if !tyAccessKind(u.Kind) {
-		if tyGoKind(u.Kind) {
+		if tyGoKind(u.Kind) || u.Kind == "ghostslice" {
 			c.report(x.Pos(), "expected expression with pointer or predicate type, but got %s", t)
 			return feInvalid
 		}
@@ -95,11 +94,12 @@ func tyAccess(c *feCheck, sc *feScope, e ast.Expr) *feType {
 }
 
 // tyAccessKind reports whether a kind is a location in memory that acc is
-// defined on: ExprTyping's NilType, PointerT, SliceT and MapT, with the ghost
-// slice as the heap lane's slice.
+// defined on (GhostExprTyping.scala:101-103): NilType, PointerT with both of its
+// subclasses (Type.scala:81-91), SliceT and MapT. A ghost slice is a GhostSliceT and
+// no SliceT (:164), so upstream reports it (review T45).
 func tyAccessKind(kind string) bool {
 	switch kind {
-	case "nil", "pointer", "slice", "ghostslice", "gomap":
+	case "nil", "pointer", "gpointer", "slice", "gomap":
 		return true
 	}
 	return false

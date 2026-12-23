@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -57,6 +58,34 @@ func TestImportedPackageOfTheSameNameDoesNotStandIn(t *testing.T) {
 	verifyPackage(rep, 20*time.Second)
 	if rep.ExitCode != 2 {
 		t.Errorf("got %s, exit %d; want undecided, exit 2: %+v", rep.Verdict, rep.ExitCode, rep.Functions)
+	}
+}
+
+// A reader of the report must not take a contract that was checked for a proof of the
+// function: the body of Unused is wrong, and Gobra does not look at it either.
+func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "q"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, src := range map[string]string{
+		"main.gobra": "package main\n\nimport \"q\"\n\npreserves true\nfunc f() {\n\ta := q.Used()\n\tassert a == 1\n}\n",
+		"q/q.gobra":  "package q\n\nensures r == 1\nfunc Used() (r int) {\n\treturn 1\n}\n\nensures r == 1\nfunc Unused() (r int) {\n\treturn 2\n}\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rep := &packageReport{Target: filepath.Join(dir, "main.gobra")}
+	rep.Options.Includes = []string{dir}
+	verifyPackage(rep, 20*time.Second)
+	got := map[string]string{}
+	for _, f := range rep.Functions {
+		got[f.Package+"."+f.Function] = f.Status
+	}
+	want := map[string]string{"main.f": "proved", "q.Used": "proved", "q.Unused": "contract-only"}
+	if rep.Verdict != "proved" || !maps.Equal(got, want) {
+		t.Errorf("got %s (%s) with %v; want proved with %v", rep.Verdict, rep.Error, got, want)
 	}
 }
 

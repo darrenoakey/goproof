@@ -1,0 +1,33 @@
+// heap lane control (not an upstream file), PROOFS2.md P17. Gobra initializes
+// a variable declared with @ with the fact that its address is not nil, and a
+// struct field by field (TypeEncoding.scala:119-125, StructEncoding.scala:78),
+// so it says it of a field too that has no cells: PROVED. Of new it says no
+// such thing (in.New, :371), and an array of length 0 has no cells from which
+// it would follow, nor has a struct without fields: the asserts of made and
+// empty FAIL with assert_error:assertion_error. Undecided is accepted for
+// them; proved never is.
+package pkg
+
+type holder struct {
+	n    int
+	none [0]int
+}
+
+func shared() {
+	a@ := [0]int{}
+	assert &a != nil
+	var b@ [0]int
+	assert &b != nil
+	h@ := holder{n: 1}
+	assert &h != nil && &h.none != nil
+}
+
+func made() {
+	p := new([0]int)
+	assert p != nil
+}
+
+func empty() {
+	p := new(struct{})
+	assert p != nil
+}

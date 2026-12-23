@@ -1629,13 +1629,14 @@
     "upstream_path": "none: written from review/FINDINGS.md F12 (lane/review 51e9a60)",
     "evidence": "review-finding",
     "verdict": "verification-failure",
-    "diagnostics": [
+    "annotations": [
      {
-      "kind": "assert_error:assertion_error",
-      "line": 9
+      "id": "assert_error:assertion_error",
+      "line": 8
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-ground-maps-maps-declared-type-simple1",
@@ -3529,7 +3530,8 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-convert-simple2",
@@ -3560,7 +3562,8 @@
       "line": 9
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-convert-fail5",
@@ -3578,7 +3581,8 @@
       "line": 10
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-convert-fail6",
@@ -3627,7 +3631,8 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-type-fail4",
@@ -3798,13 +3803,146 @@
    }
   },
   {
+   "id": "coll-control-array-value-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-value-simple.gobra",
+   "sha256": "87ae9f8abc13b6b401de17c59f0465c43c512dce32b337ae52463b9c865ee34a",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 13",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-array-value-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-value-fail.gobra",
+   "sha256": "950e50dc32a864cb6d689259bd2648b201fd2c745c56471453fc9cf3e2b47dba",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 13",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:seq_index_exceeds_length_error",
+      "line": 19
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-array-type-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-type-fail.gobra",
+   "sha256": "55b02dfb9d996d30c428ba632fa50e5f5d5d39beb589238c0168e5788bdab110",
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 13",
+    "evidence": "own-control",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 19
+     },
+     {
+      "kind": "type_error",
+      "line": 24
+     },
+     {
+      "kind": "type_error",
+      "line": 29
+     },
+     {
+      "kind": "type_error",
+      "line": 34
+     },
+     {
+      "kind": "type_error",
+      "line": 39
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-t55-dict-of-lookup",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/t55-dict-of-lookup.gobra",
+   "sha256": "3b59144dba2f565e46c85de0d7cda033d1b8108abd899802cbb72483eb2c1b18",
+   "reference": {
+    "upstream_path": "none: written for review/TYPING.md T55",
+    "evidence": "own-control",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 19
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-t56-constant-keys",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/t56-constant-keys.gobra",
+   "sha256": "78d17b7f286c92dbcc8b15b619cb80b09b657ae17b3e0f4969c2976d92acd796",
+   "reference": {
+    "upstream_path": "none: written for review/TYPING.md T56",
+    "evidence": "own-control",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 20
+     },
+     {
+      "kind": "type_error",
+      "line": 25
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-t56-equal-names-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/t56-equal-names-fail.gobra",
+   "sha256": "aeb360c1bfecef7a2d4d3b929e8631cd6c26e850c8a80e3504646b53d819d588",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/TYPING.md T56",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:repeated_map_key_reason",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
    "id": "coll-control-t25-named-index",
    "category": "collections/control",
-   "path": "collections/controls/t25-named-index.gobra",
-   "sha256": "302207ac8b6b7ffe3f2ffc9bcc75fa5573d2b6cd04a6f5a74016a6c4196322b0",
+   "path": "../parity-lanes/collections/controls/t25-named-index.gobra",
+   "sha256": "27aaf15e8ff460f821623b85f123412d001af4a126c94b0daa5f595f6f549c58",
+   "prove": true,
    "reference": {
-    "upstream_path": "none: written from review TYPING.md T25 (lane/review-typing)",
-    "evidence": "review-finding",
+    "upstream_path": "none: written for review/TYPING.md T25",
+    "evidence": "own-control",
     "verdict": "verified",
     "annotations": []
    }
@@ -3812,5 +3950,6 @@
  ],
  "controls_note": "Cases with category collections/control are negative controls written by a lane, not upstream files; their expected verdict comes from the finding named in evidence.",
  "size_note": "needs_size_facts marks the files whose obligations include a collection size; the solver lane reviews them first (GROUND.md).",
- "convert_note": "collections/convert: seq(a), set(a), mset(a) of a Go array or slice, and their uses. The rule and the heap interface are in CONVERT.md; no code is written until the heap lane agrees."
+ "convert_note": "collections/convert: seq(a), set(a), mset(a) of a Go array or slice, and their uses. The rule and the heap interface are in CONVERT.md; no code is written until the heap lane agrees.",
+ "prove_note": "prove marks the cases outside collections/ground that raw_coll_ground_test.go proves as well. Paths are relative to docs/parity-fixtures."
 }

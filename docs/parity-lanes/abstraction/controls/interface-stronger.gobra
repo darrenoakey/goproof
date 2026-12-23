@@ -1,0 +1,28 @@
+package controls
+
+type taker interface {
+	requires n > 0
+	take(n int)
+
+	ensures r > 0
+	give() (r int)
+}
+
+type picky int
+
+// The proof is wanted by the conversion below only: no line says that picky
+// implements taker.
+//:: ExpectedOutput(generated_implementation_proof:precondition_error)
+requires n > 1
+func (p picky) take(n int) {
+}
+
+//:: ExpectedOutput(generated_implementation_proof:postcondition_error)
+ensures r >= 0
+func (p picky) give() (r int) {
+	return 0
+}
+
+func convert(p picky) {
+	var t taker = p
+}

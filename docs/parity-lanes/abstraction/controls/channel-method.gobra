@@ -1,0 +1,11 @@
+package controls
+
+pred any1(n int) {
+	true
+}
+
+// A built-in method of a channel is not a call through an interface. It is refused
+// until it is modelled; it must not be proved with the rules of interfaces.
+func initWithoutTheChannel(c chan int) {
+	c.Init(any1{_}, PredTrue{})
+}

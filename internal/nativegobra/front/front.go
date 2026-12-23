@@ -173,12 +173,15 @@ type Function struct {
 	// Needed marks an imported function that has to be proved for the verdict, also
 	// if nothing calls it: Gobra checks the contracts and the pure functions of
 	// imported packages too.
-	Needed      bool
-	Position    token.Position
-	End         token.Position // just after the body; only the jump executor sets it
-	Inputs      []*Expr
-	Assumptions []*Expr
-	Goals       []Goal
+	Needed bool
+	// ContractOnly says that nothing calls this imported function, and that only its
+	// contract was checked. A proof of it is none of its body.
+	ContractOnly bool
+	Position     token.Position
+	End          token.Position // just after the body; only the jump executor sets it
+	Inputs       []*Expr
+	Assumptions  []*Expr
+	Goals        []Goal
 	// Cases, when set, split the function exhaustively, here by how its
 	// pointers alias. They replace Assumptions and Goals. Every case has the
 	// same obligations at the same index.

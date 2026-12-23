@@ -1,0 +1,118 @@
+package controls
+
+type source interface {
+	ensures r > 0
+	next() (r int)
+
+	requires n > 0
+	ensures r >= n
+	add(n int) (r int)
+
+	requires acc(x) && *x > 0
+	ensures acc(x) && *x > 0
+	bump(x *int)
+}
+
+func aCallOnNil() {
+	var s source
+	//:: ExpectedOutput(precondition_error:receiver_is_nil_error)
+	x := s.next()
+}
+
+func aCallOnWhatMayBeNil(s source) {
+	//:: ExpectedOutput(precondition_error:receiver_is_nil_error)
+	x := s.next()
+}
+
+requires s != nil
+func theContractOfTheInterfaceIsKnown(s source) {
+	x := s.next()
+	assert x > 0
+	y := s.add(x)
+	assert y >= x
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert y == x
+}
+
+requires s != nil
+func theRequiresOfTheInterfaceIsChecked(s source, n int) {
+	//:: ExpectedOutput(precondition_error:assertion_error)
+	x := s.add(n)
+}
+
+requires s != nil
+func thePermissionIsNeeded(s source, x *int) {
+	//:: ExpectedOutput(precondition_error:permission_error)
+	s.bump(x)
+}
+
+requires s != nil && acc(x)
+func thePermissionComesBack(s source, x *int) {
+	*x = 1
+	s.bump(x)
+	assert *x > 0
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert *x == 1
+}
+
+type ones int
+
+ensures r == 1
+func (o ones) next() (r int) {
+	return 1
+}
+
+requires n > 0
+ensures r == n
+func (o ones) add(n int) (r int) {
+	return n
+}
+
+requires acc(x)
+ensures acc(x) && *x == 5
+func (o ones) bump(x *int) {
+	*x = 5
+}
+
+// What the implementation promises beyond the interface is not known.
+func onlyTheInterfaceCounts(o ones) {
+	var s source = o
+	x := s.next()
+	assert x > 0
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == 1
+}
+
+type give0 interface {
+	ensures r > 0
+	give() (r int)
+}
+
+type three int
+
+ensures r == 3
+func (t three) give() (r int) {
+	return 3
+}
+
+// The value is known only where the type is.
+func theSafeFormThenACall(x interface{}, t three) {
+	v, ok := x.(three)
+	if ok {
+		var g give0 = v
+		n := g.give()
+		assert n > 0
+	}
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert ok
+}
+
+func theSafeFormOfAnotherType(t three) {
+	var x interface{} = t
+	v, ok := x.(ones)
+	assert !ok && v == 0
+	w, is := x.(three)
+	assert is && w == t
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert ok
+}

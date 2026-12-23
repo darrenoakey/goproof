@@ -1,0 +1,28 @@
+// heap lane control (not an upstream file), T54. For pointers to a type of
+// size zero Gobra knows p == q only if p and q are one expression or one of
+// them is nil (TypeEncoding.scala:198-213). So even a copy is not known to be
+// equal: each assert FAILS with assert_error:assertion_error. Equality of the
+// references would prove all three. Undecided is accepted; proved never is.
+package pkg
+
+type empty struct {
+	a [0]int
+	b struct{}
+}
+
+type handle *empty
+
+func plain(p *struct{}) {
+	q := p
+	assert p == q
+}
+
+func array(p *[0]int) {
+	q := p
+	assert !(p != q)
+}
+
+func named(p handle) {
+	q := p
+	assert p == q
+}

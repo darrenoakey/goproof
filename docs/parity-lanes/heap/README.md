@@ -29,6 +29,7 @@ every byte and every site.
 | `structs/literals` | 1 site | `&list{42, nil} == nil` is false |
 | `issues/000008` | verified | the smallest heap file: `requires acc(p)` and an empty body |
 | `issues/000026-2` | verified | two fields, one a pointer: a read through `l.next.val` |
+| `zero_sized_equality/equality` | 5 sites | `x == y \|\| x != y` is not known for pointers to types of size zero (T54) |
 
 ## Against the inventory
 
@@ -97,6 +98,20 @@ marks a rule the integrator corrected in `32d33c2`'s successor.
 | `store-adds` | x op= e is x = x op e | adds PROVED; the ++ at line 17 FAILS: assignment_error:permission_error |
 | `shared-variable` | a variable declared with @ is memory, and its name holds the reference | the asserts at lines 14 and 30 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error; the read at line 24 FAILS: assert_error:permission_error |
 | `field-of-field` | s3 one form for each cell, for a path of several fields | POSITIVE, PROVED: the assert at line 23 |
+| `struct-memory` | a struct in memory is its cells, for every way to make one | the asserts at lines 21, 24, 28, 33 and 48 PROVED; the write at line 38 FAILS: assignment_error:permission_error; the read at line 49 FAILS: assert_error:permission_error |
+| `slice-of-shared-array` | s3 a slice is a view of an array | the asserts at lines 10, 13 and 14 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error |
+| `make-beyond-length` | make says nothing of the elements between length and capacity | the asserts at lines 10 and 13 PROVED; the assert at line 14 REFUTED: assert_error:assertion_error |
+| `slice-of-nil-array` | the length of an array behind a pointer is known only if the pointer is not nil | the slice at line 9 FAILS: precondition_error:assertion_error; known PROVED, with the assert at line 15 |
+| `slice-may-have-nil-array` | the axioms of a slice, and nothing more | the asserts at lines 9 and 15 PROVED; the read at line 10 FAILS: assert_error:permission_error |
+| `empty-array-no-cell` | an array in memory is its elements; PROOFS2 P1 | assert p != nil at line 8 REFUTED: assert_error:assertion_error |
+| `zero-size-copy` | equality of pointers to a type of size zero is unknown; TYPING T54 | the asserts at lines 17, 22 and 27 FAIL: assert_error:assertion_error. Undecided is accepted; proved never is |
+| `zero-size-nil` | a comparison with the literal nil is exact for every pointer; TYPING T54 | the asserts at lines 9 and 10 PROVED; the assert at line 14 REFUTED: assert_error:assertion_error |
+| `empty-literal` | the array of a slice literal is not nil, and its length is the capacity; PROOFS2 P16, P17 | POSITIVE, PROVED: the asserts at lines 11, 12 and 17 |
+| `whole-struct` | a whole struct or array is read from and stored to its cells | the asserts at lines 22, 26 and 30 and store PROVED; the assert at line 31 REFUTED: assert_error:assertion_error; lines 42 and 47 FAIL: assignment_error:permission_error |
+| `whole-array-load` | a whole array is read by a conversion with a precondition | the read at line 9 FAILS: load_error:permission_error |
+| `literal-index-after-key` | the index of an element without a key, where Gobra and Go differ | the assert at line 10 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is |
+| `memory-not-nil` | memory of a variable declared with @ is not nil, that of new is so only by its cells; PROOFS2 P17 | the asserts at lines 18, 20 and 22 PROVED; the asserts at lines 27 and 32 FAIL: assert_error:assertion_error. Undecided is accepted for these two; proved never is |
+| `array-self-store` | a whole array is stored after its permission was given away; PROOFS2 P18 | the assert at line 13 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is. The assert at line 20 PROVED |
 
 `instance-args-*` need `pred`, which is `abstraction`'s; they pin the
 store's rule and wait for that lane. `read-alias-order`, `read-after-exhale` and `read-same-twice` are the three POSITIVE controls of the integrator's fourth review: a store that loses values is as wrong for parity as one that invents them, so each must be proved. `two-chunks-one-cell` is the integrator's review of the first store draft: two chunks at one cell, exhale 3/4, must leave 1/4. `alias-write-then-false` is the program

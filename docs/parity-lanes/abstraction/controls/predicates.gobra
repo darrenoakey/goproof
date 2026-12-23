@@ -1,0 +1,237 @@
+package controls
+
+const half = 2
+
+pred cell(x *int) {
+	acc(x) && *x == 42
+}
+
+pred holds(x *int) {
+	acc(x)
+}
+
+pred positive(n int) {
+	n > 0
+}
+
+pred bounded(x *int, n int) {
+	acc(x) && *x <= n
+}
+
+pred maybe(x *int) {
+	x != nil ==> acc(x)
+}
+
+pred nested(x *int, n int) {
+	bounded(x, n) && positive(n)
+}
+
+requires acc(x) && *x == 42
+ensures cell(x)
+func foldGivesTheInstance(x *int) {
+	fold cell(x)
+}
+
+requires cell(x)
+ensures acc(x) && *x == 42
+func unfoldGivesTheBody(x *int) {
+	unfold cell(x)
+}
+
+func foldWithoutThePermission(x *int) {
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold cell(x)
+}
+
+requires acc(x, 1/half)
+func foldWithHalfThePermission(x *int) {
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold holds(x)
+}
+
+requires acc(x, 1/half)
+ensures acc(holds(x), 1/2)
+func foldHalfAnInstance(x *int) {
+	fold acc(holds(x), 1/2)
+}
+
+// A fraction in a body that is read as the integer 1/2, which is 0, would ask for
+// nothing.
+func aFractionInTheBodyIsDemanded(x *int) {
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold halfCell(x)
+}
+
+requires acc(x, 1/4)
+func lessThanTheFractionInTheBody(x *int) {
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold halfCell(x)
+}
+
+requires acc(x, 1/2)
+ensures halfCell(x)
+func theFractionInTheBodyIsEnough(x *int) {
+	fold halfCell(x)
+}
+
+requires acc(x)
+func foldWithoutTheFact(x *int) {
+	//:: ExpectedOutput(fold_error:assertion_error)
+	fold cell(x)
+}
+
+requires acc(x)
+func unfoldWithoutTheInstance(x *int) {
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold holds(x)
+}
+
+requires acc(holds(x), 1/2)
+func unfoldMoreThanHeld(x *int) {
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold holds(x)
+}
+
+requires acc(x)
+func foldTwice(x *int) {
+	fold holds(x)
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold holds(x)
+}
+
+func foldTwiceWithoutPermissions() {
+	fold positive(1)
+	fold positive(1)
+	unfold acc(positive(1), 3/2)
+	unfold acc(positive(1), 1/2)
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold acc(positive(1), 1/2)
+}
+
+requires holds(x)
+func unfoldTwice(x *int) {
+	unfold holds(x)
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold holds(x)
+}
+
+requires holds(x)
+func unfoldTheWrongPointer(x *int, y *int) {
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold holds(y)
+}
+
+requires holds(x) && x == y
+func unfoldTheSamePointer(x *int, y *int) {
+	unfold holds(y)
+	*x = 1
+}
+
+requires bounded(x, n)
+func unfoldTheWrongNumber(x *int, n int, m int) {
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold bounded(x, m)
+}
+
+requires bounded(x, n) && m == n + 1
+func unfoldAnEqualNumber(x *int, n int, m int) {
+	unfold bounded(x, m - 1)
+	assert *x < m
+}
+
+requires acc(x)
+func aFoldedCellCannotBeWritten(x *int) {
+	fold holds(x)
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}
+
+requires acc(x)
+func valuesSurviveInTheInstance(x *int) {
+	*x = 7
+	fold holds(x)
+	unfold holds(x)
+	assert *x == 7
+}
+
+requires acc(x)
+func aCallThatTakesTheInstanceLosesValues(x *int) {
+	*x = 7
+	fold holds(x)
+	borrowAll(x)
+	unfold holds(x)
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert *x == 7
+}
+
+requires acc(x)
+func aCallThatTakesHalfKeepsValues(x *int) {
+	*x = 7
+	fold holds(x)
+	borrowHalf(x)
+	unfold holds(x)
+	assert *x == 7
+}
+
+requires holds(x)
+ensures holds(x)
+func borrowAll(x *int) {
+}
+
+requires acc(holds(x), 1/2)
+ensures acc(holds(x), 1/2)
+func borrowHalf(x *int) {
+}
+
+func callWithoutTheInstance(x *int) {
+	//:: ExpectedOutput(precondition_error:permission_error)
+	borrowHalf(x)
+}
+
+func nilNeedsNothing(x *int) {
+	y@ := 1
+	fold maybe(&y)
+	//:: ExpectedOutput(fold_error:permission_error)
+	fold maybe(x)
+}
+
+requires x == nil
+func nilFolds(x *int) {
+	fold maybe(x)
+	unfold maybe(x)
+}
+
+requires nested(x, n)
+ensures bounded(x, n)
+func nestedInstances(x *int, n int) {
+	unfold nested(x, n)
+	unfold positive(n)
+	assert n >= 1
+}
+
+requires cell(x)
+func unfoldingKeepsTheInstance(x *int) {
+	assert unfolding cell(x) in *x == 42
+	assert cell(x)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert acc(x)
+}
+
+requires holds(x)
+//:: ExpectedOutput(postcondition_error:permission_error)
+ensures holds(x)
+func forgetsToFold(x *int) {
+	unfold holds(x)
+}
+
+pred halfCell(x *int) {
+	acc(x, 1/2)
+}
+
+requires halfCell(x)
+func unfoldingAllGivesTheBodysHalf(x *int) {
+	unfold halfCell(x)
+	assert *x == *x
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}

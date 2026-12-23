@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"go/ast"
 	"math/big"
+	"slices"
 	"strings"
 )
 
@@ -442,15 +443,27 @@ func feAssignableAll(right, left []*feType) bool {
 	return false
 }
 
-// feComparableType is comparableType: whether == is defined on a type.
-func feComparableType(t *feType) bool {
+// feComparableType is comparableType: whether == is defined on a type. For a struct,
+// Gobra asks for every field that it has, also those from an embedded pointer, where Go
+// is content with the pointer.
+func feComparableType(t *feType) bool { return feComparableIn(t, map[*feDecl]bool{}) }
+
+// feComparableIn is feComparableType without the named types in asked. Each is looked at
+// once: one that is not comparable has ended the search already.
+func feComparableIn(t *feType, asked map[*feDecl]bool) bool {
 	if t = feSingle(t); t == nil {
 		return false
 	}
-	switch u := feUnder(t); u.Kind {
+	if t.Kind == "named" {
+		if asked[t.Decl] {
+			return true
+		}
+		asked[t.Decl] = true
+	}
+	switch feUnder(t).Kind {
 	case "struct":
-		for _, f := range u.Fields {
-			if !feComparableType(f.Type) {
+		for _, member := range feStructMembers(t) {
+			if !feComparableIn(member, asked) {
 				return false
 			}
 		}
@@ -458,6 +471,46 @@ func feComparableType(t *feType) bool {
 		return false
 	}
 	return true
+}
+
+// feStructMembers is structMemberSet: the types of the fields and embedded fields of a
+// struct by name, with those that it has from embedded ones, also behind a pointer. The
+// one that is least deep hides the others. Two at the same depth are an error of the
+// declaration; upstream then goes on with the last, and so does this.
+func feStructMembers(t *feType) map[string]*feType {
+	out, seen := map[string]*feType{}, map[*feDecl]bool{}
+	for level := []*feType{t}; len(level) != 0; {
+		var next []*feType
+		for _, s := range level { // the last one of each depth comes first
+			if s = feSingle(s); s != nil && feIsPointer(feUnder(s)) {
+				s = feSingle(feUnder(s).Elem) // one pointer, as upstream
+			}
+			if s == nil || s.Kind == "named" && seen[s.Decl] {
+				continue
+			}
+			if s.Kind == "named" {
+				seen[s.Decl] = true
+			}
+			u := feUnder(s)
+			if u.Kind != "struct" {
+				continue
+			}
+			for _, f := range slices.Backward(u.Fields) {
+				name := f.Name
+				if name == "_" { // upstream makes a name of its own for each
+					name = fmt.Sprintf("_ %d", len(out))
+				}
+				if out[name] == nil {
+					out[name] = f.Type
+				}
+				if f.Embedded {
+					next = append(next, f.Type)
+				}
+			}
+		}
+		level = next
+	}
+	return out
 }
 
 // feGhostComparable is ghostComparableTypes, the rule of === and elem.

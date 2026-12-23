@@ -1,0 +1,50 @@
+// heap lane control (not an upstream file). A struct in memory is its fields,
+// down to those that are cells, however it was made: new, & of a literal, or
+// a variable declared with @. made and twice are PROVED: in twice, p.x would
+// be held twice, which no execution has. half holds half of every field, and
+// its write FAILS: assignment_error:permission_error. nested gives away one
+// field of a field; the read of it FAILS: assert_error:permission_error.
+package pkg
+
+type pair struct {
+	x, y int
+}
+
+type line struct {
+	a, b pair
+	n    int
+}
+
+func made() {
+	p := new(pair)
+	p.x = 1
+	assert p.x == 1 && p.y == 0
+	q := &line{a: pair{1, 2}, n: 3}
+	r := &q.a
+	assert r.y == 2 && q.n == 3
+	s@ := pair{4, 5}
+	s.x = 6
+	t := &s
+	assert t.x == 6 && s.y == 5
+}
+
+requires acc(p) && acc(&p.x)
+func twice(p *pair) {
+	assert false
+}
+
+requires acc(p, 1/2)
+func half(p *pair) {
+	p.y = 1
+}
+
+requires acc(x)
+func take(x *int)
+
+func nested() {
+	q := &line{}
+	take(&q.a.x)
+	r := &q.a
+	assert r.y == 0
+	assert r.x == 0
+}

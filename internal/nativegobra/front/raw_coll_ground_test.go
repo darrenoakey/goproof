@@ -133,6 +133,7 @@ type collGroundCase struct {
 	Path           string `json:"path"`
 	SHA256         string `json:"sha256"`
 	NeedsSizeFacts bool   `json:"needs_size_facts"`
+	Prove          bool   `json:"prove"` // proved here though it is no ground file
 	Reference      struct {
 		UpstreamPath string           `json:"upstream_path"`
 		Annotations  []collAnnotation `json:"annotations"`
@@ -152,13 +153,17 @@ func collGroundCases(t *testing.T) []collGroundCase {
 		t.Fatal(err)
 	}
 	var out []collGroundCase
+	ground := 0
 	for _, c := range m.Cases {
-		if c.ID != "" && strings.HasPrefix(c.ID, "coll-ground-") {
-			out = append(out, c)
+		if strings.HasPrefix(c.ID, "coll-ground-") {
+			ground++
+		} else if !c.Prove {
+			continue
 		}
+		out = append(out, c)
 	}
-	if len(out) != 116 {
-		t.Fatalf("want 116 ground cases, got %d", len(out))
+	if ground != 116 {
+		t.Fatalf("want 116 ground cases, got %d", ground)
 	}
 	return out
 }
@@ -169,7 +174,7 @@ func TestCollectionsGroundFilesThroughTheProver(t *testing.T) {
 	for _, c := range collGroundCases(t) {
 		c := c
 		t.Run(c.ID, func(t *testing.T) {
-			src, err := os.ReadFile(filepath.Join("../../docs/parity-fixtures", c.Path))
+			src, err := os.ReadFile(filepath.Join(collFixtures, c.Path))
 			if err != nil {
 				t.Fatal(err)
 			}

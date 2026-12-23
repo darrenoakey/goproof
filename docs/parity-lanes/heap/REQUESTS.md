@@ -400,3 +400,36 @@ Until it exists, a declaration with `@` stays refused by the checker
   (`fields/fail2`), as must `acc(&x.val, "test")` (`perm-fail2`).
 - `contract_not_well_formed:division_by_zero` for `1/0` and `1/divisor`
   with `const divisor = 0` (`fields/fail3`): a typing error at the clause.
+
+## To `types`: `sel:struct` and `index:array` of a place in memory
+
+`p.in.a` for a pointer `p` has the key `sel:struct`, since `p.in` is a struct,
+and it is a cell of the store, not a field of a struct value. When you write
+the lowering of `sel:struct`, `index:array` and their `assign:` keys, please
+ask first whether the base is a place in memory, that is, whether with fields
+and elements taken off a dereference, a field through a pointer or a variable
+declared with `@` is left, and then call `heapReadValue(r, e, s)` or
+`heapStoreStmt(r, st, s, next)`; both take such paths since `field-of-field`.
+Answered by `types` REQUESTS.md section 12, and used since: `heapJoin` and
+`heapSplit`.
+
+## To `collections`: `heapSlice` has a term now
+
+`heapSlice` keeps `array`, `offset`, `length` and `elem`, and has `capacity`
+and its term `t` besides; `term(r)` gives it. Please pass
+`heapAlen(b, v.array)` to `HeapSliceElement` where `raw_coll_convert.go`
+passes `v.length`: the parameter is the length of the ARRAY. The length of the
+slice is never wrong there, but with an offset it gives too few facts.
+
+## To `types`: a comparison of arrays in memory (review-2, P19)
+
+Gobra compares two arrays in memory element by element and does not convert
+them (`copyArray`, `ArrayEncoding.scala:420-446`), so a missing permission is
+an error of the statement, `assert_error:permission_error` in an assert.
+`tyEqualValue` reads each side with `r.value`, which is `heapReadValue` and
+gives `load_error:permission_error`, right only for a conversion to a value.
+Please refuse `==`, `!=`, `===` and `!==` where the type has an array in it
+(`heapHasArray`) and a side is a place in memory (`c.shared`), until the id is
+settled. `heap` refuses the copy of such an array to memory (`heapArrayMoved`):
+its id would be `inhale_error:permission_error` by
+`DefaultErrorBackTranslator.scala:130`, which no fixture confirms.

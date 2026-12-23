@@ -1,0 +1,40 @@
+package pkg
+
+// Lane collections, not an upstream file. Only seq(..) takes an array
+// (GhostExprTyping.scala:207-212). set and mset (:226-233), elem (:168-173) and #
+// (:176-181) have no case for one, so the cases that ArrayEncoding.scala:204-228
+// has for them are never reached from a program.
+
+type Four [4]int
+
+func accepted(a [4]int) {
+	ghost xs := seq(a)
+	ghost s := set(seq(a))
+	ghost m := mset(seq(a))
+	assert 1 elem seq(a) ==> 1 elem s
+}
+
+func toSet(a [4]int) {
+	//:: ExpectedOutput(type_error)
+	ghost s := set(a)
+}
+
+func toMset(a [4]int) {
+	//:: ExpectedOutput(type_error)
+	ghost m := mset(a)
+}
+
+func member(a [4]int) {
+	//:: ExpectedOutput(type_error)
+	assert 1 elem a
+}
+
+func count(a [4]int) {
+	//:: ExpectedOutput(type_error)
+	assert (1 # a) == 0
+}
+
+func named(a Four) {
+	//:: ExpectedOutput(type_error)
+	ghost xs := seq(a)
+}

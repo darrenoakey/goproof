@@ -1,0 +1,71 @@
+package facts
+
+// What a handler knows of a value that depends on a bound variable, such as that
+// two elements of an array are two places, has to hold for every value of it.
+//
+// A function named bad_ is wrong at its last statement. One named open_ is also
+// wrong there, but stays undecided: a fact about all integers or all pointers
+// cannot be checked completely in a model. None of them may be proved.
+
+requires p != nil
+func elements(p *[3]int) {
+	assert forall i, j int :: 0 <= i && i < j && j < 3 ==> &p[i] != &p[j]
+}
+
+requires p != nil
+func bad_elements(p *[3]int) {
+	assert forall i, j int :: 0 <= i && i <= j && j < 3 ==> &p[i] != &p[j]
+}
+
+// The quantifier holds, so its refutation has to fail.
+requires p != nil
+func bad_refute(p *[3]int) {
+	refute forall i, j int :: 0 <= i && i < j && j < 3 ==> &p[i] != &p[j]
+}
+
+requires p != nil
+func refuted(p *[3]int) {
+	refute forall i, j int :: 0 <= i && i <= j && j < 3 ==> &p[i] != &p[j]
+}
+
+// The inner quantifier closes over j and leaves i to the outer one.
+requires p != nil
+func nested(p *[3]int) {
+	assert forall i int :: 0 <= i && i < 3 ==> (forall j int :: i < j && j < 3 ==> &p[i] != &p[j])
+}
+
+requires p != nil
+func bad_nested(p *[3]int) {
+	assert forall i int :: 0 <= i && i < 3 ==> (forall j int :: i <= j && j < 3 ==> &p[i] != &p[j])
+}
+
+requires p != nil
+requires forall i int :: 0 <= i && i < 3 ==> &p[i] != q
+func assumed(p *[3]int, q *int) {
+	assert &p[1] != q
+}
+
+requires p != nil
+requires forall i int :: 0 <= i && i < 2 ==> &p[i] != q
+func bad_assumed(p *[3]int, q *int) {
+	assert &p[2] != q
+}
+
+// The facts stay known after the quantifier and must not hide a later failure.
+requires p != nil
+func bad_later(p *[3]int, n int) {
+	assert forall i, j int :: 0 <= i && i < j && j < 3 ==> &p[i] != &p[j]
+	assert &p[0] == &p[1]
+}
+
+func boxed(i interface{}) {
+	assert forall n int :: i == n ==> typeOf(i) == type[int]
+}
+
+func open_boxed(i interface{}) {
+	assert forall n int :: i == n ==> typeOf(i) == type[bool]
+}
+
+func bad_boxed_refute(i interface{}) {
+	refute forall n int :: i == n ==> typeOf(i) == type[int]
+}

@@ -45,8 +45,8 @@ func heapRefuted(t *testing.T, b *logic.Builder, facts []*logic.Term, goal *logi
 
 func heapFrac(n, d int64) *big.Rat { return big.NewRat(n, d) }
 
-// heapCell is one int cell: a reference constant and its location.
-func heapCell(b *logic.Builder, name string) HeapLoc {
+// heapTestCell is one int cell: a reference constant and its location.
+func heapTestCell(b *logic.Builder, name string) HeapLoc {
 	return HeapLoc{Ref: HeapRef{t: b.Const(name, heapRefSort())}, Sort: logic.IntSort()}
 }
 
@@ -84,7 +84,7 @@ func heapTestKnow(t *testing.T, facts []*logic.Term, s *HeapStore, goals Goals, 
 // false assert.
 func TestHeapStoreExhaleIsOnePassByPosition(t *testing.T) {
 	b := logic.NewBuilder()
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	s := HeapEmpty(b)
 	half, _ := HeapFraction(b, 1, 2, token.Position{})
 	var facts []*logic.Term
@@ -104,7 +104,7 @@ func TestHeapStoreExhaleIsOnePassByPosition(t *testing.T) {
 // 3/2, contradicted held(x) <= 1, and PROVED assert false.
 func TestHeapStoreWriteUpdatesEveryChunkByTerm(t *testing.T) {
 	b := logic.NewBuilder()
-	x, y := heapCell(b, "x"), heapCell(b, "y")
+	x, y := heapTestCell(b, "x"), heapTestCell(b, "y")
 	s := HeapEmpty(b)
 	half, _ := HeapFraction(b, 1, 2, token.Position{})
 	var facts []*logic.Term
@@ -129,7 +129,7 @@ func TestHeapStoreWriteUpdatesEveryChunkByTerm(t *testing.T) {
 // amount.
 func TestHeapStoreSumRelatesOnlyPositiveOwnAmounts(t *testing.T) {
 	b := logic.NewBuilder()
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	one, two := b.Const("v1", logic.IntSort()), b.Const("v2", logic.IntSort())
 	full := HeapFull(b)
 	// The frame: x given away by the loop's invariant, its old value kept.
@@ -155,7 +155,7 @@ func TestHeapStoreSumRelatesOnlyPositiveOwnAmounts(t *testing.T) {
 // constant and a fact per chunk, assert *x == 1 is PROVED, also when x == y.
 func TestHeapStoreReadPrefersNoChunk(t *testing.T) {
 	b := logic.NewBuilder()
-	x, y := heapCell(b, "x"), heapCell(b, "y")
+	x, y := heapTestCell(b, "x"), heapTestCell(b, "y")
 	full := HeapFull(b)
 	vx, vy := b.Const("vx", logic.IntSort()), b.Const("vy", logic.IntSort())
 	s := HeapEmpty(b)
@@ -179,7 +179,7 @@ func TestHeapStoreReadPrefersNoChunk(t *testing.T) {
 // assert *x == 1 is PROVED.
 func TestHeapStoreReadNeedsNoNumeral(t *testing.T) {
 	b := logic.NewBuilder()
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	vx := b.Const("vx", logic.IntSort())
 	s := HeapEmpty(b)
 	var facts []*logic.Term
@@ -200,7 +200,7 @@ func TestHeapStoreReadNeedsNoNumeral(t *testing.T) {
 // agree: each chunk has one value, made once at inhale.
 func TestHeapStoreInhaledChunkHasOneValue(t *testing.T) {
 	b := logic.NewBuilder()
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	s := HeapEmpty(b)
 	facts, s := heapInhale(t, nil, s, x, HeapFull(b), nil)
 	if s.Chunks()[0].Value == nil {
@@ -217,7 +217,7 @@ func TestHeapStoreInhaledChunkHasOneValue(t *testing.T) {
 // taken. Without that goal Le(p, held) passes and the store would gain.
 func TestHeapStoreNegativeAmountIsRefusedFirst(t *testing.T) {
 	b := logic.NewBuilder()
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	s := HeapEmpty(b)
 	facts, s := heapInhale(t, nil, s, x, mustFraction(b, 1, 2), nil)
 	pa, err := HeapOfTerm(b.Rat(heapFrac(-1, 2)), token.Position{})
@@ -240,7 +240,7 @@ func TestHeapStoreFieldAndPointerAreOneCell(t *testing.T) {
 	b := logic.NewBuilder()
 	p := HeapRef{t: b.Const("p", heapRefSort())}
 	val, fieldFacts := HeapField(b, p, 0, logic.IntSort())
-	x := heapCell(b, "x")
+	x := heapTestCell(b, "x")
 	s := HeapEmpty(b)
 	facts, s := heapInhale(t, fieldFacts, s, val, HeapFull(b), b.Const("v", logic.IntSort()))
 	// x == &p.val, i.e. x == field_0(p)

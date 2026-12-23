@@ -1,0 +1,74 @@
+package controls
+
+type box interface {
+	requires acc(x, 1/2) && *x > 0
+	ensures acc(x, 1/2) && *x > 0
+	look(x *int)
+
+	requires acc(x) && n > 0
+	ensures acc(x) && *x > 0
+	put(x *int, n int)
+}
+
+type same struct{}
+
+requires acc(x, 1/2) && *x > 0
+ensures acc(x, 1/2) && *x > 0
+func (s same) look(x *int) {
+}
+
+requires acc(x) && n > 0
+ensures acc(x) && *x > 0
+func (s same) put(x *int, n int) {
+	*x = n
+}
+
+same implements box
+
+type weaker struct{}
+
+requires acc(x, 1/4)
+ensures acc(x, 1/4)
+func (w weaker) look(x *int) {
+}
+
+requires acc(y)
+ensures acc(y) && *y == n
+func (w weaker) put(y *int, n int) {
+	*y = n
+}
+
+weaker implements box
+
+type stronger struct{}
+
+//:: ExpectedOutput(generated_implementation_proof:precondition_error)
+requires acc(x) && *x > 0
+ensures acc(x) && *x > 0
+func (s stronger) look(x *int) {
+}
+
+//:: ExpectedOutput(generated_implementation_proof:precondition_error)
+requires acc(x) && n > 1
+ensures acc(x) && *x > 0
+func (s stronger) put(x *int, n int) {
+	*x = n
+}
+
+stronger implements box
+
+type vaguer struct{}
+
+//:: ExpectedOutput(generated_implementation_proof:postcondition_error)
+requires acc(x, 1/2)
+func (v vaguer) look(x *int) {
+}
+
+//:: ExpectedOutput(generated_implementation_proof:postcondition_error)
+requires acc(x) && n > 0
+ensures acc(x) && *x >= 0
+func (v vaguer) put(x *int, n int) {
+	*x = n
+}
+
+vaguer implements box

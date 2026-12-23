@@ -1,0 +1,115 @@
+package arrays
+
+type Pair struct {
+	a, b int
+}
+
+type Row struct {
+	cells [3]int
+	n     int
+}
+
+func onlyOneElement(a [4]int) {
+	b := a
+	b[1] = 7
+	assert b[1] == 7 && b[0] == a[0] && b[2] == a[2] && b[3] == a[3]
+}
+
+func otherElement(a [4]int) {
+	a[1] = a[0] + 1
+	assert a[0] == a[1] // wrong: only a[1] was written
+}
+
+requires 0 <= i && i < 4 && 0 <= j && j < 4 && i != j
+func anyIndex(a [4]int, i, j int) {
+	b := a
+	b[i] = 7
+	assert b[j] == a[j]
+}
+
+requires 0 <= i && i < 4 && 0 <= j && j < 4
+func maybeTheSame(a [4]int, i, j int) {
+	b := a
+	b[i] = a[i] + 1
+	assert b[j] == a[j] // wrong if i == j
+}
+
+requires i < 4
+func negative(a [4]int, i int) (n int) {
+	n = a[i] // wrong: i may be negative
+}
+
+requires 0 <= i
+func beyond(a [4]int, i int) {
+	a[i] = 1 // wrong: i may be 4
+}
+
+requires 0 <= i && i < 2
+func beyondInside(a [2][3]int, i, j int) {
+	a[i][2] = 1
+	assert a[i][2] == 1
+	assert a[j][2] == 1 // wrong: j may be negative
+}
+
+func copied() {
+	a := [2]int{1, 2}
+	b := a
+	b[0] = 5
+	assert a[0] == 5 // wrong: b is a copy
+}
+
+func differInOne() {
+	assert [3]int{1, 2, 3} != [3]int{1, 5, 3}
+	assert [3]int{2: 3, 0: 1} == [3]int{1, 0, 3}
+	assert [0]bool{} == [0]bool{}
+}
+
+requires a[0] == b[0]
+func oneElementIsNotAll(a, b [2]int) {
+	assert a == b // wrong: nothing is known of a[1]
+}
+
+requires a[0] == b[0] && a[1] == b[1]
+func allElements(a, b [2]int) {
+	assert a == b
+}
+
+func zero() {
+	var a [3]int
+	var b [2][2]bool
+	assert a[0] == 0 && a[2] == 0 && !b[1][1]
+	assert len(a) == 3 && cap(b) == 2 && len(b[1]) == 2
+}
+
+func ofStructs(a [2]Pair) {
+	b := a
+	b[1].a = 4
+	assert b[1] == Pair{4, a[1].b} && b[0] == a[0]
+}
+
+func ofStructsOther(a [2]Pair) {
+	a[1].a = 4
+	assert a[1].b == 4 // wrong: only the field a was written
+}
+
+func inAStruct(r Row) {
+	s := r
+	s.cells[1]++
+	assert s.cells[1] == r.cells[1] + 1 && s.cells[0] == r.cells[0] && s.n == r.n
+	assert s != r
+}
+
+func arbitrary() (a [2]int) {
+	i := 0
+	invariant 0 <= i
+	for i < 2 {
+		a[i] = 1
+		i = i + 1
+	}
+	assert len(a) == 2
+	assert a[0] == 0 // wrong: the loop writes a
+}
+
+func emptyInside(a, b [2][0]int) {
+	assert a == b
+}

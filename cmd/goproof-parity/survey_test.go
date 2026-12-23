@@ -137,6 +137,12 @@ func (r reported) observation(src string) observation {
 		`","exit_code":` + string(rune('0'+r.exit)) + `,"sources":[{"name":"a.gobra","sha256":"` + sum + `"}],"functions":[` + functions + `],"errors":` + r.errors + `}`)}
 }
 
+// withImported adds an imported function of which only the contract was checked.
+func withImported(o observation) observation {
+	o.Report = json.RawMessage(strings.Replace(string(o.Report), `"functions":[`, `"functions":[{"function":"h","file":"a.gobra","status":"contract-only","line":2},`, 1))
+	return o
+}
+
 func TestCompareClasses(t *testing.T) {
 	const at4 = `[{"kind":"assert_error:assertion_error","file":"a.gobra","line":4}]`
 	const twice = `[{"kind":"assert_error:assertion_error","file":"a.gobra","line":4},{"kind":"assert_error:assertion_error","file":"a.gobra","line":4}]`
@@ -156,6 +162,11 @@ func TestCompareClasses(t *testing.T) {
 		{"false proof of one function", surveyWrong, reported{"proved", "undecided", "", 2}.observation(surveyWrong), classUndecided, true},
 		{"undecided is not agreement", surveyWrong, reported{"undecided", "proved", "", 2}.observation(surveyWrong), classUndecided, false},
 		{"refused function listed, exit 0", surveyRight, reported{"proved", "undecided", "", 0}.observation(surveyRight), classUndecided, false},
+		// An imported file may have the name of the verified one. A function of which only
+		// the contract was checked is always imported: it neither contradicts a proof nor
+		// stands in for a function of the file.
+		{"an imported contract in a file of the same name", surveyRight, withImported(reported{"proved", "proved", "", 0}.observation(surveyRight)), classAgree, false},
+		{"an imported contract instead of a function", surveyRight, withImported(reported{"proved", "", "", 0}.observation(surveyRight)), classUndecided, false},
 		{"refused function left out, exit 0", surveyRight, reported{"proved", "", "", 0}.observation(surveyRight), classUndecided, false},
 		{"wrong place", surveyWrong, reported{"refuted", "refuted", at7, 1}.observation(surveyWrong), classDisagree, false},
 		{"refuted without an annotation", surveyRight, reported{"refuted", "proved", at4, 1}.observation(surveyRight), classDisagree, false},

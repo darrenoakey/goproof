@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -385,9 +386,82 @@ func TestFlowAllocations(t *testing.T) {
 	})
 }
 
+// TestFlowValueAndOK has v, ok := e for its three forms. An element that is not
+// there and an assertion that fails give the zero value (Desugar.scala:2078-2130).
+func TestFlowValueAndOK(t *testing.T) {
+	const (
+		assertion = " assert_error:assertion_error"
+		requires  = " precondition_error:assertion_error"
+	)
+	const next = "requires x > 0\nensures r == x + 1\nfunc next(x int) (r int) {\n\treturn x + 1\n}\n\n" // six lines
+	flowTable(t, [][3]string{
+		{"a key that is not there", "requires acc(m)\nfunc f(m map[int]int) {\n\tv, ok := m[1]\n\tassert !ok ==> v == 0\n}\n", "undecided|proved"},
+		{"a key that may not be there", "requires acc(m)\nfunc f(m map[int]int) {\n\tv, ok := m[1]\n\tassert ok\n}\n", "undecided|f.gobra:6" + assertion},
+		{"a value that is not known", "requires acc(m)\nfunc f(m map[int]int) {\n\tv, ok := m[1]\n\tassert v == 0\n}\n", "undecided|f.gobra:6" + assertion},
+		{"a map without permission", "func f(m map[int]int) {\n\tv, ok := m[1]\n}\n", "!proved"},
+		{"calls run first", next + "requires acc(m)\nfunc f(m map[int]int) {\n\tv, ok := m[next(1)]\n\tw, there := m[2]\n\tassert v == w && ok == there\n}\n", "undecided|proved"},
+		{"requires of a call in the key", next + "requires acc(m)\nfunc f(m map[int]int) {\n\tv, ok := m[next(0)]\n}\n", "undecided|f.gobra:11" + requires},
+		{"a loop forgets both", "requires acc(m)\nfunc f(m map[int]int, n int) {\n\tv, ok := 7, true\n\tinvariant acc(m)\n\tfor i := 0; i < n; i++ {\n\t\tv, ok = m[i]\n\t}\n\tassert ok\n}\n", "undecided|f.gobra:10" + assertion},
+		{"an element of a slice", "requires acc(s)\nrequires len(s) > 0\nfunc f(s []int) {\n\tv, ok := s[0]\n}\n", "undecided|f.gobra:6 type_error"},
+		{"the type is right", "func f() {\n\tvar x interface{} = 5\n\tv, ok := x.(int)\n\tassert ok && v == 5\n}\n", "undecided|proved"},
+		{"the type is another", "func f() {\n\tvar x interface{} = 5\n\tv, ok := x.(bool)\n\tassert !ok && !v\n}\n", "undecided|proved"},
+		{"the type is not known", "func f(x interface{}) {\n\t_, ok := x.(int)\n\tassert ok\n}\n", "undecided|f.gobra:5" + assertion},
+		{"a receive without permission", "func f(c chan int) {\n\tv, ok := <-c\n}\n", "!proved"},
+	})
+}
+
+// TestFlowInterfaceCalls has calls of interface methods in code. What they rest on
+// is the contract in the interface and a proof for each type that is used as one.
+func TestFlowInterfaceCalls(t *testing.T) {
+	const assertion = " assert_error:assertion_error"
+	const itf = "type I interface {\n\tensures r >= 1\n\tm() (r int)\n}\n\ntype T int\n\n" // lines 3 to 9
+	const right = "ensures r == 5\nfunc (t T) m() (r int) {\n\treturn 5\n}\n\n"            // lines 10 to 14
+	flowTable(t, [][3]string{
+		{"the contract is known", itf + right + "func f() {\n\tvar i I = T(0)\n\tr := i.m()\n\tassert r >= 1\n}\n", "undecided|proved"},
+		{"in an expression", itf + right + "func f() {\n\tvar i I = T(0)\n\tr := i.m() + i.m()\n\tassert r >= 2\n}\n", "undecided|proved"},
+		{"the implementation is not", itf + right + "func f() {\n\tvar i I = T(0)\n\tr := i.m()\n\tassert r == 5\n}\n", "undecided|f.gobra:18" + assertion},
+		{"an implementation that breaks the contract", itf + "ensures r == 0\nfunc (t T) m() (r int) {\n\treturn 0\n}\n\nfunc f() {\n\tvar i I = T(0)\n\tr := i.m()\n\tassert r >= 1\n}\n", "!proved"},
+		{"an implementation that breaks its own", itf + "ensures r == 5\nfunc (t T) m() (r int) {\n\treturn 0\n}\n\nfunc f() {\n\tvar i I = T(0)\n\tr := i.m()\n}\n", "!proved"},
+		{"a receiver that may be nil", itf + "func f(i I) {\n\tr := i.m()\n}\n", "undecided|f.gobra:11 precondition_error:receiver_is_nil_error"},
+		{"deferred", itf + right + "func f() {\n\tvar i I = T(0)\n\tdefer i.m()\n}\n", "undecided"},
+	})
+}
+
+// TestFlowContractOnly: of an imported function that nothing calls, the program has
+// the contract only, and says so. A function that is used is checked whole.
+func TestFlowContractOnly(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "q"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const wrong = "ensures r == 1\nfunc Unused() (r int) {\n\treturn 2\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "q", "q.gobra"), []byte("package q\n\nensures r == 1\nfunc Used() (r int) {\n\treturn inner()\n}\n\nensures r == 1\nfunc inner() (r int) {\n\treturn 1\n}\n\ndecreases\npure func Pure() (r int) {\n\treturn 1\n}\n\n"+wrong), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	src := []byte("package main\n\nimport \"q\"\n\npreserves true\nfunc f() {\n\ta := q.Used()\n\tassert a == 1\n}\n")
+	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: "main.gobra", Src: src}}, front.PackageOptions{Include: []string{dir}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, f := range p.Functions {
+		got[f.Name] = f.ContractOnly
+	}
+	want := map[string]bool{"main.f": false, "q.Used": false, "q.inner": false, "q.Pure": false, "q.Unused": true}
+	if !maps.Equal(got, want) || len(p.Outside) != 0 {
+		t.Errorf("got %v, outside %+v; want %v", got, p.Outside, want)
+	}
+}
+
 // flowAnswer compares an answer with what is wanted. "undecided|X" is for a file for
-// which X is Gobra's answer and which one of our two paths refuses.
-func flowAnswer(got, want string) bool { return slices.Contains(strings.Split(want, "|"), got) }
+// which X is Gobra's answer and which one of our two paths refuses, or that waits
+// for a lane that is not merged. "!X" is every answer but X.
+func flowAnswer(got, want string) bool {
+	if not, ok := strings.CutPrefix(want, "!"); ok {
+		return got != not
+	}
+	return slices.Contains(strings.Split(want, "|"), got)
+}
 
 // flowTable decides files with a name, a source from line 3 on, and an answer.
 func flowTable(t *testing.T, cases [][3]string) {

@@ -108,3 +108,18 @@ with that of the place, so an `int` may go as it is into a `perm`, or a pointer 
 interface. My rewriting now refuses that for the values that it lifts. An ordinary
 `x.f = y` does not come through it and needs the same check in `feLowered.statement`,
 before the handler of the assignment runs.
+
+## 10. Lanes that own maps, dictionaries, channels and interfaces: `feLowering.Several`, `Through`
+
+The rewriting lets `v, ok := e` through for `m[k]`, `<-c` and `x.(T)`, and calls of an
+interface's method once there is a `Through`. In this tree nobody registers either, so
+all of it stays undecided. The keys that `severalStatement` asks for are `index:gomap`,
+`index:dict`, `un:<-:chan` and `assert type`. `raw_abs_call.go` has `absThrough`, which is not
+registered.
+
+## 11. Integrator: `docs/parity-packages/contract.py`
+
+It expects the status `proved` of every function in a report with exit 0. An imported
+function that nothing calls now has `contract-only`, if the shared path decides the
+package. The pinned cases are of `int` and `bool`, which the package lane decides, and it
+checks every function whole; I did not run the script.
