@@ -2,7 +2,7 @@
 
 Reads only; writes KEYS.md and, next to it, FIRST_RUN.txt. Standard library only. About a minute.
 
-  python3 -I keys.py NATIVE OUT_MD
+  python3 -I keys.py NATIVE OUT_MD [LANE=COMMIT ..]
 
 NATIVE holds the lane-* worktrees and upstream/. Nothing is compiled or run: what this
 says about a file is a PREDICTION from the sources, not a verdict. KEYS.md says how.
@@ -28,13 +28,13 @@ class Stop(Exception):
 
 class Sources:
     """Each raw_PREFIX_*.go file as the lane that owns the prefix has committed it."""
-    def __init__(self, native):
-        self.files, self.read = {}, {}
+    def __init__(self, native, pins=None):
+        self.files, self.read, pins = {}, {}, dict(pins or {})
         for d in sorted(native.glob("lane-*")):
             if not (d / FRONT).is_dir(): continue
             lane = d.name[5:]
             git = lambda *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, check=True).stdout
-            head = git("rev-parse", "--short", "HEAD").decode().strip()
+            head = git("rev-parse", "--short", pins.pop(lane, "HEAD") + "^{commit}").decode().strip()
             tar = tarfile.open(fileobj=io.BytesIO(git("archive", head, FRONT)))
             for m in tar:
                 name = m.name.rsplit("/", 1)[-1]; pre = re.match(r"raw_([a-z]+)_", name)
@@ -44,6 +44,7 @@ class Sources:
                 text = tar.extractfile(m).read().decode()
                 if own is None and re.search(r"^\s*feAdd(Typing|Lowering)\(\"", text, re.M): raise SystemExit(f"{d.name}/{name} registers keys, but no lane owns its prefix")
                 if own == lane: self.files[name] = (lane, text); self.read[lane] = head
+        if pins: raise SystemExit(f"no worktree for {', '.join(pins)}")
         self.registry, self.check = self.of("raw_fe_registry.go"), self.of("raw_fe_check.go")
 
     def of(self, name):
@@ -941,15 +942,32 @@ REFUSALS = {
     "a value for a place of another type": ("raw_fe_lower.go", '"a value of type %s for a place of type %s"'),
     "an allocation inside a specification or a pure function": ("raw_fe_lower.go", "an allocation inside an expression"),
     "a shared variable that is no local variable": ("raw_fe_shared.go", "%s is shared and not a local variable"),
+    # what a registered handler refuses by the kind or the form of its operand
+    "acc of something that is not a pointer": ("raw_heap_cells.go", '"acc of %s, which is not a pointer"'), "a promoted field or element in memory": ("raw_heap_cells.go", '"%s is not a field of the struct itself"'),
+    "make with a length that is not a constant": ("raw_heap_slice.go", "make of a length that is not a constant needs permission for every index"),
+    "a comparison of pointers to a type of size zero": ("raw_heap_lower.go", "a comparison of pointers to a type of size zero"),
+    "a quantifier over a struct, a slice or an array of structs": ("raw_th_quantifier.go", '"a quantifier over %s is not modelled"'),
+    "a collection of structs, interfaces or other values without a solver sort": ("raw_coll_lower.go", "a collection type that has no solver sort"),
+    "range of a dictionary": ("raw_coll_lower.go", "range of a dictionary: solver/logic has no value set of a map yet"), "domain of a Go map": ("raw_coll_lower.go", "domain of a Go map outside what is modelled"),
+    "dict of a Go map": ("raw_coll_lower.go", "dict of a Go map outside what is modelled"), "unfolding whose value is no integer or condition": ("raw_abs_fold.go", "unfolding gives an integer or a condition only"),
+    "a predicate amount that is not a constant fraction": ("raw_abs_fold.go", "only constant permission amounts are supported with predicates"),
+    "several accesses in one assume": ("raw_abs_state.go", "several accesses in one assume"),
+    "an interface that holds something other than an integer, a condition or a pointer": ("raw_abs_value.go", '"a value of type %s in an interface"'),
+    "a type assertion to an interface": ("raw_abs_value.go", "a type assertion to an interface with methods or a name"),
+    "an interface method with a termination measure": ("raw_abs_call.go", "an interface method with a termination measure of its own"),
+    "an implementation proof with a body": ("raw_abs_call.go", '"an implementation proof with a body"'),
+    "a proof for an interface method that is pure or must terminate": ("raw_abs_proof.go", "an implementation proof for a pure or an atomic method, or one with special clauses"),
+    "a call of a built-in member of a channel, such as Init": ("raw_abs_channel.go", 'case "Init":'),
+    "an ADT field without a name": ("raw_th_adt.go", "an embedded field of an ADT"),
+    "a go statement with something other than a declared function or method": ("raw_abs_go.go", "a go statement with something other than a declared function or method"),
     "len of a type that is not Go's": ("raw_ty_expr.go", '"len of a %s"'), "cap of a type that is not Go's": ("raw_ty_expr.go", '"cap of a %s"'),
-    "* of a ghost pointer": ("raw_ty_expr.go", '"a ghost pointer"'),
     "memory that holds a value of this kind": ("raw_heap_cells.go", '"a cell of type %s is not in this slice"'),
     "a call or an allocation that only runs if the left operand of && or || asks for it": ("raw_flow_rewrite.go", "a call or an allocation that only runs if the left operand of && or || asks for it"),
     "a call or an allocation inside an index, a field or a form": ("raw_flow_rewrite.go", '"a call or an allocation inside a %T"'), "a call or an allocation in what is assigned to": ("raw_flow_rewrite.go", "a call or an allocation in what is assigned to"),
     "a call or an allocation in the condition of a loop": ("raw_flow_rewrite.go", "a call or an allocation in the condition of a loop"), "a call or an allocation in a case of a switch": ("raw_flow_rewrite.go", "a call or an allocation in a case, where"),
     "a call or an allocation after an initializer": ("raw_flow_rewrite.go", "a call or an allocation in a condition after an initializer"), "a break or fallthrough of a switch": ("raw_flow_rewrite.go", "a break that leaves a switch in Go"),
     "several assignments, one to something that is not a variable": ("raw_flow_rewrite.go", "several assignments, one to something that is not a variable"),
-    "several variables with one value that is not a call": ("raw_flow_rewrite.go", "several variables with one value that is not a call"),
+    "several variables with one value that is no call, map element, receive or type assertion": ("raw_flow_rewrite.go", "several variables with one value that is not"),
     "a return that reads a result it assigns first": ("raw_flow_rewrite.go", "a return that reads a result it assigns first"),
     "a call of a closure in code: the rewriting knows functions and methods only": ("raw_flow_rewrite.go", "a call of something that is not one function"),
     "a defer in a loop": ("raw_flow_defer.go", "defer in a loop"), "a defer of a method whose receiver is not a pointer": ("raw_flow_defer.go", "defer of a method whose receiver is not a pointer"),
@@ -964,7 +982,7 @@ class File:
     """One upstream file: the keys it needs (T typing, L lowering) and what refuses it without a key (GT, GL)."""
     def __init__(self, R, tree, shared, links=(), dots=(), order=()):
         """links has the package of each qualifier, dots those imported without one, order all that it uses."""
-        self.R, self.f, self.far, self.dots, self.coding = R, tree, list(order), list(dots), False
+        self.R, self.f, self.far, self.dots, self.coding = R, tree, list(order), list(dots), False; self.ghosting = False
         self.T, self.L, self.GT, self.GL, self.used, self.calls, self.inside, self.todo, self.bodies, self.lines, self.memory = {}, {}, {}, {}, set(), {}, None, [], [], [], bool(shared)
         self.pkg, self.methods, self.env, self.unsure = {q: ["import", u] for q, u in links}, {k: v for u in self.far for k, v in u.methods.items()}, [{}], 0
         for u in self.far: self.calls.update(u.calls)
@@ -1049,6 +1067,18 @@ class File:
                 if c.Name: self.pkg.setdefault(c.Name.Name, ["func", N("FuncDecl", c.line, Name=c.Name, Type=c.Type)])
             for c in t.adt or []: self.pkg.setdefault(c.Name.Name, ["con", name, c])
 
+    def ghostly(self, x):
+        """feSeparation.location: a place in ghost memory, by its variable, a field or a pointer on the way."""
+        if x.k == "Ident": n = self.look(x.Name); return bool(n and len(n) > 3 and n[3])
+        if x.k == "StarExpr": return self.kind(unparen(x.X).t) == "gpointer"
+        if x.k == "SelectorExpr":
+            t = unparen(x.X).t; u = self.under(t)
+            if u and u[0] == "gpointer": return True
+            u = self.under(u[1]) if u and u[0] == "pointer" else u
+            if u and u[0] == "struct" and any(f.ghost and any(y.Name == x.Sel.Name for y in f.Names) for f in u[1].Fields): return True
+            return self.kind(t) == "struct" and self.ghostly(unparen(x.X))
+        if x.k == "IndexExpr": return self.kind(unparen(x.X).t) in ("gpointer", "ghostslice") or self.kind(unparen(x.X).t) == "array" and self.ghostly(unparen(x.X))
+        return False
     def istype(self, e):
         e = unparen(e)
         if e.k == "Ident": n = self.look(e.Name); return n[0] == "type" if n else e.Name in BASIC
@@ -1106,11 +1136,14 @@ class File:
                 if t.Op == "predicate": self.need("type:predicate", "", t); t = t.Type
                 if t.k != "FuncType": self.typ(t); continue
                 self.fields(t.Params + t.Results)
+                if f.spec and any(m.tuple or m.cond for m in f.spec.measures): self.hold(f, "an interface method with a termination measure")
                 if f.spec: self.env.append({}); self.bind(t.Params + t.Results); self.spec(f.spec, e); self.env.pop()
         elif e.k == "Form":
             key = e.Op
             for a in e.Args: self.typ(a)
-            for c in e.adt or []: self.fields(c.Fields)
+            for c in e.adt or []:
+                self.fields(c.Fields)
+                if any(not f.Names for f in c.Fields): self.gate(e, "an ADT field without a name")
             for c in e.domain or []:
                 if c.axiom: self.expr(c.axiom)
                 else: self.fields(c.Type.Params + c.Type.Results)
@@ -1169,12 +1202,11 @@ class File:
             return r if l == UNTYPED and r else l
         if k == "UnaryExpr":
             t = ex(e.X); self.need("un:" + e.Op, self.kind(t), e)
-            if e.Op == "&": return ("pointer", t)
+            if e.Op == "&": return ("gpointer" if self.ghostly(unparen(e.X)) else "pointer", t)
             if e.Op == "<-": u = self.under(t); return u[1] if u and u[0] == "chan" else None
             return BOOL if e.Op == "!" else t
         if k == "StarExpr":
             t = ex(e.X); self.need("un:*", self.kind(t), e)
-            if self.kind(t) == "gpointer": self.gate(e, "* of a ghost pointer")
             u = self.under(t); return u[1] if u and u[0] in ("pointer", "gpointer") else None
         if k == "SelectorExpr": return self.select(e)
         if k == "IndexExpr":
@@ -1197,6 +1229,12 @@ class File:
         if t[0] in ("pointer", "gpointer"): t = t[1]
         if t and t[0] == "named" and (t[1], name) in self.methods: d = self.methods[t[1], name]; return "pred" if d.k == "Member" else "method", d
         u = self.under(t)
+        if t and t[0] == "chan" and name in CHANNEL:
+            pred, field = N("Form", 0, Op="pred", Args=[]), lambda t: N("Field", 0, Names=[], Type=t)
+            params, result = CHANNEL[name]
+            if result == "pred": return "pred", N("Member", 0, Op="pred", Args=[], channel=True)
+            out = [field(N("Ident", 0, Name="int") if result == "int" else pred)] if result else []
+            return "method", N("FuncDecl", 0, interface=True, channel=True, Type=N("FuncType", 0, Params=[field(pred)] * params, Results=out), spec=N("Spec", 0, clauses=[], measures=[], flags=["pure"] if result else []))
         if u and u[0] == "struct":
             for f in u[1].Fields:
                 if any(x.Name == name for x in f.Names): return "field", self.tval(f.Type)
@@ -1220,9 +1258,9 @@ class File:
             if n[0] == "func": e.m = ("method", n[1]); return ("func", n[1].Type)
             return u.constant(n[1]) if n[0] == "const" else None
         t = self.expr(e.X); k = self.kind(t); m = e.m = self.member(t, e.Sel.Name)
-        if k in ("adt", "domain", "option"): self.need("sel", k, e, True) if "sel:" + k not in self.R.typing["Exprs"] else None
+        if k == "domain" or k == "adt" and ("solver", "Select") not in self.R.hooks["typing"]: self.T.setdefault(f"sel:{k}", e.line)
         if k in ("adt", "domain"):
-            self.T.setdefault(f"sel:{k}", e.line); c = self.adtfield(t, e.Sel.Name); return c
+            c = self.adtfield(t, e.Sel.Name); return c
         if not m: return None
         return m[1] if m[0] == "field" else ("func", m[1].Type) if m[0] == "method" else ("pred", m[1])
     def adtfield(self, t, name):
@@ -1240,7 +1278,7 @@ class File:
             ts = [self.typ(a) if i == 0 and types else self.expr(a) for i, a in enumerate(e.Args)]
             e.stem = "call:" + f.Name; k = self.kind(ts[0]) if ts else ""; self.need(e.stem, k, e)
             if f.Name in ("len", "cap") and k and k not in self.R.go and f"{e.stem}:{k}" not in self.R.typing["Exprs"]: self.gate(e, f"{f.Name} of a type that is not Go's")
-            return UNTYPED if f.Name in ("len", "cap") else ("pointer", ts[0]) if f.Name == "new" else ts[0] if f.Name == "make" and ts else ("tuple", [])
+            return UNTYPED if f.Name in ("len", "cap") else ("gpointer" if self.ghosting else "pointer", ts[0]) if f.Name == "new" else ts[0] if f.Name == "make" and ts else ("tuple", [])
         if self.istype(f):
             t = self.typ(f); [self.expr(a) for a in e.Args]; e.stem = "call:conversion"; self.need(e.stem, self.kind(t), e); return t
         t = self.expr(f); [self.expr(a) for a in e.Args]
@@ -1260,7 +1298,7 @@ class File:
                 self.used.add("lit"); e.stem = "lit:pred"
                 if ("abstraction", "Literal") not in self.R.hooks["typing"]: self.T.setdefault("lit:pred", e.line)
                 [self.expr(x) for x in e.Elts if unparen(x).Name != "_"]; return ("pred", None)
-            if n and n[0] == "con": t = ("named", n[1]); self.need("lit", "adt", e, True)
+            if n and n[0] == "con": t = ("named", n[1]); ("solver", "Literal") in self.R.hooks["typing"] or self.need("lit", "adt", e, True)
             else: t = self.typ(e.Type)
         u = self.under(t); e.t = t
         def value(x, want):
@@ -1325,6 +1363,8 @@ class File:
         for x in u.params: self.expr(x.Value if x.k == "KeyValueExpr" else x)
 
     def spec(self, s, n):
+        old, self.ghosting = self.ghosting, True; self._spec(s, n); self.ghosting = old
+    def _spec(self, s, n):
         if set(s.flags) & {"mayInit", "opensInvariants", "atomic", "#backend"}: self.gate(n, "a mayInit, opensInvariants, atomic or backend specification")
         for _, _, e in s.clauses: self.expr(e)
         for m in s.measures: [self.expr(e) for e in m.tuple + ([m.cond] if m.cond else [])]
@@ -1342,6 +1382,9 @@ class File:
             if d.Op not in self.R.lowering["Members"]: self.L.setdefault("member " + d.Op, d.line)
             elif d.Op == "pred" and d.Body and not self.R.covers: self.GL.setdefault("a predicate or proof that no lane says it has checked (covers)", d.line)
             [self.typ(t) for t in d.Types or [] if t.k != "BasicLit"]
+            if d.Op == "implements":
+                if d.Methods or d.Aliases: self.hold(d, "an implementation proof with a body")
+                self.proving(self.tval(d.Types[1]), d)
             self.env.append({}); fs = (d.Recv or []) + (d.Args or []); self.fields(fs); self.bind(fs)
             if d.Body:
                 self.expr(d.Body)
@@ -1351,7 +1394,7 @@ class File:
             self.env.pop()
 
     def function(self, d, inner=False):
-        if not inner: self.inside = d
+        if not inner: self.inside = d; self.ghosting = bool(d.ghost)
         self.env.append({}); fs = (d.Recv or []) + d.Type.Params + d.Type.Results
         self.fields(fs); self.bind(fs)
         if d.Name is not None and inner: self.env[-1][d.Name.Name] = ["func", d]
@@ -1371,7 +1414,7 @@ class File:
             u = ts[0]; ts = list(u[1]) if u and u[0] == "tuple" else [u, BOOL]
         for i, x in enumerate(names):
             x.mem, x.t = bool(x.shared), t or (INT if i < len(ts) and ts[i] == UNTYPED else ts[i] if i < len(ts) else None)
-            self.env[-1][x.Name] = ["local", x.t, x.mem]
+            self.env[-1][x.Name] = ["local", x.t, x.mem, self.ghosting]
     def key(self, s):
         return {"FStmt": lambda: s.Op, "AssignStmt": lambda: s.Tok, "IncDecStmt": lambda: s.Tok, "BranchStmt": lambda: s.Tok}.get(s.k, lambda: STMT[s.k])()
     def stmt(self, s):
@@ -1417,6 +1460,8 @@ class File:
             self.env.pop()
         elif k == "FStmt": self.special(s, key)
     def special(self, s, key):
+        old = self.ghosting; self.ghosting = old or s.Op not in ("outline", "critical", "proof", "defer", "go", "share"); self._special(s, key); self.ghosting = old
+    def _special(self, s, key):
         op = s.Op
         if op == ":|": t = self.typ(s.Args[1]); self.env[-1][s.Args[0].Name] = ["local", t]; self.expr(s.Args[2]); return
         if self.R.extra["stmt"] and op in ("match", "proof") and key not in self.T: self.gate(s, f"{key} is registered, but raw_fe_control.go refuses it before its handler runs (Extra)")
@@ -1434,7 +1479,7 @@ class File:
         """key, written after the table of feLowering that lacks it."""
         head = key.split(":")[0]
         if head in ("fresh", "zero"): key = key.replace(":", " ", 1)
-        elif key.startswith(("writes ", "makes ")): pass
+        elif key.startswith(("writes ", "makes ", "several ")): pass
         elif head in ("stmt", "assign"): key = "statement " + key
         elif key.startswith("!"): key = "inhale, exhale " + key[1:]
         else: key = "value " + key
@@ -1458,6 +1503,7 @@ class File:
             if m.cond: self.hold(d, "a termination measure with a condition")
     def store(self, what, t, n):
         k = self.kind(t)
+        if k in COLL and not self.sortable(t): self.hold(n, "a collection of structs, interfaces or other values without a solver sort")
         if self.scalar(t) or k in self.R.lowering[what]: return
         if k: self.low(f"{what.lower()}:{k}", n)
         else: self.unsure += 1
@@ -1468,7 +1514,8 @@ class File:
         return e if e.k == "CallExpr" and e.stem == "call" and e.callee else None
     def calling(self, x, inside):
         d = x.callee; pure = bool(d.spec) and "pure" in d.spec.flags; f = unparen(x.Fun)
-        if d.interface:
+        if d.channel: self.hold(x, "a call of a built-in member of a channel, such as Init")
+        elif d.interface:
             if not self.R.through: self.hold(x, "a call through an interface: feLowering.Through is registered by nobody")
             if d.spec and (pure or d.spec.measures): self.hold(x, "a call of a pure interface method, or one with a measure")
         elif inside and not pure and not x.hoisted: self.hold(x, "a call that is not pure, inside an expression")
@@ -1488,6 +1535,7 @@ class File:
         """feLowered.fits and jumpRun.converted: a value for a place of type t."""
         e = unparen(e); a, b = self.kind(e.t), self.kind(t)
         if e.t in (None, NIL) or not b or SCALAR.get(a, a) == SCALAR.get(b, b) or b == "variadic": return
+        if b == "interface": self.boxable(e.t, e); self.proving(t, e)
         if b in self.R.lowering["Convert"]: return self.note("lowering", ("Convert",), [b], e)
         if e.t == UNTYPED or self.folded(e): return self.low("literal", e) if b in SIZES else None  # it takes the type of its place
         self.hold(e, "a value for a place of another type")
@@ -1534,8 +1582,12 @@ class File:
         for a in x.Args: self.hoist(a)
     def spread(self, s, values):
         x = unparen(values[0])
-        if len(values) != 1 or x.k != "CallExpr" or not self.runs(x): return self.hold(s, "several variables with one value that is not a call")
+        if len(values) == 1 and self.pair(x): self.flowed(s); return [self.hoist(y) for y in (x.X, x.Index) if y]
+        if len(values) != 1 or x.k != "CallExpr" or not self.runs(x): return self.hold(s, "several variables with one value that is no call, map element, receive or type assertion")
         self.arguments(x); x.hoisted = True
+    def pair(self, x):
+        """flowShared.valueAndOK: the forms of v, ok := e."""
+        return x.k == "IndexExpr" and self.kind(unparen(x.X).t) in ("gomap", "dict") or x.k == "UnaryExpr" and x.Op == "<-" or x.k == "TypeAssertExpr" and bool(x.Type)
     def flowed(self, n): self.lines.append(("flow", n.line))
     def rewrite(self, s, loop=False):
         k, R = s.k, lambda x: x and self.rewrite(x, loop)
@@ -1611,8 +1663,12 @@ class File:
         if key in self.R.lowering["Stmts"]:
             self.note("lowering", ("Stmts",), [key], s)
             if k == "FStmt" and s.Op in ("fold", "unfold"): [self.held(unparen(a)) for a in s.Args]
-            elif k == "FStmt" and s.Op in ("assume", "inhale", "exhale"): [self.walked(a) for a in s.Args]
+            elif k == "FStmt" and s.Op in ("assume", "inhale", "exhale"): [self.walked(a) for a in s.Args]; s.Op == "assume" and sum(x.Op == "acc" or x.stem == "call:pred" for a in s.Args for x in self.nodes(None, a)) > 1 and self.hold(s, "several accesses in one assume")
             elif k == "FStmt": [self.value(a) for a in s.Args if self.kind(unparen(a).t) != "assertion"]
+            elif k == "GoStmt":
+                x = self.called(s.Call)
+                if x and not x.callee.interface: self.calling(x, False)
+                else: self.hold(s, "a go statement with something other than a declared function or method")
             elif k == "SendStmt": self.value(s.Chan); self.value(s.Value)
             for b in s.Body if isinstance(s.Body, list) else []: do(b)
             return
@@ -1620,6 +1676,11 @@ class File:
         if k == "LabeledStmt": return do(s.Stmt)
         if k == "BranchStmt": return self.low(key, s) if s.Tok in ("goto", "fallthrough") else None
         v = [s.X] if k == "ExprStmt" else s.Rhs if k == "AssignStmt" and s.Tok in ("=", ":=") and all(unparen(e).k == "Ident" for e in s.Lhs) else s.Decl.Specs[0].Values if k == "DeclStmt" and len(s.Decl.Specs) == 1 else None
+        if v and len(v) == 1 and len(s.Lhs or s.Decl and s.Decl.Specs[0].Names or []) == 2 and self.pair(unparen(v[0])):
+            x = unparen(v[0]); ks = self.keys(x)
+            if self.has("Several", ks): self.note("lowering", ("Several",), ks, x); self.limits(x)
+            else: self.low("several " + ks[0], x)
+            return self.below(x)
         x = self.called(v[0]) if v and len(v) == 1 else None
         if x and (k == "ExprStmt" or not (x.callee.spec and "pure" in x.callee.spec.flags)): return self.calling(x, False)
         if k == "ReturnStmt":
@@ -1661,7 +1722,7 @@ class File:
                 if m.cond or not m.wildcard and not (len(m.tuple) == 1 and self.scalar(unparen(m.tuple[0]).t) == "int"): self.hold(s, "a loop measure that is not one integer")
             if total and not s.spec.measures: self.hold(s, "a loop without a measure in a function with one")
             return do(s.Body)
-        if k == "ExprStmt": self.low("stmt:expression", s); return self.args(unparen(s.X))
+        if k == "ExprStmt": return self.value(s.X)
         if k == "FStmt" and s.Op in ("ghost", "assert"):
             [self.assertion(e) for e in s.Args]; return self.lblock(s.Body, total)
         if k == "SwitchStmt":
@@ -1731,7 +1792,7 @@ class File:
             return
         if self.makes(e):
             if not self.coding: self.hold(e, "an allocation inside a specification or a pure function")
-            if self.has("Makes", ks): self.note("lowering", ("Makes",), ks, e)
+            if self.has("Makes", ks): self.note("lowering", ("Makes",), ks, e); self.limits(e)
             elif not self.has("Values", ks): self.low("makes " + ks[0], e)
             if e.k != "CompositeLit" and e.stem != "call:make": self.content(self.tval(e.Args[0]) if e.k == "CallExpr" else None, e)
             elif e.t and self.under(e.t): self.content(self.under(e.t)[1], e)
@@ -1740,7 +1801,7 @@ class File:
             if e.t and e.t[0] in ("func", "pred") and self.look(e.Name) and self.look(e.Name)[0] == "func": self.low("name:func", e)
             elif e.t and not self.scalar(e.t) and (self.pkg.get(e.Name) or [0])[0] == "const": self.low(f"name:{self.kind(e.t)}", e)
             return
-        if self.has("Values", ks): self.note("lowering", ("Values",), ks, e); self.cell(e); return self.below(e)
+        if self.has("Values", ks): self.note("lowering", ("Values",), ks, e); self.limits(e); self.cell(e); return self.below(e)
         if x := self.called(e): return self.calling(x, True)
         if self.scalar(e.t) == "int" and self.folded(e): return
         if e.k == "BasicLit": return self.low("literal", e)
@@ -1754,8 +1815,52 @@ class File:
         if e.k == "Form" and (e.t is None or self.scalar(e.t)) and (e.Op in ("==>", "?:", "===", "!==", "let") or e.Op == "old" and not e.label):
             if e.Op in ("===", "!==") and unparen(e.Args[0]).t and not self.scalar(unparen(e.Args[0]).t): self.low(ks[0], e)
             return [self.value(a) for a in e.Args][0]
+        if e.stem == "call": return self.args(e) or self.low("call of a function value", e)
         related = any(k.startswith(ks[-1] + ":") for k in self.R.lowering["Values"]) or e.k in ("BinaryExpr", "UnaryExpr") or e.Op in ("===", "?:", "let", "old")
         self.low(ks[0] if related and not ks[0].endswith(":?") else ks[-1], e); self.below(e)
+    def sortable(self, t):
+        """collSort: whether a value of t can be in a collection. Unknown counts as yes."""
+        u = self.under(t); k = self.kind(t)
+        if k in COLL: return all(self.sortable(x) for x in u[1:])
+        return k in (None, "bool", "untypedint", "string", "perm", "pointer", "gpointer") or k in SIZES - {"float32", "float64", "untypedfloat", "type"} or k == "int"
+    def limits(self, e):
+        """What a handler that has the key refuses all the same. REFUSALS has the text of each."""
+        k, op = e.k, e.Op; X = unparen(e.X) if e.X else None; a = unparen(e.Args[0]) if k == "Form" and e.Args else None
+        if self.kind(e.t) in COLL and not self.sortable(e.t): self.hold(e, "a collection of structs, interfaces or other values without a solver sort")
+        if k == "CallExpr" and e.stem == "call:make" and self.kind(e.t) == "slice" and not all(self.folded(x) for x in e.Args[1:]): self.hold(e, "make with a length that is not a constant")
+        if k == "SelectorExpr" and (self.kind(X.t) == "pointer" or self.mem(e)): self.direct(X.t, e)
+        if k == "BinaryExpr" and op in ("==", "!=") and self.kind(X.t) == "pointer" and unparen(e.Y).t != NIL:
+            u = self.under(self.under(X.t)[1])
+            if u and u[0] == "struct" and not u[1].Fields: self.hold(e, "a comparison of pointers to a type of size zero")
+        if k == "TypeAssertExpr" and e.Type:
+            t = self.tval(e.Type)
+            if self.kind(t) == "interface": self.hold(e, "a type assertion to an interface")
+            else: self.boxable(t, e)
+        if op in ("forall", "exists"):
+            for v in e.Vars:
+                t = self.tval(v.Type); u = self.under(t)
+                if u and (u[0] in ("struct", "slice", "ghostslice") or u[0] == "array" and not self.scalar(u[1])): self.hold(v, "a quantifier over a struct, a slice or an array of structs")
+                else: self.store("Fresh", t, v)
+        if op == "unfolding" and e.t and not self.scalar(e.t): self.hold(e, "unfolding whose value is no integer or condition")
+        if op == "range of": self.hold(e, "range of a dictionary")
+        if op == "domain of" and self.kind(a.t) == "gomap": self.hold(e, "domain of a Go map")
+        if op == "to dict" and self.kind(a.t) == "gomap": self.hold(e, "dict of a Go map")
+    def direct(self, t, e):
+        """fieldIndex: a field that the struct has itself and not from an embedded one."""
+        u = self.under(t); u = self.under(u[1]) if u and u[0] == "pointer" else u
+        if u and u[0] == "struct" and not any(x.Name == e.Sel.Name for f in u[1].Fields for x in (f.Names or [unparen(unparen(f.Type).X or f.Type).Sel or unparen(unparen(f.Type).X or f.Type)])): self.hold(e, "a promoted field or element in memory")
+    def boxable(self, t, e):
+        if t and not self.scalar(t) and self.kind(t) not in ("pointer", "interface"): self.hold(e, "an interface that holds something other than an integer, a condition or a pointer")
+    def proving(self, t, n):
+        """The interface that a type has to be shown to implement."""
+        u = self.under(t)
+        for f in (u[1].Methods if u and u[0] == "interface" and u[1] else []):
+            if f.spec and (set(f.spec.flags) & {"pure", "atomic", "opensInvariants", "#backend"} or f.spec.measures): self.hold(n, "a proof for an interface method that is pure or must terminate")
+            if not f.Names: self.proving(self.tval(f.Type), n)
+    def fraction(self, e):
+        e = unparen(e)
+        if e.Op in ("writePerm", "noPerm") or e.Name == "_": return True
+        return e.k == "BinaryExpr" and e.Op == "/" and self.folded(e.X) and self.folded(e.Y) or self.folded(e)
     def cell(self, e):
         """heapAddressOf and heapElemSort, for &x, a read, a store or an acc that the heap lane handles."""
         k = e.k
@@ -1803,10 +1908,16 @@ class File:
     def held(self, e):
         """The values that a permission or an instance reads: arguments, amount, and what an address starts from."""
         if e.Op == "acc":
-            [self.value(a) for a in e.Args[1:] if unparen(a).Name != "_"]; x = unparen(e.Args[0])
+            x = unparen(e.Args[0])
+            if x.stem == "call:pred":
+                if len(e.Args) > 1 and not self.fraction(e.Args[1]): self.hold(e, "a predicate amount that is not a constant fraction")
+            else:
+                [self.value(a) for a in e.Args[1:] if unparen(a).Name != "_"]
+                if self.kind(x.t) not in (None, "pointer"): self.hold(e, "acc of something that is not a pointer")
             if x.stem == "call:pred": return self.held(x)
             if x.k == "UnaryExpr" and x.Op == "&":
                 x = unparen(x.X)
+                if x.k == "SelectorExpr" and (self.mem(x) or self.kind(unparen(x.X).t) == "pointer"): self.direct(unparen(x.X).t, x)
                 if self.mem(x): return self.value(x.Index) if x.k == "IndexExpr" else None
             if x.k == "IndexExpr": self.value(x.Index)
             return self.value(x.X if x.k in ("SelectorExpr", "IndexExpr") else x)
@@ -1843,6 +1954,8 @@ class File:
         self.low("!" + ks[0], e); self.held(e)
 
 
+CHANNEL = {"IsChannel": (0, "pred"), "SendChannel": (0, "pred"), "RecvChannel": (0, "pred"), "Closed": (0, "pred"), "ClosureDebt": (3, "pred"), "Token": (1, "pred"), "BufferSize": (0, "int"),  # absChannelMember
+           "SendGivenPerm": (0, "perm"), "SendGotPerm": (0, "perm"), "RecvGivenPerm": (0, "perm"), "RecvGotPerm": (0, "perm"), "Init": (2, None), "CreateDebt": (3, None), "Redeem": (1, None)}
 BASIC = set("bool string perm integer int int8 int16 int32 int64 rune uint uint8 byte uint16 uint32 uint64 uintptr float32 float64".split())
 STMT = {"BlockStmt": "block", "EmptyStmt": "empty", "DeclStmt": "declaration", "ExprStmt": "expression", "IfStmt": "if", "ForStmt": "for", "RangeStmt": "range",
         "ReturnStmt": "return", "LabeledStmt": "label", "SendStmt": "send", "GoStmt": "go", "DeferStmt": "defer", "SwitchStmt": "switch", "TypeSwitchStmt": "type switch", "SelectStmt": "select"}
@@ -1951,6 +2064,7 @@ def owner(key, lowering):
     parts = k.split(":"); kind = parts[-1]
     if table == "member" or parts[0] == "member":
         return {"@": "heap", "pkgInvariant": "integrator", "importRequires": "integrator", "friendPkg": "integrator"}.get(kind, "abstraction")
+    if k == "call of a function value": return "abstraction"
     if k.startswith(("form:func", "form:as", "form:implements", "stmt:proof", "stmt:critical", "stmt:go", "stmt:send", "stmt:package", "stmt:apply", "bin:--*", "writes", "form:typeOf", "form:type", "form:isComparable", "assert type", "type:pred", "type:interface", "stmt:select", "stmt:type switch", "stmt:fold", "stmt:unfold", "un:<-", "call:close", "form:before", "stmt:refute", "stmt:assert by")): return "abstraction"
     if k.startswith(("form:match", "form:?name", "stmt:match", "type:adt", "type:domain", "form:forall", "form:exists")) or kind in THEORY: return "solver"
     if k.startswith(("form:domain of", "form:range of")) or kind in COLL: return "collections"
@@ -1964,6 +2078,7 @@ def owner(key, lowering):
     if table == "writes": return "flow"
     if kind in ("struct", "array") and not k.startswith(("un:&", "slice:")): return "types"  # values that are not in memory
     if k in ("call", "stmt:expression", "form:reveal", "literal") or k.startswith(("form:?:", "form:let", "form:old", "name:func", "bin:===", "bin:!==")): return "frontend"
+    if k.startswith(("bin:", "un:")) and kind in ("int", "bool", "untypedint"): return "frontend"
     if k.startswith("call:conversion") or kind in SIZES or k.startswith("call:len:string"): return "types *"
     return "heap"
 
@@ -2015,9 +2130,9 @@ def first_run(F, ready, rows):
     return "\n".join(w) + "\n", {t: len(ps) for t, ps in groups}
 
 
-def main(native, out):
+def main(native, out, *pins):
     native = pathlib.Path(native).resolve(); sys.setrecursionlimit(5000)
-    S = Sources(native); G = Grammar(S); R = Registry(S); R.binary = set(G.prec)
+    S = Sources(native, [p.split("=", 1) for p in pins]); G = Grammar(S); R = Registry(S); R.binary = set(G.prec)
     here = pathlib.Path(__file__).resolve().parent
     root = native / "upstream/gobra-d2c5af5/src/test/resources/regressions"
     rows = json.loads((here / "blockers.json").read_text())["rows"]
@@ -2044,7 +2159,7 @@ def main(native, out):
     w += ["# Registry keys that the upstream files need", "",
           f"**Files without a known obstacle: {len(ready)}, before {len(was)}** (`{commit}`): {len(gained)} gained, {len(lost)} lost" + (": " + code(sorted(lost)) if lost else "") + ".", "", "Generated by `keys.py`; do not edit. **This is a prediction read from the sources, not a",
           "result.** Nothing was compiled or run. A file without a missing key has no known",
-          "obstacle; whether native then gives the right verdict is a different question.", "", "Read from each lane's own worktree: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
+          "obstacle; whether native then gives the right verdict is a different question.", "", "Read from the commits of the lanes: " + ", ".join(f"{l} `{h}`" for l, h in S.read.items()) + ".",
           "A file `raw_PREFIX_*.go` counts only in the worktree of the lane that owns the prefix.", "", "## Keys registered twice", ""]
     seen = collections.defaultdict(list)
     for what, lane, field, key, at in R.rows: seen[what, field, key].append((lane, at))
@@ -2068,7 +2183,7 @@ def main(native, out):
           "  proofs a conversion to an interface asks for, and whether the solver answers.",
           "- Imports are read as `raw_flow_packages.go` does, with the `-I` of the file only, as the survey runs it.",
           "  What an imported package lacks counts for the file.",
-          "- 56 files were compared with their rows by hand, see README.md."]
+          "- 86 files were compared with their rows by hand, see README.md."]
     w += ["", "## Files that need nothing more", "", "The first candidates for a verdict: **a prediction, not a result.**"]
     table(["expected", "files", "read by the parser", "typing complete", "nothing more needed", "of these new"],
           [[k, sum(e == k for e in want.values()), sum(want[p] == k for p in F), sum(want[p] == k for p in typed), sum(want[p] == k for p in ready), sum(want[p] == k and p not in agrees for p in ready)]
@@ -2095,7 +2210,8 @@ def main(native, out):
     w += ["## What refuses a file without a key", "", "Refusals written into the checker, the loader and the executor. No registration removes them."]
     ids, n = {}, C(g for p, f in F.items() for g in [*f.GT, *(f.GL if p in verify else [])])
     for g, _ in sorted(n.items(), key=lambda x: (-x[1], x[0])): ids[g] = f"r{len(ids) + 1}"
-    table(["id", "refusal", "lane", "files"], [[i, g, gate_owner(g), n[g]] for g, i in ids.items()])
+    alone = C(next(iter(x)) for x in ([*F[p].GT, *(F[p].GL if p in verify else [])] for p in F if not F[p].T and not (p in verify and F[p].L)) if len(set(x)) == 1)
+    table(["id", "refusal", "lane", "files", "only this"], [[i, g, gate_owner(g), n[g], alone[g] or ""] for g, i in ids.items()])
 
     w += ["## Order that completes most files", "", "Greedy over keys and refusals together: each step adds what completes most further files", "per item. It weighs every item the same, so it shows where files are, not effort."]
     def all_of(p): f = F[p]; return frozenset([("typing", k) for k in f.T] + [("refusal", g) for g in f.GT] + ([] if p not in verify else [("lowering", k) for k in f.L] + [("refusal", g) for g in f.GL]))
@@ -2129,5 +2245,5 @@ def main(native, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3: raise SystemExit(__doc__)
+    if len(sys.argv) < 3 or not all("=" in p for p in sys.argv[3:]): raise SystemExit(__doc__)
     main(*sys.argv[1:])

@@ -246,7 +246,7 @@ With all of frontend done (59 further files need nothing from this lane):
 file, and which files need nothing more. It is a prediction from the sources of all
 lanes, written by
 
-    python3 -I keys.py NATIVE KEYS.md
+    python3 -I keys.py NATIVE KEYS.md [LANE=COMMIT ..]
 
 It takes about ten seconds and also writes `FIRST_RUN.txt` beside its output, nothing
 else. The first line of `KEYS.md` compares with the version committed before. Run it again after a lane
@@ -262,6 +262,13 @@ whole array through a pointer, and I could not tell from the source whether that
 
 When the bodies came to be rewritten before lowering (`raw_flow_rewrite.go`), I
 compared 14 more files that use it: `examples/evaluation/example-2-2.gobra`, `features/maps/math-maps-simple1.gobra`, `examples/tutorial-examples/channels.gobra`, `issues/000157-4.gobra`, `features/loops/loops-continue-fail3.gobra`, `examples/tutorial-examples/permissions.gobra`, `issues/000030.gobra`, `examples/evaluation/spec_errors/example-2-1.gobra`, `examples/tutorial-examples/interfaces.gobra`, `features/no_semicolons/examples/tour/Tree.gobra`, `features/channels/multi-channel-simple1.gobra`, `issues/000033-4.gobra`, `issues/000155.gobra`, `issues/000038.gobra`. No mistake showed.
+
+For the version that reads imports, syntax errors and allocations I compared 30 more
+files that had become candidates, in two samples. The first showed two mistakes of one
+sort, corrected: a handler was registered but refuses the kind of its operand, as with
+`acc` of a slice and a quantifier over a struct. I then read the handlers for such
+refusals; those I found are in the table of refusals. The second showed none. Refusals
+that I did not find would make the count of candidates too high.
 
 `FIRST_RUN.txt` has the files without a known obstacle in the order to run them: type
 errors, files to verify that use no memory, verification failures, the rest. A line is
