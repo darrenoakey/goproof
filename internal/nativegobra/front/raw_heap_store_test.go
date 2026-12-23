@@ -255,6 +255,55 @@ func TestHeapStoreFieldAndPointerAreOneCell(t *testing.T) {
 	heapHolds(t, b, fieldFacts, b.Implies(b.Eq(p.t, HeapNilRef(b).t), b.Eq(val.Ref.t, HeapNilRef(b).t)))
 }
 
+// control-only-nil-has-nil-fields (PROOFS2 P31): only nil has nil fields.
+// With p != nil, &p.x != nil follows from the axioms alone: were field_0(p)
+// nil, p would be rev_0(nil), which is nil. The test also checks that the
+// fact is load-bearing: from the two facts Gobra's domain has, rev_0(field_0
+// (p)) == p and field_0(nil) == nil, the goal does NOT follow, since nothing
+// says what rev_0(nil) is.
+func TestHeapStoreOnlyNilHasNilFields(t *testing.T) {
+	b := logic.NewBuilder()
+	nilRef := HeapNilRef(b)
+	p := HeapRef{t: b.Const("p", heapRefSort())}
+	field, ff := HeapField(b, p, 0, logic.IntSort())
+	before := ff[:2] // the facts as they were before P31
+	notNilP := b.Not(b.Eq(p.t, nilRef.t))
+	goal := b.Not(b.Eq(field.Ref.t, nilRef.t))
+	// Without the nil case of the inverse, the goal is not proved.
+	heapRefuted(t, b, append([]*logic.Term{notNilP}, before...), goal)
+	// With it, it is; and so for a field of a field.
+	heapHolds(t, b, append([]*logic.Term{notNilP}, ff...), goal)
+	inner, fi := HeapField(b, HeapRef{t: field.Ref.t}, 1, logic.IntSort())
+	both := append(append([]*logic.Term{notNilP}, ff...), fi...)
+	heapHolds(t, b, both, b.Not(b.Eq(inner.Ref.t, nilRef.t)))
+	// The inverse applied to nil is nil, and to a non-nil field is non-nil.
+	heapHolds(t, b, ff, b.Eq(b.Apply(heapRevFunc(b, 0), nilRef.t), nilRef.t))
+	heapHolds(t, b, ff, b.Implies(b.Not(b.Eq(field.Ref.t, nilRef.t)), b.Not(b.Eq(b.Apply(heapRevFunc(b, 0), field.Ref.t), nilRef.t))))
+
+	// The same for arrays: first(nil) == nil and second(nil) == 0.
+	a := HeapRef{t: b.Const("a", heapRefSort())}
+	length := b.Int(2)
+	e0, ef0, err := HeapElement(b, a, b.Int(0), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e1, ef1, err := HeapElement(b, a, b.Int(1), length, logic.IntSort(), token.Position{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	notNilA := b.Not(b.Eq(a.t, nilRef.t))
+	all := []*logic.Term{notNilA, b.Eq(length, b.Int(2))}
+	all = append(all, ef0...)
+	all = append(all, ef1...)
+	heapHolds(t, b, all, b.Not(b.Eq(e0.Ref.t, nilRef.t)))
+	heapHolds(t, b, all, b.Not(b.Eq(e1.Ref.t, nilRef.t)))
+	heapHolds(t, b, ef0, b.Eq(b.Apply(heapFirstFunc(b), nilRef.t), nilRef.t))
+	heapHolds(t, b, ef0, b.Eq(b.Apply(heapSecondFunc(b), nilRef.t), b.Int(0)))
+	// The nil side, which was there before, still holds: an element of the
+	// nil array is nil.
+	heapHolds(t, b, ef0, b.Implies(b.Eq(a.t, nilRef.t), b.Eq(e0.Ref.t, nilRef.t)))
+}
+
 // control-two-fields-apart: the inverses do not make two fields differ.
 // They differ through held <= 1 while 1 is held at each: were field_0(p) ==
 // field_1(p), held there would be 2.
@@ -322,60 +371,25 @@ func TestHeapStoreNilArrayHasNilElements(t *testing.T) {
 	heapRefuted(t, b, ef, b.False())
 }
 
-// control-nil-fields-of-nil (PROOFS2.md P31). Before: nothing said that
-// only nil has nil fields, so for p != nil a `refute` of `&p.x != nil` was
-// proved, a false proof through refute. With rev_0(nil) == nil, `&p.x != nil`
-// holds for p != nil.
-func TestHeapStoreOnlyNilHasNilFields(t *testing.T) {
-	b := logic.NewBuilder()
-	p := HeapRef{t: b.Const("p", heapRefSort())}
-	nilRef := HeapNilRef(b).t
-	fx, ffx := HeapField(b, p, 0, logic.IntSort())
-	fy, ffy := HeapField(b, p, 1, logic.IntSort())
-	facts := append(append([]*logic.Term{}, ffx...), ffy...)
-	facts = append(facts, b.Not(b.Eq(p.t, nilRef)))
-	// p != nil: no field of p is nil, and the inverse of nil is nil.
-	heapHolds(t, b, facts, b.Not(b.Eq(fx.Ref.t, nilRef)))
-	heapHolds(t, b, facts, b.Not(b.Eq(fy.Ref.t, nilRef)))
-	heapHolds(t, b, facts, b.Eq(b.Apply(heapRevFunc(b, 0), nilRef), nilRef))
-	// Without p != nil nothing is said: p == nil has nil fields (Gobra).
-	nilFacts := append(append([]*logic.Term{}, ffx...), ffy...)
-	nilFacts = append(nilFacts, b.Eq(p.t, nilRef))
-	heapHolds(t, b, nilFacts, b.Eq(fx.Ref.t, nilRef))
-	// The facts are consistent: false does not follow from them.
-	heapRefuted(t, b, facts, b.False())
-}
-
-// control-nil-elements-of-nil-array (PROOFS2.md P31). first(nil) == nil and
-// second(nil) == 0 (Gobra ArraysImpl.scala:38). For p *[2]int that is not
-// nil, no `&p[i]` is nil: were it, p would be first(nil), the nil array.
-func TestHeapStoreOnlyNilArrayHasNilElements(t *testing.T) {
-	b := logic.NewBuilder()
-	p := HeapRef{t: b.Const("p", heapRefSort())}
-	nilRef := HeapNilRef(b).t
-	e0, fe0, err := HeapElement(b, p, b.Int(0), b.Int(2), logic.IntSort(), token.Position{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	e1, fe1, err := HeapElement(b, p, b.Int(1), b.Int(2), logic.IntSort(), token.Position{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	facts := append(append(append([]*logic.Term{}, fe0...), fe1...), b.Not(b.Eq(p.t, nilRef)))
-	// p != nil: neither element is nil.
-	heapHolds(t, b, facts, b.Not(b.Eq(e0.Ref.t, nilRef)))
-	heapHolds(t, b, facts, b.Not(b.Eq(e1.Ref.t, nilRef)))
-	// Gobra's own facts about nil.
-	heapHolds(t, b, facts, b.Eq(b.Apply(heapFirstFunc(b), nilRef), nilRef))
-	heapHolds(t, b, facts, b.Eq(b.Apply(heapSecondFunc(b), nilRef), b.Int(0)))
-	// The facts are consistent: false does not follow from them.
-	heapRefuted(t, b, facts, b.False())
-}
-
 func mustFraction(b *logic.Builder, n, d int64) HeapAmount {
 	a, err := HeapFraction(b, n, d, token.Position{})
 	if err != nil {
 		panic(err)
 	}
 	return a
+}
+
+// Two cells whose values have different sorts are never one cell, and their
+// values are not compared: an equation between sorts fails the builder, and
+// with it every query of the function.
+func TestHeapStoreFactsOfTwoSorts(t *testing.T) {
+	b := logic.NewBuilder()
+	x := heapTestCell(b, "x")
+	y := HeapLoc{Ref: HeapRef{t: b.Const("y", heapRefSort())}, Sort: logic.BoolSort()}
+	s, _, _ := HeapEmpty(b).Inhale(x, HeapFull(b), nil)
+	s, _, _ = s.Inhale(y, HeapFull(b), nil)
+	s.Facts(b)
+	if err := b.Err(); err != nil {
+		t.Fatal(err)
+	}
 }

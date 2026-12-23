@@ -1,0 +1,52 @@
+// heap lane control (not an upstream file), PROOFS2.md P31. Only nil has
+// nil fields. Gobra's nil struct has nil fields and rev_i(field_i(x)) == x
+// holds of it too (StructEncoding.scala shDfltFunc), so if &p.x were nil
+// then p would be rev_0(nil), which is nil. For an array the same follows
+// from arrayNil, of length 1 with nil elements (SharedArrayComponentImpl
+// .scala) and the axiom first(nil) == nil of ArraysImpl.scala. So a field or
+// an element of something that is not nil is not nil either, and it is not
+// only the variable declared with @ that gets this: here nothing is
+// inhaled at all. The asserts PROVE once HeapField gives rev_i(nil) == nil
+// and HeapElement gives first(nil) == nil and second(nil) == 0. Without
+// them native REFUTES each assert, and so proves the refute of it.
+package pkg
+
+type pair struct {
+	x, y int
+}
+
+type outer struct {
+	in  pair
+	one [2]int
+}
+
+requires p != nil
+func field(p *pair) {
+	assert &p.x != nil
+}
+
+requires p != nil
+func fieldOfField(p *outer) {
+	assert &p.in.y != nil
+}
+
+requires p != nil
+func element(p *[2]int) {
+	assert &p[0] != nil && &p[1] != nil
+}
+
+// The nil side, which was there before: a field and an element of nil are
+// nil. PROVED.
+requires p == nil
+func ofNil(p *pair, a *[2]int) {
+	assert &p.x == nil
+	assert &a[0] == nil
+}
+
+// The way back: rev_0(nil) is the nil struct, not some other struct whose
+// field is nil. PROVED.
+requires p != nil
+func inverse(p *pair) {
+	q := &p.x
+	assert q != nil
+}
