@@ -246,7 +246,7 @@ With all of frontend done (59 further files need nothing from this lane):
 file, and which files need nothing more. It is a prediction from the sources of all
 lanes, written by
 
-    python3 -I keys.py NATIVE KEYS.md [LANE=COMMIT ..]
+    python3 -I keys.py NATIVE KEYS.md [LANE=COMMIT .. | all=BRANCH]
 
 It takes about ten seconds and also writes `FIRST_RUN.txt` beside its output, nothing
 else. The first line of `KEYS.md` compares with the version committed before. Run it again after a lane
@@ -274,10 +274,13 @@ that I did not find would make the count of candidates too high.
 errors, files to verify that use no memory, verification failures, the rest. A line is
 the path, a tab, and the lane to ask first if the verdict is wrong: the one whose
 handlers take most of the nodes, on the annotated lines if they take any there. Lines
-with `#` are comments. `goproof-parity survey` cannot read a list yet, but a group can
-be run now, in the order of the corpus:
+with `#` are comments. Run it with
 
-    -match "^($(sed -n '/^# type errors/,/^# must verify/p' FIRST_RUN.txt | grep -v '^#' | cut -f1 | paste -sd'|' -))$"
+    goproof-parity survey -verifier BIN -upstream DIR -out DIR -files FIRST_RUN.txt
+
+`all=BRANCH` reads every lane's files from one branch, as they would be built; use it
+for a list that is to be run from that branch. The two files of
+`docs/parity-packages/divergences` are not candidates: native keeps a type error there.
 
 <details><summary>The files</summary>
 
