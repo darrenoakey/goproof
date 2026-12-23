@@ -150,7 +150,8 @@ it; alone they would not have held up the merge. No file of the corpus has a for
 
 ## Second reading: `a06b66b`
 
-Only this commit was read; again nothing was compiled or run.
+The lane's own commits in 08cb71b..a06b66b; again nothing was compiled or run. `60d5dd5` (reports of
+imported functions) was read and cleared by the inventory lane, not by me.
 
 - **W1 closed.** `u == nil` is the `type_error` at the `switch`. The loop over the cases runs with `good` unset, so
   the missing interface is not used. With a variable it is refused: undecided, not wrong.
@@ -161,4 +162,10 @@ Only this commit was read; again nothing was compiled or run.
   parentheses too. A nil in the case of a number is still the type error that comes first.
 - **Controls.** The lines and ids of the nine controls are right by count.
 
-**CLEARED at a06b66b**, for the changes in 08cb71b and a06b66b.
+- **`0d1256f` and `2c7e59a`** have no code: controls for deferred calls with a shared result, the order in
+  `SEMANTICS.md`, and request 12, which is P25 of review-2. The order is upstream's: a return assigns its operands,
+  the deferred calls run, and the results are read after them, since `resultAssignments` stands behind the
+  `MethodBodySeqn` (`D:711-722`). So a result whose permission a call took fails at its declaration. The
+  verdicts and lines of the eleven controls follow from that.
+
+**CLEARED at a06b66b**, for 08cb71b..a06b66b without `60d5dd5`.
