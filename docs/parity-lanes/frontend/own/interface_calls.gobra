@@ -1,0 +1,24 @@
+package interfacecalls
+
+type I interface {
+	m()
+}
+
+decreases
+func promises(i I) {
+	i.m() // wrong: m does not promise to end. Asked before whether i is nil.
+}
+
+decreases _
+func assumed(i I) {
+	i.m() // wrong: i may be nil
+}
+
+func nilReceiver(i I) {
+	i.m() // wrong: i may be nil
+}
+
+requires i != nil
+func fine(i I) {
+	i.m()
+}

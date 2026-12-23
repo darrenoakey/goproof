@@ -87,7 +87,7 @@ func checkOnly(name string, src []byte) (*feCheck, error) {
 
 // TestLegalFileHasNoTypeError: legal code must never get a type error.
 func TestLegalFileHasNoTypeError(t *testing.T) {
-	for _, name := range []string{"legal.gobra", "values.gobra", "hiding.gobra", "swapped_return.gobra"} {
+	for _, name := range []string{"legal.gobra", "values.gobra", "hiding.gobra", "swapped_return.gobra", "recursive_types_legal.gobra"} {
 		c, err := checkOnly(name, frontendDoc(t, "own", name))
 		if err != nil {
 			t.Fatalf("%s was refused: %v", name, err)
@@ -140,7 +140,7 @@ func TestLocalsGetNamesOfTheirOwn(t *testing.T) {
 
 // TestTypingErrors: the lines that say "error" have one, and no other.
 func TestTypingErrors(t *testing.T) {
-	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra"} {
+	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra", "recursive_types.gobra"} {
 		src := frontendDoc(t, "own", name)
 		var want []int
 		for i, line := range strings.Split(string(src), "\n") {
@@ -797,5 +797,131 @@ func TestComparableWithBlankFields(t *testing.T) {
 	}
 	if !feComparableType(blank(feInt, feInt)) {
 		t.Error("two integers are comparable")
+	}
+}
+
+// TestRecursiveTypesThatAreRefused: the type has no end, or Gobra says so where Go does
+// not, or Gobra itself does not end. No error may be reported, and no walk over the type
+// may start: a stack overflow ends the program (finding T59).
+func TestRecursiveTypesThatAreRefused(t *testing.T) {
+	const use = "\nfunc f(a, b S) (ok bool) {\n\tok = a == b\n}\n"
+	for name, src := range map[string]string{
+		"itself":                             "type S S\n",
+		"two names":                          "type S T\n\ntype T S\n",
+		"an array of itself":                 "type S [2]S\n",
+		"an array of arrays":                 "type S struct {\n\ta [2][2]S\n}\n",
+		"a name for an array":                "type S struct {\n\tx T\n}\n\ntype T [2]S\n",
+		"an array of structs":                "type S struct {\n\ta [2]struct {\n\t\tx S\n\t}\n}\n",
+		"a map key, before the end":          "type M map[S]int\n\ntype S struct {\n\ta [2][2]S\n}\n",
+		"embedded":                           "type S struct {\n\tT\n}\n\ntype T struct {\n\tS\n}\n",
+		"embedded pointer, legal Go":         "type S struct {\n\t*S\n}\n",
+		"through an embedded pointer":        "type S struct {\n\t*T\n}\n\ntype T struct {\n\tx S\n}\n",
+		"a key that Gobra compares for ever": "type S struct {\n\tx S\n}\n\ntype M map[S]int\n",
+		"a ghost struct":                     "ghost type S ghost struct {\n\tx S\n}\n",
+		"one is reported, one is not":        "type R struct {\n\tr R\n}\n\ntype S [2]S\n",
+	} {
+		for _, src := range []string{src, src + use} {
+			if c, err := checkOnly("r.gobra", []byte("package r\n\n"+src)); err == nil {
+				t.Errorf("%s: accepted, with the errors %v", name, c.err())
+			}
+		}
+	}
+}
+
+// TestClosureCallIsExecutable: f(5) as spec is a statement (Executability.scala:22), and
+// f implements spec is none (finding T60). The rules for both forms are replaced: a file
+// with such a call is still refused later, which would hide the answer.
+func TestClosureCallIsExecutable(t *testing.T) {
+	for _, key := range []string{"form:as", "form:implements"} {
+		old, had := feExprs[key]
+		defer func() {
+			if delete(feExprs, key); had {
+				feExprs[key] = old
+			}
+		}()
+		feExprs[key] = func(*feCheck, *feScope, ast.Expr) *feType { return feNoResult }
+	}
+	use := &feSpecUse{fn: ast.NewIdent("spec")}
+	call := &ast.CallExpr{Fun: ast.NewIdent("f"), Args: []ast.Expr{&ast.BasicLit{Kind: token.INT, Value: "5"}}}
+	for _, row := range []struct {
+		e    ast.Expr
+		fine bool
+	}{
+		{&feForm{Op: "as", Args: []ast.Expr{call}, Extra: use}, true},
+		{&ast.ParenExpr{X: &feForm{Op: "as", Args: []ast.Expr{call}, Extra: use}}, true},
+		{&feForm{Op: "implements", Args: []ast.Expr{ast.NewIdent("f")}, Extra: use}, false},
+	} {
+		c := &feCheck{f: &feFile{fset: token.NewFileSet(), specs: map[ast.Node]*feSpec{}}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{},
+			asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{}}
+		if c.statement(&feScope{}, &ast.ExprStmt{X: row.e}); c.refused != nil || (len(c.issues) == 0) != row.fine {
+			t.Errorf("%s: errors %v, refused %v", feOp(row.e), c.issues, c.refused)
+		}
+	}
+}
+
+// TestClosureCallStaysRefused: Gobra has a rule for ghost arguments of a closure call
+// (ghostAssignableToClosureCall) that is not modelled, also if the call is a statement.
+func TestClosureCallStaysRefused(t *testing.T) {
+	f, spec, five := ast.NewIdent("f"), ast.NewIdent("spec"), &ast.BasicLit{Kind: token.INT, Value: "5"}
+	call := &ast.CallExpr{Fun: f, Args: []ast.Expr{five}}
+	as := &feForm{Op: "as", Args: []ast.Expr{call}, Extra: &feSpecUse{fn: spec}}
+	c := &feCheck{f: &feFile{fset: token.NewFileSet(), specs: map[ast.Node]*feSpec{}}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, uses: map[*ast.Ident]*feEntity{},
+		types: map[ast.Expr]*feType{f: feInt, spec: feInt, five: feInt, call: feInt, as: feInt}}
+	s := &feSeparation{feCheck: c, done: map[ast.Node]bool{}, elses: map[*ast.IfStmt]bool{}}
+	if s.holds(as); c.refused == nil {
+		t.Error("a closure call went through ghost separation without its rule")
+	}
+}
+
+// TestConditionalWildcardIsRefused: only decreases _ without a condition, alone, asks
+// nothing of the calls. The others must not pass for it.
+func TestConditionalWildcardIsRefused(t *testing.T) {
+	for _, measure := range []string{"decreases _ if n > 0", "decreases n if n >= 0\ndecreases _ if n < 0", "decreases _ if n < 0\ndecreases n if n >= 0"} {
+		src := "package w\n\nfunc g() {\n}\n\n" + measure + "\nfunc f(n int) {\n\tg()\n}\n"
+		if _, _, err := sharedLines("w.gobra", []byte(src)); !errors.Is(err, errRefused) {
+			t.Errorf("%q: got %v, want a refusal", measure, err)
+		}
+	}
+}
+
+// TestOrderOfAnInterfaceCall: Viper asks whether the call ends, then whether the receiver
+// is nil, then for the requires of the method (finding X3).
+func TestOrderOfAnInterfaceCall(t *testing.T) {
+	const isNil = "the receiver is nil"
+	old := feLowerings.Through
+	defer func() { feLowerings.Through = old }()
+	feLowerings.Through = func(r *jumpRun, _ *ast.CallExpr, _ *feEntity, _, in jumpState) (jumpState, bool) {
+		return r.check(in, sliceRel("eq", sliceAtom("i"), sliceNum(1)), isNil, token.Position{})
+	}
+	bare := []feMeasure{{}}
+	for _, row := range []struct {
+		name           string
+		caller, callee []feMeasure
+		want           []string
+	}{
+		{"the method may not end", bare, nil, []string{gobraReason + "function_termination_error"}},
+		{"the method ends", bare, bare, []string{isNil, feCallReason}},
+		{"nothing is promised", nil, nil, []string{isNil, feCallReason}},
+		{"it is assumed", []feMeasure{{wildcard: true}}, nil, []string{isNil, feCallReason}},
+	} {
+		never := ast.NewIdent("false")
+		m := &feEntity{kind: "method", fn: &ast.FuncDecl{Name: ast.NewIdent("m"), Type: &ast.FuncType{}},
+			spec: &feSpec{measures: row.callee, clauses: []feClause{{kind: "requires", expr: never}}}}
+		caller := &ast.FuncDecl{Name: ast.NewIdent("f"), Type: &ast.FuncType{}, Body: &ast.BlockStmt{}}
+		i, sel := ast.NewIdent("i"), ast.NewIdent("m")
+		fun := &ast.SelectorExpr{X: i, Sel: sel}
+		c := &feCheck{f: &feFile{fset: token.NewFileSet(), specs: map[ast.Node]*feSpec{caller: {measures: row.caller}}},
+			uses: map[*ast.Ident]*feEntity{sel: m}, asType: map[ast.Expr]bool{}, types: map[ast.Expr]*feType{never: feBool}}
+		l := feLowered{c: c, fn: caller}
+		r := &jumpRun{jumpLane: &jumpLane{fset: c.f.fset}, lowering: l, deps: map[string]bool{}}
+		start := jumpState{ints: map[string]sliceInt{}, bools: map[string]sliceBool{}}
+		l.call(r, &ast.CallExpr{Fun: fun}, m, start, func(jumpState, []any) { t.Errorf("%s: the call went on", row.name) })
+		var got []string
+		for _, p := range r.points {
+			got = append(got, p.Reason)
+		}
+		if r.err != nil || !slices.Equal(got, row.want) {
+			t.Errorf("%s: asked %q (%v), want %q", row.name, got, r.err, row.want)
+		}
 	}
 }

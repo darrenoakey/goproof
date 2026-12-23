@@ -23,12 +23,13 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
 | P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
 | P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
-| P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | closed by a refusal in `6658018`, read; the proper fix is open |
+| P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | refused in `6658018`, read; the proper fix `72a23d5` was read by the first review, not here |
 | P16 | half withdrawn, see P17 | heap: the capacity of an empty slice literal | `82343b6`; `s != nil` was a true finding, `cap(s) == 0` was not |
 | P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | fixed in `7c1dd37`, read |
 | P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | fixed in `7c1dd37`, read |
 | P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`; the comparison is open, asked of the types lane |
 | P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | open, does not block |
+| P21 | crash, no verdict | collections, ADTs, abstraction: `collSort`, `thPlain` and `absComparableType` do not end for `type T seq[T]` | open, does not block |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -544,3 +545,46 @@ No axiom of Gobra excludes this, but no Go program can be in such a state. If `p
 It is not proved there. At `4cd9885` `heapAllocate` does say that the new reference is not nil, but `heapLeaves` then refuses a struct without fields and every array, so the run stops. The fact is without effect until something without cells is admitted. `7c1dd37` has it in the two right places only.
 
 **CLEARED at `7c1dd37`**, with what sections 7 and 9 say of the commits before it. It needs `lane/types` `9aaacab`.
+
+## 11. Front end, `e108cc1..9b903ac`: T59, T60, X4, X3
+
+Read: the differences of `raw_fe_check.go`, `raw_fe_ghost.go`, `raw_fe_walk.go`, `raw_fe_call.go`, all of `raw_fe_recursive.go`, and every function of the lanes' files that calls itself, or a function that leads back to it, on a type. That list was made by a script over the text, so a walk of another shape could be missing.
+Upstream: `TypeTyping.scala:108-123` and `:247-283`, `MethodCheck.scala:80-140`. Not read: the tests.
+
+### T59, recursive types
+
+- *Every circle is found.* `closes` runs after each declaration. While the others of a circle are unread their right side is nil, which ends the search, and the last one read finds the circle. An alias is read when it is first asked for, so a circle through one is closed by the declaration on it; a circle of aliases alone is refused in `aliased`.
+- *A type that looks complete.* The whole right side of one declaration becomes `feInvalid`; no struct loses a field. A circle has a struct on the way, and that one is reported or refused by `finite`, or it has none and is refused at once. Either ends in a type error or in no verdict, so nothing is proved from such a type.
+- *Errors on correct types.* An error needs both: the type contains itself by value, and Gobra's rule finds it. Pointers, slices, maps, functions, channels, interfaces and mathematical types end the search. If only one of the two holds, the file is refused. `feCircles` agrees with `isCyclic`: names by their text, arrays of a name, embedded pointers; done names are not searched again, which changes no answer.
+- *Z4,* `type T struct { *T }`: refused by the search with `embedded`. The checker goes on after a refusal, but its searches for promoted members (`tyChains`, `tyTwice`, `throughPointer`, `absEmbeds`) all remember where they were.
+- *Other packages* are checked before, and their declarations cannot refer back. A map with an endless key is refused.
+
+### P21. Types made of themselves through a mathematical type
+
+`feHolds` stops at `seq`, `set`, `mset`, `option` and `dict`, rightly for the size of a value. Three walks go on through them without remembering names: `collSort` (`raw_coll_lower.go:83`), `thPlain` (`raw_th_adt.go:339`) and `absComparableType` (`raw_abs_value.go:343`).
+
+    ghost type T seq[T]
+
+    ghost func f(ghost x T) { assert x == x }
+
+Making the parameter asks for the sort of `T`, and that overflows the stack, which Go cannot recover from. The program ends without a verdict, so nothing false is proved, but a survey in one process would end with it. What Gobra answers I did not find out; no upstream file has such a declaration. A struct with `seq` of itself is fine: `collSort` has no sort for a struct.
+*Fix:* `closes` refuses a declaration that comes back to itself through these five kinds without a struct or an ADT on the way.
+
+### T60, a closure call
+
+`stmt` now accepts `f(x) as spec{}` as a statement. The refusal in `holds` is reached on every path: `separate` visits every expression of the file, `once` skips the rule only if a child was not in order, and then either an error was reported or a node without a type was found, which the same walk refuses. Behind it nothing has a meaning for `form:as` in the lowering, `writes` does not know it, and the
+executor refuses the statement.
+
+### X4, `decreases _`
+
+- Silver asks nothing of a caller without a *tuple* (`MethodCheck.scala:84`, `:108`, `:138`), and a wildcard is none. The body is still checked against its contract, and in a cycle only as a whole, so the caller can prove nothing about results that it could not prove without a measure.
+- What it promises is assumed by Gobra too. A caller with a tuple that calls it is undecided here (`its.wildcard`).
+- `decreases _ if c` is refused by `clauses`, and an error for ghost and pure functions. Several measures are refused by the checker, with an error if one has no condition. `ends` asks for exactly one without a condition itself.
+- `ends` is about calls that are not pure. The rule for pure functions did not change.
+
+### X3, the order at an interface
+
+No measure is compared in the wrong state. With an interface `ends` stops if an implementation leads back to the caller; after that `reaches` starts at a method without a body and is false, so `smaller` is not called. If the goal is false the path ends, before `Through` has added its dependencies: that is right, since the call never runs in what is proved. Viper has the same
+order (`Seqn(Seq(assertion, mc))`).
+
+**CLEARED at `9b903ac`.**

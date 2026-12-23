@@ -1,0 +1,19 @@
+package wildcard
+
+func noMeasure() {
+}
+
+decreases _
+func assumed() {
+	noMeasure() // Gobra asks only a caller that has a tuple
+}
+
+decreases _
+func itself(n int) {
+	itself(n)
+}
+
+decreases
+func promises() {
+	noMeasure() // wrong: it does not promise to end
+}
