@@ -61,7 +61,7 @@ func init() {
 			// What the block assigns is not seen after it, but Viper forgets it at
 			// the head of a loop around it all the same.
 			"stmt:assert by contra": func(c *feCheck, st ast.Stmt) ([]string, bool) {
-				return feLowered{c}.writes(st.(*feStmt).Body[0])
+				return feLowered{c: c}.writes(st.(*feStmt).Body[0])
 			},
 		},
 	})

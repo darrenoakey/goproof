@@ -257,7 +257,7 @@ func collLit(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		}
 		// A set or a multiset: areNoElementsKeyed, then the elements.
 		for _, item := range l.Elts {
-			if kv, ok := item.(*ast.KeyValueExpr); ok {
+			if _, ok := item.(*ast.KeyValueExpr); ok {
 				c.report(l.Pos(), "%s literals cannot have keys", kind)
 				return feInvalid
 			}

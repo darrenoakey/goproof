@@ -154,7 +154,7 @@ func (r *jumpRun) collIntTerm(v any, at token.Pos) *logic.Term {
 			return x.t
 		}
 	}
-	r.stop(unsupported(at, "an integer was expected"))
+	r.stop(unsupported(r.at(at), "an integer was expected"))
 	return nil
 }
 
@@ -913,7 +913,7 @@ func (r *jumpRun) collDefault(elem *logic.Sort, at token.Pos) *logic.Term {
 	case logic.KindOption:
 		return b.None(elem.Elem())
 	}
-	r.stop(unsupported(at, "an element type with no default value that is modelled"))
+	r.stop(unsupported(r.at(at), "an element type with no default value that is modelled"))
 	return nil
 }
 

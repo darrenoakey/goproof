@@ -30,9 +30,11 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`; the comparison is open, asked of the types lane |
 | P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | open, does not block |
 | P21 | crash, no verdict | collections, ADTs, abstraction: `collSort`, `thPlain` and `absComparableType` do not end for `type T seq[T]` | open, does not block |
-| P22 | **proved where Gobra reports an error**, and wrong refutations | design of quantified permission: an index that `inv` does not find is not given up | open, in the design |
-| P23 | **false proof** if the code follows the text | design of quantified permission: names made while the body is read stay with the index constant | open, in the design |
-| P24 | low, not said | design of quantified permission: bodies of predicates, `assume`, what is known after a goal | open, in the design |
+| P22 | **proved where Gobra reports an error**, and wrong refutations | design of quantified permission: an index that `inv` does not find is not given up | corrected in the design at `4210771`, read; no code yet |
+| P23 | **false proof** if the code follows the text | design of quantified permission: names made while the body is read stay with the index constant | corrected in the design at `4210771`, read; no code yet |
+| P24 | low, not said | design of quantified permission: bodies of predicates, `assume`, what is known after a goal | corrected in the design at `4210771`, read; no code yet |
+| P25 | **proved where Gobra reports an error** | heap `share`: a `return` inside a loop writes the shared result with the frame of the loop | open |
+| P26 | wrong type error | heap `share`: `x[:]` of a shared name in a contract | open, does not block |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -659,3 +661,57 @@ Then `b[i] == 1` is one unknown for all cells, and holding one cell gives all. `
 Whether Silicon asks for injectivity only where the amount is positive; the order of the three goals of an exhale, so which error comes first; whether a gained wildcard is one amount for all cells; when it uses the bound of 1; and what it does with triggers that never match.
 
 **BLOCKED by P22 and P23**, for the design. Both are changes of the text, and nothing else in it has to change.
+
+## 13. Heap, `share`, `8adcb2b..403dc9c`
+
+Read: `raw_heap_share.go`, the differences of `raw_heap_lower.go` and `raw_jump_exec.go`, `lowerFunction`, `check`, `heapCheck`, `heapVariable`, `function`, `short`, and the controls and references. Upstream: `Desugar.scala:624-722`, `ControlEncoding.scala:25-50`. Not read: the tests, and `methodD`, which should do for a receiver what `:674-725` does for parameters.
+
+### P25. A return inside a loop
+
+Gobra makes `r' := 5; goto returnLabel` of the return, where it stands (`:628-645`). Inside a loop only the invariants' permissions are held there. `jumpRun.give` runs in `done`, and by then `out.returns` has given the frame of every loop back (`raw_jump_exec.go:770`).
+
+    ensures r == 5
+    func f() (r int) {
+        share r
+        for {
+            return 5      // Gobra: assignment_error:permission_error; native proves f
+        }
+    }
+
+*Fix:* call `give` where the operands are evaluated, in the `ReturnStmt` of the executor (`:540`) and in `convertStatement`, with the state of that place, and hand no operands on. `leave` stays in `done`. The deferred call then needs no change of its own: `back` gets no operands, and the calls run on the memory that the return has
+written. Control to add: the program above, and the same with `invariant acc(&r)`, which is PROVED.
+
+### P26. A slice in a contract
+
+The contract is typed before `share` is seen, so `ensures x[:] != nil` for a shared array `x` is reported as "not addressable". Gobra's checker goes by the name and accepts it; what its translation then does I did not find out. `heapShareContract` refuses `&` and method calls, not slices, and does not look at measures. *Fix:* `check` the operand of every `SliceExpr` too, and go
+through the measures.
+
+### Checked and right
+
+- *Silent ends.* `heapCheck` gives false only if `check` does, and `check` only after a recorded goal that is false or after `r.stop`. The other falses of `give`, `leave`, `heapStoreCells`, `heapSplit` and `heapVariable` come after an error. `heapReadResults` ends a path only at a recorded goal that is false.
+  A read whose goal is open goes on without knowing it, so a second error at `ensures` can join the first: as with every read, but Gobra reports one.
+- *Several results.* They are written in order. An operand after a shared result has to be a literal or a name that is no shared result, so nothing can read what was just written; one that names an unshared result assigned before is refused as before. Operands before the first shared one are read first in both.
+- *The copy's permission* is not leaked and not seen: `&x` in a contract is refused, and the name there means the parameter. If the function returns `&x`, `ensures acc(p)` is proved, in Gobra too, and that takes the permission.
+- *Contracts.* `requires`, `ensures`, `old` in them and measures mean the values that were passed. `old(x)` in the body reads the copy in the entry store, where nothing is held, and fails as in Gobra.
+- *Loops otherwise.* The copy needs its permission in the invariants. The reference stays the same at the head, `heapShared` stays `heapShared`.
+- *Outlines* have a run of their own without `give` and `leave`, cannot contain a return, and refuse any use of a shared name. Closures are refused, and `share` must be the first statement.
+- *Defer.* A return with operands is refused through `heapReadResults`, on every path that reaches the end. One without operands is right.
+- *Recursion.* The measure is read from the parameters at entry, and a call puts the names of the callee in a state of its own.
+- *`x := 5` on a shared result* is not refused, unlike what `REQUESTS.md` says: the rewriting makes `x = 5` of it, since the name is declared already, and that writes the copy. This is Gobra's meaning.
+- *Arrays* returned from anything but a literal are refused; the others are new memory or values.
+
+**BLOCKED at `403dc9c` by P25.**
+
+## 14. The corrected design of quantified permission, `f68c380..4210771`
+
+Read: the changed section of `RESOURCES.md` and the three new controls. There is no code yet, so this clears the rules and not their implementation.
+
+- *P22.* Each chunk has a new `inv_n` for each index, known on the path as `forall i :: c(i) && 0 < p(i) ==> inv_n(ref(i)) = i`. At an inhale this is the injectivity that Gobra assumes. At an exhale it follows the goal of injectivity, so some function satisfies it. The test `c(k) && ref(k) = x` stays, so a wrong `k` gives nothing.
+  An instance that the solver misses leaves `inv_n` free: then something is not proved, but nothing false is. `rev_n` for an index that is itself a reference is exact without bounds.
+- *P23.* All four terms are closed with `thExpand`, and refused if a constant names nothing. Facts go through `thCloseFacts`.
+- *P24.* Quantified parts of predicate bodies and of `assume` are refused, the closed form of a goal joins the path after the goal, and a chunk is instantiated by itself with all its indices.
+- *Controls.* `outside-given`, `outside-held` and `named-value` expect what the sources say. What is not confirmed is named in the text.
+
+For the code, two reminders that are no findings: an inhale has to record `c ==> 0 <= p` for arbitrary indices before the facts of the store and `inv_n` are assumed, which the text says only for giving up; and the fact about `inv_n` must stay on the path wherever its chunk goes, also into the frame of a loop.
+
+**CLEARED at `4210771`**, for the design. `3011643` (T71), which follows it, was not read.

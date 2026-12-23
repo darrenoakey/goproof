@@ -358,7 +358,6 @@ func (c *pkgCheck) function(q *pkgFunc) {
 	if q.outside != "" {
 		return // its signature is not of the fragment: nothing more can be said of it
 	}
-	lane := q.file.lane
 	entry := q.entryKinds()
 	for _, k := range q.spec {
 		scope := q.kinds
