@@ -8,6 +8,8 @@ From reading only: nothing was compiled or run, so each program below is a predi
 |---|---|---|---|
 | V1 | low: the right error on the wrong line | types, `raw_ty_suchthat.go:54-58` | open |
 | V2 | low: a wrong error id, not of the reviewed commit | collections, `raw_coll_convert.go:48` | open |
+| V3 | low: a correct file is refused | abstraction and types, `tyFromInside` without depths | open |
+| V4 | medium: a type error for legal Go and Gobra, older than the reviewed commit | front end, `raw_fe_walk.go`, `method` | open |
 
 ## 1. lane/types, `f722503..8901de2`: `var x T :| P`
 
@@ -75,3 +77,101 @@ Inside `:|` the wrong prefix also makes it a missing witness. With
 
 **CLEARED at `8901de2`.** V1 can only give a wrong line, for a P of several lines; it should be fixed in
 the next commit of the lane.
+
+## 2. lane/abstraction, `433aa3e..69c7cb6`: `raw_abs_interface.go`
+
+Read: the change of that file and its uses (`missing`, `absPairsOf`, `absLast`, `absUndefined`,
+`absProofMethod`), `raw_abs_member_test.go`, `controls/embedded-next-to-interface.gobra`; and what it calls:
+`method`, `tyMember`, `tyChains`, `tyFromInside`, `tyGhostReceiver`, `absPredicateOf`, `absEmbeds`. Not read: the rest
+of the range, which belongs to T61.
+
+Upstream's set for an implementation is `nonAddressableMethodSet` (`U:frontend/info/implementation/resolution/MemberResolution.scala:272-280`):
+the methods that `T` declares for `T`, or for `T` and `*T` if the type is `*T`, at depth 0, and what embedded
+fields promote, with any receiver but `gpointer`, at the depth of the field. Of two depths the smaller wins
+(`AdvancedMemberSet.scala`, `union`); an interface inside an interface counts as one more (`promoteItf`).
+
+| Shape | Upstream | Here |
+|---|---|---|
+| own method with a receiver that is in the set | own | own |
+| own method for `*T`, type `T`, nothing promoted | none | none |
+| own method for `*T` or `gpointer[T]`, something promoted behind it | the promoted one; Go has none for `T` | stops, `absNotOwn` |
+| promoted method, no interface or predicate of that name inside | the shallowest | the same, `tyChains` |
+| `struct{ B; I }`, `I` as deep as the method or less deep | `I`'s, or an error for two | stops |
+| the same, `I` deeper | the promoted method | stops: V3 |
+| a promoted method whose receiver is `gpointer` | not promoted; a deeper one counts | the same, `tyMember` |
+| two methods at one depth | an error at the struct (`TypeTyping.scala:119`) | the same, `tyStructMembers` |
+| a predicate of that name inside | it takes part in the same order | stops |
+| a struct type without a name | the promoted one | none, so a type error: V4 |
+
+I found no shape in which the wrong method is taken. `tyFromInside` asks for the name at any depth, so nothing with
+a method and an interface member of one name comes through. A stop is a panic with `feStop`, and every caller is
+below a place that recovers it: `guarded`, `feCheckFile`, `flowLoad`.
+
+### V3. A deeper interface stops a file whose method is clear
+
+```gobra
+package p
+
+type I interface {
+	m() (r int)
+}
+
+type B struct{}
+
+func (b B) m() (r int) {
+	return 1
+}
+
+type C struct{ I }
+
+type T struct {
+	B
+	C
+}
+
+func call(i I) (r int) {
+	r = i.m()
+	return r
+}
+
+func main() {
+	var t T
+	x := call(t)
+}
+```
+
+`m` of `B` is at depth 1 and that of `I` at depth 2, so Go and Gobra take `B`'s. Native stops, in `absMemberOf`
+and before it in `tyResolve`; `tySelect` does the same for `t.m()`. It was undecided before this commit too. All
+three can ask instead whether the chain of `tyFromInside` is as short as the path of the method or shorter:
+the depth of an interface member is at least the length of that chain, so a strictly shorter path is safe.
+
+### V4. A struct type without a name has no promoted methods
+
+```gobra
+package p
+
+type I interface {
+	m() (r int)
+}
+
+type B struct{}
+
+func (b B) m() (r int) {
+	return 1
+}
+
+func main() {
+	var i I = struct{ B }{B{}}
+}
+```
+
+Go and Gobra accept it: `pastPromotions` starts at a `StructT` as well as at a declared type. `method` returns
+nothing unless the type has a name, before it asks `tyMember`. `absEmbeds` looks for interfaces and predicates
+only, so `absMemberOf` gives nil, and `missing` says that the type does not implement `I`: a type error for a legal
+file, which CONTRACT.md forbids. `x.m()` for an `x` of that type is an unknown identifier in the same way.
+Both are so at `433aa3e` and on `native-parity-next`. No upstream file has the shape that I searched for, a literal or
+variable of an unnamed struct with one embedded field. Fix, in `method`: skip only the look-up in `c.methods` if the
+type has no name, and ask the `Member` hooks all the same; `tyStep` reads a struct without a name already.
+
+**CLEARED at `69c7cb6`**, for `raw_abs_interface.go` and its tests. V3 is only undecided, V4 is older and not made
+worse. `raw_abs_typing_test.go` uses `absSameTree`, which this commit does not have, so it has to come with T61.
