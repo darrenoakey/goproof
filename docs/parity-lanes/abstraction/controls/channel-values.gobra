@@ -1,0 +1,91 @@
+package controls
+
+pred owns(c chan int, x *int) {
+	acc(x)
+}
+
+func theZeroValue() {
+	var c chan int
+	var s chan<- int
+	assert c == nil && s == nil && c == s
+}
+
+func aParameter(c chan int) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert c == nil
+}
+
+func notNilEither(c chan int) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert c != nil
+}
+
+func twoParameters(c chan int, d chan int) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert c == d
+}
+
+func aOneWayViewIsTheSame(c chan int) {
+	var s chan<- int = c
+	assert s == c
+}
+
+func aLoopForgetsIt(c chan int, d chan int, n int) {
+	var e chan int = c
+	invariant true
+	for i := 0; i < n; i++ {
+		e = d
+	}
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert e == c
+}
+
+requires c.SendChannel()
+func sends(c chan<- int) {
+}
+
+requires c.SendChannel()
+func onlyOnce(c chan int) {
+	sends(c)
+	//:: ExpectedOutput(precondition_error:permission_error)
+	sends(c)
+}
+
+requires c.SendChannel() && c == d
+func throughAnotherName(c chan int, d chan int) {
+	sends(d)
+}
+
+requires c.SendChannel()
+func notTheOtherPredicate(c chan int) {
+	assert acc(c.SendChannel(), 1/2)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert c.RecvChannel()
+}
+
+requires c.SendChannel()
+func notOfAnotherChannel(c chan int, d chan int) {
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert d.SendChannel()
+}
+
+requires c.SendChannel()
+func notOfAnotherElement(c chan int, d chan bool) {
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert d.SendChannel()
+}
+
+requires c.SendChannel()
+func givenToAGoroutine(c chan int) {
+	go sends(c)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert c.SendChannel()
+}
+
+requires acc(x)
+func anArgumentOfAPredicate(c chan int, d chan int, x *int) {
+	fold owns(c, x)
+	assert owns(c, x)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert owns(d, x)
+}

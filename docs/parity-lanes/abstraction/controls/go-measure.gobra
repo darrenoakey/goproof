@@ -1,0 +1,12 @@
+package controls
+
+// Nothing leads back to ends here, so no measure is asked for.
+
+func forever() {
+	forever()
+}
+
+decreases
+func ends() {
+	go forever()
+}

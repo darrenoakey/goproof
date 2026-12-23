@@ -38,6 +38,9 @@ func init() {
 		// asks for it when the type declares none of that name itself
 		// (raw_fe_walk.go method). It is the same walk as a promoted field.
 		Member: tyMember,
+		// Members from embedded interfaces, embedded predicates, and methods of ghost
+		// pointers, which the core does not know.
+		Select: tySelect,
 		// Checks that need every type of the file, in signatures and in bodies
 		// as well as in members: a duplicate member of a struct, and the key of
 		// a map. Bodies runs after every function is typed; Resolve ran before,
@@ -207,7 +210,7 @@ func tyTwice(c *feCheck, t *feType, seen map[*feType]bool) (fields, methods *tyS
 		if inner != nil && inner.Kind == "named" {
 			// receiverSet: the methods and the predicates of the type
 			// (MemberResolution.scala:199-200, review T52).
-			own.init(slices.Concat(slices.Collect(maps.Keys(c.methods[inner.Decl])), slices.Collect(maps.Keys(absTypes(c).preds[inner.Decl]))))
+			own.init(slices.Concat(tyPromotable(c, inner.Decl), slices.Collect(maps.Keys(absTypes(c).preds[inner.Decl]))))
 		}
 		// An interface has its own members and those it embeds, unless it is behind a
 		// pointer (:252-257). What it has twice stays so.
@@ -279,6 +282,127 @@ func tyResolve(c *feCheck) {
 			tyStructMembers(c, x, t)
 		}
 	}
+	// A method of gpointer[T] is in the method set of neither T nor *T, so neither has
+	// it for an interface. The lane of interfaces takes it for one of T (REQUESTS 16).
+	for _, n := range absTypes(c).needs {
+		t := feSingle(n.typ)
+		if t != nil && feIsPointer(t) {
+			t = t.Elem
+		}
+		if t == nil || t.Kind != "named" {
+			continue
+		}
+		for name, m := range c.methods[t.Decl] {
+			if tyGhostReceiver(m) && n.itf.member(name) != nil {
+				c.refuse(m.id.Pos(), "a method of a ghost pointer with the name of one that an interface asks for")
+			}
+		}
+		// c.method does not see members of embedded interfaces. Where one may be
+		// shallower than the method it finds, the proof could be about the wrong one
+		// (REQUESTS 18).
+		members, _ := n.itf.all()
+		for name := range members {
+			if m, path := c.method(t, name); m != nil && len(path) != 0 && tyFromInside(c, t, name) {
+				c.refuse(m.id.Pos(), "a promoted method %s next to one of an embedded interface", name)
+			}
+		}
+	}
+}
+
+// tyGhostReceiver reports whether the receiver of a method is a ghost pointer.
+func tyGhostReceiver(m *feEntity) bool {
+	if m.fn == nil || m.fn.Recv == nil || len(m.fn.Recv.List) == 0 {
+		return false
+	}
+	f, ok := feUnparen(m.fn.Recv.List[0].Type).(*feForm)
+	return ok && f.Op == "gpointer"
+}
+
+// tyPromotable is the names of the methods that a struct with the type d embedded has
+// from it: those of d and *d. Those of gpointer[d] are left out on purpose, since nothing
+// says that the struct is in ghost memory (pastPromotionsMethodSuffix,
+// MemberResolution.scala:264-271).
+func tyPromotable(c *feCheck, d *feDecl) (out []string) {
+	for name, m := range c.methods[d] {
+		if !tyGhostReceiver(m) {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+// tyFromInside reports whether t, or what it points to, has a member of this name from an
+// embedded interface, or a predicate of this name from any embedded type
+// (MemberResolution.scala:199-200, 252-254, 266; review T63). Nothing here says yet what
+// such a member is, so the caller refuses it. The answer is yes too for an interface
+// whose members are not known.
+func tyFromInside(c *feCheck, t *feType, name string) bool {
+	return len(tyChains(t, func(e feFieldType) bool {
+		in := feSingle(e.Type)
+		if in == nil || feBad(in) {
+			return false
+		}
+		if u := feUnder(in); u.Kind == "interface" {
+			itf, ok := u.Itf.(*absInterface)
+			return !ok || itf.cyclic(nil) || itf.member(name) != nil
+		}
+		return absPredicateOf(c, in, name) != nil
+	})) != 0
+}
+
+// tySelect is the Select hook. It has two parts.
+//
+// A member that tyFromInside finds is refused unless t itself has a method of that name.
+// This comes before the core looks for a promoted method or a field: upstream takes the
+// shallowest method or predicate, and a field only if there is none at any depth
+// (MemberResolution.scala:346-372).
+//
+// Of x.m, where x is a ghost pointer or m has one as its receiver, the core knows *T and T
+// as receivers, and would take a gpointer[T] for a T. The sets are nonAddressableMethodSet
+// and addressableMethodSet (MemberResolution.scala:273-292):
+//
+//   - gpointer[T] has the methods of gpointer[T] and of T, and not those of *T;
+//   - T and *T do not have those of gpointer[T].
+//
+// It gives nil for every other selection.
+func tySelect(c *feCheck, sc *feScope, x *ast.SelectorExpr, base *feType) *feType {
+	t, name := feSingle(base), x.Sel.Name // t is nil if x.X is a type
+	if t == nil || feBad(t) {
+		return nil
+	}
+	m, path := c.method(t, name)
+	own := m != nil && len(path) == 0 && m.fn != nil && m.fn.Recv != nil
+	ghost := t.Kind == "gpointer"
+	wants, actual := false, false
+	if own {
+		wants = tyGhostReceiver(m)
+		_, actual = feUnparen(m.fn.Recv.List[0].Type).(*ast.StarExpr)
+	}
+	in := own && !(ghost && actual) && !(!ghost && wants) // whether the set of t has m
+	switch {
+	case !in && tyFromInside(c, t, name):
+		c.refuse(x.Pos(), "a member %s of an embedded interface, or an embedded predicate", name)
+		return feUnknown
+	case !own:
+		return nil // no method, or a promoted one: tyMember leaves the others out
+	case in && ghost && wants:
+		c.uses[x.Sel] = m
+		return c.signature(m)
+	case in:
+		return nil
+	}
+	// Not in the set. Something promoted with this name would be found instead.
+	named := t
+	if feIsPointer(t) {
+		named = t.Elem
+	}
+	_, field := tyLookup(t, name)
+	if other, _ := tyMember(c, named, name); other != nil || field {
+		c.refuse(x.Pos(), "a promoted member with the name of a method for another kind of pointer")
+		return feUnknown
+	}
+	c.report(x.Sel.Pos(), "got unknown identifier %s", name)
+	return feInvalid
 }
 
 // tyMapKey is the part of TypeTyping.scala:57-60 that reads the key's type:
@@ -359,8 +483,12 @@ func tySelection(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	// are refused, with the core's own message (raw_fe_walk.go:576-578); every
 	// other kind has no members at all, and the selector's name is an
 	// UnknownEntity, which wellDefID reports at the name (IdTyping.scala:23).
-	switch c.kindOf(base) {
-	case "adt", "domain", "interface", "chan", "pred", "import", "gpointer":
+	kind := c.kindOf(base)
+	if kind == "gpointer" { // what it points to may have built-in members
+		kind = feUnder(feUnder(feSingle(base)).Elem).Kind
+	}
+	switch kind {
+	case "adt", "domain", "interface", "chan", "pred", "import":
 		c.refuse(x.Pos(), "a member of %s", base)
 		return feUnknown
 	}
@@ -466,10 +594,8 @@ func tyHasField(name string) func(e feFieldType) bool {
 // returned, as AdvancedMemberSet.lookup does.
 func tyLookup(t *feType, name string) (feFieldType, bool) {
 	if u := tyStep(t); u != nil {
-		for _, f := range u.Fields {
-			if f.Name == name {
-				return f, true // depth 0 shadows everything
-			}
+		if f, own := tyOwnMember(u, name); own {
+			return f, true // depth 0 shadows everything
 		}
 	}
 	chains := tyChains(t, tyHasField(name))
@@ -477,13 +603,19 @@ func tyLookup(t *feType, name string) (feFieldType, bool) {
 		return feFieldType{}, false
 	}
 	last := chains[len(chains)-1] // as in tyMember
-	u := tyStep(last[len(last)-1].Type)
+	return tyOwnMember(tyStep(last[len(last)-1].Type), name)
+}
+
+// tyOwnMember is the member of that name of the struct itself. If it has two, which is an
+// error at the struct, the later one counts, and an embedded one before a field
+// (MemberResolution.scala:56, AdvancedMemberSet.scala:112; review T57).
+func tyOwnMember(u *feType, name string) (out feFieldType, found bool) {
 	for _, f := range u.Fields {
-		if f.Name == name {
-			return f, true
+		if f.Name == name && (!found || f.Embedded || !out.Embedded) {
+			out, found = f, true
 		}
 	}
-	return feFieldType{}, false
+	return out, found
 }
 
 // tyMember is the Member hook: a method that the named type t, given without a
@@ -517,7 +649,10 @@ func tyMember(c *feCheck, t *feType, name string) (*feEntity, []string) {
 		if inner == nil || inner.Kind != "named" {
 			return nil
 		}
-		return c.methods[inner.Decl][name]
+		if m := c.methods[inner.Decl][name]; m != nil && !tyGhostReceiver(m) {
+			return m
+		}
+		return nil // one with a ghost pointer as receiver is not promoted (:264-271)
 	}
 	chains := tyChains(t, func(e feFieldType) bool { return method(e) != nil })
 	if len(chains) == 0 {

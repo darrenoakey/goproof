@@ -165,6 +165,54 @@
         "controls.initWithoutTheChannel"
       ],
       "sha256": "7a8539fe0c50b4aca73c9d58cee6e358755448189b624c7ff467c150d14de4ed"
+    },
+    {
+      "path": "controls/go.gobra",
+      "expectation": "derived from GO.md; not confirmed by Gobra",
+      "sha256": "3bc1dd4871f5010ef1ac876a6827b01f72fc686dae83a52d19727389dc525b36"
+    },
+    {
+      "path": "controls/go-measure.gobra",
+      "expectation": "derived from GO.md; not confirmed by Gobra",
+      "sha256": "dd926d3c0f0401e58cf8d2eed24718fb144f2fd2aad9dd1b204d86fa460bbef2"
+    },
+    {
+      "path": "controls/go-types.gobra",
+      "expectation": "derived from GO.md; not confirmed by Gobra",
+      "sha256": "dbefa1bb76920be68fdd1d17c320e04dd64c7829dc690ab567210c6404d832eb"
+    },
+    {
+      "path": "controls/type-values.gobra",
+      "expectation": "derived from GO.md; not confirmed by Gobra",
+      "sha256": "f60753059bcfeaad7a5246fb270c727bd3e2fcb804fc0c304b1747aadd2ccdab"
+    },
+    {
+      "path": "controls/channel-values.gobra",
+      "expectation": "derived from GO.md; not confirmed by Gobra",
+      "sha256": "495a492ce41f80ba16a54b75d0e8136b66b0c74c86e6fd84cd40c69cacdafda4"
+    },
+    {
+      "path": "controls/one-way-type.gobra",
+      "expectation": "must not be proved: Gobra and Go differ",
+      "not_proved": [
+        "controls.different",
+        "controls.equal"
+      ],
+      "sha256": "aae2a6572de0baa65a04d88d35351b381e6026dedd4f700640d4dc038663a86f"
+    },
+    {
+      "path": "controls/go-argument.gobra",
+      "expectation": "must not be refuted, and the last one not proved (review finding X1)",
+      "not_refuted": [
+        "controls.anUnusedArgument",
+        "controls.anArgumentBehindACondition",
+        "controls.anUnusedAssertion",
+        "controls.anUnusedComparison"
+      ],
+      "not_proved": [
+        "controls.aUsedArgument"
+      ],
+      "sha256": "a7ae2f17daef84c50b140f683cbe7d62a010ae4bf8efd99f1c845c0fd6324166"
     }
   ],
   "typing": [
@@ -1480,6 +1528,87 @@
       "sha256": "4ad3cd6e9b32031db4799864d711f8442a0437e491d22505b5da5aae4253f9c8",
       "upstream_path": "src/test/resources/regressions/features/interfaces/embeddedInterfaces4.gobra",
       "step": "calls",
+      "expected": "verified",
+      "sites": []
+    }
+  ],
+  "go": [
+    {
+      "path": "go/go_routines-go-routines1.gobra",
+      "sha256": "e5e5eb9fd7869392b7cd0061ad8e7545c3a340867e6c44fa584f9dbaaf6b495c",
+      "upstream_path": "src/test/resources/regressions/features/go_routines/go-routines1.gobra",
+      "step": "go",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 59,
+          "error": "assert_error:permission_error"
+        },
+        {
+          "line": 71,
+          "error": "assert_error:permission_error"
+        },
+        {
+          "line": 83,
+          "error": "precondition_error:go_call_precondition_error"
+        }
+      ]
+    },
+    {
+      "path": "go/go_routines-go-routines-closures1.gobra",
+      "sha256": "a9247826fa75cb4c4f691bb0f0e608fbaec7cd941c494df94fc69828f2be27ac",
+      "upstream_path": "src/test/resources/regressions/features/go_routines/go-routines-closures1.gobra",
+      "step": "go",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "go/go_routines-go-routines-closures-fail1.gobra",
+      "sha256": "5315a001d2d5c98e4d7fe334b57325e9a9bab2ade86621e45d6b9c6fb2586a09",
+      "upstream_path": "src/test/resources/regressions/features/go_routines/go-routines-closures-fail1.gobra",
+      "step": "go",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 15,
+          "error": "precondition_error:go_call_precondition_error"
+        }
+      ]
+    },
+    {
+      "path": "go/examples-tutorial-examples-concurrency.gobra",
+      "sha256": "8625f11daef02a14d7be5099972272f8d6df78651604146461eb134cde604849",
+      "upstream_path": "src/test/resources/regressions/examples/tutorial-examples/concurrency.gobra",
+      "step": "go",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "go/channels-channel-simple1.gobra",
+      "sha256": "60cfc6a918a5fc1e1094fd8ac3a5e55a144b12048c27220bab0d0da375fd06a3",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-simple1.gobra",
+      "step": "channels",
+      "expected": "verification-failure",
+      "sites": [
+        {
+          "line": 14,
+          "error": "assert_error:assertion_error"
+        }
+      ]
+    },
+    {
+      "path": "go/channels-channel-simple2.gobra",
+      "sha256": "6cc9056729373fd61481684dcfee6bcbb715e284351b58c82643f798a433e9cd",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-simple2.gobra",
+      "step": "channels",
+      "expected": "verified",
+      "sites": []
+    },
+    {
+      "path": "go/channels-channel-simple3.gobra",
+      "sha256": "f131a8ab4a667ef1f0c20352d93e02516f8e4e8e4ad52c327e2f89b89a5836ee",
+      "upstream_path": "src/test/resources/regressions/features/channels/channel-simple3.gobra",
+      "step": "channels",
       "expected": "verified",
       "sites": []
     }

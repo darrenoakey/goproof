@@ -175,8 +175,11 @@ func absHead(t *feType) (head string, parts []*feType, ok bool) {
 		return t.Kind, nil, true
 	case "named":
 		return "named " + t.Decl.Name.Name, nil, true
-	case "pointer", "slice", "chan", "seq", "set", "mset", "option":
-		return t.Kind + " " + strconv.Itoa(int(t.Dir)), []*feType{t.Elem}, true
+	case "chan":
+		// Gobra has one type for all directions, Go has three. See GO.md.
+		return t.Kind, []*feType{t.Elem}, t.Dir == ast.SEND|ast.RECV
+	case "pointer", "slice", "seq", "set", "mset", "option":
+		return t.Kind, []*feType{t.Elem}, true
 	case "gomap", "dict":
 		return t.Kind, []*feType{t.Key, t.Elem}, true
 	case "array":

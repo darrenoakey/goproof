@@ -42,6 +42,24 @@ side, `Several` and `Through`. Both hooks are connected.
   types per `feCheck`: two packages in one run would number them twice, and the facts
   contradict each other. `raw_abs_hooks_test.go` guards it.
 
+## 2d. Go statements and type values
+
+- **Frontend, `writes` in `raw_fe_lower.go`.** `*ast.GoStmt` says that nothing is known,
+  so a loop with a `go` in it is refused. Please ask `feLowerings.Writes["stmt:go"]`, as
+  for a `feStmt`, and go on into the call: its arguments may contain others. A `go`
+  assigns no variable.
+- **Frontend, `calls` in `raw_fe_call.go`.** It counts the call of a `go` statement, so
+  `reaches` finds cycles that Viper does not have (`MethodCheck.scala:66` and `:277`), and
+  `ends` would ask for a smaller measure. Please leave out the call itself, not calls in
+  its arguments. Until then `absLeadsBack` refuses a file where it matters.
+- **Frontend, a type as a value.** `typeOf(i) == T` without `type[..]` is allowed
+  (`ExprTyping.scala:148`). `typeOperand` refuses it. If an identifier that names a type
+  gets the type `feSort` there and the key `name:type` in lowering, I register the value.
+  It is in three files, `features/domains/implements-interface-simple02` and two others.
+- **Flow.** A call in the arguments, as in `go sum(squareAndDouble(x))`
+  (`go_routines/go-routines1:96`), runs before the statement. The rewriting leaves it
+  where it is, and the function is refused.
+
 ## 3. Integrator
 
 ### Open: labels, and what a refute counts

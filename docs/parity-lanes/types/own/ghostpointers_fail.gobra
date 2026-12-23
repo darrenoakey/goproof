@@ -1,0 +1,83 @@
+package ghostpointersfail
+
+// ERR stands on each line that has a type error in Gobra, and on no other.
+
+type Foo struct {
+	field int
+}
+
+type Bar struct {
+	Foo
+}
+
+type Cells [4]int
+
+type Both struct { // ERR
+	a int
+	a bool
+}
+
+ghost
+decreases
+func (r gpointer[Foo]) set() {
+}
+
+ghost
+decreases
+func (r *Foo) onActual() {
+}
+
+ghost
+decreases
+func arrays(p gpointer[[4]int], q gpointer[Cells], i int) {
+	a := p[4] // ERR
+	b := p[:] // ERR
+	c := len(p) // ERR
+	d := cap(p) // ERR
+	e := q[0] // ERR
+	f := p[i]
+	g := (*q)[0]
+}
+
+ghost
+decreases
+func madeInGhostCode() (x *int) {
+	x = new(int) // ERR
+	x = nil
+}
+
+decreases
+func madeInActualCode() {
+	ghost var z gpointer[int]
+	z = new(int) // ERR
+	ghost z = new(int)
+}
+
+ghost
+decreases
+func addresses(p *Foo, g gpointer[Foo]) {
+	x@ := 1
+	var a *int = &x // ERR
+	var b gpointer[int] = &p.field // ERR
+	var c *int = &g.field // ERR
+	g = p // ERR
+	p = g // ERR
+}
+
+ghost
+decreases
+func receivers(p *Foo, g gpointer[Foo], b Bar) {
+	g.set()
+	p.set() // ERR
+	(*g).set() // ERR
+	(*p).set() // ERR
+	g.onActual() // ERR
+	b.set() // ERR
+	x := g.missing // ERR
+}
+
+func laterMember() {
+	var x Both
+	x.a = true
+	x.a = 1 // ERR
+}

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -46,14 +47,14 @@ func TestAbsStateFilesDecideAsAnnotated(t *testing.T) {
 			Error string `json:"error"`
 		} `json:"sites"`
 	}
-	var m struct{ State, Interfaces []file }
+	var m struct{ State, Interfaces, Go []file }
 	if err := json.Unmarshal(b, &m); err != nil {
 		t.Fatal(err)
 	}
-	if len(m.State) == 0 || len(m.Interfaces) == 0 {
+	if len(m.State) == 0 || len(m.Interfaces) == 0 || len(m.Go) == 0 {
 		t.Fatal("the manifest lists no files")
 	}
-	for _, r := range slices.Concat(m.State, m.Interfaces) {
+	for _, r := range slices.Concat(m.State, m.Interfaces, m.Go) {
 		t.Run(filepath.Base(r.Path), func(t *testing.T) {
 			path := filepath.Join(absDir, r.Path)
 			src, err := os.ReadFile(path)
@@ -90,8 +91,10 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 		Path    string `json:"path"`
 		SHA256  string `json:"sha256"`
 		InSlice bool   `json:"in_slice"`
-		// NotProved names functions that may be undecided, but not proved.
-		NotProved []string `json:"not_proved"`
+		// NotProved names functions that may be undecided, but not proved, and
+		// NotRefuted those that may be undecided, but not refuted.
+		NotProved  []string `json:"not_proved"`
+		NotRefuted []string `json:"not_refuted"`
 	}
 	var m struct{ Cases, Controls []row }
 	if err := json.Unmarshal(b, &m); err != nil {
@@ -116,8 +119,9 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 			if !r.InSlice {
 				return // pinned for a later slice
 			}
-			if len(r.NotProved) != 0 {
-				absNotProved(t, path, src, r.NotProved)
+			if len(r.NotProved)+len(r.NotRefuted) != 0 {
+				absNever(t, path, src, r.NotProved, "proved")
+				absNever(t, path, src, r.NotRefuted, "counterexample", "abstract-counterexample")
 				return
 			}
 			want := absExpected(string(src), filepath.Base(path))
@@ -136,11 +140,15 @@ func TestAbsFixturesDecideAsAnnotated(t *testing.T) {
 	}
 }
 
-// absNotProved checks that no function of the list is proved. A file that is
-// refused as a whole proves nothing.
-func absNotProved(t *testing.T, path string, src []byte, names []string) {
+// absNever checks that no function of the list has one of the verdicts. A file that
+// is refused as a whole has none; one with a type error is not what the list is for.
+func absNever(t *testing.T, path string, src []byte, names []string, verdicts ...string) {
 	t.Helper()
 	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: filepath.Base(path), Src: src}}, front.PackageOptions{Include: []string{filepath.Dir(path)}})
+	var typed *front.RawTypeErrors
+	if errors.As(err, &typed) {
+		t.Fatalf("type errors: %v", err)
+	}
 	if err != nil {
 		t.Logf("refused: %v", err)
 		return
@@ -151,8 +159,8 @@ func absNotProved(t *testing.T, path string, src []byte, names []string) {
 			t.Errorf("%s is not in the program", name)
 			continue
 		}
-		if out := prover.Prove(context.Background(), name); out.Status == "proved" {
-			t.Errorf("%s is proved: %s", name, out.Reason)
+		if out := prover.Prove(context.Background(), name); slices.Contains(verdicts, out.Status) {
+			t.Errorf("%s has the verdict %s: %s", name, out.Status, out.Reason)
 		}
 	}
 }

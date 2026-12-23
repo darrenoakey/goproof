@@ -1,0 +1,133 @@
+package controls
+
+pred holds(x *int) {
+	acc(x)
+}
+
+requires acc(x)
+ensures acc(x) && *x == 7
+func set(x *int) {
+	*x = 7
+}
+
+requires acc(x, 1/2)
+func look(x *int) {
+}
+
+requires n > 0
+func positive(n int) {
+}
+
+requires holds(x)
+func take(x *int) {
+}
+
+requires acc(x)
+pure func read(x *int) (r int) {
+	return *x
+}
+
+ensures false
+func never(n int)
+
+type num int
+
+requires acc(x) && n > 0
+func (n num) step(x *int) {
+}
+
+requires acc(x)
+func givesThePermissionAway(x *int) {
+	go set(x)
+}
+
+requires acc(x)
+func aWriteAfterwards(x *int) {
+	go set(x)
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}
+
+requires acc(x)
+func theEnsuresGivesNothingBack(x *int) {
+	go set(x)
+	//:: ExpectedOutput(assert_error:permission_error)
+	assert acc(x)
+}
+
+func theEnsuresIsNotKnown() {
+	go never(1)
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert false
+}
+
+requires acc(x)
+func onceIsAllThereIs(x *int) {
+	go set(x)
+	//:: ExpectedOutput(precondition_error:go_call_precondition_error)
+	go set(x)
+}
+
+requires acc(x)
+func halfIsLeft(x *int) {
+	*x = 5
+	go look(x)
+	assert *x == 5
+	go look(x)
+	//:: ExpectedOutput(precondition_error:go_call_precondition_error)
+	go look(x)
+}
+
+func withoutThePermission(x *int) {
+	//:: ExpectedOutput(precondition_error:go_call_precondition_error)
+	go look(x)
+}
+
+func aConditionIsChecked(n int) {
+	go positive(3)
+	//:: ExpectedOutput(precondition_error:go_call_precondition_error)
+	go positive(n)
+}
+
+requires acc(x) && x == y
+func throughAnotherName(x *int, y *int) {
+	go set(y)
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}
+
+requires holds(x)
+func anInstanceIsGivenAway(x *int) {
+	go take(x)
+	//:: ExpectedOutput(unfold_error:permission_error)
+	unfold holds(x)
+}
+
+// A pure function takes the amount that is written, unlike in an expression.
+requires acc(x)
+func aPureFunctionToo(x *int) {
+	go read(x)
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}
+
+requires acc(x) && n > 0
+func aMethod(n num, x *int) {
+	go n.step(x)
+	//:: ExpectedOutput(assignment_error:permission_error)
+	*x = 1
+}
+
+requires typeOf(v) == type[int]
+func wantsInt(v interface{}) {
+}
+
+func anArgumentIsConverted(n int, b bool) {
+	go wantsInt(n)
+	//:: ExpectedOutput(precondition_error:go_call_precondition_error)
+	go wantsInt(b)
+}
+
+func forever() {
+	go forever()
+}
