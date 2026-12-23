@@ -34,13 +34,6 @@ import (
 // in the corpus is 1001 (seq-literal-simple2 test5).
 const collMaxLiteral = 1 << 16
 
-const (
-	collUnion = iota
-	collIntersection
-	collSetminus
-	collSubset
-)
-
 // collValue is a collection, option or dictionary as one term. Two values
 // with one term have one key, which is what the executor needs to end a path
 // that returns to a state it was in (INTEGRATION.md section 2).
@@ -183,6 +176,38 @@ func (r *jumpRun) collOperand(e ast.Expr, s jumpState) *logic.Term {
 	}
 	r.stop(unsupported(r.at(e.Pos()), "an operand of a collection expression is not modelled"))
 	return nil
+}
+
+// collArray is the value of an array that is not in memory (lane types, tyArray).
+// sequence is ex_array_toSeq of it, or nil if its elements are no terms of this lane.
+type collArray interface{ sequence() *logic.Term }
+
+// collContainer is the operand that a conversion, elem or # looks into, and the kind
+// of its term. An array counts as the sequence of its elements, for all of them
+// (ArrayEncoding.scala:200-228). Programs have that only in seq(a): set(a), mset(a),
+// x elem a and x # a are type errors (GhostExprTyping.scala:168-181, 226-233).
+//
+// Only here is an array a sequence. In collOperand, some(a) would become an option of
+// a sequence, and its fresh value at a loop head would lose the array's length.
+func (r *jumpRun) collContainer(e ast.Expr, s jumpState) (*logic.Term, string) {
+	t := collChecked(r, e)
+	if r.err != nil {
+		return nil, ""
+	}
+	if u := feUnder(feSingle(t)); u == nil || u.Kind != "array" {
+		return r.collOperand(e, s), collKind(t)
+	}
+	v := r.value(e, s)
+	if r.err != nil {
+		return nil, ""
+	}
+	if a, ok := v.(collArray); ok {
+		if seq := a.sequence(); seq != nil {
+			return seq, collSeq
+		}
+	}
+	r.stop(unsupported(r.at(e.Pos()), "the sequence of an array in memory, or of one whose elements are not int or bool"))
+	return nil, ""
 }
 
 // collChecked is the checked type of a node. feTypeOf gives feUnknown for a
@@ -484,11 +509,10 @@ func collElemValue(r *jumpRun, e ast.Expr, s jumpState) any {
 		return nil
 	}
 	left := r.collOperand(f.Args[0], s)
-	right := r.collOperand(f.Args[1], s)
+	right, kind := r.collContainer(f.Args[1], s)
 	if r.err != nil {
 		return nil
 	}
-	kind := collKind(collChecked(r, f.Args[1]))
 	b := r.logic()
 	return collBuilt(r, e, func() *logic.Term {
 		switch kind {
@@ -510,11 +534,10 @@ func collMultiplicityValue(r *jumpRun, e ast.Expr, s jumpState) any {
 		return nil
 	}
 	left := r.collOperand(f.Args[0], s)
-	right := r.collOperand(f.Args[1], s)
+	right, kind := r.collContainer(f.Args[1], s)
 	if r.err != nil {
 		return nil
 	}
-	kind := collKind(collChecked(r, f.Args[1]))
 	b := r.logic()
 	return collBuilt(r, e, func() *logic.Term {
 		switch kind {
@@ -654,12 +677,11 @@ func (r *jumpRun) collOptionToSeq(o *logic.Term, t *feType) *logic.Term {
 
 // collConvertTerm is seq(x), set(x), mset(x) and dict(m) as a term.
 func (r *jumpRun) collConvertTerm(f *feForm, kind string, s jumpState) *logic.Term {
-	x := r.collOperand(f.Args[0], s)
+	x, from := r.collContainer(f.Args[0], s)
 	if r.err != nil {
 		return nil
 	}
 	b := r.logic()
-	from := collKind(collChecked(r, f.Args[0]))
 	switch kind {
 	case collSeq:
 		switch from {

@@ -1,0 +1,20 @@
+package pkg
+
+// Review T55, not an upstream file. dict(m[k]) looks through the comma-ok type of
+// a map lookup (GhostExprTyping.scala:243, Single(_: MapT)). The one wrong line
+// makes the file a type error, so it is decided without a meaning for maps.
+
+type Inner map[int]int
+
+func nested(m map[int]map[int]int) {
+	ghost d := dict(m[0])
+}
+
+func named(m map[int]Inner) {
+	ghost d := dict(m[0])
+}
+
+func notAMap(m map[int]int) {
+	//:: ExpectedOutput(type_error)
+	ghost d := dict(m[0])
+}

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"testing"
 
@@ -40,7 +41,7 @@ func TestCollectionsTypingOnlyFilesThroughLoadGobraPackage(t *testing.T) {
 	refused := map[string]string{}
 	decided := 0
 	for _, c := range collCases(t) {
-		if c.Category == "collections/control" {
+		if c.Category != collTypingOnly {
 			continue
 		}
 		t.Run(c.ID, func(t *testing.T) {
@@ -101,7 +102,7 @@ func collRefusals(refused map[string]string) string {
 // changed file fails before any verdict is read.
 func readCollFixture(t *testing.T, c collCase) ([]byte, error) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("../../docs/parity-fixtures", c.Path))
+	raw, err := os.ReadFile(filepath.Join(collFixtures, c.Path))
 	if err != nil {
 		return nil, err
 	}
@@ -112,31 +113,34 @@ func readCollFixture(t *testing.T, c collCase) ([]byte, error) {
 	return raw, nil
 }
 
-// TestCollectionsControlsAreWellTypedThroughLoadGobraPackage pins the
-// controls that must load as a program with no type error, through the real
-// entry point. t25-named-index (review T25): an index and a dictionary key of
-// a named integer type, and a sequence literal key that is a constant of one.
-// A type error on one is a false type error on a correct program; a refusal
-// is undecided and is reported. Not compiled and not run.
-func TestCollectionsControlsAreWellTypedThroughLoadGobraPackage(t *testing.T) {
+// TestCollectionsControlsAreTypedThroughLoadGobraPackage compares the type errors
+// of the lane's own controls, by line, through the real entry point. A control
+// without an annotated type error must load as a program: an error there is a false
+// type error on a correct program. A refusal is undecided and is reported. Not
+// compiled and not run.
+func TestCollectionsControlsAreTypedThroughLoadGobraPackage(t *testing.T) {
 	for _, c := range collCases(t) {
-		if c.Category != "collections/control" || len(c.Reference.Diagnostics) != 0 {
+		if c.Category != collControl {
 			continue
 		}
-		c := c
 		t.Run(c.ID, func(t *testing.T) {
 			raw, err := readCollFixture(t, c)
 			if err != nil {
 				t.Fatal(err)
 			}
+			var want, got []collSite
+			for _, d := range c.Reference.Diagnostics {
+				want = append(want, collSite{d.Line, d.Kind})
+			}
 			_, loadErr := front.LoadGobraPackage([]front.PackageSource{{Name: "control.gobra", Src: raw}}, front.PackageOptions{})
 			var typed *front.RawTypeErrors
-			switch {
-			case loadErr == nil:
-			case errors.As(loadErr, &typed):
-				t.Fatalf("false type error on a correct program: %v", collSites(typed.Diagnostics()))
-			default:
-				t.Errorf("refused (undecided): %v", loadErr)
+			if errors.As(loadErr, &typed) {
+				got = collSites(typed.Diagnostics())
+			} else if loadErr != nil {
+				t.Fatalf("refused (undecided): %v", loadErr)
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("want type errors %v, got %v", want, got)
 			}
 		})
 	}

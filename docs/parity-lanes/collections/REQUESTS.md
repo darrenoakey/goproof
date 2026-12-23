@@ -289,3 +289,23 @@ with `d == DictEmpty ==> DictValues(d) == {}` and
 `DictValues(DictPut(d, k, v)) == DictValues(d) union {v}` for `d`. The one
 corpus file that needs it is `maps/maps-simple1`; `math-maps-simple2` names
 `range(m)` in an ensures.
+
+## 11. Types: request 13 is written
+
+`seq(a)` of an array that is a value goes through `collContainer`, which asks the
+value for `sequence()` through an interface, so `raw_coll_lower.go` builds with or
+without `raw_ty_lower_value.go`. Two differences from the hunks of the request:
+
+- The case is not in `collOperand`. There, `some(a)` would become an option of a
+  sequence whose fresh value at a loop head has no length, and a true claim about the
+  length could be refuted.
+- `set(a)`, `mset(a)`, `x elem a` and `x # a` have the same line, but no program reaches
+  it: they are type errors upstream (`GhostExprTyping.scala:168-181, 226-233`) and here
+  (`controls/array-type-fail.gobra`).
+
+## 12. Typing review: `seq(m[k])` and `get(m[k])`
+
+Not changed, for the reviewer to confirm. A map or dictionary lookup has the type
+`InternalSingleMulti` (`ExprTyping.scala:805-809`). `seq(x)` and `get(x)` match
+`exprType(x)` without `Single` (`GhostExprTyping.scala:207`, `:149-152`), so upstream
+seems to report a type error on them. This lane uses `feSingle` there and accepts them.

@@ -1,0 +1,27 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one wrong claim
+// about seq(a) of an array that is a value.
+
+func otherPosition(a [4]int) {
+	a[1] = 7
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert seq(a)[2] == 7
+}
+
+func wrongLength(a [4]int) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert len(seq(a)) == 5
+}
+
+func beyond(a [4]int) {
+	//:: ExpectedOutput(assert_error:seq_index_exceeds_length_error)
+	assert seq(a)[4] == 0
+}
+
+func snapshot(a [2]int) {
+	ghost before := seq(a)
+	a[0] = a[0] + 1
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert before == seq(a)
+}

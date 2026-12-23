@@ -25,7 +25,16 @@ import (
 // raw_coll_load_test.go, through LoadGobraPackage; this file pins the bytes
 // and keeps the controls.
 
-const collManifest = "../../docs/parity-lanes/collections/fixtures.json"
+const (
+	collManifest = "../../../docs/parity-lanes/collections/fixtures.json"
+	collFixtures = "../../../docs/parity-fixtures" // what a case's path is relative to
+)
+
+// Categories of a case in the manifest.
+const (
+	collTypingOnly = "collections/typing-only"
+	collControl    = "collections/control"
+)
 
 type collDiagnostic struct {
 	Kind string `json:"kind"`
@@ -57,9 +66,14 @@ func collCases(t *testing.T) []collCase {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	// 95 pinned upstream files and one control written from review finding F12.
-	if m.GobraCommit != "d2c5af5450540c502855e53f4a5af1ba7630c41f" || len(m.Cases) != 96 {
-		t.Fatalf("manifest is not the pinned 95-file slice at d2c5af5: %d cases, commit %q", len(m.Cases), m.GobraCommit)
+	typing := 0
+	for _, c := range m.Cases {
+		if c.Category == collTypingOnly {
+			typing++
+		}
+	}
+	if m.GobraCommit != "d2c5af5450540c502855e53f4a5af1ba7630c41f" || typing != collExpectedDecided {
+		t.Fatalf("manifest is not the pinned slice at d2c5af5: %d typing-only cases, commit %q", typing, m.GobraCommit)
 	}
 	return m.Cases
 }
@@ -89,7 +103,7 @@ func collSites(ds []front.RawTypeDiagnostic) []collSite {
 // the checker: a missing or edited fixture fails even if no rule is written.
 func TestCollectionsFixturesAreFrozen(t *testing.T) {
 	for _, c := range collCases(t) {
-		raw, err := os.ReadFile(filepath.Join("../../docs/parity-fixtures", c.Path))
+		raw, err := os.ReadFile(filepath.Join(collFixtures, c.Path))
 		if err != nil {
 			t.Fatalf("%s: %v", c.Path, err)
 		}
@@ -97,7 +111,7 @@ func TestCollectionsFixturesAreFrozen(t *testing.T) {
 		if got := hex.EncodeToString(sum[:]); got != c.SHA256 {
 			t.Fatalf("%s: fixture changed, sha256 %s, pinned %s", c.Path, got, c.SHA256)
 		}
-		if len(c.Reference.Diagnostics) == 0 {
+		if c.Category == collTypingOnly && len(c.Reference.Diagnostics) == 0 {
 			t.Fatalf("%s: a typing-only fixture has no annotated line", c.Path)
 		}
 	}

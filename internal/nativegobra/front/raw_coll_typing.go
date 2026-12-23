@@ -327,8 +327,14 @@ func collDictLit(c *feCheck, sc *feScope, e ast.Expr) *feType {
 
 // collConstKey is the value of a constant key of an integer, Boolean or
 // string key type, as a comparable string, or "" when it is not constant
-// (areAllConstantKeysDifferent evaluates only those).
+// (areAllConstantKeysDifferent evaluates only those). A plain name is not evaluated,
+// even if it names a constant: constVal (Assignability.scala:332-335) sees only a
+// PExpCompositeVal, and a name is a PIdentifierKey (review T56). true and false are
+// names for this parser and literals upstream (T53).
 func collConstKey(c *feCheck, sc *feScope, e ast.Expr, key *feType) string {
+	if id, ok := e.(*ast.Ident); ok && id.Name != "true" && id.Name != "false" {
+		return ""
+	}
 	u := feUnder(key)
 	if u == nil {
 		return ""
@@ -714,7 +720,13 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		// (GhostExprTyping.scala:226,230,242 use underlyingType; review
 		// T44); only seq matches the type itself (:207-224).
 		if kind != collSeq {
-			if un := feUnder(arg); un != nil {
+			named := arg
+			if kind == collDict {
+				// Only dict looks through the comma-ok type of a map lookup:
+				// Single(_: MapT) at :243 (review T55).
+				named = u
+			}
+			if un := feUnder(named); un != nil {
 				u, at = un, un
 			}
 		}
@@ -728,7 +740,6 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		case collMset:
 			accepted = at != nil && (at.Kind == collSeq || at.Kind == collMset || at.Kind == collOption)
 		case collDict:
-			// Single(_: MapT) at :243 looks through a map lookup's single.
 			accepted = u != nil && u.Kind == "gomap"
 		}
 		if !accepted {

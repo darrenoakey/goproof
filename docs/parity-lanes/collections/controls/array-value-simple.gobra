@@ -1,0 +1,24 @@
+package pkg
+
+// Lane collections, not an upstream file. seq(a) of an array that is a value is
+// the sequence of its elements at that moment (ArrayEncoding.scala:200-212).
+
+func written(a [4]int) {
+	a[1] = 7
+	assert seq(a)[1] == 7
+	assert len(seq(a)) == 4
+	assert 7 elem seq(a)
+	assert 7 elem set(seq(a))
+}
+
+func booleans(b [2]bool) {
+	b[0] = true
+	assert seq(b)[0]
+}
+
+func snapshot(a [2]int) {
+	ghost before := seq(a)
+	a[0] = a[0] + 1
+	assert before[1] == seq(a)[1]
+	assert before[0] + 1 == seq(a)[0]
+}
