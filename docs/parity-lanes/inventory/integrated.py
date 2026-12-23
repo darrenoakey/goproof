@@ -4,8 +4,8 @@
 
 Reads git only: the committed head of every lane/* branch and of BRANCH
 (native-parity-next). A lane's files are the .go files under the names that CONTRACT.md
-gives it, wherever they are, and everything in docs/parity-lanes/LANE. What is not .go
-and not .md there is a fixture. Prints a report; writes nothing.
+gives it, wherever they are, and everything in docs/parity-lanes/LANE, and for collections in
+docs/parity-fixtures/collections. What is not .go and not .md there is a fixture. Prints a report; writes nothing.
 
 Names declared twice are those at package level, single or in const ( .. ), var ( .. ) and
 type ( .. ), and methods of one type. They are looked for in BRANCH, and in BRANCH with
@@ -14,9 +14,11 @@ every lane's own .go files laid over it, as they would meet if all heads were ta
 Exit status: 1 if a .go file or a fixture of a lane is missing in BRANCH, or BRANCH declares
 a name twice in one package; 2 if a branch or
 a lane is not understood, else 0. A file that differs, or a missing .md, is listed only:
-a lane may be ahead of what its review has cleared. A missing file is marked LEFT OUT if
-the lane had it before a .go file of its own that BRANCH already has in the lane's present
-version, and "newer" if it came after all of those. That goes by the order of the lane's commits.
+a lane may be ahead of what its review has cleared. The border is the last commit of the
+lane that BRANCH says it took: "Take lane/LANE COMMIT" at the start of a subject on BRANCH. A
+missing file that the lane has at the border is LEFT OUT, and one that came later is "newer",
+as it may be waiting for its review. A lane that BRANCH never took so has no border, and its missing
+files are marked "no border". "Take the typing files of .." took a part, and is no border.
 """
 import collections, io, pathlib, re, subprocess, sys, tarfile
 
@@ -30,7 +32,7 @@ OWN = {  # after CONTRACT.md; the first lane whose pattern fits a path has it
     "flow": [V + r"(front/)?raw_flow_\w+\.go", F + r"raw_package\w*\.go"],
     "heap": [V + r"(front/)?raw_heap_\w+\.go", F + r"raw_(perm|fieldperm|array\w*|slice\w*|record\w*)\.go", V + r"slices\.go"],
     "abstraction": [V + r"(front/)?raw_abs_\w+\.go"],
-    "collections": [V + r"(front/)?raw_coll_\w+\.go"],
+    "collections": [V + r"(front/)?raw_coll_\w+\.go", r"docs/parity-fixtures/collections/.+"],
     "solver": [V + r"(front/)?raw_th_\w+\.go", r"solver/.+", V + r"(linear|affine|replay)\.go"],
     "inventory": [],
 }
@@ -123,35 +125,35 @@ def main(native, branch="native-parity-next"):
     refs = dict(x.split() for x in git("for-each-ref", "--format=%(refname:lstrip=3) %(objectname)", "refs/heads/lane").splitlines())
     head = git("rev-parse", "--verify", branch + "^{commit}").strip()
     there, lacking, left, summary, detail = tree(head), 0, 0, [], []
-    def commits(ref):
-        """path -> (place of its first commit, place of its last commit), 0 the oldest"""
-        out = {}
-        for at, block in enumerate(git("log", "--reverse", "--topo-order", "-m", "--first-parent", "--name-only", "--format=%x01%h", ref).split("\1")[1:]):
-            for path in block.splitlines()[1:]:
-                if path: out[path] = (out.get(path, (at,))[0], at)
-        return out
+    took = {}  # lane -> its last commit that BRANCH took; the newest subject comes first
+    for subject in git("log", "--topo-order", "--format=%s", head).splitlines():
+        m = re.match(r"Take (?:lane/)?([\w-]+) ([0-9a-f]{7,40})\b", subject)
+        if m and m[1] in OWN and m[1] not in took:
+            took[m[1]] = git("rev-parse", "--verify", m[2] + "^{commit}").strip()
+            if subprocess.run(["git", "-C", str(trees[0]), "merge-base", "--is-ancestor", took[m[1]], refs.get(m[1], head)]).returncode:
+                print(f"{branch} took {m[2]}, which is not in lane/{m[1]}", file=sys.stderr); raise SystemExit(2)
     for lane in OWN:
         if lane not in refs: print(f"no branch lane/{lane}", file=sys.stderr); raise SystemExit(2)
         here = {p: b for p, b in tree(refs[lane]).items() if owner(p) == lane}
         missing = sorted(p for p in here if p not in there)
         differ = sorted(p for p in here if p in there and there[p] != here[p])
         extra = sorted(p for p in there if owner(p) == lane and p not in here)
-        when = commits(refs[lane]) if missing else {}
-        level = max((when[p][1] for p in here if there.get(p) == here[p] and kind(p) == "go" and p in when), default=-1)
-        out = {p for p in missing if p in when and when[p][0] <= level}; left += sum(kind(p) != "document" for p in out)
+        border = tree(took[lane]) if lane in took else {}
+        out = {p for p in missing if p in border}; left += sum(kind(p) != "document" for p in out)
+        waiting = int(git("rev-list", "--count", "--no-merges", f"{took[lane]}..{refs[lane]}", "--not", head)) if lane in took else "-"
         hard = [p for p in missing if kind(p) != "document"]
         lacking += len(hard)
         n = lambda ps, k: sum(kind(p) == k for p in ps)
-        summary.append([lane, refs[lane][:7], len(here)] + [n(missing, k) for k in ("go", "fixture", "document")] + [len(out)] + [n(differ, k) for k in ("go", "fixture", "document")] + [len(extra)])
+        summary.append([lane, refs[lane][:7], took[lane][:7] if lane in took else "none", waiting, len(here)] + [n(missing, k) for k in ("go", "fixture", "document")] + [len(out)] + [n(differ, k) for k in ("go", "fixture", "document")] + [len(extra)])
         if not missing + differ + extra: continue
         detail += ["", f"## {lane}, lane/{lane} {refs[lane][:7]}", ""]
-        detail += [f"MISSING, {'LEFT OUT' if p in out else 'newer'}  {p}  ({kind(p)}; lane {last(refs[lane], p)})" for p in missing]
+        detail += [f"MISSING, {'LEFT OUT' if p in out else 'newer' if lane in took else 'no border'}  {p}  ({kind(p)}; lane {last(refs[lane], p)})" for p in missing]
         for p in differ:
             old = git("log", "-1", "--format=%h", f"--find-object={there[p]}", refs[lane], "--", p).strip()
             detail.append(f"differs  {p}  ({kind(p)}; lane {last(refs[lane], p)}, {branch} {last(head, p)}, {'an older version of the lane' if old else 'a version the lane never had'})")
         detail += [f"only in {branch}  {p}  ({kind(p)}; {last(head, p)})" for p in extra]
     print(f"# Lanes against {branch} {head[:7]}\n\nCommitted files only. MISSING counts for the exit status, except documents.\n")
-    print("| lane | head | files | missing .go | missing fixtures | missing .md | of these left out | differing .go | differing fixtures | differing .md | only in " + branch + " |\n|" + "---|" * 11)
+    print("| lane | head | border | own commits after it | files | missing .go | missing fixtures | missing .md | of these left out | differing .go | differing fixtures | differing .md | only in " + branch + " |\n|" + "---|" * 13)
     for row in summary: print("| " + " | ".join(map(str, row)) + " |")
     other = sorted(set(refs) - set(OWN))
     if other: print("\nBranches that are no lane of CONTRACT.md, not compared: " + ", ".join(f"lane/{x} {refs[x][:7]}" for x in other))
