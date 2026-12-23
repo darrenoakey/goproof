@@ -1,0 +1,136 @@
+package controls
+
+ensures m >= 0
+func nonNegative() (m int)
+
+requires n >= k
+ensures r >= k
+func above(k int, n int) (r int)
+
+func aCallTakesAndGives() {
+	x@ := 1
+	c := requires acc(&x)
+		ensures acc(&x) && x == old(x) + 1
+		func inc() {
+			x = x + 1
+		}
+	c() as inc
+	c() as inc
+	assert x == 3
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == 4
+}
+
+func makingItTakesNothing() {
+	x@ := 1
+	c := requires acc(&x)
+		func take() {
+		}
+	x = 2
+	assert x == 2
+}
+
+func aCallMayKeepThePermission() {
+	x@ := 1
+	c := requires acc(&x)
+		func take() {
+		}
+	c() as take
+	//:: ExpectedOutput(assignment_error:permission_error)
+	x = 2
+}
+
+func thePermissionIsNeededAtTheCall() {
+	x@ := 1
+	c := requires acc(&x)
+		func take() {
+		}
+	c() as take
+	//:: ExpectedOutput(precondition_error:permission_error)
+	c() as take
+}
+
+// The literal does not know what the function knows of x.
+func theValueIsNotKnownInside() {
+	x@ := 1
+	c := requires acc(&x, 1/2)
+		//:: ExpectedOutput(postcondition_error:assertion_error)
+		ensures m == 1
+		func get() (m int) {
+			return x
+		}
+}
+
+func onlyItsOwnLiteral() {
+	x@ := 1
+	c := preserves acc(&x, 1/2)
+		ensures m == x
+		func get() (m int) {
+			return x
+		}
+	d := ensures m == 1
+		func one() (m int) {
+			return 1
+		}
+	y := c() as get
+	assert y == 1
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	z := d() as get
+}
+
+func aProofHasNoPermissionFromOutside() {
+	x@ := 1
+	c := preserves acc(&x, 1/2)
+		ensures m == x
+		func get() (m int) {
+			return x
+		}
+	proof c implements nonNegative {
+		//:: ExpectedOutput(precondition_error:permission_error)
+		m = c() as get
+	}
+}
+
+func aProofChangesNothing() {
+	x@ := 1
+	c := ensures m == 1
+		func one() (m int) {
+			return 1
+		}
+	proof c implements nonNegative {
+		m = c() as one
+	}
+	assert x == 1
+	y := c() as nonNegative
+	assert y >= 0
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert y == 1
+}
+
+func otherFixedParametersAreAnotherSpec() {
+	c := ensures m == i
+		func same(i int) (m int) {
+			return i
+		}
+	proof c implements above{k: 2} {
+		r = c(n) as same
+	}
+	x := c(5) as above{k: 2}
+	assert x >= 2
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	y := c(2) as above{n: 5}
+}
+
+func nilImplementsNothing() {
+	var c func() int
+	//:: ExpectedOutput(precondition_error:spec_not_implemented)
+	x := c() as nonNegative
+}
+
+func theNameOfAFunction() {
+	c := nonNegative
+	x := c() as nonNegative
+	assert x >= 0
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == 0
+}

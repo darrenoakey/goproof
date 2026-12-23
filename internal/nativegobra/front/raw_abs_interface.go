@@ -254,7 +254,7 @@ func absMemberOf(c *feCheck, t *feType, name string) *feEntity {
 		return nil
 	case n.fn.Recv == nil:
 		feOutside("a method of an embedded interface")
-	case len(path) != 0 && tyFromInside(c, t, name):
+	case len(path) != 0 && tyInsideBefore(c, t, name, path):
 		feOutside("a promoted method %s next to one of an embedded interface", name)
 	case len(path) != 0:
 		return n // upstream takes a promoted method whatever its receiver is
@@ -381,6 +381,47 @@ func absInterfaceBodies(c *feCheck) {
 	s.broken = len(c.issues) - had
 }
 
+// absRegular reports whether n is a member of the package that comes before the members
+// of an interface. Constructors and domain functions, which are not declared with a
+// specification of their own, come after them (latePackageLevelDefinitions,
+// NameResolution.scala:290-318).
+func absRegular(c *feCheck, n *feEntity) bool {
+	switch {
+	case n == nil || n.kind == "constructor":
+		return false
+	case n.kind == "func":
+		return c.f.specs[n.fn] != nil
+	}
+	return true
+}
+
+// absNamesIn is every name in the clauses and measures of a contract, sorted. Only these
+// are looked up: a question about any other name could refuse the file for nothing.
+func absNamesIn(c *feCheck, spec *feSpec) []string {
+	names := map[string]bool{}
+	see := func(e ast.Expr) {
+		if e == nil {
+			return
+		}
+		c.f.feWalk(e, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok {
+				names[id.Name] = true
+			}
+			return true
+		})
+	}
+	for _, q := range spec.clauses {
+		see(q.expr)
+	}
+	for _, q := range spec.measures {
+		for _, e := range q.tuple {
+			see(e)
+		}
+		see(q.cond)
+	}
+	return slices.Sorted(maps.Keys(names))
+}
+
 func (i *absInterface) method(m *absMember, inherited map[string]bool, declared bool) {
 	c, spec, at := i.c, m.n.spec, absAt(i.c, m.field)
 	if inherited[m.n.id.Name] {
@@ -400,15 +441,21 @@ func (i *absInterface) method(m *absMember, inherited map[string]bool, declared 
 			c.report(q.pos, "conditional termination measures are not allowed on ghost or pure methods")
 		}
 	}
-	// The contract sees the members of the interface without a receiver.
+	// The contract sees the members of the interface without a receiver, behind the names
+	// of the package and of imports with a dot (NameResolution.scala:402-448).
 	c.open()
 	defer c.close()
 	set, _ := i.all()
-	for _, name := range slices.Sorted(maps.Keys(set)) {
-		if c.pkg[name] != nil {
-			c.refuse(at, "a member of an interface with the name %s of the package", name)
+	for _, name := range absNamesIn(c, spec) {
+		member, ok := set[name]
+		if !ok || absRegular(c, c.pkg[name]) {
+			continue
 		}
-		c.env.names[name] = set[name].n
+		if n := c.unqualified(name); n != nil {
+			c.env.names[name] = n // before a constructor of the package, which lookup has first
+			continue
+		}
+		c.env.names[name] = member.n
 	}
 	ft := m.field.Type.(*ast.FuncType)
 	sc := &feScope{}

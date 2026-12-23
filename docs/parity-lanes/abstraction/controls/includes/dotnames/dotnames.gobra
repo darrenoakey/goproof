@@ -1,0 +1,6 @@
+package dotnames
+
+ensures r == n + 1
+pure func low(n int) (r int) {
+	return n + 1
+}

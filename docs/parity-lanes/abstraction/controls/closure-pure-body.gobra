@@ -1,0 +1,20 @@
+package controls
+
+// A proof shows the ensures of a specification, not the body of a pure one. Gobra gives
+// the body to a caller all the same (ClosureSpecsEncoder.scala:305) and proves this, but
+// c() is 3.
+
+pure func two() (r int) {
+	return 2
+}
+
+func wrong() {
+	c := ensures m == 3
+		pure func three() (m int) {
+			return 3
+		}
+	proof c implements two {
+		return c() as three
+	}
+	assert c() as two == 2
+}
