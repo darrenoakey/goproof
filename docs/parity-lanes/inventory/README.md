@@ -248,7 +248,8 @@ lanes, written by
 
     python3 -I keys.py NATIVE KEYS.md
 
-It takes about ten seconds and changes nothing else. Run it again after a lane
+It takes about ten seconds and also writes `FIRST_RUN.txt` beside its output, nothing
+else. The first line of `KEYS.md` compares with the version committed before. Run it again after a lane
 registers keys: the lanes move faster than the file.
 
 I compared 56 files with what it says, drawn at random from different directories in
@@ -258,6 +259,18 @@ supported because a key without a kind was registered. A last check of the outpu
 showed a fourth, a variable taken for unset. The third sample, after that, showed
 none, but one candidate in it, `features/arrays/array-convert-fail7.gobra`, reads a
 whole array through a pointer, and I could not tell from the source whether that works.
+
+When the bodies came to be rewritten before lowering (`raw_flow_rewrite.go`), I
+compared 14 more files that use it: `examples/evaluation/example-2-2.gobra`, `features/maps/math-maps-simple1.gobra`, `examples/tutorial-examples/channels.gobra`, `issues/000157-4.gobra`, `features/loops/loops-continue-fail3.gobra`, `examples/tutorial-examples/permissions.gobra`, `issues/000030.gobra`, `examples/evaluation/spec_errors/example-2-1.gobra`, `examples/tutorial-examples/interfaces.gobra`, `features/no_semicolons/examples/tour/Tree.gobra`, `features/channels/multi-channel-simple1.gobra`, `issues/000033-4.gobra`, `issues/000155.gobra`, `issues/000038.gobra`. No mistake showed.
+
+`FIRST_RUN.txt` has the files without a known obstacle in the order to run them: type
+errors, files to verify that use no memory, verification failures, the rest. A line is
+the path, a tab, and the lane to ask first if the verdict is wrong: the one whose
+handlers take most of the nodes, on the annotated lines if they take any there. Lines
+with `#` are comments. `goproof-parity survey` cannot read a list yet, but a group can
+be run now, in the order of the corpus:
+
+    -match "^($(sed -n '/^# type errors/,/^# must verify/p' FIRST_RUN.txt | grep -v '^#' | cut -f1 | paste -sd'|' -))$"
 
 <details><summary>The files</summary>
 
