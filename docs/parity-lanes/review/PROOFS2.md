@@ -14,12 +14,13 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P3 | wrong error id | heap: a store reads its operands before it sets the site | open |
 | P4 | build | heap: `token.Pos` and `token.Position` mixed in three places | open |
 | P5 | wrong error id | heap: a negative amount at an exhale is reported as `permission_error` | open |
-| P6 | **false proof** | flow: `ensures` of an outline is not checked by itself | open |
-| P7 | wrong refutation | flow: an outline in a function with `decreases _` | open |
-| P8 | low, nothing reaches it that I found | flow: results given to several variables skip the check of their form | open |
+| P6 | **false proof** | flow: `ensures` of an outline is not checked by itself | fixed in `d507413`, read |
+| P7 | wrong refutation | flow: an outline in a function with `decreases _` | fixed in `d507413`, read |
+| P8 | low, nothing reaches it that I found | flow: results given to several variables skip the check of their form | fixed in `d507413`, read |
 | P9 | build | solver: `feLowered{c}` in `raw_th_match.go` has too few values | open |
 | P10 | low | solver: a `match` without a default in an axiom of a domain | open |
 | P11 | parity, not confirmed | solver: native can prove facts about ranks that Gobra's triggers do not reach | note only |
+| P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -124,8 +125,12 @@ of the last commits the difference of these five (allocations are lifted like ca
 `loopWrites`, `writes`, `callStatement`, `ends`, `program`, `clauses`, `cycle`, `proveCycle`.
 Not read: `raw_flow_packages.go` and everything else of `2173afa`, which the lane calls in progress.
 
-**From the proof side: range, defer and the shared rewriting are cleared. Outline is not, because of P6.** Refusing
-`stmt:outline` would be enough to merge the rest.
+**From the proof side, at `d507413`: all of it is cleared, outline too.** At `336c8a1` outline was not, because of P6.
+
+The fixes at `d507413`: `flowOutlineEnsures` evaluates `ensures` after `requires`, with empty stores and any value for what the body
+may assign, and keeps only the points; `flowOutlineCall` then drops its own. A wildcard asks nothing of an outline. Values go to
+variables and results through `convertStatement` and `converted`, which convert or stop, and `flowRewriter.place` refuses
+a lifted value of another form for a place in memory.
 
 ### P6. `ensures` of an outline by itself
 
@@ -248,6 +253,36 @@ report `assert_error`. I found no upstream file that shows it, and Gobra was not
 - *Domains.* Functions are uninterpreted, axioms hold everywhere and mention no constant of a path. Contradictory axioms are trusted, as upstream; the
   entry then has no model, so native stays undecided.
 
-## 4. Not read yet
+## 4. Packages on the shared path, `d507413`
 
-Packages on the shared path. The flow lane calls `2173afa` in progress and will name a commit.
+Read whole: `raw_flow_packages.go`, `raw_fe_load.go`; `verifyPackage` and `packageVerdict` in `cmd/goproof-native/package.go`; the hunks of `2173afa` in
+`raw_fe_call.go`, `raw_fe_constant.go`, `raw_fe_ghost.go`, `raw_fe_lower.go`, `raw_fe_walk.go`; `convertStatement` and `converted`. Compared with `Desugar.scala:37-75`,
+`Parser.scala:474-485` and `ParseTreeTranslator.scala:887`. Not read: the hunks in `raw_fe_check.go` beyond `lookup` and `collect`, `raw_flow_imports.go`,
+`raw_package.go`, and whether the errors at an import are upstream's.
+
+**From the proof side: cleared.**
+
+### P12. A contract is reported as a proof
+
+`needed` lowers an imported function that nobody calls to its contract only. If that holds, `verifyPackage` lists the function with the status
+`proved`, like one whose body was checked. The verdict is right, since nothing may depend on it, but a reader of the report is told too
+much. *Fix:* a mark on `Function`, and a status or reason such as "contract only, the body was not read".
+
+### Checked and right
+
+- *A dropped body.* It is dropped only if the function is not pure and no other identifier of any package has its name, bodies included. If something depends on
+  it all the same, it goes to `Outside`, and the dependent is not proved.
+- *`needed`.* Whole for what a function in the program depends on, and for every pure function; the contract for the rest. The last loop refuses
+  the program if anything depends on a contract alone. Every one counts in `missing`, so one that is not proved keeps the verdict undecided. An imported
+  body that Gobra would not look at can so cost a proof, never give one.
+- *Names.* A qualifier belongs to the file it stands in, a local hides it, and a member of the package with its name is refused. `functionName` takes the package
+  of the declaration. Two functions, or two types, with one full name are refused, also from two directories with one package clause.
+- *The seal.* `lookup` stops the run after the checks. `c.pkg` is read directly in four other places: collecting names, repeated constants, `uniqueLocals`, and the test
+  for a hidden import. All run in the check or the preparation of their own package, before the seal.
+- *Shared maps* are keyed by nodes, entities or declarations. What is kept by name or by lane stays with its package. Clauses are filed by the position in the common file set.
+- *What an imported package may have:* predicates, interfaces, ADTs, domains, closures and outlines in it are refused, so no check of theirs is lost.
+- *Verdict.* A package without functions is proved only if nothing was refused and nothing needed is missing.
+
+## Unread at the end of this queue
+
+Heap after `1bde824`, with the fixes for P1 to P5. The parts of the solver and of the packages named above. All tests. No test file was added.
