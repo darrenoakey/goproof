@@ -69,22 +69,3 @@ func open_boxed(i interface{}) {
 func bad_boxed_refute(i interface{}) {
 	refute forall n int :: i == n ==> typeOf(i) == type[int]
 }
-
-type pair struct {
-	f int
-	g int
-}
-
-// The reference of a field gives back its struct. That is known of every pointer,
-// so also of one that is quantified over.
-func fields() {
-	assert forall p, q *pair :: p != nil && q != nil && p != q ==> &p.f != &q.f
-}
-
-func open_fields() {
-	assert forall p, q *pair :: p != nil && q != nil ==> &p.f != &q.f
-}
-
-func bad_fields_refute() {
-	refute forall p, q *pair :: p != nil && q != nil && p != q ==> &p.f != &q.f
-}

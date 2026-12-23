@@ -62,9 +62,6 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 			if id.Name == "_" {
 				continue // no use of it, and every type has a value
 			}
-			if thArrayPointer(feTypeOf(r, field.Type)) {
-				return stop(id.Pos(), "a quantifier over pointers to an array is not modelled")
-			}
 			c, next := thBound(r, id, field.Type, inner)
 			if r.err != nil {
 				return sliceFalse
@@ -112,25 +109,50 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 	return termBool(q)
 }
 
-// thArrayPointer reports whether t is a pointer to an array. Gobra has a sort for each
-// array type (SharedArrayComponentImpl.scala:61-71), and here all pointers have one, so
-// a quantifier over *[3]int would also speak of every *[4]int (review F41).
-func thArrayPointer(t *feType) bool {
-	if feBad(t) {
-		return false // thBound refuses it
-	}
+// thLosesType reports whether a value of type t is, or has in it, a pointer to an array
+// or a struct. Gobra has a sort for each array type (SharedArrayComponentImpl.scala:61-71)
+// and for each shape of a struct (SharedStructComponentImpl.scala:119-130). Here all
+// pointers have one sort, and field_i is one function for all structs, so a quantifier
+// over *S would also speak of every *T (review F41 and P28). Other pointers have one
+// sort in Gobra as well. seen has the ADTs that were asked already.
+func thLosesType(c *feCheck, t *feType, seen map[*thAdt]bool) bool {
 	u := feUnder(feSingle(t))
-	if u == nil || u.Kind != "pointer" && u.Kind != "gpointer" || feBad(u.Elem) {
-		return false
+	if feBad(u) {
+		return true
 	}
-	e := feUnder(u.Elem)
-	return e != nil && e.Kind == "array"
+	switch u.Kind {
+	case "pointer", "gpointer":
+		e := feUnder(feSingle(u.Elem))
+		return feBad(e) || e.Kind == "array" || e.Kind == "struct"
+	case "seq", "set", "mset", "option":
+		return thLosesType(c, u.Elem, seen)
+	case "dict":
+		return thLosesType(c, u.Key, seen) || thLosesType(c, u.Elem, seen)
+	case "adt":
+		a := thAdtOf(c, t)
+		if a == nil {
+			return true
+		}
+		if seen[a] {
+			return false
+		}
+		seen[a] = true
+		for _, k := range a.cons {
+			for _, f := range k.fields {
+				if thLosesType(c, f.Type, seen) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // thBound gives a bound variable a constant for its value, or nil. A constant that
 // something is known of by r.define or r.meaning is refused: thClose takes the bounds
 // of a type from the facts of the state, so that one would be missing in the
-// quantifier, and as a premise of the facts that thFact closes.
+// quantifier, and as a premise of the facts that thFact closes. So is one whose type
+// has less of a sort here than in Gobra: whatever binds a variable comes through here.
 func thBound(r *jumpRun, id *ast.Ident, typ ast.Expr, s jumpState) (*logic.Term, jumpState) {
 	b, t := r.logic(), feTypeOf(r, typ)
 	var v any
@@ -141,7 +163,7 @@ func thBound(r *jumpRun, id *ast.Ident, typ ast.Expr, s jumpState) (*logic.Term,
 		v = termBool(b.Fresh(id.Name, logic.BoolSort()))
 	default:
 		l, ok := r.lowering.(feLowered)
-		if !ok || feBad(t) {
+		if !ok || feBad(t) || thLosesType(l.c, t, map[*thAdt]bool{}) {
 			return nil, s
 		}
 		f := feLowerings.Fresh[l.c.kindOf(t)]
