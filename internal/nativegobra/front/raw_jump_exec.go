@@ -105,13 +105,14 @@ type jumpRun struct {
 	deps map[string]bool // callees met, package lane only
 	// lowering is set for files read by the shared parser only.
 	lowering jumpLowering
-	builder  *logic.Builder // made by logic, on first use
-	valid    []sliceBool    // see always
-	entry    jumpState      // what old means: the parameters and what requires says
-	results  []string       // the names of the results of the function
-	refutes  []RefuteSite   // every refute statement of the function
-	refuting int            // the number, from 1, of the one that is evaluated
-	site     string         // Gobra's id of the construct whose expressions are evaluated, "" if not known
+	builder  *logic.Builder  // made by logic, on first use
+	valid    []sliceBool     // see always
+	partial  map[string]bool // see incomplete
+	entry    jumpState       // what old means: the parameters and what requires says
+	results  []string        // the names of the results of the function
+	refutes  []RefuteSite    // every refute statement of the function
+	refuting int             // the number, from 1, of the one that is evaluated
+	site     string          // Gobra's id of the construct whose expressions are evaluated, "" if not known
 }
 
 // jumpSites gives the id that Gobra reports for each assertion that the executor
@@ -1173,6 +1174,9 @@ func (r *jumpRun) query(facts []sliceBool, goal sliceBool) (Query, *TermQuery, e
 	if slices.ContainsFunc(formulas, sliceBool.hasTerm) {
 		assumed := slices.Delete(slices.Clone(formulas), len(facts), len(facts)+1) // all but the negated goal
 		terms, err := r.termQuery(assumed, goal)
+		if err == nil { // a function occurs in terms only
+			terms.Partial = slices.ContainsFunc(formulas, r.leavesOut)
+		}
 		return Query{}, terms, err
 	}
 	q, err := sliceQuery(formulas)

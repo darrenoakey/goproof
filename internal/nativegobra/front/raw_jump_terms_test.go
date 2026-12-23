@@ -157,3 +157,30 @@ func TestDefinitionsJoinTheirQueries(t *testing.T) {
 		t.Error("a constant of the program was defined")
 	}
 }
+
+// A query is partial if it mentions an incomplete function, also through the
+// definition of a name, and no other query is.
+func TestIncompleteFunctionsMarkTheirQueries(t *testing.T) {
+	r := termRun()
+	b := r.logic()
+	in := []*logic.Sort{logic.IntSort()}
+	known, open := b.Func("known", in, logic.IntSort()), b.Func("open", in, logic.IntSort())
+	r.incomplete("open")
+	one := b.Int(1)
+	named := r.termInt(b.Apply(open, one)) // a name defined as open(1)
+	for _, c := range []struct {
+		name string
+		goal sliceBool
+		want bool
+	}{
+		{"known", termBool(b.Eq(b.Apply(known, one), one)), false},
+		{"open", termBool(b.Eq(b.Apply(open, one), one)), true},
+		{"within a conjunction", sliceAll(sliceRel("eq", sliceAtom("n"), sliceNum(1)), termBool(b.Eq(b.Apply(open, one), one))), true},
+		{"by a name", sliceRel("eq", named, sliceNum(1)), true},
+	} {
+		_, terms, err := r.query(nil, c.goal)
+		if err != nil || terms == nil || terms.Partial != c.want {
+			t.Errorf("%s: got %+v, %v; want partial %v", c.name, terms, err, c.want)
+		}
+	}
+}

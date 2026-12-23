@@ -18,6 +18,7 @@ type TermQuery struct {
 	Builder *logic.Builder
 	Assume  []*logic.Term
 	Prove   *logic.Term
+	Partial bool // as for a Query: a counterexample means nothing
 }
 
 // logic is the one builder of the function being lowered.
@@ -124,6 +125,36 @@ func (r *jumpRun) always(facts ...*logic.Term) {
 			r.valid = append(r.valid, f)
 		}
 	}
+}
+
+// incomplete says that queries do not have all that is known of the function of
+// this name in the builder, such as a recursive one whose body is put in only once.
+// Every query that mentions it, also in a definition, is then Partial.
+func (r *jumpRun) incomplete(function string) {
+	if r.partial == nil {
+		r.partial = map[string]bool{}
+	}
+	r.partial[function] = true
+}
+
+// leavesOut reports whether a mentions a function that is incomplete.
+func (r *jumpRun) leavesOut(a sliceBool) bool {
+	if len(r.partial) == 0 {
+		return false
+	}
+	seen := map[*logic.Term]bool{}
+	var walk func(*logic.Term) bool
+	walk = func(t *logic.Term) bool {
+		if seen[t] {
+			return false
+		}
+		seen[t] = true
+		if (t.Op() == logic.OpApp || t.Op() == logic.OpConst) && r.partial[t.Name()] {
+			return true
+		}
+		return slices.ContainsFunc(t.Args(), walk)
+	}
+	return a.term != nil && walk(a.term) || slices.ContainsFunc(a.args, r.leavesOut)
 }
 
 // termConstants visits the name of every free constant in t.

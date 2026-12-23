@@ -57,3 +57,34 @@ func TestRefuteStatements(t *testing.T) {
 		}
 	}
 }
+
+// A solution of a query that leaves something out decides nothing: not that the
+// entry is possible, not that a point fails, and not that a refute statement
+// succeeds. The lack of one is a proof.
+func TestPartialQueries(t *testing.T) {
+	b := logic.NewBuilder()
+	terms := func(prove *logic.Term) *front.TermQuery {
+		return &front.TermQuery{Builder: b, Prove: prove, Partial: true}
+	}
+	truth := front.Query{Assumptions: []*front.Expr{{Op: "const", Bits: 1}}}
+	partly := truth
+	partly.Partial = true
+	site := []front.RefuteSite{{Position: token.Position{Filename: "f.gobra", Line: 1}, Reason: "gobra: refute_error:refutation_true_error"}}
+	for _, c := range []struct {
+		name   string
+		loops  front.LoopVerification
+		status string
+	}{
+		{"point that holds", front.LoopVerification{Entry: truth, Obligations: []front.Obligation{{Terms: terms(b.True())}}}, "proved"},
+		{"point with a solution", front.LoopVerification{Entry: truth, Obligations: []front.Obligation{{Terms: terms(b.False())}}}, "unknown"},
+		{"linear point with a solution", front.LoopVerification{Entry: truth, Obligations: []front.Obligation{{Proof: partly}}}, "unknown"},
+		{"entry", front.LoopVerification{EntryTerms: terms(b.False())}, "unknown"},
+		{"refute with a solution", front.LoopVerification{Entry: truth, Refutes: site, Obligations: []front.Obligation{{Refute: 1, Terms: terms(b.False())}}}, "unknown"},
+		{"refute that holds", front.LoopVerification{Entry: truth, Refutes: site, Obligations: []front.Obligation{{Refute: 1, Terms: terms(b.True())}}}, "counterexample"},
+	} {
+		p := nativegobra.NewProver([]front.Function{{Name: "f", Mathematical: true, Loops: &c.loops}})
+		if out := p.Prove(context.Background(), "f"); out.Status != c.status {
+			t.Errorf("%s: got %s (%s), want %s", c.name, out.Status, out.Reason, c.status)
+		}
+	}
+}

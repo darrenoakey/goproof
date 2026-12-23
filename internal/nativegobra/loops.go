@@ -39,14 +39,24 @@ func decideTerms(ctx context.Context, q *front.TermQuery) (solver.Status, []Para
 }
 
 // decideCondition decides a condition in whichever of the two forms it has.
-func decideCondition(ctx context.Context, q front.Query, terms *front.TermQuery) (solver.Status, []Parameter, error) {
+//
+// It is the one place that looks at Partial, for the entry, for obligations and for
+// refute statements alike.
+func decideCondition(ctx context.Context, q front.Query, terms *front.TermQuery) (status solver.Status, model []Parameter, err error) {
+	partial := q.Partial
 	switch {
 	case noOneQuery(q, terms):
 		return solver.Unknown, nil, errors.New(notOneQuery)
 	case terms != nil:
-		return decideTerms(ctx, terms)
+		partial = terms.Partial
+		status, model, err = decideTerms(ctx, terms)
+	default:
+		status, model, err = decideQuery(ctx, q)
 	}
-	return decideQuery(ctx, q)
+	if err == nil && partial && status != solver.UNSAT {
+		return solver.Unknown, nil, errors.New("it rests on a function that is known in part only")
+	}
+	return status, model, err
 }
 
 const notOneQuery = "it is not stated in exactly one form"

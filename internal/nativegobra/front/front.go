@@ -84,6 +84,10 @@ type Case struct {
 type Query struct {
 	Inputs      []*Expr
 	Assumptions []*Expr
+	// Partial says that part of what is known is left out, such as the value of a
+	// recursive function. No solution is then a proof as always, but a solution
+	// means nothing. Only the prover of LoopVerification looks at it.
+	Partial bool
 }
 
 // Obligation is one program point. Proof covers every slice length and may
