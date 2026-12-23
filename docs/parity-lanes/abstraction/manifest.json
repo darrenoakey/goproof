@@ -289,6 +289,14 @@
         "controls.wrong"
       ],
       "sha256": "5c5cd16ae30c28d691e817e52a2bff142cdff447e01b6c598525f6bc947ebcde"
+    },
+    {
+      "path": "controls/interface-predeclared.gobra",
+      "expectation": "must not be proved: the contract means the built-in Token (review finding T77)",
+      "not_proved": [
+        "controls.nothing"
+      ],
+      "sha256": "a72d39f1ef39e64ba4aeed92e439c096e9022d55c18faa063c430900f541c811"
     }
   ],
   "typing": [

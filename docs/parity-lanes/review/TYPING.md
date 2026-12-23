@@ -530,7 +530,7 @@ Read: `(*absInterface).method`, `absRegular`, `absNamesIn`, `feChildren`, `looku
 - **`absRegular` tells the two kinds of function apart correctly.** The parser gives every declared function a specification, also an empty one (`raw_fe_parse.go`), and a domain function gets a `FuncDecl` of its own that is never entered in `c.f.specs` (`raw_th_domain.go:86`).
   A name declared twice counts as regular, as `MultipleEntity` does.
 - **`absNamesIn` misses no name:** `feWalk` goes through triggers, matches, closures and bound variables. It can find too many, such as a selected field; that only makes a member visible that nothing looks up.
-- **T77 (medium, older than this commit).** Gobra's predeclared names are in `level0` too (`initialEnv`): the functions `append`, `copy`, `close`, the predicates `PredTrue`, `Invariant`, `IsChannel`, `SendChannel`, `RecvChannel`, `Closed`, `ClosureDebt`, `Token`, and the basic types;
+- **T77 (medium, older than this commit; closed in `c4cdc70`).** Gobra's predeclared names are in `level0` too (`initialEnv`): the functions `append`, `copy`, `close`, the predicates `PredTrue`, `Invariant`, `IsChannel`, `SendChannel`, `RecvChannel`, `Closed`, `ClosureDebt`, `Token`, and the basic types;
   `any`, `error`, `panic` and `EstablishInvariant` are in `level1`. So they come before a member. Here `c.pkg[name]` is nil for them, `absRegular` says no, and the member is taken.
   Input: `type L interface { pred Token(); requires Token(); f() }`: `Token` is the built-in one for Gobra and not the member; here the contract means the member and may be proved.
   Fix, in the loop of `method`: refuse if `feForeign[name] || feBasic(name) != nil`. No interface in upstream's tests has such a member.
@@ -540,7 +540,7 @@ Read: `(*absInterface).method`, `absRegular`, `absNamesIn`, `feChildren`, `looku
   On the lane it is `93f1c66`, the same change, and `tyInsideBefore` of the types lane is there (`raw_ty_struct.go:362`).
 - **Names that mean something else than before `8df3524`:** a member with the name of a dot import was the member and is the import now. A member with a name of the package was refused; now the name is that of the package, or the member's if the other is a constructor or a domain function. No other name changes, since a member that no contract names was never looked up.
 
-**CLEARED at 93f1c66** (`60f2bec..93f1c66`, the lane's own commits). T77 should be fixed before a verdict on a file with such a member counts.
+**CLEARED at 93f1c66** (`60f2bec..93f1c66`, the lane's own commits), **and at c4cdc70**, which refuses a contract with a predeclared name that is also a member (T77). It names all of `initialEnv` and the four of the built-in package. It refuses `x.Token()` in such a contract too, which costs a verdict only.
 
 ### Part 14: 40 files of `features/` with type errors, native-parity-next `2493afb`
 

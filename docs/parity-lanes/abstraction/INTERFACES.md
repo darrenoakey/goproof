@@ -58,7 +58,8 @@ interface's method, then its `ensures` is known. All at the call.
 - **A name in a contract** of an interface is looked up in this order (`NameResolution.scala:402-448`): the
   parameters and the package, an import with a dot, the members of the interface, and last the constructors and
   domain functions of the package. Methods have no entry in the package. So `S() S` is legal with
-  a type `S`. Nothing is refused for such a name.
+  a type `S`. A predeclared
+  name comes before all members too; a contract that uses a member with one is refused.
 - **An interface used as another one** gets no proof upstream, since only methods of
   types are looked at (`GhostMemberTyping.scala:222-232`). If both have the same
   declaration of the method, by embedding, none is needed. Otherwise the file is

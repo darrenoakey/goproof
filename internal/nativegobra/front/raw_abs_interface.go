@@ -451,6 +451,10 @@ func (i *absInterface) method(m *absMember, inherited map[string]bool, declared 
 		if !ok || absRegular(c, c.pkg[name]) {
 			continue
 		}
+		if feForeign[name] || feBasic(name) != nil { // a predeclared name (:168-184), T77
+			c.refuse(at, "the predeclared name %s in a contract of an interface that has a member with it", name)
+			continue
+		}
 		if n := c.unqualified(name); n != nil {
 			c.env.names[name] = n // before a constructor of the package, which lookup has first
 			continue
