@@ -10,6 +10,9 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | V2 | low: a wrong error id, not of the reviewed commit | collections, `raw_coll_convert.go:48` | open |
 | V3 | low: a correct file is refused | abstraction and types, `tyFromInside` without depths | open |
 | V4 | medium: a type error for legal Go and Gobra, older than the reviewed commit | front end, `raw_fe_walk.go`, `method` | open |
+| V5 | low: a report of an older verifier is read without a word | flow, `package.go:58`, `survey_compare.go:159` | open |
+| V6 | low: a weak control, older than the reviewed commit | `survey_compare.go`, `own < declared` | open |
+| V7 | low: a weak control | `survey_compare.go`, exit 0 with an import that failed | open |
 
 ## 1. lane/types, `f722503..8901de2`: `var x T :| P`
 
@@ -175,3 +178,78 @@ type has no name, and ask the `Member` hooks all the same; `tyStep` reads a stru
 
 **CLEARED at `69c7cb6`**, for `raw_abs_interface.go` and its tests. V3 is only undecided, V4 is older and not made
 worse. `raw_abs_typing_test.go` uses `absSameTree`, which this commit does not have, so it has to come with T61.
+
+## 3. lane/flow, `60d5dd5` only: `cmd/goproof-native` and `cmd/goproof-parity`
+
+Read: the change, `verifyPackage`, `packageVerdict`, and `compareRun`, `classify`, `refuted`, `provedOver` and
+`declaredMembers`; and where `Imported`, `Needed` and `ContractOnly` are set (`raw_flow_packages.go:704-708`,
+`raw_package_exec.go:72-79`).
+
+| Asked | Read |
+|---|---|
+| a member left out and not noticed | Y2 is closed: an imported function counts neither in `own` nor in `provedOver` nor as the open function of `refuted`. One more way remains, V6 |
+| an old report without the field | it is read as "not imported", V5 |
+| an imported dependency that failed and disappears | not from the verdict or the exit status: `missing` counts every needed one that is not proved, listed or refused, and `packageVerdict` gives 2 unless a function of the package is refuted. That part is not changed. The survey does not check it, V7 |
+| Y3 | the new sentence is true: `ContractOnly` is "no function whose body was checked depends on it" |
+| both routes set the field | yes, for lowered functions and for refused ones |
+
+### V5. An absent field means two things
+
+`Imported` is written with `omitempty`, so a report says nothing for a function of the package, and an older report says
+nothing for an imported one. The schema is `goproof-native-package-v1` in both, so the survey cannot tell. Rows
+are kept by the digest of the verifier and not of the comparer (`survey.go:259`, `:489`), so a new `goproof-parity` with an
+older binary, or with the rows of one, is a normal way to get there. Then Y2 is open again, without a word. With
+
+    // p/f.gobra                      // q/f.gobra
+    package p                         package q
+    // ##(-I ./)                      func Used() {}
+    import "q"
+    func a() { q.Used() }
+    func b() { assert false }
+
+an older verifier that left out `b` would list `a` and `q.Used`, both from `f.gobra`: `own` is 2 and `declared` is 2.
+A `contract-only` function of an older report is counted now too, but that gives `contradictory-report`, so it is
+seen. Fix: drop `omitempty`, read the field as `*bool`, and call a function without it a `contradictory-report`.
+
+### V6. A check that a lane adds stands in for a function that is missing
+
+`own` counts every listed function of the file. `absContracts` lists one for each method of an interface,
+`absProofs` one for each generated proof, and an outline has one. `declaredMembers` counts none of these. So:
+
+```gobra
+package p
+
+type I interface {
+	m() (r int)
+}
+
+func a() {
+}
+
+func b() {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert false
+}
+```
+
+A native that left out `b` would list `a` and the contract of `I.m`: 2 of 2. Here the annotation still gives a false
+proof; without one the file would agree. It takes a second mistake in native, the one this control is for, and it was
+so before this commit. Fix: let `declaredMembers` give the line of each `func` and `pred` at the top level, and ask for a
+proved function of the file on each of these lines, as `provedOver` already goes by lines. Keep the count for
+`implements`, which has no function of its own.
+
+### V7. Exit 0 with a needed import that failed would agree
+
+At exit 0 the survey skips every imported function, whatever its status. Before, one from a file of the same name
+was looked at. The verifier gives 2 if a needed one is not proved, so this is a second control only:
+
+    {"verdict":"proved","exit_code":0,"functions":[
+      {"function":"a","file":"f.gobra","status":"proved"},
+      {"function":"Used","file":"q.gobra","status":"refuted","imported":true}]}
+
+agrees. It cannot simply be refused, since in the older route an import that nothing uses may be undecided at
+exit 0 (`Needed` is not set there). Fix: write `needed` into the report as well, and at exit 0 call a needed function that is
+neither `proved` nor `contract-only` a `contradictory-report`.
+
+**CLEARED at `60d5dd5`.** None of the three changes a verdict of native, and each needs an older binary or a mistake in
+native to matter. V5 is the one to fix before the first real run, since its rows will be kept.
