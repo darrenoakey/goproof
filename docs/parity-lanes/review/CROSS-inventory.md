@@ -14,6 +14,8 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | V6 | low: a weak control, older than the reviewed commit | `survey_compare.go`, `own < declared` | fixed, `0b4b745`, with S2 of `CROSS-solver.md` |
 | V7 | low: a weak control | `survey_compare.go`, exit 0 with an import that failed | fixed, `f1bec62`, at exit 1 too |
 | V8 | low: a right proof would count as undecided, older than V6 | `survey_compare.go`, `declaredMembers` | fixed on `lane/inventory` ("V8:"); it turns undecided into agree |
+| O1 | low: one sort for every slice, heap lane, not reachable by a typed program | heap, `raw_heap_slice.go:30` | for the heap lane |
+| O2 | low: `comparable` of a struct with a ghost interface field, not reachable | collections, `raw_coll_gomap.go:152-157` | not reachable while `TypeTyping.scala:59` is kept |
 
 ## 1. lane/types, `f722503..8901de2`: `var x T :| P`
 
@@ -278,3 +280,97 @@ alias, or embeds such a one is still asked for. `TestOnlyWhatNeedsAProofIsAskedF
 
 `embeddedInterfaces5.gobra` stays undecided all the same: native refuses it, since `uncovered` finds no function for its
 `implements`. That is request 15 of `inventory/REQUESTS.md`.
+
+## 4. lane/collections, `1c4c3e1..363ef9a`: elements of collections
+
+Read, at `363ef9a`: `raw_coll_element.go`, `raw_coll_gomap.go` (`collPartOf`, `collStructPart`,
+`collPart.comparable`, `has`, `lookup`, `several`, `lit`, `assign`), `raw_coll_lower.go`
+(`collChecked`, `collItem`, `collItemValue`, `collElemValue`, `collMultiplicityValue`,
+`collDictSeveral`, literals and zero) and `raw_coll_typing.go` (`collCap`, `collElem`,
+`collMultiplicity`), against the four diffs: `2e74bd9` (elements of structs, pointers,
+interfaces, slices, maps, ADTs and domains), `ef0da9b` (`collChecked` gives the single value),
+`dd9d5a8` (`v, ok := d[k]` of a dictionary) and `363ef9a` (`cap` of a collection is a type
+error). The lanes that the code calls were read as they are at `363ef9a`: `absRun.sortOf`,
+`comparable`, `toItf` (abstraction), `tyZeroStruct`, `tyStructValue`, `tyFreshStruct`, `tyInto`
+(types), `heapSliceOf`, `heapElemSort` (heap), `tyMapType` (types).
+
+### What upstream does, with lines
+
+| | Upstream (`U:`) | Native at `363ef9a` |
+|---|---|---|
+| element type of `seq[T]`, `set[T]`, `mset[T]`, `option[T]`, both of `dict[K]V` | `T.withAddressability(mathDataStructureElement)`, which is `Exclusive` (`ast/internal/Program.scala:1503-1555`, `theory/Addressability.scala:71`) | `feUnder(c).Elem` as the typing made it (`collElemOf`) |
+| exclusive struct | a tuple of **every** field's sort, ghost fields included: `cptParam` maps all fields and only tags them (`translator/encodings/structs/StructEncoding.scala:27-29, 40-44, 57-64`) | `collStructPart`: one part for every `feUnder(t).Fields`, `Ghost` ones too (`raw_fe_walk.go:194`, `raw_ty_struct.go:103` keep them); `tyStructValue`, `tyZeroStruct`, `tyFreshStruct` give one part per field, so `len(w.parts) == len(p.fields)` holds |
+| `*T` as an element | `PointerT` forces its pointee shared (`Program.scala:1569, 1576-1577`), so an element `(*T@)°` has the sort of `T@`: `Ref` for every kind (`PointerEncoding.scala:27-33`; `Int@`, `Interface@`, `Slice@`, `Struct@` are all `vpr.Ref`: `IntEncoding.scala:40-46`, `InterfaceEncoding.scala:54-59`, `SliceEncoding.scala:46-51`, `StructEncoding.scala:62`) | one `heapRefSort()` for every pointer (`absRun.sortOf`, `raw_coll_lower.go` `pointer`, `gpointer`) |
+| interface as an element | one sort for every interface, `vprInterfaceType` (`InterfaceEncoding.scala:54-57`) | `absItfSort` (`absRun.sortOf`) |
+| slice as an element or a field | `Slice[T]`, one sort per element sort (`translator/library/slices/SlicesImpl.scala:15-17`, `SliceEncoding.scala:48`) | one `Opaque("Slice")` for all (`raw_heap_slice.go:30`, heap lane `7c1dd37`); see O1 |
+| `elem`, `in` | plain `SeqContains` / `AnySetContains` (`sequences/SequenceEncoding.scala:137`), `0 < x # m` for a multiset and `in.Contains` for a map (`frontend/Desugar.scala:4649-4653`); the left side is converted to the element type (`:4648`) | `collElemValue`: `SeqHas`, `SetHas`, `0 < BagCount`, `collMapElem`; `collItem(.., convert=true)` |
+| equality of interfaces | `EqCmp` on the interface sort, a value of another type is put into the interface first (`InterfaceEncoding.scala:121-134`) | `tyInto` → `toItf`, then the term |
+| struct read from a collection | the tuple, by its static type | `collPart.value` rebuilds `tyStruct{t: p.t, parts}`, so the Go type is kept; a pointer field is `heapPointer`, an interface field `absItf`, a slice field `heapSliceOf(.., elem)` with the element sort of the static field type |
+| `m[k]` of a Go map | `assert(isComp, m == nil ? dflt(V) : contains ? lookup : dflt(V))`, the comparability of the key is checked only when the result is used (`translator/encodings/maps/MapEncoding.scala:380-401`) | `collMapLookup`: `has` checks the permission, then `comparable` with `assert_error` / `key_not_comparable_reason`, then `Ite(there, DictGet, zero)` |
+| `v, ok := m[k]` of a Go map | `SafeMapLookup`: `res := lookupVal; ok' := okCond` (`Desugar.scala:2112`, `MapEncoding.scala:235-258`) | `collMapSeveral` |
+| `d[k]` of a dictionary | `MapLookup([e],[idx])`, no check of the key (`translator/encodings/maps/MathematicalMapEncoding.scala:55, 96`) | `collDictIndexValue`, no check |
+| `v, ok := d[k]` of a dictionary | `Conditional(idx in MapKeys(d), d[k], DfltVal)` (`Desugar.scala:2118-2133`) | `collDictSeveral`: `Ite(SetHas(DictKeys(d), k), DictGet(d, k), absent)`, `ok = SetHas(DictKeys(d), k)` |
+| default of an absent key | `DfltVal(Struct{F})` = a tuple of the default of each field, ghost ones included (`StructEncoding.scala:205-206`) | `collDefaultOf` → `p.term(tyZeroOf(t))` → `tyZeroStruct`, one part per field |
+| `#`, `some(v)`, update | no conversion (`Desugar.scala:4656-4659, 4671-4677`) | `collItem(.., convert=false)`, which stops the run on a type that does not fit |
+| `domain(mm[1])`, `mm` a `dict[int]dict[int]int` | `mm[1]` has the type of its single value as an operand; `domain` takes `Single(_: MathMapT | _: MapT)` (`typing/ghost/GhostExprTyping.scala:234-237`) | `collChecked` gives the single value of a `single` kind |
+| `cap` of `seq`, `set`, `mset`, `dict`, `option` | a type error on the operand: `expected an array or slice type, but got $typ` (`typing/ExprTyping.scala:598-607`; `GhostExprTyping.scala:511` only recurses) | `collCap` reports the same text at `call.Args[0].Pos()`, for the five collection kinds only; `slice`, `ghostslice`, `pointer` and `array` stay with the heap and types lanes, so nothing is shadowed |
+| key type of a Go map | comparable **and** without ghost fields, a type error on the map type (`typing/TypeTyping.scala:57-59`) | types lane, `tyMapType` (`raw_ty_type.go:121-144`), before any lowering |
+
+### Asked and found
+
+- **An element that loses its Go type (P28).** None in these four commits. The sort of a
+  pointer element is one `Ref` upstream too (row 3), so the shared sort is Gobra's and not a
+  divergence; a struct, a pointer, an interface and a slice come back as the value that their
+  lane gives, with the static element type (`collPart.value`, `heapSliceOf`).
+- **Equality, membership and multiplicity for structs with ghost fields, interfaces and
+  slices.** Membership is the Viper term of the element, as upstream (`Desugar.scala:4648-4653`).
+  A struct is a tuple with all fields, ghost ones too, so two structs that differ in a ghost
+  field are two terms, as upstream. A struct with a ghost field cannot be a Go map key at all
+  (`TypeTyping.scala:59`, types lane), so no comparison of such keys exists. A slice is not
+  comparable (`Comparability.scala:50`, `feComparableIn`), and `elem` of a set of slices is a
+  type error on both sides.
+- **The zero value of an absent key.** The same terms (row 11). `collDefaultOf` is used once
+  per gap in a sequence literal too (`2e74bd9`), where upstream puts `DfltVal(elem)`.
+- **`v` and `ok` of an absent key.** `v` is the zero value and `ok` is false, for a Go map
+  and for a dictionary (rows 8, 10).
+- **A false type error on a correct upstream file.** None found. `cap` is typed for the five
+  collection kinds only; `len` of a `dict` is untouched (`ExprTyping.scala:588`).
+
+### O1. One sort for every slice, older than the reviewed commits (heap lane)
+
+Upstream's slice sort is `Slice[T]`, one per element sort; the heap lane gives every slice the
+one opaque sort `Slice` (`raw_heap_slice.go:30`, taken in `7c1dd37`). `collStructPart` names
+the datatype of a struct by the sorts of its fields, so `struct{ s []int }` and
+`struct{ s []bool }` are both `go struct(Slice)`, where upstream has `(Slice[Int],)` and
+`(Slice[Bool],)`. This cannot be reached by a typed program: `collItem` with `convert=false`
+stops on a type that does not fit, `tyInto` converts only where Gobra does, and a slice read
+back gets the element sort of the static field type. It is the heap lane's model and is named
+here so that the first real run looks at a file with a slice inside a struct inside a
+collection (`features/maps/maps-nested*` has none; nothing in `FIRST_RUN.txt` has, by a read of
+the registry keys). Not a finding against `363ef9a`.
+
+### O2. `comparable` of a struct looks at ghost fields too (not reachable)
+
+`collPart.comparable` ANDs over all parts, ghost ones included; upstream's dynamic
+`isComparable` of a struct skips them (`StructEncoding.scala:260`). The difference needs a
+ghost field of interface type whose value is not comparable, and a Go map with that struct as
+its key type, which `TypeTyping.scala:59` refuses and `tyMapType` refuses. A dictionary asserts
+no comparability at all, as upstream. So it is not reachable by a file that types. A program
+that would show it if the typing rule were ever relaxed:
+
+    package p
+    type S struct { n int; ghost g any }
+    func f(m map[S]int, s S) int {
+        s.g = []int{1}
+        return m[s]
+    }
+
+Upstream: `assert(isComp, lookupRes)` with `isComp = True`, so the body is about the permission
+only. Native at `363ef9a`: `comparable(s.g)`, false for a slice, so `assert_error` on
+`key_not_comparable_reason`. Today both give the type error of `TypeTyping.scala:59` first.
+
+### Verdict
+
+CLEARED at 363ef9a. No proof-side check is needed: these four commits are typing and lowering,
+and every rule above was read against its upstream line. O1 is for the heap lane, O2 for
+whoever touches `TypeTyping.scala:59`.
