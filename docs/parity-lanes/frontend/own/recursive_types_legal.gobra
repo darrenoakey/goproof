@@ -1,0 +1,46 @@
+package recursivelegal
+
+// Nothing here is an error: a pointer, a slice, a map, a function or a channel ends the
+// size of a type.
+
+type Node struct {
+	value int
+	next *Node
+}
+
+type Tree struct {
+	children []Tree
+}
+
+type Table struct {
+	rows map[int]Table
+}
+
+type Step struct {
+	run func(s Step) Step
+}
+
+type Pipe struct {
+	in chan Pipe
+}
+
+type First struct {
+	s Second
+}
+
+type Second Third
+
+type Third struct {
+	back *First
+}
+
+type Twice struct {
+	a, b Node
+	c [2]Node
+}
+
+func compare(a, b Node, c, d First, e, f Twice) (ok bool) {
+	ok = a == b
+	ok = c == d
+	ok = e == f
+}

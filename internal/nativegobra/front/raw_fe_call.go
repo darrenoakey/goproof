@@ -244,17 +244,26 @@ func (l feLowered) call(r *jumpRun, x *ast.CallExpr, n *feEntity, s jumpState, n
 	site := r.site
 	defer func() { r.site = site }()
 	r.site = "" // Gobra's id for an argument without a value is not known
+	if n.ofInterface() {
+		// Viper asks whether the call ends before anything about the call itself, so
+		// also before Through asks whether the receiver is nil. The state of the callee
+		// is not needed: no measure is compared, since a way back is refused.
+		var ok bool
+		if s, ok = l.ends(r, x, n, s); !ok {
+			return
+		}
+	}
 	in, ok := l.bound(r, x, n, s)
 	if !ok {
 		return
 	}
-	if !n.ofInterface() { // Through has added what such a call relies on
+	if !n.ofInterface() { // else Through has added what the call relies on
 		r.deps[l.c.functionName(n.fn)] = true
+		if in, ok = l.ends(r, x, n, in); !ok {
+			return
+		}
 	}
 	at := r.at(x.Pos())
-	if in, ok = l.ends(r, x, n, in); !ok {
-		return
-	}
 	r.site = feContractSite
 	pre := in
 	read := in // values are those before the call
@@ -332,8 +341,14 @@ func (l feLowered) ends(r *jumpRun, x *ast.CallExpr, n *feEntity, in jumpState) 
 	if l.fn == nil || len(l.c.f.specs[l.fn].measures) == 0 {
 		return in, true
 	}
-	goal := sliceFalse
 	mine := l.c.f.specs[l.fn].measures[0]
+	if mine.wildcard && mine.cond == nil && len(l.c.f.specs[l.fn].measures) == 1 {
+		// decreases _ is assumed: Viper asks only a caller with a tuple
+		// (MethodCheck.scala:108 and 138). With a condition, or beside other measures,
+		// clauses and the checker have refused the function.
+		return in, true
+	}
+	goal := sliceFalse
 	if len(n.spec.measures) != 0 {
 		its := n.spec.measures[0]
 		if mine.wildcard || its.wildcard || mine.cond != nil || its.cond != nil {

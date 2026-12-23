@@ -1,0 +1,46 @@
+package recursivetypes
+
+// Each line with "error" has a type error in Gobra, no other line has one. The error is
+// at the struct (TypeTyping.scala:120).
+
+type S struct { // error
+	x T
+}
+
+type T S
+
+type A struct { // error
+	b B
+}
+
+type B C
+
+type C A
+
+type Array struct { // error
+	next [2]Array
+}
+
+type Chained struct { // error
+	next [2]Link
+}
+
+type Link Chained
+
+type ByAlias struct { // error
+	next Alias
+}
+
+type Alias = ByAlias
+
+type Left struct { // error
+	r Right
+}
+
+type Right = struct { // error
+	l Left
+}
+
+type Outside struct { // error
+	s S
+}

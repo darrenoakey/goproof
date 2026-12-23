@@ -1171,6 +1171,8 @@ func (c *feCheck) stmt(sc *feScope, s ast.Stmt) bool {
 		e := feUnparen(x.X)
 		if f, ok := e.(*feForm); ok && f.Op == "reveal" {
 			e = f.Args[0]
+		} else if ok && f.Op == "as" { // a closure call, which its rule has checked
+			return true
 		}
 		call, ok := e.(*ast.CallExpr)
 		if ok = ok && (c.callee(call) != nil || feExprStem(call) == "call:close"); !ok {

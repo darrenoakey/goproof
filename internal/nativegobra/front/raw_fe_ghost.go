@@ -456,6 +456,9 @@ func (s *feSeparation) holds(e ast.Expr) bool {
 			return
 		}
 		x, call := e.(*ast.CallExpr)
+		if feOp(e) == "as" {
+			s.refuse(e.Pos(), "ghost separation of the call of a closure")
+		}
 		if !call {
 			if u, ok := e.(*ast.UnaryExpr); ok && u.Op == token.ARROW {
 				s.error(!s.within[e] && s.childGhost(e), e.Pos(), "found ghost child expression, but expected none")

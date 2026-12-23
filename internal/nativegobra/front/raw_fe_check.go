@@ -30,7 +30,8 @@ type feEntity struct {
 	broken bool // a constant whose value has an error; with a type it can still be used
 	state  int  // of a constant or an alias: 0 new, 1 in work, 2 done
 	alias  *ast.TypeSpec
-	data   any // of the lane that made the entity
+	decl   *ast.TypeSpec // of a type, also of an alias
+	data   any           // of the lane that made the entity
 }
 
 func (n *feEntity) variable() bool {
@@ -50,6 +51,7 @@ type feCheck struct {
 	within   map[ast.Node]bool // expressions, types and statements in ghost code
 	inside   map[*ast.ReturnStmt]*ast.FuncDecl
 	asType   map[ast.Expr]bool       // expressions that were read as types
+	endless  map[*feDecl]bool        // types that contain themselves, see closes
 	promoted map[*ast.Ident][]string // the embedded fields that lead to a selected method
 	covered  map[ast.Node][]string   // see covers
 	data     map[string]any          // of each lane
@@ -149,7 +151,7 @@ func feCheckFile(f *feFile) (c *feCheck, err error) { return feCheckIn(f, nil) }
 // names were checked before.
 func feCheckIn(f *feFile, links *flowLinks) (c *feCheck, err error) {
 	c = &feCheck{
-		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, nils: map[*ast.Ident]*feType{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
+		f: f, pkg: map[string]*feEntity{}, types: map[ast.Expr]*feType{}, want: map[ast.Expr]*feType{}, asType: map[ast.Expr]bool{}, within: map[ast.Node]bool{}, inside: map[*ast.ReturnStmt]*ast.FuncDecl{}, endless: map[*feDecl]bool{}, promoted: map[*ast.Ident][]string{}, covered: map[ast.Node][]string{}, data: map[string]any{}, meaning: map[ast.Node]any{}, nils: map[*ast.Ident]*feType{}, values: map[*feEntity]*big.Int{}, uses: map[*ast.Ident]*feEntity{}, valid: map[ast.Node]bool{},
 		methods: map[*feDecl]map[string]*feEntity{}, locals: map[*ast.FuncDecl][]*feEntity{}, iota: -1,
 	}
 	c.linked(links)
@@ -329,11 +331,11 @@ func (c *feCheck) collect() {
 				switch s := s.(type) {
 				case *ast.TypeSpec:
 					if s.Assign.IsValid() {
-						add(s.Name, &feEntity{kind: "type", alias: s, ghost: c.f.ghost[s]})
+						add(s.Name, &feEntity{kind: "type", alias: s, decl: s, ghost: c.f.ghost[s]})
 						continue
 					}
 					decl := &feDecl{Name: s.Name, Ghost: c.f.ghost[s]}
-					add(s.Name, &feEntity{kind: "type", ghost: decl.Ghost, typ: &feType{Kind: "named", Decl: decl}, state: 2})
+					add(s.Name, &feEntity{kind: "type", decl: s, ghost: decl.Ghost, typ: &feType{Kind: "named", Decl: decl}, state: 2})
 				case *ast.ValueSpec:
 					if x.Tok != token.CONST {
 						c.refuse(s.Pos(), "global variables are outside the shared checker")
@@ -379,6 +381,7 @@ func (c *feCheck) collect() {
 					c.aliased(n)
 				} else {
 					n.typ.Decl.Under = c.typ(&feScope{}, s.Type)
+					c.closes(n.typ.Decl)
 				}
 				c.ghost = old
 			}
@@ -471,6 +474,11 @@ func (c *feCheck) general(g *ast.GenDecl) {
 func (c *feCheck) structs(e ast.Expr) bool {
 	ok := true
 	c.f.feWalk(e, func(n ast.Node) bool {
+		if m, is := n.(*ast.MapType); is && c.isEndless(c.typeOf(m.Key), map[*feDecl]bool{}) {
+			// Upstream asks whether the key is comparable, and that does not end.
+			c.refuse(m.Pos(), "a map with a recursive key")
+			ok = false
+		}
 		x, is := n.(*ast.StructType)
 		if !is {
 			return true
@@ -486,63 +494,10 @@ func (c *feCheck) structs(e ast.Expr) bool {
 				ok = false
 			}
 		}
-		if ok && c.cyclic(x, map[*feDecl]bool{}) {
-			c.report(x.Pos(), "invalid recursive struct")
-			ok = false
-			for _, d := range c.f.file.Decls {
-				if _, fn := d.(*ast.FuncDecl); fn {
-					c.refuse(x.Pos(), "a recursive struct in a file with functions")
-				}
-			}
-		}
+		ok = ok && c.finite(x)
 		return false
 	})
 	return ok
-}
-
-func (c *feCheck) cyclic(s *ast.StructType, seen map[*feDecl]bool) bool {
-	for _, f := range s.Fields.List {
-		e := f.Type
-		if a, ok := e.(*ast.ArrayType); ok && a.Len != nil {
-			if _, named := a.Elt.(*ast.Ident); named {
-				e = a.Elt
-			}
-		}
-		if inner, ok := e.(*ast.StructType); ok && c.cyclic(inner, seen) {
-			return true
-		}
-		id, ok := e.(*ast.Ident)
-		if !ok || c.pkg[id.Name] == nil || c.pkg[id.Name].typ == nil {
-			continue
-		}
-		t := c.pkg[id.Name].typ
-		if t.Kind != "named" {
-			continue // an alias; what it stands for has its own declaration
-		}
-		if seen[t.Decl] {
-			return true
-		}
-		for _, d := range c.f.file.Decls {
-			g, ok := d.(*ast.GenDecl)
-			if !ok || g.Tok != token.TYPE {
-				continue
-			}
-			for _, sp := range g.Specs {
-				if ts := sp.(*ast.TypeSpec); ts.Name == t.Decl.Name {
-					if inner, ok := ts.Type.(*ast.StructType); ok {
-						next := map[*feDecl]bool{t.Decl: true}
-						for k := range seen {
-							next[k] = true
-						}
-						if c.cyclic(inner, next) {
-							return true
-						}
-					}
-				}
-			}
-		}
-	}
-	return false
 }
 
 // signature is the type of a function or method, or feInvalid.

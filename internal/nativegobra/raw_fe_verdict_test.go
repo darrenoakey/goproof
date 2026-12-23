@@ -130,3 +130,19 @@ func TestSharedRecursion(t *testing.T) {
 		"recursion.outside":   "precondition_error:assertion_error",
 	}, "recursion.notKnown", "recursion.fromForever", "recursion.wrongEnsures")
 }
+
+// TestSharedWildcardMeasure: decreases _ is assumed, so nothing is asked of its calls
+// (finding X4).
+func TestSharedWildcardMeasure(t *testing.T) {
+	callVerdicts(t, "wildcard.gobra", 4, map[string]string{"wildcard.promises": "function_termination_error"})
+}
+
+// TestSharedInterfaceCalls: a call through an interface is asked first whether it ends,
+// then whether its receiver is nil (finding X3). The fifth function is the contract of m.
+func TestSharedInterfaceCalls(t *testing.T) {
+	callVerdicts(t, "interface_calls.gobra", 5, map[string]string{
+		"interfacecalls.promises":    "function_termination_error",
+		"interfacecalls.assumed":     "precondition_error:receiver_is_nil_error",
+		"interfacecalls.nilReceiver": "precondition_error:receiver_is_nil_error",
+	})
+}
