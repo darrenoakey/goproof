@@ -1,0 +1,29 @@
+package stringconstants
+
+type Name string
+
+const c = "a" + "b"
+
+const single string = "ab"
+
+const other = "ba"
+
+const named Name = "x" + "" + "y"
+
+func folded() {
+	assert c == "ab" && c == single && len(c) == 2
+	assert (c) != other
+	assert named == "xy"
+}
+
+func wrongValue() {
+	assert c == other // wrong
+}
+
+func notFolded() {
+	assert "a" + "b" == "ab" // wrong: Gobra folds a constant only
+}
+
+func hidden(c string) {
+	assert c == "ab" // wrong: the parameter, not the constant
+}

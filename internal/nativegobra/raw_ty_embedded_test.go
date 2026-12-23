@@ -187,3 +187,50 @@ func TestEmbeddedInterfaceUpstream(t *testing.T) {
 		t.Logf("%s: undecided: %v", file, refused)
 	}
 }
+
+// TestDeeperInterface: a promoted method that is shallower than the member of an embedded
+// interface is the one that counts, so the file is typed (V3 of CROSS-inventory.md). One as
+// deep as the method, or less deep, is refused as before. Written before the code.
+func TestDeeperInterface(t *testing.T) {
+	const types = `package deeper
+
+type I interface {
+	m() (r int)
+}
+
+type B struct{}
+
+func (b B) m() (r int) {
+	return 1
+}
+
+type C struct{ I }
+
+type D struct{ B }
+
+`
+	for _, row := range []struct {
+		name, src string
+		typed     bool
+	}{
+		{"deeper", "type T struct {\n\tB\n\tC\n}\n", true},
+		{"two deeper", "type E struct{ C }\n\ntype T struct {\n\tD\n\tE\n}\n", true},
+		{"as deep", "type T struct {\n\tD\n\tC\n}\n", false},
+		{"less deep", "type T struct {\n\tD\n\tI\n}\n", false},
+	} {
+		src := types + row.src + "\nfunc f(t T) {\n\tx := t.m()\n}\n"
+		lines, refused := typeErrorLines("deeper.gobra", []byte(src))
+		switch {
+		case row.name == "as deep": // two of one depth are an error at the struct
+			if refused == nil && len(lines) == 0 {
+				t.Errorf("%s: accepted", row.name)
+			}
+		case len(lines) != 0:
+			t.Errorf("%s: type errors on %v", row.name, lines)
+		case row.typed && refused != nil:
+			t.Errorf("%s: refused: %v", row.name, refused)
+		case !row.typed && refused == nil:
+			t.Errorf("%s: accepted, and the promoted method is the wrong one", row.name)
+		}
+	}
+}
