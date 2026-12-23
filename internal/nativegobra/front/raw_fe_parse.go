@@ -20,8 +20,9 @@ type feParser struct {
 	i   int
 	ats int // names followed by @ that no declaration has taken yet
 	// bare is set for the predicate of critical P ( .. ), which is not a call.
-	bare    bool
-	pattern bool // ?x is allowed
+	bare        bool
+	operandType bool // the type that is read stands where an expression can
+	pattern     bool // ?x is allowed
 	// doubt is set where this parser chose between two readings and Gobra's may have
 	// taken the other, until the member ends. Nothing is called a syntax error then.
 	doubt bool
@@ -398,6 +399,15 @@ func (p *feParser) signature(t *ast.FuncType) {
 		typ := p.typ()
 		t.Results = &ast.FieldList{List: []*ast.Field{{Type: typ}}}
 	}
+}
+
+// resultsOrOperand reads the signature of a function type in an expression. In
+// func()(f()) the second parentheses may be results or, for a conversion, an operand.
+func (p *feParser) resultsOrOperand(t *ast.FuncType) {
+	doubt := p.doubt
+	p.doubt = true
+	p.signature(t)
+	p.doubt = doubt || t.Results != nil
 }
 
 // parameters is a parenthesized list.
@@ -802,7 +812,11 @@ func (p *feParser) typ() ast.Expr {
 	case "func":
 		p.next()
 		t := &ast.FuncType{Func: at}
-		p.signature(t)
+		if p.operandType {
+			p.resultsOrOperand(t)
+		} else {
+			p.signature(t)
+		}
 		return t
 	case "struct":
 		return p.structure()

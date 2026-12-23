@@ -140,7 +140,7 @@ func TestLocalsGetNamesOfTheirOwn(t *testing.T) {
 
 // TestTypingErrors: the lines that say "error" have one, and no other.
 func TestTypingErrors(t *testing.T) {
-	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra"} {
+	for _, name := range []string{"arithmetic_errors.gobra", "typing_errors.gobra", "comparable_errors.gobra"} {
 		src := frontendDoc(t, "own", name)
 		var want []int
 		for i, line := range strings.Split(string(src), "\n") {
@@ -499,6 +499,10 @@ func TestNoSyntaxErrorInDoubt(t *testing.T) {
 		"##(--chop 2)\n\ty := x[]", // options may change what is read
 		"y := func()(f())(1)",      // a conversion for Gobra
 		"{ const x }",
+		"y := []func()(f())(1)", // T51: the same conversion behind another type
+		"y := map[int]func()(f())(1)",
+		"y := chan func()(f())(1)",
+		"y := [2]func()(f())(1)",
 	} {
 		_, err := parseGobra(token.NewFileSet(), "d.gobra", []byte("package d\n\nfunc f() {\n\t"+body+"\n}\n"))
 		var syntax *RawParseErrors
@@ -737,5 +741,61 @@ func TestRevealThenUse(t *testing.T) {
 	}
 	if _, err := parseGobra(token.NewFileSet(), "r.gobra", []byte("package r\n\nfunc g() {\n\ty := reveal f(x).g(y).z\n}\n")); err == nil {
 		t.Error("two calls: which one is revealed is not clear")
+	}
+}
+
+// TestSyntaxErrorBesideAFunctionType: only the results of a function type in an
+// expression are in doubt, not what stands before or after it.
+func TestSyntaxErrorBesideAFunctionType(t *testing.T) {
+	for _, body := range []string{"y := []]int{}", "y := []func(){}\n\tz := x[]", "var y []func()(])"} {
+		_, err := parseGobra(token.NewFileSet(), "f.gobra", []byte("package f\n\nfunc f() {\n\t"+body+"\n}\n"))
+		var syntax *RawParseErrors
+		if !errors.As(err, &syntax) {
+			t.Errorf("%q: got %v, want a syntax error", body, err)
+		}
+	}
+}
+
+// TestComparableThroughACircle: a struct can have itself behind an embedded pointer. The
+// question ends, and finds a slice wherever it is in the circle.
+func TestComparableThroughACircle(t *testing.T) {
+	named := func(name string) *feType {
+		return &feType{Kind: "named", Decl: &feDecl{Name: ast.NewIdent(name)}}
+	}
+	circle := func(last *feType) *feType {
+		outer, inner := named("Outer"), named("Inner")
+		outer.Decl.Under = &feType{Kind: "struct", Fields: []feFieldType{{Name: "Inner", Type: &feType{Kind: "pointer", Elem: inner}, Embedded: true}}}
+		inner.Decl.Under = &feType{Kind: "struct", Fields: []feFieldType{
+			{Name: "Outer", Type: &feType{Kind: "pointer", Elem: outer}, Embedded: true}, {Name: "outer", Type: outer}, {Name: "last", Type: last}}}
+		return outer
+	}
+	if !feComparableType(circle(feInt)) {
+		t.Error("nothing in the circle forbids ==")
+	}
+	if feComparableType(circle(&feType{Kind: "slice", Elem: feInt})) {
+		t.Error("the slice was not found")
+	}
+}
+
+// TestComparableWithBlankFields: no field named _ hides another one.
+func TestComparableWithBlankFields(t *testing.T) {
+	blank := func(ts ...*feType) *feType {
+		out := &feType{Kind: "struct"}
+		for _, f := range ts {
+			out.Fields = append(out.Fields, feFieldType{Name: "_", Type: f})
+		}
+		return out
+	}
+	slice := &feType{Kind: "slice", Elem: feInt}
+	inner := &feType{Kind: "named", Decl: &feDecl{Name: ast.NewIdent("Inner"), Under: blank(slice, feInt)}}
+	outer := blank(feInt)
+	outer.Fields = append(outer.Fields, feFieldType{Name: "Inner", Type: &feType{Kind: "pointer", Elem: inner}, Embedded: true})
+	for _, s := range []*feType{blank(slice, feInt), blank(feInt, slice), outer} {
+		if feComparableType(s) {
+			t.Errorf("%s has a slice", s)
+		}
+	}
+	if !feComparableType(blank(feInt, feInt)) {
+		t.Error("two integers are comparable")
 	}
 }

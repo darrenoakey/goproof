@@ -1,0 +1,58 @@
+package comparable
+
+type Base struct {
+	data []int
+}
+
+type Plain struct {
+	n int
+}
+
+type ByPointer struct {
+	*Base
+}
+
+type ByValue struct {
+	Base
+	data int
+}
+
+type Deeper struct {
+	*ByPointer
+}
+
+type Hidden struct {
+	*Base
+	data int
+}
+
+type HiddenDeeper struct {
+	*Hidden
+}
+
+type Fine struct {
+	*Plain
+}
+
+type Field struct {
+	base *Base
+}
+
+// Each line with "error" has a type error in Gobra, no other line has one. Gobra asks
+// for every field that a struct has, also those from an embedded pointer, unless a
+// field that is less deep has the same name. Go looks at the pointer only.
+func compare(ok bool, a, b ByPointer, c, d ByValue, e, f Deeper, p, q *ByPointer) {
+	ok = a == b // error
+	ok = a != b // error
+	ok = c == d // error
+	ok = e == f // error
+	ok = p == q
+	ok = a.Base == b.Base
+}
+
+func fine(ok bool, a, b Hidden, c, d HiddenDeeper, e, f Fine, g, h Field) {
+	ok = a == b
+	ok = c == d
+	ok = e != f
+	ok = g == h
+}

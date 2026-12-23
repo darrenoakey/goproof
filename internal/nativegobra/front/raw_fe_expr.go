@@ -349,7 +349,11 @@ func (p *feParser) operand() ast.Expr {
 		return t
 	}
 	if p.typeStart() {
-		return p.typ()
+		old := p.operandType
+		p.operandType = true
+		t := p.typ()
+		p.operandType = old
+		return t
 	}
 	if p.closing() {
 		p.reject("expected an expression")
@@ -403,12 +407,11 @@ func (p *feParser) closure() ast.Expr {
 	if p.is("name") {
 		c.name = p.name()
 	}
-	// In func()(f()) the second parentheses may be results or an operand.
 	doubt := p.doubt
-	p.doubt = true
-	p.signature(c.typ)
-	p.doubt = doubt || !p.is("{") && c.typ.Results != nil
-	if !p.is("{") {
+	p.resultsOrOperand(c.typ)
+	if p.is("{") {
+		p.doubt = doubt // a body: they were results
+	} else {
 		if c.name != nil || !spec.empty() {
 			p.refuse("expected a function body")
 		}
