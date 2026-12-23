@@ -6,22 +6,17 @@ import (
 	"github.com/darrenoakey/goproof/solver/logic"
 )
 
-// seq(s) of a Go slice and seq(a) of a Go array, with set and mset of an
-// array over them. The rule, from upstream, is in
+// seq(s) of a Go slice. The rule, from upstream, is in
 // docs/parity-lanes/collections/CONVERT.md; the interface is the heap lane's
-// (sliceReadable, HeapSliceElement, HeapElement, HeapStore.Read). Not
-// compiled.
+// (sliceReadable, HeapSliceElement, HeapStore.ReadTerm). Not compiled.
 //
-// They are two different things:
+// It is a snapshot: a new constant for each evaluation, of which the length is known
+// and an item where it is asked for, and a precondition, some positive amount to every
+// cell within the length (SliceEncoding.scala:655-703).
 //
-//   - a slice is a snapshot: a new constant for each evaluation, of which the
-//     length is known and an item where it is asked for, and a precondition,
-//     some positive amount to every cell within the length
-//     (SliceEncoding.scala:655-703). A call without it is
-//     load_error:permission_error.
-//   - an array is total and structural: the sequence of its n cells, read
-//     one by one (ArrayEncoding.scala:200-212). Its permission error is the
-//     read's own.
+// seq(a) of an array needs nothing here. The heap lane reads an array in memory whole,
+// with the error of the read (heapReadValue), and the value is the sequence of its
+// items (collContainer in raw_coll_lower.go).
 
 // collLoadError is the error of a conversion without permission. Gobra reads the
 // elements with a function that requires them, so the site is load_error in every
@@ -63,9 +58,9 @@ func (r *jumpRun) collSliceToSeq(s jumpState, v heapSlice, at token.Position) (s
 		r.stop(unsupported(at, "seq of a slice whose cells' permission the store cannot state"))
 		return seq, s
 	}
-	s, ok = heapCheck(r, s, collLoadError, at, readable)
-	if !ok || r.err != nil {
-		r.stop(unsupported(at, "seq of a slice without permission to its cells"))
+	// If it cannot hold, the point is recorded and decides, and any value will do
+	// (review S4).
+	if s, _ = heapCheck(r, s, collLoadError, at, readable); r.err != nil {
 		return seq, s
 	}
 	b := r.logic()
@@ -93,50 +88,4 @@ func (r *jumpRun) collSeqPosition(seq collSliceSeq, i *logic.Term, at token.Posi
 	item, _, _ := seq.in.ReadTerm(loc)
 	inRange := b.And(b.Le(b.Int(0), i), b.Lt(i, v.length))
 	r.define(seq.t, b.Implies(inRange, b.Eq(b.SeqAt(seq.t, i), item)))
-}
-
-// collArrayToSeq lowers seq(a) for an array in memory: the sequence of its
-// n cells, each read through the store. n is the array's length.
-// It depends on what is stored, since the items are the values that the store
-// has now, and two evaluations without a write between them have equal items.
-func (r *jumpRun) collArrayToSeq(s jumpState, ref HeapRef, n int64, elem *logic.Sort, at token.Position) (*logic.Term, jumpState) {
-	h, ok := heapOf(s)
-	if !ok {
-		r.stop(unsupported(at, "an array without a heap store"))
-		return nil, s
-	}
-	b := r.logic()
-	length := b.Int(n)
-	items := make([]*logic.Term, 0, n)
-	for i := int64(0); i < n && r.err == nil; i++ {
-		loc, facts, err := HeapElement(b, ref, b.Int(i), length, elem, at)
-		if err != nil {
-			r.stop(err)
-			return nil, s
-		}
-		for _, f := range facts {
-			s = s.knowing(termBool(f))
-		}
-		value, readFacts, held, ok := h.Read(loc)
-		if !ok {
-			r.stop(unsupported(at, "an element of an array that no chunk can hold"))
-			return nil, s
-		}
-		// The read's own obligation is where a missing permission is
-		// reported: array-convert-fail7 is len(seq(*p)), refused upstream as
-		// load_error:permission_error by the read of *p.
-		s, ok = heapCheck(r, s, collLoadError, at, held)
-		if !ok || r.err != nil {
-			r.stop(unsupported(at, "an element of an array read without permission"))
-			return nil, s
-		}
-		for _, f := range readFacts {
-			s = s.knowing(termBool(f))
-		}
-		items = append(items, value)
-	}
-	if r.err != nil {
-		return nil, s
-	}
-	return b.SeqLit(elem, items...), s
 }
