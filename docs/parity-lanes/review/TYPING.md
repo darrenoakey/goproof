@@ -463,6 +463,43 @@ Read: both commits, and what the new keys lead to: `heapStoreStmt`, `heapMakeSli
 
 **CLEARED at 1146b55.**
 
+### Part 11: 40 correct files of `features/`, native-parity-next `93ce0aa`
+
+The question was: does a file that is well typed upstream (`verified` or `verification-failure`) get a type error here? The files were chosen for what is likely to go
+wrong: interfaces and embedding, constants, contexts of literals, ghost fields and types, variadic calls, imports. Traced by hand from the parsed file on, through `feCheckIn`, the handlers and
+`separate`. That the parser accepts them is taken from `KEYS.md`. `examples/` and `issues/` are the types lane's. Files that lane had traced already (`iota-simple-01` and the like) were left out.
+
+**No false type error in any of the 40.** By this reading 33 pass the checker, and 7 are refused by it, marked R. Refused later, by the lowering, is not counted.
+
+| Directory | Files |
+|---|---|
+| `interfaces/` | `boxAndUnbox1`, `comparable1`, `embeddedInterfaces1`, `embeddedInterfaces2`, `embeddedInterfaces3`, `embeddedInterfaces5`, `multipleInterfaces1`, `nonEmptyInterface1`, `predicateWithInterfaceParam`, `safeTypeAssertion1`, `typeOf1`; R `nonUniqueInterfaceMembers` (T74), R `pointerAndTypeImplementing` (T75) |
+| `structs/` | `literals`, `cyclic-struct-def-check`, `structs-simple1`, `structs-simple5`; R `literals2` (`any`) |
+| `global_consts/` | `global-const-1`, `-4`, `-5`, `-8`, `-10` |
+| `integers/`, `runes/` | `bitwise-or-assign`, `integer_ghost_type`, `bitwise-operators-fail1`, `type-equality` |
+| `globals/` | R `globals-exclusive-simple01` (`mayInit`), R `impl-shorthand-simple01` (global variable) |
+| `ghost_field/`, `ghost_type/` | `ghost-embedding-simple01`, `ghost-field-comparison-simple01`, `ghost-field-interface-simple01`, `ghost-type-decl-simple02`, `ghost-struct-comparison-simple01` |
+| `variadic/`, `make_and_new/` | R `variadic-simple1` (`Set(s...)`), `make1`, `new` |
+| `import/` | `constant_import/main`, `struct_import/main`; R `method_import/main` (`(*(b.Rectangle)).Area(&r)`) |
+
+Places that looked doubtful and are right:
+
+- `x != 42` for an interface `x`: the constant stays untyped, and an untyped constant implements `interface{}`.
+- `x := x.(myInt)` with a parameter `x`: the body shares the scope of the parameters, so it is an assignment to `x`, which its type allows. The same makes `ret := make(..)` in `make1` set the result.
+- `const InterfaceUp InterfaceState = "up"`: `constantLine` asks upstream's question, constant to value and through the named type.
+- `perm(1 / iota)`, repeated on later lines: evaluated with the `iota` of the line, never with 0.
+- `f3(multipleInt())`, `Print()` and `h(1)`: `feAssignableAll` has a case for each.
+- Three `mem` in one interface and those it embeds: the one that is least deep hides the others, and no duplicate is reported.
+
+Two refusals that `KEYS.md` does not list. Both are allowed and cost a verdict only:
+
+- **T74 (low).** `raw_abs_interface.go:409`, `(*absInterface).method`: an interface is refused if any member has the name of something in the package, whether or not a contract uses that name.
+  Input: `type A struct{}`, `type I interface { A() }`. `nonUniqueInterfaceMembers` has no contract in its interface. Refuse only where a contract reads such a name.
+- **T75 (medium).** `raw_fe_walk.go:633`, `selection`: `p.m()` with `p *T` and `func (x T) m()` is refused ("this way to call a method on a pointer"). It is common Go and well typed upstream (`MemberResolution.scala:273-292`:
+  the set of `*T` has the methods of `T`). Input: `type t uint64`, `func (x t) bar() int`, `func f(x *t) { x.bar() }`; `pointerAndTypeImplementing:32`. The lowering has to read `*p` first, with its permission, so typing alone does not close it.
+
+What this does not show: the files are upstream's own tests, mostly small, and the reading covers the paths they take and no others.
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the
