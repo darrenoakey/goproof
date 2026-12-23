@@ -1,0 +1,15 @@
+// heap lane control (not an upstream file), T54. A comparison with nil is
+// exact also for a pointer to a type of size zero. given is PROVED. In unknown
+// nothing is known of p, so its assert is REFUTED:
+// assert_error:assertion_error.
+package pkg
+
+requires p == nil
+func given(p *struct{}) {
+	assert p == nil
+	assert !(p != nil)
+}
+
+func unknown(p *[0]int) {
+	assert p != nil
+}

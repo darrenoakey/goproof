@@ -25,9 +25,10 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
 | P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | closed by a refusal in `6658018`, read; the proper fix is open |
 | P16 | half withdrawn, see P17 | heap: the capacity of an empty slice literal | `82343b6`; `s != nil` was a true finding, `cap(s) == 0` was not |
-| P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | open |
-| P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | open |
-| P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | open |
+| P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | fixed in `7c1dd37`, read |
+| P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | fixed in `7c1dd37`, read |
+| P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`; the comparison is open, asked of the types lane |
+| P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | open, does not block |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -476,7 +477,7 @@ the `inhale`, which by `DefaultErrorBackTranslator.scala:130` would be `inhale_e
 
 - *Fields.* `heapSplit` and `heapJoin` go through all `Fields` in order, by the paths of `heapLeaves`: ghost, blank and embedded ones once each. A missing part is refused, not filled in.
 - *Permission* is demanded for every cell, for a read `0 < held` and for a write `held >= 1`, in the order of the fields. The first cell that fails ends the path, at the position of the statement or expression.
-- *Order.* All values are read into `values` before the first write. So `*p = pair{p.y, p.x}` swaps, as in Gobra. Later cells are checked in the store that the earlier writes left, which changes nothing for them unless two cells are one, and then more than 1 would have been held.
+- *Order.* All values are read into `values` before the first write. So `*p = pair{p.y, p.x}` swaps, as in Gobra. (For `*p = *q` Gobra goes field by field, see P20.) Later cells are checked in the store that the earlier writes left, which changes nothing for them unless two cells are one, and then more than 1 would have been held.
 - *`heapSettled`* comes after the last cell. No goal rests on facts of a later store.
 - *Types without cells.* For `[0]T` nothing is demanded and `p` may be nil: also in Gobra, where the footprint has no elements. `struct{}` is refused.
 - *`+=`, `-=`, `++`, `--`* are for one integer cell only. It is read under its own demand first.
@@ -486,3 +487,60 @@ the `inhale`, which by `DefaultErrorBackTranslator.scala:130` would be `inhale_e
 - *Elements of a slice literal* go through `tyInto`, which converts or stops.
 
 **BLOCKED at `be8fcae` by P17 and P18.** P19 does not block. The rest of the lane from `4cd9885` on is right as read, so I need to see only the changes for these two.
+
+## 10. Heap, `be8fcae..7c1dd37`: the fixes for P17 and P18
+
+Read: the differences of `raw_heap_lower.go`, `raw_heap_shared.go` and `raw_heap_slice.go`, the only heap files that changed, with `shared` in `raw_fe_walk.go`, `tyAssign`, `tyMemory`, `tyConversionValue`, `formValue`, and the changes in `docs/parity-lanes/heap`.
+Upstream: `TypeEncoding.scala:112-182`, `:253`, `:339`, `LeafTypeEncoding.scala:46-53`, `StructEncoding.scala:78-116`, `ArrayEncoding.scala:172-175`, `:228-237`, `:420-446`, `Desugar.scala:1048-1070`, `:1717-1729`, `:1755-1784`, `:3058`, `Addressability.scala:84-107`. Not read: the tests.
+
+### P17, `heapNotNil`
+
+- *Who calls it.* `heapDeclare` and `heapSliceLit` only. `new(T)`, `&T{..}` and `make` do not get to it.
+- *Upstream.* Every declaration with `@`, with a value or without, writes `in.Initialization` (`Desugar.scala:1067`), so both `a@ := v` and `var a@ T` have the fact.
+- *Structs.* The recursion goes into fields that are structs and says the fact of all others, as `StructEncoding.scala:78` does. The struct itself is not nil because `field_i(nil) == nil`. The facts of the references are those of `HeapField`, for the same terms. For a struct without
+  fields it says nothing, and `heapLeaves` has refused it before.
+- *Always true.* `ref` is a constant of its own for each run of the declaration, also in a loop body, so some value satisfies the fact whatever the rest is. A declaration is a statement and cannot be in a quantifier. `&a` in a later quantifier adds no fact, and a part of `a` there is refused by `thLost`, as before.
+
+### The capacity of a slice literal
+
+`alen(ref) == n || ref == nil` and `ref != nil` give `alen(ref) == n`, and `alen(nil) == 1` is about another reference. So the two never contradict each other, for `n == 0` either, and with keys `n` is the length of the allocated array too. None of it is about the path, so an impossible path adds nothing.
+
+### P18, what can reach a store
+
+`heapArrayMoved` asks only about the right side itself. That is enough, because Gobra keeps a *reference* only if the right side as a whole is a place in memory. Anything else is computed before the exhale:
+
+| Right side | Gobra | Native |
+|---|---|---|
+| `(*q)`, `q.f`, `s[i]`, `x` with `@` | read after the exhale | refused; parentheses are taken off |
+| `S{a: *q}`, `[2]A{*q, ..}` | bound first, the array through `arrayConversion` | read first: right, also `load_error` |
+| `A(*q)` | the type is that of a value (`conversionResult`), bound first | read first: right |
+| `x, y = *p, *q`, and a swap | temporaries first | new names first: right |
+| results of a call, `*p = f(*q)` | variables | variables: right |
+| `[]A{*q}`, `&S{a: *q}` | nothing is given away, the memory is new | read first: right |
+| the value for an interface | `ToInterface` | a cell of an interface type is refused |
+| `old(*q)`, `c ? *q : *r` | values, bound first | refused: no array has a value in these forms |
+| `unfolding`, `let` | not followed | refused |
+
+Every store goes through `heapStoreStmt` or `heapDeclare`: `tyAssign` hands places in memory over, and a result of a call cannot go to a shared variable directly. A declaration `a@ := *q` is refused as well, although Gobra knows the values there: undecided.
+
+### P20. Crossed fields
+
+For `*p = *q` of structs Gobra reads and writes field after field (`StructEncoding.scala:108-115`), native reads all of `q` first. They differ only if a field of `p` is the cell of *another* field of `q`:
+
+    requires acc(p) && &q.x == &p.y && &q.y == &p.x
+    func f(p, q *pair) {
+        *p = *q
+        assert p.y == old(q.y)     // native proves it; by Gobra's order p.y is old(q.x)
+    }
+
+No axiom of Gobra excludes this, but no Go program can be in such a state. If `p == q`, or if the permissions show that the cells are apart, both agree. I note it because section 9 said that the order is Gobra's. It does not block.
+
+### The controls
+
+`empty-literal`, `memory-not-nil` and `array-self-store` expect what the source says. In `memory-not-nil`, `new(struct{})` is refused, which its text accepts.
+
+### `new(struct{}) != nil` in phase2
+
+It is not proved there. At `4cd9885` `heapAllocate` does say that the new reference is not nil, but `heapLeaves` then refuses a struct without fields and every array, so the run stops. The fact is without effect until something without cells is admitted. `7c1dd37` has it in the two right places only.
+
+**CLEARED at `7c1dd37`**, with what sections 7 and 9 say of the commits before it. It needs `lane/types` `9aaacab`.

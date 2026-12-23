@@ -525,12 +525,34 @@ is one cell. A struct in memory is **not** a cell: it is its fields, down to
 those that are cells (`SharedStructComponent.scala:60-69`), so `acc(p)`,
 `new(T)`, `&T{..}` and `x@ T` run over `heapLeaves`, and nothing is held at
 `p` itself. Its location has the sort `heap:place`, which `heapCell` refuses
-in every operation on the store. Refused still, by that one check: an array
-in memory, a struct without fields, and a read or a store of a whole struct.
+in every operation on the store. An array in memory is its elements, in the
+same way, up to `heapMaxCells` (32) cells of one place; of length 0 it has
+none and `acc` of it says nothing. A struct or an array is read whole
+from its cells and stored cell by cell (`heapJoin`, `heapSplit`, between the
+cells and the values of the types lane); reading an array whole fails with
+`load_error:permission_error`. Refused still, by `heapCell`: a struct without
+fields.
 A place starts at a pointer's value or at the reference of a variable
 declared with `@`, and `heapBase` takes one step at a time, so `&p.in.a` is
 `field_0(field_0(p))`. Controls `struct-is-its-fields`, `struct-memory`,
 `field-of-field`, `shared-variable`.
+
+### Slices
+
+A slice value is one term of the sort `Slice` with the functions `sarray`,
+`soffset`, `slen` and `scap`, and `smake` of the four
+(`raw_heap_slice.go`; `SlicesImpl.scala`). Equality is equality of the terms.
+What `smake` says of its parts is guarded by the parts being proper, as in
+Gobra. `heap:alen` is the length of an array in memory: `n` for `[n]T`, or 1
+for the nil array. So `0 < len(s)` does NOT say that the array of `s` is not
+nil; this lane said so until now, and it is not true in Gobra. `x[i:j:k]`
+owes `0 <= i <= j <= k <= cap(x)` under `precondition_error:assertion_error`.
+`make` and slice literals are arrays of known length, a chunk for each
+element; the content between length and capacity is unknown, as in Gobra.
+Refused: a length that is not constant, more than 32 elements, `acc` of a
+whole slice, and permission under a quantifier: the store has no quantified
+chunk yet. A read `s[i]` inside `forall` is refused too, since `ReadTerm`
+ends in a fresh constant, which `thClose` cannot close over.
 
 ## 12. What consumers must do
 

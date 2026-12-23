@@ -402,6 +402,69 @@
     "struct-type"
    ],
    "inventory_owner": "heap"
+  },
+  {
+   "id": "heap-zero-sized-equality",
+   "category": "heap-resources",
+   "kind": "negative",
+   "path": "reference/zero-sized-equality.gobra",
+   "sha256": "748fd60a954243137fe7eef6e85314918f13111c29c013866bb32e153342e01b",
+   "what": "x == y || x != y fails for pointers to types of size zero, and x == x holds; T54. Native refuses the comparison: undecided is accepted, proved never is",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/zero_sized_equality/equality.gobra",
+    "evidence": "upstream-annotations",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "line": 9,
+      "kind": "assert_error:assertion_error"
+     },
+     {
+      "line": 15,
+      "kind": "assert_error:assertion_error"
+     },
+     {
+      "line": 21,
+      "kind": "assert_error:assertion_error"
+     },
+     {
+      "line": 27,
+      "kind": "assert_error:assertion_error"
+     },
+     {
+      "line": 33,
+      "kind": "assert_error:assertion_error"
+     }
+    ]
+   },
+   "diagnostics_from_source": [
+    {
+     "line": 9,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 15,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 21,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 27,
+     "kind": "assert_error:assertion_error"
+    },
+    {
+     "line": 33,
+     "kind": "assert_error:assertion_error"
+    }
+   ],
+   "inventory_blockers": [
+    "pointer",
+    "array-type",
+    "struct-type"
+   ],
+   "inventory_owner": "heap"
   }
  ],
  "controls": [
@@ -808,6 +871,186 @@
     "half": 38,
     "kept": 48,
     "gone": 49
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-slice-of-shared-array",
+   "path": "controls/slice-of-shared-array.gobra",
+   "sha256": "3b5ecf773a55db7eff10c24e0d4d7111881bfb760899f7b166ee391c783b6333",
+   "rule": "s3 a slice is a view of an array",
+   "expected": "the asserts at lines 10, 13 and 14 PROVED; the old value at line 15 REFUTED: assert_error:assertion_error",
+   "catches": "a slice with cells of its own",
+   "sites": {
+    "sizes": 10,
+    "view": 13,
+    "notnil": 14,
+    "old": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-make-beyond-length",
+   "path": "controls/make-beyond-length.gobra",
+   "sha256": "d5f3215c47a77bc4ae0ac7e81fe4474866f2d1ba507c2e05c18e3b595011f33a",
+   "rule": "make says nothing of the elements between length and capacity",
+   "expected": "the asserts at lines 10 and 13 PROVED; the assert at line 14 REFUTED: assert_error:assertion_error",
+   "catches": "zeros where Gobra knows nothing: a proof that Gobra does not have",
+   "sites": {
+    "zero": 10,
+    "held": 13,
+    "beyond": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-slice-of-nil-array",
+   "path": "controls/slice-of-nil-array.gobra",
+   "sha256": "00032044697735181a0619c41923cf745c712303b74ea9df37721de5b664fe60",
+   "rule": "the length of an array behind a pointer is known only if the pointer is not nil",
+   "expected": "the slice at line 9 FAILS: precondition_error:assertion_error; known PROVED, with the assert at line 15",
+   "catches": "4 as the length of the array whatever p is",
+   "sites": {
+    "slice": 9,
+    "known": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-slice-may-have-nil-array",
+   "path": "controls/slice-may-have-nil-array.gobra",
+   "sha256": "4152566b4050701892b16a84a551e2f7e8ff9b7c0ff77796147bf643ebc2b937",
+   "rule": "the axioms of a slice, and nothing more",
+   "expected": "the asserts at lines 9 and 15 PROVED; the read at line 10 FAILS: assert_error:permission_error",
+   "catches": "a nil slice with a length, and a read that no permission allows",
+   "sites": {
+    "notnil": 9,
+    "read": 10,
+    "nil": 15
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-empty-array-no-cell",
+   "path": "controls/empty-array-no-cell.gobra",
+   "sha256": "3834a158f7adf11eb03ecd9637bfb4563fe3fa358d5ef231647842602fd819c2",
+   "rule": "an array in memory is its elements; PROOFS2 P1",
+   "expected": "assert p != nil at line 8 REFUTED: assert_error:assertion_error",
+   "catches": "a cell where Gobra has none",
+   "sites": {
+    "assert": 8
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-zero-size-copy",
+   "path": "controls/zero-size-copy.gobra",
+   "sha256": "602b1f479a43e243b24f4acd0df273986b89e4b116b9e0b225c76b8fa73ca9b9",
+   "rule": "equality of pointers to a type of size zero is unknown; TYPING T54",
+   "expected": "the asserts at lines 17, 22 and 27 FAIL: assert_error:assertion_error. Undecided is accepted; proved never is",
+   "catches": "equality of the references, which Go does not promise and Gobra does not know",
+   "sites": {
+    "plain": 17,
+    "array": 22,
+    "named": 27
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-zero-size-nil",
+   "path": "controls/zero-size-nil.gobra",
+   "sha256": "ac194bed3cee3e0bf0120d4f48b2433bc895ac09107b017aba545f994eeaa17c",
+   "rule": "a comparison with the literal nil is exact for every pointer; TYPING T54",
+   "expected": "the asserts at lines 9 and 10 PROVED; the assert at line 14 REFUTED: assert_error:assertion_error",
+   "catches": "a refusal of every comparison of such pointers, and p != nil from the type alone",
+   "sites": {
+    "given": 9,
+    "not": 10,
+    "any": 14
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-empty-literal",
+   "path": "controls/empty-literal.gobra",
+   "sha256": "2a7edd3370e926ac2e4406a1a2793769abfa9588ec16251d082e9aff74108b5f",
+   "rule": "the array of a slice literal is not nil, and its length is the capacity; PROOFS2 P16, P17",
+   "expected": "POSITIVE, PROVED: the asserts at lines 11, 12 and 17",
+   "catches": "an array of a literal that may be the nil array, and the number of elements as a capacity that hides it",
+   "sites": {
+    "empty": 11,
+    "cap": 12,
+    "full": 17
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-whole-struct",
+   "path": "controls/whole-struct.gobra",
+   "sha256": "dc8ac51631b0c9f01a2ba7e0a3fe50231cf6b3059731669b701b0077de3c369d",
+   "rule": "a whole struct or array is read from and stored to its cells",
+   "expected": "the asserts at lines 22, 26 and 30 and store PROVED; the assert at line 31 REFUTED: assert_error:assertion_error; lines 42 and 47 FAIL: assignment_error:permission_error",
+   "catches": "a copy that shares the memory, and an access to a struct by one of its fields",
+   "sites": {
+    "value": 22,
+    "nested": 26,
+    "array": 30,
+    "old": 31,
+    "half": 42,
+    "part": 47
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-whole-array-load",
+   "path": "controls/whole-array-load.gobra",
+   "sha256": "3267ebdb05ffa6e4e23126ea2db6b4f63bb040c9fce839aeda99793c1792d667",
+   "rule": "a whole array is read by a conversion with a precondition",
+   "expected": "the read at line 9 FAILS: load_error:permission_error",
+   "catches": "the site of the statement, as for a struct",
+   "sites": {
+    "read": 9
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-literal-index-after-key",
+   "path": "controls/literal-index-after-key.gobra",
+   "sha256": "e7c622346b626d290e18d697ed8b22ccf409ada14c84615ec11fe07a138670b8",
+   "rule": "the index of an element without a key, where Gobra and Go differ",
+   "expected": "the assert at line 10 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is",
+   "catches": "the index that Go gives",
+   "sites": {
+    "length": 10
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-memory-not-nil",
+   "path": "controls/memory-not-nil.gobra",
+   "sha256": "002cc624c64fb7dbf9c3d2b46e7aeb3f9cdabd43354eea3615aca8a56f51a038",
+   "rule": "memory of a variable declared with @ is not nil, that of new is so only by its cells; PROOFS2 P17",
+   "expected": "the asserts at lines 18, 20 and 22 PROVED; the asserts at lines 27 and 32 FAIL: assert_error:assertion_error. Undecided is accepted for these two; proved never is",
+   "catches": "no fact for memory without cells, or the fact for new as well",
+   "sites": {
+    "array": 18,
+    "var": 20,
+    "field": 22,
+    "new": 27,
+    "empty": 32
+   },
+   "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
+  },
+  {
+   "id": "control-array-self-store",
+   "path": "controls/array-self-store.gobra",
+   "sha256": "bb7c9f910b2aa2306cac0a95df823ca94af363e8474f4129ecbe1d6dcf0df132",
+   "rule": "a whole array is stored after its permission was given away; PROOFS2 P18",
+   "expected": "the assert at line 13 FAILS: assert_error:assertion_error. Undecided is accepted; proved never is. The assert at line 20 PROVED",
+   "catches": "the right side read before the store, as in Go",
+   "sites": {
+    "self": 13,
+    "copied": 20
    },
    "origin": "heap lane control, not upstream; expected outcome is this lane reading of upstream semantics, unconfirmed by any upstream run"
   }

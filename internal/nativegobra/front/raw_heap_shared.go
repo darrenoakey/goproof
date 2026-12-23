@@ -21,8 +21,31 @@ func heapDeclare(r *jumpRun, id *ast.Ident, t *feType, value ast.Expr, s jumpSta
 		return heapPointer{}, s
 	}
 	values := map[string]any{}
-	if value != nil && !heapInitial(r, value, t, "", s, values) {
+	if value != nil && heapArrayMoved(r, value, t) || value != nil && !heapInitial(r, value, t, "", s, values) {
 		return heapPointer{}, s
 	}
-	return heapAllocate(r, t, values, s, id.Pos())
+	p, s := heapAllocate(r, t, values, s, id.Pos())
+	if r.err == nil {
+		heapNotNil(r, p.ref, t)
+	}
+	return p, s
+}
+
+// heapNotNil says that new memory of type t at ref is not nil, as Gobra does
+// where it initializes a variable declared with @ and where it allocates the
+// array of a slice literal (TypeEncoding.scala:119-146): of a struct by its
+// fields (StructEncoding.scala:78), of anything else itself. It is not for
+// new, & of a literal and make, of which Gobra does not say it (PROOFS2.md,
+// P17). It is true in every execution, since ref is a new constant.
+func heapNotNil(r *jumpRun, ref HeapRef, t *feType) {
+	b, u := r.logic(), feUnder(feSingle(t))
+	if u.Kind != "struct" {
+		r.always(b.Not(b.Eq(ref.t, HeapNilRef(b).t)))
+		return
+	}
+	for i, f := range u.Fields {
+		field, facts := HeapField(b, ref, i, nil)
+		r.always(facts...)
+		heapNotNil(r, field.Ref, f.Type)
+	}
 }

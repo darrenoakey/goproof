@@ -1,0 +1,9 @@
+// heap lane control (not an upstream file), PROOFS2.md P1 for arrays. An array
+// of length 0 has no elements, so acc(p) is `true` and says nothing about p.
+// REFUTED: assert_error:assertion_error.
+package pkg
+
+requires acc(p)
+func f(p *[0]int) {
+	assert p != nil
+}

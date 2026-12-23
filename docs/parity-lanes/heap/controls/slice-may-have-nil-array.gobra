@@ -1,0 +1,16 @@
+// heap lane control (not an upstream file). A slice of length 1 may be one of
+// the nil array, whose length is 1: that s is not empty says that s is not
+// nil, PROVED, and gives no permission, so the read FAILS:
+// assert_error:permission_error.
+package pkg
+
+requires len(s) == 1
+func f(s []int) {
+	assert s != nil && cap(s) >= 1
+	assert s[0] == s[0]
+}
+
+requires s == nil
+func g(s []int) {
+	assert len(s) == 0 && s[:] == nil
+}

@@ -1,0 +1,10 @@
+// heap lane control (not an upstream file). Gobra reads a whole array in
+// memory with a function that requires permission to every element, and gives
+// its failure an error of its own (ArrayEncoding.scala:225-237): the read
+// FAILS with load_error:permission_error, not with that of the assignment.
+package pkg
+
+requires acc(&p[0])
+func f(p *[2]int) {
+	v := *p
+}

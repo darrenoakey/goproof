@@ -1,0 +1,21 @@
+// heap lane control (not an upstream file), PROOFS2.md P18. Gobra stores a
+// whole array by giving the permission away and taking it back with p == q,
+// and reads a right side that is in memory only then (TypeEncoding.scala:172,
+// ArrayEncoding.scala:433-442). So after *p = *p the old values are not
+// known: the assert FAILS with assert_error:assertion_error, though it is true
+// in Go. Undecided is accepted; proved never is. In copied the right side is a
+// value that was read before: PROVED.
+package pkg
+
+requires acc(p)
+func self(p *[2]int) {
+	*p = *p
+	assert p[0] == old(p[0])
+}
+
+requires acc(p)
+func copied(p *[2]int) {
+	v := *p
+	*p = v
+	assert p[0] == old(p[0])
+}

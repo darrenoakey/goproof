@@ -1,0 +1,18 @@
+// heap lane control (not an upstream file), PROOFS2.md P16 and P17. []int{} is
+// an array of type [0]int in memory, sliced whole. Such an array has length 0
+// or is the nil array, whose length is 1. Gobra allocates the array of a
+// literal with the fact that it is not nil (TypeEncoding.scala:141-146,
+// SliceEncoding.scala:224), so its length is 0, and the slice is not the nil
+// slice. All are PROVED.
+package pkg
+
+func empty() {
+	s := []int{}
+	assert s != nil && len(s) == 0
+	assert cap(s) == 0
+}
+
+func full() {
+	s := []int{7, 8}
+	assert s != nil && len(s) == 2 && cap(s) == 2
+}
