@@ -1,0 +1,20 @@
+package pkg
+
+// types request 21, not an upstream file. The same for an array in memory.
+
+func written() {
+  a@ := [2]int{1, 2}
+  ghost before := seq(a)
+  a[0] = 5
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert before == seq(a)
+}
+
+func contradiction() {
+  a@ := [2]int{1, 2}
+  ghost before := seq(a)
+  a[0] = 5
+  ghost after := seq(a)
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert false
+}

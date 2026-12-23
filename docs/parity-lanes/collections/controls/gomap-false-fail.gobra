@@ -1,0 +1,28 @@
+package pkg
+
+// Lane collections, not an upstream file. What is read from a map is what it holds at
+// that moment. If a read were one term before and after a write, what is known of both
+// would be a contradiction, and prove this (types request 21, for maps).
+
+func contradiction() {
+  m := map[int]int{1: 2}
+  ghost before := dict(m)
+  x := m[1]
+  n := len(m)
+  m[1] = 5
+  m[3] = 6
+  ghost after := dict(m)
+  assert before[1] == 2 && after[1] == 5
+  assert x == 2 && m[1] == 5
+  assert n == 1 && len(m) == 2
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert false
+}
+
+func dictionaries() {
+  m := map[int]int{1: 2}
+  ghost before := dict(m)
+  m[1] = 5
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert before == dict(m)
+}

@@ -36,6 +36,9 @@ func tySuchThat(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
 	}
 	typ, cond := x.Args[1], x.Args[2]
 	reason := failure(tySuchThatSite, "assign_such_that_no_witness_error")
+	// Gobra's assert has the position of P, without the parentheses around it
+	// (ViperWriter.scala:423, ParseTreeTranslator.scala:1120), whatever fails in it.
+	at := r.at(feUnparen(cond).Pos())
 
 	// The quantifier evaluates P for a value of which only the type is known, and
 	// records there what P needs to have a value.
@@ -53,10 +56,10 @@ func tySuchThat(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) {
 	}
 	for i := first; i < len(r.points); i++ {
 		if strings.HasPrefix(r.points[i].Reason, gobraReason+tySuchThatSite+":") {
-			r.points[i].Reason = reason
+			r.points[i].Reason, r.points[i].Position = reason, at
 		}
 	}
-	if s, ok = r.check(s, some, reason, r.at(cond.Pos())); !ok || r.err != nil {
+	if s, ok = r.check(s, some, reason, at); !ok || r.err != nil {
 		return
 	}
 

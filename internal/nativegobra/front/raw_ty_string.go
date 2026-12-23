@@ -110,9 +110,15 @@ func tyLiteralValue(r *jumpRun, e ast.Expr, _ jumpState) any {
 }
 
 // tyConstantString is a literal, or the name of a constant, which has the value of its
-// whole expression (Desugar.scala, constSpecD).
+// whole expression (Desugar.scala:561-563, constSpecD). constString follows no names, as in
+// Gobra, so the name is followed here, to its declaration and no further: an expression
+// with another name in it is no constant there, and a type error (review T73).
 func tyConstantString(r *jumpRun, e ast.Expr, _ jumpState) any {
-	s, ok := tyChecker(r).c.constString(e)
+	c := tyChecker(r).c
+	s, ok := c.constString(e)
+	if !ok {
+		c.constantNamed(c.plain(e), func(value ast.Expr) { s, ok = c.constString(value) })
+	}
 	if !ok {
 		return tyRefuse(r, e.Pos(), "a constant string whose bytes are not known")
 	}

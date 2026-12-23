@@ -36,6 +36,7 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P25 | **proved where Gobra reports an error** | heap `share`: a `return` inside a loop writes the shared result with the frame of the loop | fixed in `00f0b87`, read |
 | P26 | wrong type error | heap `share`: `x[:]` of a shared name in a contract | refused since `60ff525`, read |
 | P27 | lost verdicts, not reachable yet | strings: one `string(b)` can make every query of the function partial, its entry too | open, does not block |
+| P28 | **false proof** | quantifiers: a bound pointer to a struct ranges over the pointers to every struct | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -762,3 +763,64 @@ Nothing false comes from it, and the heap has no cells for bytes yet, so no prog
 - *`tyPacked`.* That each part can be read back is true, and makes the terms equal exactly if the parts are. Nothing else makes such terms.
 
 **CLEARED at `2f876ba`**, proof side, with `raw_ty_string.go`.
+
+## 17. The fix of F41, native-parity-next `e5c3756`
+
+Read: `raw_th_fact.go`, `thQuantifier`, `thArrayPointer`, `thAxioms`, every place that gives `r.always` a fact, and `solver/smt/infer.go` again for triggers. Upstream: `SharedStructComponentImpl.scala:52-130`, `SharedArrayComponentImpl.scala`, `StructEncoding.scala:57-64`, `MapEncoding.scala:46-51`. Not read: the tests beyond the two new ones.
+
+### P28. The same loss for structs
+
+Gobra gives a pointer to a struct the sort `ShStruct` of its number of fields and their sorts (`SharedStructComponentImpl.scala:119-130`), so `*S` and `*T` below are two sorts. Here both are `Ref`, and `field_0` is one function for all structs. `thArrayPointer` refuses arrays only.
+
+    type S struct { x int }
+    type T struct { y, z int }
+
+    ensures forall p *S :: { &p.x } &p.x == nil
+    func g()
+
+    func f(q *T) {
+        g()
+        assert &q.y == nil      // Gobra: assert_error:assertion_error; native proves it
+    }
+
+The body has the pattern `field_0(p)`, and `field_0(q)` matches it. Without the written trigger the solver chooses the same one. The clause is no contradiction in Gobra: every `S` may have its field at nil.
+
+*Fix, now:* let `thArrayPointer` refuse a pointer to a struct as well. Of the regressions 8 files quantify over a pointer to a named type, nearly all with `acc`, which is refused already. *Later:* name the functions `field_i` and `rev_i` after the shape of the struct, as Gobra does. Then nothing matches across shapes, since `field_i` is the only function that all structs share.
+The same refusal should look into `seq`, `set`, `mset`, `option` and `dict`: `forall s seq[*S]` also ranges over every `seq[*T]`. I have no program for that one; comparing such an element with a pointer is refused at present.
+
+### Checked and right, for arrays
+
+- *Nested quantifiers.* The inner one closes a fact and leaves the outer constant in it. The closed fact names a constant made since the outer mark, so the outer one looks at it again, and `thUntyped` walks into the body of a `forall`.
+- *Names.* `expand` runs before `thUntyped`, so a length behind `term#n` is seen.
+- *A struct with an array field:* `alen(field_i(p))` names `p`, refused. *An interface, ADT, sequence, option or map* that is bound: each constant is neither Int nor Bool, refused. A bound struct is refused by `thQuantifier`, since its value is no constant.
+- *A bound integer.* The element of an array, slice or sequence outside its bounds keeps its type in Gobra too, and the fact allows nil, so two types for one unspecified element do not contradict each other.
+- *Axioms.* A quantifier in an axiom comes here. `thAxioms` closes nothing itself. A domain function is applied only to arguments of its type, so its patterns match no others. *Match patterns* give no facts of their own.
+- *Slices.* Every bound slice has a fact with `alen`, so every quantifier over slices is refused: undecided, not wrong. *Strings, `*int`, `*bool` and maps* have one sort in Gobra as well.
+
+**BLOCKED at `e5c3756` by P28.** F41 itself is closed. The code is in native-parity-next already, so the refusal should go there.
+
+## 18. Collections, `cfc91c2..e070688`, proof side: request 21 and Go maps
+
+Read: `raw_coll_gomap.go` whole, the differences of `raw_coll_convert.go` and `raw_coll_lower.go`, `collStored`, `sortOf`, `ReadTerm`, `heapPointerEq`. Upstream: `MapEncoding.scala` whole, `SliceEncoding.scala:649-695`. Not read: the tests and the typing.
+
+### `seq` of a slice
+
+- Each evaluation is a new constant, marked incomplete, with the store it was read in. Its length and items come by `r.define`. A sequence that satisfies them exists on every path: two equal indices get the same value from `ReadTerm` where something is held, and elsewhere each has a new constant that nothing else mentions.
+- `collSliceToSeq` and `collSeqPosition` have no caller at `e070688`, so nothing rests on them yet.
+
+### Maps
+
+- *Reads.* `m[k]`, `v, ok`, `len`, `elem`, `domain` and `dict` read the cell in the store of the state they are evaluated in. `old` reads the entry store.
+- *Two names.* A map is its reference, so a write through one name is read through the other.
+- *Nil.* It reads as empty and asks for no permission, except in `dict(m)`, as `:129-130` has it. A write to nil fails, since nothing is held there.
+- *Permission.* Some for each reader, all for an assignment, `assignment_error:permission_error`. `range(m)` and `acc(m)` have no meaning yet and are refused; so a map from a parameter can only be read if it is nil.
+- *Keys.* Each use asks whether an interface in the key is comparable, with `assert_error:key_not_comparable_reason`. Repeated keys in a literal are `assert_error:repeated_map_key_reason`. Blank fields in a key are refused.
+- *Absent keys* give the zero of the element type, and `DictGet` is used only where the key is present.
+- *Loops and calls* forget what the store forgets. `m[k] = v` is no write of the variable `m`, and an assigned `m` gets a new reference at the head.
+- *A new map* is a new constant whose cell is held in full. That it is not nil and differs from another held map follows from that and is not said otherwise. Upstream uses Viper's `new`; Go compares maps with nil only, so more could not be seen.
+- *`r.always`.* Only the axioms of slices, comparability and struct parts get there, all true in every execution. Nothing about the content of a map does.
+- *Structs in maps* are a datatype with one constructor, so a struct that is read is its fields. Types whose terms are more than their values, such as sized integers, are refused.
+- *`+=` and `++`* read `m[k]` once under its own demand, and write after that.
+- In a quantifier `m[k]` is refused unless the cell is the only one of its sort and is held by a known amount: the unknown last case of `ReadTerm` cannot be closed.
+
+**CLEARED at `e070688`**, proof side.

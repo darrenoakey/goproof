@@ -309,3 +309,41 @@ Both are type errors now, as upstream: a lookup has the comma-ok type
 `InternalSingleMulti` (`ExprTyping.scala:805-809`), and `seq(x)` and `get(x)` match the
 type of `x` without `Single` (`GhostExprTyping.scala:149-152, 207`). Pinned by
 `controls/t66-convert-lookup.gobra`.
+
+## 13. Heap: `acc` of a map, and a map in memory
+
+A map is one cell with the map's own reference, whose value is a dictionary (GOMAP.md). The
+store takes it as it is. Two functions of `raw_heap_cells.go` do not know the type. In
+`heapElemSort`, for a map in a field, an element or a variable declared with `@`:
+
+```go
+	case feIsPointer(u), u.Kind == "gomap": // the value of a map is a reference
+		return heapRefSort()
+```
+
+and at the start of `heapLeavesOf`, for `acc(m)`, also in a predicate:
+
+```go
+	if t := feSingle(feTypeOf(r, e)); !feBad(t) && feUnder(t).Kind == "gomap" {
+		return collMapLeaf(r, e, s)
+	}
+```
+
+`collMapLeaf` is in `raw_coll_gomap.go`. Until then `acc(m)` is refused and the files that
+need it stay undecided: `controls/gomap-acc-simple.gobra`, `gomap-acc-fail.gobra`,
+`maps/maps-simple1`, `maps/maps-fail2`, `issues/000401`, `000659`, `001081`.
+
+## 14. Abstraction: a map in an interface
+
+In `absRun.sortOf`, for `var i interface{} = make(map[int]int)` (`maps/maps-fail2`, test2
+and test6). A map is never comparable, which `absComparableType` already says:
+
+```go
+	case "pointer", "gomap":
+		return heapRefSort(), func(x *logic.Term) any { return heapPointer{ref: HeapRef{t: x}} }, true
+```
+
+## 15. Types: a map in an array
+
+`tyLeaves` and `tyBuilt` have `case "pointer"`; `case "pointer", "gomap"` is right for both,
+as the value has the same form. No upstream file needs it.

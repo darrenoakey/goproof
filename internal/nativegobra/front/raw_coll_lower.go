@@ -515,6 +515,9 @@ func collElemValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if !collArgs(f, 2) {
 		return nil
 	}
+	if tyChecker(r).c.kindOf(collChecked(r, f.Args[1])) == "gomap" {
+		return collMapElem(r, f, s)
+	}
 	left := r.collOperand(f.Args[0], s)
 	right, kind := r.collContainer(f.Args[1], s)
 	if r.err != nil {
@@ -629,15 +632,15 @@ func collEqualValue(r *jumpRun, e ast.Expr, s jumpState) any {
 }
 
 // collDomainValue lowers domain(m) of a dict: its key set
-// (MathematicalMapEncoding: MapDomain). No check. A Go map has no term in
-// this lane: refused, as undecided.
+// (MathematicalMapEncoding: MapDomain). No check. That of a Go map is
+// collMapDomainValue.
 func collDomainValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	f := collFeForm(e)
 	if !collArgs(f, 1) {
 		return nil
 	}
 	if !collIs(collChecked(r, f.Args[0]), collDict) {
-		r.stop(unsupported(r.at(e.Pos()), "domain of a Go map outside what is modelled"))
+		r.stop(unsupported(r.at(e.Pos()), "domain of something that is not a dictionary"))
 		return nil
 	}
 	m := r.collOperand(f.Args[0], s)
@@ -724,9 +727,8 @@ func (r *jumpRun) collConvertTerm(f *feForm, kind string, s jumpState) *logic.Te
 			}
 		}
 	case collDict:
-		// dict(m) of a Go map: the heap lane's map value. Refused until that
-		// lane says what a map is as a term.
-		r.stop(unsupported(r.at(f.Pos()), "dict of a Go map outside what is modelled"))
+		// dict(m) of a Go map is collMapDictValue. There is no other.
+		r.stop(unsupported(r.at(f.Pos()), "dict of something that is not a Go map"))
 	}
 	r.stop(unsupported(r.at(f.Pos()), "a conversion from %s to %s that is not modelled", from, kind))
 	return nil

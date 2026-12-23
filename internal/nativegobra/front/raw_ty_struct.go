@@ -302,7 +302,7 @@ func tyResolve(c *feCheck) {
 		// (REQUESTS 18).
 		members, _ := n.itf.all()
 		for name := range members {
-			if m, path := c.method(t, name); m != nil && len(path) != 0 && tyFromInside(c, t, name) {
+			if m, path := c.method(t, name); m != nil && len(path) != 0 && tyInsideBefore(c, t, name, path) {
 				c.refuse(m.id.Pos(), "a promoted method %s next to one of an embedded interface", name)
 			}
 		}
@@ -331,13 +331,12 @@ func tyPromotable(c *feCheck, d *feDecl) (out []string) {
 	return out
 }
 
-// tyFromInside reports whether t, or what it points to, has a member of this name from an
-// embedded interface, or a predicate of this name from any embedded type
-// (MemberResolution.scala:199-200, 252-254, 266; review T63). Nothing here says yet what
-// such a member is, so the caller refuses it. The answer is yes too for an interface
-// whose members are not known.
-func tyFromInside(c *feCheck, t *feType, name string) bool {
-	return len(tyChains(t, func(e feFieldType) bool {
+// tyInside is the chains of embedded fields that lead to a member of this name in an
+// embedded interface, or to a predicate of this name of any embedded type, in t or what it
+// points to (MemberResolution.scala:199-200, 252-254, 266; review T63). They are the
+// shortest ones. An interface whose members are not known counts too.
+func tyInside(c *feCheck, t *feType, name string) []tyChain {
+	return tyChains(t, func(e feFieldType) bool {
 		in := feSingle(e.Type)
 		if in == nil || feBad(in) {
 			return false
@@ -347,12 +346,27 @@ func tyFromInside(c *feCheck, t *feType, name string) bool {
 			return !ok || itf.cyclic(nil) || itf.member(name) != nil
 		}
 		return absPredicateOf(c, in, name) != nil
-	})) != 0
+	})
+}
+
+// tyFromInside reports whether there is such a member. Nothing here says yet what it is, so
+// the caller refuses it.
+func tyFromInside(c *feCheck, t *feType, name string) bool { return len(tyInside(c, t, name)) != 0 }
+
+// tyInsideBefore is tyFromInside where c.method has found a promoted method, with path the
+// embedded fields that lead to it: whether a member from inside may be the one that counts,
+// or a second one at the same depth. The method is at the depth len(path), and what is found
+// inside at least at the length of its chain, since a member that an interface embeds is
+// deeper still. So a strictly shorter path is that of the method (V3 of CROSS-inventory.md).
+// With an empty path there is no promoted method, and any member from inside counts.
+func tyInsideBefore(c *feCheck, t *feType, name string, path []string) bool {
+	inside := tyInside(c, t, name)
+	return len(inside) != 0 && (len(path) == 0 || len(path) >= len(inside[0]))
 }
 
 // tySelect is the Select hook. It has two parts.
 //
-// A member that tyFromInside finds is refused unless t itself has a method of that name.
+// A member that tyInsideBefore finds is refused unless t itself has a method of that name.
 // This comes before the core looks for a promoted method or a field: upstream takes the
 // shallowest method or predicate, and a field only if there is none at any depth
 // (MemberResolution.scala:346-372).
@@ -380,7 +394,7 @@ func tySelect(c *feCheck, sc *feScope, x *ast.SelectorExpr, base *feType) *feTyp
 	}
 	in := own && !(ghost && actual) && !(!ghost && wants) // whether the set of t has m
 	switch {
-	case !in && tyFromInside(c, t, name):
+	case !in && tyInsideBefore(c, t, name, path):
 		c.refuse(x.Pos(), "a member %s of an embedded interface, or an embedded predicate", name)
 		return feUnknown
 	case !own:

@@ -1,0 +1,22 @@
+package pkg
+
+// types request 21, not an upstream file. seq(s) is what s holds at that moment
+// (SliceEncoding.scala:669, a function that requires the cells), so it is another
+// sequence after a write.
+
+func written() {
+  s := []int{1, 2}
+  ghost before := seq(s)
+  s[0] = 5
+  ghost after := seq(s)
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert before == after
+}
+
+func item() {
+  s := []int{1, 2}
+  ghost before := seq(s)
+  s[0] = 5
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert before[0] == 5
+}

@@ -53,6 +53,17 @@ func TestStrings(t *testing.T) {
 	})
 }
 
+// TestStringConstants: a named constant has the value of its whole expression, and nothing
+// else is folded (review T73). It needs the second hunk of REQUESTS.md, 20.
+func TestStringConstants(t *testing.T) {
+	const wrong = "assert_error:assertion_error"
+	callVerdicts(t, "../../types/own/stringconstants.gobra", 4, map[string]string{
+		"stringconstants.wrongValue": wrong,
+		"stringconstants.notFolded":  wrong,
+		"stringconstants.hidden":     wrong,
+	})
+}
+
 // TestSizedIntegers needs the hunks of docs/parity-lanes/types/REQUESTS.md, 20. A bound
 // that is stated where Gobra states none would prove one of the first five functions.
 func TestSizedIntegers(t *testing.T) {

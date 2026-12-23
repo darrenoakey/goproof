@@ -3754,7 +3754,8 @@
       "line": 28
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-slices-slice-type-simple1",
@@ -4652,6 +4653,120 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-slice-seq-written-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/slice-seq-written-fail.gobra",
+   "sha256": "c30c0e6fa9795848d602768de2fb72a5df4611cb8dfa39b999c7d238c990c939",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 21",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 13
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 21
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-slice-seq-false-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/slice-seq-false-fail.gobra",
+   "sha256": "6c0388f4c5ab3b2c30cf7686ac694f8fd5f37f8cedc1a29c00dd751e35f20223",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 21",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 12
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-slice-seq-same-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/slice-seq-same-simple.gobra",
+   "sha256": "96af37fb2184a565c9774c4493f6578e872ab39996a55da9e3521c636dbe3086",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 21",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-array-seq-memory-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-seq-memory-simple.gobra",
+   "sha256": "147bf9323980327812189d4962689d286839b59d7220ee4b90f921f44f2350a2",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 21",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-array-seq-memory-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/array-seq-memory-fail.gobra",
+   "sha256": "abaa48bc2a6fa9f3de24f9ee9ea0a6bbc60c45552a02794983dc95d4cac11c56",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types/REQUESTS.md request 21",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 10
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 19
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-gomap-false-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/gomap-false-fail.gobra",
+   "sha256": "0d19be3edfbc88ae8a04a907bedd8b948f12995bec47abd95d841e06859e328f",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for types request 21, for maps",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 19
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 27
+     }
+    ]
    }
   }
  ],

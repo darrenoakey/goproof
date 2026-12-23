@@ -342,15 +342,26 @@ func TestLengthsOfBoundArraysAreRefused(t *testing.T) {
 	}
 
 	pointer := func(e *feType) *feType { return &feType{Kind: "pointer", Elem: e} }
+	seq := func(e *feType) *feType { return &feType{Kind: "seq", Elem: e} }
 	array := &feType{Kind: "array", Elem: feInt, Len: three}
-	if !thArrayPointer(pointer(array)) || thArrayPointer(pointer(feInt)) || thArrayPointer(array) {
-		t.Error("pointers to arrays are not told from other types")
+	record := &feType{Kind: "struct", Fields: []feFieldType{{Name: "x", Type: feInt}}}
+	c := &feCheck{data: map[string]any{}}
+	for _, typ := range []*feType{pointer(array), pointer(record), seq(pointer(record)), {Kind: "dict", Key: feInt, Elem: pointer(array)}} {
+		if !thLosesType(c, typ, map[*thAdt]bool{}) {
+			t.Errorf("a quantifier over %v would take in values of other types", typ)
+		}
+	}
+	for _, typ := range []*feType{feInt, pointer(feInt), pointer(pointer(record)), seq(feInt)} {
+		if thLosesType(c, typ, map[*thAdt]bool{}) {
+			t.Errorf("a quantifier over %v is refused without need", typ)
+		}
 	}
 }
 
-// Each of these was, or could be, proved by a length that a quantifier gave to all
-// arrays, or by a quantifier over *[3]int that took in *[4]int (F41).
-func TestQuantifiersOverArrayPointersAreRefused(t *testing.T) {
+// The first four were, or could be, proved by a length that a quantifier gave to all
+// arrays, or by a quantifier that took in pointers of another type (F41, P28). The last
+// one holds in Gobra too, and can be decided once pointers have the sorts of Gobra.
+func TestQuantifiersOverPointersToCellsAreRefused(t *testing.T) {
 	for name, src := range map[string]string{
 		"another array": `func f(q *[4]int) {
 	assert forall p *[3]int :: p != nil ==> len(p) == 3
@@ -368,6 +379,21 @@ func TestQuantifiersOverArrayPointersAreRefused(t *testing.T) {
 		"assumed": `requires forall p *[3]int :: p == nil
 func f(q *[4]int) {
 	assert q == nil
+}`,
+		"another struct": `type S struct { x int }
+type T struct { y, z int }
+
+ensures forall p *S :: { &p.x } &p.x == nil
+func g()
+
+func f(q *T) {
+	g()
+	assert &q.y == nil
+}`,
+		"fields of one struct": `type pair struct { f, g int }
+
+func f() {
+	assert forall p, q *pair :: p != nil && q != nil && p != q ==> &p.f != &q.f
 }`,
 	} {
 		lines, p, err := sharedLines("p.gobra", []byte("package p\n\n"+src+"\n"))

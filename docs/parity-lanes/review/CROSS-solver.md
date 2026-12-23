@@ -8,6 +8,8 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | S2 | low: a check of the survey never sees a method | `survey_compare.go`, `provedOver` | fixed, `0b4b745` on `lane/inventory`; older than the range |
 | S3 | low: the line of an error, if an assignment is written over several lines | `raw_coll_lower.go`, `collUpdateValue` | open |
 | S4 | low, not reachable yet: where nothing at all is held, no error but a refusal | `raw_coll_convert.go` | open |
+| S5 | **false proof**: a file with a type error is accepted | `raw_fe_walk.go`, `method`, since `d29bcc0` (V4) | open, blocks `d29bcc0` |
+| S6 | **false proof**, once `1b76092` and `raw_th_arith.go` are in one tree | `raw_th_arith.go`, `thArithmetic` (solver lane) | open, the solver lane's to fix |
 
 ## 1. lane/frontend, `9b903ac..be3feeb`
 
@@ -172,3 +174,124 @@ new error.
   `Read` never gives nil.
 
 **CLEARED at `cfc91c2`.**
+
+## 3. lane/frontend, `be3feeb..d29bcc0`
+
+Read: the lane's five commits, every caller of `feScalar`, `constInt`, `constInCode` and `feConstOf` in the source, and every caller of
+`method` and `member`.
+
+### S5. A pointer to a pointer has the promoted methods
+
+Before V4, `method` took one pointer off and gave nothing unless a named type was left. Now it asks the `Member` hook for whatever is left. For
+`**S` that is `*S`, and `tyStep` in the hook takes off a second pointer.
+
+    package p
+
+    type I interface {
+        m() (r int)
+    }
+
+    type B struct{}
+
+    func (b B) m() (r int) {
+        return 1
+    }
+
+    type S struct {
+        B
+    }
+
+    func f(pp **S) {
+        //:: ExpectedOutput(type_error)
+        var i I = pp
+    }
+
+Upstream follows one pointer only: `case PointerT(t) if !pastDeref` (`MemberResolution.scala`, `pastPromotions`), so `**S` has no
+members and does not implement `I`. Go says the same. Here `absMemberOf` finds `B.m`, `**S` implements `I`, the proof is made for `B`, and
+`f` is proved. A call `pp.m()` is refused elsewhere, so only the conversion shows it. No upstream file does this.
+
+*Fix,* in `method`, after `t = t.Elem`: `if feBad(t) || feIsPointer(t) { return nil, nil }`. A control: `var i I = pp` is an error, also for a
+struct type without a name behind the two pointers. Older and not from this range: with `type P *S`, a `*P` goes the same way
+through `tyStep`. Taking off at most one pointer in total, there, closes both.
+
+### S6. Products still fold bit operations
+
+`1b76092` has `value` ask `constInCode`, but `thArithmetic` in `raw_th_arith.go`, which this branch does not have, asks `c.constInt`.
+
+    package p
+
+    func f() {
+        //:: ExpectedOutput(assert_error:assertion_error)
+        assert (1 | 2) * 1 == 3
+    }
+
+In the merged tree the product is a constant expression and becomes 3, so the assertion is proved. For Gobra `1 | 2` is a function without a
+body. *Fix:* `feConstOf(r, x)`, which is right before and after the merge. The file is mine; I fix it on `lane/solver`. It should be merged
+together with `1b76092`.
+
+### What was asked, and holds in `1b76092`
+
+- *The list in LOWERING.md is complete.* `feScalar` has 29 uses in 13 files at that commit, and each is in a row of the table. Four of them ask
+  for `"bool"` only. Newer files in `native-parity-next` add five: two ask for `"bool"`, `raw_coll_assign.go` allows `+=` for any integer now,
+  which is right, and two are in `raw_th_arith.go`. That file has its keys for `int` and `integer` only, so a product of two unknowns
+  of a sized type is refused. That is incomplete, not wrong.
+- *One type in Gobra.* `IntEncoding.typ` and all its operations match any `IntT`. A conversion between integer types is its operand
+  (`TypeEncoding.scala:253`). Nothing states a bound.
+- *Quantifiers.* A bound `uint8` has no range, as upstream: `forall i uint8 :: i <= 255` is not proved. The solver's premise from the
+  type is empty for it.
+- *Division.* Quotients by a number truncate, for negative operands too. `raw_fe_constant.go` folds with `Quo` and `Rem`, as Scala's `BigInt`.
+- *Constants.* One outside its type is a type error: in a declaration, an assignment and a conversion (`tyConversion`). `^x` of an
+  unsigned type is taken modulo its size, as `ConstantEvaluation.scala:94-106`. For a named type there is no value in either. Shifts where Gobra
+  and Go differ are refused. A name has the value of its declaration also in code, which Gobra computes there.
+- *Bit operations in code.* `constInCode` gives nothing as soon as one of them occurs, also below a conversion or a sum. The expression
+  then goes to `value`, which refuses it. As a key of a literal or a length of `make` it is refused, never read as another number.
+  In an amount it is not known to be positive.
+- *Interfaces.* The functions into and out of an interface go by `absTypeKey`, so `int8` and `int` stay apart, `rune` is `int32` and `byte` is `uint8`,
+  as in `TypeComponentImpl.scala:59-65`. A value of a sized type gets there with its static type, since `feSameForm` is false between an
+  integer and an interface. A constant without a type is refused.
+- *Measures.* The order is that of `Int` with a bound that has to be shown. For an unsigned type that is `0 <= n`, which nothing gives, as
+  upstream.
+- *Memory.* Cells of all integer types have the sort `Int`. No fact is drawn from two integer types being different.
+
+Not read: whether the older loaders, which run first, fold bit operations in code.
+
+**`1b76092`: CLEARED, to be merged with the fix of S6.**
+**BLOCKED at `d29bcc0` by S5.**
+
+## 4. lane/types, `cf17a00..fa9d4ab`
+
+Read: V1, V3 and T73 with their controls, `tyChains`, `tyMember`, `tySelect`, `absMemberOf` and `uniqueLocals`; of FALSE_ERRORS.md the findings only.
+
+**No finding.** What was asked:
+
+**V3: can the wrong method be taken now?** No.
+- `union` keeps the member of the lower rank, and only `promote` and `promoteItf` raise a rank, by one
+  (`AdvancedMemberSet.scala`). `tyChains` gives the shortest chains, one field for each `promote`, and the path of a promoted method is such a
+  chain too. So the two lengths are the two ranks, or less than the rank for a member that an interface embeds.
+- The method counts only if its path is strictly shorter, and then it has the lower rank for certain. With equal lengths, or without a
+  promoted method, the refusal stays.
+- Methods with a ghost pointer as receiver are left out of the path, as upstream leaves them out of the set, so a deeper method behind one is
+  the right one. An embedded predicate of the same name is compared by the same rule, and is in the same set upstream.
+- `absMemberOf` still has the old rule until request 23 is taken. It only refuses more.
+
+**V1: the position.** Upstream gives the `exists` the position of the condition, and its parser drops the parentheses around it
+(`AssertionEncoding.scala`, `AssignSuchThat`; `ParseTreeTranslator.scala:1120`). `feUnparen(cond).Pos()` is that place, also if the condition starts with a parenthesis that
+belongs to its left operand. Every failure inside the assertion gets the one id there, so moving those points to it is right. Points with another
+site keep their own.
+
+**T73: string constants.**
+- *Itself.* A constant that reaches itself is a type error (`cycle`) and has no type, so `constantNamed` does not follow it. `constString` follows
+  no name at all, so nothing can go round.
+- *Another constant.* `const b = a` for strings is a type error upstream, since `stringConstantEval` has no case for a name. `constString` has none
+  either, so it stays one, and only one step is taken from a use.
+- *Another package.* `p.C` is read as the name in its own package, and its declaration gives the value. One that repeats the expression of the line
+  above has no value for the importer, because `implicit` belongs to the file that declares it. That ends in a refusal.
+- *Typed.* `const n Name = "x"` has the bytes of its expression and keeps its type, also as an interface value.
+- *Hidden.* The entity decides, not the text: a parameter or variable of that name is no constant, and it has a name of its own by then.
+- *Not folded in code.* `"a" + "b"` and `c + "b"` are sums there, of which only the length is known.
+- It needs `constant:KIND` of `1b76092`. Without it a named string constant is refused, as before.
+
+Finding E1 of FALSE_ERRORS.md is right: `thConstructors` and `thDomainFunctions` give a false type error if a constructor shares its name with
+another declaration. The two callers are mine; the table that they need is the front end's.
+
+**CLEARED at `fa9d4ab`.**

@@ -377,3 +377,14 @@ Three are missing, and your handlers for a slice use only `feUnder(t).Elem`, so 
 ```
 
 Until then such a statement is refused.
+
+## 23. Abstraction: a deeper interface does not stop a promoted method (V3)
+
+`tyInsideBefore(c, t, name, path)` in `raw_ty_struct.go` is `tyFromInside` with the path that `c.method` gave. It is
+false if the method is strictly shallower than whatever is inside, and then the method counts. In `absMemberOf`:
+
+```go
+	case len(path) != 0 && tyInsideBefore(c, t, name, path):
+```
+
+`tyFromInside` stays as it is, for the places without a path.
