@@ -156,8 +156,10 @@ func tyLeaves(t *feType) (out []tyLeaf, ok bool) {
 			out = append(out, tyLeaf{logic.SeqOf(l.sort), append([]*big.Int{u.Len}, l.dims...)})
 		}
 		return out, true
-	case "pointer":
+	case "pointer", "gpointer":
 		return []tyLeaf{{sort: heapRefSort()}}, true
+	case "string":
+		return []tyLeaf{{sort: tyStringSort}}, true
 	}
 	if collKind(u) != "" {
 		if sort := collSort(u); sort != nil {
@@ -210,7 +212,7 @@ func tyBuilt(r *jumpRun, t *feType, ts []*logic.Term) (v any, rest []*logic.Term
 	case "array":
 		in, _ := tyLeaves(u.Elem)
 		return tyArray{t, slices.Clone(ts[:len(in)])}, ts[len(in):]
-	case "pointer":
+	case "pointer", "gpointer":
 		return heapPointer{ref: HeapRef{t: ts[0]}}, ts[1:]
 	}
 	return collValue{ts[0]}, ts[1:]

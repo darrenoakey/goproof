@@ -27,14 +27,15 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P16 | half withdrawn, see P17 | heap: the capacity of an empty slice literal | `82343b6`; `s != nil` was a true finding, `cap(s) == 0` was not |
 | P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | fixed in `7c1dd37`, read |
 | P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | fixed in `7c1dd37`, read |
-| P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`; the comparison is open, asked of the types lane |
+| P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`, a comparison in `2f876ba`, read |
 | P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | open, does not block |
 | P21 | crash, no verdict | collections, ADTs, abstraction: `collSort`, `thPlain` and `absComparableType` do not end for `type T seq[T]` | open, does not block |
 | P22 | **proved where Gobra reports an error**, and wrong refutations | design of quantified permission: an index that `inv` does not find is not given up | corrected in the design at `4210771`, read; no code yet |
 | P23 | **false proof** if the code follows the text | design of quantified permission: names made while the body is read stay with the index constant | corrected in the design at `4210771`, read; no code yet |
 | P24 | low, not said | design of quantified permission: bodies of predicates, `assume`, what is known after a goal | corrected in the design at `4210771`, read; no code yet |
-| P25 | **proved where Gobra reports an error** | heap `share`: a `return` inside a loop writes the shared result with the frame of the loop | open |
-| P26 | wrong type error | heap `share`: `x[:]` of a shared name in a contract | open, does not block |
+| P25 | **proved where Gobra reports an error** | heap `share`: a `return` inside a loop writes the shared result with the frame of the loop | fixed in `00f0b87`, read |
+| P26 | wrong type error | heap `share`: `x[:]` of a shared name in a contract | refused since `60ff525`, read |
+| P27 | lost verdicts, not reachable yet | strings: one `string(b)` can make every query of the function partial, its entry too | open, does not block |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -715,3 +716,49 @@ Read: the changed section of `RESOURCES.md` and the three new controls. There is
 For the code, two reminders that are no findings: an inhale has to record `c ==> 0 <= p` for arbitrary indices before the facts of the store and `inv_n` are assumed, which the text says only for giving up; and the fact about `inv_n` must stay on the path wherever its chunk goes, also into the frame of a loop.
 
 **CLEARED at `4210771`**, for the design. `3011643` (T71), which follows it, was not read.
+
+## 15. Heap, `share` with the fixes of P25 and P26, `60ff525`
+
+Read: `00f0b87`, `60ff525`, the three controls, `convertStatement`, the loop's targets, and `flowDeferred`. With section 13 this is one verdict for `8adcb2b..60ff525`, but without T71 (`3011643`, in `raw_heap_cells.go` and `raw_heap_slice.go`), which is with the typing review. Not read: the tests.
+
+- *Ways past `goBack`.* `t.returns` is called in `goBack` and by the wrapper of a loop, which passes on what it gets. Targets with `returns` are made in three places: `lowerFunction` (`done`), the loop, and `flowDeferred` (`back`). The end of a body calls `done` without operands. An outline has a run without `give`, and a return in it is a type error.
+  Returns that the rewriting makes are `ReturnStmt`s. If operands should still arrive in `done`, it stops.
+- *Operands* are evaluated once, converted to the type of the result, and then given, in the state where the return stands. The number is compared before `give`. A `return f()` with several results has names for them first.
+- *A bare return* does not call `give`. `leave` reads the memory at the end.
+- *Deferred calls* run after `give`, with the frames of the loops back, and see and change the memory of the result. `leave` comes after them. This is Gobra's order: assignments and `goto`, the calls, then `resultAssignments`.
+- *A goal that is false* in `give` ends the path after it was recorded: no deferred call and no `ensures` follows it, as in Viper.
+- *Functions without `share`.* `give` and `leave` are nil. `goBack` is then the loop that stood in both places before, with the same position and the same message.
+- *P26.* The refusal is asked for before the reported errors, so it takes the place of the type error. It covers slices of arrays, also of parts, and the measures.
+
+**CLEARED at `60ff525`**, for `share`; T71 is not covered.
+
+## 16. Types lane, proof side, `2f876ba`
+
+Read: `raw_ty_lower.go` and `raw_ty_lower_value.go` as they are there, and `raw_ty_string.go` of `846a3b5`, which is the same at `2f876ba`; also `query`, `leavesOut` and `decideCondition`. Upstream: `StringEncoding.scala`, `StructEncoding.scala:122-180`, `ArrayEncoding.scala:109-171`, `:420-446`, `ExclusiveArrayComponentImpl.scala:41-55`. Not read: the tests, and the typing side.
+
+### P27. `string(b)` makes too much partial
+
+`tyToString` marks its constant as incomplete, which is right. But `len(string(b))` and `string(b) + t` give `r.always` a fact that names the constant, and those facts join every query with a term. All of them are then `Partial`: a counterexample anywhere in the function decides nothing, and an entry condition with a term can never be shown to be possible, so the function is undecided whatever it does.
+
+    requires t == "x"
+    func f(t string) {
+        b := []byte{1, 2}
+        s := string(b)
+        assert len(s) == 2        // undecided; Gobra proves f
+    }
+
+Nothing false comes from it, and the heap has no cells for bytes yet, so no program gets there today. *Fix:* put `0 <= length` of such a constant into its `r.define`, and let `query` take a fact of `r.valid` that names an incomplete constant only if the query names it as well.
+
+### Checked and right
+
+- *Strings, facts.* All are true in every execution. The number of a literal is made of its bytes behind a leading 1, so different bytes give different numbers. Lengths are not negative, those of literals and sums are exact. That of a part holds only behind its bounds, which are the fact's own premise. Two strings with one order number are equal, as Gobra compares the
+  numbers themselves. That `"a" < "b"` and `"a" + "b" == "ab"` are not known is Gobra's state too.
+- *Strings, bounds.* `s[i]` and `s[l:h]` ask what `stringIndexFunc` and `strSlice` require, as a failed precondition. `demandsOnly` drops such a point in a callee's clause at a call, rightly, since `contract` has asked it with the callee. In a `refute` it stops.
+- *Strings, quantifiers.* Facts about a bound string are closed by `thCloseFacts`. The constant of `string(b)` has no value that `thSolve` finds, so it is refused there.
+- *Partial.* It is computed over all formulas, definitions included, and `decideCondition` is the one place that reads it. A proof may stand; a counterexample is no decision, for `refute` as well. `string(b) == string(b)` is undecided where Gobra proves it.
+- *P19.* `==`, `!=`, `===` and `!==` on a type with an array in it are refused if one side as a whole is in memory. A literal that contains `*p` converts it first, in Gobra too, so its `load_error` is right.
+- *Ghost pointers* in structs and arrays are references like others. A pointer to a type of size zero keeps its refusal. Where no lane has a zero or an arbitrary value for `gpointer`, the run stops.
+- *Structs and arrays.* A value of either has every field once, ghost, blank and embedded. Reads and replacements check `0 <= i` and `i < n` from outer to inner elements, the new value after them. The lengths of fresh arrays are facts of the state, and too many are refused. `==` leaves out the ghost fields of a struct and is refused for elements where Gobra and Go differ.
+- *`tyPacked`.* That each part can be read back is true, and makes the terms equal exactly if the parts are. Nothing else makes such terms.
+
+**CLEARED at `2f876ba`**, proof side, with `raw_ty_string.go`.

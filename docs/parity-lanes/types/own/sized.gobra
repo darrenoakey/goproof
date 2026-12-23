@@ -1,0 +1,111 @@
+package sized
+
+type Port uint16
+
+type Header struct {
+	kind  uint8
+	port  Port
+	count int64
+}
+
+// Without --overflow Gobra takes every integer type for the unbounded integers. It neither
+// states the bounds of a type nor asks for them, and a conversion changes nothing.
+
+func noUpperBound(x uint8) {
+	assert x <= 255 // wrong: nothing says so
+}
+
+func noLowerBound(x uint) {
+	assert 0 <= x // wrong
+}
+
+func noBoundInAField(h Header) {
+	assert h.kind <= 255 && 0 <= h.port // wrong
+}
+
+func noBoundInAQuantifier() {
+	assert forall b byte :: b <= 255 // wrong
+}
+
+func noBoundInAnArray(a [2]uint8) {
+	assert a[0] < 256 // wrong
+}
+
+requires r == 255
+func noWrap(r uint8) {
+	x := r + 1
+	assert int(x) == 256
+	x++
+	x += 2
+	assert int(x) == 259
+}
+
+func conversions(x int, p Port) {
+	y := uint8(x)
+	assert int(y) == x && int64(y) == int64(x)
+	assert uint16(p) == uint16(Port(uint16(p)))
+	assert int8(127) == 127 && rune(97) == 'a' && byte('b') == 98
+}
+
+func otherValue(x, y uint32) {
+	assert x == y // wrong
+}
+
+func zero() {
+	var a int8
+	var b int16
+	var c int32
+	var d int64
+	var e uint8
+	var f uint16
+	var g uint32
+	var h uint64
+	var i uint
+	var j byte
+	var k rune
+	var l uintptr
+	assert a == 0 && b == 0 && c == 0 && d == 0 && e == 0 && f == 0
+	assert g == 0 && h == 0 && i == 0 && j == 0 && k == 0 && l == 0
+}
+
+func arithmetic(x, y int32) {
+	assert x + y - y == x && (x < y ==> x != y) && -(-x) == x
+	assert 7 * x == 8 * x - x
+}
+
+func inAStruct(h Header) {
+	k := h
+	k.port = 80
+	k.count++
+	assert k.port == 80 && k.kind == h.kind && k.count == h.count + 1
+	assert k != h
+	assert Header{} == Header{0, 0, 0}
+}
+
+func inAnArray(a [3]byte) {
+	b := a
+	b[1] = 'x'
+	assert b[1] == 120 && b[0] == a[0]
+}
+
+func inALoop() {
+	var n uint64 = 1
+	invariant n > 0
+	for i := 0; i < 3; i++ {
+		n = n + 1
+	}
+	assert n > 0
+	assert n == 1 // wrong: the loop writes n
+}
+
+ensures z == x + 1
+func result(x int16) (z int16) {
+	return x + 1
+}
+
+func calls(x int16) {
+	y := result(x)
+	assert y > x
+	z := result(5)
+	assert z == 7 // wrong: it is 6
+}

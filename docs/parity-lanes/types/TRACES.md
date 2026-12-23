@@ -274,3 +274,56 @@ Upstream is `AssertionEncoding.scala:133-157`: assert that a value exists, then 
 | `a[i] == a[0]` without bounds | the index is asked for every `i`; Gobra reports any failure in that assert as a missing witness | the same id |
 | a choice in a loop | the variable leaves scope with the block, and the next round makes a new one; what is assigned from it is in the names that the loop forgets | nothing is kept |
 | the 11 files with a type or parser error | the core had their rules already | unchanged |
+
+## Strings (`raw_ty_string.go`)
+
+`own/strings.gobra` and the 11 files of `features/strings` were committed before the code. Read, not run.
+
+| File | Path through the code | Result |
+|---|---|---|
+| `string-comparison-simple0` | `strconv.Unquote` gives the bytes, as `GoString` has them; other bytes are another number | agrees |
+| `string-length-simple0:11` | the length is that of the bytes, 4 | agrees |
+| `string-slice-fail1:10, 16, 22` | the three conditions of `strSlice` as one, `precondition_error:assertion_error` | agrees |
+| `string-slice-simple0` | the length of a part is `h - l`; `T("hello")` is the same string | agrees |
+| `strings-fail0:9, 15, 21, 26, 31` | lengths, other literals, and an order of which nothing is known | agrees |
+| `strings-fail0:38` | `0 < len(s)` is not known: `precondition_error:assertion_error` | agrees |
+| `string-conv-fail2:10` | `sliceReadable` of a slice without permission: `precondition_error:permission_error` | agrees once heap has cells of `byte` (REQUESTS 20) |
+| `string-conv-simple1`, `strings0` | `[]byte(s)`, quantified permission, a string in memory | undecided |
+| `string-conv-fail1`, `string-slice-fail0`, `fail2` | type errors, typed before | unchanged |
+
+What Go defines and Gobra does not know, such as `"a" + "b" == "ab"` or `"a" < "b"`, fails here as there.
+The comparison of the numbers is a total order, so `s < t || s == t || s > t` holds.
+
+## Sized integers
+
+Upstream has one Viper type for all integer types (`IntEncoding.scala:38-44`), `0` as the zero of each, and no
+bound in `variable`, `initialization` or a function's requires. A conversion between two integer types is
+its operand (`TypeEncoding.scala:253`). Bounds occur in `OverflowChecksTransform` alone, which runs with
+`--overflow`: asserted for expressions of executed code, and assumed there for variables, fields,
+elements and dereferences. So:
+
+- without `--overflow` no bound is stated anywhere, neither at a parameter nor for a bound variable or a
+  field, and `x <= 255` for a `uint8` fails;
+- with `--overflow`, as an option or in the file, the shared loader refuses the package
+  (`raw_fe_load.go`, `raw_fe_check.go`), and it has to stay so until the checks of that transformation exist.
+
+`own/sized.gobra` and 13 upstream files are pinned. The code is one line of `feScalar`, which is
+frontend's: REQUESTS 20. With it `int-lit-bases-simple`, `bitwise-operators-const-simple1`, `iota-simple-01`,
+`rune_values` and `000128-1` need nothing more, by reading. `literal` is registered by this lane and gives
+integers of every type already.
+
+## Ghost slices (`raw_ty_ghostslice.go`)
+
+`own/ghostslices*.gobra` and 3 upstream files were committed before the code. Read, not run.
+
+| File or input | Path through the code | Lines |
+|---|---|---|
+| `ghost-location-fail01` | `p[0]` with `p []int` in ghost code is no ghost location (`feSeparation.location`), one of `ghost []int` is; `gp := p` keeps the type | 15, 17 |
+| `var a ghost []int = s`, `s []int`, and the reverse | two types (`TypeIdentity.scala:32-33`), neither assignable to the other | the declaration |
+| `func f(s ghost []int)` in actual code | the ghost separation: a ghost type for a parameter that is not ghost | the parameter |
+| `make([]int, 2)` in ghost code | the ghost separation (`GhostWellDef.scala:160-162`) | the `make` |
+| `ghost []int{0: 1, 0: 2}` | `tySliceLit`, the same rule (`Assignability.scala:244-248`) | the literal |
+| `for i := range g` | `flowRangeTyping` takes arrays and slices only, as `StmtTyping.scala:131-138` does | the range |
+| `slice-to-seq-simple1`, `simple2`, `termination-simple-01`, the 3 `parallel_sum` | typed further than before; refused for quantified permission and what KEYS.md lists | undecided |
+
+So one file, `ghost-location-fail01`, gets its verdict from this item, by reading.

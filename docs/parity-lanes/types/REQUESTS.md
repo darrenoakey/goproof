@@ -319,3 +319,61 @@ Until then `tyResolve` refuses such a file if the type is used as an interface w
 
 To resolve these members instead of refusing them, a selection needs the entity, the path of embedded
 fields and a lowering that goes through it; `tyChains` gives the path.
+
+## 19. Heap: a string in a cell
+
+A value of type `string` is a `collValue` of the sort `collSort(feString)`, `Opaque("string")`
+(`raw_ty_string.go`). For `s@ := "x"`, `*string` and a field of type `string` in memory: that sort in
+`heapElemSort`, `collValue{v}` in `heapValueOfSort`, and in `heapZeroOf` the term of `tyString(r, "")`.
+Needed by `strings0` (`sharedStrTest`).
+
+`[]byte(s)` is yours too, since it makes memory: a new slice with every cell owned in full, as long as
+`s`, with `slice[i]` equal to the byte `i` of `s` (`StringEncoding.scala:94-160`). `tyLengthOf(r, s)` is the length.
+
+## 20. Frontend: integers of every type are numbers, and constants of other types
+
+Two hunks in `raw_fe_lower.go`. The first gives every integer type a value: fresh, zero, literals,
+constants, `==`, `<`, arithmetic and conversions, all at once.
+
+```go
+// feScalar is "int" or "bool" for a type that the executor knows by itself. Every
+// integer type is an unbounded integer in Gobra: IntEncoding.scala has one Viper type for
+// all, conversions between them change nothing, and bounds are stated and asked for only
+// with --overflow, which the shared loader refuses. A permission and a string are not one.
+	case feIsInt(u):        // was: u.Kind == "int" || u.Kind == "untypedint"
+		return "int"
+```
+
+The second is in `value`, at a name of kind `const`, before `return l.stop(r, e, "this constant", kind), true`:
+
+```go
+			if f := feLowerings.Values["constant:"+c.kindOf(t)]; f != nil {
+				return f(r, e, s), true
+			}
+```
+
+This lane has registered `constant:string`, and `literal` for every literal.
+
+## 21. Collections: `sliceToSeq` does not depend on the heap
+
+`collSliceToSeq` is not called yet. When it is: its function has only the array, the offset and the
+length as arguments, so `seq(s)` before and after `s[0] = 5` is one term, and `collSeqPosition` then says that its
+first item is the old value and that it is 5. From that everything follows. The result also has to
+depend on what is stored, as in Viper, where a function depends on the part of the heap in its
+requires. `tyToString` makes a new constant for each evaluation and marks it incomplete.
+
+## 22. Heap: making and writing a ghost slice
+
+`ghost []T` is typed now (`raw_ty_ghostslice.go`), as `feType{Kind: "ghostslice", Elem: T}`. Upstream has one encoding
+for both kinds of slice (`Desugar.scala:2943, 4001`). You have the keys for reading, length, slicing, fresh and zero.
+Three are missing, and your handlers for a slice use only `feUnder(t).Elem`, so by reading they fit as they are:
+
+```go
+	// Makes
+	"call:make:ghostslice": heapMakeSlice,
+	"lit:ghostslice":       heapSliceLit,
+	// Stmts
+	"assign:index:ghostslice": heapStoreStmt,
+```
+
+Until then such a statement is refused.

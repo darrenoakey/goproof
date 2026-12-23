@@ -41,11 +41,10 @@ func TestArrayValues(t *testing.T) {
 	})
 }
 
-// TestZeroSizePointers: Go does not say whether two pointers to a type of size zero are
-// equal, and Gobra gives the comparison an unknown value unless one is nil (review T54).
-// The functions that make one have to be refused; proved or refuted would both be wrong.
-func TestZeroSizePointers(t *testing.T) {
-	const file = "pointers.gobra"
+// refusedAndProved checks a fixture in which exactly the functions in refused must be
+// refused, and those in want have the given verdict.
+func refusedAndProved(t *testing.T, file string, refused map[string]bool, want map[string]string) {
+	t.Helper()
 	src, err := os.ReadFile(filepath.Join("..", "..", "docs", "parity-lanes", "types", "own", file))
 	if err != nil {
 		t.Fatal(err)
@@ -53,10 +52,6 @@ func TestZeroSizePointers(t *testing.T) {
 	p, err := front.LoadGobraPackage([]front.PackageSource{{Name: file, Src: src}}, front.PackageOptions{})
 	if err != nil {
 		t.Fatal(err)
-	}
-	refused := map[string]bool{
-		"pointers.sameZeroSize": true, "pointers.differZeroSize": true, "pointers.sameZeroSizeNested": true,
-		"pointers.sameZeroSizeGhost": true, "pointers.inAnArray": true, "pointers.inAnArrayOfStructs": true,
 	}
 	for _, f := range p.Outside {
 		if !refused[f.Name] {
@@ -67,11 +62,27 @@ func TestZeroSizePointers(t *testing.T) {
 	for name := range refused {
 		t.Errorf("%s is not refused", name)
 	}
-	want := map[string]string{"pointers.bothNil": "proved", "pointers.oneIsNil": "counterexample", "pointers.noElements": "proved", "pointers.withASize": "proved"}
 	prover := nativegobra.NewProver(p.Functions)
 	for name, status := range want {
 		if out := prover.Prove(context.Background(), name); out.Status != status {
 			t.Errorf("%s: %s (%s), want %s", name, out.Status, out.Reason, status)
 		}
 	}
+}
+
+// TestZeroSizePointers: Go does not say whether two pointers to a type of size zero are
+// equal, and Gobra gives the comparison an unknown value unless one is nil (review T54).
+// The functions that make one have to be refused; proved or refuted would both be wrong.
+func TestZeroSizePointers(t *testing.T) {
+	refusedAndProved(t, "pointers.gobra", map[string]bool{
+		"pointers.sameZeroSize": true, "pointers.differZeroSize": true, "pointers.sameZeroSizeNested": true,
+		"pointers.sameZeroSizeGhost": true, "pointers.inAnArray": true, "pointers.inAnArrayOfStructs": true,
+	}, map[string]string{"pointers.bothNil": "proved", "pointers.oneIsNil": "counterexample", "pointers.noElements": "proved", "pointers.withASize": "proved"})
+}
+
+// TestArraysInMemory: review-2, P19.
+func TestArraysInMemory(t *testing.T) {
+	refusedAndProved(t, "arrays_memory.gobra", map[string]bool{
+		"arraysmemory.shared": true, "arraysmemory.behindAPointer": true, "arraysmemory.bothShared": true,
+	}, map[string]string{"arraysmemory.values": "proved", "arraysmemory.ghostField": "proved"})
 }

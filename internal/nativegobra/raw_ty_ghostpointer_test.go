@@ -62,13 +62,12 @@ func TestGhostPointerUpstream(t *testing.T) {
 	refusable := map[string]string{
 		"ghost-array-range-fail01.gobra":        "range with an enumerator",
 		"ghost-array-range-simple01.gobra":      "range with an enumerator",
-		"ghost-location-fail01.gobra":           "ghost slices",
 		"ghost-pointer-receiver-fail01.gobra":   "method expressions",
 		"ghost-pointer-receiver-simple01.gobra": "a value receiver called on a pointer",
 		"bounded.gobra":                         "a package of several files",
 		"spinlock.gobra":                        "critical",
 		"ghost-list.gobra":                      "a predicate of a ghost pointer",
-		"parallel_sum.gobra":                    "ghost slices",
+		"parallel_sum.gobra":                    "quantified permission",
 	}
 	docs := filepath.Join("..", "..", "docs", "parity-lanes", "types")
 	raw, err := os.ReadFile(filepath.Join(docs, "PINS.json"))
