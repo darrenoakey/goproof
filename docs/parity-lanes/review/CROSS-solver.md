@@ -5,7 +5,7 @@ From reading only: nothing was compiled or run, so each program below is a predi
 | | Severity | Where | State |
 |---|---|---|---|
 | S1 | medium: the program dies of a stack overflow; no wrong verdict | `feMadeOf`, `absComparableType`: a circle through an anonymous struct | open |
-| S2 | low: a check of the survey never sees a method | `survey_compare.go`, `provedOver` | open, older than the range |
+| S2 | low: a check of the survey never sees a method | `survey_compare.go`, `provedOver` | fixed, `0b4b745` on `lane/inventory`; older than the range |
 | S3 | low: the line of an error, if an assignment is written over several lines | `raw_coll_lower.go`, `collUpdateValue` | open |
 | S4 | low, not reachable yet: where nothing at all is held, no error but a refusal | `raw_coll_convert.go` | open |
 
