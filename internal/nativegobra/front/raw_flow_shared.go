@@ -46,7 +46,10 @@ func (t flowShared) call(x *ast.CallExpr) (results int, runs, known bool) {
 	}
 	n := t.c.callee(x)
 	if n == nil || n.spec == nil || n.fn == nil {
-		return 0, false, false // a closure, a member of an interface, or not resolved
+		return 0, false, false // a closure, or not resolved
+	}
+	if n.ofInterface() && feLowerings.Through == nil {
+		return 0, false, false // no lane says what such a call relies on
 	}
 	if n.spec.pure {
 		return 1, false, true
@@ -104,13 +107,31 @@ func (t flowShared) fields(x *ast.CompositeLit) (names []string, named bool) {
 func (t flowShared) holds(to, from ast.Expr) bool {
 	typ := t.c.typeOf(to)
 	if id, ok := feUnparen(to).(*ast.Ident); ok {
-		if t.c.memory(id) == "" {
+		if !t.inMemory(id) {
 			return true
 		}
 		typ = t.c.variableType(id)
 	}
 	return feSameForm(t.c.typeOf(from), typ)
 }
+
+// valueAndOK goes by the form alone. If no lane has it in feLowering.Several, the
+// executor refuses the statement.
+func (t flowShared) valueAndOK(e ast.Expr) bool {
+	form := false
+	switch x := e.(type) {
+	case *ast.IndexExpr:
+		u := feUnder(t.c.typeOf(x.X))
+		form = !feBad(u) && (u.Kind == "gomap" || u.Kind == "dict")
+	case *ast.UnaryExpr:
+		form = x.Op == token.ARROW
+	case *ast.TypeAssertExpr:
+		form = x.Type != nil
+	}
+	return form && len(feMulti(t.c.typeOf(e))) == 2
+}
+
+func (t flowShared) inMemory(id *ast.Ident) bool { return t.c.memory(id) != "" }
 
 func (t flowShared) declares(id *ast.Ident) bool {
 	n := t.c.uses[id]
@@ -166,7 +187,7 @@ func (t flowShared) typed(new, like ast.Expr) {
 
 func (t flowShared) condition(new ast.Expr) { t.c.types[feUnparen(new)] = feBool }
 
-func (t flowShared) result(name *ast.Ident, of *ast.CallExpr, i int) {
+func (t flowShared) result(name *ast.Ident, of ast.Expr, i int) {
 	typ := t.c.typeOf(of)
 	if several := feMulti(typ); several != nil {
 		typ = feUnknown

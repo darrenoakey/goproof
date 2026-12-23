@@ -705,7 +705,7 @@ func (l *flowLoader) needed(p *Program, main *flowUnit, lane *jumpLane, names ma
 				File: d.unit.file.at(d.fn.Pos()).Filename, Position: d.unit.file.at(d.fn.Pos()), Reason: err.Error()})
 			return
 		}
-		f.Imported, f.Needed = true, true
+		f.Imported, f.Needed, f.ContractOnly = true, true, !whole[name]
 		p.Functions = append(p.Functions, f)
 		todo = append(todo, f.Dependencies...)
 	}

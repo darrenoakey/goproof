@@ -54,7 +54,7 @@ type packageFunction struct {
 	Function  string      `json:"function"`
 	Package   string      `json:"package"`
 	File      string      `json:"file"`
-	Status    string      `json:"status"` // proved | refuted | undecided
+	Status    string      `json:"status"` // proved | contract-only | refuted | undecided
 	Reason    string      `json:"reason"`
 	Line      int         `json:"line"`
 	Column    int         `json:"column"`
@@ -324,6 +324,9 @@ func verifyPackage(rep *packageReport, limit time.Duration) {
 			missing++
 		}
 		switch {
+		case out.Status == "proved" && f.ContractOnly:
+			r.Status = "contract-only"
+			r.Reason = "nothing calls it: its contract was checked, its body was not"
 		case out.Status == "proved":
 			r.Status = "proved"
 			if ours {
@@ -456,7 +459,11 @@ func (rep *packageReport) text() []byte {
 			}
 		}
 	}
-	fmt.Fprintf(&b, "result: %s (%d proved, %d refuted, %d undecided)\n", rep.Verdict, count["proved"], count["refuted"], count["undecided"])
+	contracts := ""
+	if n := count["contract-only"]; n != 0 {
+		contracts = fmt.Sprintf(", %d imported contracts", n)
+	}
+	fmt.Fprintf(&b, "result: %s (%d proved, %d refuted, %d undecided%s)\n", rep.Verdict, count["proved"], count["refuted"], count["undecided"], contracts)
 	return b.Bytes()
 }
 

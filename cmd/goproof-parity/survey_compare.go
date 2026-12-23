@@ -230,7 +230,9 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 	if o.Exit == 0 {
 		own := 0
 		for _, f := range r.Functions {
-			if f.File != name {
+			// A file has its base name only, which an imported one may share. Whatever is
+			// contract-only is imported.
+			if f.File != name || f.Status == "contract-only" {
 				continue
 			}
 			if own++; f.Status != "proved" {

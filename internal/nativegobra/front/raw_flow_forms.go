@@ -32,6 +32,9 @@ func (t flowPkg) call(x *ast.CallExpr) (results int, runs, known bool) {
 func (t flowPkg) makes(ast.Expr) bool                       { return false }
 func (t flowPkg) fields(*ast.CompositeLit) ([]string, bool) { return nil, false }
 
+func (t flowPkg) valueAndOK(ast.Expr) bool { return false }
+func (t flowPkg) inMemory(*ast.Ident) bool { return false }
+
 func (t flowPkg) holds(_, _ ast.Expr) bool { return true } // the kinds were checked
 
 func (t flowPkg) declares(id *ast.Ident) bool { return t.q.declared[id] }
@@ -43,11 +46,11 @@ func (t flowPkg) stays(st ast.Stmt) bool {
 	return ok && assigns
 }
 
-func (t flowPkg) prefix() string                        { return flowPrefix }
-func (t flowPkg) same(ast.Node, ast.Node)               {}
-func (t flowPkg) typed(ast.Expr, ast.Expr)              {}
-func (t flowPkg) condition(ast.Expr)                    {}
-func (t flowPkg) result(*ast.Ident, *ast.CallExpr, int) {}
+func (t flowPkg) prefix() string                   { return flowPrefix }
+func (t flowPkg) same(ast.Node, ast.Node)          {}
+func (t flowPkg) typed(ast.Expr, ast.Expr)         {}
+func (t flowPkg) condition(ast.Expr)               {}
+func (t flowPkg) result(*ast.Ident, ast.Expr, int) {}
 
 func (t flowPkg) targets(x *ast.CallExpr, names []*ast.Ident) {
 	if t.q.targets == nil {

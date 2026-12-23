@@ -27,6 +27,10 @@ type flowTree interface {
 	// fields are the fields of a literal in the order of their declaration. named
 	// is false if the keys of the literal are not fields.
 	fields(x *ast.CompositeLit) (names []string, named bool)
+	// valueAndOK reports whether e gives a second value that says whether there is a
+	// first: an element of a map, a receive or a type assertion.
+	valueAndOK(e ast.Expr) bool
+	inMemory(id *ast.Ident) bool // whether id is a variable that others may change
 	declares(id *ast.Ident) bool // whether := declares id there
 	stays(st ast.Stmt) bool      // an annotation that is filed by its position
 	prefix() string              // starts new names; no source has such a name
@@ -37,7 +41,7 @@ type flowTree interface {
 	// holds reports whether the place to can hold the value of from as it is. It is
 	// asked for new names only.
 	holds(to, from ast.Expr) bool
-	result(name *ast.Ident, of *ast.CallExpr, i int) // it holds result i of a call
+	result(name *ast.Ident, of ast.Expr, i int) // it holds value i of a call or of e in v, ok := e
 	// targets says that the statement x, a call, assigns its results to names.
 	targets(x *ast.CallExpr, names []*ast.Ident)
 }
@@ -445,6 +449,10 @@ func (w *flowRewriter) declaration(x *ast.DeclStmt) (out []ast.Stmt) {
 		case len(v.Names):
 			out = append(out, w.oneByOne(v.Names, v.Values, store)...)
 		default:
+			if len(v.Values) == 1 && w.t.valueAndOK(feUnparen(v.Values[0])) {
+				out = append(out, w.valueAndOK(x.Pos(), v.Names, feUnparen(v.Values[0]), nil, store)...)
+				continue
+			}
 			out = append(out, w.fromCall(x.Pos(), v.Names, v.Values, store)...)
 		}
 	}
@@ -477,6 +485,80 @@ var flowOps = map[token.Token]token.Token{
 	token.AND_NOT_ASSIGN: token.AND_NOT,
 }
 
+// valueAndOK is v, ok := e for one of the three forms that flowTree.valueAndOK
+// names. Gobra computes both values and then assigns them from left to right
+// (Desugar.scala:2078-2130). The statement stays as it is for the lane that has the
+// form, if keep can make it and both places are plain variables. Otherwise both values
+// get new names first.
+func (w *flowRewriter) valueAndOK(at token.Pos, to []*ast.Ident, e ast.Expr, keep func(ast.Expr) ast.Stmt, store func(*ast.Ident, ast.Expr) ast.Stmt) []ast.Stmt {
+	if len(to) != 2 {
+		w.refuse(at, "a value and whether there is one, for another number of variables")
+	}
+	out, e := w.operands(e)
+	if keep != nil && !slices.ContainsFunc(to, w.t.inMemory) {
+		return append(out, keep(e))
+	}
+	var from []ast.Expr
+	for i := range to {
+		id := w.name(e.Pos())
+		w.t.result(id, e, i)
+		from = append(from, id)
+	}
+	out = append(out, &ast.AssignStmt{Lhs: from, TokPos: at, Tok: token.DEFINE, Rhs: []ast.Expr{e}})
+	for i, id := range to {
+		out = append(out, w.unlessBlank(id, from[i], store))
+	}
+	return out
+}
+
+// operands takes the calls and allocations out of the operands of e, which is one of
+// the forms of valueAndOK, from left to right.
+func (w *flowRewriter) operands(e ast.Expr) (pre []ast.Stmt, out ast.Expr) {
+	switch x := e.(type) {
+	case *ast.IndexExpr:
+		first, base := w.hoist(x.X)
+		second, key := w.hoist(x.Index)
+		// Go orders the calls, but not a read of memory in one operand and a call in
+		// the other. Gobra reads after all calls.
+		if len(second) != 0 && !w.steady(base) || len(first) != 0 && !w.steady(key) {
+			w.refuse(e.Pos(), "a map or a key that is read from memory, beside a call or an allocation: Go does not say which comes first")
+		}
+		pre, out = append(first, second...), &ast.IndexExpr{X: base, Lbrack: x.Lbrack, Index: key, Rbrack: x.Rbrack}
+	case *ast.UnaryExpr:
+		first, from := w.hoist(x.X)
+		pre, out = first, &ast.UnaryExpr{OpPos: x.OpPos, Op: x.Op, X: from}
+	case *ast.TypeAssertExpr:
+		first, value := w.hoist(x.X)
+		pre, out = first, &ast.TypeAssertExpr{X: value, Lparen: x.Lparen, Type: x.Type, Rparen: x.Rparen}
+	default:
+		w.refuse(e.Pos(), fmt.Sprintf("a %T with two values", e))
+	}
+	if len(pre) == 0 {
+		return nil, e
+	}
+	w.t.same(out, e)
+	return pre, out
+}
+
+// steady reports whether e has the same value before and after any call: it is made of
+// literals, operators and variables that are not in memory.
+func (w *flowRewriter) steady(e ast.Expr) bool {
+	steady := true
+	w.walk(e, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.Ident:
+			steady = steady && !w.t.inMemory(x)
+		case *ast.BasicLit, *ast.ParenExpr, *ast.BinaryExpr:
+		case *ast.UnaryExpr:
+			steady = steady && x.Op != token.ARROW && x.Op != token.AND
+		default:
+			steady = false
+		}
+		return steady
+	})
+	return steady
+}
+
 func (w *flowRewriter) assignment(x *ast.AssignStmt) (out []ast.Stmt) {
 	for _, e := range x.Lhs {
 		if w.steps(e) {
@@ -506,6 +588,12 @@ func (w *flowRewriter) assignment(x *ast.AssignStmt) (out []ast.Stmt) {
 		to[i] = id
 	}
 	switch {
+	case len(x.Rhs) == 1 && len(to) > 1 && w.t.valueAndOK(feUnparen(x.Rhs[0])):
+		return w.valueAndOK(x.Pos(), to, feUnparen(x.Rhs[0]), func(e ast.Expr) ast.Stmt {
+			one := &ast.AssignStmt{Lhs: x.Lhs, TokPos: x.TokPos, Tok: x.Tok, Rhs: []ast.Expr{e}}
+			w.t.same(one, x)
+			return one
+		}, w.assign)
 	case len(to) != len(x.Rhs):
 		return w.fromCall(x.Pos(), to, x.Rhs, w.assign)
 	case x.Tok == token.DEFINE || len(to) == 1:
