@@ -201,15 +201,22 @@ func tyMapLit(c *feCheck, sc *feScope, e ast.Expr) *feType {
 			c.report(x.Pos(), "key appears twice in map literal")
 			return feInvalid
 		}
-		seen[s] = true
+		if ok { // a key that is no constant equals none (review T18)
+			seen[s] = true
+		}
 	}
 	return t
 }
 
 // tyConstKey is the value of a constant key of a comparable type, as a string;
 // ok is false for a key that is not constant or of a type upstream does not
-// evaluate. Assignability.scala:331-345.
+// evaluate. Assignability.scala:331-345. A key that is a bare name is a
+// PIdentifierKey and not a PExpCompositeVal, and constVal (:332-335) leaves it out,
+// even if it names a constant (review T18).
 func tyConstKey(c *feCheck, sc *feScope, t *feType, key ast.Expr) (string, bool) {
+	if _, name := key.(*ast.Ident); name {
+		return "", false
+	}
 	switch u := feUnder(feSingle(t)); {
 	case feIsInt(u):
 		if v := feConstInt(c, sc, key); v != nil {

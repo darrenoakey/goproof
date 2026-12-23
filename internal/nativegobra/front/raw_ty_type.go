@@ -115,27 +115,62 @@ func tyMapType(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if key == feUnknown || value == feUnknown {
 		return feUnknown
 	}
-	// The two rules on the key read the key's own type through its name, which
-	// is not known yet when collect runs in source order: a type declared
-	// further down is feInvalid, which passes for comparable (review T9). They
-	// run in tyResolve, over the map type this builds.
-	return &feType{Kind: "gomap", Key: key, Elem: value}
+	// The two rules on the key read its type through its name. While collect runs in
+	// source order a type declared further down is not known yet, and passes for
+	// comparable (review T9); tyResolve then runs the rules later. In a signature or
+	// a body every type is known, and the map type is invalid at once, so that what
+	// uses the variable is silent, as upstream (review T46).
+	t := &feType{Kind: "gomap", Key: key, Elem: value}
+	if tyKnown(key, map[*feType]bool{}) && !tyMapKey(c, x, t) {
+		return feInvalid
+	}
+	return t
 }
 
-// tyGhostFields is isStructTypeWithGhostFields, TypeTyping.scala:113-133,
-// over what feType models: a ghost struct, or a struct with a field that is
-// ghost or whose type is again such a struct. An embedded member is a field
-// here.
-func tyGhostFields(t *feType) bool {
+// tyKnown reports whether every type that comparable and tyGhostFields look at below
+// t is declared by now.
+func tyKnown(t *feType, seen map[*feType]bool) bool {
 	u := feUnder(feSingle(t))
-	if u == nil || feBad(u) || u.Kind != "struct" {
+	if u == nil || feBad(u) {
 		return false
 	}
-	if u.Ghost {
+	if seen[u] {
 		return true
 	}
+	seen[u] = true
+	if feIsPointer(u) || u.Kind == "array" {
+		return tyKnown(u.Elem, seen)
+	}
 	for _, f := range u.Fields {
-		if f.Ghost || tyGhostFields(f.Type) {
+		if !tyKnown(f.Type, seen) {
+			return false
+		}
+	}
+	return true
+}
+
+// tyGhostFields is isStructTypeWithGhostFields, TypeTyping.scala:123-136: a struct
+// with a member that is declared ghost, or whose type is again such a struct. The
+// members are those of structMemberSet, so an embedded *B counts for what B has. A
+// ghost struct counts by its fields only: they are ghost if declared so
+// (NameResolution.scala:77-80), and a ghost type as a key is the ghost separation's
+// to report (review T22).
+func tyGhostFields(t *feType) bool {
+	return tyGhostMembers(t, map[*feType]bool{})
+}
+
+func tyGhostMembers(t *feType, seen map[*feType]bool) bool {
+	u := feUnder(feSingle(t))
+	if u == nil || feBad(u) || u.Kind != "struct" || seen[u] {
+		return false
+	}
+	seen[u] = true
+	for _, f := range u.Fields {
+		in := feSingle(f.Type)
+		if f.Embedded && in != nil && feIsPointer(in) {
+			in = in.Elem
+		}
+		if f.Ghost || tyGhostMembers(in, seen) {
 			return true
 		}
 	}

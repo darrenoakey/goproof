@@ -166,6 +166,60 @@ number outside the annotated files, and no file has the forms of T47, T48, T49 o
 
 **Part 1: CLEARED at `95c904b`** (T47 to T50 closed as reported; T51 is low, contrived and in no upstream file).
 
+### Part 2: types `ce19e3c`, and the values in `raw_ty_lower_value.go` at `3db095f`
+
+| Finding | State |
+|---|---|
+| T40, methods | closed. `tyTwice` unites a type's own methods with what is promoted into it before it promotes them. A model of it and of `MemberResolution.scala:241-260` gives the same duplicates on 20000 random shapes |
+| T18 | closed for keys that are no constants and for named constants. It opened T53 |
+| T19 | closed: `==` at the start of the left operand, `<` at each operand that has no order |
+| T22 | closed for map keys. The other half is open and is the frontend's: `feComparableType` (`raw_fe_types.go:446`) still takes a struct with an embedded `*B` as comparable if `B` has a slice, so `s == t` has an error only upstream |
+| T45 | closed: a ghost slice is reported, a ghost pointer is typed |
+| T46 | closed: in signatures and bodies a map with a bad key has no type, and what uses it is silent |
+
+No typing key and no top-level name is defined twice when these files join phase2 `05c2f3a`.
+
+- **T52. (b) Low.** `tyTwice` counts methods only. Upstream's set also has the predicates of a type (`receiverSet`, `MemberResolution.scala:199-200`) and the members of an
+  embedded interface (`:266`). `S{A; B}` with a predicate `P` on both, or `S{I; J}` with one method in both interfaces, is an error only upstream.
+- **T53. (b) Low, new with T18.** `raw_ty_lit.go`, `tyConstKey`. `true` and `false` are plain names for this parser (`raw_fe_expr.go:202`) but literals upstream, so
+  `map[bool]int{true: 1, true: 2}` no longer has an error. Except these two names. No upstream file has it.
+
+Open from before, not part of this change: T10 at the selection, T12.
+
+**Zero, fresh and equality, against `StructEncoding.scala`, `ArrayEncoding.scala` and `TypeEncoding.scala`:**
+
+| Case | Result |
+|---|---|
+| ghost fields | agree. Zero and fresh have them (`StructEncoding.scala:205-207`). `==` leaves them out, except in a ghost struct, and `===` compares them (`:138-175`) |
+| ghost fields inside an array | agree. `ArrayEncoding` has no `goEqual`, so elements are compared as by `===` (`TypeEncoding.scala:231`), also for `==`. Go ignores ghost fields there; native follows Gobra |
+| a ghost struct inside an actual one, and the reverse | agree: decided anew at each struct, and `===` holds for everything below it |
+| embedded fields | agree: one more field, in order. An embedded pointer has the zero value nil |
+| blank fields | two of them are a type error on both sides. With one, a comparison that reaches it is refused, as Go skips it and Gobra does not. Zero and fresh have it |
+| fields that cannot be compared | `==` never gets here, it has a type error. `===` on a struct with a slice, map, function or interface is refused |
+| arrays of length 0, and of structs without fields | agree: equal, with an empty sequence or none. The length comes from the type |
+
+- **T54. (d) Medium. Pointers to a type of size zero.** `tyEqual`, the case `heapPointer`, and the columns of an array of pointers. Go leaves open whether two such pointers are equal. Upstream therefore gives `p == q` an
+  unknown value unless one is nil (`TypeEncoding.scala:198-213`). Native compares the references. With `type E struct{}` and `type S struct{ p *E }`, `y := x; assert x == y` is
+  proved here and not upstream, and if two references are known to differ, native proves `!=`, which Go does not promise. Size zero is a struct whose fields all have it, or an array of length 0 or of
+  such elements (`TypeHead.scala:198-205`). Fix: refuse the comparison for such a pointee, as `INTEGRATION.md` section 3 already does for the memory. **`heapPointerEq` and `heapPointerNe` in `raw_heap_lower.go` have the same
+  gap** in phase2 and on lane/heap: for the heap and proof review lanes.
+
+Not judged: whether the terms are sound for the solver (`tyPacked`, `tyShape`), which is the proof side.
+
+**Part 2: typing CLEARED at `ce19e3c`; `raw_ty_lower_value.go` BLOCKED by T54 at `3db095f`.**
+
+### Part 3: T44 in phase2 `75139b4`
+
+**Confirmed.** `set(x)`, `mset(x)` and `dict(x)` reduce a named type with `feUnder`, as upstream does (`GhostExprTyping.scala:226`, `:230`, `:242`), and
+`seq(x)` still looks at the type itself (`:207`). The element type of the result is that of the reduced type, as at `:364-387`.
+
+- **T55. (a) Low, new with this fix.** `dict(m[k])` with `map[int]map[int]int` is a type error again. `feUnder` leaves the `single` of a map element in place if the type in it has no name, and upstream looks through it, for
+  `dict` only (`:243`, `Single(_: MapT)`). It was right at `23f502f`. Fix: `feUnder(feSingle(arg))` for `dict`; `set` and `mset` are right as they are. The one upstream file with `dict(..)` has a plain name in it.
+- **T56. (a) Low. A correction of mine:** the third reading closed T21 completely, but its point about named constants is open. `collConstKey` evaluates a key that is a plain name, and upstream does not
+  (`Assignability.scala:332-335`), so `dict[int]int{A: 1, B: 2}` with equal constants is an error only here. Fix as in `tyConstKey`, with the exception of T53.
+
+**Part 3: T44 CLEARED at `75139b4`** (T55 and T56 are low and in no upstream file).
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

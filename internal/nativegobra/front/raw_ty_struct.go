@@ -2,6 +2,7 @@ package front
 
 import (
 	"go/ast"
+	"maps"
 	"slices"
 )
 
@@ -106,27 +107,7 @@ func tyStructType(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	return t
 }
 
-// tyTwice is "type T has member N more than once" (AdvancedMemberSet.errors,
-// :80-83), reported by wellDefStructType at the struct for the member set and
-// again for the method set (TypeTyping.scala:119).
-//
-// union (:26-40) keeps, per name, the member of the lower depth, and marks the
-// name a duplicate when the two depths are equal; duplicates are carried
-// through every union and never dropped. So a duplicate is two members of one
-// name at ONE depth, counted over ALL depths: two promoted copies remain a
-// duplicate even when the struct's own field of that name wins the lookup.
-// This is upstream's rule and not Go's.
-//
-// Fields and embedded members are one set; methods are another. The two are
-// never mixed (tryDotLookup asks for a method at any depth before a field,
-// MemberResolution.scala:346-372), so a field and a method of one name is no
-// duplicate. Each set is checked on its own, and a duplicate of either is an
-// error at the struct, whether or not anything selects it.
-//
-// This runs in Resolve (feAddTyping's Resolve hook), where every named type of
-// the file has its Under: a type declared further down is still feInvalid while
-// collect runs in source order (review T9).
-// tyTwice is the member set of one struct, as AdvancedMemberSet keeps it: per
+// tySet is the member set of one struct, as AdvancedMemberSet keeps it: per
 // name, the rank (depth) of the member it keeps and the names that are
 // duplicates (:13-26). union (:26-40) keeps the member of the lower rank and
 // marks the name a duplicate when the two ranks are equal; duplicates are
@@ -186,63 +167,51 @@ func (s *tySet) union(other *tySet, depth int) {
 	}
 }
 
-// tyTwice is the member set of t: its own members at depth 0, and those of
-// each embedded member unioned in at depth 1, each computed the same way
-// (pastPromotions, MemberResolution.scala:241-260, is a recursion on the
-// embedded type). The two sets are built together over one walk. seen holds
-// the structs on the current chain: a struct met again stops it, since a
-// recursive struct is the core's report.
+// tyTwice is the member sets of t (MemberResolution.scala:241-260). For each
+// embedded member, what its type has itself is united with what is promoted into
+// that type, and only then promoted by one; the results are united among
+// themselves (:248-252). The order matters twice:
+//
+//   - A member hidden inside an embedded type never leaves it, neither a field nor
+//     a method (review T40). S{A; B}, A{C} with a method m of A, B{D}, and m of C and
+//     of D: only D's m comes to S from B, at depth 2, and A's own at depth 1.
+//   - A duplicate among the promoted members stays one, although the struct's own
+//     member of that name wins the lookup: E{v; A; B}, A{v}, B{v} (review T10).
+//
+// fields has the struct's own fields too (structMemberSet, :66). methods has only
+// those that are promoted into t: a method of t itself belongs to its name, and the
+// caller has that. seen holds the structs on the chain; a recursive one is the
+// core's report.
 func tyTwice(c *feCheck, t *feType, seen map[*feType]bool) (fields, methods *tySet) {
-	// pastPromotions first (MemberResolution.scala:248-252): the sets of the
-	// embedded members, each promoted by one, unioned among THEMSELVES; then
-	// the struct's own members are unioned with that (structMemberSet, :66).
-	// The order matters: a duplicate among the promoted members is fixed
-	// before the struct's own member of that name wins the lookup, and union
-	// carries it (duplicates ++ other.duplicates). So E{v; A; B} with A{v} and
-	// B{v} keeps v as a duplicate (review T10), while in S{A; B}, A{C; x}, B{D},
-	// C{x}, D{x} the x of C is hidden by A's x inside A's set before it is
-	// promoted, and only D's x reaches S (review T40).
-	promotedF, promotedM := tyNewSet(), tyNewSet()
-	u := tyStep(t)
-	if u != nil && !seen[u] {
-		seen[u] = true
-		defer delete(seen, u)
-		for _, f := range u.Fields {
-			if !f.Embedded {
-				continue
-			}
-			pf, pm := tyTwice(c, f.Type, seen)
-			promotedF.union(pf, 1)
-			promotedM.union(pm, 1)
-		}
-	}
 	fields, methods = tyNewSet(), tyNewSet()
-	if u != nil {
-		var names, promoted []string
-		for _, f := range u.Fields {
-			names = append(names, f.Name)
-		}
-		fields.init(names)
-		// The methods an embedded type brings are those of its named type
-		// (addressableMethodSet, MemberResolution.scala:272-291).
-		for _, f := range u.Fields {
-			if !f.Embedded {
-				continue
-			}
-			inner := feSingle(f.Type)
-			if inner != nil && feIsPointer(inner) {
-				inner = feSingle(inner.Elem)
-			}
-			if inner != nil && inner.Kind == "named" && c.methods[inner.Decl] != nil {
-				for name := range c.methods[inner.Decl] {
-					promoted = append(promoted, name)
-				}
-			}
-		}
-		methods.init(promoted)
+	u := tyStep(t)
+	if u == nil || seen[u] {
+		return fields, methods
 	}
-	fields.union(promotedF, 0)
-	methods.union(promotedM, 0)
+	seen[u] = true
+	defer delete(seen, u)
+	promoted := tyNewSet()
+	var names []string
+	for _, f := range u.Fields {
+		names = append(names, f.Name)
+		if !f.Embedded {
+			continue
+		}
+		pf, pm := tyTwice(c, f.Type, seen)
+		promoted.union(pf, 1)
+		own := tyNewSet()
+		inner := feSingle(f.Type)
+		if inner != nil && feIsPointer(inner) {
+			inner = feSingle(inner.Elem)
+		}
+		if inner != nil && inner.Kind == "named" {
+			own.init(slices.Collect(maps.Keys(c.methods[inner.Decl])))
+		}
+		own.union(pm, 0)
+		methods.union(own, 1)
+	}
+	fields.init(names)
+	fields.union(promoted, 0)
 	return fields, methods
 }
 
@@ -298,19 +267,21 @@ func tyResolve(c *feCheck) {
 //	error(n, s"map key $key is not comparable", !comparableType(typeSymbType(key))) ++
 //	error(n, s"map key $key can neither be a ghost struct nor contain ghost fields", isStructTypeWithGhostFields(..))
 //
-// both at the map type.
-func tyMapKey(c *feCheck, x *ast.MapType, t *feType) {
+// both at the map type. It reports whether the key is good.
+func tyMapKey(c *feCheck, x *ast.MapType, t *feType) bool {
 	u := feUnder(feSingle(t))
 	if u == nil || feBad(u) || u.Kind != "gomap" || feBad(u.Key) {
-		return // the key has a reported error, or the map was not typed
+		return true // the key has a reported error, or the map was not typed
 	}
 	if !feComparableType(u.Key) {
 		c.report(x.Pos(), "map key %s is not comparable", x.Key)
-		return
+		return false
 	}
 	if tyGhostFields(u.Key) {
 		c.report(x.Pos(), "map key %s can neither be a ghost struct nor contain ghost fields", x.Key)
+		return false
 	}
+	return true
 }
 
 // tyStructMembers is structMemberSet(..).errors(t) ++ addressableMethodSet(..)

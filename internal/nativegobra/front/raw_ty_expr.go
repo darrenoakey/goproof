@@ -575,21 +575,25 @@ func tyComparison(op token.Token) func(c *feCheck, sc *feScope, e ast.Expr) *feT
 			return feUnknown
 		}
 		if !feAssignable(l, r) && !feAssignable(r, l) {
-			c.report(x.OpPos, "neither operand is assignable to the type of the other operand")
+			c.report(x.Pos(), "neither operand is assignable to the type of the other operand")
 			return feInvalid
 		}
 		switch op {
 		case token.EQL, token.NEQ:
 			if !feComparable(l, r) {
-				c.report(x.OpPos, "%s is not comparable with %s", l, r)
+				c.report(x.Pos(), "%s is not comparable with %s", l, r)
 				return feInvalid
 			}
 		default:
-			for _, t := range []*feType{l, r} {
-				if !tyOrdered(t) {
-					c.report(x.OpPos, "%s is not an ordered type", t)
-					return feInvalid
+			good := true
+			for _, y := range []ast.Expr{x.X, x.Y} {
+				if t := c.typeOf(y); !tyOrdered(t) {
+					c.report(y.Pos(), "%s is not an ordered type", t)
+					good = false
 				}
+			}
+			if !good {
+				return feInvalid
 			}
 		}
 		return feBool

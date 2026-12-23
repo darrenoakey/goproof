@@ -18,12 +18,12 @@ on, read from its source.
 |---|---|---|---|---|
 | `array-type-fail1:8` | `func foo(a [-12]int)` | `type:array`, `array length should be positive, but got -12` at the length (`T:44`) | 8 | mine |
 | `array-type-fail2:9` | `b = a` | `b` is `[42]int`, `a` `[12]int`: not assignable (`feAssignableAll`), at the statement (`S:72`) | 9 | core (`stmt` AssignStmt). The core reports "the values are not assignable to the variables" at `x.Pos()` — no: that is `short` (`:=`). For `=` the core types both sides and runs **no** assignability check (`raw_fe_walk.go:879-898`). **open**, REQUESTS §5 |
-| `array-type-fail3:7` | `requires a == b` | `bin:==`, `[1]int` and `[2]int`: neither assignable to the other, "neither operand is assignable to the type of the other operand" at the operator (`E:491`) | 7 | mine |
+| `array-type-fail3:7` | `requires a == b` | `bin:==`, `[1]int` and `[2]int`: neither assignable to the other, "neither operand is assignable to the type of the other operand" at the start of the left operand (`E:491`) | 7 | mine |
 | `array-type-fail5:10` | `var a [N]int` | `type:array`, `N` = −4, at `N` | 10 | mine |
 | `array-literal-fail1:8` | `a := [1]int{false}` | `lit:array`, `false` not assignable to `int`, at the literal (`P:236`, `E:236`) | 8 | mine |
 | `array-literal-fail3:8` | `a := [2]int{1, 2, 3}` | `lit:array`, unkeyed keys are `0,1,2`; `2 >= len 2`: "found out-of-bound keys" at the literal | 8 | mine |
 | `array-literal-fail5:9` | `a := [n]bool { false, true }` | `type:array`, `n` is a parameter, not a constant: "expected constant array length" at the type | 9 | mine |
-| `array-literal-fail8:8` | `assert [3]int{..} == [4]int{..}` | `bin:==`, different lengths, at the operator | 8 | mine |
+| `array-literal-fail8:8` | `assert [3]int{..} == [4]int{..}` | `bin:==`, different lengths, at the start of the left operand | 8 | mine |
 | `array-literal-fail12:8` | `a := [2]int{1: 10, 20}` | `lit:array`, keys `1,1`: "found overlapping keys" at the literal | 8 | mine |
 | `array-literal-fail13:8` | `a := [1]int{1: 42}` | `lit:array`, key `1 >= 1`: "found out-of-bound keys" | 8 | mine |
 | `array-literal-fail14:8` | `a := [2]int{1: 42, 1: 24}` | `lit:array`, "found overlapping keys" | 8 | mine |
@@ -152,3 +152,14 @@ type `PermissionT`, so no amount is checked in either.
 `tyTwice` is `init` and `union` as `AdvancedMemberSet` has them, over the same
 recursion as `pastPromotions`; checked by a mirror on seven shapes.
 
+## Third reading (T40 for methods, T18, T19, T22, T45, T46)
+
+| Input | Path through the code | Line |
+|---|---|---|
+| `S{A; B}`, `A{C}` with a method `m`, `B{D}`, `m` of `C` and of `D` | `tyTwice(A)` gives `m` of `C` at 1; `A`'s own `m` at 0 wins, and comes to `S` at 1. `m` of `D` comes to `S` at 2. Not equal: no duplicate (`MemberResolution.scala:251`) | none |
+| `maps-fail3.gobra:17`, in a signature | types are known, so `tyMapType` itself runs `tyMapKey`: at the map type; the type is `feInvalid`, so uses of `m` are silent and `tyResolve` skips it | 17, once |
+| `maps-fail1.gobra:15` and `:17`, in a body | the same; at `:17` the argument of `make` is invalid, so `tyMake` does not run | 15, 17, once each |
+| `type M map[K]int` above `type K struct{ ghost f int }` | `tyKnown(K)` is false during `collect`; `tyResolve` reports it in `Bodies` | the map type |
+| `map[string]int{x: 1, "": 2}` | `x` is no constant and is not remembered | none |
+| `map[int]int{A: 1, B: 2}`, `A` and `B` equal constants | a bare name is a `PIdentifierKey`, which `constVal` leaves out (`Assignability.scala:332-335`) | none |
+| `acc(s)`, `s` a ghost slice | a `GhostSliceT` is no `SliceT` (`Type.scala:164`): at the `acc` | the `acc` |
