@@ -1,0 +1,12 @@
+package hyperpkg
+
+// An imported package that uses low: the verified package must stay undecided,
+// whatever its own mode is (the walk of its unit sees the form).
+predicate Low(x int) {
+  low(x)
+}
+
+function lowOf(x int) int {
+  low(x)
+  0
+}

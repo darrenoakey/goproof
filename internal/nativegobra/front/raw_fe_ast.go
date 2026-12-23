@@ -134,7 +134,11 @@ type feFile struct {
 	implicit map[*ast.ValueSpec]*ast.ValueSpec
 	with     map[*ast.RangeStmt]*ast.Ident // for .. range e with name
 	more     map[*ast.RangeStmt][]ast.Expr // variables before range after the second
-	options  bool                          // the file has an option comment, ##(...)
+	options  bool                          // the file has an option comment that is not a hyper one
+	// hyper is what the file's ##(...) asks for the hyper properties; nothing is off,
+	// Gobra's default (Config.scala:73). rel expressions type only in extended, with
+	// the experimental flag (raw_fe_hyper.go).
+	hyper HyperOptions
 }
 
 func (f *feFile) at(p token.Pos) token.Position { return f.fset.PositionFor(p, false) }

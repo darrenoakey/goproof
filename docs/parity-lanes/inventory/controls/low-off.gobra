@@ -1,0 +1,9 @@
+package pkg
+
+// In the mode off, Gobra reports a consistency error for a low in a member
+// with proof obligations (SIFLowGuardTransformer:497-527). Not modelled here:
+// undecided, and not a type error.
+ensures low(res)
+func m(x int) (res int) {
+  return x
+}

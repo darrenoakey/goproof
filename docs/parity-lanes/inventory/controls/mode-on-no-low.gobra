@@ -1,0 +1,12 @@
+// ##(--hyperMode on)
+package pkg
+
+// No low in it, but in the mode on Gobra asserts that the condition of each
+// if is low (SIFLowGuardTransformer:453): a product of two runs. Undecided.
+ensures res >= 0
+func m(x int) (res int) {
+  if x > 0 {
+    return x
+  }
+  return 0
+}

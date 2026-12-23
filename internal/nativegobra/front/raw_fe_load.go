@@ -41,6 +41,9 @@ func (c *feCheck) program() (*Program, error) {
 // prepare gives the locals of a checked package names of their own and its functions
 // the bodies that the executor runs. It refuses members that no lane lowers.
 func (c *feCheck) prepare() error {
+	if err := c.hyperRefusal(); err != nil {
+		return err
+	}
 	var err error
 	needs := func(n ast.Node, what string) {
 		if err == nil && !feLowerings.Members[what] {

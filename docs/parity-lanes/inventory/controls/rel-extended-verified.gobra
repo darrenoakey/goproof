@@ -1,0 +1,10 @@
+// ##(--hyperMode extended --enableExperimentalHyperFeatures)
+package pkg
+
+// rel of an int is typed as that int in extended mode with the flag; upstream
+// would verify this, but the native verifier has no product of two runs, so
+// the file stays undecided: never proved.
+ensures rel(res, 0) == res
+func m(x int) (res int) {
+  return x
+}

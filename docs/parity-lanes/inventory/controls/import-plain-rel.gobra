@@ -1,0 +1,11 @@
+// ##(-I ./includes/)
+// ##(--hyperMode extended --enableExperimentalHyperFeatures)
+package pkg
+
+import "plainpkg"
+
+// The rel of the verified package: extended with the flag types it, but it reads
+// a product of two runs, so the file stays undecided: refused, not proved.
+requires plainpkg.Plain(1)
+ensures rel(res, 0) == res
+func m(x int) (res int)

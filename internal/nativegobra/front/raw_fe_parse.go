@@ -65,6 +65,20 @@ func parseGobra(fset *token.FileSet, name string, src []byte) (f *feFile, err er
 		name: name, fset: fset, specs: map[ast.Node]*feSpec{}, ghost: map[ast.Node]bool{},
 		shared: map[*ast.Ident]bool{}, implicit: map[*ast.ValueSpec]*ast.ValueSpec{}, with: map[*ast.RangeStmt]*ast.Ident{}, more: map[*ast.RangeStmt][]ast.Expr{}, options: bytes.Contains(src, []byte("##(")),
 	}
+	// The options of the file are read here, for the first syntax error counts
+	// above all. A hyper option changes what rel means and nothing else, so a file
+	// whose every option is a hyper one is not a file with options: the shared
+	// checker reads hyper and refuses nothing for it. A -I is read by the loader
+	// (InFileIncludes) and makes the file one with options, as before; any other
+	// option is a refusal.
+	if f.options {
+		f.options = false
+		hyper, err := InFileOptions(name, src, func(string) { f.options = true })
+		if err != nil {
+			return nil, err
+		}
+		f.hyper = hyper
+	}
 	p := &feParser{f: f, tf: tf, ts: ts}
 	number := p.numbers()
 	if digit != nil && (number == nil || digit.at < number.at) {

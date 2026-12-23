@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"go/token"
-	"regexp"
 	"slices"
 	"strings"
 )
@@ -122,24 +121,17 @@ func gobraImportPath(text string) bool {
 	return true
 }
 
-var inFileOptions = regexp.MustCompile(`##\((.*)\)`)
-
 // InFileIncludes reads the option comments of a file, ##(..), as Gobra does. It
 // returns the directories of -I as they are written; they are relative to the file.
-// Every other option is an error: none is known to change nothing.
+// Every other option is an error: none is known to change nothing, but the hyper
+// ones, which InFileHyper reads.
 func InFileIncludes(name string, src []byte) (dirs []string, err error) {
-	for _, m := range inFileOptions.FindAllSubmatchIndex(src, -1) {
-		line := 1 + strings.Count(string(src[:m[0]]), "\n")
-		options := strings.Fields(string(src[m[2]:m[3]]))
-		for i := 0; i < len(options); i += 2 {
-			if options[i] != "-I" {
-				return nil, fmt.Errorf("line %d of %s asks for the unsupported option %s", line, name, options[i])
-			}
-			if i+1 == len(options) || strings.HasPrefix(options[i+1], "-") {
-				return nil, fmt.Errorf("line %d of %s asks for -I without a directory", line, name)
-			}
-			dirs = append(dirs, options[i+1])
-		}
-	}
-	return dirs, nil
+	_, err = InFileOptions(name, src, func(dir string) { dirs = append(dirs, dir) })
+	return dirs, err
+}
+
+// InFileHyper reads the hyper options of a file, and refuses any other option but
+// -I, which it ignores here.
+func InFileHyper(name string, src []byte) (HyperOptions, error) {
+	return InFileOptions(name, src, nil)
 }

@@ -1,0 +1,10 @@
+package plainpkg
+
+// An imported package that asks for a hyper mode in a comment: Gobra does not
+// read the options of an imported file (Gobra.scala:274), so this is not a
+// reason to refuse; the verified package is typed under its own mode.
+// ##(--hyperMode extended --enableExperimentalHyperFeatures)
+
+predicate Plain(x int) {
+  x > 0
+}

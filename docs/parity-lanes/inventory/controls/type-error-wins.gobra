@@ -1,0 +1,10 @@
+// ##(--hyperMode on)
+package pkg
+
+// A type error is reported before the refusal of the mode: the file is
+// refuted with its type error, as upstream reports it first.
+//:: ExpectedOutput(type_error)
+func m(x int) {
+  y := "s" + 1
+  _ = y
+}

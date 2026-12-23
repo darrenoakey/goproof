@@ -1,0 +1,11 @@
+// ##(-I ./includes/)
+package pkg
+
+import "hyperpkg"
+
+// The verified package asks for no mode, and the imported one has a low in the
+// body of its predicate: under Gobra the verified package is typed in the mode
+// off, where that low is a consistency error; the native verifier has no meaning
+// for it either, so this file stays undecided: refused.
+requires hyperpkg.Low(1)
+func m()

@@ -434,33 +434,33 @@ func readPackageTarget(target string) ([]front.PackageSource, string, error) {
 	return sources, target, nil
 }
 
-var inFilePackageOptions = regexp.MustCompile(`##\((.*)\)`)
-
 // readFrom adds the options in the files to those of the command line, as raw
 // reads them. A -I in a file is one option whose directory is the next field,
 // as Gobra reads it (`##(-I ./)`); it is relative to the directory of the
-// file. Every other option is refused as on the command line, by its text.
+// file. The hyper options are accepted and named in from_file, since Gobra reads
+// them (Gobra.scala:266-294): the loader types low, lowContext and rel under the
+// mode that the package asks for and keeps every such package undecided
+// (raw_fe_hyper.go); ignoring the option would be a false proof. Every other
+// option is refused as on the command line, by its text.
 func (o *packageOptions) readFrom(sources []front.PackageSource, dir string) error {
 	for _, s := range sources {
-		for _, m := range inFilePackageOptions.FindAllSubmatchIndex(s.Src, -1) {
-			line := 1 + bytes.Count(s.Src[:m[0]], []byte("\n"))
-			opts := strings.Fields(string(s.Src[m[2]:m[3]]))
-			for i := 0; i < len(opts); i++ {
-				opt := opts[i]
-				if opt != "-I" {
-					return fmt.Errorf("line %d of %s asks for the unsupported option %s", line, s.Name, opt)
-				}
-				if i+1 >= len(opts) || strings.HasPrefix(opts[i+1], "-") {
-					return fmt.Errorf("line %d of %s asks for -I without a directory", line, s.Name)
-				}
-				i++
-				path := opts[i]
-				if !filepath.IsAbs(path) {
-					path = filepath.Join(dir, path)
-				}
-				o.Includes = append(o.Includes, path)
-				o.FromFile = append(o.FromFile, "-I")
+		hyper, err := front.InFileOptions(s.Name, s.Src, func(path string) {
+			if !filepath.IsAbs(path) {
+				path = filepath.Join(dir, path)
 			}
+			o.Includes = append(o.Includes, path)
+			o.FromFile = append(o.FromFile, "-I")
+		})
+		if err != nil {
+			return err
+		}
+		if hyper.Mode != "" {
+			// The survey checks that every option token of ##(...) was applied, by
+			// its bare name; the mode itself stands in the refusal (r.Error).
+			o.FromFile = append(o.FromFile, "--hyperMode")
+		}
+		if hyper.Experimental {
+			o.FromFile = append(o.FromFile, "--enableExperimentalHyperFeatures")
 		}
 	}
 	return nil

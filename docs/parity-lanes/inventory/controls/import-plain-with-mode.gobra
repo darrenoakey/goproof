@@ -1,0 +1,11 @@
+// ##(-I ./includes/)
+package pkg
+
+import "plainpkg"
+
+// The imported file asks for a hyper mode in its own ##(..); Gobra reads the
+// options of the verified package only (Gobra.scala:274), so this is not a reason
+// to refuse. Nothing else here is a hyper property, so the file is not refused
+// for one: it is a legal file.
+requires plainpkg.Plain(1)
+func m()

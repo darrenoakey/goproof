@@ -99,6 +99,13 @@ func flowLoad(sources []PackageSource, options PackageOptions) (p *Program, err 
 		}
 		return nil, err
 	}
+	// Gobra types every package it loads under the one Config of the run, with the
+	// hyper options of the verified package (Info.check); so does the loader.
+	for _, u := range l.order {
+		if u != main {
+			u.file.hyper = main.file.hyper
+		}
+	}
 	if err := l.bodies(main); err != nil {
 		return nil, err
 	}
@@ -156,6 +163,11 @@ func (l *flowLoader) read(u *flowUnit, sources []PackageSource) error {
 		}
 		u.files = append(u.files, s.Name)
 		u.links.files = append(u.links.files, l.fset.File(f.file.Name.Pos()))
+		// Only the verified package's options are read (Gobra.scala:274); an imported
+		// file's are dropped by imports below, so they must not disagree here.
+		if u.dir == "" && u.file != nil && f.hyper.Mode != "" && u.file.hyper.Mode != f.hyper.Mode {
+			return fmt.Errorf("%s: native front: the files of a package ask for hyper modes %s and %s, which Gobra refuses (Config.scala:673)", f.at(f.file.Pos()), u.file.hyper.Mode, f.hyper.Mode)
+		}
 		if err := l.imports(u, f, len(src) > 1); err != nil {
 			return err
 		}
@@ -186,9 +198,14 @@ func (l *flowLoader) read(u *flowUnit, sources []PackageSource) error {
 }
 
 // imports takes the import declarations out of f. The options of the verified files
-// were read by flowLoad, and Gobra does not read those of an imported file.
+// were read by flowLoad, and Gobra does not read those of an imported file
+// (Gobra.scala:274): the hyper options of one are dropped here, and what stays
+// is the mode that the verified package asks for, under which Gobra types it.
 func (l *flowLoader) imports(u *flowUnit, f *feFile, several bool) error {
 	f.options = false
+	if u.dir != "" {
+		f.hyper = HyperOptions{}
+	}
 	var rest []ast.Decl
 	for _, d := range f.file.Decls {
 		g, ok := d.(*ast.GenDecl)
@@ -237,6 +254,7 @@ func (l *flowLoader) join(u *flowUnit, f *feFile) {
 		return
 	}
 	u.file.file.Decls = append(u.file.file.Decls, f.file.Decls...)
+	u.file.hyper.Experimental = u.file.hyper.Experimental || f.hyper.Experimental
 }
 
 // imported returns the package of an import path, loading it once.
