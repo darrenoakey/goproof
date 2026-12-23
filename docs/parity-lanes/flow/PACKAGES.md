@@ -64,6 +64,75 @@ until their lane sets `feTyping.Imported[op]`: its `c.data` is that of one packa
 Checks that lanes add for things that are no functions, such as the body of an outline, are made for
 the verified package only. An imported package that has one is refused.
 
+## Initialization and package invariants: upstream's rules
+
+From `d2c5af5`, read only. `D` is `frontend/Desugar.scala`, `I` is `frontend/info/implementation`, `G` is `antlr4/GobraParser.g4`.
+
+**What there is.** `pkgInvariant A` and `dup pkgInvariant A` before the package clause of a file; `friendPkg "path" A` after it;
+`importRequires A` before an import (`G:34-52`). Before a group, `importRequires` is a parser error unless the group has one import
+without its own (`frontend/ParseTreeTranslator.scala:2437-2454`). There is no `initEnsures` in this version.
+`friendPkg` and `importRequires` are `type_error` without `--experimentalFriendClauses`, at the first friend clause
+(`I/typing/ProgramTyping.scala:21`) and at the import (`I/typing/ImportTyping.scala:26`). With `old` in any of the three, `type_error` at the
+clause, or at the expression after `importRequires` (`ProgramTyping.scala:126`).
+
+**When an invariant is established, and by what.** Never by being written down. For the verified package Gobra makes these
+functions without arguments (`D:3590-3616`), and all have to be proved:
+
+| Obligation | requires | body | ensures | id |
+|---|---|---|---|---|
+| each `dup` invariant `A` (`D:3620`) | `A` | - | `A`, `A` | `postcondition_error` at `A` |
+| each file (`D:3803-3908`) | its `importRequires`; the invariants of imports | see below | the invariants of imports; the file's own invariants, `dup` or not; its friend clauses | as in any function, and it has to terminate |
+| each import with an `importRequires` or a friend clause for this package (`D:3709`) | the friend clauses of the import for this package | - | every `importRequires` for it, of all files | `import_pre_error` |
+| `func main` of a package `main` (`D:3758`) | the invariants of all packages, this one and those imported directly or not | - | what `main` requires | `main_pre_error` |
+
+"The invariants of imports" are those without `dup`, of the packages that *any file of the package* imports directly, each package once.
+
+**The body for a file**, in this order: permission to its `@` variables with zero values; the declarations in source order, where a
+variable without `@` is a constant whose value is *assumed*; the invariants of the imports are given up and taken
+back, since other files run in between; the body of `init`, at most one. A file sees none of the globals of the other files as initialized.
+
+**What an importer may assume.** During its own initialization, the invariants without `dup` of its direct imports, and it has to give them
+back. In `main`, what follows from the third column. Anywhere else nothing: a function that wants an invariant of another
+package has to require it. That the import establishes its invariant is not checked again (`D:3581-3585`).
+
+**`dup`** says that the assertion can be given away and kept: `A` implies `A && A`. So a `dup` invariant can hold only wildcard
+permissions, or none. An importer never gets it, not even during initialization (`D:3813`, `getNonDupPkgInvariants`).
+
+**`openDupPkgInv`** adds the `dup` invariants of *its own* package, of all files, to the state (`D:4340`). Nothing is given back, and it can be
+used again. It is ghost. An invariant without `dup` cannot be opened. No `dup` invariant: nothing happens.
+
+**Why that is no circle.** `openDupPkgInv` may not run before the invariant holds. Code that may run during initialization is that
+of `init`, of a function with `mayInit`, and of an initializer (`I/resolution/Enclosing.scala:100`). In it these are `type_error`:
+
+- `openDupPkgInv` (`I/typing/ghost/GhostStmtTyping.scala:33`);
+- a call of a function or method of the same package that is neither `mayInit` nor pure (`I/typing/ExprTyping.scala:320`);
+- a call of a closure (`:327`), and of an interface method if the type of the receiver is an interface of this package (`:293`);
+- a value of a type of this package where an interface, or any type, of another package is wanted (`I/property/Assignability.scala:41`), but for
+  `var _ T = e` (`I/typing/MemberTyping.scala:52`).
+
+`mayInit` is an error on a pure function (`GhostMemberTyping.scala:68`) and on an interface method (`TypeTyping.scala:70`).
+
+**Order.** Imports in a circle are an error at the import (`frontend/info/Info.scala:86-93`), so there is always an order, and an import is
+initialized before the package. In a diamond, `A` imports `B` and `C`, and both import `D`: `D` is one package, initialized once. `B` and `C` each borrow `D`'s invariant
+and give it back. `A` gets those of `B` and `C`, and `D`'s only if it imports `D` itself. `main` has all four, each once.
+Within a file a global has to be declared after those that it depends on, also through functions, else `type_error`
+at the declaration (`ProgramTyping.scala:56`). Files are independent of each other.
+
+## What we do with them
+
+- **All obligations of the table are functions of the program**, so a package is proved only with all of them. One that cannot
+  be lowered refuses the package.
+- **`main` was not checked at all**: a `requires` that can hold but that nobody establishes, such as `requires p()` for a pure `p` without a
+  body, was proved. (`requires false` was undecided: no input satisfies it.) The package lane and the
+  raw lanes now refuse a `main` that requires something, and the shared path has the obligation `main.main.requires`. Upstream assumes
+  the invariants without `dup` of all packages there. We assume nothing: a package with an invariant, an `init` or a global
+  variable is refused, imported or not, until they have obligations of their own.
+- **`openDupPkgInv` depends on the obligations** of its package by name, so a function that opens is proved only if they are. That is
+  stricter than Gobra, which reports them side by side; the errors are the same.
+- **An import's invariant is shown again.** Where one is assumed, the import's obligations are in the program too, with `Imported`. Gobra trusts them.
+- **Undecided:** `friendPkg`, and with it an `importRequires` that is not trivial; `init`; a file with a global variable after its types were checked,
+  as nobody lowers them yet; an invariant with an `@` variable, for the same reason.
+
 ## Options
 
 `F` gets one reader for `##(..)`, which the command uses too. `-I DIR` is relative to the file.

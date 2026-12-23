@@ -31,6 +31,8 @@ type flowLinks struct {
 	// sealed forbids to look a name up by its text: with several packages it could
 	// be found in the wrong one, and a proof could rest on that.
 	sealed bool
+	// imported is set for every package but the verified one.
+	imported bool
 }
 
 // flowImport is one import line.
@@ -129,7 +131,7 @@ func flowLoad(sources []PackageSource, options PackageOptions) (p *Program, err 
 
 // read parses the files of u, joins them and loads what they import.
 func (l *flowLoader) read(u *flowUnit, sources []PackageSource) error {
-	u.links = &flowLinks{tables: l.tables}
+	u.links = &flowLinks{tables: l.tables, imported: u.dir != ""}
 	src := slices.Clone(sources)
 	slices.SortFunc(src, func(a, b PackageSource) int { return strings.Compare(a.Name, b.Name) })
 	syntax := &RawParseErrors{} // of all files, as Gobra reports them
