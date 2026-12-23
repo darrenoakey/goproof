@@ -1,0 +1,23 @@
+package pkg
+
+// types request 21, not an upstream file. With one term for both sequences, what is
+// known of their items is a contradiction and proves this.
+
+func contradiction() {
+  s := []int{1, 2}
+  ghost before := seq(s)
+  s[0] = 5
+  ghost after := seq(s)
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert false
+}
+
+func afterTheItems() {
+  s := []int{1, 2}
+  ghost before := seq(s)
+  s[0] = 5
+  ghost after := seq(s)
+  assert before[0] == 1 && after[0] == 5
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert false
+}

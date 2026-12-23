@@ -14,10 +14,10 @@ import (
 //
 // They are two different things:
 //
-//   - a slice is a snapshot: an uninterpreted function of (array, offset,
-//     length), with len(result) == len(s) as its only standing post, and a
-//     precondition, some positive amount to every cell within the length
-//     (SliceEncoding.scala:670-703). A call without it is
+//   - a slice is a snapshot: a new constant for each evaluation, of which the
+//     length is known and an item where it is asked for, and a precondition,
+//     some positive amount to every cell within the length
+//     (SliceEncoding.scala:655-703). A call without it is
 //     load_error:permission_error.
 //   - an array is total and structural: the sequence of its n cells, read
 //     one by one (ArrayEncoding.scala:200-212). Its permission error is the
@@ -29,79 +29,76 @@ import (
 // ArrayEncoding.scala:234; review V2).
 var collLoadError = failure("load_error", "permission_error")
 
-// collSliceToSeqFunc is sliceToSeq_T: Ref x Int x Int -> Seq[T], one function
-// per element sort, with a stable name.
-func collSliceToSeqFunc(b *logic.Builder, elem *logic.Sort) *logic.Func {
-	return b.Func("gobra:ssliceToSeq_"+elem.String(), []*logic.Sort{heapRefSort(), logic.IntSort(), logic.IntSort()}, logic.SeqOf(elem))
+// collSliceSeq is one evaluation of seq(s): its term, the slice, and the store that it
+// was read in, which is where its items are, whatever is written later.
+type collSliceSeq struct {
+	t  *logic.Term
+	of heapSlice
+	in *HeapStore
 }
 
-// collSliceToSeq lowers seq(s) for a heap slice value: the function applied
-// to the slice's terms, with its precondition recorded first and its length
-// post stated. Positions are stated where they are used (collSeqPosition).
-func (r *jumpRun) collSliceToSeq(s jumpState, v heapSlice, at token.Position) (*logic.Term, jumpState) {
-	if v.elem == nil {
-		r.stop(unsupported(at, "a slice without the sort of its element"))
-		return nil, s
+// collSliceToSeq lowers seq(s) for a heap slice value. In Gobra it is a function that
+// requires some permission to each cell (SliceEncoding.scala:672), so its result
+// depends on what these cells hold, and ensures the length and the items (:676-695).
+//
+// Here each evaluation is a new constant. A function of the slice alone would be one
+// term before and after a write, whose items are then both the old and the new ones:
+// a contradiction, which proves everything (types request 21). The contents are no
+// argument, because no term of the store is what the cells of one slice hold; all the
+// chunks together change with writes elsewhere, after which Gobra knows that the
+// sequence is the same.
+//
+// What is lost: that two evaluations without a write between them are equal, and each
+// item until collSeqPosition states it. So the constant is incomplete: what depends on
+// it may be proved, and a counterexample decides nothing.
+func (r *jumpRun) collSliceToSeq(s jumpState, v heapSlice, at token.Position) (seq collSliceSeq, out jumpState) {
+	h, ok := heapOf(s)
+	if !ok || v.elem == nil {
+		r.stop(unsupported(at, "a slice without a heap store or without the sort of its element"))
+		return seq, s
 	}
-	elem := v.elem
-	// The precondition: ssliceToSeq's requires. nil when the store cannot say,
-	// which is undecided, never a proof.
+	// nil when the store cannot say, which is undecided, never a proof.
 	readable := sliceReadable(r, s, v)
 	if readable == nil {
 		r.stop(unsupported(at, "seq of a slice whose cells' permission the store cannot state"))
-		return nil, s
+		return seq, s
 	}
-	s, ok := heapCheck(r, s, collLoadError, at, readable)
+	s, ok = heapCheck(r, s, collLoadError, at, readable)
 	if !ok || r.err != nil {
 		r.stop(unsupported(at, "seq of a slice without permission to its cells"))
-		return nil, s
+		return seq, s
 	}
 	b := r.logic()
-	t := b.Apply(collSliceToSeqFunc(b, elem), v.array.t, v.offset, v.length)
-	// len(result) == len(s)
-	s = s.knowing(termBool(b.Eq(b.SeqLen(t), v.length)))
-	return t, s
+	t := b.Fresh("seq of slice", logic.SeqOf(v.elem))
+	r.incomplete(t.Name())
+	r.define(t, b.Implies(b.Le(b.Int(0), v.length), b.Eq(b.SeqLen(t), v.length)))
+	return collSliceSeq{t: t, of: v, in: h}, s
 }
 
-// collSeqPosition states sliceToSeq(s)[i] === s[i] for one index term, by
-// reading that one cell: the value v the store gives, the facts that tie it
-// to the chunks, and the read's own obligation 0 < held(cell), which is
-// load_error:permission_error (HeapStore.Read).
-func (r *jumpRun) collSeqPosition(s jumpState, seq *logic.Term, v heapSlice, i *logic.Term, at token.Position) (*logic.Term, jumpState) {
-	h, ok := heapOf(s)
-	if !ok || v.elem == nil {
-		r.stop(unsupported(at, "a position of a sequence without a heap store"))
-		return nil, s
-	}
-	b := r.logic()
-	loc, facts, err := HeapSliceElement(b, v.array, v.offset, i, v.length, v.elem, at)
+// collSeqPosition states the second ensures for one index: 0 <= i && i < len(s) ==>
+// seq(s)[i] === s[i], with s[i] as it was in the store of the evaluation. It has no
+// goal of its own: the conversion has asked for the permission.
+//
+// It is a definition and no fact of the path, so that it joins only what mentions the
+// sequence. On every path there is such a sequence: ReadTerm gives equal indices equal
+// items where something is held, and elsewhere a new constant that nothing else has.
+func (r *jumpRun) collSeqPosition(seq collSliceSeq, i *logic.Term, at token.Position) {
+	b, v := r.logic(), seq.of
+	loc, facts, err := HeapSliceElement(b, v.array, v.offset, i, heapAlen(b, v.array), v.elem, at)
 	if err != nil {
 		r.stop(err)
-		return nil, s
+		return
 	}
-	for _, f := range facts {
-		s = s.knowing(termBool(f))
-	}
-	value, readFacts, held, ok := h.Read(loc)
-	if !ok {
-		r.stop(unsupported(at, "a position of a sequence whose cell no chunk can hold"))
-		return nil, s
-	}
-	s, ok = heapCheck(r, s, collLoadError, at, held)
-	if !ok || r.err != nil {
-		r.stop(unsupported(at, "a position of a sequence read without permission"))
-		return nil, s
-	}
-	// result[i] === v, and the read's facts under their conditions.
-	s = s.knowing(termBool(b.Eq(b.SeqAt(seq, i), value)))
-	for _, f := range readFacts {
-		s = s.knowing(termBool(f))
-	}
-	return value, s
+	r.always(facts...)
+	item, _, _ := seq.in.ReadTerm(loc)
+	inRange := b.And(b.Le(b.Int(0), i), b.Lt(i, v.length))
+	r.define(seq.t, b.Implies(inRange, b.Eq(b.SeqAt(seq.t, i), item)))
 }
 
 // collArrayToSeq lowers seq(a) for an array in memory: the sequence of its
 // n cells, each read through the store. n is the array's length.
+// It depends on what is stored, since the items are the values that the store
+// has now, and two evaluations without a write between them have equal items.
 func (r *jumpRun) collArrayToSeq(s jumpState, ref HeapRef, n int64, elem *logic.Sort, at token.Position) (*logic.Term, jumpState) {
 	h, ok := heapOf(s)
 	if !ok {

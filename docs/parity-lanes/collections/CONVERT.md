@@ -9,7 +9,7 @@ makes a `heapSlice` in one place today, the fresh at a loop head, so a slice
 parameter or `make([]T, n)` has no slice value to convert. Wiring it now
 would be a path nothing can exercise. Not compiled, not run.
 
-Sources: `E/slices/SliceEncoding.scala:131-137, 670-703` (`ssliceToSeq`),
+Sources: `E/slices/SliceEncoding.scala:131-137, 655-703` (`ssliceToSeq`),
 `E/arrays/ArrayEncoding.scala:200-228`, `T/ghost/GhostExprTyping.scala`
 (`PSequenceConversion`), `D:4680-4689`.
 
@@ -92,7 +92,30 @@ numeral.
 
 ### 3.2 Slice to sequence: a function of a snapshot
 
-`SliceEncoding.scala:131-137, 670-703`:
+**[corrected, types request 21]** A Viper function depends on the part of the heap in
+its requires, here every cell within the length (`:672`). The first version of
+`collSliceToSeq` applied a function to the array, the offset and the length only. Then
+`seq(s)` before and after `s[0] = 5` is one term, its item 0 is both values, and
+everything can be proved. Nothing called it. Now **each evaluation is a new constant**,
+marked incomplete, with the store that it was read in:
+
+- Why not the contents as an argument: no term of the store is what the cells of one
+  slice hold. All chunks together would be sound, but a write to another slice changes
+  them, and there Gobra knows that the sequence is the same. So that way would need the
+  mark as well, for a larger term.
+- What is lost: two evaluations without a write between them are not known to be equal
+  (`controls/slice-seq-same-simple.gobra`), and an item is known only where
+  `collSeqPosition` states it. The mark makes a counterexample that depends on the
+  sequence undecided, never an error. So `slice-to-seq-fail2` stays undecided.
+- An item is that of the store of the evaluation, not of the store where it is asked
+  for: after `prev := seq(s)` and `s[0] = 5`, `prev[0]` is the old value. It is stated
+  only for `0 <= i < len(s)`, as in `:694`, and has no permission goal of its own, as
+  the conversion had it.
+
+`collArrayToSeq` has no such fault: it builds the sequence from the values that the store
+has at that moment, so a write gives another sequence and no write gives the same one.
+
+`SliceEncoding.scala:131-137, 655-703`:
 
 ```
 function ssliceToSeq_T(s: []T) : seq[T]
@@ -134,23 +157,17 @@ does the same, and it needs three things from the heap lane.
 
 **(1) The slice as a value, as it is now.** `heapSlice{array HeapRef,
 offset, length *logic.Term}` (`raw_heap_cells.go:196-220`) is exactly the
-triple the function is applied to. Nothing changes.
+triple that upstream's function is applied to.
 
 **(2) A read of one cell, with its obligation.** For every *use* that
 names a position (`seq(s)[i]`, `x elem seq(s)`, `x # seq(s)`), this lane
-reads that one cell through the store and states the function's post at
+reads that one cell in the store of the evaluation and states the function's post at
 that `i`:
 
 ```
-seq(s)[i]  is  v,  where  v, facts, held := store.Read(cell(s.array, s.offset + i))
-            with the fact   sliceToSeq_T(a, off, len)[i] == v   for each of facts
-            and the obligation  held   recorded as load_error:permission_error
-```
-
-```
-seq(s)[i]  is  v,  where  v, facts, held := store.Read(cell(s.array, s.offset + i))
-            with the fact   sliceToSeq_T(a, off, len)[i] == v   for each of facts
-            and the obligation  held   recorded as load_error:permission_error
+0 <= i < len(s)  ==>  t[i] == item,   where t is the constant of the evaluation and
+                                      item is ReadTerm(cell(s.array, s.offset + i))
+                                      of the store of the evaluation
 ```
 
 That is what is needed, and the heap lane already has the term-level
@@ -165,7 +182,7 @@ asked under (2).
 ==> 0 < held(elem(array, offset + i))`, over the store's own sum by term
 equality, so it holds for `acc(s)` and for the quantified form alike;
 nil when the store cannot say. `collSliceToSeq` records it as
-`r.defined(.., "permission_error", at)`. Two things the heap lane says to
+`load_error:permission_error`. Two things the heap lane says to
 know: the quantified **inhale** (`requires forall i :: ... ==> acc(&s[i])`)
 is in no lane yet, so those files stay undecided until it is; and a
 `heapSlice` carries its element's sort as a fourth field, which this lane
@@ -182,9 +199,8 @@ permission error is the read's own (`array-convert-fail7`). A large `n`
 1. `arrayToCollection` in `raw_coll_lower.go`: `form:to seq` with the first
    operand an array builds `SeqLit` of the `n` reads; `to set` and `to mset`
    wrap it. Records each read's `held` as `load_error:permission_error`.
-2. `sliceToSequence`: `Apply(sliceToSeq_T, a, off, len)` with the `len` post
-   as a fact, after (3)'s goal is recorded. Positions are stated at use,
-   per (2).
+2. `sliceToSequence`: a new constant for each evaluation with its length, after (3)'s
+   goal is recorded (3.2). Positions are stated at use, per (2).
 3. `sliceToSet`, `sliceToMultiset`: `SetToBag`/`SeqToBag` of the function,
    so membership of an unknown position goes through (2).
 4. Controls, frozen before the code: `slice-to-seq-fail2` test3 (snapshot),
@@ -194,8 +210,6 @@ permission error is the read's own (`array-convert-fail7`). A large `n`
 
 ## 6. The solver needs nothing new
 
-`Apply`, `Func`, `SeqLit`, `SeqToSet`, `SeqToBag`, `SeqAt`, `SeqLen` and
-`Eq` are all in `solver/logic`. The function `sliceToSeq_T` is declared by
-`Builder.Func` with a stable name per element sort, and its `len` post is a
-fact each conversion adds; its position posts are facts each use adds. No
-quantifier is written by this lane.
+`SeqLit`, `SeqToSet`, `SeqToBag`, `SeqAt`, `SeqLen` and `Eq` are all in
+`solver/logic`. The length and the items of a sequence are definitions of its constant,
+which join only what mentions it. No quantifier is written by this lane.

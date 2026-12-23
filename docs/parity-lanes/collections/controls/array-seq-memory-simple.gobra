@@ -1,0 +1,12 @@
+package pkg
+
+// types request 21, not an upstream file. The same for an array in memory.
+
+func items() {
+  a@ := [2]int{1, 2}
+  ghost before := seq(a)
+  assert before == seq(a)
+  a[0] = 5
+  ghost after := seq(a)
+  assert before == seq[int]{1, 2} && after == seq[int]{5, 2}
+}

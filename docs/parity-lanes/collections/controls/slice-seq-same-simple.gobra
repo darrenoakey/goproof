@@ -1,0 +1,20 @@
+package pkg
+
+// types request 21, not an upstream file. Without a write between them two
+// evaluations are equal. This lane does not know that, so the file may be undecided;
+// an error here is wrong.
+
+func twice() {
+  s := []int{1, 2}
+  ghost first := seq(s)
+  ghost second := seq(s)
+  assert first == second
+}
+
+func elsewhere() {
+  s := []int{1, 2}
+  t := []int{3}
+  ghost first := seq(s)
+  t[0] = 4
+  assert first == seq(s)
+}
