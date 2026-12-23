@@ -28,7 +28,7 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P17 | wrong refutation, and **false proof** through `refute` | heap: a variable with `@` and the array of a slice literal are not known to be not nil | fixed in `7c1dd37`, read |
 | P18 | **proved where Gobra reports an error** | heap: a whole array stored from an array in memory that may be the same one | fixed in `7c1dd37`, read |
 | P19 | wrong error id, partly not confirmed | heap: a whole array in memory that is compared, or stored to memory | a copy is refused in `7c1dd37`, a comparison in `2f876ba`, read |
-| P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | open, does not block |
+| P20 | low, no Go execution reaches it | heap: `*p = *q` of structs whose fields are crossed | fixed in `7aafa3e`, read |
 | P21 | crash, no verdict | collections, ADTs, abstraction: `collSort`, `thPlain` and `absComparableType` do not end for `type T seq[T]` | open, does not block |
 | P22 | **proved where Gobra reports an error**, and wrong refutations | design of quantified permission: an index that `inv` does not find is not given up | corrected in the design at `4210771`, read; no code yet |
 | P23 | **false proof** if the code follows the text | design of quantified permission: names made while the body is read stay with the index constant | corrected in the design at `4210771`, read; no code yet |
@@ -36,7 +36,9 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P25 | **proved where Gobra reports an error** | heap `share`: a `return` inside a loop writes the shared result with the frame of the loop | fixed in `00f0b87`, read |
 | P26 | wrong type error | heap `share`: `x[:]` of a shared name in a contract | refused since `60ff525`, read |
 | P27 | lost verdicts, not reachable yet | strings: one `string(b)` can make every query of the function partial, its entry too | open, does not block |
-| P28 | **false proof** | quantifiers: a bound pointer to a struct ranges over the pointers to every struct | open |
+| P28 | **false proof** | quantifiers: a bound pointer to a struct ranges over the pointers to every struct | fixed in `1163c53` for what it names, read; see P29 |
+| P29 | **false proof** | quantifiers: a bound array of pointers ranges over arrays of every pointer type | open |
+| P30 | wrong control | heap: `map-in-memory` compares two maps with `==`, a type error in Gobra | open, does not block |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
 
@@ -824,3 +826,107 @@ Read: `raw_coll_gomap.go` whole, the differences of `raw_coll_convert.go` and `r
 - In a quantifier `m[k]` is refused unless the cell is the only one of its sort and is held by a known amount: the unknown last case of `ReadTerm` cannot be closed.
 
 **CLEARED at `e070688`**, proof side.
+
+## 19. The fix of P28, native-parity-next `1163c53`
+
+Read: `thLosesType`, `thBound`, `thQuantifier`, `tySuchThat`, `inside`, `toItf`, `content`, `tyArray.term`, `tyFreshArray`, and every use of `Var`, `Forall`, `Exists` and `Abstract` in the lanes' files. Not read: the tests beyond the changed one.
+
+### P29. Arrays, and pointers inside something else
+
+`thLosesType` has no case for `array`. A bound array whose element is one scalar is one constant (`tyArray.term` gives `cols[0]`), so `thQuantifier` takes it.
+
+    type S struct { x int }
+    type T struct { y, z int }
+
+    ensures forall a [1]*S :: { &a[0].x } &a[0].x == nil
+    func g()
+
+    func f(b [1]*T) {
+        g()
+        assert &b[0].y == nil      // Gobra: assert_error:assertion_error; native proves it
+    }
+
+`field_0(b[0])` matches `field_0(a[0])`, both arrays have the sort `Seq(Ref)`, and the premise `len(a) == 1` holds of `b`.
+
+To look into the element for structs is not enough. Inside an array the element read is itself a pattern, so a pointer that has one sort in Gobra too still meets those that have another:
+
+    ensures forall a [1]*int :: { a[0] } a[0] == nil
+    func h()
+
+    func k(b [1]*S) {
+        h()
+        assert b[0] == nil         // the same
+    }
+
+`*int` is `Ref` in Gobra and `*S` is not. The clause is no contradiction there, since nothing says that a `Ref` other than null exists.
+
+*Fix:* in `thLosesType`, a case `array` and one `struct` that go into the element and the fields; and inside `array`, `seq`, `set`, `mset`, `option` and `dict` refuse *every* pointer and Go map, not only those to structs and arrays. No upstream file quantifies over such a type. The test that wants `pointer(pointer(record))` accepted may stay.
+
+A bare `forall p *int` or a bare Go map also ranges over the pointers to structs here. I found no program for it: no function is applied both to such a pointer and to one to a struct, so nothing matches, and equations in the body only give terms of the right type. It rests on that alone. Refusing them too would cost nothing in the corpus that is not refused already.
+
+### Checked and right
+
+- *Other binders.* `exists` and `forall` use `thBound`; `:|` goes through `thQuantifier`; `heapOpen` calls `thBound`; quantifiers in axioms come here. `sliceReadable` and `make` bind integers only. A match pattern binds no variable of a quantifier. A closure literal is not lowered.
+- *Interfaces.* You are right. `interface of T` and `content as T` are functions of their own for each type. `dyn(put(x)) == T` is stated only for terms that were boxed as `T`, and `put(content(i)) == i` only behind `dyn(i) == T`. So a pointer of another type is never the content of a bound interface.
+- *Domains* are sorts of their own. *Predicates* have no `Fresh` and are refused. *Slices* are refused by their facts. A *struct* is no constant and is refused. The search through ADTs ends, and an ADT's own fields are read by functions of that ADT.
+
+**BLOCKED at `1163c53` by P29.** P28 as it was reported is closed.
+
+## 20. Heap, P20, `7aafa3e`
+
+Read: `heapStoreStmt`, `heapStoreCells`, `heapCopyCells`, `heapStoreCell` and the control. The store under it (`cc2ba0f`) is the first review's.
+
+- *Order.* Both places are fixed first, the left one before the right one, as Gobra binds them. Then each cell of `q` is read just before that of `p` is written, in the order of the fields, nested structs included. The read sees the writes before it.
+- *Which statements.* Only a struct that is itself a place in memory, without a conversion. One with an array in it is refused before. Literals, calls and variables without `@` are read whole first, as before. `+=` and `++` are for integers and do not get here.
+- *Fields.* Both sides are walked by the same paths, and another number or path of cells refuses. Permission is asked for every cell on both sides: some for the read, all for the write.
+- *`heapStoreCell`* is the old loop body, unchanged in meaning. The facts of the store come once, after the last cell.
+- Not covered by it, and without a Go execution as before: `return *q` into a shared struct whose fields are crossed with those of `q` still reads all first.
+
+**CLEARED at `7aafa3e`**, for this change; it rests on `cc2ba0f`.
+
+## 21. Heap, `[]byte(s)`, `be4ce21`
+
+Read: `heapToSlice`, and `heapSliceCells`, `heapClosed`, `heapGainMany` and `HeapStore.at` as far as it uses them. Compared with `StringEncoding.scala:94-160`. The rules of quantified permission are the first review's.
+
+- *What Gobra inhales:* full permission to each element below the length, the length, and each element equal to the byte of the string. Native says the same three things. The slice is a new constant, so its length is a fact that some value satisfies, and it is a fact of the path.
+- *The byte* is the function that `s[i]` is, at the chunk's own index, so `a[i] == s[i]` holds for every `i` in range and says nothing beyond.
+- *Two conversions* give two constants, and that their cells differ follows from what is held.
+- *Not said,* as in Gobra: the capacity, and that the result is not nil. So `[]byte("") != nil` is not known in either.
+- *A conversion between slice types* gives the same value. Any other is refused.
+- *As a `Makes`* it runs as a statement, lifted from left to right, and stops the run in a contract or a quantifier.
+- `heapElemSort` at this commit has no cell for a `uint8`, so the conversion ends undecided until every integer type is a scalar (`2493afb`). Then nothing says that a byte is in range, which is Gobra's state without `--overflow`.
+
+**CLEARED at `be4ce21`**, for this change; it rests on `cc2ba0f`.
+
+## 22. Collections, `e070688..1c4c3e1`: S3 and S4
+
+Read: the differences of `raw_coll_convert.go` and `raw_coll_lower.go`, `collContainer`, requests 16 and 17, and the controls.
+
+- *S3.* Only the positions of the points changed, from the index to the start of the expression. Goals, order and ids are the same, so no proof changes. For an index on a later line than its statement the line stays wrong until request 16; that is said there.
+- *S4, slices.* If the goal cannot hold, the point is recorded and refutes the function, and the value after it is any sequence of the right length. In a `refute` statement the point stops the run, since its site is `load_error`. `collSliceToSeq` still has no caller.
+- *S4, arrays.* `collArrayToSeq` is gone and nothing called it. An array in memory is read whole by the heap. If nothing is held there, that read gives an integer, `collContainer` finds no array and stops: the function is undecided and its recorded error is lost, until the heap does request 17. No proof comes from it.
+
+**CLEARED at `1c4c3e1`**, proof side.
+
+## 23. Heap, `0fcaa5c` and `74dabea`
+
+Read: both commits, `heapLocOf`, `heapLeavesOf`, `heapLeaves`, `heapReadValue`, `heapValueOfSort`, `collMapLeaf`, and the controls. Compared with `MapEncoding.scala:46-51` and `:333-352`, and `Comparability.scala:15-50`. Not read: the tests.
+
+### P30. The control
+
+`outer` in `map-in-memory` has `assert k == h.m` with two maps. A map is comparable with nil only (`Comparability.scala:50`), so Gobra gives the file a `type_error`, and so does `tyComparison` here. The other expectations of the file are then never tested. *Fix:* `k === h.m`, if the ghost comparison of two maps gets a meaning, or leave the line out.
+
+### A map in memory, `0fcaa5c`
+
+- The value of a map is a reference, so a field, an element or a variable with `@` that has one is a cell of sort Ref, zero nil. Its content is another cell, at that reference, whose sort is a dictionary. Two cells of different sorts are never one, so `acc(&h.m)` and `acc(h.m)` do not add up.
+- `acc(h.m)` reads `h.m` in the read state and asks for the permission to it, as `goE(exp)` does upstream; then it is about the one content cell. That something is held there says that the map is not nil, as for any field in Viper.
+- `acc` of a map given by a quantifier: a bound map is refused by `heapTyped` unless the condition names it.
+
+### A value after a failed check, `74dabea`
+
+- *Nothing is lost.* `heapCheck` and `r.defined` either record the goal, false or not, or set `r.err`, which ends the run. No third way was found. Before the change the caller also went on, with the number 0.
+- *Nothing is gained.* If the goal is false, the function is refuted if that place can be reached, and otherwise whatever follows cannot be reached either. The value is `heap:nothing` of the reference, or the slice whose parts are guarded by the condition that failed. So no stated fact is about a value that was not there.
+- *Where points are dropped,* in the body or the contract of a callee, the callee asks for the permission itself, and the caller depends on it.
+- *In a `refute`* a read without permission counts as a failure of the assertion, as in Viper. One with `load_error` stops the run.
+
+**CLEARED at `74dabea`**, for `be4ce21`, `7aafa3e`, `0fcaa5c` and `74dabea`. All four rest on `cc2ba0f`, which the first review reads.

@@ -109,25 +109,31 @@ func thQuantifier(r *jumpRun, e ast.Expr, s jumpState) any {
 	return termBool(q)
 }
 
-// thLosesType reports whether a value of type t is, or has in it, a pointer to an array
-// or a struct. Gobra has a sort for each array type (SharedArrayComponentImpl.scala:61-71)
-// and for each shape of a struct (SharedStructComponentImpl.scala:119-130). Here all
-// pointers have one sort, and field_i is one function for all structs, so a quantifier
-// over *S would also speak of every *T (review F41 and P28). Other pointers have one
-// sort in Gobra as well. seen has the ADTs that were asked already.
+// thLosesType reports whether a bound variable of type t could take in values of another
+// type. Gobra has a sort for each array type (SharedArrayComponentImpl.scala:61-71) and
+// for each shape of a struct (SharedStructComponentImpl.scala:119-130). Here all pointers
+// have one sort, and field_i is one function for all structs, so a quantifier over *S
+// would also speak of every *T (review F41, P28), and one over [1]*int of every [1]*S
+// (P29). So the types that keep their values apart are listed, and every other one, such
+// as a pointer or a map at any depth, is refused. An interface keeps them apart, since
+// its content has functions of its own for each type. seen has the ADTs that were asked.
 func thLosesType(c *feCheck, t *feType, seen map[*thAdt]bool) bool {
 	u := feUnder(feSingle(t))
 	if feBad(u) {
 		return true
 	}
+	if feIsInt(u) {
+		return false
+	}
 	switch u.Kind {
-	case "pointer", "gpointer":
-		e := feUnder(feSingle(u.Elem))
-		return feBad(e) || e.Kind == "array" || e.Kind == "struct"
-	case "seq", "set", "mset", "option":
+	case "integer", "bool", "string", "perm", "interface", "domain", "chan":
+		return false
+	case "array", "seq", "set", "mset", "option":
 		return thLosesType(c, u.Elem, seen)
 	case "dict":
 		return thLosesType(c, u.Key, seen) || thLosesType(c, u.Elem, seen)
+	case "struct":
+		return slices.ContainsFunc(u.Fields, func(f feFieldType) bool { return thLosesType(c, f.Type, seen) })
 	case "adt":
 		a := thAdtOf(c, t)
 		if a == nil {
@@ -144,8 +150,9 @@ func thLosesType(c *feCheck, t *feType, seen map[*thAdt]bool) bool {
 				}
 			}
 		}
+		return false
 	}
-	return false
+	return true
 }
 
 // thBound gives a bound variable a constant for its value, or nil. A constant that
