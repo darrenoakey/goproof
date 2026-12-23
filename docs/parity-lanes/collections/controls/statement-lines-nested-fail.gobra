@@ -1,0 +1,55 @@
+package pkg
+
+// Review S3 and request 16, not an upstream file. The error of an expression without a
+// value is on the first line of the innermost statement around it, also when other
+// statements ran before, inside or beside that one.
+
+requires len(xs) == 3
+func afterNested(ghost xs seq[int], b bool) {
+  y := 0
+  if b {
+    y = 1
+  }
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost z := xs[0] +
+    xs[3]
+}
+
+requires len(xs) == 3
+func inElse(ghost xs seq[int], b bool) {
+  if b {
+    y := 1
+  } else {
+    //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+    ghost z := xs[0] +
+      xs[3]
+  }
+}
+
+requires len(xs) == 3
+func returned(ghost xs seq[int]) (ghost r int) {
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  return xs[0] +
+    xs[3]
+}
+
+requires len(xs) == 3
+func inLoop(ghost xs seq[int], n int) {
+  for i := 0; i < n; i++ {
+    //:: ExpectedOutput(assert_error:seq_index_exceeds_length_error)
+    assert xs[0] == xs[0] &&
+      xs[3] == 0
+  }
+}
+
+requires len(xs) == 3
+func afterLoop(ghost xs seq[int], n int) {
+  for i := 0; i < n; i++ {
+    if i == 5 {
+      break
+    }
+  }
+  //:: ExpectedOutput(assignment_error:seq_index_exceeds_length_error)
+  ghost z := xs[0] +
+    xs[3]
+}

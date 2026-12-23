@@ -1,0 +1,39 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one error.
+
+type Pair struct {
+  a int
+  b bool
+}
+
+func otherField() {
+  xs := seq[Pair]{Pair{1, true}}
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert xs[0] == Pair{1, false}
+}
+
+requires len(xs) == 1
+func anyStruct(ghost xs seq[Pair]) {
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert xs[0].a == 0
+}
+
+requires len(xs) == 2
+func anyPointers(ghost xs seq[*int]) {
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert xs[0] == xs[1]
+}
+
+// An element gives no permission.
+requires len(xs) == 1
+func noPermission(ghost xs seq[*int]) {
+  //:: ExpectedOutput(assert_error:permission_error)
+  assert *(xs[0]) == 0
+}
+
+func beyond() {
+  xs := seq[Pair]{Pair{1, true}}
+  //:: ExpectedOutput(assert_error:seq_index_exceeds_length_error)
+  assert xs[1].a == 0
+}

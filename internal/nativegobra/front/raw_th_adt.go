@@ -14,7 +14,7 @@ import (
 func init() {
 	equal := func(r *jumpRun, e ast.Expr, s jumpState) any { return thEqual(r, e, s) }
 	feAddTyping("theories", feTyping{
-		Names:   thConstructors,
+		Late:    thConstructors,
 		Types:   map[string]func(*feCheck, *feScope, ast.Expr) *feType{"type:adt": thAdtType},
 		Exprs:   map[string]func(*feCheck, *feScope, ast.Expr) *feType{"call:len:adt": func(*feCheck, *feScope, ast.Expr) *feType { return feInt }},
 		Select:  thSelect,

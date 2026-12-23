@@ -3600,7 +3600,8 @@
       "line": 10
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-convert-fail7",
@@ -3695,7 +3696,8 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-slices-slice-to-seq-simple3",
@@ -3768,7 +3770,8 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-slices-slice-type-fail2",
@@ -4843,6 +4846,259 @@
      {
       "id": "load_error:permission_error",
       "line": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-elements-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/elements-simple.gobra",
+   "sha256": "92827be01c9528d629eedd499dfc0b98bca71d0ad45530e1177df80c09f41139",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md r13",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-elements-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/elements-fail.gobra",
+   "sha256": "96923ebb109f1b934a7e17ffa8037409edc129365a78991cdd0d47a59f08a62c",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md r13",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 13
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 19
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 25
+     },
+     {
+      "id": "assert_error:permission_error",
+      "line": 32
+     },
+     {
+      "id": "assert_error:seq_index_exceeds_length_error",
+      "line": 38
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-elements-options-options-declared-type-simple1",
+   "category": "collections/elements",
+   "path": "../parity-lanes/collections/upstream/elements/options-options-declared-type-simple1.gobra",
+   "sha256": "365f5b6d71a153a93772709df832ee14bfc6b213941747299398bbeeecc4a633",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/options/options-declared-type-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 22
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 31
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-elements-issues-000236",
+   "category": "collections/elements",
+   "path": "../parity-lanes/collections/upstream/elements/issues-000236.gobra",
+   "sha256": "0b63c518f5fde3b85480177af3d55373a78dd77ce8b656692af8f1285048d504",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000236.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-dict-of-dict-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/dict-of-dict-fail.gobra",
+   "sha256": "7bb1af11e6bdfd2a7fd995da9a30ef948e965e1005781d80c51f7267a63f79ff",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for maps/maps-nested",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 11
+     },
+     {
+      "id": "assert_error:map_key_not_contained",
+      "line": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-dict-comma-ok-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/dict-comma-ok-simple.gobra",
+   "sha256": "b3d6246dc5bdbf63e71b956806d86e3c41a62a5dbc9bb2534d1a16a3ab8857f3",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md several index:dict",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-dict-comma-ok-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/dict-comma-ok-fail.gobra",
+   "sha256": "dc3d7d3eed005f838484818b778c89283a2e9c12c01ccd4183decc5744774b82",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md several index:dict",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 9
+     },
+     {
+      "id": "assert_error:map_key_not_contained",
+      "line": 16
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-cap-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/cap-fail.gobra",
+   "sha256": "2b2aecbee2e90e8beba76b407505a66008bfd569a26e8998a0d7d6344adbe14a",
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md r51",
+    "evidence": "own-control",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 8
+     },
+     {
+      "kind": "type_error",
+      "line": 10
+     },
+     {
+      "kind": "type_error",
+      "line": 12
+     },
+     {
+      "kind": "type_error",
+      "line": 14
+     },
+     {
+      "kind": "type_error",
+      "line": 16
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-dicts-sequences-seq-length-fail3",
+   "category": "collections/dicts",
+   "path": "../parity-lanes/collections/upstream/dicts/sequences-seq-length-fail3.gobra",
+   "sha256": "2739b67e83fae330954c52a9781a81e7b54671196ffa830e453cdcdc409ce3c7",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/sequences/seq-length-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-statement-lines-nested-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/statement-lines-nested-fail.gobra",
+   "sha256": "94b3d064a8d4f68b151cb728ce75d1f04b40fd9e3c5cd1267972a11a08c46014",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/CROSS-solver.md S3, REQUESTS.md 16",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 14
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 24
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 32
+     },
+     {
+      "id": "assert_error:seq_index_exceeds_length_error",
+      "line": 40
+     },
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 53
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-elements-other-struct-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/elements-other-struct-fail.gobra",
+   "sha256": "f69c72e6e24f5c4eb68dcbcd533d48c8daab803792206a3601990d701cffa5d7",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for review/PROOFS2.md P28",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 31
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 42
      }
     ]
    }

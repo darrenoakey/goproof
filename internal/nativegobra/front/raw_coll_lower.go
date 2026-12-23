@@ -69,10 +69,8 @@ func collKind(t *feType) string {
 	return c.Kind
 }
 
-// collSort is the solver sort of a collection type, or nil for a type this
-// lane cannot sort. A named element type is an opaque sort named by its
-// declaration: the corpus compares and counts such elements but never looks
-// inside them (seq[cell]{cell{42}}, set[*cell]{c}).
+// collSort is the solver sort of a collection type, or nil for a type that
+// needs more than its name, such as a struct: see collSortIn.
 func collSort(t *feType) *logic.Sort {
 	u := feUnder(t)
 	if u == nil {
@@ -105,10 +103,8 @@ func collSort(t *feType) *logic.Sort {
 		}
 		return logic.DictOf(k, v)
 	case "pointer", "gpointer":
-		// A pointer value is the heap lane's. Here it is an opaque atom so
-		// that set[*cell]{c} can hold c; equality of two such atoms is the
-		// heap lane's to state, not this one's.
-		return logic.Opaque("pointer")
+		// The reference that the heap lane's pointer is.
+		return heapRefSort()
 	}
 	return nil
 }
@@ -212,11 +208,16 @@ func (r *jumpRun) collContainer(e ast.Expr, s jumpState) (*logic.Term, string) {
 
 // collChecked is the checked type of a node. feTypeOf gives feUnknown for a
 // node the checker did not see; the run stops then, as the dispatcher does.
+// The comma-ok type of a lookup such as d[k] counts as its single value, which is what
+// an operand is (maps/maps-nested: domain(mm[1])).
 func collChecked(r *jumpRun, e ast.Expr) *feType {
 	t := feTypeOf(r, e)
 	if feBad(t) {
 		r.stop(unsupported(r.at(e.Pos()), "a collection expression that was not checked"))
 		return nil
+	}
+	if one := feSingle(t); one != nil {
+		return one
 	}
 	return t
 }
@@ -263,6 +264,7 @@ func collArgs(f *feForm, n int) bool { return f != nil && len(f.Args) == n }
 
 func init() {
 	feAddLowering("collections", feLowering{
+		Several: map[string]func(*jumpRun, ast.Expr, jumpState) ([]any, jumpState){"index:dict": collDictSeveral},
 		Zero: map[string]func(*jumpRun, *feType) any{
 			collSeq: collZero, collSet: collZero, collMset: collZero, collOption: collZero, collDict: collZero,
 		},
@@ -300,6 +302,28 @@ func init() {
 }
 
 // ---- the handlers, one per key above
+
+// collDictSeveral is v, ok := d[k]. Unlike d[k] alone it needs no key: without it v is
+// the zero value of the type (Desugar.scala:2118-2135).
+func collDictSeveral(r *jumpRun, e ast.Expr, s jumpState) ([]any, jumpState) {
+	x := feUnparen(e).(*ast.IndexExpr)
+	d := r.collOperand(x.X, s)
+	k := r.collItem(x.Index, collKeyOf(r, x.X), true, s)
+	t := collElemOf(r, x.X)
+	if r.err != nil {
+		return nil, s
+	}
+	b := r.logic()
+	there := b.SetHas(b.DictKeys(d), k)
+	v := collItemValue(r, e, t, func() *logic.Term {
+		absent := r.collDefaultOf(t, b.DictGet(d, k).Sort(), e.Pos())
+		if absent == nil {
+			return nil
+		}
+		return b.Ite(there, b.DictGet(d, k), absent)
+	})
+	return []any{v, termBool(there)}, s
+}
 
 // collOldValue is old(e) of a collection. What old means is the core's: the stores of
 // the function's entry, and the variables as they are.
@@ -362,7 +386,7 @@ func collIndexValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if r.err != nil {
 		return nil
 	}
-	return collBuilt(r, e, func() *logic.Term { return b.SeqAt(base, idx) })
+	return collItemValue(r, e, collElemOf(r, x.X), func() *logic.Term { return b.SeqAt(base, idx) })
 }
 
 // collDictIndexValue lowers d[k]. Gobra lowers it to Viper's MapLookup,
@@ -376,7 +400,7 @@ func collDictIndexValue(r *jumpRun, e ast.Expr, s jumpState) any {
 		return nil
 	}
 	base := r.collOperand(x.X, s)
-	idx := r.collOperand(x.Index, s)
+	idx := r.collItem(x.Index, collKeyOf(r, x.X), true, s)
 	if r.err != nil {
 		return nil
 	}
@@ -385,7 +409,7 @@ func collDictIndexValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if r.err != nil {
 		return nil
 	}
-	return collBuilt(r, e, func() *logic.Term { return b.DictGet(base, idx) })
+	return collItemValue(r, e, collElemOf(r, x.X), func() *logic.Term { return b.DictGet(base, idx) })
 }
 
 func collSliceValue(r *jumpRun, e ast.Expr, s jumpState) any {
@@ -444,8 +468,13 @@ func collUpdateValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	dict := collIs(collChecked(r, f.Args[0]), collDict)
 	b := r.logic()
 	for i := 1; i < len(f.Args) && r.err == nil; i += 2 {
-		idx := r.collOperand(f.Args[i], s)
-		val := r.collOperand(f.Args[i+1], s)
+		var idx *logic.Term
+		if dict {
+			idx = r.collItem(f.Args[i], collKeyOf(r, f.Args[0]), false, s)
+		} else {
+			idx = r.collOperand(f.Args[i], s)
+		}
+		val := r.collItem(f.Args[i+1], collElemOf(r, f.Args[0]), false, s)
 		if r.err != nil {
 			return nil
 		}
@@ -520,7 +549,7 @@ func collElemValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if tyChecker(r).c.kindOf(collChecked(r, f.Args[1])) == "gomap" {
 		return collMapElem(r, f, s)
 	}
-	left := r.collOperand(f.Args[0], s)
+	left := r.collItem(f.Args[0], collElemOf(r, f.Args[1]), true, s)
 	right, kind := r.collContainer(f.Args[1], s)
 	if r.err != nil {
 		return nil
@@ -545,7 +574,7 @@ func collMultiplicityValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if !collArgs(f, 2) {
 		return nil
 	}
-	left := r.collOperand(f.Args[0], s)
+	left := r.collItem(f.Args[0], collElemOf(r, f.Args[1]), false, s)
 	right, kind := r.collContainer(f.Args[1], s)
 	if r.err != nil {
 		return nil
@@ -678,7 +707,7 @@ func (r *jumpRun) collOptionToSeq(o *logic.Term, t *feType) *logic.Term {
 		r.stop(unsupported(r.at(token.NoPos), "seq of something that is not an option"))
 		return nil
 	}
-	elem := collSort(c.Elem)
+	elem := collSortIn(r, c.Elem, token.NoPos)
 	if elem == nil {
 		r.stop(unsupported(r.at(token.NoPos), "an element type that has no solver sort"))
 		return nil
@@ -746,7 +775,7 @@ func collNoneValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if t == nil {
 		return nil
 	}
-	sort := collSort(t)
+	sort := collSortIn(r, t, e.Pos())
 	if sort == nil {
 		r.stop(unsupported(r.at(e.Pos()), "an element type that has no solver sort"))
 		return nil
@@ -759,7 +788,7 @@ func collSomeValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if !collArgs(f, 1) {
 		return nil
 	}
-	v := r.collOperand(f.Args[0], s)
+	v := r.collItem(f.Args[0], feTypeOf(r, f.Args[0]), false, s)
 	if r.err != nil {
 		return nil
 	}
@@ -777,7 +806,7 @@ func collGetValue(r *jumpRun, e ast.Expr, s jumpState) any {
 	if r.err != nil {
 		return nil
 	}
-	return collBuilt(r, e, func() *logic.Term { return r.logic().Get(o) })
+	return collItemValue(r, e, collElemOf(r, f.Args[0]), func() *logic.Term { return r.logic().Get(o) })
 }
 
 // ---- literals, zero, fresh
@@ -795,7 +824,7 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 		r.stop(unsupported(r.at(l.Pos()), "a %s literal whose checked type is not one", kind))
 		return nil
 	}
-	elem := collSort(c.Elem)
+	elem := collSortIn(r, c.Elem, l.Pos())
 	if elem == nil {
 		r.stop(unsupported(r.at(l.Pos()), "an element type that has no solver sort"))
 		return nil
@@ -804,7 +833,7 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 	if kind == collSet || kind == collMset {
 		items := make([]*logic.Term, 0, len(l.Elts))
 		for _, it := range l.Elts {
-			items = append(items, r.collOperand(it, s))
+			items = append(items, r.collItem(it, c.Elem, true, s))
 		}
 		if r.err != nil {
 			return nil
@@ -815,7 +844,7 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 		return b.BagLit(elem, items...)
 	}
 	if kind == collDict {
-		key := collSort(c.Key)
+		key := collSortIn(r, c.Key, l.Pos())
 		if key == nil {
 			r.stop(unsupported(r.at(l.Pos()), "a key type that has no solver sort"))
 			return nil
@@ -823,8 +852,8 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 		d := b.DictEmpty(key, elem)
 		for _, it := range l.Elts {
 			kv, _ := it.(*ast.KeyValueExpr) // the typing refused an unkeyed one
-			k := r.collOperand(kv.Key, s)
-			v := r.collOperand(kv.Value, s)
+			k := r.collItem(kv.Key, c.Key, true, s)
+			v := r.collItem(kv.Value, c.Elem, true, s)
 			if r.err != nil {
 				return nil
 			}
@@ -850,7 +879,7 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 			at = int64(n)
 			val = it
 		}
-		positions[at] = r.collOperand(val, s)
+		positions[at] = r.collItem(val, c.Elem, true, s)
 		if at > top {
 			top = at
 		}
@@ -885,9 +914,13 @@ func (r *jumpRun) collLiteralTerm(l *ast.CompositeLit, s jumpState, kind string)
 			}
 			j++
 		}
+		absent := r.collDefaultOf(c.Elem, elem, l.Pos())
+		if r.err != nil {
+			return nil
+		}
 		items := make([]*logic.Term, j-i)
 		for k := range items {
-			items[k] = r.collDefault(elem, l.Pos())
+			items[k] = absent
 		}
 		seq = collConcat(b, seq, b.SeqLit(elem, items...))
 		i = j
@@ -937,7 +970,7 @@ func collZero(r *jumpRun, t *feType) any {
 	if c == nil {
 		return nil
 	}
-	elem := collSort(c.Elem)
+	elem := collSortIn(r, c.Elem, token.NoPos)
 	if elem == nil {
 		r.stop(unsupported(r.at(token.NoPos), "a collection element type that has no solver sort"))
 		return nil
@@ -953,17 +986,25 @@ func collZero(r *jumpRun, t *feType) any {
 	case collOption:
 		return collValue{b.None(elem)}
 	case collDict:
-		return collValue{b.DictEmpty(collSort(c.Key), elem)}
+		key := collSortIn(r, c.Key, token.NoPos)
+		if key == nil {
+			return nil
+		}
+		return collValue{b.DictEmpty(key, elem)}
 	}
 	return nil
 }
 
 // collFreshValue gives name an arbitrary value of a collection type.
 func collFreshValue(r *jumpRun, name string, t *feType, s jumpState) (any, jumpState) {
-	sort := collSort(t)
+	sort := collSortIn(r, t, token.NoPos)
 	if sort == nil {
 		r.stop(unsupported(r.at(token.NoPos), "a collection type that has no solver sort"))
 		return nil, s
 	}
-	return collValue{r.logic().Fresh(name, sort)}, s
+	c := r.logic().Fresh(name, sort)
+	if collLosesType(tyChecker(r).c, t) {
+		r.define(c, r.logic().True()) // says nothing, but thBound refuses a defined constant
+	}
+	return collValue{c}, s
 }

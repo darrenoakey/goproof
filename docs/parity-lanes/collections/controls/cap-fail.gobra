@@ -1,0 +1,17 @@
+package pkg
+
+// Lane collections, not an upstream file. Only arrays and slices have a capacity
+// (ExprTyping.scala:598-607).
+
+func collections(ghost xs seq[int], ghost s set[int], ghost m mset[int], ghost d dict[int]int, ghost o option[int]) {
+  //:: ExpectedOutput(type_error)
+  ghost a := cap(xs)
+  //:: ExpectedOutput(type_error)
+  ghost b := cap(s)
+  //:: ExpectedOutput(type_error)
+  ghost c := cap(m)
+  //:: ExpectedOutput(type_error)
+  ghost e := cap(d)
+  //:: ExpectedOutput(type_error)
+  ghost f := cap(o)
+}

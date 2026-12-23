@@ -102,6 +102,9 @@ func (c *feCheck) typeExpr(sc *feScope, e ast.Expr) *feType {
 		case n.kind == "constructor":
 			c.refuse(x.Pos(), "a constructor as a type")
 			return feUnknown
+		case n.kind != "type" && c.hidden[x.Name]:
+			c.refuse(x.Pos(), "%s, which is also a constructor, as a type", x.Name)
+			return feUnknown
 		case n.kind != "type":
 			c.report(x.Pos(), "expected type, but got %s", x.Name)
 			return feInvalid

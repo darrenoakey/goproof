@@ -1,0 +1,17 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one error.
+
+ghost
+func present(d dict[int]int, k int) {
+  v, ok := d[k]
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert ok
+}
+
+ghost
+func value(d dict[int]int, k int) {
+  v, ok := d[k]
+  //:: ExpectedOutput(assert_error:map_key_not_contained)
+  assert v == d[k]
+}

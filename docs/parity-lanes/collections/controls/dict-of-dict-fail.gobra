@@ -1,0 +1,19 @@
+package pkg
+
+// Lane collections, not an upstream file; maps/maps-nested has the correct ones. A
+// lookup is an operand as any other: its comma-ok type counts as the single value.
+
+ghost
+func key() {
+  mm := dict[int](dict[int]int){1: {2: 3}}
+  assert mm[1][2] == 3 && 2 elem domain(mm[1])
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert 3 elem domain(mm[1])
+}
+
+ghost
+func outer() {
+  mm := dict[int](dict[int]int){1: {2: 3}}
+  //:: ExpectedOutput(assert_error:map_key_not_contained)
+  assert 2 elem domain(mm[2])
+}
