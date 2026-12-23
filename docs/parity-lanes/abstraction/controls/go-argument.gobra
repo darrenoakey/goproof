@@ -1,0 +1,44 @@
+package controls
+
+// Gobra evaluates an argument of a go statement only where a clause of the callee uses
+// it. The first four functions are verified there, though the argument has no value.
+
+decreases
+requires x > 0
+pure func g(x int) (r int) {
+	return x
+}
+
+func ignores(x int) {
+}
+
+requires b ==> x > 0
+func sometimes(b bool, x int) {
+}
+
+func ignoresBool(b bool) {
+}
+
+requires x > 0
+func uses(x int) {
+}
+
+func anUnusedArgument() {
+	go ignores(g(0))
+}
+
+func anArgumentBehindACondition() {
+	go sometimes(false, g(0))
+}
+
+func anUnusedAssertion(i interface{}) {
+	go ignores(i.(int))
+}
+
+func anUnusedComparison(i interface{}, j interface{}) {
+	go ignoresBool(i == j)
+}
+
+func aUsedArgument() {
+	go uses(g(0))
+}

@@ -1,0 +1,61 @@
+package controls
+
+type red int
+
+type blue int
+
+func ofKnownValues(n int, b bool) {
+	var x interface{} = n
+	var y interface{} = b
+	assert typeOf(x) == type[int] && typeOf(x) === type[int]
+	assert typeOf(x) != typeOf(y) && typeOf(x) !== typeOf(y)
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) == typeOf(y)
+}
+
+func namesCount(r red, b blue) {
+	var x interface{} = r
+	var y interface{} = b
+	assert typeOf(x) === type[red]
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) === typeOf(y)
+}
+
+func ofUnknownValues(x interface{}, y interface{}) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) === typeOf(y)
+}
+
+func norDifferent(x interface{}, y interface{}) {
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) !== typeOf(y)
+}
+
+requires typeOf(x) === typeOf(y) && typeOf(y) === type[int]
+func oneTellsTheOther(x interface{}, y interface{}) {
+	n := x.(int)
+	assert x == n
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert x == y
+}
+
+func theTypeOfNil(x interface{}) {
+	var y interface{}
+	assert typeOf(y) !== type[int]
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert typeOf(x) !== typeOf(y)
+}
+
+func comparableTypes(x interface{}) {
+	assert isComparable(type[int]) && isComparable(type[*int])
+	assert !isComparable(type[[]int]) && !isComparable(type[chan int])
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert isComparable(typeOf(x))
+}
+
+// No axiom says that types with one head and other parts differ.
+func theElementsOfChannels() {
+	assert type[chan int] == type[chan int]
+	//:: ExpectedOutput(assert_error:assertion_error)
+	assert type[chan int] != type[chan bool]
+}

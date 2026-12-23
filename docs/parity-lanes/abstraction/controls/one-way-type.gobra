@@ -1,0 +1,10 @@
+package controls
+
+// Gobra forgets the direction, Go does not. Neither answer is given.
+func different() {
+	assert type[chan int] != type[<-chan int]
+}
+
+func equal() {
+	assert type[chan int] == type[<-chan int]
+}

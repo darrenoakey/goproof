@@ -221,6 +221,9 @@ func absChannelMember(c *feCheck, ch *feType, id *ast.Ident) *feEntity {
 		return nil
 	}
 	n.typ = &feType{Kind: "func", Args: params, Elem: result}
+	if d, ok := n.data.(*absDeclared); ok {
+		d.pred = absChannelInstance(ch, id.Name, len(params))
+	}
 	// Ghost separation reads parameters and results from a declaration.
 	list := func(ts ...*feType) *ast.FieldList {
 		l := &ast.FieldList{}

@@ -1,0 +1,24 @@
+package controls
+
+ghost
+decreases
+func aGhost(n int) {
+}
+
+func actual(n int) {
+}
+
+func aGhostCallee() {
+	//:: ExpectedOutput(type_error)
+	go aGhost(1)
+}
+
+func aGhostArgument(ghost n int) {
+	//:: ExpectedOutput(type_error)
+	go actual(n)
+}
+
+func aValue(n int) {
+	//:: ExpectedOutput(type_error)
+	go n
+}
