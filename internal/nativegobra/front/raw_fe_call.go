@@ -58,6 +58,8 @@ func (c *feCheck) calls(n ast.Node, pure bool) (out []*feEntity) {
 
 // reaches reports whether from calls to, directly or through others of its kind:
 // those that are pure, whose contracts count as well, or those that are not.
+//
+// A call of a method of an interface may run any method of that name.
 func (c *feCheck) reaches(from, to *ast.FuncDecl, pure bool) bool {
 	seen, next := map[*ast.FuncDecl]bool{}, []*ast.FuncDecl{from}
 	for len(next) != 0 {
@@ -70,7 +72,13 @@ func (c *feCheck) reaches(from, to *ast.FuncDecl, pure bool) bool {
 			}
 			n = fn.Body
 		}
-		for _, callee := range c.calls(n, pure) {
+		callees := c.calls(n, pure)
+		for _, callee := range callees {
+			if callee.ofInterface() {
+				callees = append(callees, c.implementations(callee)...)
+			}
+		}
+		for _, callee := range callees {
 			if callee.fn == to {
 				return true
 			}
@@ -81,6 +89,21 @@ func (c *feCheck) reaches(from, to *ast.FuncDecl, pure bool) bool {
 		}
 	}
 	return false
+}
+
+// ofInterface reports whether a method is one that an interface asks for: it has no
+// receiver of its own.
+func (n *feEntity) ofInterface() bool { return n.kind == "method" && n.fn != nil && n.fn.Recv == nil }
+
+// implementations are the declared methods that a call of an interface's method may
+// run: all of its name, in any package of the run.
+func (c *feCheck) implementations(n *feEntity) (out []*feEntity) {
+	for _, methods := range c.methods {
+		if m := methods[n.fn.Name.Name]; m != nil && !m.ofInterface() {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // feCallOf is the call that e is, also behind reveal.
@@ -144,15 +167,20 @@ func (l feLowered) bound(r *jumpRun, x *ast.CallExpr, n *feEntity, s jumpState) 
 	if n.kind == "method" {
 		sel, isSel := feUnparen(x.Fun).(*ast.SelectorExpr)
 		switch {
-		case !isSel || n.fn.Recv == nil:
+		case !isSel || n.ofInterface() && feLowerings.Through == nil:
 			return stop(x, "a call of a method without a declaration")
 		case len(c.promoted[sel.Sel]) != 0:
 			return stop(x, "a call of a method of an embedded field")
+		case n.ofInterface():
+			if in, ok = feLowerings.Through(r, x, n, s, in); !ok || r.err != nil {
+				return in, false
+			}
+		default:
+			args = append([]ast.Expr{sel.X}, args...)
+			feParams(n.fn.Recv, func(f *ast.Field, id *ast.Ident) {
+				to = append(to, parameter{feFieldName(id, "receiver", 0), c.typeOf(f.Type)})
+			})
 		}
-		args = append([]ast.Expr{sel.X}, args...)
-		feParams(n.fn.Recv, func(f *ast.Field, id *ast.Ident) {
-			to = append(to, parameter{feFieldName(id, "receiver", 0), c.typeOf(f.Type)})
-		})
 	}
 	i := 0
 	feParams(n.fn.Type.Params, func(f *ast.Field, id *ast.Ident) {
@@ -220,7 +248,9 @@ func (l feLowered) call(r *jumpRun, x *ast.CallExpr, n *feEntity, s jumpState, n
 	if !ok {
 		return
 	}
-	r.deps[l.c.functionName(n.fn)] = true
+	if !n.ofInterface() { // Through has added what such a call relies on
+		r.deps[l.c.functionName(n.fn)] = true
+	}
 	at := r.at(x.Pos())
 	if in, ok = l.ends(r, x, n, in); !ok {
 		return
@@ -309,6 +339,14 @@ func (l feLowered) ends(r *jumpRun, x *ast.CallExpr, n *feEntity, in jumpState) 
 		if mine.wildcard || its.wildcard || mine.cond != nil || its.cond != nil {
 			r.stop(r.fail(x.Pos(), "a call between functions with this kind of termination measure"))
 			return in, false
+		}
+		if n.ofInterface() {
+			for _, m := range l.c.implementations(n) {
+				if m.fn == l.fn || l.c.reaches(m.fn, l.fn, false) {
+					r.stop(r.fail(x.Pos(), "a call through an interface that may lead back to a function that promises to end"))
+					return in, false
+				}
+			}
 		}
 		if !l.c.reaches(n.fn, l.fn, false) {
 			goal = sliceTrue
@@ -507,6 +545,9 @@ func (l feLowered) pureCall(r *jumpRun, x *ast.CallExpr, n *feEntity, revealed b
 	refuse := func(what string) any { return l.stop(r, x, what, kind) }
 	if len(types) != 1 {
 		return refuse("a pure function without one result")
+	}
+	if n.ofInterface() {
+		return refuse("a pure method of an interface")
 	}
 	recursive := c.reaches(n.fn, n.fn, true)
 	if recursive && !c.inductive(n.fn) {

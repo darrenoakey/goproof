@@ -324,6 +324,12 @@ func (c *feCheck) typeOperand(sc *feScope, e ast.Expr) *feType {
 				kids = append(kids, c.expr(sc, i, nil))
 			}
 		}
+	case *ast.TypeAssertExpr: // the rule types x.Type itself
+		if x.Type == nil {
+			c.refuse(e.Pos(), "x.(type) outside a switch")
+			return feUnknown
+		}
+		kids = append(kids, c.expr(sc, x.X, nil))
 	case *ast.CallExpr:
 		return c.call(sc, x, false)
 	case *ast.CompositeLit:
@@ -360,6 +366,9 @@ func (c *feCheck) typeOperand(sc *feScope, e ast.Expr) *feType {
 		kind = c.kindOf(kids[0])
 		if _, two := e.(*ast.BinaryExpr); two && kind == "nil" {
 			kind = c.kindOf(kids[1]) // nil == m belongs to the lane of m
+		}
+		if x, two := e.(*ast.BinaryExpr); two && (x.Op == token.EQL || x.Op == token.NEQ) && c.kindOf(kids[1]) == "interface" {
+			kind = "interface"
 		}
 	}
 	if t, ok := c.rule(sc, stem, kind, e); ok {

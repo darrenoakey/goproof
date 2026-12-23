@@ -40,6 +40,14 @@ type feLowering struct {
 	// refuses every loop around it.
 	Writes map[string]func(c *feCheck, st ast.Stmt) (names []string, known bool)
 
+	// Several gives the two values of v, ok := e, with the keys of Values: a type
+	// assertion, or an element of a map.
+	Several map[string]func(r *jumpRun, e ast.Expr, s jumpState) ([]any, jumpState)
+	// Through prepares a call of a method of an interface: in, in which the callee
+	// starts, gets the receiver, and what is needed of it is checked. The lane adds the
+	// dependencies: the contract and the proof of each implementation. One lane has it.
+	Through func(r *jumpRun, x *ast.CallExpr, n *feEntity, s, in jumpState) (jumpState, bool)
+
 	// Members names what else in a file the lane gives a meaning: a feMember.Op,
 	// "interface" for interface types and "@" for shared variables. A file with
 	// one that nobody names is refused, since its obligations would be missing.
@@ -64,6 +72,7 @@ var feLowerings = struct {
 	Fresh:   map[string]func(*jumpRun, string, *feType, jumpState) (any, jumpState){},
 	Zero:    map[string]func(*jumpRun, *feType) any{},
 	Convert: map[string]func(*jumpRun, any, *feType, *feType, token.Pos) any{},
+	Several: map[string]func(*jumpRun, ast.Expr, jumpState) ([]any, jumpState){},
 	Writes:  map[string]func(*feCheck, ast.Stmt) ([]string, bool){},
 	Members: map[string]bool{},
 }}
@@ -97,6 +106,13 @@ func feAddLowering(lane string, l feLowering) {
 	feMerge(lane, "fresh", feLowerings.Fresh, l.Fresh)
 	feMerge(lane, "zero", feLowerings.Zero, l.Zero)
 	feMerge(lane, "convert", feLowerings.Convert, l.Convert)
+	feMerge(lane, "several", feLowerings.Several, l.Several)
+	if l.Through != nil {
+		if feLowerings.Through != nil {
+			panic(fmt.Sprintf("native front: Through of %s is registered already", lane))
+		}
+		feLowerings.Through = l.Through
+	}
 	feMerge(lane, "writes", feLowerings.Writes, l.Writes)
 	feMerge(lane, "member", feLowerings.Members, l.Members)
 	if l.Functions != nil {
@@ -209,6 +225,9 @@ func (l feLowered) keys(e ast.Expr) []string {
 	case *feForm:
 		if call, ok := feUnparen(feFirstExpr(x.Args)).(*ast.CallExpr); ok && x.Op == "acc" && c.predicate(call) != nil {
 			return []string{"form:acc:pred"}
+		}
+		if (x.Op == "===" || x.Op == "!==") && c.kindOf(c.typeOf(x.Args[1])) == "interface" {
+			return first(x.Args[1])
 		}
 		return first(x.Args...)
 	}
@@ -643,6 +662,81 @@ func (l feLowered) convertStatement(r *jumpRun, st ast.Stmt, s jumpState, loops 
 	return true
 }
 
+// severalStatement runs v, ok := e for an e that is no call. own is false for any other
+// statement.
+func (l feLowered) severalStatement(r *jumpRun, st ast.Stmt, s jumpState, next func(jumpState)) (own bool) {
+	e, names, ok := feOneValue(st)
+	if !ok || len(names) < 2 {
+		return false
+	}
+	e = feUnparen(e)
+	f, ok := feFind(feLowerings.Several, l.keys(e))
+	if !ok {
+		return false
+	}
+	types := feMulti(l.c.typeOf(e))
+	if len(types) != len(names) {
+		r.stop(r.fail(st.Pos(), "%d values for %d variables", len(types), len(names)))
+		return true
+	}
+	r.site = "assignment_error"
+	values, s := f(r, e, s)
+	if r.err == nil && len(values) != len(names) {
+		r.stop(r.fail(e.Pos(), "a rule gave %d values, not %d", len(values), len(names)))
+	}
+	for i, id := range names {
+		if r.err != nil {
+			return true
+		}
+		if id.Name == "_" {
+			continue
+		}
+		if l.c.memory(id) != "" {
+			r.stop(r.fail(id.Pos(), "one of several values that is given to the shared variable %s", id.Name))
+			return true
+		}
+		v := r.converted(values[i], types[i], l.c.variableType(id), e.Pos())
+		if s, ok = r.set(s, id.Name, v, id.Pos()); !ok {
+			return true
+		}
+	}
+	if r.err == nil {
+		next(s)
+	}
+	return true
+}
+
+// assignPlace hands an assignment to something other than a variable to run. The
+// handler reads the value itself, so one of another form than the place is converted
+// first and given to it under a name that no source can have.
+func (l feLowered) assignPlace(r *jumpRun, st ast.Stmt, s jumpState, run func(st ast.Stmt, in jumpState)) {
+	x, ok := st.(*ast.AssignStmt)
+	if !ok || len(x.Lhs) != 1 || len(x.Rhs) != 1 {
+		run(st, s)
+		return
+	}
+	e, to := x.Rhs[0], l.c.typeOf(x.Lhs[0])
+	if l.fits(e, to) {
+		run(st, s)
+		return
+	}
+	if x.Tok != token.ASSIGN {
+		r.stop(r.fail(st.Pos(), "%s with a value of another form than the place", x.Tok))
+		return
+	}
+	r.site = "assignment_error"
+	v := r.converted(r.value(e, s), l.c.typeOf(e), to, e.Pos())
+	id := &ast.Ident{NamePos: e.Pos(), Name: "$converted"}
+	in, ok := r.set(s, id.Name, v, e.Pos())
+	if !ok {
+		return
+	}
+	l.c.types[id] = to
+	out := *x
+	out.Rhs = []ast.Expr{id}
+	run(&out, in)
+}
+
 // ---- assertions
 
 func (l feLowered) inhale(r *jumpRun, e ast.Expr, s jumpState) (jumpState, bool) {
@@ -718,7 +812,7 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 		f(r, st, s, next)
 		return true
 	}
-	if l.sharedStatement(r, st, s, next) || l.callStatement(r, st, s, next) || l.makeStatement(r, st, s, next) || l.convertStatement(r, st, s, loops, next) {
+	if l.sharedStatement(r, st, s, next) || l.callStatement(r, st, s, next) || l.makeStatement(r, st, s, next) || l.severalStatement(r, st, s, next) || l.convertStatement(r, st, s, loops, next) {
 		return true
 	}
 	if keys := l.assignKeys(st); len(keys) != 0 {
@@ -727,7 +821,9 @@ func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpT
 			r.stop(r.fail(st.Pos(), "%s has no meaning in the shared executor", keys[0]))
 			return true
 		}
-		f(r, st, s, next)
+		l.assignPlace(r, st, s, func(st ast.Stmt, in jumpState) {
+			f(r, st, in, func(end jumpState) { next(end.within(s)) })
+		})
 		return true
 	}
 	switch x := st.(type) {

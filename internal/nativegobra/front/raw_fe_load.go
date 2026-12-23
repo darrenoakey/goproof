@@ -57,7 +57,7 @@ func (c *feCheck) prepare() error {
 		return true
 	})
 	if feLowerings.Declares == nil {
-		for id := range c.f.shared {
+		for _, id := range c.sharedHere() {
 			needs(id, "@")
 		}
 	}

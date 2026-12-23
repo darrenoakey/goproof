@@ -32,12 +32,24 @@ func (c *feCheck) memory(e ast.Expr) string {
 	return ""
 }
 
+// sharedHere are the names declared with @ that this package still has. c.f.shared may
+// be common to several packages, and has names of bodies that were taken away.
+func (c *feCheck) sharedHere() (out []*ast.Ident) {
+	c.f.feWalk(c.f.file, func(n ast.Node) bool {
+		if id, ok := n.(*ast.Ident); ok && c.f.shared[id] {
+			out = append(out, id)
+		}
+		return true
+	})
+	return out
+}
+
 // sharedNames prepares the bodies after the rewriting. A name that was made without its
 // entity, but is that of a shared variable, refuses the file. The target of an
 // assignment to a shared variable gets parentheses: the executor takes a bare name for
 // a variable that a loop writes, and would give it another reference at the loop's head.
 func (c *feCheck) sharedNames() (err error) {
-	for id := range c.f.shared {
+	for _, id := range c.sharedHere() {
 		if n := c.uses[id]; n == nil || n.kind != "var" {
 			return unsupported(c.f.at(id.Pos()), "%s is shared and not a local variable", id.Name)
 		}

@@ -2,7 +2,6 @@ package front
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"go/ast"
 	"go/token"
@@ -41,8 +40,6 @@ type feReject struct {
 	message string
 }
 
-func (x feReject) Error() string { return x.message }
-
 // parseError makes a syntax error of a rejection. A file with options is refused:
 // they could change what is read.
 func (f *feFile) parseError(x feReject) error {
@@ -59,20 +56,31 @@ func parseGobra(fset *token.FileSet, name string, src []byte) (f *feFile, err er
 	}
 	tf := fset.AddFile(name, -1, len(src))
 	tf.SetLinesForContent(src)
-	ts, lexed := feLex(tf, src)
+	ts, digit, err := feLex(tf, src)
+	if err != nil {
+		return nil, err
+	}
 	f = &feFile{
 		name: name, fset: fset, specs: map[ast.Node]*feSpec{}, ghost: map[ast.Node]bool{},
 		shared: map[*ast.Ident]bool{}, implicit: map[*ast.ValueSpec]*ast.ValueSpec{}, with: map[*ast.RangeStmt]*ast.Ident{}, more: map[*ast.RangeStmt][]ast.Expr{}, options: bytes.Contains(src, []byte("##(")),
 	}
-	var bad feReject
-	if errors.As(lexed, &bad) {
-		return nil, f.parseError(bad)
-	} else if lexed != nil {
-		return nil, lexed
-	}
 	p := &feParser{f: f, tf: tf, ts: ts}
+	number := p.numbers()
+	if digit != nil && (number == nil || digit.at < number.at) {
+		number = digit
+	}
 	defer func() {
 		if r := recover(); r != nil {
+			// The first syntax error counts. One at a number is certain even if this
+			// parser cannot read what comes after it.
+			first := p.pos()
+			x, rejected := r.(feReject)
+			if rejected {
+				first = x.at
+			}
+			if _, stopped := r.(feStop); (rejected || stopped) && number != nil && number.at <= first {
+				r = *number
+			}
 			switch x := r.(type) {
 			case feStop:
 				f, err = nil, x.err
@@ -83,8 +91,10 @@ func parseGobra(fset *token.FileSet, name string, src []byte) (f *feFile, err er
 			}
 		}
 	}()
-	p.numbers()
 	p.source()
+	if number != nil {
+		panic(*number)
+	}
 	if p.late != nil {
 		panic(*p.late)
 	}
@@ -167,19 +177,19 @@ func (p *feParser) reject(format string, a ...any) {
 // start. Lists that may end in a comma, and clauses that may be empty, do not ask.
 func (p *feParser) closing() bool { return p.is(")", "]", "}") }
 
-// numbers rejects an integer that a name or a number follows on its line, as in 0b2,
+// numbers finds the first integer that a name or a number follows on its line, as in 0b2,
 // which is 0 and b2 for Gobra's lexer. No rule has the two side by side, except the
 // annotations for a backend, which take any token.
-func (p *feParser) numbers() {
+func (p *feParser) numbers() *feReject {
 	for i, t := range p.ts {
 		if t.kind == "#backend" {
-			return
+			return nil
 		}
-		if n := p.peekAt(i + 1).kind; t.kind == "int" && (n == "name" || n == "int") {
-			p.i = i + 1
-			p.reject("unexpected %q after a number", p.tok().lit)
+		if n := p.peekAt(i + 1); t.kind == "int" && (n.kind == "name" || n.kind == "int") {
+			return &feReject{p.tf.Pos(n.off), fmt.Sprintf("unexpected %q after a number", n.lit)}
 		}
 	}
+	return nil
 }
 
 func (p *feParser) peekAt(i int) feToken { return p.ts[min(i, len(p.ts)-1)] }
@@ -531,7 +541,9 @@ func (p *feParser) implementation() *feMember {
 				continue
 			}
 			spec := &feSpec{pos: p.pos(), pure: p.got("pure")}
+			late := p.late
 			d := &ast.FuncDecl{Type: &ast.FuncType{Func: p.pos()}, Recv: p.receiver()}
+			p.late = late // here Gobra takes any type name (visitNonLocalReceiver)
 			d.Name = p.name()
 			p.signature(d.Type)
 			if p.is("{") {
@@ -688,7 +700,7 @@ func (p *feParser) constants(before []ast.Spec) *ast.ValueSpec {
 	for p.got(",") {
 		s.Names = append(s.Names, p.name())
 	}
-	if !p.is(";", ")", "", "=") {
+	if !p.is(";", ")", "}", "", "=") {
 		s.Type = p.typ()
 		if !p.is("=") {
 			p.refuse("expected a value")

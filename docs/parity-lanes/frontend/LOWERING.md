@@ -176,6 +176,15 @@ qualify; a call in the contract, under a quantifier or in a match, a measure wit
 callee, gets the value as an unknown function with `ensures`, and the body put in once;
 calls inside that body stay unknown, which `r.incomplete` tells the queries.
 
+**A call through an interface** goes to `feLowering.Through`, which binds the receiver,
+checks it and adds the dependencies. For termination such a call may run every declared
+method of its name, so a way back to a function with a measure is seen, also through
+others, and refused. Pure methods of interfaces are refused.
+
+**A value for a place of another type** is converted by the core before a handler sees it:
+for variables, results, arguments and returns, and for `x.f = y`, where the handler gets
+an assignment of a name `$converted`. `Several` gives the values of `v, ok := e`.
+
 **Refused in calls:** pure functions that call each other in a circle, those that read
 memory and are recursive or have no visible body,
 variadic parameters, a receiver that Go would dereference or take the address of,

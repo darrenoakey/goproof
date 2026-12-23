@@ -136,6 +136,10 @@ func (s *feSeparation) typeGhost(e ast.Expr) bool {
 			return x.Name == "perm" || x.Name == "integer"
 		}
 		return s.uses[x] != nil && s.uses[x].ghost
+	case *ast.SelectorExpr: // a type of another package
+		if n := s.uses[x.Sel]; n != nil && n.kind == "type" {
+			return n.ghost
+		}
 	case *ast.StarExpr:
 		return s.typeGhost(x.X)
 	case *ast.ArrayType:
