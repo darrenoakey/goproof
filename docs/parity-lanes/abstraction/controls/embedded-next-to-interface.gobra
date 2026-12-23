@@ -1,0 +1,39 @@
+package controls
+
+// In struct{ B; I } the method m is the one of I, at depth 1, and not the one of Deep,
+// at depth 2 (AdvancedMemberSet.scala:28-37). What Deep promises says nothing here.
+
+type I interface {
+	m() (r int)
+}
+
+type Deep struct{}
+
+ensures r > 0
+func (d Deep) m() (r int) {
+	return 1
+}
+
+type B struct{ Deep }
+
+type Both struct {
+	B
+	I
+}
+
+type Positive interface {
+	ensures r > 0
+	m() (r int)
+}
+
+ensures r > 0
+func call(p Positive) (r int) {
+	r = p.m()
+	return r
+}
+
+func main() {
+	var b Both
+	x := call(b)
+	assert x > 0
+}

@@ -213,6 +213,42 @@
         "controls.aUsedArgument"
       ],
       "sha256": "a7ae2f17daef84c50b140f683cbe7d62a010ae4bf8efd99f1c845c0fd6324166"
+    },
+    {
+      "path": "controls/proof-trees.gobra",
+      "expectation": "must not be refuted (review findings T61 and T64)",
+      "not_refuted": [
+        "controls.aLiteral",
+        "controls.inParentheses",
+        "controls.aKeyIsNoName",
+        "controls.aMethodIsNoName",
+        "controls.revealed"
+      ],
+      "sha256": "a7eeb114eafb29482778d66536221129d83bf3cb76f788129869b32e3f938418"
+    },
+    {
+      "path": "controls/proof-trees-wrong.gobra",
+      "expectation": "derived from CLOSURES.md; not confirmed by Gobra",
+      "sha256": "4d226d5c0177ce9c9f3574310143743d8f1147712a28ae600c7d2ad9d3d93574"
+    },
+    {
+      "path": "controls/imported-literal.gobra",
+      "expectation": "must not be refuted (review finding T62)",
+      "include": [
+        "../flow/reference/features/defunc/includes"
+      ],
+      "not_refuted": [
+        "controls.makeFoo"
+      ],
+      "sha256": "0aa72fe0d9da18ef470f441f380e4e80f5f75b656ca6d268ce9d0aaad017fe5e"
+    },
+    {
+      "path": "controls/embedded-next-to-interface.gobra",
+      "expectation": "must not be proved (request 18 of the types lane)",
+      "not_proved": [
+        "controls.main"
+      ],
+      "sha256": "ae2a92160e4f4c0d5878e93d5273271bdee425e5e981adf3791444779ed6e843"
     }
   ],
   "typing": [

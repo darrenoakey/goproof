@@ -1,0 +1,62 @@
+package controls
+
+// Gobra compares the call in a proof with the closure as trees (StmtTyping.scala:401),
+// and a name in the closure is hidden only if it means something outside (:419-424).
+// So nothing in this file is an error.
+
+type S struct {
+	x int
+}
+
+ensures r == n + s.x
+pure func (s S) f(n int) (r int) {
+	return n + s.x
+}
+
+ghost
+ensures r >= n
+pure func atLeast(n int) (r int)
+
+ghost
+ensures r >= x
+pure func withTheNameOfAField(x int) (r int)
+
+ghost
+ensures r >= f
+pure func withTheNameOfAMethod(f int) (r int)
+
+opaque
+ensures r == n + 1
+pure func hidden(n int) (r int) {
+	return n + 1
+}
+
+func aLiteral() {
+	proof S{10}.f implements atLeast {
+		return S{10}.f(n)
+	}
+}
+
+func inParentheses() {
+	proof S{10}.f implements atLeast {
+		return (S{(10)}).f(n)
+	}
+}
+
+func aKeyIsNoName() {
+	proof S{x: 10}.f implements withTheNameOfAField {
+		return S{x: 10}.f(x)
+	}
+}
+
+func aMethodIsNoName() {
+	proof S{10}.f implements withTheNameOfAMethod {
+		return S{10}.f(f)
+	}
+}
+
+func revealed() {
+	proof hidden implements atLeast {
+		return reveal hidden(n)
+	}
+}

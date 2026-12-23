@@ -348,6 +348,14 @@ func absConstructor(c *feCheck, sc *feScope, x *ast.CompositeLit) *feType {
 		}
 	case *ast.SelectorExpr:
 		if id, ok := b.X.(*ast.Ident); ok && !blank {
+			// The name of an import comes first, whatever else has it
+			// (Parser.scala:569-587). A predicate with a receiver is not in q.P.
+			if imports := c.qualifier(id); len(imports) != 0 {
+				if u := imports[0].unit; u.broken || u.check.pkg[b.Sel.Name] == nil || u.check.pkg[b.Sel.Name].kind != "pred" {
+					return nil
+				}
+				break
+			}
 			if n := c.pkg[id.Name]; n != nil && n.kind == "type" && n.typ != nil && feUnder(n.typ).Kind == "adt" {
 				return nil
 			}
