@@ -25,7 +25,9 @@ import (
 // locked annotated-Go flow except the verifier.
 
 const (
-	packageSchema = "goproof-native-package-v1"
+	// packageSchema changes with the meaning of the report. goproof-parity reads
+	// one version only (nativeSchema) and refuses every other.
+	packageSchema = "goproof-native-package-v2"
 	maxTargets    = 1
 )
 
@@ -54,8 +56,8 @@ type packageFunction struct {
 	Function  string      `json:"function"`
 	Package   string      `json:"package"`
 	File      string      `json:"file"`
-	Status    string      `json:"status"`             // proved | contract-only | refuted | undecided
-	Imported  bool        `json:"imported,omitempty"` // of an imported package; File is a base name and does not tell
+	Status    string      `json:"status"`   // proved | contract-only | refuted | undecided
+	Imported  bool        `json:"imported"` // of an imported package; File is a base name and does not tell. Always written
 	Reason    string      `json:"reason"`
 	Line      int         `json:"line"`
 	Column    int         `json:"column"`

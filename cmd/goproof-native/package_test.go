@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"maps"
 	"os"
 	"path/filepath"
@@ -89,6 +90,20 @@ func TestAnImportedFunctionThatNothingCallsIsNotReportedAsProved(t *testing.T) {
 	want := map[string]string{"main.f": "proved", "q.Used": "proved", "q.Unused": "contract-only"}
 	if rep.Verdict != "proved" || !maps.Equal(got, want) {
 		t.Errorf("got %s (%s) with %v; want proved with %v", rep.Verdict, rep.Error, got, want)
+	}
+}
+
+// A reader must be able to tell a function of the package from one whose report says nothing.
+func TestReportAlwaysSaysWhetherAFunctionIsImported(t *testing.T) {
+	for _, imported := range []bool{false, true} {
+		b, err := json.Marshal(packageFunction{Imported: imported})
+		var fields map[string]any
+		if err == nil {
+			err = json.Unmarshal(b, &fields)
+		}
+		if got, ok := fields["imported"].(bool); err != nil || !ok || got != imported {
+			t.Errorf("imported %v is written as %s (%v)", imported, b, err)
+		}
 	}
 }
 

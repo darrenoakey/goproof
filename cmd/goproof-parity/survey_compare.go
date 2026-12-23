@@ -123,7 +123,22 @@ func expected(src []byte) (expectation, error) {
 	return x, nil
 }
 
-// nativeReport is the part of a goproof-native-package-v1 report that is compared.
+// nativeSchema is the one version of the reports of goproof-native that is read,
+// its packageSchema. Another version may give a field another meaning.
+const nativeSchema = "goproof-native-package-v2"
+
+// version refuses a report of another version. A run without a report has none.
+func (o observation) version() error {
+	var r struct {
+		Schema string `json:"schema"`
+	}
+	if len(o.Report) == 0 || json.Unmarshal(o.Report, &r) != nil || r.Schema == nativeSchema {
+		return nil
+	}
+	return fmt.Errorf("the verifier wrote a report of version %q, and this survey reads only %q", r.Schema, nativeSchema)
+}
+
+// nativeReport is the part of a report of version nativeSchema that is compared.
 type nativeReport struct {
 	Schema  string `json:"schema"`
 	Verdict string `json:"verdict"`
@@ -156,12 +171,14 @@ type nativeFunction struct {
 	Status   string `json:"status"`
 	Reason   string `json:"reason"`
 	Line     int    `json:"line"`
-	Imported bool   `json:"imported"`
+	Imported *bool  `json:"imported"` // nil: the report does not say, and is refused
 }
 
 // of reports whether f is a function of the verified file. File is a base name, which
 // an imported file may share.
-func (f nativeFunction) of(name string) bool { return !f.Imported && f.File == name }
+func (f nativeFunction) of(name string) bool {
+	return f.Imported != nil && !*f.Imported && f.File == name
+}
 
 // comparison is the class of one file and why.
 type comparison struct {
@@ -181,6 +198,7 @@ func compareRun(file string, src []byte, x expectation, o observation) compariso
 	var r nativeReport
 	readable := len(o.Report) != 0 && json.Unmarshal(o.Report, &r) == nil
 	c := classify(file, src, x, o, r, readable)
+	readable = readable && o.version() == nil
 	if readable {
 		for _, f := range r.Functions {
 			if f.Status == "undecided" {
@@ -211,10 +229,18 @@ func classify(file string, src []byte, x expectation, o observation, r nativeRep
 	case !readable:
 		return say(classUndecided, "no-report", "exit %d without a readable report: %s", o.Exit, firstLine(o.Stderr))
 	}
+	if err := o.version(); err != nil {
+		return say(classUndecided, "report-version", "%v", err)
+	}
 	name := path.Base(file)
 	verdict := [...]string{"proved", "refuted", "undecided"}[o.Exit]
-	if r.Schema != "goproof-native-package-v1" || r.Exit != o.Exit || r.Verdict != verdict {
-		return say(classUndecided, "contradictory-report", "exit %d, but the report has schema %q, exit %d, verdict %q", o.Exit, r.Schema, r.Exit, r.Verdict)
+	if r.Exit != o.Exit || r.Verdict != verdict {
+		return say(classUndecided, "contradictory-report", "exit %d, but the report has exit %d, verdict %q", o.Exit, r.Exit, r.Verdict)
+	}
+	for _, f := range r.Functions {
+		if f.Imported == nil {
+			return say(classUndecided, "contradictory-report", "the report does not say whether function %s is imported", f.Function)
+		}
 	}
 	if o.Exit == 2 {
 		for _, f := range r.Functions {

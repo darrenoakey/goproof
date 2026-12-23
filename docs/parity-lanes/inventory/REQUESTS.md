@@ -24,3 +24,4 @@ Read from the lanes at the commits that `KEYS.md` names. The counts are there to
 | 11 | `review` | `survey` takes no list of files. Please add `-files FILE`: the first field of each line that does not start with `#`, run in that order. `FIRST_RUN.txt` has this form. **Done**: it is on `native-parity-next` |
 | 12 | `flow`, `abstraction` | The rewriting refuses a function that calls an interface method in its code: such an entity has a contract but no declaration (`flowShared.call`, `n.fn == nil`). Lowering interfaces does not help until it is allowed |
 | 13 | `flow` | It also refuses `v, ok := m[k]`, `v, ok := <-c` and `v, ok := x.(T)` |
+| 14 | `integrator` | V5 raises the report to `goproof-native-package-v2`. `docs/parity-packages/CONTRACT.md:49` and `docs/parity-packages/contract.py:158` still name `v1`, and `contract.py` fails every case until its `v1` is `v2`. In both, only that one string changes |

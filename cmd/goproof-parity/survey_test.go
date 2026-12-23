@@ -105,7 +105,7 @@ pred p(x int) { x > 0 }
 		{"package p\nfunc f() {\n}\n", listed, classUndecided},
 	} {
 		sum := sha256Hex([]byte(c.src))
-		o := observation{SHA256: sum, Ended: endedExit, Report: json.RawMessage(`{"schema":"goproof-native-package-v1","verdict":"proved","sources":[{"name":"a.gobra","sha256":"` + sum + `"}]` + c.members + `}`)}
+		o := observation{SHA256: sum, Ended: endedExit, Report: json.RawMessage(`{"schema":"` + nativeSchema + `","verdict":"proved","sources":[{"name":"a.gobra","sha256":"` + sum + `"}]` + c.members + `}`)}
 		if got := compareRun("a.gobra", []byte(c.src), expectation{}, o); got.Class != c.want {
 			t.Errorf("%q with %s: %+v", c.src, c.members, got)
 		}
@@ -128,12 +128,12 @@ func (r reported) observation(src string) observation {
 	if r.errors == "" {
 		r.errors = "[]"
 	}
-	functions := `{"function":"f","file":"a.gobra","status":"` + r.f + `","line":2}`
+	functions := `{"function":"f","file":"a.gobra","imported":false,"status":"` + r.f + `","line":2}`
 	if r.g != "" {
-		functions += `,{"function":"g","file":"a.gobra","status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
+		functions += `,{"function":"g","file":"a.gobra","imported":false,"status":"` + r.g + `","line":` + map[bool]string{true: "6", false: "4"}[src == surveyWrong] + `}`
 	}
 	sum := sha256Hex([]byte(src))
-	return observation{SHA256: sum, Ended: endedExit, Exit: r.exit, Report: json.RawMessage(`{"schema":"goproof-native-package-v1","verdict":"` + verdict +
+	return observation{SHA256: sum, Ended: endedExit, Exit: r.exit, Report: json.RawMessage(`{"schema":"` + nativeSchema + `","verdict":"` + verdict +
 		`","exit_code":` + string(rune('0'+r.exit)) + `,"sources":[{"name":"a.gobra","sha256":"` + sum + `"}],"functions":[` + functions + `],"errors":` + r.errors + `}`)}
 }
 
@@ -200,6 +200,69 @@ func TestCompareClasses(t *testing.T) {
 	}
 	if got := compareRun("a.gobra", []byte(src), x, reported{"proved", "", "", 0}.observation(src)); got.Class != classUndecided || got.Cause != "option" {
 		t.Errorf("an option that was not applied: %+v", got)
+	}
+}
+
+// A report of another version is refused with both versions, and a function of which the
+// report does not say whether it is imported is never taken for one of the file.
+func TestReportOfAnotherVersionIsRefused(t *testing.T) {
+	edit := func(o observation, old, new string) observation {
+		if !strings.Contains(string(o.Report), old) {
+			t.Fatalf("%s is not in %s", old, o.Report)
+		}
+		o.Report = json.RawMessage(strings.ReplaceAll(string(o.Report), old, new))
+		return o
+	}
+	const v1 = "goproof-native-package-v1"
+	const at4 = `[{"kind":"assert_error:assertion_error","file":"a.gobra","line":4}]`
+	for _, c := range []struct {
+		name, src  string
+		r          reported
+		falseProof bool
+	}{
+		{"would agree", surveyRight, reported{"proved", "proved", "", 0}, false},
+		{"would agree, refuted", surveyWrong, reported{"refuted", "proved", at4, 1}, false},
+		{"undecided", surveyWrong, reported{"undecided", "proved", "", 2}, false},
+		{"proved against an annotation", surveyWrong, reported{"proved", "proved", "", 0}, true}, // by the exit status alone
+	} {
+		x, err := expected([]byte(c.src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		o := c.r.observation(c.src)
+		got := compareRun("a.gobra", []byte(c.src), x, edit(o, nativeSchema, v1))
+		if got.Class != classUndecided || got.Cause != "report-version" || got.FalseProof != c.falseProof || got.Undecided != nil ||
+			!strings.Contains(got.Detail, v1) || !strings.Contains(got.Detail, nativeSchema) {
+			t.Errorf("%s, version 1: %+v", c.name, got)
+		}
+		got = compareRun("a.gobra", []byte(c.src), x, edit(o, `"imported":false,`, ""))
+		if got.Class != classUndecided || got.Cause != "contradictory-report" || got.FalseProof != c.falseProof {
+			t.Errorf("%s, without the field: %+v", c.name, got)
+		}
+	}
+	// The survey stops at the first such report and keeps no row of it.
+	dir := t.TempDir()
+	verifier := filepath.Join(dir, "verifier")
+	script := "#!/bin/sh\necho '{\"schema\":\"" + v1 + "\"}' > \"$5\"\n"
+	if err := os.WriteFile(verifier, []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.gobra"), []byte(surveyRight), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f := surveyFile{Path: "a.gobra", SHA256: sha256Hex([]byte(surveyRight))}
+	s := &survey{corpus: surveyCorpus{root: dir}, files: []surveyFile{f}, out: filepath.Join(dir, "out"), verifier: verifier, decider: "v",
+		bounds: bounds{Solve: time.Second, Wall: 10 * time.Second, Memory: 256 << 20, Sample: 20 * time.Millisecond}}
+	if err := s.runAll(context.Background(), s.files, 1, &bytes.Buffer{}); err == nil || !strings.Contains(err.Error(), v1) || !strings.Contains(err.Error(), nativeSchema) {
+		t.Errorf("the survey went on: %v", err)
+	}
+	if _, err := s.row(f); err == nil {
+		t.Error("a row was kept")
+	}
+	// The verifier of this tree writes the version that is read here.
+	src, err := os.ReadFile("../goproof-native/package.go")
+	if err != nil || !strings.Contains(string(src), `packageSchema = "`+nativeSchema+`"`) {
+		t.Errorf("goproof-native does not write %s (%v)", nativeSchema, err)
 	}
 }
 

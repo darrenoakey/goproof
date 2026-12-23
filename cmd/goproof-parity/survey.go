@@ -279,6 +279,9 @@ func (s *survey) run(ctx context.Context, f surveyFile) error {
 	if o.SHA256 != f.SHA256 {
 		return fmt.Errorf("%s changed during the survey", f.Path)
 	}
+	if err := o.version(); err != nil {
+		return err
+	}
 	return commit(bundle, []decision[observation]{{f.Path, f.SHA256, o}}, s.options.digest(), s.decider)
 }
 
@@ -495,7 +498,9 @@ func runSurvey(ctx context.Context, args []string, stdout, stderr io.Writer) int
 
 	var todo []surveyFile
 	for _, f := range s.files {
-		if _, err := s.row(f); err != nil && !*assembleOnly && selected.MatchString(f.Path) {
+		// A row whose report is of another version is run again, and run stops the
+		// survey, since the same verifier writes the same version.
+		if o, err := s.row(f); (err != nil || o.version() != nil) && !*assembleOnly && selected.MatchString(f.Path) {
 			todo = append(todo, f)
 		}
 	}
