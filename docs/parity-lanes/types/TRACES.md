@@ -223,3 +223,39 @@ Still open from T12 and not this lane's: `[]uint8("abc")` (`raw_fe_types.go`, `f
 | `S{A; B}` with a predicate `P` of `A` and of `B`; `S{I; J}` with `m` in both interfaces | `tyTwice`: predicates count with the methods, and an embedded interface brings its members with their ranks (T52) | an error at the struct |
 
 The built-in predicates of a type (`builtInReceiverPredicateSet`) are not counted.
+
+## Ghost pointers, T57 and T58
+
+Controls (`own/ghostpointers*.gobra`) and 24 upstream files were committed before the code. Read, not run.
+
+| File or input | Path through the code | Lines |
+|---|---|---|
+| `p[i]`, `p gpointer[[4]int]` | `tyIndexLen` takes both kinds of pointer (`ExprTyping.scala:380`, T58); a constant index is checked against 4 | none, or the index |
+| `p[:]`, `len(p)`, `cap(p)`, the same `p` | `tyArrayLen` takes the actual one only (`:447, 591, 601`), and `gpointer` is a kind with a rule | the slice, the argument |
+| `ghost-array-fail01` | `&arr` in a ghost function is a `gpointer`; `x[3] = 42` is a ghost location; `p[0]` and `(*p)[0]` are not | 24, 26 |
+| `ghost-fields-fail01` | the type is typed; the ghost separation reports the field that is not ghost | 11 |
+| `ghost-read-fail01` | `*x` is `int`, and ghost since `x` is | 14 |
+| `pointer-creation-fail01` | `new` in ghost code is a `gpointer` (14, 29), and in actual code a pointer (36); an actual variable of a ghost type (23) | 14, 23, 29, 36 |
+| `ghost-array-simple01`, `ghost-nil-simple01`, `ghost-reference-simple01`, `ghost-write-simple01`, `pointer-creation-simple01` | no type error; the functions are refused in the lowering until heap has `gpointer` | none |
+| `g.m()`, `m` of `*T` and `g gpointer[T]`; `p.m()`, `m` of `gpointer[T]` | `tySelect`: not in the set (`MemberResolution.scala:264-292`) | the name |
+| `b.m()`, `m` of `gpointer[Foo]` and `Foo` embedded in `b` | `tyMember` and `tyTwice` leave it out | the name |
+| `x.a`, `struct{ a int; a bool }` | `tyOwnMember` takes the later one, an embedded one first (T57) | the struct |
+
+Still undecided, for other reasons: `range .. with` (2 files), ghost slices (`ghost-location-fail01`,
+`parallel_sum`), method expressions `(*Foo).m(p)` (`ghost-pointer-receiver-fail01`), a method of `T` called on a pointer
+(`ghost-pointer-receiver-simple01`), a predicate of a ghost pointer (`ghost-list`), `critical` (`spinlock`), and a
+package of several files (`bounded`).
+
+## T63, members from inside embedded types
+
+`raw_ty_embedded_test.go` was committed before the code. Read, not run.
+
+| Input | Path through the code | Result |
+|---|---|---|
+| `S{I}`: `s.M()`, `s.Mem()`; through `T{S}`, `*T`, and `type P *S` | `tySelect`: no method found, `tyFromInside` finds it through `tyChains` | refused; was "got unknown identifier" |
+| `S{Foo}`, `S{*Foo}` with a predicate of `Foo` or `*Foo` | the same, by `absPredicateOf` of the embedded type | refused |
+| `S{B; I}`, `M(int)` of `A` in `B`, `M()` of `I` | the core would have taken the deeper `A.M`; `tySelect` runs before it | refused; was an error at the arguments |
+| `S{I; M int}`: `s.M()` | upstream takes the method before the field (`:346-372`), Go the field | refused |
+| `g.N()`, `g gpointer[S]`, `N` of `*S` and of an embedded interface | the method of `*S` is not in the set, the interface's is | refused |
+| `s.f`, `s.I`, `s.missing` with `S{I; Foo}` | `I` has no such member | typed, typed, an error at the name |
+| `issues/001053-1.gobra:20` | refused already for its import | undecided |

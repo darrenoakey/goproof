@@ -1636,6 +1636,1171 @@
      "inventory_owner": "frontend"
     }
    ]
+  },
+  {
+   "slice": "ghost pointers",
+   "files": [
+    {
+     "path": "features/ghost_pointer/ghost-array-fail01.gobra",
+     "sha256": "94f5f149fba942407751874a683d1b6c10b0e928b3796a410d4016c6c5aebb41",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 24,
+       "annotations": [
+        {
+         "line": 23,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 26,
+       "annotations": [
+        {
+         "line": 25,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "array-type",
+      "ghost",
+      "ghost-pointer",
+      "index",
+      "pointer",
+      "shared-variable"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-array-range-fail01.gobra",
+     "sha256": "d58b4dcbbc7870a02d25f1f5ff7f1011e9cbd11868f42f434fd111bd359405fa",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 20,
+       "annotations": [
+        {
+         "line": 19,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 31,
+       "annotations": [
+        {
+         "line": 30,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 40,
+       "annotations": [
+        {
+         "line": 39,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "array-type",
+      "ghost",
+      "index",
+      "len-cap",
+      "nil",
+      "pointer",
+      "range-loop",
+      "shared-variable"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-array-range-simple01.gobra",
+     "sha256": "a597a4487c0fc815371571c718e34373bfbb2a3cedc456cece5c250048ef47c4",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "array-type",
+      "ghost",
+      "ghost-pointer",
+      "index",
+      "len-cap",
+      "new",
+      "nil",
+      "pointer",
+      "range-loop",
+      "shared-variable"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-array-simple01.gobra",
+     "sha256": "8f51030c1b549c305868d3b3e0180d4c632d96a24295e6772502d2e458f0a884",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 11,
+       "annotations": [
+        {
+         "line": 10,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 23,
+       "annotations": [
+        {
+         "line": 22,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 46,
+       "annotations": [
+        {
+         "line": 45,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "array-type",
+      "ghost",
+      "ghost-pointer",
+      "index",
+      "multi-assignment",
+      "multi-result-call",
+      "pointer",
+      "shared-variable"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-fields-fail01.gobra",
+     "sha256": "90e95307c5f98a0362a66fbd376e1e02623fda23bf0ded4aa1af65f1f30bbca9",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 11,
+       "annotations": [
+        {
+         "line": 10,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "ghost-pointer",
+      "pointer",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-location-fail01.gobra",
+     "sha256": "ba66666a1bed3fcb10da06dec4afb2b83a24b844b93db86d9d9bfd5a56e25146",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 15,
+       "annotations": [
+        {
+         "line": 14,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 17,
+       "annotations": [
+        {
+         "line": 16,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "forall",
+      "ghost",
+      "index",
+      "len-cap",
+      "slice-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-nil-simple01.gobra",
+     "sha256": "d6bc1d74849caff6cf3ad99c0ac471cdbe9695fed84d96ca03bb084ca7c720cf",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 24,
+       "annotations": [
+        {
+         "line": 23,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "ghost",
+      "ghost-pointer",
+      "new",
+      "nil",
+      "pointer"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-pointer-receiver-fail01.gobra",
+     "sha256": "a4bb914cff50686898d648277b848ee1314514c16252fb4ab73d5ed029212b73",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 18,
+       "annotations": [
+        {
+         "line": 17,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 21,
+       "annotations": [
+        {
+         "line": 20,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 23,
+       "annotations": [
+        {
+         "line": 22,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 25,
+       "annotations": [
+        {
+         "line": 24,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 27,
+       "annotations": [
+        {
+         "line": 26,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 35,
+       "annotations": [
+        {
+         "line": 34,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 42,
+       "annotations": [
+        {
+         "line": 41,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 53,
+       "annotations": [
+        {
+         "line": 52,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 55,
+       "annotations": [
+        {
+         "line": 54,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 57,
+       "annotations": [
+        {
+         "line": 56,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 59,
+       "annotations": [
+        {
+         "line": 58,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 62,
+       "annotations": [
+        {
+         "line": 61,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 65,
+       "annotations": [
+        {
+         "line": 64,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 67,
+       "annotations": [
+        {
+         "line": 66,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 69,
+       "annotations": [
+        {
+         "line": 68,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 71,
+       "annotations": [
+        {
+         "line": 70,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 73,
+       "annotations": [
+        {
+         "line": 72,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 75,
+       "annotations": [
+        {
+         "line": 74,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 80,
+       "annotations": [
+        {
+         "line": 79,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 82,
+       "annotations": [
+        {
+         "line": 81,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 84,
+       "annotations": [
+        {
+         "line": 83,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 86,
+       "annotations": [
+        {
+         "line": 85,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 88,
+       "annotations": [
+        {
+         "line": 87,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 96,
+       "annotations": [
+        {
+         "line": 95,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 98,
+       "annotations": [
+        {
+         "line": 97,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 100,
+       "annotations": [
+        {
+         "line": 99,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 102,
+       "annotations": [
+        {
+         "line": 101,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 138,
+       "annotations": [
+        {
+         "line": 137,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 154,
+       "annotations": [
+        {
+         "line": 153,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "ghost-pointer",
+      "method",
+      "pointer",
+      "preserves",
+      "struct-type",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-pointer-receiver-simple01.gobra",
+     "sha256": "6ef024434ddb49bd4736eff386a9d9c63bd67a42ae05604a4eae14aee87e6d72",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 35,
+       "annotations": [
+        {
+         "line": 34,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 62,
+       "annotations": [
+        {
+         "line": 61,
+         "id": "postcondition_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "ghost-pointer",
+      "method",
+      "pointer",
+      "preserves",
+      "struct-type",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-read-fail01.gobra",
+     "sha256": "9fcc03bf4b98e0858f6fd2e177249cd7fe4c45b69971d5cdf5c1208bb9fcc30c",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "ghost",
+      "ghost-pointer",
+      "pointer"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-reference-fail01.gobra",
+     "sha256": "23c70c5e42d7bf678216b68995e0f6dedd1b2b7151aa7386b643454fee5fba03",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 12,
+       "annotations": [
+        {
+         "line": 11,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "address-of",
+      "ghost",
+      "pointer",
+      "shared-variable"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-reference-fail02.gobra",
+     "sha256": "cb9fa499ba1dba88eddf210823e07482d2572591ba5143d110e26038bb6122c1",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 16,
+       "annotations": [
+        {
+         "line": 15,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 18,
+       "annotations": [
+        {
+         "line": 17,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 27,
+       "annotations": [
+        {
+         "line": 26,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 29,
+       "annotations": [
+        {
+         "line": 28,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "pointer",
+      "shared-variable",
+      "struct-type"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-reference-simple01.gobra",
+     "sha256": "e870b1ec110fe90b4cec7256903caf196226ef88a89cfce25a454143bd4c9735",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 16,
+       "annotations": [
+        {
+         "line": 15,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 30,
+       "annotations": [
+        {
+         "line": 29,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "ghost",
+      "ghost-pointer",
+      "pointer",
+      "shared-variable",
+      "struct-type"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-write-fail01.gobra",
+     "sha256": "d0fe6ec2d5fd44c172294058487b648ded1bd8aba84f37317c760102d5f45d7c",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 15,
+       "annotations": [
+        {
+         "line": 14,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "ghost",
+      "pointer",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-write-fail02.gobra",
+     "sha256": "427e796a774ee571b8712e79d899f8e47a5ab5f4a9b4a1b994f76b3033b07855",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 24,
+       "annotations": [
+        {
+         "line": 23,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 27,
+       "annotations": [
+        {
+         "line": 26,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 35,
+       "annotations": [
+        {
+         "line": 34,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "acc",
+      "ghost",
+      "pointer"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/ghost-write-simple01.gobra",
+     "sha256": "bd2ac6f2b90ccfd1d0fe4139d6f7118b3d438c9d22b9eb16c5830aac44266aaa",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 16,
+       "annotations": [
+        {
+         "line": 15,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "ghost",
+      "ghost-pointer",
+      "pointer",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/ghost_pointer/pointer-creation-fail01.gobra",
+     "sha256": "5ed113949161fc390c6e5a5de094fa4e66fa80bf90d40cfa93818b2df9b216e7",
+     "expected": "type-error",
+     "annotations": [
+      {
+       "target": 14,
+       "annotations": [
+        {
+         "line": 13,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 23,
+       "annotations": [
+        {
+         "line": 22,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 29,
+       "annotations": [
+        {
+         "line": 28,
+         "id": "type_error"
+        }
+       ]
+      },
+      {
+       "target": 36,
+       "annotations": [
+        {
+         "line": 35,
+         "id": "type_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "type-error",
+     "inventory_blockers": [
+      "ghost",
+      "ghost-pointer",
+      "new",
+      "pointer"
+     ],
+     "inventory_owner": "frontend"
+    },
+    {
+     "path": "features/ghost_pointer/pointer-creation-simple01.gobra",
+     "sha256": "c58cc9cd28282c2245cf5d883bfef3b0b1995c804048e0060eefe3e4b59d5e8b",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 15,
+       "annotations": [
+        {
+         "line": 14,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      },
+      {
+       "target": 23,
+       "annotations": [
+        {
+         "line": 22,
+         "id": "assert_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "ghost",
+      "ghost-pointer",
+      "new",
+      "pointer"
+     ],
+     "inventory_owner": "heap"
+    },
+    {
+     "path": "features/globals/scion/monotonicset/bounded.gobra",
+     "sha256": "dd69460543b9e0b6c3fb6717ac6b6b45ee44173cd532338242e37affc068804b",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "blank-identifier",
+      "collection-domain-range",
+      "collection-index",
+      "dictionary",
+      "early-return",
+      "elem",
+      "fold",
+      "forall",
+      "function-measure",
+      "ghost",
+      "ghost-pointer",
+      "integer-conversion",
+      "method",
+      "multiline-clause",
+      "new",
+      "old",
+      "opaque",
+      "permission-amount",
+      "pointer",
+      "predicate",
+      "preserves",
+      "pure",
+      "reveal",
+      "set",
+      "set-operation",
+      "sized-integer",
+      "struct-type",
+      "ternary",
+      "unfold",
+      "unfolding",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "features/atomicsAndInvariants/spinlock.gobra",
+     "sha256": "ab8149a685e4085b24806ea65543f4bc2b9cba239941151450da29dc98e362f5",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "atomic",
+      "blank-identifier",
+      "bodyless-function",
+      "critical-region",
+      "fold",
+      "ghost",
+      "ghost-pointer",
+      "method",
+      "multiline-clause",
+      "new",
+      "old",
+      "permission-amount",
+      "pointer",
+      "predicate",
+      "preserves",
+      "pure",
+      "sized-integer",
+      "struct-type",
+      "unfold",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "features/wands/ghost-list.gobra",
+     "sha256": "68e3086aec49ff631e7fdd38396486913e0c981ce399a1073770d0cd3e055737",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "collection-slice",
+      "fold",
+      "function-measure",
+      "ghost",
+      "ghost-pointer",
+      "magic-wand",
+      "method",
+      "multiplicity",
+      "nil",
+      "old",
+      "predicate",
+      "pure",
+      "recursion",
+      "sequence",
+      "sequence-concatenation",
+      "struct-type",
+      "ternary",
+      "unfold",
+      "unfolding"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "examples/evaluation/parallel_sum.gobra",
+     "sha256": "c0e1f426e78b5e087d16ce2e8d20122ac68d8fcbd841c2a9f324aca16382db98",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "assume",
+      "blank-identifier",
+      "early-return",
+      "fold",
+      "forall",
+      "ghost",
+      "ghost-pointer",
+      "go-statement",
+      "index",
+      "len-cap",
+      "make",
+      "method",
+      "nonlinear-arithmetic",
+      "old",
+      "permission-amount",
+      "pointer",
+      "predicate",
+      "pure",
+      "recursion",
+      "sequence",
+      "sequence-concatenation",
+      "shared-variable",
+      "slice-expression",
+      "slice-type",
+      "struct-type",
+      "sync-package",
+      "ternary",
+      "unfold",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "examples/evaluation/impl_errors/parallel_sum.gobra",
+     "sha256": "cd856ab7e6390ef3824e80aac0245d248c6767b80f0ef2bbd98c95fe038a5347",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 154,
+       "annotations": [
+        {
+         "line": 153,
+         "id": "fold_error:assertion_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "assume",
+      "blank-identifier",
+      "early-return",
+      "fold",
+      "forall",
+      "ghost",
+      "ghost-pointer",
+      "go-statement",
+      "index",
+      "len-cap",
+      "make",
+      "method",
+      "nonlinear-arithmetic",
+      "old",
+      "permission-amount",
+      "pointer",
+      "predicate",
+      "pure",
+      "recursion",
+      "sequence",
+      "sequence-concatenation",
+      "shared-variable",
+      "slice-expression",
+      "slice-type",
+      "struct-type",
+      "sync-package",
+      "ternary",
+      "unfold",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "examples/evaluation/spec_errors/parallel_sum.gobra",
+     "sha256": "0d54929d188d133c6d2a8be71c093d612458b4a4723b7c099c25eaba32f2e40e",
+     "expected": "verification-failure",
+     "annotations": [
+      {
+       "target": 157,
+       "annotations": [
+        {
+         "line": 156,
+         "id": "precondition_error:permission_error"
+        }
+       ]
+      }
+     ],
+     "inventory_expected": "verification-failure",
+     "inventory_blockers": [
+      "acc",
+      "address-of",
+      "assume",
+      "blank-identifier",
+      "early-return",
+      "fold",
+      "forall",
+      "ghost",
+      "ghost-pointer",
+      "go-statement",
+      "index",
+      "len-cap",
+      "make",
+      "method",
+      "nonlinear-arithmetic",
+      "old",
+      "permission-amount",
+      "pointer",
+      "predicate",
+      "pure",
+      "recursion",
+      "sequence",
+      "sequence-concatenation",
+      "shared-variable",
+      "slice-expression",
+      "slice-type",
+      "struct-type",
+      "sync-package",
+      "ternary",
+      "unfold",
+      "unnamed-parameter-or-result"
+     ],
+     "inventory_owner": "abstraction"
+    }
+   ]
+  },
+  {
+   "slice": "embedded interfaces",
+   "files": [
+    {
+     "path": "issues/001053-1.gobra",
+     "sha256": "0db806dee0cc27ae51752a0cad8cf1fa54daef4311eb3af39f2ebb3431c6276c",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "import-path-form",
+      "interface",
+      "named-type",
+      "nil",
+      "predicate",
+      "struct-type"
+     ],
+     "inventory_owner": "abstraction"
+    },
+    {
+     "path": "issues/001053/interfaces.gobra",
+     "sha256": "428a068c51aca632dbcf5173493f63b3f1a814ea7433265e8a9dc803629444bc",
+     "expected": "verified",
+     "annotations": [],
+     "inventory_expected": "verified",
+     "inventory_blockers": [
+      "interface",
+      "package-without-function",
+      "predicate"
+     ],
+     "inventory_owner": "abstraction"
+    }
+   ]
   }
  ]
 }

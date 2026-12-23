@@ -320,6 +320,51 @@ Read: `raw_coll_typing.go`, `raw_coll_lower.go`, the documents and new controls;
 
 **Part 3: CLEARED at `515190c`.**
 
+### Part 4: types `9aaacab..2c23f7b`, ghost pointers
+
+Read: the changes to `raw_ty_type.go`, `raw_ty_expr.go`, `raw_ty_struct.go`, the documents and `raw_ty_ghostpointer_test.go`; and what they rest on in the walk, the ghost separation, the range rule and the heap handlers.
+
+- **T57 and T58: closed.** `x[i]` takes both kinds of pointer to an array, `x[i:j]`, `len` and `cap` the actual one only (`ExprTyping.scala:380`, `:447`, `:591`, `:601`).
+- **Which kind of pointer: agrees.** `new(T)` goes by the context (`:863`): a ghost function, a ghost statement, a contract. `&x` goes by the location and not by the context (`:834-836`, `GhostTyping.scala:130-165`): a ghost variable, parameter, result or field, or what is behind a ghost pointer.
+  So `&p.f` with `p *T` stays actual in ghost code. `&T{..}` is ghost in ghost code, and in actual code if an element is ghost, as `ghost-field-ghost-type-simple01.gobra:16` has it. The two kinds are never assignable to each other, `nil` is to both.
+- **Method sets: agree with `MemberResolution.scala:264-292`.** `gpointer[T]` has the methods of `gpointer[T]` and `T`; `T` and `*T` do not have those of `gpointer[T]`; those are not promoted.
+- **The Select hook changes nothing without a ghost pointer:** it answers only if the value or the receiver of the method is one.
+- No handler of the heap reads or writes through a ghost pointer; each refuses the kind.
+
+**The 24 pinned files** are upstream's, byte for byte.
+
+| Files | Result, by hand |
+|---|---|
+| `ghost-array-fail01`, `ghost-fields-fail01`, `ghost-read-fail01`, `ghost-reference-fail01`, `ghost-reference-fail02`, `ghost-write-fail01`, `ghost-write-fail02`, `pointer-creation-fail01` | errors on the annotated lines and on no other |
+| `ghost-array-simple01`, `ghost-nil-simple01`, `ghost-reference-simple01`, `ghost-write-simple01`, `pointer-creation-simple01` | no type error, as annotated |
+| the other 11 | refused, for the reasons in TRACES.md |
+
+No upstream file outside these 24 names `gpointer`, and no other one makes a pointer in the body of a ghost function (text search).
+
+- **T67. Low, a test and not the typing.** `raw_ty_ghostpointer_test.go` fails for a refused file that is not in `refusable`. The five `simple01` files of the second row and `own/ghostpointers.gobra` are refused by the lowering until the heap lane's `gpointer` is
+  there, as TRACES.md says itself. The tests will fail if they run before that.
+
+**Part 4: CLEARED at `2c23f7b`.**
+
+### Part 5: types `2c23f7b..f722503`, T63
+
+Read: the change to `raw_ty_struct.go`, the documents and `raw_ty_embedded_test.go`.
+
+**T63: closed.** A member from an embedded interface, and a predicate from an embedded type, is refused and no longer reported.
+
+- **No correct file found that still gets "got unknown identifier"** from an embedded interface or predicate. A model of upstream's lookup and of `tySelect`, over 60000 random shapes with methods, predicates, fields and interfaces, never gave two different answers: native agrees or refuses.
+- **`s.missing` keeps its error.** `tyFromInside` asks for the name. Only an interface that embeds itself says yes to every name, and it has its own error.
+- **Depth.** A method of the type itself wins and is not refused. A nearer field is refused: upstream takes the method at any depth, Go the field. A nearer or equally near promoted method is refused. An interface in an interface is seen (`all()`), also through an embedded pointer to a
+  struct, `*S`, `gpointer[S]` and `type P *S`. A pointer to an interface gives nothing, as `MemberResolution.scala:254`. Imported interfaces are refused before this, at the import.
+- **Asking before the core changes nothing without an embedded interface or an embedded predicate:** `tyFromInside` is then false, and the hook does what it did at `2c23f7b`. The model has no difference there either.
+
+- **T68. (a) Low, older than this change.** The members of an embedded ADT: `type S struct{ Tree }`, `s.isLeaf`. Upstream promotes them (`adtMemberSet`, `MemberResolution.scala:103-107`), and as far as I can follow it accepts the embedding. Native reports an unknown name. Refuse it in the same place.
+- **T69. Low, coverage only.** `S{A}`, `A{I}` and a method `M` of `A` itself, with `M` in `I`: `s.M()` is `A.M` in Go, upstream and the core, but is refused, since `tyFromInside` looks past `A`. A wrapper that overrides a method is written like this. Stop below a type that has the method itself.
+
+No upstream file is affected by either. `issues/001053-1.gobra` stays undecided for its import.
+
+**Part 5: CLEARED at `f722503`.**
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the

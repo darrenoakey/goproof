@@ -1,0 +1,86 @@
+package ghostpointers
+
+// Every function here is well typed in Gobra. None may get a type error.
+
+type Foo struct {
+	field int
+	cells [4]int
+}
+
+type A struct{ a int }
+
+type B struct{ b int }
+
+// A method with a ghost pointer as receiver is not promoted, so this is no duplicate.
+type Two struct {
+	A
+	B
+}
+
+ghost
+decreases
+func (r gpointer[A]) same() {
+}
+
+ghost
+decreases
+func (r gpointer[B]) same() {
+}
+
+ghost
+decreases
+requires acc(p)
+func index(p gpointer[[4]int], i int) (x int) {
+	x = p[0]
+	x = (*p)[3]
+}
+
+ghost
+decreases
+requires acc(p) && 0 <= i && i < 4
+func store(p gpointer[[4]int], i int) {
+	p[i] = 1
+	(*p)[2] = 2
+}
+
+ghost
+decreases
+func made() (x gpointer[int]) {
+	x = new(int)
+	*x = 3
+	x = nil
+}
+
+ghost
+decreases
+func address() (x gpointer[Foo], y gpointer[int]) {
+	z@ := Foo{field: 1}
+	x = &z
+	y = &z.field
+	x = &Foo{field: 2}
+}
+
+decreases
+requires acc(p) && acc(g)
+func inActualCode(p *Foo, ghost g gpointer[Foo]) {
+	ghost var q *int = &p.field
+	ghost var r gpointer[int] = &g.field
+	ghost g.field = 1
+	ghost g.cells[1] = 1
+	ghost g = nil
+	p.field = 2
+}
+
+ghost
+decreases
+requires acc(r)
+func (r gpointer[Foo]) set() {
+	r.field = 1
+}
+
+ghost
+decreases
+requires acc(g)
+func calls(g gpointer[Foo]) {
+	g.set()
+}

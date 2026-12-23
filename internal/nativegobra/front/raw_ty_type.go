@@ -26,6 +26,7 @@ func init() {
 			"type:slice":    tySliceType,
 			"type:variadic": tyVariadicType,
 			"type:pointer":  tyPointerType,
+			"type:gpointer": tyGhostPointerType,
 			"type:map":      tyMapType,
 			"type:func":     tyFuncType,
 		},
@@ -100,6 +101,21 @@ func tyPointerType(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	} else {
 		return &feType{Kind: "pointer", Elem: elem}
 	}
+}
+
+// tyGhostPointerType is gpointer[T], also as the receiver of a method.
+// GhostTypeTyping.scala:27, 51, 54. Where it may stand is the ghost separation's.
+func tyGhostPointerType(c *feCheck, sc *feScope, e ast.Expr) *feType {
+	x := feUnparen(e).(*feForm)
+	if len(x.Args) != 1 {
+		c.refuse(x.Pos(), "gpointer with %d types", len(x.Args))
+		return feUnknown
+	}
+	elem := tyChild(c, x.Args[0])
+	if elem == feUnknown {
+		return feUnknown
+	}
+	return &feType{Kind: "gpointer", Elem: elem}
 }
 
 // tyMapType is map[K]V. K must be comparable and not a ghost struct with

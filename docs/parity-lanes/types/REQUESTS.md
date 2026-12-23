@@ -279,3 +279,43 @@ or make the query Partial when `r.valid` has one that mentions a constant that `
 `heapPointerEq` and `heapPointerNe`: if it is true and neither term is `HeapNilRef(b).t`, stop the
 run. With one side nil the comparison of the references is exact. The operand's type can be
 that of either side, except that of a literal `nil`.
+
+## 16. Abstraction: a method with a ghost pointer as receiver is not one of `T`
+
+`absMemberOf` (`raw_abs_interface.go`) takes every receiver that is not `*T` for `T`. Upstream has a
+method of `gpointer[T]` in the set of neither `T` nor `*T` (`MemberResolution.scala:264-281`). Hunk, after
+`case len(path) != 0`:
+
+```go
+	case tyGhostReceiver(n):
+		return nil
+```
+
+Until then `tyResolve` refuses a file in which a type that is used as an interface has such a
+method under a name that the interface asks for. The refusal can go with the hunk.
+
+## 17. Heap: ghost pointers are typed now
+
+`gpointer[T]` is `feType{Kind: "gpointer", Elem: T}`. `new(T)` in ghost code, `&` of a ghost location
+and `&T{..}` in ghost code have it; the value of the last three is your `heapPointer`, as before.
+Everything that reads or writes through one is refused by heap or has no key:
+`fresh gpointer`, `zero gpointer`, `sel:gpointer`, `index:gpointer`, `bin:==:gpointer`, `bin:!=:gpointer`, their
+`assign:` keys, `heapLocOf` and `heapBase`. In Gobra's encoding both kinds of pointer are the same
+reference (the ghost separation has kept them apart), so the handlers of `pointer` fit.
+`tySizeZero` applies to both.
+
+## 18. Abstraction: a promoted method next to one of an embedded interface
+
+`absMemberOf` asks `absEmbeds` only if `c.method` finds nothing. In `struct{ B; I }`, where `B` embeds a
+type with a method `M` and `I` has `M` itself, `c.method` gives the deeper one and upstream takes that
+of `I`. Hunk, before `case len(path) != 0`:
+
+```go
+	case len(path) != 0 && tyFromInside(c, t, name):
+		feOutside("a promoted method %s next to one of an embedded interface", name)
+```
+
+Until then `tyResolve` refuses such a file if the type is used as an interface with that member.
+
+To resolve these members instead of refusing them, a selection needs the entity, the path of embedded
+fields and a lowering that goes through it; `tyChains` gives the path.

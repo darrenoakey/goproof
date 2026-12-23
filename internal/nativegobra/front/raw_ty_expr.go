@@ -13,9 +13,7 @@ import (
 // decides by the kind of its first operand, so no stem:kind key of the same
 // stem is registered here. The collections lane's stem:kind keys (call:len:seq,
 // index:seq, slice:seq, ...) are looked up first and take a collection operand;
-// this lane's generic handler never sees one. If it does, it refuses. The one
-// exception is un:*:gpointer, a different handler that refuses a ghost pointer,
-// which is the heap lane's. Not compiled.
+// this lane's generic handler never sees one. If it does, it refuses. Not compiled.
 
 func init() {
 	feAddTyping("types", feTyping{
@@ -38,9 +36,8 @@ func init() {
 			"lit:gomap":  tyMapLit,
 			"lit:struct": tyStructLit,
 			// *p and &x. ExprTyping.scala:47-55, 105-112; 476, 834-836.
-			"un:*":          tyDeref,
-			"un:*:gpointer": tyDeref, // refused below: a ghost pointer is the heap lane's
-			"un:&":          tyAddress,
+			"un:*": tyDeref,
+			"un:&": tyAddress,
 			// A conversion T(x) comes as call:conversion and call:conversion:KIND.
 			// ExprTyping.scala:263-271, type 774; Convertibility.scala.
 			"call:conversion": tyConversion,
@@ -95,6 +92,16 @@ func tyArrayLen(t *feType) *big.Int {
 	return nil
 }
 
+// tyIndexLen is tyArrayLen for x[i], which also takes a ghost pointer to an array:
+// PointerT(ArrayT) (ExprTyping.scala:380), where a slice, len and cap name
+// ActualPointerT (:447, 591, 601; review T58).
+func tyIndexLen(t *feType) *big.Int {
+	if u := tySingle(t); u != nil && u.Kind == "gpointer" && u.Elem.Kind == "array" {
+		return u.Elem.Len
+	}
+	return tyArrayLen(t)
+}
+
 // tyWrapped reports whether t is the element of a map, or another value that could be
 // two, of a type without a name. underlyingType takes only a named type out of its
 // Single (UnderlyingType.scala:28), so the rules of len, cap and x[i:j], which do not
@@ -132,8 +139,8 @@ func tyIndex(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		return feInvalid
 	}
 	switch {
-	case u.Kind == "array", tyArrayLen(base) != nil:
-		l := tyArrayLen(base)
+	case tyIndexLen(base) != nil:
+		l := tyIndexLen(base)
 		if v := feConstInt(c, sc, x.Index); v != nil && (v.Sign() < 0 || v.Cmp(l) >= 0) {
 			c.report(x.Index.Pos(), "index %s is out of bounds", x.Index)
 			return feInvalid
@@ -405,14 +412,10 @@ func tyNew(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if t == feUnknown {
 		return feUnknown
 	}
-	// ExprTyping.scala:863: new in ghost code gives a ghost pointer,
-	// gpointer[T], not an actual one. The frontend records whether a node is in
-	// ghost code (c.within), and no lane registers type:gpointer yet, so the
-	// ghost form is refused: pointer-creation-fail01.gobra:14 is an error
-	// upstream that a plain pointer would accept (review T6).
+	// ExprTyping.scala:863: new in ghost code gives a ghost pointer. The checker
+	// records for each node whether it is in ghost code.
 	if c.within[x] {
-		c.refuse(x.Pos(), "new in ghost code, which gives a ghost pointer")
-		return feUnknown
+		return &feType{Kind: "gpointer", Elem: t}
 	}
 	return &feType{Kind: "pointer", Elem: t}
 }
@@ -492,9 +495,6 @@ func tyDeref(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	if one := feSingle(t); one == nil {
 		c.report(x.Pos(), "expected pointer type but got %s", t)
 		return feInvalid
-	} else if one.Kind == "gpointer" {
-		c.refuse(x.Pos(), "a ghost pointer")
-		return feUnknown
 	} else if !feIsPointer(one) {
 		c.report(x.Pos(), "expected pointer type but got %s", t)
 		return feInvalid
@@ -525,11 +525,8 @@ func tyAddress(c *feCheck, sc *feScope, e ast.Expr) *feType {
 	// separation answers (feSeparation.location: a ghost name, a ghost field,
 	// behind a ghost pointer or a ghost slice). Its queries read only what
 	// typing has recorded, so it can be asked here, before the pass runs.
-	// gpointer is no lane's type, so a ghost location is refused (review T6,
-	// corrected by T38): undecided, never an actual pointer to a ghost one.
 	if (&feSeparation{c, map[ast.Node]bool{}, map[*ast.IfStmt]bool{}}).location(x.X) {
-		c.refuse(x.Pos(), "& of a ghost location, which gives a ghost pointer")
-		return feUnknown
+		return &feType{Kind: "gpointer", Elem: t}
 	}
 	return &feType{Kind: "pointer", Elem: t}
 }
@@ -626,7 +623,7 @@ func tyGoKind(kind string) bool {
 	switch kind {
 	case "bool", "string", "perm", "assertion", "nil", "type", "int", "int8", "int16", "int32", "int64", "rune",
 		"uint", "uint8", "byte", "uint16", "uint32", "uint64", "uintptr", "untypedint",
-		"float32", "float64", "untypedfloat", "array", "slice", "ghostslice", "variadic", "pointer", "chan",
+		"float32", "float64", "untypedfloat", "array", "slice", "ghostslice", "variadic", "pointer", "gpointer", "chan",
 		"gomap", "struct", "named", "func", "tuple", "pred", "single":
 		return true
 	}
