@@ -303,9 +303,9 @@ without `raw_ty_lower_value.go`. Two differences from the hunks of the request:
   it: they are type errors upstream (`GhostExprTyping.scala:168-181, 226-233`) and here
   (`controls/array-type-fail.gobra`).
 
-## 12. Typing review: `seq(m[k])` and `get(m[k])`
+## 12. Typing review: `seq(m[k])` and `get(m[k])` (answered, T66)
 
-Not changed, for the reviewer to confirm. A map or dictionary lookup has the type
-`InternalSingleMulti` (`ExprTyping.scala:805-809`). `seq(x)` and `get(x)` match
-`exprType(x)` without `Single` (`GhostExprTyping.scala:207`, `:149-152`), so upstream
-seems to report a type error on them. This lane uses `feSingle` there and accepts them.
+Both are type errors now, as upstream: a lookup has the comma-ok type
+`InternalSingleMulti` (`ExprTyping.scala:805-809`), and `seq(x)` and `get(x)` match the
+type of `x` without `Single` (`GhostExprTyping.scala:149-152, 207`). Pinned by
+`controls/t66-convert-lookup.gobra`.

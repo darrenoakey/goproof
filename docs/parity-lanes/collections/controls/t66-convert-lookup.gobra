@@ -1,0 +1,38 @@
+package pkg
+
+// Review T66, not an upstream file. seq(x) and get(x) match the type of x itself
+// (GhostExprTyping.scala:149-152, 207-212), and a lookup has the comma-ok type of
+// ExprTyping.scala:805-809. set(x), mset(x) and x elem m look at the underlying
+// type, which is the same comma-ok type for a value type without a name.
+
+ghost
+requires 0 elem domain(d) && 0 elem domain(o)
+func throughAName(d dict[int]seq[int], o dict[int]option[int]) {
+  xs := d[0]
+  assert seq(xs) == xs
+  some1 := o[0]
+  assert some1 != none[int] ==> get(some1) == get(some1)
+}
+
+ghost
+func toSeq(d dict[int]seq[int]) {
+  //:: ExpectedOutput(type_error)
+  xs := seq(d[0])
+}
+
+ghost
+func option1(o dict[int]option[int]) {
+  //:: ExpectedOutput(type_error)
+  x := get(o[0])
+}
+
+func slice(m map[int][]int) {
+  //:: ExpectedOutput(type_error)
+  ghost xs := seq(m[0])
+}
+
+ghost
+func toSet(d dict[int]seq[int]) {
+  //:: ExpectedOutput(type_error)
+  xs := set(d[0])
+}

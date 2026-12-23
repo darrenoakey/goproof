@@ -713,9 +713,15 @@ func collConversion(kind string) func(c *feCheck, sc *feScope, e ast.Expr) *feTy
 		}
 		// GhostExprTyping.scala:207-212, 217-224 match exprType(op) itself,
 		// with no underlyingType (unlike ++ two lines above): a NAMED
-		// sequence, option or array type is not accepted (review T27b).
+		// sequence, option or array type is not accepted (review T27b), and
+		// neither is the comma-ok type of a lookup such as m[k], for which
+		// there is no case (review T66).
 		u := feSingle(arg)
 		at := u
+		if kind == collSeq && arg.Kind == "single" {
+			c.report(f.Args[0].Pos(), "expected an array, slice, sequence, or option type, but got %s", arg)
+			return feInvalid
+		}
 		// set, mset and dict look through a named ghost type
 		// (GhostExprTyping.scala:226,230,242 use underlyingType; review
 		// T44); only seq matches the type itself (:207-224).
@@ -798,10 +804,11 @@ func collGet(c *feCheck, sc *feScope, e ast.Expr) *feType {
 		return feInvalid
 	}
 	// ghostExprType POptionGet matches exprType(e) itself: a named option
-	// type is "expected an option type" (review T27b).
-	if o := feSingle(arg); o == nil || o.Kind != collOption {
+	// type is "expected an option type" (review T27b), and so is the comma-ok
+	// type of a lookup (review T66).
+	if arg.Kind != collOption {
 		c.report(f.Args[0].Pos(), "expected an option type, but got %s", arg)
 		return feInvalid
 	}
-	return feSingle(arg).Elem
+	return arg.Elem
 }

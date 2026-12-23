@@ -1,0 +1,11 @@
+package pkg
+
+// Lane collections, not an upstream file. The memory is not the old one.
+
+requires acc(p)
+ensures acc(p)
+//:: ExpectedOutput(postcondition_error:assertion_error)
+ensures seq[int]{*p} == old(seq[int]{*p})
+func increment(p *int) {
+  *p = *p + 1
+}

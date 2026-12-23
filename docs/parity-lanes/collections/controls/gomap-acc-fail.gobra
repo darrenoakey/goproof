@@ -1,0 +1,48 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one error.
+
+requires acc(m)
+ensures acc(m)
+func anything(m map[int]int)
+
+requires acc(m, 1/2)
+func halfWrite(m map[int]int) {
+  //:: ExpectedOutput(assignment_error:permission_error)
+  m[0] = 1
+}
+
+// A call that gets all of the permission may write.
+func call() {
+  m := map[int]int{1: 2}
+  anything(m)
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert m[1] == 2
+}
+
+// A loop forgets what its invariant does not say.
+func loopForgets(n int) {
+  m := map[int]int{1: 2}
+  invariant acc(m)
+  for i := 0; i < n; i++ {
+    m[1] = 3
+  }
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert m[1] == 2
+}
+
+// The body has only what the invariant gives.
+func loopWithout(n int) {
+  m := map[int]int{1: 2}
+  for i := 0; i < n; i++ {
+    //:: ExpectedOutput(assignment_error:permission_error)
+    m[1] = 3
+  }
+}
+
+func gone() {
+  m := map[int]int{1: 2}
+  exhale acc(m)
+  //:: ExpectedOutput(assert_error:permission_error)
+  assert len(m) == 1
+}

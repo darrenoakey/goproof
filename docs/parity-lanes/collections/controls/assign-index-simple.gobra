@@ -1,0 +1,43 @@
+package pkg
+
+// Lane collections, not an upstream file. e[i] = v is e = e[i = v] for a sequence
+// and for a dictionary (SequenceEncoding.scala:58-62, MathematicalMapEncoding.scala:41).
+
+requires len(xs) == 3
+func others(ghost xs seq[int]) {
+  ghost ys := xs
+  ghost xs[1] = 7
+  assert xs[1] == 7 && xs[0] == ys[0] && xs[2] == ys[2]
+  assert len(xs) == 3
+}
+
+requires len(xs) == 1 && xs[0] == 5
+func compound(ghost xs seq[int]) {
+  ghost xs[0] += 2
+  assert xs[0] == 7
+  ghost xs[0] -= 3
+  assert xs[0] == 4
+  ghost xs[0]++
+  assert xs[0] == 5
+}
+
+requires len(xss) == 2 && len(xss[0]) == 2
+func nested(ghost xss seq[seq[int]]) {
+  ghost ys := xss[1]
+  ghost xss[0][1] = 5
+  assert xss[0][1] == 5 && xss[1] == ys
+}
+
+// The value is read before the assignment.
+requires len(xs) == 2
+func swapped(ghost xs seq[int]) {
+  ghost ys := xs
+  ghost xs[0] = xs[1]
+  assert xs[0] == ys[1] && xs[1] == ys[1]
+}
+
+// A key need not be there: an update has no condition.
+func dictionary(ghost d dict[int]int) {
+  ghost d[1] = 2
+  assert d[1] == 2 && 1 elem domain(d)
+}

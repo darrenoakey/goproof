@@ -3618,7 +3618,8 @@
       "line": 9
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-arrays-array-literal-simple3",
@@ -3707,7 +3708,8 @@
     "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-slices-slice-to-seq-fail1",
@@ -3725,7 +3727,8 @@
       "line": 9
      }
     ]
-   }
+   },
+   "prove": true
   },
   {
    "id": "coll-convert-slices-slice-to-seq-fail2",
@@ -3943,6 +3946,710 @@
    "reference": {
     "upstream_path": "none: written for review/TYPING.md T25",
     "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-assign-index-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/assign-index-simple.gobra",
+   "sha256": "141c20c2effaf06d5561f8a5de9e894ddab42d1ba982f97572a04ef4610be952",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md assign:index:seq",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-assign-index-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/assign-index-fail.gobra",
+   "sha256": "176974595cb11b2be15cfc052e3de74032ece94bbc6aa0ce97f7e50192c3ce02",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md assign:index:seq",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:seq_index_exceeds_length_error",
+      "line": 8
+     },
+     {
+      "id": "assignment_error:seq_index_negative_error",
+      "line": 14
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 21
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 32
+     },
+     {
+      "id": "assignment_error:map_key_not_contained",
+      "line": 38
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-old-seq-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/old-seq-simple.gobra",
+   "sha256": "df710ea962775aa5f4524219f30a5444318ed8f9c409768149f63f0e16405308",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md form:old:seq",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-old-seq-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/old-seq-fail.gobra",
+   "sha256": "a5dd0e0890e74b4ee8214495095cc2cbe160e4c7d164dd765103fa6a1e728258",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for inventory/KEYS.md form:old:seq",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "postcondition_error:assertion_error",
+      "line": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-t66-convert-lookup",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/t66-convert-lookup.gobra",
+   "sha256": "3881c6cef5b01be47997359841131384b4c64bd1b3cba681de19ccc428fa55f0",
+   "reference": {
+    "upstream_path": "none: written for review/TYPING.md T66",
+    "evidence": "own-control",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 20
+     },
+     {
+      "kind": "type_error",
+      "line": 26
+     },
+     {
+      "kind": "type_error",
+      "line": 31
+     },
+     {
+      "kind": "type_error",
+      "line": 37
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-old-examples-evaluation-binary_search_tree",
+   "category": "collections/old",
+   "path": "collections/old/examples-evaluation-binary_search_tree.gobra",
+   "sha256": "ef4bc8c4a703d305fd1881ce9d30785dd87be0acd6c141f5ef1e80430d11fd63",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/examples/evaluation/binary_search_tree.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-old-examples-evaluation-impl_errors-binary_search_tree",
+   "category": "collections/old",
+   "path": "collections/old/examples-evaluation-impl_errors-binary_search_tree.gobra",
+   "sha256": "9954db64f5c231f21ea492b3b68b029fabc0b8ec817c1cdf89bfc0746b5f35ce",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/examples/evaluation/impl_errors/binary_search_tree.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "postcondition_error:assertion_error",
+      "line": 190
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-old-examples-evaluation-spec_errors-binary_search_tree",
+   "category": "collections/old",
+   "path": "collections/old/examples-evaluation-spec_errors-binary_search_tree.gobra",
+   "sha256": "6505a5e237de3c40289d44074ffdbce10e8f237c53e71df23155474f7570cb9a",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/examples/evaluation/spec_errors/binary_search_tree.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 306
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 329
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-old-closures-closures-calldesc4-map",
+   "category": "collections/old",
+   "path": "collections/old/closures-closures-calldesc4-map.gobra",
+   "sha256": "ba3f5a198c184a9673ddcbd9a7d37b8671473292d160f78d3d893d1e51558943",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/closures/closures-calldesc4-map.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-old-wands-list",
+   "category": "collections/old",
+   "path": "collections/old/wands-list.gobra",
+   "sha256": "7989acba2e1c7ffa8fb198e10c79261c1f7e39a944d7cebeaf86cdb1200d6d05",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/wands/list.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-old-wands-ghost-list",
+   "category": "collections/old",
+   "path": "collections/old/wands-ghost-list.gobra",
+   "sha256": "68e3086aec49ff631e7fdd38396486913e0c981ce399a1073770d0cd3e055737",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/wands/ghost-list.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-old-issues-000705",
+   "category": "collections/old",
+   "path": "collections/old/issues-000705.gobra",
+   "sha256": "2c7824601c75336c04a31d5b418e42cfcb772c7b1777565102efeebf4d563ef7",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000705.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-gomap-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/gomap-simple.gobra",
+   "sha256": "7de4f15fb6b53f86a7abec9dc8de0e8a415c75f2a1c2285aa50227c1858f45c7",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for heap lane keys moved to this lane, MapEncoding.scala",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-gomap-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/gomap-fail.gobra",
+   "sha256": "178e637fedc51cbcf069f1927b48a180b33fccaf53460b9e56a4d94162148e53",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for heap lane keys moved to this lane, MapEncoding.scala",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:permission_error",
+      "line": 9
+     },
+     {
+      "id": "assignment_error:permission_error",
+      "line": 16
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 24
+     },
+     {
+      "id": "make_precondition_error",
+      "line": 29
+     },
+     {
+      "id": "assert_error:repeated_map_key_reason",
+      "line": 34
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-control-gomap-acc-simple",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/gomap-acc-simple.gobra",
+   "sha256": "e0b6eebb09110f0f145732e52cbf7b0c712f4b31be16df8522d29e0f18644f2b",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for heap lane keys moved to this lane, MapEncoding.scala",
+    "evidence": "own-control",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-control-gomap-acc-fail",
+   "category": "collections/control",
+   "path": "../parity-lanes/collections/controls/gomap-acc-fail.gobra",
+   "sha256": "b415e6a05dc9f5dcfc8d43ed304ecd3a20da55c9db34df892b2874777952e778",
+   "prove": true,
+   "reference": {
+    "upstream_path": "none: written for heap lane keys moved to this lane, MapEncoding.scala",
+    "evidence": "own-control",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:permission_error",
+      "line": 12
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 20
+     },
+     {
+      "id": "assert_error:assertion_error",
+      "line": 31
+     },
+     {
+      "id": "assignment_error:permission_error",
+      "line": 39
+     },
+     {
+      "id": "assert_error:permission_error",
+      "line": 47
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-maps-maps-fail1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/maps-maps-fail1.gobra",
+   "sha256": "252e3c3ffa71094ae2daaaf343b2391739a1916edec6dd83463e79f87a5b9d81",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 9
+     },
+     {
+      "kind": "type_error",
+      "line": 15
+     },
+     {
+      "kind": "type_error",
+      "line": 17
+     },
+     {
+      "kind": "type_error",
+      "line": 25
+     },
+     {
+      "kind": "type_error",
+      "line": 31
+     },
+     {
+      "kind": "type_error",
+      "line": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-maps-maps-fail2",
+   "category": "collections/gomap",
+   "path": "collections/gomap/maps-maps-fail2.gobra",
+   "sha256": "fcc77a0cb94110c3b6cf062c8d4089d3b4c423e5202e27012e9ecdd9d91d0d4a",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assignment_error:permission_error",
+      "line": 9
+     },
+     {
+      "id": "assert_error:key_not_comparable_reason",
+      "line": 17
+     },
+     {
+      "id": "make_precondition_error",
+      "line": 24
+     },
+     {
+      "id": "contract_not_well_formed",
+      "line": 30
+     },
+     {
+      "id": "assert_error:repeated_map_key_reason",
+      "line": 41
+     },
+     {
+      "id": "assert_error:key_not_comparable_reason",
+      "line": 47
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-maps-maps-fail3",
+   "category": "collections/gomap",
+   "path": "collections/gomap/maps-maps-fail3.gobra",
+   "sha256": "d443e389d673034817faad75de918f7db9d693b91893853d6d14de6cb942080b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-fail3.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 17
+     },
+     {
+      "kind": "type_error",
+      "line": 22
+     },
+     {
+      "kind": "type_error",
+      "line": 27
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-maps-maps-simple1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/maps-maps-simple1.gobra",
+   "sha256": "c806d42a4810f301f0634d9a96566c1baae9ad91380e546c63ec2f74c7e3447a",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/maps-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-maps-math-maps-simple1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/maps-math-maps-simple1.gobra",
+   "sha256": "48aa5bf6c8f133f8b3be6fd06cb5dff0331b1a991ba57e9acef423d1f02d0101",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/maps/math-maps-simple1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-atomicsAndInvariants-atomics-range-loops",
+   "category": "collections/gomap",
+   "path": "collections/gomap/atomicsAndInvariants-atomics-range-loops.gobra",
+   "sha256": "7574a184b607df33311124fe7e745efacceaee6d6f039e6042642bb1fecffea8",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/atomicsAndInvariants/atomics-range-loops.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-ghost_field-ghost-field-map-fail01",
+   "category": "collections/gomap",
+   "path": "collections/gomap/ghost_field-ghost-field-map-fail01.gobra",
+   "sha256": "7c5e449b7c9adb32ab0c18b3cdc460b406e7c94f2057a834d89b7cc3f31b49ce",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/ghost_field/ghost-field-map-fail01.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 24
+     },
+     {
+      "kind": "type_error",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-let-let_fail2",
+   "category": "collections/gomap",
+   "path": "collections/gomap/let-let_fail2.gobra",
+   "sha256": "ebda0ae0cd78ac59fe18350904170fe12c4bf94e3351c83467275a5dd754d9c9",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/let/let_fail2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 10
+     },
+     {
+      "kind": "type_error",
+      "line": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-loops-range_maps-fail1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/loops-range_maps-fail1.gobra",
+   "sha256": "227cf6b2b9fc775b90b1de387b1f05bc88a9415717135b8c594c92d062aed65b",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/loops/range_maps-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-loops-range_maps1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/loops-range_maps1.gobra",
+   "sha256": "7e3f804ddc42ae6b3100a8aef06a2f3eb4923374acd3b6e16803d61f2c36a69d",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/loops/range_maps1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-make_and_new-make-fail1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/make_and_new-make-fail1.gobra",
+   "sha256": "66c76102be2f855a4fa64fd7cb9cd9bbc0f47574633cc6562ea9c3ad26dd0d19",
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/make_and_new/make-fail1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "type-error",
+    "diagnostics": [
+     {
+      "kind": "type_error",
+      "line": 12
+     },
+     {
+      "kind": "type_error",
+      "line": 17
+     },
+     {
+      "kind": "type_error",
+      "line": 19
+     },
+     {
+      "kind": "type_error",
+      "line": 23
+     },
+     {
+      "kind": "type_error",
+      "line": 25
+     },
+     {
+      "kind": "type_error",
+      "line": 29
+     },
+     {
+      "kind": "type_error",
+      "line": 37
+     },
+     {
+      "kind": "type_error",
+      "line": 41
+     },
+     {
+      "kind": "type_error",
+      "line": 45
+     },
+     {
+      "kind": "type_error",
+      "line": 54
+     },
+     {
+      "kind": "type_error",
+      "line": 56
+     },
+     {
+      "kind": "type_error",
+      "line": 60
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-make_and_new-make1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/make_and_new-make1.gobra",
+   "sha256": "91106bab175893eecd7adae3688f3c2c2ac645ac82eb5c49b02a14b5c33c5eec",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/features/make_and_new/make1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "make_precondition_error",
+      "line": 9
+     },
+     {
+      "id": "make_precondition_error",
+      "line": 16
+     },
+     {
+      "id": "assert_error",
+      "line": 26
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000228-1",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000228-1.gobra",
+   "sha256": "b1b9bdf76ef9f8bfe75e6a93ea451c4e947822d002acc525170ef12195041a90",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000228-1.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000228-2",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000228-2.gobra",
+   "sha256": "f6a1f8f6297a8a07762c2b4ea04c0fa4a68405469c31cc58a37cfc8865e5db4e",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000228-2.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000401",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000401.gobra",
+   "sha256": "2ad600f47c18b079ccda410c0c62a1f78674da3d896d96d3a13dd5de0c142729",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000401.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000659",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000659.gobra",
+   "sha256": "31154a7ecd7790f0ea5e2976b3b0901bd82ec807d7f8c35e6de3dd1df94a2781",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000659.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verification-failure",
+    "annotations": [
+     {
+      "id": "assert_error:assertion_error",
+      "line": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000808",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000808.gobra",
+   "sha256": "c01efff66ffdacbae8319f7f6b10368527ba1b2975460777c3bdce4590c0b437",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000808.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-issues-000893",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-000893.gobra",
+   "sha256": "f160aa628324b01defd38cd4b6e699da6d6d2e69f3fe45b39e6074718562e8bb",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/000893.gobra",
+    "evidence": "upstream-annotation",
+    "verdict": "verified",
+    "annotations": []
+   }
+  },
+  {
+   "id": "coll-gomap-issues-001081",
+   "category": "collections/gomap",
+   "path": "collections/gomap/issues-001081.gobra",
+   "sha256": "517f9d074b5fc3e99f453dd361bf7c747d94551b4106e0e5cfd0b5cf36235df1",
+   "prove": true,
+   "reference": {
+    "upstream_path": "src/test/resources/regressions/issues/001081.gobra",
+    "evidence": "upstream-annotation",
     "verdict": "verified",
     "annotations": []
    }

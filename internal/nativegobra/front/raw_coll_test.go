@@ -34,6 +34,7 @@ const (
 const (
 	collTypingOnly = "collections/typing-only"
 	collControl    = "collections/control"
+	collGoMap      = "collections/gomap"
 )
 
 type collDiagnostic struct {

@@ -1,0 +1,19 @@
+package pkg
+
+// Lane collections, not an upstream file. old of a sequence reads the memory as it
+// was at the function's entry.
+
+requires acc(p)
+ensures acc(p)
+ensures seq[int]{*p - 1} == old(seq[int]{*p})
+func increment(p *int) {
+  *p = *p + 1
+}
+
+requires acc(p)
+ensures acc(p)
+ensures len(old(seq[int]{*p}) ++ seq[int]{*p}) == 2
+ensures old(set[int]{*p}) == set[int]{0} ==> 0 elem old(mset[int]{*p})
+func kinds(p *int) {
+  *p = 3
+}

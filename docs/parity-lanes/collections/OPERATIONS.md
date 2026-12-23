@@ -197,7 +197,7 @@ different type.
 | `xs[i]` | `xs: seq[T]`, `i: IntT`, else `I index is not a proper index of B` | `SeqAt(xs, i)`, total | 20/13/15, all indexing | **yes**, see below |
 | `xs[i := v, j := w]` (`G:153`) | base a `seq[T]` or `dict[K]V`, else `expected a sequence or mathematical map, but got T`; each index `IntT`, else `expected an integer type but got T`; each value `assignableTo(T)`; clauses nest left to right (`D:4657-4663`) | nested update | | **yes**, per clause |
 | `xs[a:b]` | `a`, `b` optional `IntT`; no third component | with both: `take(drop(xs, a), b - a)` (`D:2886-2891`); with one: that operation | 4/6/0 | none (clamped) |
-| `xs[i] = v` (statement) | rewritten to `xs = xs[i := v]` (`SequenceEncoding.scala`, `assignment`) | | | as the update |
+| `xs[i] = v`, `d[k] = v` (statement) | rewritten to `xs = xs[i := v]` (`SequenceEncoding.scala:58-62`, `MathematicalMapEncoding.scala:41`); `raw_coll_assign.go` does the same | | | as the update |
 
 Index bounds: Viper checks `SeqIndex` and `SeqUpdate` itself; Gobra only
 back-translates (`reporting/DefaultErrorBackTranslator.scala:54-57`) into

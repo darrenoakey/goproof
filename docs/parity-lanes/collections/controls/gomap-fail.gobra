@@ -1,0 +1,41 @@
+package pkg
+
+// Lane collections, not an upstream file. Each function has one error.
+
+// Writing to a nil map needs a permission that nobody can have.
+func nilWrite() {
+  var m map[int]int
+  //:: ExpectedOutput(assignment_error:permission_error)
+  m[0] = 1
+}
+
+// dict(m) reads the cell also when m is nil (MapEncoding.scala:129-130).
+func nilDict() {
+  var m map[int]int
+  //:: ExpectedOutput(assignment_error:permission_error)
+  ghost d := dict(m)
+}
+
+func otherName() {
+  m := map[int]int{1: 2}
+  n := m
+  n[1] = 5
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert m[1] == 2
+}
+
+func negative(n int) {
+  //:: ExpectedOutput(make_precondition_error)
+  m := make(map[int]int, n)
+}
+
+func sameKey(i, j int) {
+  //:: ExpectedOutput(assert_error:repeated_map_key_reason)
+  m := map[int]int{i: 1, j: 2}
+}
+
+func absent() {
+  m := map[int]int{1: 2}
+  //:: ExpectedOutput(assert_error:assertion_error)
+  assert 2 elem m
+}
