@@ -7,7 +7,7 @@ import (
 
 // Hyper properties, the typing that Gobra has of low, lowContext and rel. The
 // encoding is not here: a file in a hyper mode that needs low guards is refused
-// by the lowering (raw_hyper_lower.go). Config.scala:73, 120-141 and
+// by the typing itself (hyperRefusal, below). Config.scala:73, 120-141 and
 // GhostExprTyping.scala:131-135, 313-314:
 //
 //	case PLow(e) => isExpr(e).out                 -- typed, BooleanT (:313)
