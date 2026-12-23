@@ -39,6 +39,11 @@ ghost type Forest adt {
 	}
 }
 
+// The way back is behind a pointer, or in a ghost field.
+ghost type Chain seq[struct{ next *Chain }]
+
+ghost type Marked seq[struct{ ghost next Marked }]
+
 type First struct {
 	s Second
 }

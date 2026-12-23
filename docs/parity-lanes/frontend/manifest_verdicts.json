@@ -73,6 +73,11 @@
    "file": "issues/000362.gobra",
    "sha256": "c45697ec24161283c544b70348dfac3516e112fdc1f51f5b7ecb46eb72e08ccc",
    "errors": []
+  },
+  {
+   "file": "issues/000655/pkg/f.gobra",
+   "sha256": "97ff191245baba5a4bf11d42ef82f97bdde951091023a1677b59a5aa45f7e7e5",
+   "errors": []
   }
  ]
 }

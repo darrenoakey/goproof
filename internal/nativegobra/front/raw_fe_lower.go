@@ -370,6 +370,10 @@ func (l feLowered) value(r *jumpRun, e ast.Expr, s jumpState) (any, bool) {
 		return nil, false // the executor looks variables up
 	}
 	if kind == "" {
+		// An integer in the place of a permission is none of these.
+		if x, ok := e.(*feForm); ok && (x.Op == "?:" || x.Op == "old") && feScalar(t) == "" && c.kindOf(t) != "assertion" {
+			return l.formValue(r, x, s, kind), true
+		}
 		return l.stop(r, e, fmt.Sprintf("a value of type %s", t), kind), true
 	}
 	if kind == "int" {
@@ -419,6 +423,15 @@ func (l feLowered) stop(r *jumpRun, e ast.Expr, what, kind string) any {
 
 func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) any {
 	either := func(c sliceBool, a, b any) any {
+		if kind == "" {
+			if r.err != nil {
+				return sliceFalse
+			}
+			if v := l.oneOf(r, c, a, b); v != nil {
+				return v
+			}
+			return l.stop(r, x, "a choice between these values", kind)
+		}
 		if p, ok := a.(sliceBool); ok {
 			q, ok := b.(sliceBool)
 			if !ok {
@@ -444,6 +457,9 @@ func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) an
 		}
 		return sliceImplies(a, r.bool(x.Args[1], s.knowing(a)))
 	case "?:":
+		if t := l.c.typeOf(x); !l.fits(x.Args[1], t) || !l.fits(x.Args[2], t) {
+			return l.stop(r, x, "a choice between two types", kind) // such as p and 1/2
+		}
 		c := r.bool(x.Args[0], s)
 		switch c.op {
 		case "true":
@@ -460,6 +476,12 @@ func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) an
 		case sliceBool:
 			b := r.bool(x.Args[1], s)
 			same = sliceAny(sliceAll(a, b), sliceAll(sliceNot(a), sliceNot(b)))
+		case heapSlice: // the same array, offset, length and capacity, not the elements
+			b, ok := r.value(x.Args[1], s).(heapSlice)
+			if !ok {
+				return l.stop(r, x, x.Op, kind)
+			}
+			same = termBool(r.logic().Eq(a.t, b.t))
 		default:
 			return l.stop(r, x, x.Op, kind)
 		}
@@ -495,6 +517,38 @@ func (l feLowered) formValue(r *jumpRun, x *feForm, s jumpState, kind string) an
 		return r.value(x.Args[0], before)
 	}
 	return l.stop(r, x, x.Op, kind)
+}
+
+// oneOf is a if c holds and b if not, for two values of one type that have terms, or nil.
+func (l feLowered) oneOf(r *jumpRun, c sliceBool, a, b any) any {
+	x, y := r.feTerm(a), r.feTerm(b)
+	if x == nil || y == nil || !x.Sort().Equal(y.Sort()) {
+		return nil
+	}
+	t := r.logic().Ite(r.boolTerm(c), x, y)
+	switch a := a.(type) {
+	case collValue:
+		if _, ok := b.(collValue); ok {
+			return collValue{t}
+		}
+	case thData:
+		if _, ok := b.(thData); ok {
+			return thData{t}
+		}
+	case heapPointer:
+		if _, ok := b.(heapPointer); ok {
+			return heapPointer{ref: HeapRef{t: t}}
+		}
+	case absItf:
+		if _, ok := b.(absItf); ok {
+			return absItf{t}
+		}
+	case heapSlice:
+		if b, ok := b.(heapSlice); ok && a.elem.Equal(b.elem) {
+			return heapSliceOf(r, t, a.elem)
+		}
+	}
+	return nil
 }
 
 // feSameLinear reports whether two conditions are the same linear condition. With a
@@ -809,6 +863,10 @@ func (l feLowered) exhale(r *jumpRun, e ast.Expr, read, s jumpState, reason stri
 func (l feLowered) statement(r *jumpRun, st ast.Stmt, s jumpState, loops []jumpTarget, next func(jumpState)) bool {
 	if f := feLowerings.Stmts[feStmtKey(st)]; f != nil {
 		f(r, st, s, next)
+		return true
+	}
+	if plain := l.withoutOperator(st); plain != st {
+		r.statement(plain, "", s, loops, next)
 		return true
 	}
 	if l.sharedStatement(r, st, s, next) || l.callStatement(r, st, s, next) || l.makeStatement(r, st, s, next) || l.severalStatement(r, st, s, next) || l.convertStatement(r, st, s, loops, next) {

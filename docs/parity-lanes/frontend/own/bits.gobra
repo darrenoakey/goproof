@@ -60,3 +60,18 @@ func count(x, n int) {
 	y <<= n
 	assert (x >> n) == (x >> n)
 }
+
+func complement() {
+	assert ^uint8(1) == 254 // wrong
+}
+
+func inAField() {
+	p := Mask{1}
+	p.bits |= 6
+	assert p.bits == (1 | 6)
+	p.bits <<= 2
+}
+
+type Mask struct {
+	bits uint8
+}

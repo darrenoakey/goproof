@@ -1,0 +1,48 @@
+package latenames
+
+// The constructors of an ADT and the functions of a domain have a table of their own, which
+// is looked up last (NameResolution.scala:295-318, 441-448). So another member of the package
+// may have the name of one, and a plain use means that member.
+
+ghost type Tree adt {
+	Leaf {}
+	Branch {
+		left, right Tree
+	}
+	Number {
+		value int
+	}
+	Limit {}
+	Holds {}
+}
+
+func Leaf() (r int) {
+	r = 1
+	return r
+}
+
+type Number int
+
+const Limit = 5
+
+pred Holds(x int) {
+	x > 0
+}
+
+func members() {
+	var n Number = 3
+	assert n < Limit
+	x := Leaf()
+}
+
+ghost
+decreases
+func constructor(ghost t Tree) {
+	ghost b := Branch{t, t}
+	assert b.left == t
+}
+
+func hidden(Branch int) (r int) {
+	r = Branch + 1
+	return r
+}

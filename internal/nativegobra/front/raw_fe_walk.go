@@ -222,7 +222,7 @@ func (c *feCheck) fieldOf(t *feType, name string) (feFieldType, bool) {
 	return feFieldType{}, false
 }
 
-// member finds a method of a named type or of a pointer to it.
+// member finds a method of a type or of a pointer to it, also a promoted one.
 func (c *feCheck) member(t *feType, name string) *feEntity {
 	n, _ := c.method(t, name)
 	return n
@@ -233,14 +233,22 @@ func (c *feCheck) method(t *feType, name string) (n *feEntity, path []string) {
 	if t = feSingle(t); feBad(t) {
 		return nil, nil
 	}
-	if feIsPointer(t) {
+	pointer := feIsPointer(t)
+	if pointer {
 		t = t.Elem
 	}
-	if t.Kind != "named" {
+	if feBad(t) {
 		return nil, nil
 	}
-	if n = c.methods[t.Decl][name]; n != nil {
-		return n, nil
+	if t.Kind == "named" { // a struct type without a name has promoted methods only
+		if n = c.methods[t.Decl][name]; n != nil {
+			return n, nil
+		}
+	}
+	if pointer && feIsPointer(feUnder(t)) {
+		// Promotion goes through one pointer (MemberResolution.scala:246), and the hooks
+		// would take off a second one: that of **S, or of *P with type P *S.
+		return nil, nil
 	}
 	feEach(func(h *feTyping) {
 		if n == nil && h.Member != nil {

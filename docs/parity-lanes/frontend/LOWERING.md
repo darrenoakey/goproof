@@ -194,7 +194,15 @@ promoted methods, and an argument of another form than the parameter (`nil` for 
 pointer, an integer for a permission). A call that is not pure inside an expression
 is refused until the flow lane's rewriting is merged.
 
-**Not lowered by the core:** shifts, bit operations, floats and strings.
+**Not lowered by the core:** floats and strings.
+
+**Forms of other kinds.** `c ? a : b` of a collection, an ADT, a pointer, an interface or a
+slice is `Ite` of the two terms (`oneOf`), each evaluated under its own condition. Both sides
+must have the type of the whole, or be `nil`: a permission beside `1/2` is refused, as the
+second would be read as an integer. `old(e)` of any type but an assertion is `e` with the
+stores of the entry. `===` of slices compares the headers. Of pointers it is still refused:
+for a type of size zero Gobra knows nothing (T54). A literal in the place of a permission is
+the heap lane's.
 
 ## Integers
 
@@ -238,7 +246,9 @@ hold for Gobra without `--overflow`; the change is the solver lane's.
 (`Desugar.scala:559-568`). In code `&`, `|`, `^`, `&^`, `<<`, `>>` and `^x` are functions
 without a body (`IntEncoding.scala:108-198`), also of literals: `assert 1 | 2 == 3` fails.
 `constInCode` therefore knows no value for an expression with one of them, and `feConstOf`
-goes by it. `constInt` stays what the type checker uses.
+goes by it. `constInt` stays what the type checker uses. `raw_fe_bits.go` has the functions;
+a shift asks that its count is not negative (`shift_precondition_error`). `x op= e` is
+`x = x op e` there for every operator but `+=` and `-=` of integers (`withoutOperator`).
 
 ## What stays with whom
 
