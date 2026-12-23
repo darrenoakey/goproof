@@ -212,10 +212,13 @@ func tyMapLit(c *feCheck, sc *feScope, e ast.Expr) *feType {
 // ok is false for a key that is not constant or of a type upstream does not
 // evaluate. Assignability.scala:331-345. A key that is a bare name is a
 // PIdentifierKey and not a PExpCompositeVal, and constVal (:332-335) leaves it out,
-// even if it names a constant (review T18).
+// even if it names a constant (review T18). true and false are names for this parser and
+// literals upstream, so they count (review T53).
 func tyConstKey(c *feCheck, sc *feScope, t *feType, key ast.Expr) (string, bool) {
-	if _, name := key.(*ast.Ident); name {
-		return "", false
+	if id, name := key.(*ast.Ident); name {
+		if _, literal := c.constBool(id); !literal || c.uses[id] != nil {
+			return "", false
+		}
 	}
 	switch u := feUnder(feSingle(t)); {
 	case feIsInt(u):

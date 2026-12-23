@@ -44,7 +44,7 @@ func heapRegister() {
 			// EqCmp of the two Ref terms (PointerEncoding.scala); a nil on either
 			// side is the nil reference. KEYS.md: 45 and 32 files.
 			"bin:==:pointer": heapPointerEq,
-			"bin:!=:pointer": heapPointerNe,
+			"bin:!=:pointer": heapPointerEq,
 			// NOT bin:==:nil. nil has a kind of its own, so `nil == x` is keyed
 			// by nil, and KEYS.md gives that key to heap by its default rule;
 			// but the corpus has exactly one `nil ==`, and it is `nil == m`
@@ -237,10 +237,50 @@ func heapExhaleClause(r *jumpRun, e ast.Expr, read, s jumpState, reason string, 
 	return s, r.err == nil
 }
 
+// heapPointerEq is p == q and p != q, for two pointers or a pointer and nil:
+// equality of the references (PointerEncoding.scala:44-47). For pointers to a
+// type of size zero Go leaves the answer open, and Gobra gives an unknown
+// value unless one of them is nil or both are one expression
+// (TypeEncoding.scala:198-213). There only the comparison with the literal
+// nil has a meaning here, which is exact; every other one is refused
+// (TYPING.md, T54). Slices need no such check: Gobra compares their terms and
+// never the pointers in them.
+func heapPointerEq(r *jumpRun, e ast.Expr, s jumpState) any {
+	x := e.(*ast.BinaryExpr)
+	if !heapIsNil(r, x.X) && !heapIsNil(r, x.Y) {
+		for _, side := range []ast.Expr{x.X, x.Y} {
+			t := feTypeOf(r, side)
+			if feBad(t) || feUnder(feSingle(t)).Kind != "pointer" {
+				heapRefuse(r, side.Pos(), "a comparison with %s, which is not known to be a pointer", feExprStem(side))
+				return sliceFalse
+			}
+			if tySizeZero(feUnder(feSingle(t)).Elem) {
+				heapRefuse(r, e.Pos(), "a comparison of pointers to a type of size zero, which Go leaves open")
+				return sliceFalse
+			}
+		}
+	}
+	eq := r.logic().Eq(heapPointerTerm(r, x.X, s), heapPointerTerm(r, x.Y, s))
+	if x.Op == token.NEQ {
+		eq = r.logic().Not(eq)
+	}
+	return termBool(eq)
+}
+
+// heapIsNil reports whether e is the literal nil, not a variable of that name.
+func heapIsNil(r *jumpRun, e ast.Expr) bool {
+	l, ok := r.lowering.(feLowered)
+	if !ok {
+		return false
+	}
+	_, is := feIsNil(l.c, e)
+	return is
+}
+
 // heapPointerTerm is the reference term of an operand of a pointer
 // comparison: a pointer value, or nil.
 func heapPointerTerm(r *jumpRun, e ast.Expr, s jumpState) *logic.Term {
-	if id, ok := feUnparen(e).(*ast.Ident); ok && id.Name == "nil" {
+	if heapIsNil(r, e) {
 		return HeapNilRef(r.logic()).t
 	}
 	if p, ok := r.value(e, s).(heapPointer); ok {
@@ -248,18 +288,6 @@ func heapPointerTerm(r *jumpRun, e ast.Expr, s jumpState) *logic.Term {
 	}
 	heapRefuse(r, e.Pos(), "%s is not a pointer", feExprStem(e))
 	return HeapNilRef(r.logic()).t
-}
-
-// heapPointerEq is p == q, for two pointer operands.
-func heapPointerEq(r *jumpRun, e ast.Expr, s jumpState) any {
-	x := e.(*ast.BinaryExpr)
-	return termBool(r.logic().Eq(heapPointerTerm(r, x.X, s), heapPointerTerm(r, x.Y, s)))
-}
-
-// heapPointerNe is p != q, for two pointer operands.
-func heapPointerNe(r *jumpRun, e ast.Expr, s jumpState) any {
-	x := e.(*ast.BinaryExpr)
-	return termBool(r.logic().Not(r.logic().Eq(heapPointerTerm(r, x.X, s), heapPointerTerm(r, x.Y, s))))
 }
 
 // heapNewStruct is &T{..}: a fresh struct in memory with every cell owned

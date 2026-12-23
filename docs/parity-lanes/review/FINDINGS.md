@@ -1445,6 +1445,49 @@ also of one that depends on a bound variable. Fix in `raw_th_quantifier.go` (`th
 close each fact that was added since the mark and names a bound constant over the same
 variables, and give that to `r.always`; or refuse the quantifier.
 
+## Review of the lowering of struct and array values, `lane/types` at `9aaacab`
+
+Read: `raw_ty_lower.go` (the same as at `616d3b3`) and `raw_ty_lower_value.go`, with their
+use by `raw_fe_lower.go`, `raw_jump_exec.go` and the heap lane. By reading only: nothing
+was compiled or run. The typing side belongs to the typing review.
+
+**CLEARED at `9aaacab`**, to be taken together with the heap lane's T54 commit
+(`46d2e1c`): `p == q` outside a struct is the heap's `bin:==:pointer`, and it is that commit
+that refuses it for a type of size zero.
+
+- *Copies.* No value is changed in place. `tyWith` clones the parts, `put` makes new
+  columns, `tyBuilt` clones the columns of an inner array. One zero value may stand in many
+  elements, which is harmless for the same reason.
+- *An update of a part.* The variable gets a new value and other variables keep theirs. A
+  loop that writes `x.f` or `a[i]` forgets all of `x` or `a` (`assignedVariable` follows
+  structs and arrays to the name), and `fresh` states the lengths of all arrays again.
+- *Order and number of parts.* `tyLeaves`, `tyFlat` and `tyBuilt` use one order. A literal
+  refuses an unknown field, one given twice, an index outside the array, and an element
+  after a key where Gobra and Go count differently.
+- *Equality.* As `structEqual`: `==` leaves ghost fields out unless the struct is a ghost
+  struct, and inside one everything counts; `===` looks at all. Elements of arrays are
+  compared by `===` upstream; where that differs from Go it is refused, as is a blank field.
+  An embedded field is a field like any other. T54 agrees with `isZeroSize`; `x == x` for
+  such pointers is true upstream and refused here.
+- *Bounds.* `0 <= i`, then `i < n`, each at the index, with the site of the statement or
+  clause. A bound is left out only if the same condition is a fact of the path.
+- *Integers.* Only `int` has a value here, which Gobra does not bound. A sized integer has
+  no zero, no arbitrary value and no leaf, so each type with one is refused.
+- *Length 0.* No columns or empty ones; every index fails the second bound; two such
+  arrays are equal.
+- *Memory.* A place that `c.shared` finds goes to the handler of `mem:sel` or `mem:index`,
+  and the run stops if there is none. The heap refuses to read a whole struct or array, so
+  no reference can pass for a struct value. A field behind an embedded pointer is refused.
+- *Terms.* `tyPacked` gives its facts to `r.always`. Under a quantifier they would be lost
+  (F40), which `6658018` now refuses.
+
+Two notes, neither blocking. `tyReplaced` does not hand on that the indices were in range,
+so the next statement asks again; that costs queries, not verdicts. That an index out of
+range in `a[i] = v` is `assignment_error:seq_index_...` rests on Silicon checking the bounds
+of `SeqUpdate`. Gobra does make a `SeqUpdate`, but Silicon's source is not here. Of the
+`array-index-fail` files, 5 to 8 have no such write, and the text of 1 to 4 is not in the
+tree, so that is not confirmed. A wrong id would be a lost verdict, not a false proof.
+
 ## Fixtures
 
 The 18 files under `reference/` in `lane/heap` and `lane/abstraction` are byte for

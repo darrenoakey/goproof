@@ -23,7 +23,7 @@ Line numbers of `F/raw_heap_*` are those of `39ba65b`, unless a commit is named.
 | P12 | low, the report | packages: an imported function whose contract alone was checked is reported as proved | open |
 | P13 | note, undecided only | front end: `v, ok := e` never reaches `severalStatement`, the rewriting refuses it first | open |
 | P14 | build of the tests | heap: `heapCell` is declared in `raw_heap_cells.go` and in the store test at `eeafdcc` | renamed in `4cd9885` |
-| P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | open |
+| P15 | wrong refutation, and **false proof** through `refute` | heap with quantifiers: facts given to `r.always` in the body are lost for the bound variable; in phase2 since `4cd9885` | closed by a refusal in `6658018`, read; the proper fix is open |
 | P16 | **proved where Gobra reports an error**, and a wrong refutation | heap: the capacity of an empty slice literal | open |
 
 ## 1. Heap, `39ba65b`, and its own changes up to `1bde824`
@@ -410,3 +410,20 @@ array as the capacity. With one element or more that is the length, since the ar
 - *`heapSettled`.* The facts of the store are assumed once, after all goals of an operation. No caller of `heapGain` or `heapTake` leaves it out, and a goal is never recorded with facts that rest on it.
 
 **BLOCKED at `a5a7c72` by P16.** P15 is not new here, but it should be fixed or refused in phase2.
+
+## 8. The stopgap for P15, `thLost`, native-parity-next `6658018`
+
+Read: `raw_th_quantifier.go`, `always`, `define`, `termInt` in `raw_jump_terms.go`, and every place that attaches a fact or closes a quantifier in the lanes' files (`raw_abs_*`, `raw_coll_*`, `raw_fe_*`, `raw_heap_*`, `raw_th_*`).
+
+- *Nested quantifiers.* A fact about the inner variable refuses the inner one, which stops the run. A fact about the outer variable, found while the inner body is evaluated, is not new to the inner one, stays in `r.valid`, and refuses the outer one.
+- *Duplicates.* `r.always` drops a fact only if the same term is there. A fact that names a constant made since the mark cannot have been there before it, and one that came after the mark is seen in its first copy.
+- *The Fresh hook.* `known` is taken before `thBound`, so its facts are seen. What it adds to the state goes into `typed`, as before.
+- *Triggers* are evaluated before the call, so their facts are seen too. That refuses some quantifiers without need, never the other way round.
+- *Intermediate names.* A fact may name `term#n` instead of the variable. That is also a constant made since the mark, so it is caught.
+- *`r.define` and `r.meaning`* do not pass through `r.valid`, and need not: `thExpand` replaces a new constant only if its definition is an equality or a choice between two, and refuses any other. So a function with `ensures`, a quotient, a wildcard and an `unfolding` (`held ==> ..`, `raw_abs_fold.go:464`) are refused. A constant that is not in the body
+  has nothing to lose.
+- *Other ways to close a term.* `thAxioms` has no bound constants; a quantifier in an axiom comes here. `sliceReadable` builds its own quantifier and drops the facts of the element, but they only say that elements differ, so leaving them out cannot make permission appear or disappear at the element itself.
+
+Every quantifier over references, slices or interface values whose body takes an address is undecided until the facts are closed.
+
+**CLEARED at `6658018`.**

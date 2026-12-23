@@ -205,7 +205,26 @@ func tyTwice(c *feCheck, t *feType, seen map[*feType]bool) (fields, methods *tyS
 			inner = feSingle(inner.Elem)
 		}
 		if inner != nil && inner.Kind == "named" {
-			own.init(slices.Collect(maps.Keys(c.methods[inner.Decl])))
+			// receiverSet: the methods and the predicates of the type
+			// (MemberResolution.scala:199-200, review T52).
+			own.init(slices.Concat(slices.Collect(maps.Keys(c.methods[inner.Decl])), slices.Collect(maps.Keys(absTypes(c).preds[inner.Decl]))))
+		}
+		// An interface has its own members and those it embeds, unless it is behind a
+		// pointer (:252-257). What it has twice stays so.
+		var itf *absInterface
+		if in := feUnder(feSingle(f.Type)); in != nil {
+			itf, _ = in.Itf.(*absInterface)
+		}
+		if itf != nil {
+			members, twice := itf.all()
+			in := tyNewSet()
+			for name, m := range members {
+				in.rank[name] = m.rank
+			}
+			for _, name := range twice {
+				in.dups[name] = true
+			}
+			own.union(in, 0)
 		}
 		own.union(pm, 0)
 		methods.union(own, 1)

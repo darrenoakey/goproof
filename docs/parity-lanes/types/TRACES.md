@@ -163,3 +163,63 @@ recursion as `pastPromotions`; checked by a mirror on seven shapes.
 | `map[string]int{x: 1, "": 2}` | `x` is no constant and is not remembered | none |
 | `map[int]int{A: 1, B: 2}`, `A` and `B` equal constants | a bare name is a `PIdentifierKey`, which `constVal` leaves out (`Assignability.scala:332-335`) | none |
 | `acc(s)`, `s` a ghost slice | a `GhostSliceT` is no `SliceT` (`Type.scala:164`): at the `acc` | the `acc` |
+
+## Lowering of struct and array values (part 2)
+
+Read from the final code, not run. Pinned in `PINS.json`, slice "struct and array values".
+
+| File | Path through the code | Expected |
+|---|---|---|
+| `array-index-fail7:9` | `index:array`, no operand in memory. `i` against 4: `0 <= i` follows from `4 < i`; `i < 4` fails: `assignment_error:seq_index_exceeds_length_error` | agrees |
+| `array-index-fail5:9` | zero of `[12]int` is a literal of zeros; element 4 is 0; `0 != 0` is false | agrees |
+| `array-index-fail6:8` | the literal's element 1 is `false`, asserted | agrees |
+| `array-length-fail1`, `fail2`, `array-capacity-fail1`, `fail2` | the length of the type, 12 == 21 and 21 == 12, both false | agrees |
+| `array-literal-fail6:8` | `cap` is 2, compared with 4 | agrees |
+| `array-literal-fail7:8` | two sequence literals; `Eq` is false in the solver | agrees |
+| `array-index-simple3` | `test1(a)` binds the value, so the caller's `a` keeps 12; `a != b` from `a[1] != b[1]` | agrees |
+| `array-index-simple4` | `r[0] = a` puts the one sequence of `a` in the one sequence of `r`; `b[0][1]` is the element of `SeqAt(b, 0)` | agrees |
+| `array-literal-simple1` | nested literals are sequences of sequences; in `test10` the bounds of `i` are what `==>` has on its left | agrees |
+| `array-length-simple2`, `array-capacity-simple2` | the constant `N` in the type | agrees |
+| `array-type-simple1`, `simple5`, `structs-simple4` | parameters, zero values and one field | agrees |
+| `array-convert-fail4`, `fail5`, `simple1`, `array-literal-simple3` | `form:to seq` on an array needs the hunk of REQUESTS 13 | undecided until then |
+| `array-index-simple9`, not pinned | `test10` has `share res`; no lane has `stmt:share` | undecided |
+
+Of the 21 pinned files 17 agree and 4 wait for the hunk. "Agrees" is what the reading gives; the solver's answer on these terms is not known.
+
+Decisions that a reader of the code may ask about:
+
+- `==` of arrays compares elements as `===` does (no `goEqual` in `ArrayEncoding`). With a ghost
+  or blank field in the element that is not Go's `==`, so it is refused.
+- An element without a key after one with a key has another index in Gobra than in Go
+  (`Assignability.scala:347-354`): refused.
+- The lengths of an arbitrary array are facts of the state. The quantifier takes from there what
+  the type says of its variable; with `define`, `exists a [1]int` could take a longer sequence.
+
+## T10 at the selection, and T12
+
+| Input | Path through the code | Line |
+|---|---|---|
+| `x.m()`, `m` promoted from `A` and from `B` at one depth | `tyMember` gives the later one, so the call has no error of its own; `tyStructMembers` reports the struct | the struct only |
+| `type A [3]int; var p *A`: `p[0]`, `p[:]`, `len(p)`, `cap(p)` | `tyArrayLen`: what `p` points to is a named type and no `ArrayT` (`ExprTyping.scala:380, 447, 591, 601`) | the index, the slice, the argument |
+| `s[i:]`, `i` of `type T int`; `s[m[k]:]` | a bound has to be `IntT` as it is (`:437-454`) | the slice |
+| `len(m[k])`, `cap(m[k])`, `m[k][:]`, `m` a `map[int][]int` | `tyWrapped`: `underlyingType` keeps the `Single` of a type without a name (`UnderlyingType.scala:28`) | the argument, the slice |
+| `m[k][0]`, the same `m` | `tyIndex` goes through `feSingle`, as upstream matches `Single(base)` (`:375`) | none |
+
+Still open from T12 and not this lane's: `[]uint8("abc")` (`raw_fe_types.go`, `feConvertible`).
+
+## T52, T53 and T54
+
+`own/pointers.gobra` was committed before the code of T54.
+
+| Input | Path through the code | Result |
+|---|---|---|
+| `type S struct{ p *E; n int }`, `E` without fields: `y := x; assert x == y` | `tyEqual`, case `heapPointer`: `tySizeZero(E)`, neither side is the nil term | refused; upstream has an unknown value (`TypeEncoding.scala:198-213`) |
+| the same with `===`, and with a pointee of structs and arrays that all have size zero, through names | the same; `tySizeZero` reduces names and goes into fields and elements (`TypeHead.scala:198-205`) | refused |
+| `[2]*E`, `[2]S` | `tyOpenPointers` of the array | refused, also if all elements are nil |
+| `x == S{nil, x.n}`, `S{} == S{nil, 0}` | one side is the nil term, so the comparison is of the references, as upstream's condition gives | the first is wrong, the second holds |
+| `[0]*E` | no elements, no comparison | holds |
+| `*int`, `*[1]int`, `[2]*int` | not of size zero | references are compared |
+| `map[bool]int{true: 1, true: 2}` | `tyConstKey`: `true` is a name for the parser and no entity | "key appears twice", at the literal (T53) |
+| `S{A; B}` with a predicate `P` of `A` and of `B`; `S{I; J}` with `m` in both interfaces | `tyTwice`: predicates count with the methods, and an embedded interface brings its members with their ranks (T52) | an error at the struct |
+
+The built-in predicates of a type (`builtInReceiverPredicateSet`) are not counted.

@@ -244,6 +244,26 @@ bound. **None occurs**, so no upstream file gets a false error from the change, 
 
 **Part 1: CLEARED at `112cd4d`** (typing files).
 
+### Between the parts: types `112cd4d..9aaacab`
+
+Read: the changes to `raw_ty_struct.go`, `raw_ty_lit.go` and `raw_ty_lower_value.go`, the last one also against `3db095f`, where it was blocked. **Not read: `raw_ty_lower.go`**, the handlers that use these values.
+
+- **T54: closed in this file, the block is lifted.** `==` of two pointers to a type of size zero is refused unless one side is the `nil` constant itself; then it is equality of terms, which is upstream's first branch
+  (`TypeEncoding.scala:198-213`). Terms are interned (`solver/logic/term.go`, `mk`), so comparing with the nil term by address is right, and a miss would only refuse. Pointers inside structs come through the same case; an array with such a
+  pointer anywhere inside is refused, one of length 0 is not. `tySizeZero` agrees with `TypeHead.scala:198-205`: a named type is looked through, a pointer ends the walk and has a size. A type that
+  is missing or was not checked counts as size zero, so it leads to a refusal and never to a proof.
+- **T53: closed.** `true` and `false` count as keys again, a declared name does not, also one called `true`.
+- **T52: closed, and both sources are filled in time.** `preds` is filled by `absResolve`, which runs at the end of `collect`. `tyTwice` runs from `Bodies`, after all functions. `all()` computes itself from the declared types, which are known by then.
+  **No false duplicate found:** an interface counts once, as `cont(s)` does; one behind a pointer counts nothing, as `MemberResolution.scala:254`; what it has twice inside stays a duplicate, as `union` keeps it; a recursive interface
+  gives nothing here and has its own error. No upstream file has a struct with two embedded types, so none can be hit. Predicates of a type from another package are not seen, which only misses errors.
+
+- **T59. (b) Medium. A recursive type that the core does not find, and then no walk over types ends.** frontend, `cyclic` in `raw_fe_check.go`. It follows a name only if its declaration is a struct literally. For `type S struct{ x T }; type T S`
+  upstream reports "invalid recursive struct", as it reduces `T` first (`TypeTyping.scala:249-251`, `:269`). Native reports nothing, and `tySizeZero`, `tyUnlike`, `tyZeroOf`, `tyLeaves` and `feComparableType` then never return. In Go that is a stack
+  overflow, which no `recover` catches: the program ends without a report. `struct{ a [2][2]S }` and `T [2]S` do the same; upstream does not find those two either. Go rejects all three, so no correct file is
+  affected, and the crash is older than this change. Fix: follow names in `cyclic` until a struct or array is reached, through any number of arrays, and refuse where upstream finds nothing.
+
+**CLEARED at `9aaacab`: the typing files, and the typing side of `raw_ty_lower_value.go`.** T59 is the frontend's.
+
 ## The limit on promoted members
 
 Asked: a field `m` at depth 1 does not hide a method `m` at depth 2, while upstream takes the
