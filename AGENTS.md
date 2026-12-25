@@ -1,13 +1,12 @@
 # GoProof development
 
-The JVM `v0.1.0` snapshot is historical and must not be used as a fallback
-for the all-Go verifier. The `solver/` module is versioned with `solver/`
-tag prefixes and must be tested with `GOWORK=off CGO_ENABLED=0` both there
-and from an independent module. At the same version the historical command
-may still exist as archival source; don't use it to certify native results.
-Never count an unsupported construct, an inconsistent precondition, or a
-solver timeout as a native proof.
+Keep the supported verifier and solver entirely in Go. Do not introduce Java,
+cgo or a foreign verifier or solver as a dependency or fallback. Historical
+qualification data can be used as a reference, not as a required build step.
+The `solver/` module is versioned with `solver/` tag prefixes and must be tested
+with `GOWORK=off CGO_ENABLED=0` both there and from an independent module.
+Never count unsupported constructs, inconsistent preconditions or solver
+timeouts as native proofs.
 
-Run native checks with `CGO_ENABLED=0 GOWORK=off go test ./cmd/goproof-native ./internal/...`.
-The historical `cmd/goproof` integration suite requires the old JVM toolchain;
-it is not a native verification gate. See `docs/NATIVE.md` for exact scope.
+Run native checks with `CGO_ENABLED=0 GOWORK=off go test ./...`.
+See `docs/NATIVE.md` for the current proof boundary.
