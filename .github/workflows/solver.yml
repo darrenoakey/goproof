@@ -1,20 +1,18 @@
 name: Pure-Go solver
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*', 'solver/v*']
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ${{ matrix.runner || matrix.os }}
+    # The other workflow runs both solver versions on its single macOS runner.
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
         go: ["1.23.x", "stable"]
-        # Use the explicit hosted ARM64 image for this lane. macos-latest
-        # currently maps to the same image; retain all four Go/OS cells.
-        include:
-          - os: macos-latest
-            go: stable
-            runner: macos-26
     defaults:
       run:
         working-directory: solver

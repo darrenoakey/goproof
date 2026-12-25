@@ -9,14 +9,15 @@ esac
 if [[ "$1" == stable && "$goversion" == go1.23.* ]]; then
   echo "Stable lane did not switch Go versions" >&2; exit 1
 fi
+scratch=$(mktemp -d)
+trap '/bin/rm -rf "$scratch"' EXIT
+mkdir "$scratch/build"
 go mod verify
 test -z "$(gofmt -l cmd internal examples/native-ranking)"
 go vet ./...
-go build ./cmd/...
+go build -o "$scratch/build/" ./cmd/...
 go test -count=1 ./cmd/goproof-native ./internal/...
 (cd examples/native-ranking && go test -count=1 ./...)
-scratch=$(mktemp -d)
-trap '/bin/rm -rf "$scratch"' EXIT
 mkdir "$scratch/bin"
 ln -s "$(go env GOROOT)/bin/go" "$scratch/bin/go"
 go build -o "$scratch/goproof-native" ./cmd/goproof-native

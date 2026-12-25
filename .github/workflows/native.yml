@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'solver/v*']
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
             go: "1.23.x"
           - os: ubuntu-latest
             go: stable
-          - os: macos-latest
+          - os: macos-26
             go: "1.23.x"
             also_stable: true
     env:
@@ -34,6 +34,14 @@ jobs:
           go-version: ${{ matrix.go }}
       - name: Verify selected Go version
         run: bash .github/scripts/verify-native.sh "${{ matrix.go }}"
+      - name: Verify minimum Go solver on the same Mac
+        if: matrix.also_stable
+        working-directory: solver
+        run: |
+          go mod verify
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -count=1 ./...
       - name: Set up stable Go on the same Mac
         if: matrix.also_stable
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
@@ -42,3 +50,11 @@ jobs:
       - name: Verify stable Go on the same Mac
         if: matrix.also_stable
         run: bash .github/scripts/verify-native.sh stable
+      - name: Verify stable Go solver on the same Mac
+        if: matrix.also_stable
+        working-directory: solver
+        run: |
+          go mod verify
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -count=1 ./...
