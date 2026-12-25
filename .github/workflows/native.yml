@@ -1,20 +1,26 @@
 name: Native GoProof preview
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ${{ matrix.runner || matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        go: ["1.23.x", "stable"]
-        # Use the explicit hosted ARM64 image for this lane. macos-latest
-        # currently maps to the same image; retain all four Go/OS cells.
+        # GitHub repeatedly admitted the macOS minimum lane but did not
+        # allocate a second runner. Verify both Go versions on one Mac.
         include:
-          - os: macos-latest
+          - os: ubuntu-latest
+            go: "1.23.x"
+          - os: ubuntu-latest
             go: stable
-            runner: macos-26
+          - os: macos-latest
+            go: "1.23.x"
+            also_stable: true
     env:
       CGO_ENABLED: "0"
       GOWORK: "off"
@@ -26,26 +32,13 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: ${{ matrix.go }}
-      - run: go mod verify
-      - run: test -z "$(gofmt -l cmd internal examples/native-ranking)"
-      - run: go vet ./...
-      - run: go build ./cmd/...
-      - run: go test -count=1 ./cmd/goproof-native ./internal/...
-      - run: go test -count=1 ./...
-        working-directory: examples/native-ranking
-      - name: Run verifier with only Go on PATH
-        run: |
-          set -eu
-          scratch=$(mktemp -d)
-          mkdir "$scratch/bin"
-          ln -s "$(go env GOROOT)/bin/go" "$scratch/bin/go"
-          go build -o "$scratch/goproof-native" ./cmd/goproof-native
-          export PATH="$scratch/bin"
-          "$scratch/goproof-native" -dir examples/timeout/fixed
-          code=0
-          "$scratch/goproof-native" -dir examples/timeout/broken || code=$?
-          test "$code" -eq 1
-          "$scratch/goproof-native" -dir examples/native-ranking
-          code=0
-          "$scratch/goproof-native" -dir examples/ranking || code=$?
-          test "$code" -eq 2
+      - name: Verify selected Go version
+        run: bash .github/scripts/verify-native.sh "${{ matrix.go }}"
+      - name: Set up stable Go on the same Mac
+        if: matrix.also_stable
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: stable
+      - name: Verify stable Go on the same Mac
+        if: matrix.also_stable
+        run: bash .github/scripts/verify-native.sh stable
