@@ -1,8 +1,0 @@
-{
-  "package": "timeout",
-  "requirements": "REQUIREMENTS.md",
-  "obligations": [
-    {"id": "TIMEOUT", "func": "Timeout", "requirement": "T1 T2 T3"}
-  ],
-  "assumptions": []
-}

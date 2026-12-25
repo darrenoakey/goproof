@@ -22,7 +22,7 @@ CGO_ENABLED=0 go test ./cmd/goproof-native ./internal/...
 go vet ./...
 ```
 
-See the [native preview guide](docs/NATIVE.md) and its CI workflow. The
+See the [verification guide](docs/NATIVE.md) and its CI workflow. The
 withdrawn verifier is not part of this development or validation path.
 
 **Ground rules**

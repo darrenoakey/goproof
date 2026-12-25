@@ -1,13 +1,17 @@
 name: Pure-Go solver
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*', 'solver/v*']
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ${{ matrix.os }}
+    # The other workflow runs both solver versions on its single macOS runner.
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
         go: ["1.23.x", "stable"]
     defaults:
       run:
