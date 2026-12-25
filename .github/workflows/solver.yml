@@ -4,11 +4,17 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
         go: ["1.23.x", "stable"]
+        # Use the explicit hosted ARM64 image for this lane. macos-latest
+        # currently maps to the same image; retain all four Go/OS cells.
+        include:
+          - os: macos-latest
+            go: stable
+            runner: macos-26
     defaults:
       run:
         working-directory: solver
