@@ -62,5 +62,11 @@ Unknown, timeout and unsupported results never count as proofs.
 The JVM-backed command is not built from this checkout and is not a fallback.
 Old source and evidence remain in Git history.
 
+## Companion project: UIProof
+
+[UIProof](docs/uiproof.md) checks Given/When/Then statements about UI behaviour
+at build time, without a browser. It uses GoProof for the small Go rules
+underneath. It is a prototype and is not publicly available yet.
+
 [Contributing](CONTRIBUTING.md) · [Module version policy](docs/UPDATING.md) ·
 [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
