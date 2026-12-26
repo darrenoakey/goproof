@@ -1,21 +1,42 @@
 # GoProof
 
 GoProof verifies ordinary Go functions against Gobra-style contracts. The
-current all-Go release checks a restricted, loop-free scalar subset. It does
-not yet support the full Gobra language or proof semantics.
+current release is a Go-only **prerelease** that checks a restricted, loop-free
+scalar subset. It does not have full Gobra parity, and code it does not support
+is refused, never reported as a proof.
 
 ## Install the Go-only verifier
 
 ```sh
-go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
+go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.2
 ```
 
-**Use the explicit pin, not `@latest`.** Go module version selection can still
-choose the withdrawn JVM-backed prototype, which does not contain the native
-command. The verifier needs Go 1.23 or newer on `PATH` but does not
-run Java, cgo, or an external solver.
+You need Go 1.23 or newer on `PATH`. No Java, cgo or external solver is used.
+`@latest` also selects this prerelease today; keep the explicit pin for
+reproducible installs. The older `v0.1.x` versions, including the JVM-backed
+prototype, are [retracted](docs/UPDATING.md).
 
-[Install and PATH help](docs/INSTALL.md) · [Run the examples](docs/NATIVE.md) ·
+## Try it
+
+The same contract proves the correct timeout conversion and finds the overflow
+in the broken one:
+
+```sh
+git clone --depth 1 --branch v0.2.0-alpha.2 https://github.com/darrenoakey/goproof
+cd goproof
+goproof-native -dir examples/timeout/fixed    # proved, exit 0
+goproof-native -dir examples/timeout/broken   # counterexample, exit 1
+```
+
+```text
+  counterexample TIMEOUT Timeout timeout.go:18:32: integer overflow: mul
+    seconds = 9223372027631403771
+```
+
+The reported `seconds` value may differ. Exit 2 means unsupported, unknown or
+an error. It is never a proof.
+
+[Install and PATH help](docs/INSTALL.md) · [All examples](docs/NATIVE.md) ·
 [Proof boundaries](docs/NATIVE.md#contract-and-proof-boundary) ·
 [Pinned Gobra compatibility](docs/native-parity.md)
 
@@ -25,9 +46,10 @@ run Java, cgo, or an external solver.
 go get github.com/darrenoakey/goproof/solver@v0.1.0-alpha.1
 ```
 
-The independently importable solver is also a preview. It provides CNF SAT
-and a finite bit-vector fragment, with explicit SAT, UNSAT and UNKNOWN
-outcomes. It is not a complete SMT solver. See [solver/README.md](solver/README.md).
+The solver is a separate Go module with its own version, also a prerelease. It
+provides CNF SAT and a finite bit-vector fragment, with explicit SAT, UNSAT and
+UNKNOWN outcomes. It is not a complete SMT solver. See
+[solver/README.md](solver/README.md).
 
 ## Scope
 
@@ -38,8 +60,7 @@ full GoProof wrapper compatibility are not supported by this release.
 Unknown, timeout and unsupported results never count as proofs.
 
 The JVM-backed command is not built from this checkout and is not a fallback.
-Old source and evidence remain in Git history. The module-version warning
-above still applies to unpinned installs.
+Old source and evidence remain in Git history.
 
 [Contributing](CONTRIBUTING.md) · [Module version policy](docs/UPDATING.md) ·
 [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

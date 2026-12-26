@@ -1,4 +1,4 @@
-# Native GoProof preview
+# Native GoProof prerelease
 
 This is a prerelease, **not a replacement for Gobra or the historical GoProof
 wrapper**. It uses a small subset of the Gobra v26.09 contract language.
@@ -7,16 +7,18 @@ No Java, Z3, cgo, foreign solver, or shell is required at runtime. It uses the
 Go toolchain (`go env` and `go list`) for package selection and real standard
 library types. Use the same Go version to build and run it, on a 64-bit host.
 
-Use the explicit prerelease version and not `@latest`. See
-[install/PATH help](INSTALL.md) and the [module policy](UPDATING.md).
+Install the pinned prerelease. See [install/PATH help](INSTALL.md) and the
+[module policy](UPDATING.md) for what `@latest` selects.
 
 ```sh
-go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.1
+go install github.com/darrenoakey/goproof/cmd/goproof-native@v0.2.0-alpha.2
 ```
 
-From an unpacked copy of the `v0.2.0-alpha.1` source, run the installed command:
+Then run the installed command on the examples from the matching tag:
 
 ```sh
+git clone --depth 1 --branch v0.2.0-alpha.2 https://github.com/darrenoakey/goproof
+cd goproof
 goproof-native -dir examples/timeout/fixed
 goproof-native -dir examples/timeout/broken
 goproof-native -dir examples/native-ranking
@@ -75,7 +77,7 @@ flowchart LR
   No unhandled construct contributes a green verdict. Heap/permissions,
   predicates, historical heap state, quantifiers, loop invariants and
   modular calls are absent. The old wrapper's reporting, caching, build gate,
-  and toolchain commands are not yet available in this preview.
+  and toolchain commands are not yet available in this prerelease.
 
 ## Compare proof to tests
 
@@ -91,7 +93,7 @@ fails proof.
 See the [pinned stack and fixture matrix](native-parity.md). Historical
 GoProof v0.1.0 runs proved the fixed timeout and slice ranking, rejected the
 broken timeout and wrong clamp, and found a missing obligation. The native
-preview agrees on the timeout, clamp, and missing obligation; it refuses the
+prerelease agrees on the timeout, clamp, and missing obligation; it refuses the
 slice ranking. Native tests also adapt four CC0 scalar cases from pinned
 `overflow_checks/overflow_int32.gobra` and `overflow_int64.gobra` (explicit 32-
 and 64-bit Go types, guarded int8, signed→unsigned conversion). This is not a

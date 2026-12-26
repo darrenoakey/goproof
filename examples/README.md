@@ -10,5 +10,5 @@ from this `examples/` directory in a checkout of the matching release tag.
 | [`native-ranking`](native-ranking) | Proves ranking and preservation of two scalar scores | `goproof-native -dir native-ranking` |
 | [`ranking`](ranking) | Refuses the full slice-based ranking as unsupported | `goproof-native -dir ranking` |
 
-See [the native preview guide](../docs/NATIVE.md) for proof boundaries and
-exit codes. The preview is not a production gate.
+See [the native guide](../docs/NATIVE.md) for proof boundaries and
+exit codes. The prerelease is not a production gate.
