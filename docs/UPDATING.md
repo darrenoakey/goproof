@@ -1,25 +1,39 @@
 # Go module version policy
 
-Use the exact native-preview pin in [INSTALL.md](INSTALL.md). The
-[standalone solver](../solver/README.md) is a separate Go module and has its
-own pin. Do not use root `@latest` for on-boarding.
+Use the exact prerelease pin in [INSTALL.md](INSTALL.md) for reproducible
+installs. The [standalone solver](../solver/README.md) is a separate Go module
+and has its own pin.
 
-Withdrawing a GitHub release listing does not change its semantic-version
-Git tag or remove existing versions from Go module proxies. Go normally
-prefers a release to a prerelease, even a newer prerelease. The current root
-`@latest` can therefore still select the withdrawn prototype.
+## What `@latest` selects
 
-The root module declares two retractions: the withdrawn JVM-backed
-`v0.1.0` and the `v0.1.1` tag used solely to carry those retractions.
-The self-retracted tag is not a supported release and has no GitHub Release
-or binaries. When a verified all-Go pre-release without the old command
-is available, normal Go clients can use it as `@latest`. Keep using the
-explicit native pin until fresh public module-resolution checks confirm
-the transition.
+Root `@latest` selects `v0.2.0-alpha.2`, the current Go-only prerelease. This
+was confirmed with clean installs through the public Go module proxy on
+2026-12-26. To see what your own proxy selects:
 
-Retractions affect automatic version selection, not explicitly pinned
-reproducible builds, the separate solver submodule, or historical source.
-Future root releases must retain the retractions.
+```sh
+go list -m github.com/darrenoakey/goproof@latest
+```
+
+A private or caching proxy can lag behind the public one. If it reports
+`v0.1.0` or `v0.1.1`, use the explicit pin.
+
+| Root version | Status |
+|---|---|
+| `v0.2.0-alpha.2` | Current Go-only prerelease |
+| `v0.2.0-alpha.1` | Earlier prerelease with the same `goproof-native` and solver source; its module also still contains the old JVM-backed command |
+| `v0.1.1` | Retracted. Exists only to carry the retractions; not a supported release |
+| `v0.1.0` | Retracted. Withdrawn JVM-backed prototype |
+
+Go normally prefers a release to a prerelease, even a newer prerelease. Both
+non-prerelease versions here are retracted, so Go skips them and selects the
+newest prerelease.
+
+## What retraction does not do
+
+Retractions affect automatic version selection. They do not remove tags or
+proxy copies, and they do not affect explicitly pinned builds, the separate
+solver module, or historical source. Future root releases must retain the
+retractions.
 
 See the official [retract directive](https://go.dev/ref/mod#go-mod-file-retract)
 and [version queries](https://go.dev/ref/mod#version-queries) documentation.
