@@ -64,9 +64,10 @@ Old source and evidence remain in Git history.
 
 ## Companion project: UIProof
 
-[UIProof](docs/uiproof.md) checks Given/When/Then statements about UI behaviour
-at build time, without a browser. It uses GoProof for the small Go rules
-underneath. It is a prototype and is not publicly available yet.
+[UIProof](https://github.com/darrenoakey/uiproof) checks Given/When/Then statements
+about UI behaviour across bounded event orders without a browser. It uses
+GoProof for its small Go transition rules. UIProof is public under MIT; try
+the standalone Node.js dialog example or read the [companion overview](docs/uiproof.md).
 
 [Contributing](CONTRIBUTING.md) · [Module version policy](docs/UPDATING.md) ·
 [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
