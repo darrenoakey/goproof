@@ -2,7 +2,9 @@
 
 [UIProof](https://github.com/darrenoakey/uiproof) is a companion project to
 [GoProof](../README.md). It checks Given/When/Then statements about a user
-interface while the application is being built, without starting a browser.
+interface at build time. Its native checker executes selected committed
+JavaScript functions under a checked document and storage model, without
+Node.js, Playwright, a browser or an application server.
 
 A scenario is checked against every order of events in a small, bounded model:
 presses, replies, failures, late replies and repeats. It is not a script of one
@@ -16,26 +18,36 @@ shortest sequence of events that causes it.
 | [GoProof](../README.md) | Contracts on individual Go functions, for every input the contract admits |
 | [UIProof](https://github.com/darrenoakey/uiproof) | Sequences of UI events, for every order within stated bounds |
 
-UIProof uses a pinned GoProof prerelease to prove the small Go rules underneath
-its UI model. Its own explorer checks the sequences. GoProof does not check
-them.
+The separate Go transition demonstration uses a pinned GoProof prerelease to
+prove its small scalar transition rules. UIProof's explorer checks the bounded
+event sequences; GoProof does not check those sequences. The native JavaScript
+source checker does not require GoProof.
 
 ## What it does not show
 
 - Anything beyond the bounds of the model.
-- Layout, painting, focus, keyboard use or accessibility.
-- That a real browser behaves as the model assumes. Browser conformance is a
-  separate check, designed for UIProof's own CI and not for each application's
-  build. That CI job is written but not running yet.
+- Physical layout and paint, real browser focus and keyboard behaviour, or
+  accessibility.
+- That a real browser behaves as the model assumes. UIProof's separate
+  [producer browser conformance lane](https://github.com/darrenoakey/uiproof/blob/main/conformance/README.md)
+  uses Node.js, pinned Playwright and matching browser engines to check its
+  model. These are not dependencies or fallbacks of the native consumer.
 
 It does not replace browser tests.
 
 ## Status
 
 UIProof is an experimental standalone toolkit, now [public under MIT](https://github.com/darrenoakey/uiproof).
-The quickest demo uses Node.js 26 and checks the real Details dialog source
-without running a browser. The separate Go build gate currently uses a
-pinned checker on macOS ARM64. See the [public README](https://github.com/darrenoakey/uiproof#try-the-details-dialog)
-for runnable commands and the limits of each check.
+Start with the [native Details dialog quickstart](https://github.com/darrenoakey/uiproof#quickstart-prove-a-real-details-dialog-with-the-native-checker).
+It checks real committed dialog source using a frozen, independently qualified
+v0.1.0-native.2 binary, fixture and proof pin with fixed digests. It needs Git,
+curl and a SHA-256 utility on a supported macOS or Linux architecture, but no
+Go build, Node.js, Playwright, browser or server. The demo is not a moving
+version pin: for a new application, choose a qualified release and an independently
+reviewed matching proof pin.
+
+The separate Go session build gate currently uses a pinned GoProof checker
+on macOS ARM64. The original Node.js producer reference and browser
+conformance are separate from the native consumer quickstart.
 
 [Back to GoProof](../README.md)
