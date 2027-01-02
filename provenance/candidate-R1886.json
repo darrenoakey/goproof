@@ -1,6 +1,7 @@
 {
   "base": "R1885",
   "patch_sha": "0c747c77ff122f3216f6470a78b943ab640b8eaa15e07268b79df4de583abc30",
+  "paths": 2463,
   "pins": [
     {
       "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
@@ -19,10 +20,12 @@
     "viper/port/silicon/scoped_source_main_fvf_preamble_binding.go": null,
     "viper/port/silicon/scoped_source_main_preamble_analysis.go": "566c1020703f29f10382fa68b726b49d61d49d5359fb102ecaa85a76977f4a35"
   },
+  "receipt_sha256": "675f105dd6716e9a81e8404f746f1ce2dc11534633bfb6888ab4c8b499d84011",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual retained DefaultMainVerifier FVF component through original analyze, declareSorts, sortsAfterAnalysis, declareSymbols and emitAxioms callback positions; same source owner and Main factories/wrapper authority, other component dispatch retained; no runtime, physical and remaining QP contributor branches held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "efd06b5e30ec9442731cbac4a65d9c8b6b0e651eb63459233f3d01f9047de258"
 }
