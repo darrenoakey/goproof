@@ -35,7 +35,7 @@ func sourceWorkerProduceSkipFalse(s *State,e silver.Exp,v *WorkerVerifierImpl,in
  return k&&!skip
 }
 func sourceWorkerProduceBooleanTlc(x *ProducerT,s *State,sf *sourceWorkerProducerSnapshotFunction,a silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerProduceBooleanWitness)(VerificationResult,bool){
- if !w.known(x)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanExpressionKnown(a)||!sf.known()||!sourceWorkerProduceSkipFalse(s,a,v,infos,w)||q==nil{return nil,false}
+ if !w.known(x)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanContractKnown(a)||!sf.known()||!sourceWorkerProduceSkipFalse(s,a,v,infos,w)||q==nil{return nil,false}
  // Original wrappedProduceTlc log receiver before record class,
  // then retained a,s and actual v.decider.pcs.
  log,k:=sourceWorkerProduceLog(v,w);if !k||!w.recordClass(){return nil,false}
@@ -76,7 +76,7 @@ func sourceWorkerProducerTlcsSelected(x *ProducerT,r *sourceWorkerProducerPrepar
  if r.as.IsEmpty(){return sourceWorkerProducerTlcsEmpty(r,q)}
  if !w.known(x)||r.pves.IsEmpty(){return nil,false}
  // Original head.whenInhaling then independent pves.head.
- a,k:=silver.ScopedSourceProducerWhenInhaling(sourcewriterlist.Head(r.as));if !k||!sourceMethodBooleanExpressionKnown(a){return nil,false}
+ a,k:=silver.ScopedSourceProducerWhenInhaling(sourcewriterlist.Head(r.as));if !k||!sourceMethodBooleanContractKnown(a){return nil,false}
  pve:=sourcewriterlist.Head(r.pves)
  d,k:=r.v.Decider().(*DefaultDeciderT);if !k{return nil,false}
  hooks,k:=sourceDefaultDeciderAnalysisHooks(d,w.hooks);if !k{return nil,false}

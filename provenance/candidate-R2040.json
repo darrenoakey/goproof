@@ -1,0 +1,57 @@
+{
+  "base": "ef22c5cb9c617327357b346011934f9f46da1f82",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "7c280a4f6f4f4aefed883857a304848e2acb4eb4d5b0159dfc4c5c091932f27e",
+      "source_basename": "ProduceRecord.scala"
+    },
+    {
+      "sha256": "04576bb588b7ed95812d17cb3940fe77e56bb33f03925ea3e39939a289a42fe1",
+      "source_basename": "ConsumeRecord.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "78b05bedc42cf6636da2a14511898bf333be3b787377e838c665d65913b51417",
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "5128d1c19215e7c782fca562d99086324784d998dd3c28a432696f8807f05196",
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "cbdc6262495cc5d7d8c4059bc318a896d33d8debe83da8a79c5c54d7b6e600db",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "7172878be4062e62e12ecf96791c91607828abc42ca9a1a07817ecdafb36159a",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "bcdd9cb238f8cdefbd431e3e7ac32618fd80875daad827c55816a9aba5cf83ea",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "c33eea73624f45270347b8b714ce0bef23daec2146155f0d616222cd78f55229",
+    "source/viper/port/silicon/scoped_source_worker_consumer_boolean.go": "2b0841b36c9616bc72e64aa5d934718b647f3c514aba53709381280251688e15",
+    "source/viper/port/silicon/scoped_source_worker_producer_boolean.go": "52b0c3c1e4efce195f1bfd7c48911d5ea41260ce8a15a59b30d95a9c3672a624",
+    "source/viper/port/silver/scoped_source_silicon_translation_leaf.go": "e92942874d91366fae6d88b06dd71f1d6e28a62d7045a0137e46d030021e5346"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "069cf3be3b090d5c54bdd45ebd63108a9a70edce559b6dc5f8e8912e667d7eb6",
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "93849390cca7c3e8278ff2091dc30ed8e33a68ff29d31f106a93185953acb261",
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "4ba2c753b7c972bd229fb5260059730d069f71d1b20be9eaffb25cd2d119ad5e",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "8dbc84d617c40fad904ce369c644c434b2285ad8308c0818a06c7cb7ae3643d5",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "1c19418bd46ea51329298ed5242a83c106f86583931a9f10d14cb701baca59af",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "33b2cac42ed389bfc0821039bd4c5c0575a2ce1fbd1dfa932e897e00e0fb8603",
+    "source/viper/port/silicon/scoped_source_worker_consumer_boolean.go": "cebffa4a3ca98812d92875873adfee88dba80b6063f11fdfbc19d307a5cce07c",
+    "source/viper/port/silicon/scoped_source_worker_producer_boolean.go": "c1225acfd60ff8db8f4d899034c2c47c38f7866f28dbf7eadcd1da1e766cb933",
+    "source/viper/port/silver/scoped_source_silicon_translation_leaf.go": "988184f35340aa48b90d224ece20f87ccb4154574f8504ad9daf28f01165f9f8"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual existing Producer/Consumer default pure Boolean branch extended to concrete source ordinary LocalVar with retained Bool type, same actual whenInhaling/whenExhaling, source record, evaluator Store lookup, decider assume/knownTrue and continuation. Technical raw type qualification adds no original getter. Non-Bool, solver failures, physical/runtime held."
+}

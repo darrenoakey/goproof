@@ -23,7 +23,7 @@ type ProduceRecord struct {
 
 // NewProduceRecord constructs a ProduceRecord.
 func NewProduceRecord(v silver.Exp, s *State, p PathConditionStack) *ProduceRecord {
- if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ProduceRecord native constructor held"})}
+ if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanContractKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ProduceRecord native constructor held"})}
 	x := &ProduceRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()

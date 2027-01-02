@@ -7,3 +7,9 @@ func ScopedSourceSiliconTranslationLeafKnown(e Exp)bool{
     switch e.(type){case *TrueLit,*FalseLit,*LocalVar,*Result:return sourcePermissionNodeProductAdmitted(e)}
     return false
 }
+
+// Technical qualification of a selected ordinary local Boolean variable,
+// no additional original name/type getter or inferred native value.
+func ScopedSourceSiliconBooleanLocalKnown(e Exp)bool{
+ x,k:=e.(*LocalVar);return k&&SourceLocalVarAdmitted(x)&&ScopedSourceSiliconTranslationLeafKnown(e)&&x.typ==Bool
+}

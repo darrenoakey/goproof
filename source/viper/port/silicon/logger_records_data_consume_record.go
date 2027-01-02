@@ -23,7 +23,7 @@ type ConsumeRecord struct {
 
 // NewConsumeRecord constructs a ConsumeRecord.
 func NewConsumeRecord(v silver.Exp, s *State, p PathConditionStack) *ConsumeRecord {
- if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ConsumeRecord native constructor held"})}
+ if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanContractKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ConsumeRecord native constructor held"})}
 	x := &ConsumeRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()

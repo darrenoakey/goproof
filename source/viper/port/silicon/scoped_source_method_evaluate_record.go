@@ -8,6 +8,9 @@ func sourceMethodBooleanExpressionKnown(e silver.Exp)bool{
  if !silver.ScopedSourceSiliconTranslationLeafKnown(e){return false}
  switch e.(type){case *silver.TrueLit,*silver.FalseLit:return true};return false
 }
+func sourceMethodBooleanContractKnown(e silver.Exp)bool{
+ return sourceMethodBooleanExpressionKnown(e)||silver.ScopedSourceSiliconBooleanLocalKnown(e)
+}
 func sourceEvaluatorSimpleExpressionKnown(e silver.Exp)bool{
  if sourceMethodBooleanExpressionKnown(e){return true}
  x,k:=e.(*silver.LocalVar);return k&&silver.SourceLocalVarAdmitted(x)&&silver.ScopedSourceSiliconTranslationLeafKnown(e)
