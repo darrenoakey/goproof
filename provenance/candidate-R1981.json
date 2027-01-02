@@ -1,0 +1,27 @@
+{
+  "base": "6a6f7b40193a26b14cae33495a4aad092102cffc",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_prefix.go": "d21f8535d6d97d1bb4d920bc99da5a6450786c49d18f7bec25de1e2e01c52552",
+    "source/viper/port/silver/scoped_source_silicon_method_verify_prefix.go": "896f5938ce06bf98e8a0fc3cb838e434631eabf1e1e4ea4d0141f6f0e98ce7c9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual MethodSupporter original logger by-name, retained actual worker decider/prover no-log comment, annotation absent Map.empty/set options/open symbolic log, independent retained pres/posts/bodyOrAssumeFalse and selected actual CFG, collect actual invs.None then List.flatten/toSeq. Pending prefix only; positive warning/annotation, post error/Store/State/execute and runtime held."
+}

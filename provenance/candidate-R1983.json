@@ -1,0 +1,26 @@
+{
+  "base": "bb290e633935205aaa7b54a8eb4670efbfa853fe",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "179ed33238dce298febae0836d6ea07560179da4be156c8b28da3a40e39a70c7",
+      "source_basename": "HeapSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "c294e87402f74704d759abddd691a20b2bec30182147ea0ca86f22d3453adaa8",
+    "source/viper/port/silicon/scoped_source_method_verify_state.go": "5f020c33cbff665bbde63f61c3906717366592959326f9f55c0a2a6eca3255c3"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "272a7cf17ff0f150bf7cd9863ea013321e4391bcdafab9ce6c1697fb2b733632"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected actual MethodSupporter State.copy original explicit g, HeapSupporter.getEmptyHeap actual default true, retained OldHeaps module and independent debug Map() fresh literal, retained body CFG; 45 omitted original defaults, derived values and independent producer.debugOn false, same s0. Pending PCS duplicate/print CFG/join/locally/body/runtime held."
+}

@@ -1,0 +1,20 @@
+{
+  "approved_commits": [
+    "32101d60e0c98300509951828fe1eca61535a696",
+    "bb290e633935205aaa7b54a8eb4670efbfa853fe",
+    "8471c4a650029edcf19d95f56775282d707c8a3d",
+    "c77e5a7845e2d14df0d93a2c1decf6ff79c3422d",
+    "1aa030f70b9d96e1e151993d6b789b0ada2d0373"
+  ],
+  "git_source_cohort_patch_sha256": "9b3e8f076c119022f35770d5f8d1bb4e82f530581c147e486128cea5319a9abe",
+  "note": "Candidate provenance copied byte-for-byte; no private transient files.",
+  "pending_exact_commit": "1aa030f70b9d96e1e151993d6b789b0ada2d0373",
+  "prior_reviewed_commit": "b031cc57c824cc069940a3717eadf705e0ad9ef8",
+  "prior_reviewed_source_tree": "bbbfde2879b02c5640606052e0fb0ee65383a45a",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R1981\u2013R1985 actual selected MethodSupporter prefix, Store, State.copy, PCS duplicate and pre-execution joins",
+  "source_only": true,
+  "source_tree_expected": "0bfd8c35f0db25d1b1edf88a2099093b97c44b19",
+  "tracked_source_files": 2559,
+  "tracked_source_manifest_sha256": "a4f9752b84118a3f023c4d7fadd412def82c3e98d28f6f76296b154dd7a227c4"
+}

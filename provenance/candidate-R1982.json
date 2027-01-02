@@ -1,0 +1,27 @@
+{
+  "base": "32101d60e0c98300509951828fe1eca61535a696",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_store.go": "96a4f9dd03de56fca3113a7ce995afb835cdcfd464bc0ef722fd0288b38542e4",
+    "source/viper/port/silver/scoped_source_silicon_method_verify_formals.go": "4032adbb34fc67eafb9b4e7a1aaf856aae18ac8517b8e561e313bf4cd228a544"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected actual List Method source independent formalArgs/Returns complete maps then Store companion before fresh tuple maps, strict concat then independent retained scopedDecls.collect followed by complete localVar and fresh maps, fresh MapBackedStore(tomap) with actual typed insertion TreeSeqMap concat; deferred postViolated closure retained; Vector and physical actual constructor/provider/State/body/runtime held."
+}
