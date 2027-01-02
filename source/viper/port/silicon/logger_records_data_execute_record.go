@@ -15,6 +15,7 @@ import (
 // ExecuteRecord is a data record for a statement execution.
 type ExecuteRecord struct {
 	dataRecordBase
+ sourceExecute *sourceMethodExecuteRecordOwner
 	value silver.Stmt
 	state *State
 	pcs   *InsertionOrderedSet[Term]
@@ -22,6 +23,7 @@ type ExecuteRecord struct {
 
 // NewExecuteRecord constructs an ExecuteRecord.
 func NewExecuteRecord(v silver.Stmt, s *State, p PathConditionStack) *ExecuteRecord {
+ if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ExecuteRecord native constructor held"})}
 	x := &ExecuteRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -31,8 +33,8 @@ func NewExecuteRecord(v silver.Stmt, s *State, p PathConditionStack) *ExecuteRec
 }
 
 func (*ExecuteRecord) Is_DataRecord()                    {}
-func (x *ExecuteRecord) Value() silver.Node { return x.value }
-func (x *ExecuteRecord) StmtValue() silver.Stmt { return x.value }
-func (x *ExecuteRecord) State() *State                   { return x.state }
-func (x *ExecuteRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *ExecuteRecord) Value() silver.Node { x.requireOrdinaryExecuteRecord(); return x.value }
+func (x *ExecuteRecord) StmtValue() silver.Stmt { x.requireOrdinaryExecuteRecord(); return x.value }
+func (x *ExecuteRecord) State() *State                   { x.requireOrdinaryExecuteRecord(); return x.state }
+func (x *ExecuteRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryExecuteRecord(); return x.pcs }
 func (*ExecuteRecord) ToTypeString() string              { return "execute" }

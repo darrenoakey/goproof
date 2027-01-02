@@ -1,0 +1,24 @@
+// This Source Code Form is subject to Mozilla Public License, v. 2.0.
+// ExecuteRecord original inherited id/defaults and actual statement,
+// State, retained path stack assumptions. Selected generated LocalVarDeclStmt.
+package silicon
+import "gobra-direct/viper/silver"
+type sourceMethodExecuteRecordOwner struct{
+ self *ExecuteRecord
+ stmt *silver.LocalVarDeclStmt
+ state *State
+ assumptions *sourceBuiltinOrderedSet[Term]
+}
+func sourceMethodExecuteRecordKnown(x *ExecuteRecord)bool{
+ if x==nil||x.Self()!=x||x.sourceExecute==nil{return false};o:=x.sourceExecute
+ return o.self==x&&silver.ScopedSourceCfgLocalDeclStmtKnown(o.stmt)&&sourceMethodExecutionStateKnown(o.state)&&o.assumptions.known()&&x.value==o.stmt&&x.state==o.state&&x.pcs==nil
+}
+func(x *ExecuteRecord)requireOrdinaryExecuteRecord(){if x.sourceExecute!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ExecuteRecord raw data held"})}}
+func sourceMethodNewExecuteRecord(stmt *silver.LocalVarDeclStmt,s *State,p *LayeredPathConditionStack)(*ExecuteRecord,bool){
+ if !silver.ScopedSourceCfgLocalDeclStmtKnown(stmt)||!sourceMethodExecutionStateKnown(s)||!sourcePathStackKnown(p){return nil,false}
+ x:=&ExecuteRecord{};x.InitSymbolicRecordBase(x)
+ // Original value=v then state=s then p.assumptions current owner.
+ x.value=stmt;x.state=s;a:=p.sourceStack.allAssumptions;if !a.known(){return nil,false}
+ x.sourceExecute=&sourceMethodExecuteRecordOwner{self:x,stmt:stmt,state:s,assumptions:a}
+ return x,sourceMethodExecuteRecordKnown(x)
+}
