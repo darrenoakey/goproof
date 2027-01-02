@@ -24,7 +24,7 @@ func sourceMethodExecutionStateKnown(s *State)bool{
  o:=s.sourceInitialState;r:=o.methodNested
  if r==nil||r.self!=s||r.prior==nil||r.prior==s||!r.w.known()||!sourceMemberStateFieldsKnown(s,o)||o.methodVerify!=nil||o.queuedMethod!=nil||!o.methodVerification||!o.mayUpper||!sourceNoopRecorderKnown(o.recorder)||!silver.ScopedSourceCfgKnown(o.methodCfg)||r.heap!=o.heap||r.store!=o.store{return false}
  old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||old!=r.old||!old.Known(){return false}
- switch r.kind{case 8,132:return sourceMethodExecutionStateKnown(r.prior);case 2:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&r.prior.sourceInitialState.methodNested.kind==8&&sourceMethodExecutionStateKnown(r.prior);case 26,101,102,232,146,246:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&sourceMethodExecutionStateKnown(r.prior)}
+ switch r.kind{case 8,132:return sourceMethodExecutionStateKnown(r.prior);case 2:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&r.prior.sourceInitialState.methodNested.kind==8&&sourceMethodExecutionStateKnown(r.prior);case 26,101,102,230,232,146,246:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&sourceMethodExecutionStateKnown(r.prior)}
  return false
 }
 func sourceMethodNestedCopy(s *State,old scala21318treeseqmap.SourceValueTreeSeqMap,h *ListBackedHeap,ordinal int,w *sourceMethodNestedStateWitness)(*State,bool){
@@ -34,10 +34,10 @@ func sourceMethodNestedCopyWithStore(s *State,old scala21318treeseqmap.SourceVal
  if !sourceMethodExecutionStateKnown(s){return nil,false};return sourceMethodNestedCopyWithRetry(s,old,h,g,ordinal,s.sourceInitialState.retryLevel,w)
 }
 func sourceMethodNestedCopyWithRetry(s *State,old scala21318treeseqmap.SourceValueTreeSeqMap,h *ListBackedHeap,g *MapBackedStore,ordinal int,retry int32,w *sourceMethodNestedStateWitness)(*State,bool){
- if !sourceMethodExecutionStateKnown(s)||!w.known()||!old.Known()||!sourceStateHeapKnown(h)||!sourceStateStoreKnown(g)||(ordinal!=8&&ordinal!=2&&ordinal!=26&&ordinal!=101&&ordinal!=102&&ordinal!=132&&ordinal!=232&&ordinal!=146&&ordinal!=246){return nil,false}
+ if !sourceMethodExecutionStateKnown(s)||!w.known()||!old.Known()||!sourceStateHeapKnown(h)||!sourceStateStoreKnown(g)||(ordinal!=8&&ordinal!=2&&ordinal!=26&&ordinal!=101&&ordinal!=102&&ordinal!=132&&ordinal!=230&&ordinal!=232&&ordinal!=146&&ordinal!=246){return nil,false}
  if ordinal!=146&&ordinal!=246&&retry!=s.sourceInitialState.retryLevel{return nil,false}
  original:=ordinal;if original>=100{original%=100}
- for i:=1;i<=50;i++{if i==original||ordinal==26&&i==2||(ordinal==132||ordinal==232)&&(i==2||i==30){continue};if !w.defaults(s,i){return nil,false}}
+ for i:=1;i<=50;i++{if i==original||(ordinal==26||ordinal==230)&&i==2||(ordinal==132||ordinal==232)&&(i==2||i==30){continue};if !w.defaults(s,i){return nil,false}}
  if !w.class(){return nil,false}
  prior:=s.sourceInitialState;next:=&State{}
  o:=&sourceInitialStateOwner{

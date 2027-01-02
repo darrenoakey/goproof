@@ -83,7 +83,7 @@ func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt silver.Stmt,v *
   if w.assignment==nil||w.assignment.executor!=w.executor||w.assignment.states!=w.store.states{return nil,false}
   return sourceExecutorLocalAssign(x,s,stmt,v,analysis,nextQ,w.assignment)
  case *silver.Exhale:
-  if w.exhale==nil||w.exhale.executor!=w.executor||w.exhale.consumer.state!=w.store.states{return nil,false}
+  if w.exhale==nil||w.exhale.consumer==nil||w.exhale.executor!=w.executor||w.exhale.consumer.state!=w.store.states{return nil,false}
   return sourceExecutorExhale(x,s,stmt,v,analysis,nextQ,w.exhale)
  }
  return nil,false
