@@ -25,8 +25,8 @@ func sourceBuiltinDomainSortSpecificId(name string,sorts sourcewriterlist.List[S
     b.WriteString("]")
     return sourceIdentifierApply(id,name+b.String(),w.identifiers)
 }
-func sourceBuiltinDomainFunctionWithSorts(x *BuiltinDomainAwareSymbolConverter,f *silver.DomainFunc,sorts silver.SourceDomainSeq[Sort],program *silver.Program,w *sourceBuiltinDomainFunctionEffects)(*DomainFun,bool){
-    if !sourceBuiltinAwareKnown(x)||!silver.ScopedSourceBuiltinDomainFuncKnown(f)||!w.known(){return nil,false}
+func sourceDomainFunctionWithSorts(f *silver.DomainFunc,sorts silver.SourceDomainSeq[Sort],program *silver.Program,w *sourceBuiltinDomainFunctionEffects)(*DomainFun,bool){
+    if !silver.ScopedSourceBuiltinDomainFuncKnown(f)||!w.known(){return nil,false}
     var args sourcewriterlist.List[Sort];var vector sourcewritervec.SourceWriterEffectVector[Sort];var out Sort;var k bool
     if l,ok:=silver.ScopedSourceSiliconDomainSeqList(sorts);ok{
         if l.IsEmpty(){return nil,false}
@@ -50,10 +50,18 @@ func sourceBuiltinDomainFunctionWithSorts(x *BuiltinDomainAwareSymbolConverter,f
     return sourceDomainFunApply(DomainFunObj,&sourceFunArgs{id:id,args:args,vector:vector,result:out},w.factories)
 }
 func sourceBuiltinDomainFunction(x *BuiltinDomainAwareSymbolConverter,f *silver.DomainFunc,program *silver.Program,w *sourceBuiltinDomainFunctionEffects)(Applicable,bool){
-    if !sourceBuiltinAwareKnown(x)||!silver.ScopedSourceBuiltinDomainFuncKnown(f)||!w.known(){return nil,false}
+    if !sourceBuiltinAwareKnown(x){return nil,false}
+    return sourceDomainFunctionBody(f,program,w,func(t silver.Type)(Sort,bool){return sourceBuiltinAwareToSort(x,t)})
+}
+func sourceDefaultDomainFunction(c *DefaultSymbolConverterImpl,f *silver.DomainFunc,program *silver.Program,sortFactory *sourceSymbolSortFactory,w *sourceBuiltinDomainFunctionEffects)(Applicable,bool){
+    if !sortFactory.known(c){return nil,false}
+    return sourceDomainFunctionBody(f,program,w,func(t silver.Type)(Sort,bool){return sourceSymbolConverterToSort(c,t,sortFactory)})
+}
+func sourceDomainFunctionBody(f *silver.DomainFunc,program *silver.Program,w *sourceBuiltinDomainFunctionEffects,toSort func(silver.Type)(Sort,bool))(Applicable,bool){
+    if !silver.ScopedSourceBuiltinDomainFuncKnown(f)||!w.known()||toSort==nil{return nil,false}
     types,k:=silver.ScopedSourceBuiltinDomainFormalTypes(f);if !k{return nil,false}
-    in,k:=silver.ScopedSourceSiliconMapSeq(types,func(t silver.Type)(Sort,bool){return sourceBuiltinAwareToSort(x,t)});if !k{return nil,false}
-    out,k:=sourceBuiltinAwareToSort(x,f.Typ());if !k{return nil,false}
+    in,k:=silver.ScopedSourceSiliconMapSeq(types,toSort);if !k{return nil,false}
+    out,k:=toSort(f.Typ());if !k{return nil,false}
     interpretation,k:=silver.ScopedSourceBuiltinDomainInterpretation(f);if !k{return nil,false}
     l,list:=silver.ScopedSourceSiliconDomainSeqList(in)
     v,vector:=silver.ScopedSourceSiliconDomainSeqVector(in)
@@ -63,7 +71,7 @@ func sourceBuiltinDomainFunction(x *BuiltinDomainAwareSymbolConverter,f *silver.
         if list{appended=silver.SourceDomainSeqList(sourcewriterlist.AppendOne(l,out))}else{
             v,k=sourcewritervec.AppendOne(v,out);if !k{return nil,false};appended=silver.SourceDomainSeqVector(v)
         }
-        return sourceBuiltinDomainFunctionWithSorts(x,f,appended,program,w)
+        return sourceDomainFunctionWithSorts(f,appended,program,w)
     }
     if !sourceSelectedFactoryModule(SMTFunObj,w.factories){return nil,false}
     module,k:=sourceIdentifierModule(w.identifiers);if !k{return nil,false}

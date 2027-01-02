@@ -1,0 +1,22 @@
+{
+  "base": "R1816",
+  "patch_sha": "e30d0c0e5e595d365bdde62b6ca61f541e8b7f8898e2bec164502d7ce78c8c25",
+  "pins": [
+    {
+      "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
+      "source_basename": "SymbolConverter.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_domain_function.go": "d1682db59dbd591e66d6ab052f4ed2c37d7818642e5d7f94fba4bfcfce1dd545"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_domain_function.go": "5536fa511fe54fffc929c9ddbb0dd458ddfb78fa6810d07bed5dc855d91fc332"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Factor exact original shared SymbolConverter DomainFunc toFunction body from reviewed builtin-aware into both actual retained Default and BuiltinAware converter virtual sort receivers. Earlier builtin source fields/module order unchanged; default selected caller/physical/runtime held.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
