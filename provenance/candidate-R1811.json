@@ -1,0 +1,22 @@
+{
+  "base": "R1810",
+  "patch_sha": "66daa38271f9d035b48509dfd6811f8ddfde0435e1f3c7528a6be52d68c1b2e8",
+  "pins": [
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_complete.go": "f44174e488d890a8da501b80a970f2543dd26737872635dab04981d81197aff5"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_complete.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected builtin analyze actual prepared ground/source/instance sequence then early empty or independent collectSorts, collectFunctions, collectAxioms, original retained source getters. Same actual source key authorities and selected factory witness. Conditional earlier exact source freezes, actual translator bodies and external effects/caller/physical/runtime held.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}
