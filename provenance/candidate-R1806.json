@@ -1,6 +1,7 @@
 {
   "base": "R1805",
   "patch_sha": "0ca0167192623073967a6628990ab4c5d301f70fce82e554e181c0431a7d6a36",
+  "paths": 2373,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "29cb60e352403a2cf473d6c0c1b221c0ec1817c27d58b8ffd3aabe498c7e2f12",
     "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": "5ea14c8765602b05e7661ddcaf70aee8f252ae7cda59c2cf76116a4de5a62b4d"
   },
+  "receipt_sha256": "b0c42ca86a9607d6e51c9427e7b9215da427e8746ed63a5ff55da1f54a441020",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected DefaultSets positive QP branch actual Program.fields complete foreach set type incl, independent Ref SetType, nested ViperEmbedding companion before Snap and fresh embedding/SetType, then unchanged map concat. Conditional exact source extension law R1805, actual source key/module witnesses/physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "7587031b81407453e506610ecfb9c0ae27cbea2aa0aed02ef374554f36ef8407"
 }
