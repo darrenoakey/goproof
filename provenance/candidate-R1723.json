@@ -1,6 +1,7 @@
 {
   "base": "R1722",
   "patch_sha": "bd41134cd921544ecf94090598bece0c0cec6860e7dc5185949221fa0c8c65e4",
+  "paths": 2292,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -55,10 +56,12 @@
     "viper/port/silicon/scoped_source_functions_supporter_analyze.go": null,
     "viper/port/silver/scoped_source_silicon_snapshot_ast.go": "786b3bf1cb242d82cfde7987fd15f2f7fc2cd9c2d9a511b764af6004966087a6"
   },
+  "receipt_sha256": "749c71ac43abbaf9d04e181af1eab83aa52a7b95797df7206901f835a09ee25a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected FunctionsSupporter.analyze continuation preserving complete sorted heights and source quantified fields/InsertionOrderedSet, original new FunctionData class and ordered constructor getter arguments, deferred predicateData closure, completed TreeSeqMap concat and same translator map assignment; units actual retained Map.values map List. Mandatory concrete source effects and broader owner/Vector fallback/positive alternative/verification/physical/runtime held.",
-  "whole_sha": "1414ecd6e7bc34d0812f3510eaa65bdc0d60319de20239b8f854d6e4295bf763"
+  "whole_sha": "1414ecd6e7bc34d0812f3510eaa65bdc0d60319de20239b8f854d6e4295bf763",
+  "whole_source_sha256": "62fe267f73b8bec407605e1d0bb45e82d89982ef6f4f2feb848d6191b84f0436"
 }
