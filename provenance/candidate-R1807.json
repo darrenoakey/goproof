@@ -1,6 +1,7 @@
 {
   "base": "R1806",
   "patch_sha": "cdaa3774951a02ac0f4cc09d2ab7197675487a77e60c80f434b799de1ebc27b0",
+  "paths": 2374,
   "pins": [
     {
       "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
@@ -51,10 +52,12 @@
     "viper/port/silicon/scoped_source_term_key_atoms.go": null,
     "viper/port/silicon/state_terms.go": "7b7e824a49fe046337e85784fec43e3f84511482516a0dfd1be0468583aff541"
   },
+  "receipt_sha256": "60dc486b41c810939099feaa9a02e8cc2c6ca54c7494214dd38ecbe197ff78ec",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original ConditionalFlyweight generic selected false hash same retained hash Lazy actual config/Common/class demand then outer Tuple2, selected Var Tuple3 SimpleIdentifier/Sort/Boolean and IntLiteral cached BigInt valid-long hash/equality defining members. Actual equality dispatcher/other terms/physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "54b0212c2934e43b1f269c3275e670de89c051bbc74d1bf0b72196ebfd962a33"
 }
