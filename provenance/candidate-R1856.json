@@ -1,6 +1,7 @@
 {
   "base": "R1855",
   "patch_sha": "99e04f9c60773cea7e0a516070bd1562deb4ef5594313527f1cf08b098afb9b7",
+  "paths": 2430,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_z3_prover_operations.go": null,
     "viper/port/silicon/scoped_source_z3_prover_start.go": "13ea3cb4db9d17229933aac927458fc42d538844cf62a89074b2a5497ce0ed4a"
   },
+  "receipt_sha256": "5c3aaf9c1e62168e1d37d403c9083df21052cfa18d15661f253c1d5cd136e760",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected stock-Z3 ProverStdIO operations writeLine/readLine no-log nonwarning/profile, readSuccess/readUnsat, source convert/assume/declare/emit, actual by-name label Option, timeout resource bounds, push/pop, ordinary PushPop assertion with original clock/check-sat/onUnsat or selected no model/reason options, pop and by-name unforced comments. Actual started owner and explicit physical effects mandatory. Conditional R1855 exact bind, other modes/branches/runtime held.",
-  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935"
+  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935",
+  "whole_source_sha256": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
 }
