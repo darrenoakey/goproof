@@ -1,6 +1,7 @@
 {
   "base": "R1809",
   "patch_sha": "3296e1af5a7803af7d8837cdd5e0c4fff2ab2300dcc42c77b35e9f677fff86f7",
+  "paths": 2377,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_key_authority.go": null
   },
+  "receipt_sha256": "e29db61b392a2200f84b99a3678d38c313c287909ccf0fe811491a64b6b1a1c1",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Technical binding of already-reviewed concrete Sort/DomainFun/Term and Silver GenericType/DomainType/instance pair source key laws to exact immutable ordered source owners before any original construction, actual retained Ops identity checks. No new original effects or fabricated collection identities. Conditional R1807\u201309, actual caller/physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "6e5f7a7481035fa528a23cb5192a5a827f0195a4620c517bfcc7b41ff306d85b"
 }
