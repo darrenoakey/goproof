@@ -1,0 +1,29 @@
+{
+  "base": "83e29b0ca929b4d41223a45d3760f8c859d66aa7",
+  "pins": [
+    {
+      "sha256": "e89c7aeb14e0f81f7d6155a80d9c67ca3b575f2dcb95fa58eb68eb736cc65c75",
+      "source_basename": "WellformednessCheckRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "94e9249f16857f5e6073237de38ef0002446c73ea28ee7323855253ab0bf11f0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "b21f47845124b6f522abda9db7a14bb370cdce18d8abed039f2800ae05d94337"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R1995 exact static source import correction for native held guard; no behavioral change."
+}

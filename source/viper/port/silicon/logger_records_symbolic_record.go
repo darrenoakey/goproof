@@ -12,6 +12,7 @@ import (
 	"fmt"
 
 	"gobra-direct/viper/rt"
+ "gobra-direct/viper/silver"
 )
 
 // SymbolicRecord is a record in the symbolic-execution log.
