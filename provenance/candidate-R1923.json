@@ -1,0 +1,27 @@
+{
+  "base": "080fb02ea2f590976317283e6be4327cf10b0cc2",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_noop_analysis.go": "965509871c841d0608fcb6a3c5151223351bc56b6b464e224eceabade47d53c6",
+    "source/viper/port/silicon/scoped_source_specification_analysis_joins.go": "307f2da251627db2de20883c48160e2a10cd788ad02e66ea50e3c500c267d98c"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_noop_analysis.go": "72d9cbcd66aa8bac0ce8ab2305c306d405380db0ff4140ba1855dbdf1e63b086",
+    "source/viper/port/silicon/scoped_source_specification_analysis_joins.go": null
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original direct DefaultDecider.defaultAnalysisInfos Noop module (without extra AnalysisInfos default), selected independent spec join metadata and original identity withJoinInfo. Wider analysis/physical/runtime held."
+}

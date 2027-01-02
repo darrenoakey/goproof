@@ -26,7 +26,10 @@ func sourceNoopAnalysisKnown(x *NoopAnalysisInfosT,w *sourceNoopAnalysisWitness)
  return x!=nil&&x==NoopAnalysisInfos&&w.known()&&x.sourceNoop!=nil&&x.sourceNoop.self==x&&x.sourceNoop.witness==w&&!x.sourceNoop.analysisEnabled
 }
 func sourceNoopAnalysisDefault(w *sourceNoopAnalysisWitness)(*NoopAnalysisInfosT,bool){
- if !w.known()||!w.analysisModule(AnalysisInfosObj){return nil,false};x:=NoopAnalysisInfos
+ if !w.known()||!w.analysisModule(AnalysisInfosObj){return nil,false};return sourceNoopAnalysisModule(w)
+}
+func sourceNoopAnalysisModule(w *sourceNoopAnalysisWitness)(*NoopAnalysisInfosT,bool){
+ if !w.known(){return nil,false};x:=NoopAnalysisInfos
  first,k:=w.noopAccess(x);if !k{return nil,false};if first{if x.sourceNoop!=nil{return nil,false};x.sourceNoop=&sourceNoopAnalysisOwner{self:x,witness:w,analysisEnabled:false}}
  return x,sourceNoopAnalysisKnown(x,w)
 }
