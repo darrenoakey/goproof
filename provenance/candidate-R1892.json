@@ -1,0 +1,48 @@
+{
+  "base": "R1891",
+  "patch_sha": "cdb6702c33abee2fb83ca10db5f54add397b05d775b7cc260095f1d1c072e516",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "8e71c221447a52bc6277549392c529cd43ef3b2e1cc1a611f65bcc611bb10286",
+      "source_basename": "Chunks.scala"
+    },
+    {
+      "sha256": "cc633757add42b99d7b7fde616aa79851cdbe96950fd23e26cae014c720ac4d1",
+      "source_basename": "PredicateAndWandSnapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "316101fdbade7abcd0539da7bf5ee117f2f740c1101280342e479ed761e2ea69",
+      "source_basename": "PredicateSnapGenerator.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_paw_analyze.go": "d6a61f98b2c7c149a99fb604782ec9424d5d2e22b1e39d05b7c84e262a6e6d63",
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": "5b581b4ada3b51e193198cae6bf6288ec9d85827c2d54aa9e3c8f2f6de8bf39f"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_paw_analyze.go": null,
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": "5eb0edf13373a94d06c5bcc62aa19016e9475a24d549509a1fcb06c29fcef367"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original PaW analyze actual whole Program.visit and retained predicate ordered receiver, independent quantifiedMagicWands immutable Set map identifier and same toSet, actual independent predicate sort ordered map and wand sort immutable Set map then ordered concat. Original PSF companion before getter/args and eager Identifier, initial ordered-empty vs analyzed actual Set retained separately. Generation/physical/source structure/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}
