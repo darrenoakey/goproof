@@ -64,6 +64,8 @@ func(b *SilFrontendBase) ScopedSourceAPISetVerifier(v Verifier) bool {
     b.ver_=v
     owner.verifier=sourceoption.Some(v)
     b.verifier_=sourceFrontendNativeOption(owner.verifier)
+    // Technical source callback belongs to the retained verifier identity.
+    owner.verifyWitness=nil
     return true
 }
 

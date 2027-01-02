@@ -47,6 +47,7 @@ type sourceDirectSiliconFrontendConstructionEffects struct {
     create sourceDirectSiliconFrontendCreateEffects
     config *sourceDirectConfigConstructor
     symbEx *sourceDirectSymbExLoggerEffects
+    closeSymbExLog func(SymbExLogger[MemberSymbExLogger])bool
     resetPlugins silver.ScopedSourceAPIResetPluginEffects
 }
 type sourceDirectSiliconFrontendOwner struct {
@@ -55,6 +56,7 @@ type sourceDirectSiliconFrontendOwner struct {
     phases sourcewriterlist.List[*silver.Phase]
     effects sourceDirectSiliconFrontendConstructionEffects
     start func(*Silicon)bool
+    verifyExecutor *sourceSiliconExecutorEffects
     complete bool
 }
 
@@ -122,6 +124,8 @@ func sourceDirectSiliconFrontendCreateVerifier(b *SiliconFrontendBase,fullCmd st
     },w.silicon)
     if !known { return nil,false }
     b.siliconInstance=verifier
+    // Technical verification witness is specific to the new verifier.
+    owner.verifyExecutor=nil
     return b.siliconInstance,true
 }
 
