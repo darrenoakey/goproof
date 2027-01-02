@@ -2945,6 +2945,7 @@ type Implies struct {
 }
 
 func NewImplies(p0 Term, p1 Term) *Implies {
+ sourceTermNativeGuard(p0);sourceTermNativeGuard(p1)
 	x := &Implies{p0: p0, p1: p1}
 	x.initCF(x, rt.Tuple2[Term, Term]{F1: p0, F2: p1})
 	x.InitSelf(x)
@@ -2967,13 +2968,16 @@ func (x *Implies) String() string {
 
 // ImpliesObjT: object Implies extends CondFlyweightTermFactory[(Term, Term), Implies]
 type ImpliesObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeImplies bool
 	condFlyweightFactoryBase[rt.Tuple2[Term, Term], *Implies]
 }
 
-var ImpliesObj = &ImpliesObjT{newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *Implies]()}
+var ImpliesObj = &ImpliesObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *Implies]()}
 
 // Apply: @tailrec override def apply(v0: (Term, Term)): Term
 func (o *ImpliesObjT) Apply(v0 rt.Tuple2[Term, Term]) Term {
+ o.requireOrdinaryImpliesFactory();sourceTermNativeGuard(v0.F1);sourceTermNativeGuard(v0.F2)
 	for {
 		if v0.F1 == Term(TrueObj) {
 			return v0.F2
@@ -2997,12 +3001,14 @@ func (o *ImpliesObjT) Apply(v0 rt.Tuple2[Term, Term]) Term {
 }
 
 // ActualCreate: override def actualCreate(args: (Term, Term)): Implies
-func (*ImpliesObjT) ActualCreate(args rt.Tuple2[Term, Term]) *Implies {
+func (o *ImpliesObjT) ActualCreate(args rt.Tuple2[Term, Term]) *Implies {
+ o.requireOrdinaryImpliesFactory()
 	return NewImplies(args.F1, args.F2)
 }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *ImpliesObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *Implies {
+ o.requireOrdinaryImpliesFactory();sourceTermNativeGuard(args.F1);sourceTermNativeGuard(args.F2)
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

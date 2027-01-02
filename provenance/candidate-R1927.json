@@ -1,0 +1,20 @@
+{
+  "base": "06d56599cc443da9b2f6bc1731a684ca1f9ca7a0",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "86634d1aa99fdf657f0aa8f70094e28d27c2c4e8422b2deeb1eb35f31a0d09d6",
+    "source/viper/port/silicon/scoped_source_implies_simplify.go": "a950f8f3340335287441e146f2c732ab7cef402a37de2cea21314a7f1f2f2979",
+    "source/viper/port/silicon/state_terms.go": "9ab18674507142f8a16761a56dc9688f98d3b1405e1561b9cf112ff572357a0d"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "43874d1e5ff79bac62f75e61765aae7c9c8b2ef8619219afff46a53b74ba49d2",
+    "source/viper/port/silicon/state_terms.go": "c9edc53351c73437040c5beac4ffa17c48fc64e2166b0d5ee9d2e3c3e36efee0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Implies companion source pool, fresh pair and stable True/False/True first three simplifications. Native marked module/input guards and prior access latch; wider nested/equality/non-simplified/runtime held."
+}
