@@ -1,6 +1,7 @@
 {
   "base": "R1790",
   "patch_sha": "e1ae6f3a083cdc39a9e8ad77aba8c9fc8986f82f944621f28ec5f3a44688cc24",
+  "paths": 2359,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -25,10 +26,12 @@
     "viper/port/silicon/scoped_source_var_constructor.go": "2b2edaebbae06da6e93b465261e02a69f6aabb89cf998555ce7cbc80f839f3af",
     "viper/port/silicon/state_terms.go": "20e60caddb3f6b4d0117a6202d23fbd8357a9d364588e695b7a3cc723bc947e0"
   },
+  "receipt_sha256": "341293077c661074b7a455ebc9ee2f9a015025b64fd5fa4364c378a5dfa78b6c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original CustomEquals actual selected two-App constructor and inherited factory, eager independent pair/BooleanTerm and final overridden op, same source String Lazy, marked native constructors/factory/Unapply/CF guard. Wider operands/hash/true pool/runtime held.",
-  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8",
+  "whole_source_sha256": "149ca6bbac210ea923ce6f111c02d9b078d06491eca38638e0bc02d5df08c491"
 }
