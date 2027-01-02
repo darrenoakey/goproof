@@ -1,0 +1,48 @@
+{
+  "base": "R1772",
+  "patch_sha": "89b14d6bb49ab8389df425b3b375d91ff5655c46d148fc889694451ed233da05",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_set_collect_actual.go": "499ebf2d038d54b63df1d5db9571bd10ccbd7538c445b6641008ae770bba5d8b",
+    "viper/port/silicon/scoped_source_builtin_ground_collect.go": "492be0f2cd35860c2c67aaeac44f2f0e555c07d3bf011bb1b3ef6bea8fb02bd1"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_set_collect_actual.go": null,
+    "viper/port/silicon/scoped_source_builtin_ground_collect.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor computeGroundTypeInstances selected actual module before ground lazy callback and strict Set.collect applyOrElse, EmptySet generic View.Collect empty branch, actual InsertionOrderedSet.from independent VectorMap builder then source set iterator. Conditional R1772; actual ClassTag/Program witness and runtime held.",
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+}
