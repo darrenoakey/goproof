@@ -1,0 +1,30 @@
+{
+  "base": "0b9eabd9362d221255eee7e71f97b7fc0d48579d",
+  "pins": [
+    {
+      "sha256": "21ee4dcc4ec5d6d1d9060d40c5e5537d1243ca02861006e703522148f02eb480",
+      "source_basename": "Statement.scala"
+    },
+    {
+      "sha256": "7e7fcae27c5301e093e91822474894c934f4767a8aa1009f03961159f5f351ff",
+      "source_basename": "CfgGenerator.scala"
+    },
+    {
+      "sha256": "e04bd470e9e364f732bd7aa9c96a2d1ea9b9f66a14c53e13bd268f6c02c9447f",
+      "source_basename": "CfgSimplifier.scala"
+    },
+    {
+      "sha256": "aee61420f498b7b1dbd6675b27632f102efef24fbfd9bfe9dd89b598036d8121",
+      "source_basename": "LoopDetector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_cfg_single_block_simplify.go": "489788a91280d8df1ebb9f0e314d9e1a00efd9044f8e4932a9f557242ec1b85f",
+    "source/viper/port/silver/scoped_source_cfg_statement_selected.go": "8bd0965940e0611b2333c872e9c376dd88231a42373b9ac42dad747e32ddca35"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_cfg_single_block_simplify.go": "9dbe11a43f96a13551be9e0fa1aa705c8570da51b17f909c8f334d8db2f26516"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original Statement.toCfg default receiver\u2192CfgGenerator\u2192Phase1 and Phase2\u2192CfgSimplifier module before lazy cfg\u2192prune\u2192lazy loops fresh tuple\u2192LoopDetector.detect\u2192CfgSimplifier.simplify. Selected one-block/no-edge actual source graph, retained captured entry/exit used in cfg.copy; no duplicate module demand. Wider branches/physical runtime held."
+}

@@ -2,7 +2,7 @@
 // CfgSimplifier.scala selected actual one-block/no-edge prune and
 // simplify; LoopDetector.augment same selected traversal, not identity.
 package silver
-import("gobra-direct/viper/deps/scalachamp";"gobra-direct/viper/deps/sourcewriterlist")
+import("gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/scalachamp";"gobra-direct/viper/deps/sourcewriterlist")
 
 type sourceCfgOneBlockTraversalWitness struct{
  self *sourceCfgOneBlockTraversalWitness
@@ -47,8 +47,7 @@ func sourceCfgOneBlockLinkedSets(w *sourceCfgOneBlockTraversalWitness)(*sourceQu
  blocks,k:=sourceCfgLinkedEmpty(w,w.cfg.phase2.identityHash,func(a,b SilverBlock)(bool,bool){return a==b,sourceCfgPhase2BlockKnown(a)&&sourceCfgPhase2BlockKnown(b)});if !k{return nil,nil,false}
  edges,k:=sourceCfgLinkedEmpty(w,w.edgeHash,w.edgeEqual);return blocks,edges,k
 }
-func sourceCfgOneBlockCopy(x *SilverCfg,blocks *sourceQuantifiedLinkedSet[SilverBlock],edges *sourceQuantifiedLinkedSet[SilverEdge],filterExit bool,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
- entry,exit:=x.sourceCfg.entry,x.sourceCfg.exit
+func sourceCfgOneBlockCopy(x *SilverCfg,blocks *sourceQuantifiedLinkedSet[SilverBlock],edges *sourceQuantifiedLinkedSet[SilverEdge],entry SilverBlock,exit sourceoption.Option[SilverBlock],filterExit bool,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
  if filterExit{
   // Original Option.filter predicate contains once, selected true
   // preserves the exact retained Some(exit) occurrence.
@@ -59,8 +58,8 @@ func sourceCfgOneBlockCopy(x *SilverCfg,blocks *sourceQuantifiedLinkedSet[Silver
  // Original cfg.copy body calls SilverCfg companion then fresh class.
  return sourceNewSilverCfgEmptyEdges(bs,es,entry,exit,w.cfg)
 }
-func sourceCfgPruneSingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
- if !w.known(x)||!w.module("CfgSimplifier"){return nil,false}
+func sourceCfgPruneSingleAfterModule(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
+ if !w.known(x){return nil,false}
  entry:=x.sourceCfg.entry
  // Original entry/exit getter occurrences before queue/sets.
  exit:=x.sourceCfg.exit;if !exit.Known(){return nil,false}
@@ -71,7 +70,7 @@ func sourceCfgPruneSingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*Si
  // Original deque removeHead(false) same cell clear then advance.
  block:=queue.array[queue.start];queue.array[queue.start]=nil;queue.start=(queue.start+1)&(len(queue.array)-1)
  out,k:=sourceCfgEmptyOutEdges(x,block,w.cfg,w.seqEmpty);if !k||!out.IsEmpty()||queue.length()!=0{return nil,false}
- return sourceCfgOneBlockCopy(x,blocks,edges,true,w)
+ return sourceCfgOneBlockCopy(x,blocks,edges,entry,exit,true,w)
 }
 func sourceCfgSimplifySingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
  if !w.known(x)||!w.module("CfgSimplifier"){return nil,false}
@@ -84,7 +83,7 @@ func sourceCfgSimplifySingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(
  blocks,edges,k:=sourceCfgOneBlockLinkedSets(w);if !k{return nil,false}
  if _,k=blocks.add(entry);!k{return nil,false}
  out,k:=sourceCfgEmptyOutEdges(x,entry,w.cfg,w.seqEmpty);if !k||!out.IsEmpty()||q.length()!=0{return nil,false}
- return sourceCfgOneBlockCopy(x,blocks,edges,true,w)
+ return sourceCfgOneBlockCopy(x,blocks,edges,entry,exit,true,w)
 }
 func sourceCfgAugmentSingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*SilverCfg,bool){
  if !w.known(x){return nil,false}
@@ -99,5 +98,5 @@ func sourceCfgAugmentSingle(x *SilverCfg,w *sourceCfgOneBlockTraversalWitness)(*
  block:=q.array[q.start];q.array[q.start]=nil;q.start=(q.start+1)&(len(q.array)-1)
  out,k:=sourceCfgEmptyOutEdges(x,block,w.cfg,w.seqEmpty);if !k||!out.IsEmpty()||q.length()!=0{return nil,false}
  // Original augment reuses retained exit without Option.filter.
- return sourceCfgOneBlockCopy(x,blocks,edges,false,w)
+ return sourceCfgOneBlockCopy(x,blocks,edges,entry,exit,false,w)
 }
