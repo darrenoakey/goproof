@@ -69,6 +69,7 @@ func (mc *MinimalStateConsolidator) AssumeUpperPermissionBoundForQPFields2(s *St
  * additional properties from and about permissions, (non)aliasing, and field values.
  */
 type DefaultStateConsolidator struct {
+ sourceDefault *sourceDefaultConsolidatorOwner
 	SymbolicExecutionRulesBase
 	config *Config
 }
@@ -84,9 +85,9 @@ func NewDefaultStateConsolidator(config *Config) *DefaultStateConsolidator {
 func (*DefaultStateConsolidator) Is_StateConsolidationRules() {}
 
 // Config is the protected val config.
-func (dc *DefaultStateConsolidator) Config() *Config { return dc.config }
+func (dc *DefaultStateConsolidator) Config() *Config { dc.requireOrdinaryDefaultConsolidator();return dc.config }
 
-func (dc *DefaultStateConsolidator) Consolidate(s *State, v Verifier) *State {
+func (dc *DefaultStateConsolidator) Consolidate(s *State, v Verifier) *State { dc.requireOrdinaryDefaultConsolidator();
 	if v.Decider().IsPathMarkedInfeasible() {
 		return s
 	}
@@ -207,7 +208,7 @@ func (dc *DefaultStateConsolidator) Consolidate(s *State, v Verifier) *State {
 	return s3
 }
 
-func (dc *DefaultStateConsolidator) ConsolidateOptionally(s *State, v Verifier) *State {
+func (dc *DefaultStateConsolidator) ConsolidateOptionally(s *State, v Verifier) *State { dc.requireOrdinaryDefaultConsolidator();
 	if s.Retrying() {
 		return dc.Self().(StateConsolidationRules).Consolidate(s, v)
 	}
@@ -218,7 +219,7 @@ func (dc *DefaultStateConsolidator) Merge2(fr FunctionRecorder, s *State, h Heap
 	return dc.Self().(StateConsolidationRules).Merge(fr, s, h, HeapObj.Apply2([]Chunk{ch}), v, analysisInfos)
 }
 
-func (dc *DefaultStateConsolidator) Merge(fr1 FunctionRecorder, s *State, h Heap, newH Heap, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] {
+func (dc *DefaultStateConsolidator) Merge(fr1 FunctionRecorder, s *State, h Heap, newH Heap, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] { dc.requireOrdinaryDefaultConsolidator();
 	if v.Decider().IsPathMarkedInfeasible() {
 		return rt.T2[FunctionRecorder, Heap](fr1, h)
 	}
@@ -521,11 +522,11 @@ func (dc *DefaultStateConsolidator) combineSnapshots(fr FunctionRecorder, t1 Ter
 	return newFr, t3, conj
 }
 
-func (dc *DefaultStateConsolidator) AssumeUpperPermissionBoundForQPFields(s *State, v Verifier, analysisInfos AnalysisInfos) *State {
+func (dc *DefaultStateConsolidator) AssumeUpperPermissionBoundForQPFields(s *State, v Verifier, analysisInfos AnalysisInfos) *State { dc.requireOrdinaryDefaultConsolidator();
 	return dc.Self().(StateConsolidationRules).AssumeUpperPermissionBoundForQPFields2(s, rt.Prepend(s.H(), s.ReserveHeaps()), v, analysisInfos)
 }
 
-func (dc *DefaultStateConsolidator) AssumeUpperPermissionBoundForQPFields2(s *State, heaps []Heap, v Verifier, analysisInfos AnalysisInfos) *State {
+func (dc *DefaultStateConsolidator) AssumeUpperPermissionBoundForQPFields2(s *State, heaps []Heap, v Verifier, analysisInfos AnalysisInfos) *State { dc.requireOrdinaryDefaultConsolidator();
 	si := s
 	for _, heap := range heaps {
 		qfChunks := []*QuantifiedFieldChunk{}

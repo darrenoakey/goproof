@@ -1,0 +1,34 @@
+{
+  "base": "bba3da1220d4cc2e20865a6e4e67ba31679e661d",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "305a85d7974b13dc1a4a141f087b69439cec3ec95f264562b546f691ccf8eb44",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "024d715da1449867c80aaa03cbac08c4f7f0d7f54d4634c0c1fd5955d5d01606",
+    "source/viper/port/silicon/scoped_source_base_verifier_construct.go": "f8d1d62f99998f7517cbb78745d0ac2aa2b50cfdae96d97fda99b2f8f29e0657",
+    "source/viper/port/silicon/scoped_source_default_consolidator.go": "1f56f11fe393a02d4d15ef3437195af96fb659aacefefb23fcfd86ac718477c6"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "b8052be6d4460ec01aef7902145068b0bd35b4390c6ce9a416c4c231590862c1",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "f31d0d8b7a4273963e01f206b6bd58f71db0941d94aa9e3466b3d0af69df8eb8",
+    "source/viper/port/silicon/scoped_source_base_verifier_construct.go": "8431a4ea4496a9d247693cd496696f61537397c221868846b8ba7efbd3adffaa"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual BaseVerifier Default consolidator selected mode (currentMember annotation or config, mask then stable Minimal before Default), same original per-owner Lazy and eager protected config field with inherited debug Lazy untouched. Exact early consolidate marked infeasible and optional nonretrying identity only; reachable heap consolidation, other modes, native compatibility and physical/runtime held."
+}

@@ -42,6 +42,7 @@ type sourceBaseVerifierOwner struct{
  axiom *AxiomRewriter;quantifier *DefaultQuantifierSupporter;snapshot *DefaultSnapshotSupporter
  decider *DefaultDeciderT
  minimal *sourceMinimalConsolidatorOwner
+ defaultConsolidator *sourceDefaultConsolidatorOwner
  components sourcewriterlist.List[silver.StatefulComponent]
  ready bool
 }
