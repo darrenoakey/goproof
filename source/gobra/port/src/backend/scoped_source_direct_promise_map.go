@@ -111,18 +111,47 @@ func sourceDefaultPromiseMap(p *sourceDefaultPromise,f func(any)(any,sourceoptio
     return &t.promise,thrown,true
 }
 
+// Qualification of the original concrete callback state before any
+// physical CAS. A foreign/forged Noop or callback or a cyclic technical
+// chain is not an original Callback state. Noop is legal only as the
+// whole state, never a member of ManyCallbacks.
+func sourcePromiseMapCallbackKnown(t *sourcePromiseMapTransformation,noop *sourcePromiseNoop)bool {
+    return t!=nil && t.self==t && t.xform==sourcePromiseXformMap && t.effects!=nil && t.effects.noop==noop &&
+        noop!=nil && noop.self==noop && t.promise.mapOwner==t && t.promise.known()
+}
+func sourcePromiseCallbacksKnown(c sourcePromiseCallbacks,noop *sourcePromiseNoop,allowNoop bool)bool {
+    if noop==nil || noop.self!=noop { return false }
+    seen:=make(map[*sourcePromiseManyCallbacks]struct{})
+    for {
+        switch v:=c.(type) {
+        case *sourcePromiseNoop:
+            return allowNoop && v==noop
+        case *sourcePromiseMapTransformation:
+            return sourcePromiseMapCallbackKnown(v,noop)
+        case *sourcePromiseManyCallbacks:
+            if v==nil || v.self!=v || !sourcePromiseMapCallbackKnown(v.first,noop) { return false }
+            if _,exists:=seen[v]; exists { return false }
+            seen[v]=struct{}{}
+            c=v.rest
+            allowNoop=false
+        default:
+            return false
+        }
+    }
+}
+
 // Original dispatchOrAddCallbacks. Only map Transformation, ManyCallbacks,
 // Noop and completed Try states admitted. Link is a separate held source
 // dependency, not treated as incomplete or as completed.
 func sourcePromiseDispatchOrAdd(p *sourceDefaultPromise,state sourcePromiseState,t *sourcePromiseMapTransformation)(sourceoption.Option[any],bool) {
-    if !p.known() || t==nil || t.self!=t { return sourceoption.Option[any]{},false }
+    if !p.known() || t==nil || t.effects==nil || !sourcePromiseMapCallbackKnown(t,t.effects.noop) { return sourceoption.Option[any]{},false }
     for {
         if sourcePromiseKnownResolved(state) {
             thrown,known:=sourcePromiseSubmitMap(t,state)
             return thrown,known
         }
         callbacks,ok:=state.(sourcePromiseCallbacks)
-        if !ok { return sourceoption.Option[any]{},false }
+        if !ok || !sourcePromiseCallbacksKnown(callbacks,t.effects.noop,true) { return sourceoption.Option[any]{},false }
         var next sourcePromiseState=t
         if callbacks!=t.effects.noop {
             // Original prepend concatCallbacks(left newly allocated
@@ -138,7 +167,7 @@ func sourcePromiseDispatchOrAdd(p *sourceDefaultPromise,state sourcePromiseState
 }
 
 func sourcePromiseSubmitMap(t *sourcePromiseMapTransformation,resolved sourcePromiseState)(sourceoption.Option[any],bool) {
-    if t==nil || t.self!=t || !sourcePromiseKnownResolved(resolved) || t.effects==nil || t.effects.execute==nil { return sourceoption.Option[any]{},false }
+    if t==nil || t.effects==nil || !sourcePromiseMapCallbackKnown(t,t.effects.noop) || !sourcePromiseKnownResolved(resolved) || t.effects.execute==nil { return sourceoption.Option[any]{},false }
     t.arg=resolved
     ec:=t.ec
     thrown,known:=t.effects.execute(ec,t)
@@ -151,7 +180,8 @@ func sourcePromiseSubmitMap(t *sourcePromiseMapTransformation,resolved sourcePro
     return sourceoption.None[any](),true
 }
 
-func sourcePromiseSubmitCallbacks(c sourcePromiseCallbacks,resolved sourcePromiseState)(sourceoption.Option[any],bool) {
+func sourcePromiseSubmitCallbacks(c sourcePromiseCallbacks,resolved sourcePromiseState,noop *sourcePromiseNoop)(sourceoption.Option[any],bool) {
+    if !sourcePromiseCallbacksKnown(c,noop,false) { return sourceoption.Option[any]{},false }
     for {
         switch m:=c.(type) {
         case *sourcePromiseManyCallbacks:
@@ -173,12 +203,12 @@ func sourcePromiseTryComplete0(p *sourceDefaultPromise,state,resolved sourceProm
     for {
         if sourcePromiseKnownResolved(state) { return false,sourceoption.None[any](),true }
         c,ok:=state.(sourcePromiseCallbacks)
-        if !ok { return false,sourceoption.Option[any]{},false }
+        if !ok || !sourcePromiseCallbacksKnown(c,noop,true) { return false,sourceoption.Option[any]{},false }
         changed,known:=p.atomic.compareAndSet(state,resolved)
         if !known { return false,sourceoption.Option[any]{},false }
         if changed {
             if c!=noop {
-                thrown,known:=sourcePromiseSubmitCallbacks(c,resolved)
+                thrown,known:=sourcePromiseSubmitCallbacks(c,resolved,noop)
                 if !known || !thrown.Known() || thrown.IsDefined() { return false,thrown,known }
             }
             return true,sourceoption.None[any](),true

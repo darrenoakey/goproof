@@ -38,6 +38,10 @@ type sourceDirectGobraSiliconBodyEffects[E any] struct {
     currentTimeMillis func()(int64,bool)
     successMessageCompanion func()bool
     failureMessageCompanion func()bool
+    // Actual original selected f@Failure(_) extractor qualification.
+    // Compiler-optimized case pattern vs generated unapply/Some must
+    // be supplied by the exact original owner, never assumed here.
+    failurePattern func(*vpr.Failure,sourcewriterlist.List[vpr.AbstractError])(bool,bool)
     rightCompanion func()bool
     right func(vpr.VerificationResult)(E,bool)
     report func(vpr.Reporter,vpr.Message)bool
@@ -122,7 +126,10 @@ func sourceDirectGobraSiliconFutureBody[E any](s *Silicon,rep vpr.Reporter,progr
         if !known { return no,false }
         message=vpr.NewOverallSuccessMessage(name,vpr.Time(now-start))
     case *vpr.Failure:
-        if _,known:=vpr.ScopedSourceVerificationFailureErrors(f); !known { return no,false }
+        errors,known:=vpr.ScopedSourceVerificationFailureErrors(f)
+        if !known || w.failurePattern==nil { return no,false }
+        matched,known:=w.failurePattern(f,errors)
+        if !known || !matched { return no,false }
         if w.failureMessageCompanion==nil || !w.failureMessageCompanion() { return no,false }
         v,known:=silicon.ScopedSourceSiliconFrontendVerifier(api)
         if !known { return no,false }
