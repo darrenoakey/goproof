@@ -1,0 +1,24 @@
+{
+  "base": "f0af0e17f0b8ecd0aa614758bac953585d065ce5",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "861ff623d5e069787685fa1d0a1ed8dd15b021b1cfc5f90d8c9534c425c83307",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "277d22f296f8dc48fe90106a458031c6d55503345a2ba224d1c8cffe1424ed1c",
+    "source/viper/port/silicon/scoped_source_snapshot_projection.go": "d11e2830a4cda2aa4a6a7ad58b4c7f501689c86cfea0efa29c5325f49d613778",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "0e9e489b9e977ed2c43cbd55f2573edac04e09115e0eecbf2ad292588252b042",
+    "source/viper/port/silicon/state_terms.go": "aed8cbc6c623f98c748accffb4974e2b70df766999f651719cc68b46e9178237"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "f3e867a49b334e2141ff22dab8b025fee0c7d3057d74e56f585405e5cc65f237",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "9a34fbb1d342a7f7c28a2377d217798d283940db2681bd328bd306953195e8ce",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "085b1088c5b767cd4a326c95bd16c12bc117a46233f2782810fc3b17ccc18d51",
+    "source/viper/port/silicon/state_terms.go": "41222c7d70861629c4da7888b6cae1c1ff61d408e4a925bf5f8add6662ac11af"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected actual First/Second projections of source Snap Var or projection, actual independent companion/pool/Combine nonmatch and false CF, eager SnapshotTerm Snap then unary defining p, utils.assertSort actual Snap/Predef and guarded equality; actual op class name and same Lazy via original UnaryOp. Native marked guards and prior module latch. Combine match/other sort/hash/render/physical/runtime held."
+}

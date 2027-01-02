@@ -6665,12 +6665,13 @@ func (o *CombineObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *Combine {
 
 // First: class First(val p: Term) extends SnapshotTerm with ConditionalFlyweightUnaryOp[First]
 type First struct {
+ sourceProjection *sourceSnapshotProjectionOwner
 	CondFlyweight
 	TermBase
 	p Term
 }
 
-func NewFirst(p Term) *First {
+func NewFirst(p Term) *First { sourceTermNativeGuard(p);
 	Utils.AssertSort(p, func() string { return "term" }, Snap)
 	x := &First{p: p}
 	x.initCF(x, p)
@@ -6681,24 +6682,27 @@ func NewFirst(p Term) *First {
 func (*First) Is_Term()         {}
 func (*First) Is_SnapshotTerm() {}
 func (*First) Is_UnaryOp()      {}
-func (x *First) Op() string     { return UnaryOp_Op(x) }
-func (x *First) P() Term        { return x.p }
-func (*First) Sort() Sort       { return Snap }
+func (x *First) Op() string { if x.sourceProjection!=nil{v,k:=sourceSnapshotProjectionOp(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected First op"})};return v};return UnaryOp_Op(x) }
+func (x *First) P() Term { if x.sourceProjection!=nil&&!sourceSnapshotProjectionKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected First owner"})};return x.p }
+func (x *First) Sort() Sort { if x.sourceProjection!=nil{if !sourceSnapshotProjectionKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected First owner"})};return x.sourceProjection.sort};return Snap }
 
 // String: UnaryOp.toString = s"$op($p)"
 func (x *First) String() string {
+ if x.sourceProjection!=nil{v,k:=sourceSnapshotProjectionString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected First String"})};return v}
 	return x.toString.Get(func() string { return UnaryOp_String[Term](x) })
 }
 
 // FirstObjT: object First extends CondFlyweightTermFactory[Term, First]
 type FirstObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeProjection bool
 	condFlyweightFactoryBase[Term, *First]
 }
 
-var FirstObj = &FirstObjT{newCondFlyweightFactoryBase[Term, *First]()}
+var FirstObj = &FirstObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[Term, *First]()}
 
 // Apply: override def apply(t: Term)
-func (o *FirstObjT) Apply(t Term) Term {
+func (o *FirstObjT) Apply(t Term) Term { o.requireOrdinaryProjection();sourceTermNativeGuard(t);
 	if c, ok := t.(*Combine); ok {
 		return c.P0()
 	}
@@ -6706,21 +6710,22 @@ func (o *FirstObjT) Apply(t Term) Term {
 }
 
 // ActualCreate: override def actualCreate(args: Term): First
-func (*FirstObjT) ActualCreate(args Term) *First { return NewFirst(args) }
+func (o *FirstObjT) ActualCreate(args Term) *First { o.requireOrdinaryProjection();return NewFirst(args) }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
-func (o *FirstObjT) CreateIfNonExistent(args Term) *First {
+func (o *FirstObjT) CreateIfNonExistent(args Term) *First { o.requireOrdinaryProjection();sourceTermNativeGuard(args);
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 
 // Second: class Second(val p: Term) extends SnapshotTerm with ConditionalFlyweightUnaryOp[Second]
 type Second struct {
+ sourceProjection *sourceSnapshotProjectionOwner
 	CondFlyweight
 	TermBase
 	p Term
 }
 
-func NewSecond(p Term) *Second {
+func NewSecond(p Term) *Second { sourceTermNativeGuard(p);
 	Utils.AssertSort(p, func() string { return "term" }, Snap)
 	x := &Second{p: p}
 	x.initCF(x, p)
@@ -6731,24 +6736,27 @@ func NewSecond(p Term) *Second {
 func (*Second) Is_Term()         {}
 func (*Second) Is_SnapshotTerm() {}
 func (*Second) Is_UnaryOp()      {}
-func (x *Second) Op() string     { return UnaryOp_Op(x) }
-func (x *Second) P() Term        { return x.p }
-func (*Second) Sort() Sort       { return Snap }
+func (x *Second) Op() string { if x.sourceProjection!=nil{v,k:=sourceSnapshotProjectionOp(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Second op"})};return v};return UnaryOp_Op(x) }
+func (x *Second) P() Term { if x.sourceProjection!=nil&&!sourceSnapshotProjectionKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Second owner"})};return x.p }
+func (x *Second) Sort() Sort { if x.sourceProjection!=nil{if !sourceSnapshotProjectionKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Second owner"})};return x.sourceProjection.sort};return Snap }
 
 // String: UnaryOp.toString = s"$op($p)"
 func (x *Second) String() string {
+ if x.sourceProjection!=nil{v,k:=sourceSnapshotProjectionString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Second String"})};return v}
 	return x.toString.Get(func() string { return UnaryOp_String[Term](x) })
 }
 
 // SecondObjT: object Second extends CondFlyweightTermFactory[Term, Second]
 type SecondObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeProjection bool
 	condFlyweightFactoryBase[Term, *Second]
 }
 
-var SecondObj = &SecondObjT{newCondFlyweightFactoryBase[Term, *Second]()}
+var SecondObj = &SecondObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[Term, *Second]()}
 
 // Apply: override def apply(t: Term)
-func (o *SecondObjT) Apply(t Term) Term {
+func (o *SecondObjT) Apply(t Term) Term { o.requireOrdinaryProjection();sourceTermNativeGuard(t);
 	if c, ok := t.(*Combine); ok {
 		return c.P1()
 	}
@@ -6756,10 +6764,10 @@ func (o *SecondObjT) Apply(t Term) Term {
 }
 
 // ActualCreate: override def actualCreate(args: Term): Second
-func (*SecondObjT) ActualCreate(args Term) *Second { return NewSecond(args) }
+func (o *SecondObjT) ActualCreate(args Term) *Second { o.requireOrdinaryProjection();return NewSecond(args) }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
-func (o *SecondObjT) CreateIfNonExistent(args Term) *Second {
+func (o *SecondObjT) CreateIfNonExistent(args Term) *Second { o.requireOrdinaryProjection();sourceTermNativeGuard(args);
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 
