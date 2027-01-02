@@ -1,0 +1,26 @@
+{
+  "base": "R1861",
+  "patch_sha": "38fd07454d8ddd49969bd5b7ad97e9442dd8f5c612aa5a8a665aeb1f8e55d26f",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_tree_seq_update.go": "349194b15b97757e8ea84348be6d77895d9a1dbc836031b842fa98d88394b350"
+  },
+  "preimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_tree_seq_update.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original TreeSeqMap.updated insertion order selected: actual mapping.get fresh Option, existing ordinal include before original independent mapping.updated fresh tuple; missing increment then append before mapping update, fresh owner. Ordinal restart, mutation order, physical backing and actual caller/runtime held.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
