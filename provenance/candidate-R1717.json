@@ -1,0 +1,64 @@
+{
+  "base": "R1716",
+  "patch_sha": "2308af2952161cadedc035a6de406e5b68b7c1448ac9e0b66cdbeb468c795bf8",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "21ee4dcc4ec5d6d1d9060d40c5e5537d1243ca02861006e703522148f02eb480",
+      "source_basename": "Statement.scala"
+    },
+    {
+      "sha256": "9b50d008cd5d9d9380b2fc9ae46f0ccb4ec1e15c76c8c616b85d8cba57a55a60",
+      "source_basename": "Nodes.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/append_only_listbuffer.go": "bda7ff5a559d6d2a68bf1ce96014c29c69d0a3f1d4408a0d74ce5b951650077d",
+    "viper/port/silver/scoped_source_member_references.go": "09e6a007d19bbbd421aee1ef7375c01bcff4610adb867fd73c80c1524a740776"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/append_only_listbuffer.go": null,
+    "viper/port/silver/scoped_source_member_references.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual Nodes memberReferencingNodes source preorder append-only ListBuffer followed by strict retained List.map source Program member lookups and distinct original builder/HashSet/iterator. Selected valid Method/Function/Predicate source owner families only; lookup errors/wider visitors/physical/runtime held.",
+  "whole_sha": "cf2434049cdb3484e061a50aac118a89a79b79569cf409393658ea477766d3ae"
+}
