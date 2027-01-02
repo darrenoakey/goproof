@@ -24,6 +24,7 @@ type sourceQPPreambleOwner struct{
  sorts *sourceBuiltinOrderedSet[Sort];wands *sourceBuiltinOrderedSet[*MagicWandIdentifier]
  wandHeapsRequired bool
  declarations,axioms sourcewriterlist.List[*sourceQPPreambleBlock]
+ generatedDeclarations,generatedAxioms *sourceBuiltinOrderedSet[*sourceQPPreambleBlock]
  symbolsAfterAnalysis,axiomsAfterAnalysis sourcearrayseq.ArraySeq[string]
 }
 func sourceQPInputsKnown(o *sourceQPPreambleOwner)bool{
@@ -56,8 +57,8 @@ func sourceQPInitializeFields(o *sourceQPPreambleOwner)bool{
   o.sorts,k=sourceBuiltinOrderedEmpty(w.sorts);if !k{return false}
  default:return false
  }
- if !w.seqEmpty(){return false};o.declarations=sourcewriterlist.Nil[*sourceQPPreambleBlock]()
- if !w.seqEmpty(){return false};o.axioms=sourcewriterlist.Nil[*sourceQPPreambleBlock]()
+ if !w.seqEmpty(){return false};o.declarations=sourcewriterlist.Nil[*sourceQPPreambleBlock]();o.generatedDeclarations=nil
+ if !w.seqEmpty(){return false};o.axioms=sourcewriterlist.Nil[*sourceQPPreambleBlock]();o.generatedAxioms=nil
  return true
 }
 func sourceQPInitialExtract(o *sourceQPPreambleOwner)bool{

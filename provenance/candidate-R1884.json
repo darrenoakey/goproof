@@ -1,0 +1,44 @@
+{
+  "base": "R1883",
+  "patch_sha": "8229b9a7b32852f3e7de99e930cfaef63eba0cb0f088f36035fd874f8a1172ad",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "cc0fe12054bf628ba1632c18ffc5baa996ac9f37761121d32a88d0e957218b1e",
+      "source_basename": "SMTLib2PreambleReader.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_fvf_generate_blocks.go": "7a045a0029c0a9b36d8b526201df17051ab8bd1e92727e04775def227e19317e",
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": "5eb0edf13373a94d06c5bcc62aa19016e9475a24d549509a1fcb06c29fcef367"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_fvf_generate_blocks.go": null,
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": "b7d1a04d55d0440ad988120446a14faa86e3c743359dfb9064cb356adf8db90b"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original FieldValueFunctionsContributor actual ordered generateFunctionDecls then generateAxioms, separate original config guard and per-field complete sort/name/TreeSeqMap substitutions/raw then sanitized converter, actual parametric preamble reader and fresh Tuple2 with retained List lines; actual ordered key law. Original initial Seq fields and permanent eager extraction vals unchanged; selected actual physical witness/emit/main caller/runtime held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
