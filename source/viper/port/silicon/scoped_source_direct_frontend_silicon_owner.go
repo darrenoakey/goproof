@@ -17,7 +17,7 @@ import (
 )
 
 // The nested module is an instance member of the original Silicon
-// object. Its four case objects are distinct per-instance source owners,
+// object. Its four ordinary singleton objects are distinct per-instance source owners,
 // not the ordinary package-global native state values.
 type sourceDirectSiliconLifetimeEffects struct {
     module func(*Silicon)(first,known bool)
