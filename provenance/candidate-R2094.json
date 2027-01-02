@@ -1,0 +1,28 @@
+{
+  "base": "bb32b28e763899755c024395539b2be970a22bee",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_empty.go": "74f6dc29336e8665994b359b82ee091a19a4c33fad6ff914d9f432d738fbf36e",
+    "source/viper/port/silicon/scoped_source_function_eval_state.go": "dc99f7b4f061dc75ec939b890ddc7403331c1e615d6e7740c41c037d4a2f5d24",
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "b45fedf424627efa9526107d53a1305f94585501d68cf47d364a4c404f43a533"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_eval_state.go": "46660806bcb0b7dd0f71bc6ea771fbf576f3bcab17ec45d40147f1be0be3f3bb",
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "ead574fa43b4a3230a9e3ae924ef2d5e3ec830d55beb363290fab4cf9c2581c0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main function empty Consumer as.foreach, two ListBuffer constructors and independent results around actual heap capture, None false, fresh State copy explicit h and captured partiallyConsumedHeap with 48 defaults, finalSnap None.map and Q. Wider consume/resource/snapshot held."
+}

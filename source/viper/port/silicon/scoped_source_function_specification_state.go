@@ -26,7 +26,7 @@ func sourceSpecificationStateKnown(s *State)bool{
  actualOld,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap)
  if !k||v==nil||actualOld!=v.old||v.self!=s||!v.w.known()||!sourceFunctionRecorderStateFieldsKnown(s,o)||v.store!=o.store||v.heap!=o.heap||!v.old.Known()||v.prior==s{return false}
  if v.kind==0{return sourceFunctionStateKnown(v.prior)}
- if v.kind==132||v.kind==232{return sourceSpecificationStateKnown(v.prior)}
+ if v.kind==132||v.kind==232||v.kind==26{return sourceSpecificationStateKnown(v.prior)}
  return false
 }
 func sourceFunctionSpecificationState(x *DefaultFunctionsSupporterT,s *State,g *MapBackedStore,w *sourceSpecificationStateWitness)(*State,bool){
