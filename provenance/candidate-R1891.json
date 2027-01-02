@@ -1,0 +1,32 @@
+{
+  "base": "R1890",
+  "patch_sha": "9cad9a70ee0652d02b7f83cae0109b1ce02287397c5604bc6b67eebeb3934e9f",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "8e71c221447a52bc6277549392c529cd43ef3b2e1cc1a611f65bcc611bb10286",
+      "source_basename": "Chunks.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_magicwand_identifier.go": "4c35cd12a069bcde0af284c4034290afa252c6f6d2e3d04694b2506e6f68f39a",
+    "viper/port/silicon/state_chunks_chunks.go": "cfaa739cf3f8ee553a4b78ef1a9fc8575bce09bad30f0070ae1213e11fd20f86"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_magicwand_identifier.go": null,
+    "viper/port/silicon/state_chunks_chunks.go": "72b816602d819beca4ff278fcd6c6b66c977f0c41f95763da0c8570eb6754e4e"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original MagicWandIdentifier overloaded companion actual structure then independent Program lazy/indexOf, generated case-class apply module and fresh primary/curried hash owner, actual signed override eq/hash and retained source String Lazy. Marked native factory/product and mixed equality held; source structure witness/physical/runtime held.",
+  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
+}

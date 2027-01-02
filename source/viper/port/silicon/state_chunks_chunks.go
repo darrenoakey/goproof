@@ -698,6 +698,7 @@ func (x *QuantifiedMagicWandChunk) ProductElements() []any {
 
 // MagicWandIdentifier: case class MagicWandIdentifier(ghostFreeWand: ast.MagicWand)(override val hashCode: Int) extends ChunkIdentifer
 type MagicWandIdentifier struct {
+    sourceWandIdentifier *sourceMagicWandIdentifierOwner
 	ghostFreeWand *silver.MagicWand
 	hashCode      int
 }
@@ -706,14 +707,16 @@ func NewMagicWandIdentifier(ghostFreeWand *silver.MagicWand, hashCode int) *Magi
 	return &MagicWandIdentifier{ghostFreeWand: ghostFreeWand, hashCode: hashCode}
 }
 
-func (x *MagicWandIdentifier) GhostFreeWand() *silver.MagicWand { return x.ghostFreeWand }
-func (x *MagicWandIdentifier) HashCode() int32                  { return int32(x.hashCode) }
+func (x *MagicWandIdentifier) GhostFreeWand() *silver.MagicWand { if x.sourceWandIdentifier!=nil&&!sourceMagicWandIdentifierKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier owner"})};return x.ghostFreeWand }
+func (x *MagicWandIdentifier) HashCode() int32 { if x.sourceWandIdentifier!=nil&&!sourceMagicWandIdentifierKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier owner"})};return int32(x.hashCode) }
 func (*MagicWandIdentifier) Is_ChunkIdentifer()                 {}
 func (*MagicWandIdentifier) ProductPrefix() string              { return "MagicWandIdentifier" }
-func (x *MagicWandIdentifier) ProductElements() []any           { return []any{x.ghostFreeWand} }
+func (x *MagicWandIdentifier) ProductElements() []any { if x.sourceWandIdentifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier product held"})};return []any{x.ghostFreeWand} }
 
 // Equals: override def equals(obj: Any): Boolean
 func (x *MagicWandIdentifier) Equals(obj any) bool {
+    if x.sourceWandIdentifier!=nil{if !sourceMagicWandIdentifierKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier owner"})};if w,k:=obj.(*MagicWandIdentifier);k{same,k:=sourceMagicWandIdentifierEqual(x,w);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier equality held"})};return same};return false}
+    if w,k:=obj.(*MagicWandIdentifier);k&&w!=nil&&w.sourceWandIdentifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"mixed MagicWandIdentifier equality held"})}
 	if w, ok := obj.(*MagicWandIdentifier); ok {
 		return x.hashCode == w.hashCode
 	}
@@ -722,16 +725,18 @@ func (x *MagicWandIdentifier) Equals(obj any) bool {
 
 // String: override lazy val toString = s"wand@${hashCode.toString}"
 func (x *MagicWandIdentifier) String() string {
+    if x.sourceWandIdentifier!=nil{v,k:=sourceMagicWandIdentifierString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier String owner"})};return v}
 	return fmt.Sprintf("wand@%d", x.hashCode)
 }
 
 // MagicWandIdentifierObjT: object MagicWandIdentifier
-type MagicWandIdentifierObjT struct{ _ byte }
+type MagicWandIdentifierObjT struct{ _ byte;sourceWandModule *sourceMagicWandIdentifierModuleWitness;sourceNativeAccess bool }
 
 var MagicWandIdentifierObj = &MagicWandIdentifierObjT{}
 
 // Apply: def apply(wand: ast.MagicWand, program: ast.Program): MagicWandIdentifier
-func (*MagicWandIdentifierObjT) Apply(wand *silver.MagicWand, program *silver.Program) *MagicWandIdentifier {
+func (o *MagicWandIdentifierObjT) Apply(wand *silver.MagicWand, program *silver.Program) *MagicWandIdentifier {
+    if o.sourceWandModule!=nil||silver.ScopedSourceProgramMarked(program){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier native factory held"})};o.sourceNativeAccess=true
 	structureWand := wand.Structure(program, false)
 	hashCode := rt.IndexOf(program.MagicWandStructures(), structureWand)
 	return NewMagicWandIdentifier(wand, hashCode)
