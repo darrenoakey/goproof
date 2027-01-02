@@ -1617,6 +1617,7 @@
   "viper/port/silver/scoped_source_ast_provider_config.go": "55da3bd9628045567469332543ff4e4bb5cffb97890c0bfa5a9485c31bcc793f",
   "viper/port/silver/scoped_source_backend_func_app.go": "f73ac9317d6eff1bc96b0405d98cc19b9457042e60ea907f118f7ecf74ebd6bd",
   "viper/port/silver/scoped_source_backend_type.go": "0934c3fbd1ba959286e39087b301a0d9266d9018b1a735d270c8aefed4859284",
+  "viper/port/silver/scoped_source_builtin_domain_type.go": "29198de3210345ffad2c3454edc5fec044869d6b049f14b9dd8ee7511bf0db6a",
   "viper/port/silver/scoped_source_call_new_check.go": "58dee58b4872fa6b6825a37833f71391a6dcfd162d16aede5e0fa58cfdbf95a6",
   "viper/port/silver/scoped_source_callable_strategy.go": "25938e98956e91355fe9fc1d904b701b0e75b192fc64adb4f8c998d8d725c215",
   "viper/port/silver/scoped_source_cause_type_law.go": "9e58c1c0c948d83ba64e5b3e2bc712ae5cbae22a22d754727a4e8c936d0b9cdd",

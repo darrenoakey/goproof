@@ -1,6 +1,7 @@
 {
   "base": "R1769",
   "patch_sha": "06be8cd406604827063fe87983470b7f71e61e502538d1dcfc25b5588cb23d11",
+  "paths": 2339,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_domain_type.go": null
   },
+  "receipt_sha256": "8ba6a08ebaac6394c4e5111c6edfb891bdd24d1f17b8b861275fb511362c8592",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor analyze selected sourceDomain.typVars then independent typeArguments, actual family zip and complete pair result, independent toMap builder then original DomainType companion source fields. Wider embedding/type arguments and runtime held.",
-  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23",
+  "whole_source_sha256": "7528e45258c79dfd14e69f2251ec8d026e259d060c14dca4b04d9deece9081af"
 }
