@@ -1,0 +1,26 @@
+{
+  "base": "c77e5a7845e2d14df0d93a2c1decf6ff79c3422d",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_pre_execution.go": "4faaaaff3b8f121b4f9b4a79f9743b0a3c9f951eaa0992a42014432ff91cd1dd"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual MethodSupporter current decider.pcs.duplicate, independent config print false, independent defaultAnalysisInfos before fresh Sink/Up then Source/Down and actual Noop identity, actual inherited errorsReportedSoFar atomic set(0) mandatory retained provider witness. Pending locally/produce/execute/consume, physical providers and runtime held."
+}
