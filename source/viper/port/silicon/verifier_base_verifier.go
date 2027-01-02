@@ -151,12 +151,12 @@ func (b *BaseVerifierBase) Counter(id any) *Counter { b.requireOrdinarySourceBas
 }
 
 func (b *BaseVerifierBase) StateFormatter() StateFormatter              { b.requireSourceBaseIfMarked(); return b.stateFormatter }
-func (b *BaseVerifierBase) SymbolConverter() SymbolConverter            { b.requireSourceBaseIfMarked(); return b.symbolConverter }
+func (b *BaseVerifierBase) SymbolConverter() SymbolConverter            { b.requireSourceBaseConstructionGetter("SymbolConverter"); return b.symbolConverter }
 func (b *BaseVerifierBase) TermConverter() *TermToSMTLib2Converter      { b.requireSourceBaseIfMarked(); return b.termConverter }
 func (b *BaseVerifierBase) DomainTranslator() *DefaultDomainsTranslator { b.requireSourceBaseIfMarked(); return b.domainTranslator }
 func (b *BaseVerifierBase) IdentifierFactory() IdentifierFactory        { b.requireSourceBaseIfMarked(); return b.identifierFactory }
 func (b *BaseVerifierBase) ChunkFactory() ChunkFactory                  { b.requireSourceBaseIfMarked(); return b.chunkFactory }
-func (b *BaseVerifierBase) TriggerGenerator() *TriggerGenerator         { b.requireSourceBaseIfMarked(); return b.triggerGenerator }
+func (b *BaseVerifierBase) TriggerGenerator() *TriggerGenerator         { b.requireSourceBaseConstructionGetter("TriggerGenerator"); return b.triggerGenerator }
 func (b *BaseVerifierBase) AxiomRewriter() *AxiomRewriter               { b.requireSourceBaseIfMarked(); return b.axiomRewriter }
 func (b *BaseVerifierBase) QuantifierSupporter() QuantifierSupporter    { b.requireSourceBaseIfMarked(); return b.quantifierSupporter }
 func (b *BaseVerifierBase) SnapshotSupporter() SnapshotSupporter        { b.requireSourceBaseIfMarked(); return b.snapshotSupporter }

@@ -45,7 +45,7 @@ type sourceBaseVerifierOwner struct{
  ready bool
 }
 func sourceBaseVerifierConstruct(b *BaseVerifierBase,self BaseVerifier,config *Config,id string,w *sourceBaseVerifierWitness)bool{
- if b==nil||self==nil||b.Self()!=self||b.sourceBase!=nil||b.config!=nil||b.VerifierBase.sourceVerifier!=nil||config==nil||!w.known(){return false}
+ if b==nil||self==nil||!sourceBaseVerifierConcreteSelf(b,self)||b.sourceBase!=nil||b.config!=nil||b.VerifierBase.sourceVerifier!=nil||config==nil||!w.known(){return false}
  o:=&sourceBaseVerifierOwner{self:self,base:b,w:w,config:config,uniqueID:id};b.sourceBase=o
  b.config,b.uniqueId=config,id
  // Original inherited Verifier trait errorsReportedSoFar AtomicInteger(0);
@@ -75,11 +75,11 @@ func sourceBaseVerifierConstruct(b *BaseVerifierBase,self BaseVerifier,config *C
  // Original AxiomRewriter class demand before its Counter argument
  // and then retained TriggerGenerator argument.
  if !w.class("AxiomRewriter")||!w.class("Counter"){return false};first,k:=w.counterDefault();if !k||first!=0{return false};counter:=sourceNewCounter(first)
- o.axiom,k=sourceNewAxiomRewriter(counter,o.trigger,w.axiom);if !k{return false};b.axiomRewriter=o.axiom
- if !w.class("DefaultQuantifierSupporter"){return false};o.quantifier,k=sourceNewDefaultQuantifierSupporter(o.trigger);if !k{return false};b.quantifierSupporter=o.quantifier
+ generator:=self.TriggerGenerator();if generator!=o.trigger{return false};o.axiom,k=sourceNewAxiomRewriter(counter,generator,w.axiom);if !k{return false};b.axiomRewriter=o.axiom
+ if !w.class("DefaultQuantifierSupporter"){return false};generator=self.TriggerGenerator();if generator!=o.trigger{return false};o.quantifier,k=sourceNewDefaultQuantifierSupporter(generator);if !k{return false};b.quantifierSupporter=o.quantifier
  // Independent original Config.maskHeapMode; non-mask selected.
  mask,k=w.maskHeap(config);if !k||mask{return false}
- if !w.class("DefaultSnapshotSupporter"){return false};o.snapshot,k=sourceNewDefaultSnapshotSupporter(o.symbol,o.sortFactory,w.modules);if !k{return false};b.snapshotSupporter=o.snapshot
+ if !w.class("DefaultSnapshotSupporter"){return false};symbol,known:=self.SymbolConverter().(*DefaultSymbolConverterImpl);if !known||symbol!=o.symbol{return false};o.snapshot,k=sourceNewDefaultSnapshotSupporter(symbol,o.sortFactory,w.modules);if !k{return false};b.snapshotSupporter=o.snapshot
  // Original statefulSubcomponents List eager decider getter before
  // termConverter and identifierFactory. Binding itself is technical.
  dw,k:=w.decider(&b.deciderProvider);if !k||dw==nil||dw.self!=dw||dw.provider!=&b.deciderProvider{return false}
@@ -95,15 +95,25 @@ func sourceBaseVerifierConstruct(b *BaseVerifierBase,self BaseVerifier,config *C
  sw,k:=w.deciderStart(o.decider);if !k||!sourceDefaultDeciderBindStart(o.decider,sw){return false}
  // Complete independent constructor arguments before the logical
  // positive varargs List.from cons builder. Physical wrapper held.
- term:=b.TermConverter();ids,known:=b.IdentifierFactory().(*DefaultIdentifierFactory);if !known||term!=o.term||ids!=o.ids{return false}
+ term:=self.(*DefaultMainVerifierImpl).TermConverter();ids,known:=self.IdentifierFactory().(*DefaultIdentifierFactory);if !known||term!=o.term||ids!=o.ids{return false}
  args:=[3]silver.StatefulComponent{o.decider,term,ids};i:=0
  o.components,k=sourcewriterlist.FromIteratorQualified(func()(silver.StatefulComponent,bool,bool){if i==len(args){return nil,false,true};v:=args[i];i++;return v,true,true});if !k{return false}
  o.ready=true
  return sourceBaseVerifierKnown(b)
 }
+func sourceBaseVerifierConcreteSelf(b *BaseVerifierBase,self BaseVerifier)bool{
+ actual,k:=self.(*DefaultMainVerifierImpl);return k&&actual!=nil&&b!=nil&&&actual.DefaultMainVerifierBase.BaseVerifierBase==b&&b.Self()==self
+}
+func(b *BaseVerifierBase)requireSourceBaseConstructionGetter(name string){
+ if b.sourceBase==nil{return};o:=b.sourceBase
+ if o.base==b&&sourceBaseVerifierConcreteSelf(b,o.self)&&o.w.known(){
+  switch name{case "SymbolConverter":if o.symbol==b.symbolConverter&&o.sortFactory.known(o.symbol){return};case "TriggerGenerator":if o.trigger==b.triggerGenerator&&sourceTriggerGeneratorKnown(o.trigger){return}}
+ }
+ panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected BaseVerifier source construction getter held"})
+}
 func sourceBaseVerifierConstructionFieldsKnown(b *BaseVerifierBase)bool{
  if b==nil||b.sourceBase==nil{return false};o:=b.sourceBase
- return o.base==b&&o.self==b.Self()&&o.w.known()&&o.config==b.config&&o.uniqueID==b.uniqueId&&b.VerifierBase.sourceVerifier==o&&b.VerifierBase.thisVerifier==o.self&&o.w.knownAtomic(o.atomic)&&o.logger!=nil&&o.logger==b.logger&&o.symbEx.Known()&&o.counters!=nil&&o.w.knownHeap(o.heap)&&o.heap==b.heapSupporter&&sourceDefaultStateFormatterKnown(o.formatter)&&o.formatter==b.stateFormatter&&o.symbol==b.symbolConverter&&o.sortFactory.known(o.symbol)&&sourceSMTTermConverterKnown(o.term)&&o.term==b.termConverter&&sourceDomainsTranslatorKnown(o.domain)&&o.domain==b.domainTranslator&&sourceDefaultIdentifierFactoryKnown(o.ids)&&o.ids==b.identifierFactory&&sourceDefaultChunkFactoryKnown(o.chunk)&&o.chunk==b.chunkFactory&&sourceTriggerGeneratorKnown(o.trigger)&&o.trigger==b.triggerGenerator&&sourceAxiomRewriterKnown(o.axiom)&&o.axiom==b.axiomRewriter&&sourceDefaultQuantifierSupporterKnown(o.quantifier)&&o.quantifier==b.quantifierSupporter&&o.snapshot!=nil&&o.snapshot==b.snapshotSupporter&&o.snapshot.sourceSnapshot.known(o.snapshot)
+ return o.base==b&&sourceBaseVerifierConcreteSelf(b,o.self)&&o.w.known()&&o.config==b.config&&o.uniqueID==b.uniqueId&&b.VerifierBase.sourceVerifier==o&&b.VerifierBase.thisVerifier==o.self&&o.w.knownAtomic(o.atomic)&&o.logger!=nil&&o.logger==b.logger&&o.symbEx.Known()&&o.counters!=nil&&o.w.knownHeap(o.heap)&&o.heap==b.heapSupporter&&sourceDefaultStateFormatterKnown(o.formatter)&&o.formatter==b.stateFormatter&&o.symbol==b.symbolConverter&&o.sortFactory.known(o.symbol)&&sourceSMTTermConverterKnown(o.term)&&o.term==b.termConverter&&sourceDomainsTranslatorKnown(o.domain)&&o.domain==b.domainTranslator&&sourceDefaultIdentifierFactoryKnown(o.ids)&&o.ids==b.identifierFactory&&sourceDefaultChunkFactoryKnown(o.chunk)&&o.chunk==b.chunkFactory&&sourceTriggerGeneratorKnown(o.trigger)&&o.trigger==b.triggerGenerator&&sourceAxiomRewriterKnown(o.axiom)&&o.axiom==b.axiomRewriter&&sourceDefaultQuantifierSupporterKnown(o.quantifier)&&o.quantifier==b.quantifierSupporter&&o.snapshot!=nil&&o.snapshot==b.snapshotSupporter&&o.snapshot.sourceSnapshot.known(o.snapshot)
 }
 func sourceBaseVerifierKnown(b *BaseVerifierBase)bool{
  if !sourceBaseVerifierConstructionFieldsKnown(b){return false};o:=b.sourceBase
