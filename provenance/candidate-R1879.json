@@ -1,0 +1,46 @@
+{
+  "base": "R1878",
+  "patch_sha": "c8edfad11a709663880fce9ba2d34794ffd67002effac80286b8f1707b9c7beb",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "b6713274a8fb3eb256a0debee64d896ce60a046804048212add32c95101fadb4",
+      "source_basename": "StrictOptimizedMapOps.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scala21318treeseqmap/strict_map_prefix.go": "f801d98b0c8088abdc12e7d1c515c5a9f8f7109b8f79933b6c892b486cf1a5b2",
+    "viper/port/silicon/decider_decider.go": "b38ce88741308580d471959d019aadb93167698da9ee7556b2fc60963c530e21",
+    "viper/port/silicon/decider_prover_std_io.go": "5a2c7724d5bfa983cf90ceaf63ea551107769a3e205124c3eee8db951d840bac",
+    "viper/port/silicon/scoped_source_decider_z3_options.go": "2d6c88fd515bcc28a7fdf7075e557e578ebdca40e557b491f869a8b9e4e92146",
+    "viper/port/silicon/scoped_source_z3_prover_operations.go": "3f8a2a448ffdc2203ae8b926a62b56f94ffa0494c6cffac0f020959b5644fa4d"
+  },
+  "preimages": {
+    "viper/port/deps/scala21318treeseqmap/strict_map_prefix.go": "e7ae68a7a0421d8733be075290088dc8d5270ec5658cb65c4b7a4e489e59435f",
+    "viper/port/silicon/decider_decider.go": "cdfd191b1a0a5e89e5a4c32e2d4145679ecd8cba655c4ca9936f50bfeaa9452e",
+    "viper/port/silicon/decider_prover_std_io.go": "6dfa434b9a119b2c35ba22944e1a5a15e19107c23f8278ecbcd5679c149c63db",
+    "viper/port/silicon/scoped_source_decider_z3_options.go": null,
+    "viper/port/silicon/scoped_source_z3_prover_operations.go": "fa7b425212be63c20090b489edd7a798179eca23157625c95eca77f112bce502"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected StdIO get-option/read actual returned String witness and set-option emit; original Decider first map concat assignment, strict actual map callback fresh tuple/build then reset map concat; actual reset foreach independent setters and two original canonical Map.empty demands. Unsupported exceptions, raw native Map projections, actual physical read/witness/solver/runtime held.",
+  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
+}

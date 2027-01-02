@@ -326,7 +326,7 @@ func (b *AbstractDeciderBase) SetProverOptions(options rt.Map[string, string]) {
 
 func (b *AbstractDeciderBase) GetProverOptions() rt.Map[string, string] { b.requireOrdinarySourceDecider(); b.requireOrdinaryOptionOwner(); return b.proverOptions }
 
-func (b *AbstractDeciderBase) ResetProverOptions() { b.requireOrdinarySourceDecider();
+func (b *AbstractDeciderBase) ResetProverOptions() { if b.sourceDecider!=nil{x,k:=b.sourceDeciderSelectedSelf();if !k||!sourceDefaultDeciderResetProverOptions(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Decider reset options held"})};return};b.requireOrdinarySourceDecider();
     b.requireOrdinaryOptionOwner()
 	for _, e := range b.proverResetOptions.Entries() {
 		b.prover_.SetOption(e.F1, e.F2)

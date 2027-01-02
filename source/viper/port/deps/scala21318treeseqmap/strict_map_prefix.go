@@ -55,3 +55,14 @@ func(p *ConfigMapPrefix) ResultAfterExhaustion()*ConfigTreeSeqMap{
     if !p.valid()||p.pending!=nil||!p.exhausted{panic(OrderingUnavailable{"source TreeSeqMap strict map incomplete callback"})}
     return p.builder.result()
 }
+// Actual pending original callback's retained key and independently
+// witnessed returned String value; a fresh Tuple2 then actual Builder.addOne.
+func(p *ConfigMapPrefix) CompleteCallbackResult(input *ConfigPair,value SourceTreeSeqKey,text string)bool{
+ if !p.valid()||p.exhausted||p.pending!=input||!input.valid()||!SourceTreeSeqKeyMatches(value,text){return false}
+ result:=&ConfigPair{key:input.key,value:value};result.owner=result
+ p.builder.addOne(result);p.pending=nil;return true
+}
+func(p *ConfigPair)SourceTexts()(string,string,bool){
+ if !p.valid(){return "", "",false};return p.key.text,p.value.text,true
+}
+func SourceConfigMapKnown(m *ConfigTreeSeqMap)bool{return m.valid()}
