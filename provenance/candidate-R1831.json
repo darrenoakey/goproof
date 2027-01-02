@@ -1,0 +1,36 @@
+{
+  "base": "R1830",
+  "patch_sha": "dc2df790ee93e97203d388582567e4185e3cea610bcb29a800aca8478e423b76",
+  "pins": [
+    {
+      "sha256": "c95f7f0fec687bfdc2b59e9261016c3ba42d3f07b24a1008e33c907889bfe570",
+      "source_basename": "FunctionPreconditionTransformer.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_function_precondition_transformer.go": "1ce50e44cfcb34895d7956d22762d31cf42d737bdfe1554d760f52d794b34fd9",
+    "viper/port/silicon/state_function_precondition_transformer.go": "3ca0a33e63181dd3fe0802e3f57d82de45b1831827810180c475dafa03c0f4c9"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_function_precondition_transformer.go": null,
+    "viper/port/silicon/state_function_precondition_transformer.go": "8efc97de6c38bdc05fa8d96a642690ac97ccffe78b9491b2c40fde40ac42c79d"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected actual FunctionPreconditionTransformer Literal/Quantification/App extractor HeapDepFun and other.subterms List branches, actual module receiver before independent recursive mapping/same retained args/preconditionVersion and And simplification, guarded native entry and prior access. Original And/Or/Implies/Ite/Let beyond admitted source term family, positive nontrivial And/other physical/runtime held. Requires R1827\u201329.",
+  "whole_sha": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018"
+}
