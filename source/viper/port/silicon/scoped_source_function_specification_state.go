@@ -22,7 +22,8 @@ type sourceSpecificationStateOwner struct{
 func sourceSpecificationStateKnown(s *State)bool{
  if s==nil||s.sourceInitialState==nil{return false}
  o:=s.sourceInitialState;v:=o.specification
- return v!=nil&&v.self==s&&v.w.known()&&sourceFunctionStateKnown(v.prior)&&sourceFunctionRecorderStateFieldsKnown(s,o)&&v.store==o.store&&v.heap==o.heap&&v.old.Known()
+ actualOld,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap)
+ return k&&v!=nil&&actualOld==v.old&&v.self==s&&v.w.known()&&sourceFunctionStateKnown(v.prior)&&sourceFunctionRecorderStateFieldsKnown(s,o)&&v.store==o.store&&v.heap==o.heap&&v.old.Known()
 }
 func sourceFunctionSpecificationState(x *DefaultFunctionsSupporterT,s *State,g *MapBackedStore,w *sourceSpecificationStateWitness)(*State,bool){
  if !w.known()||!sourceFunctionsSupporterKnown(x)||!sourceFunctionStateKnown(s)||!sourceStateStoreKnown(g){return nil,false}
