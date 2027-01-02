@@ -1,6 +1,7 @@
 {
   "base": "R1889",
   "patch_sha": "c27e3a8de4a9186a5cc8eb3b41064c1578367f725e7a8d13f2e48e6924e6bf3d",
+  "paths": 2467,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -39,10 +40,12 @@
     "viper/port/silver/ast_program.go": "540acd0e1ce46399e5187658a65fa6062a38a2a5a451fd1a8734919a667e1eef",
     "viper/port/silver/scoped_source_program_wand_structures.go": null
   },
+  "receipt_sha256": "fd442d789efcda8f37365896ab2f0fd62618ff3257bff99eb2211c86d9e06dab",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Program.magicWandStructures same Lazy qualified owner, actual complete deepCollect then distinct original List builder and HashSet iterator, actual retained indexOf query-first List indexWhere(0). Actual MagicWand.structure source callback mandatory unbound, raw marked native getter stopped, wider physical/runtime held.",
-  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
+  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669",
+  "whole_source_sha256": "44b9424d142ef7bd45c6304ad85a2b6e52098ee71d486c09f3260e7c9bffef1f"
 }
