@@ -1,7 +1,7 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // Original three quantified preamble contributor eager fields.
 package silicon
-import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourcearrayseq")
+import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourcearrayseq";"gobra-direct/viper/deps/scalachamp")
 type sourceQPPreambleBlock struct{comment string;lines sourcewriterlist.List[string]}
 type sourceQPPreambleWitness struct{
  self *sourceQPPreambleWitness
@@ -22,6 +22,7 @@ type sourceQPPreambleOwner struct{
  fields *sourceBuiltinOrderedSet[*silver.Field];predicates *sourceBuiltinOrderedSet[*silver.Predicate]
  fvf *sourceBuiltinOrderedSet[*FieldValueFunction];heap *sourceBuiltinOrderedSet[HeapSort]
  sorts *sourceBuiltinOrderedSet[Sort];wands *sourceBuiltinOrderedSet[*MagicWandIdentifier]
+ wandIds scalachamp.Set[*MagicWandIdentifier];wandIdsKnown bool
  wandHeapsRequired bool
  declarations,axioms sourcewriterlist.List[*sourceQPPreambleBlock]
  generatedDeclarations,generatedAxioms *sourceBuiltinOrderedSet[*sourceQPPreambleBlock]
@@ -53,7 +54,7 @@ func sourceQPInitializeFields(o *sourceQPPreambleOwner)bool{
   o.sorts,k=sourceBuiltinOrderedEmpty(w.sorts);if !k{return false}
  case "paw":
   o.predicates,k=sourceBuiltinOrderedEmpty(w.predicates);if !k{return false}
-  o.wands,k=sourceBuiltinOrderedEmpty(w.wands);if !k{return false}
+  o.wands,k=sourceBuiltinOrderedEmpty(w.wands);if !k{return false};o.wandIds=scalachamp.Set[*MagicWandIdentifier]{};o.wandIdsKnown=false
   o.sorts,k=sourceBuiltinOrderedEmpty(w.sorts);if !k{return false}
  default:return false
  }
