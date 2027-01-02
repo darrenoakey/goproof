@@ -80,6 +80,7 @@ type ProverStdIO interface {
 
 // ProverStdIOBase holds the state and the concrete members of the abstract class ProverStdIO.
 type ProverStdIOBase struct {
+    sourceStdIO *sourceZ3ProverOwner
 	ProverLikeBase
 	uniqueId           string
 	termConverter      *TermToSMTLib2Converter
@@ -107,7 +108,7 @@ type ProverStdIOBase struct {
 }
 
 // InitProverStdIO is the constructor of the abstract class ProverStdIO.
-func (b *ProverStdIOBase) InitProverStdIO(uniqueId string, termConverter *TermToSMTLib2Converter, identifierFactory IdentifierFactory, reporter silver.Reporter) {
+func (b *ProverStdIOBase) InitProverStdIO(uniqueId string, termConverter *TermToSMTLib2Converter, identifierFactory IdentifierFactory, reporter silver.Reporter) { b.requireOrdinaryStdIO();
 	b.ProverLikeInit()
 	b.uniqueId = uniqueId
 	b.termConverter = termConverter
@@ -125,29 +126,29 @@ func (*ProverStdIOBase) Is_Prover() {}
 
 func (*ProverStdIOBase) Is_ProverStdIO() {}
 
-func (b *ProverStdIOBase) UniqueId() string { return b.uniqueId }
+func (b *ProverStdIOBase) UniqueId() string { b.requireOrdinaryStdIO(); return b.uniqueId }
 
-func (b *ProverStdIOBase) TermConverter() *TermToSMTLib2Converter { return b.termConverter }
+func (b *ProverStdIOBase) TermConverter() *TermToSMTLib2Converter { b.requireOrdinaryStdIO(); return b.termConverter }
 
-func (b *ProverStdIOBase) Reporter() silver.Reporter { return b.reporter }
+func (b *ProverStdIOBase) Reporter() silver.Reporter { b.requireOrdinaryStdIO(); return b.reporter }
 
-func (b *ProverStdIOBase) PushPopScopeDepth() int { return b.pushPopScopeDepth }
+func (b *ProverStdIOBase) PushPopScopeDepth() int { b.requireOrdinaryStdIO(); return b.pushPopScopeDepth }
 
-func (b *ProverStdIOBase) SetPushPopScopeDepth(v int) { b.pushPopScopeDepth = v }
+func (b *ProverStdIOBase) SetPushPopScopeDepth(v int) { b.requireOrdinaryStdIO(); b.pushPopScopeDepth = v }
 
-func (b *ProverStdIOBase) LastTimeout() int { return b.lastTimeout }
+func (b *ProverStdIOBase) LastTimeout() int { b.requireOrdinaryStdIO(); return b.lastTimeout }
 
-func (b *ProverStdIOBase) SetLastTimeout(v int) { b.lastTimeout = v }
+func (b *ProverStdIOBase) SetLastTimeout(v int) { b.requireOrdinaryStdIO(); b.lastTimeout = v }
 
-func (b *ProverStdIOBase) ProverPath() *rt.Path { return b.proverPath }
+func (b *ProverStdIOBase) ProverPath() *rt.Path { b.requireOrdinaryStdIO(); return b.proverPath }
 
-func (b *ProverStdIOBase) SetProverPath(p *rt.Path) { b.proverPath = p }
+func (b *ProverStdIOBase) SetProverPath(p *rt.Path) { b.requireOrdinaryStdIO(); b.proverPath = p }
 
-func (b *ProverStdIOBase) AllDecls() []Decl { return b.allDecls }
+func (b *ProverStdIOBase) AllDecls() []Decl { b.requireOrdinaryStdIO(); return b.allDecls }
 
-func (b *ProverStdIOBase) AllEmits() []string { return b.allEmits }
+func (b *ProverStdIOBase) AllEmits() []string { b.requireOrdinaryStdIO(); return b.allEmits }
 
-func (b *ProverStdIOBase) readLineFromInput() string {
+func (b *ProverStdIOBase) readLineFromInput() string { b.requireOrdinaryStdIO();
 	line, ok := proverStdIOReadLine(b.input)
 	if !ok {
 		panic(NewProverInteractionFailed(b.uniqueId, "Interaction with prover yielded null. This might indicate that the prover crashed."))
@@ -155,7 +156,7 @@ func (b *ProverStdIOBase) readLineFromInput() string {
 	return line
 }
 
-func (b *ProverStdIOBase) Version() *Version {
+func (b *ProverStdIOBase) Version() *Version { b.requireOrdinaryStdIO();
 	versionPattern := regexp.MustCompile(`^\(?\s*:version\s+"(.*?)(?:\s*-.*?)?"\)?$`)
 	line := ""
 
@@ -170,12 +171,12 @@ func (b *ProverStdIOBase) Version() *Version {
 	panic(NewProverInteractionFailed(b.uniqueId, "Unexpected output of prover while getting version: "+line))
 }
 
-func (b *ProverStdIOBase) Start() {
+func (b *ProverStdIOBase) Start() { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.Start2(VerifierObj.Config().ProverArgs())
 }
 
-func (b *ProverStdIOBase) Start2(userArgsString rt.Option[string]) {
+func (b *ProverStdIOBase) Start2(userArgsString rt.Option[string]) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	// Calling `start()` multiple times in a row would leak memory and prover processes.
 	if b.proverShutdownHook != nil {
@@ -204,7 +205,7 @@ func (b *ProverStdIOBase) Start2(userArgsString rt.Option[string]) {
 	rt.AddShutdownHook(b.proverShutdownHook)
 }
 
-func (b *ProverStdIOBase) CreateProverInstance(userArgsString rt.Option[string]) *exec.Cmd {
+func (b *ProverStdIOBase) CreateProverInstance(userArgsString rt.Option[string]) *exec.Cmd { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	// One can pass some options. This allows to check whether they have been received.
 	msg := fmt.Sprintf("Starting prover at location '%s'", b.proverPath.String())
@@ -260,7 +261,7 @@ func (b *ProverStdIOBase) CreateProverInstance(userArgsString rt.Option[string])
 	return cmd
 }
 
-func (b *ProverStdIOBase) Reset() {
+func (b *ProverStdIOBase) Reset() { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.Stop()
 	self.Start()
@@ -270,7 +271,7 @@ func (b *ProverStdIOBase) Reset() {
  * It therefore makes sense to first kill the prover process because then the channel is closed from
  * the other side first, resulting in the close() method to terminate.
  */
-func (b *ProverStdIOBase) Stop() {
+func (b *ProverStdIOBase) Stop() { b.requireOrdinaryStdIO();
 	b.lock.Lock()
 	defer b.lock.Unlock()
 	if b.logfileWriter != nil {
@@ -303,7 +304,7 @@ func (b *ProverStdIOBase) Stop() {
 	b.SetPreambleAssumptions([]*DebugAxiom{})
 }
 
-func (b *ProverStdIOBase) Push(n int, timeout rt.Option[int]) {
+func (b *ProverStdIOBase) Push(n int, timeout rt.Option[int]) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.SetTimeout(timeout)
 	b.pushPopScopeDepth += n
@@ -318,7 +319,7 @@ func (b *ProverStdIOBase) Push(n int, timeout rt.Option[int]) {
 	b.ReadSuccess()
 }
 
-func (b *ProverStdIOBase) Pop(n int) {
+func (b *ProverStdIOBase) Pop(n int) { b.requireOrdinaryStdIO();
 	var cmd string
 	if n == 1 {
 		cmd = "(pop)"
@@ -331,7 +332,7 @@ func (b *ProverStdIOBase) Pop(n int) {
 	b.ReadSuccess()
 }
 
-func (b *ProverStdIOBase) Emit(content string) {
+func (b *ProverStdIOBase) Emit(content string) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	if self.DebugMode() {
 		b.allEmits = rt.Append(b.allEmits, content)
@@ -340,9 +341,9 @@ func (b *ProverStdIOBase) Emit(content string) {
 	b.ReadSuccess()
 }
 
-func (b *ProverStdIOBase) GetAllEmits() []string { return b.allEmits }
+func (b *ProverStdIOBase) GetAllEmits() []string { b.requireOrdinaryStdIO(); return b.allEmits }
 
-func (b *ProverStdIOBase) SetOption(name string, value string) string {
+func (b *ProverStdIOBase) SetOption(name string, value string) string { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	b.WriteLine("(get-option :" + name + ")")
 	oldVal := b.ReadLine()
@@ -355,7 +356,7 @@ func (b *ProverStdIOBase) SetOption(name string, value string) string {
 
 //  private val quantificationLogger = bookkeeper.logfiles("quantification-problems")
 
-func (b *ProverStdIOBase) Assume(term Term) {
+func (b *ProverStdIOBase) Assume(term Term) { b.requireOrdinaryStdIO();
 	//    /* Detect certain simple problems with quantifiers.
 	//     * Note that the current checks don't take in account whether or not a
 	//     * quantification occurs in positive or negative position.
@@ -373,19 +374,19 @@ func (b *ProverStdIOBase) Assume(term Term) {
 	self.AssumeInternal(b.termConverter.Convert(term), rt.None[string]())
 }
 
-func (b *ProverStdIOBase) NextProverLabel() string {
+func (b *ProverStdIOBase) NextProverLabel() string { b.requireOrdinaryStdIO();
 	label := "prover_" + strconv.Itoa(b.proverLabelId)
 	b.proverLabelId += 1
 	return label
 }
 
-func (b *ProverStdIOBase) AssumeInternal(term string, label rt.Option[string]) {
+func (b *ProverStdIOBase) AssumeInternal(term string, label rt.Option[string]) { b.requireOrdinaryStdIO();
 	//    bookkeeper.assumptionCounter += 1
 
 	b.writeAssert(term, proverStdIOLabelOr(b, label, VerifierObj.Config().EnableUnsatCores().Apply()))
 }
 
-func (b *ProverStdIOBase) writeAssert(term string, name rt.Option[string]) {
+func (b *ProverStdIOBase) writeAssert(term string, name rt.Option[string]) { b.requireOrdinaryStdIO();
 	if name.IsDefined() {
 		b.WriteLine("(assert (! " + term + " :named " + name.Get() + "))")
 	} else {
@@ -395,12 +396,12 @@ func (b *ProverStdIOBase) writeAssert(term string, name rt.Option[string]) {
 	b.ReadSuccess()
 }
 
-func (b *ProverStdIOBase) Assert(goal Term, timeout rt.Option[int]) bool {
+func (b *ProverStdIOBase) Assert(goal Term, timeout rt.Option[int]) bool { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	return self.AssertInternal(b.termConverter.Convert(goal), timeout, rt.None[string]())
 }
 
-func (b *ProverStdIOBase) AssertInternal(goal string, timeout rt.Option[int], label rt.Option[string]) bool {
+func (b *ProverStdIOBase) AssertInternal(goal string, timeout rt.Option[int], label rt.Option[string]) bool { b.requireOrdinaryStdIO();
 	//    bookkeeper.assertionCounter += 1
 
 	var result bool
@@ -421,7 +422,7 @@ func (b *ProverStdIOBase) AssertInternal(goal string, timeout rt.Option[int], la
 	return result
 }
 
-func (b *ProverStdIOBase) AssertUsingPushPop(goal string, timeout rt.Option[int], label rt.Option[string]) (bool, int64) {
+func (b *ProverStdIOBase) AssertUsingPushPop(goal string, timeout rt.Option[int], label rt.Option[string]) (bool, int64) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.Push(1, rt.None[int]())
 	self.SetTimeout(timeout)
@@ -448,14 +449,14 @@ func (b *ProverStdIOBase) AssertUsingPushPop(goal string, timeout rt.Option[int]
 /**
  * Invoked right after the prover reported unsat for an assertion checked via push/pop or for a check.
  */
-func (b *ProverStdIOBase) OnUnsat() {
+func (b *ProverStdIOBase) OnUnsat() { b.requireOrdinaryStdIO();
 	if VerifierObj.Config().EnableUnsatCores().Apply() {
 		b.WriteLine("(get-unsat-core)")
 		b.ReadLine()
 	}
 }
 
-func (b *ProverStdIOBase) Saturate2(data rt.Option[*ProverStateSaturationTimeout]) {
+func (b *ProverStdIOBase) Saturate2(data rt.Option[*ProverStateSaturationTimeout]) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	if data.IsDefined() {
 		d := data.Get()
@@ -464,7 +465,7 @@ func (b *ProverStdIOBase) Saturate2(data rt.Option[*ProverStateSaturationTimeout
 	/* None: Don't do anything */
 }
 
-func (b *ProverStdIOBase) Saturate(timeout int, comment string) {
+func (b *ProverStdIOBase) Saturate(timeout int, comment string) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	b.Comment(func() string { return "State saturation: " + comment })
 	self.SetTimeout(rt.Some(timeout))
@@ -472,7 +473,7 @@ func (b *ProverStdIOBase) Saturate(timeout int, comment string) {
 	b.ReadLine()
 }
 
-func (b *ProverStdIOBase) RetrieveAndSaveModel() {
+func (b *ProverStdIOBase) RetrieveAndSaveModel() { b.requireOrdinaryStdIO();
 	if VerifierObj.Config().Counterexample().ToOption().IsDefined() {
 		b.WriteLine("(get-model)")
 
@@ -484,7 +485,7 @@ func (b *ProverStdIOBase) RetrieveAndSaveModel() {
 	}
 }
 
-func (b *ProverStdIOBase) RetrieveReasonUnknown() {
+func (b *ProverStdIOBase) RetrieveReasonUnknown() { b.requireOrdinaryStdIO();
 	if VerifierObj.Config().ReportReasonUnknown().Apply() {
 		b.WriteLine("(get-info :reason-unknown)")
 		result := b.ReadLine()
@@ -495,15 +496,15 @@ func (b *ProverStdIOBase) RetrieveReasonUnknown() {
 	}
 }
 
-func (b *ProverStdIOBase) HasModel() bool {
+func (b *ProverStdIOBase) HasModel() bool { b.requireOrdinaryStdIO();
 	return b.lastModel != nil
 }
 
-func (b *ProverStdIOBase) IsModelValid() bool {
+func (b *ProverStdIOBase) IsModelValid() bool { b.requireOrdinaryStdIO();
 	return b.lastModel != nil && !strings.Contains(*b.lastModel, "model is not available")
 }
 
-func (b *ProverStdIOBase) AssertUsingSoftConstraints(goal string, timeout rt.Option[int]) (bool, int64) {
+func (b *ProverStdIOBase) AssertUsingSoftConstraints(goal string, timeout rt.Option[int]) (bool, int64) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.SetTimeout(timeout)
 
@@ -525,7 +526,7 @@ func (b *ProverStdIOBase) AssertUsingSoftConstraints(goal string, timeout rt.Opt
 	return result, endTime - startTime
 }
 
-func (b *ProverStdIOBase) Check(timeout rt.Option[int]) Result {
+func (b *ProverStdIOBase) Check(timeout rt.Option[int]) Result { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.SetTimeout(timeout)
 
@@ -551,7 +552,7 @@ func (b *ProverStdIOBase) Check(timeout rt.Option[int]) Result {
 	return result
 }
 
-func (b *ProverStdIOBase) Statistics() rt.Map[string, string] {
+func (b *ProverStdIOBase) Statistics() rt.Map[string, string] { b.requireOrdinaryStdIO();
 	repeat := true
 	line := ""
 	stats := map[string]string{}
@@ -591,7 +592,7 @@ func (b *ProverStdIOBase) Statistics() rt.Map[string, string] {
 	return rt.MapOf(es...)
 }
 
-func (b *ProverStdIOBase) Comment(str func() string) {
+func (b *ProverStdIOBase) Comment(str func() string) { b.requireOrdinaryStdIO();
 	if b.logfileWriter != nil {
 		sanitisedStr := strings.ReplaceAll(strings.ReplaceAll(str(), "\r", ""), "\n", "\n; ")
 
@@ -599,7 +600,7 @@ func (b *ProverStdIOBase) Comment(str func() string) {
 	}
 }
 
-func (b *ProverStdIOBase) Fresh(name string, argSorts []Sort, resultSort Sort) Function {
+func (b *ProverStdIOBase) Fresh(name string, argSorts []Sort, resultSort Sort) Function { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	id := b.identifierFactory.Fresh(name)
 	fun := FunObj.Apply2(id, argSorts, resultSort)
@@ -610,7 +611,7 @@ func (b *ProverStdIOBase) Fresh(name string, argSorts []Sort, resultSort Sort) F
 	return fun
 }
 
-func (b *ProverStdIOBase) Declare(decl Decl) {
+func (b *ProverStdIOBase) Declare(decl Decl) { b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	str := b.termConverter.Convert3(decl)
 	if self.DebugMode() {
@@ -629,7 +630,7 @@ func (b *ProverStdIOBase) Declare(decl Decl) {
 
 /* TODO: Handle multi-line output, e.g. multiple error messages. */
 
-func (b *ProverStdIOBase) ReadSuccess() {
+func (b *ProverStdIOBase) ReadSuccess() { b.requireOrdinaryStdIO();
 	answer := b.ReadLine()
 
 	if answer != "success" {
@@ -637,7 +638,7 @@ func (b *ProverStdIOBase) ReadSuccess() {
 	}
 }
 
-func (b *ProverStdIOBase) ReadUnsat() bool {
+func (b *ProverStdIOBase) ReadUnsat() bool { b.requireOrdinaryStdIO();
 	result := b.ReadLine()
 	switch result {
 	case "unsat":
@@ -651,7 +652,7 @@ func (b *ProverStdIOBase) ReadUnsat() bool {
 	}
 }
 
-func (b *ProverStdIOBase) ReadModel(separator string) string {
+func (b *ProverStdIOBase) ReadModel(separator string) string { b.requireOrdinaryStdIO();
 	return rt.TryCatch(func() string {
 		endFound := false
 		var result strings.Builder
@@ -672,7 +673,7 @@ func (b *ProverStdIOBase) ReadModel(separator string) string {
 	}, nil)
 }
 
-func (b *ProverStdIOBase) ReadLine() string {
+func (b *ProverStdIOBase) ReadLine() string { b.requireOrdinaryStdIO();
 	repeat := true
 	result := ""
 
@@ -714,18 +715,18 @@ func (b *ProverStdIOBase) ReadLine() string {
 	return result
 }
 
-func (b *ProverStdIOBase) LogToFile(str string) {
+func (b *ProverStdIOBase) LogToFile(str string) { b.requireOrdinaryStdIO();
 	if b.logfileWriter != nil {
 		b.logfileWriter.Println(str)
 	}
 }
 
-func (b *ProverStdIOBase) WriteLine(out string) {
+func (b *ProverStdIOBase) WriteLine(out string) { b.requireOrdinaryStdIO();
 	b.LogToFile(out)
 	fmt.Fprintln(b.output, out)
 }
 
-func (b *ProverStdIOBase) GetModel() *silver.Model {
+func (b *ProverStdIOBase) GetModel() *silver.Model { b.requireOrdinaryStdIO();
 	if b.lastModel == nil {
 		// Model(null): parsing a null input fails with a NullPointerException.
 		panic(rt.NewRuntimeException("java.lang.NullPointerException"))
@@ -733,14 +734,14 @@ func (b *ProverStdIOBase) GetModel() *silver.Model {
 	return silver.ModelObj.Apply(*b.lastModel)
 }
 
-func (b *ProverStdIOBase) GetReasonUnknown() *string { return b.lastReasonUnknown }
+func (b *ProverStdIOBase) GetReasonUnknown() *string { b.requireOrdinaryStdIO(); return b.lastReasonUnknown }
 
-func (b *ProverStdIOBase) ClearLastAssert() {
+func (b *ProverStdIOBase) ClearLastAssert() { b.requireOrdinaryStdIO();
 	b.lastReasonUnknown = nil
 	b.lastModel = nil
 }
 
-func (b *ProverStdIOBase) GetAllDecls() []Decl { return b.allDecls }
+func (b *ProverStdIOBase) GetAllDecls() []Decl { b.requireOrdinaryStdIO(); return b.allDecls }
 
 // proverStdIOBufferedReader is java.io.BufferedReader as far as readLine is concerned.
 type proverStdIOBufferedReader struct {
@@ -830,34 +831,34 @@ func proverStdIOWaitFor(cmd *exec.Cmd, d time.Duration) {
 	}
 }
 
-func (b *ProverStdIOBase) LogfileWriter() *silver.JPrintWriter { return b.logfileWriter }
+func (b *ProverStdIOBase) LogfileWriter() *silver.JPrintWriter { b.requireOrdinaryStdIO(); return b.logfileWriter }
 
-func (b *ProverStdIOBase) SetLogfileWriter(v *silver.JPrintWriter) { b.logfileWriter = v }
+func (b *ProverStdIOBase) SetLogfileWriter(v *silver.JPrintWriter) { b.requireOrdinaryStdIO(); b.logfileWriter = v }
 
-func (b *ProverStdIOBase) Prover() *exec.Cmd { return b.prover }
+func (b *ProverStdIOBase) Prover() *exec.Cmd { b.requireOrdinaryStdIO(); return b.prover }
 
-func (b *ProverStdIOBase) SetProver(v *exec.Cmd) { b.prover = v }
+func (b *ProverStdIOBase) SetProver(v *exec.Cmd) { b.requireOrdinaryStdIO(); b.prover = v }
 
-func (b *ProverStdIOBase) ProverShutdownHook() *rt.ShutdownHook { return b.proverShutdownHook }
+func (b *ProverStdIOBase) ProverShutdownHook() *rt.ShutdownHook { b.requireOrdinaryStdIO(); return b.proverShutdownHook }
 
-func (b *ProverStdIOBase) SetProverShutdownHook(v *rt.ShutdownHook) { b.proverShutdownHook = v }
+func (b *ProverStdIOBase) SetProverShutdownHook(v *rt.ShutdownHook) { b.requireOrdinaryStdIO(); b.proverShutdownHook = v }
 
-func (b *ProverStdIOBase) Input() *proverStdIOBufferedReader { return b.input }
+func (b *ProverStdIOBase) Input() *proverStdIOBufferedReader { b.requireOrdinaryStdIO(); return b.input }
 
-func (b *ProverStdIOBase) SetInput(v *proverStdIOBufferedReader) { b.input = v }
+func (b *ProverStdIOBase) SetInput(v *proverStdIOBufferedReader) { b.requireOrdinaryStdIO(); b.input = v }
 
-func (b *ProverStdIOBase) Output() io.Writer { return b.output }
+func (b *ProverStdIOBase) Output() io.Writer { b.requireOrdinaryStdIO(); return b.output }
 
-func (b *ProverStdIOBase) SetOutput(v io.Writer) { b.output = v }
+func (b *ProverStdIOBase) SetOutput(v io.Writer) { b.requireOrdinaryStdIO(); b.output = v }
 
-func (b *ProverStdIOBase) ProverLabelId() int { return b.proverLabelId }
+func (b *ProverStdIOBase) ProverLabelId() int { b.requireOrdinaryStdIO(); return b.proverLabelId }
 
-func (b *ProverStdIOBase) SetProverLabelId(v int) { b.proverLabelId = v }
+func (b *ProverStdIOBase) SetProverLabelId(v int) { b.requireOrdinaryStdIO(); b.proverLabelId = v }
 
-func (b *ProverStdIOBase) LastReasonUnknown() *string { return b.lastReasonUnknown }
+func (b *ProverStdIOBase) LastReasonUnknown() *string { b.requireOrdinaryStdIO(); return b.lastReasonUnknown }
 
-func (b *ProverStdIOBase) SetLastReasonUnknown(v *string) { b.lastReasonUnknown = v }
+func (b *ProverStdIOBase) SetLastReasonUnknown(v *string) { b.requireOrdinaryStdIO(); b.lastReasonUnknown = v }
 
-func (b *ProverStdIOBase) LastModel() *string { return b.lastModel }
+func (b *ProverStdIOBase) LastModel() *string { b.requireOrdinaryStdIO(); return b.lastModel }
 
-func (b *ProverStdIOBase) SetLastModel(v *string) { b.lastModel = v }
+func (b *ProverStdIOBase) SetLastModel(v *string) { b.requireOrdinaryStdIO(); b.lastModel = v }

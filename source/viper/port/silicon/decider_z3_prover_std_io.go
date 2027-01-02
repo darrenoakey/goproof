@@ -63,7 +63,7 @@ type Z3ProverStdIOBase struct {
 }
 
 // InitZ3ProverStdIO is the constructor of the class Z3ProverStdIO.
-func (b *Z3ProverStdIOBase) InitZ3ProverStdIO(uniqueId string, termConverter *TermToSMTLib2Converter, identifierFactory IdentifierFactory, reporter silver.Reporter) {
+func (b *Z3ProverStdIOBase) InitZ3ProverStdIO(uniqueId string, termConverter *TermToSMTLib2Converter, identifierFactory IdentifierFactory, reporter silver.Reporter) { b.requireOrdinaryStdIO();
  sourceStdIOProverModuleNativeGuard(Z3ProverStdIOObj.sourceModule)
 	b.InitProverStdIO(uniqueId, termConverter, identifierFactory, reporter)
 	b.name = Z3ProverStdIOObj.Name()
@@ -80,23 +80,23 @@ func (*Z3ProverStdIOBase) Is_Prover() {}
 
 func (*Z3ProverStdIOBase) Is_Z3ProverStdIO() {}
 
-func (b *Z3ProverStdIOBase) Name() string { return b.name }
+func (b *Z3ProverStdIOBase) Name() string { b.requireOrdinaryStdIO(); return b.name }
 
-func (b *Z3ProverStdIOBase) MinVersion() *Version { return b.minVersion }
+func (b *Z3ProverStdIOBase) MinVersion() *Version { b.requireOrdinaryStdIO(); return b.minVersion }
 
-func (b *Z3ProverStdIOBase) MaxVersion() rt.Option[*Version] { return b.maxVersion }
+func (b *Z3ProverStdIOBase) MaxVersion() rt.Option[*Version] { b.requireOrdinaryStdIO(); return b.maxVersion }
 
-func (b *Z3ProverStdIOBase) ExeEnvironmentalVariable() string { return b.exeEnvironmentalVariable }
+func (b *Z3ProverStdIOBase) ExeEnvironmentalVariable() string { b.requireOrdinaryStdIO(); return b.exeEnvironmentalVariable }
 
-func (b *Z3ProverStdIOBase) Dependencies() []*silver.DefaultDependency { return b.dependencies }
+func (b *Z3ProverStdIOBase) Dependencies() []*silver.DefaultDependency { b.requireOrdinaryStdIO(); return b.dependencies }
 
-func (b *Z3ProverStdIOBase) StaticPreamble() string { return b.staticPreamble }
+func (b *Z3ProverStdIOBase) StaticPreamble() string { b.requireOrdinaryStdIO(); return b.staticPreamble }
 
-func (b *Z3ProverStdIOBase) StartUpArgs() []string { return b.startUpArgs }
+func (b *Z3ProverStdIOBase) StartUpArgs() []string { b.requireOrdinaryStdIO(); return b.startUpArgs }
 
-func (b *Z3ProverStdIOBase) RandomizeSeedsOptions() []string { return b.randomizeSeedsOptions }
+func (b *Z3ProverStdIOBase) RandomizeSeedsOptions() []string { b.requireOrdinaryStdIO(); return b.randomizeSeedsOptions }
 
-func (b *Z3ProverStdIOBase) SetTimeout(timeout rt.Option[int]) {
+func (b *Z3ProverStdIOBase) SetTimeout(timeout rt.Option[int]) { b.requireOrdinaryStdIO();
 	effectiveTimeout := timeout.GetOrElse(func() int { return VerifierObj.Config().ProverTimeout() })
 
 	/* [2015-07-27 Malte] Setting the timeout unnecessarily often seems to
@@ -116,11 +116,11 @@ func (b *Z3ProverStdIOBase) SetTimeout(timeout rt.Option[int]) {
 	}
 }
 
-func (b *Z3ProverStdIOBase) GetProverPath() *rt.Path {
+func (b *Z3ProverStdIOBase) GetProverPath() *rt.Path { b.requireOrdinaryStdIO();
 	return rt.NewPath(VerifierObj.Config().Z3Exe())
 }
 
-func (b *Z3ProverStdIOBase) EmitSettings(contents []string) {
+func (b *Z3ProverStdIOBase) EmitSettings(contents []string) { b.requireOrdinaryStdIO();
 	self := b.Self().(Z3ProverStdIO)
 	self.Emit2(contents)
 	if VerifierObj.Config().DisableNL().GetOrElse(func() bool { return false }) {

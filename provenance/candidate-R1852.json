@@ -1,0 +1,36 @@
+{
+  "base": "R1851",
+  "patch_sha": "d7fc428a5a2ae9ab009d1fc6263f6ce2a77ce9b25db1bce13c991bb178c03687",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_prover_std_io.go": "32f97c8fc86365b53f1309e6bffd75c3a1291dbd580b815684ded1f7fee12014",
+    "viper/port/silicon/decider_z3_prover_std_io.go": "498152780111932f797f15f9c4edcc3a0b2e9388d1b8e5eab80f9509b99fe9a6",
+    "viper/port/silicon/interfaces_decider_prover.go": "7ec7796b94228e94d7f1e5bf674497047d0899753a4cd3cdd41cedaba19eadd2",
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": "fbe161e1c7e1d12430287df50b5f47b0ca0fa3a766b9148f6bcdf72c1a2a24b4"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_prover_std_io.go": "882a1691c67458cac0591722add7b712300b9228109c9a07c576a01e59732153",
+    "viper/port/silicon/decider_z3_prover_std_io.go": "81fa96adcd755281d626feb9c0e2880baa5bc4b45c2791f2e74810b2f4e00046",
+    "viper/port/silicon/interfaces_decider_prover.go": "8e1a97c57daa5e15ec4076e6ab099bbf90b818efe7c6514025c2971bd93a502a",
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original actual concrete Z3ProverStdIO constructor class token before args then inherited ProverLike debug false/Seq0, LazyLogging untouched, ProverStdIO null/zero fields/independent Seq0, eight independent stable companion accesses. Selected reciprocal actual owner retained, all existing native receiver/effect entries held until actual source lifecycle. No process starts, no stock solver changes, physical/runtime held.",
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+}
