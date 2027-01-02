@@ -48,6 +48,16 @@ func sourceQuantificationApply(module *QuantificationObjT,q *ForallT,vars source
     // Actual named five-argument overload false then six-argument
     // canonical None, and original independent dynamic config reads.
     global:=false;weight:=sourceoption.None[int32]()
+    return sourceQuantificationApplyFullSelected(module,q,vars,body,triggers,name,global,weight,w)
+}
+// Original six-argument overload with retained weight independently
+// forwards actual false; unlike named overload it does not demand
+// the companion's default None anew.
+func sourceQuantificationApplyWeight(module *QuantificationObjT,q *ForallT,vars sourcewriterlist.List[*Var],body Term,triggers sourcewriterlist.List[*Trigger],name string,weight sourceoption.Option[int32],w *sourceQuantificationEffects)(*Quantification,bool){
+    return sourceQuantificationApplyFullSelected(module,q,vars,body,triggers,name,false,weight,w)
+}
+func sourceQuantificationApplyFullSelected(module *QuantificationObjT,q *ForallT,vars sourcewriterlist.List[*Var],body Term,triggers sourcewriterlist.List[*Trigger],name string,global bool,weight sourceoption.Option[int32],w *sourceQuantificationEffects)(*Quantification,bool){
+    if !w.known()||!sourceQuantificationModuleKnown(module,w.module)||global||!weight.Known()||!weight.IsEmpty(){return nil,false}
     old,k:=sourceQuantificationConfigBool(w,w.useOldAxiomatization);if !k{return nil,false}
     rewritten:=triggers
     if !old{
@@ -58,6 +68,17 @@ func sourceQuantificationApply(module *QuantificationObjT,q *ForallT,vars source
     fly,k:=w.module.factories.useFlyweight();if !k||fly{return nil,false}
     return sourceActualQuantification(args,w)
 }
+
+// Original case-class copy(name=...) fresh actual constructor, not
+// companion apply/trigger rewrite/flyweight lookup; retained other
+// primary values and original selected eager constructor fields.
+func sourceQuantificationCopyName(x *Quantification,name string)(*Quantification,bool){
+    if !sourceQuantificationKnown(x){return nil,false}
+    o:=x.sourceQuantification;m:=o.members
+    args:=&sourceQuantificationMembers{q:m.q,vars:m.vars,body:m.body,triggers:m.triggers,name:name,isGlobal:m.isGlobal,weight:m.weight}
+    return sourceActualQuantification(args,o.effects)
+}
+
 func sourceForallApply(f *ForallT,vars sourcewriterlist.List[*Var],body Term,trigger *Trigger,w *sourceQuantificationEffects)(*Quantification,bool){
     if !w.known()||!sourceForallModuleKnown(f)||f.sourceForall.witness!=w.forall{return nil,false}
     // Original overload without explicit name demands retained Forall
