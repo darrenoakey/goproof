@@ -1,6 +1,7 @@
 {
   "base": "R1881",
   "patch_sha": "b84b0a375180a8a59fd898e847421aab6c496da8870cf64adad8129d5c076b11",
+  "paths": 2458,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_silicon_qp_triggers.go": null
   },
+  "receipt_sha256": "549ccda45553927c243994edeb522a4544f9b0af7cdac2deb884c7d92d6e60d0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original entire Program.visit FieldValueFunctionsContributor selected QP field branch with receiver deferred field demand, fallback Forall/Exists complete trigger flatMap then independent strict per-expression deepCollect on retained family (not prior shallow quantifiedFields), complete FieldAccess map deferred to actual ordered-set caller. Wider visitor products/physical/runtime held.",
-  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
+  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8",
+  "whole_source_sha256": "42614d4386ccd168e8eb1074fe6a2b8b931bda5059d1fbf77f2f45d9bbd68a71"
 }
