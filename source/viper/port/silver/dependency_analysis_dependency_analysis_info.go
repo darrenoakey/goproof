@@ -146,24 +146,27 @@ func (*DependencyAnalysisJoinInfoBase) IsCached() bool                 { return 
 // Temporary placeholder indicating that the source info of this join is determined later on (i.e. by the most specific source info).
 // It should always be transformed to another type of join info before creating a dependency node.
 type EvalStackDependencyAnalysisJoin struct {
+ sourceEvalStackJoin *sourceEvalStackJoinOwner
 	DependencyAnalysisJoinInfoBase
 	joinType JoinTypeValue
 	edgeType EdgeTypeValue
 }
 
 func NewEvalStackDependencyAnalysisJoin(joinType JoinTypeValue, edgeType EdgeTypeValue) *EvalStackDependencyAnalysisJoin {
+ if JoinType.sourceDependencyEnum!=nil||EdgeType.sourceDependencyEnum!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source EvalStackDependencyAnalysisJoin native constructor held"})}
 	x := &EvalStackDependencyAnalysisJoin{joinType: joinType, edgeType: edgeType}
 	x.InitSelf(x)
 	return x
 }
 
 func (x *EvalStackDependencyAnalysisJoin) Is_Info()                {}
-func (x *EvalStackDependencyAnalysisJoin) JoinType() JoinTypeValue { return x.joinType }
-func (x *EvalStackDependencyAnalysisJoin) EdgeType() EdgeTypeValue { return x.edgeType }
+func (x *EvalStackDependencyAnalysisJoin) JoinType() JoinTypeValue { x.requireOrdinaryEvalStackJoin();return x.joinType }
+func (x *EvalStackDependencyAnalysisJoin) EdgeType() EdgeTypeValue { x.requireOrdinaryEvalStackJoin();return x.edgeType }
 func (*EvalStackDependencyAnalysisJoin) ProductPrefix() string {
 	return "EvalStackDependencyAnalysisJoin"
 }
 func (x *EvalStackDependencyAnalysisJoin) ProductElements() []any {
+ x.requireOrdinaryEvalStackJoin()
 	return []any{x.joinType, x.edgeType}
 }
 
