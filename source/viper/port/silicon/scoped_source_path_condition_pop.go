@@ -1,6 +1,6 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // Original PathConditions.scala649–654,675–696 selected scope pop with
-// empty removed assumption sets. Actual map removal and List.dropWhile.
+// selected fitting ordered sets. Actual map removal and List.dropWhile.
 package silicon
 import "gobra-direct/viper/deps/sourcewriterlist"
 func sourcePathStackPopScope(x *LayeredPathConditionStack)bool{
@@ -36,8 +36,8 @@ func sourcePathStackPopLayersEmpty(x *LayeredPathConditionStack,mark int32)bool{
   // Actual layer.assumptions = global ++ nonGlobal; independent
   // original concat iterator then removedAll suffix.iterator.foldLeft.
   removed,k:=sourceBuiltinOrderedConcat(layer.sourceLayer.global,layer.sourceLayer.nonGlobal);if !k{return false}
-  it,k:=removed.iterator();if !k{return false};more,k:=it.hasNext();if !k||more{return false} // positive removal held
-  o.allAssumptions=left
+  result,k:=sourceBuiltinOrderedRemovedAll(left,removed);if !k{return false}
+  o.allAssumptions=result
   if i>=drop{break}
   remaining=sourcewriterlist.DropOne(remaining)
  }

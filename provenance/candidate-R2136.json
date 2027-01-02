@@ -1,0 +1,45 @@
+{
+  "base": "04c3a513870d20bbc8adcb941b0cbdff528bd5ed",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "fde8f7e42284ccdcbbea4eb869e1a36c1b845cc0919084d1e959140192c15db6",
+      "source_basename": "VectorMap.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewritervec/updated_one_fitting.go": "1d265706ffafa30808d680ed53b51f67f126e8f72f01428f762b32a0e9394bc8",
+    "source/viper/port/silicon/scoped_source_builtin_ordered_removal.go": "f1c7e794b40f09a88ad59a67e10265f3aab0a27a2bbec38fe1e2f18a5c2d3661",
+    "source/viper/port/silicon/scoped_source_builtin_ordered_set.go": "2bfaf439268fac71a1a5c96f7451250323fbb31f97ed469d484ba34b193875cd",
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "0e3eb52018cc98aee15e1bd4da939fbb96a91cea7a28a92dade5673ffc566beb"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_ordered_set.go": "94be66620b0fb2062128cd8ab3fdfc4f6b4bd23124293850b23adf968fa635db",
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "20e5bdf5c095657fad8d5ac6f1eeda9f926f87b5b308d37936204467ff161e92"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original InsertionOrderedSet.excl and immutable VectorMap.removed fitting Vector1: independent contains/get, actual canonical VectorMap.empty single removal yet fresh set wrapper, retained erased fields/Tombstone with exact next/first/last distance updates, actual CHAMP removed afterward, original nextValidField and iterator projection. Actual SetOps.removedAll iterator.foldLeft and PathConditionStack pop layer removal. Wider Vector depth, tail/init dropped, collisions, physical array and runtime held."
+}
