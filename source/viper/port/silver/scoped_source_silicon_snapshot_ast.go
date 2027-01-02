@@ -45,3 +45,11 @@ func ScopedSourceSiliconSnapshotQPFieldLocation(a *FieldAccessPredicate)(*Field,
  loc,k:=a.Loc().(*FieldAccess);if !k{return nil,false}
  return ScopedSourceSiliconSnapshotField(loc)
 }
+
+// Actual selected Program.findFunction name map and successful Option.
+// Missing original exception materialization remains technical.
+func ScopedSourceSiliconFindFunction(program *Program,name string)(*Function,bool){
+ if _,k:=ScopedSourceProgramFieldsOf(program);!k{return nil,false}
+ program.FunctionsByName();result:=sourceProgramNameGet(&program.sourceProgram.functionsNames,name);if result.IsEmpty(){return nil,false}
+ f:=result.Get();return f,sourcePureFunctionNodeOwned(f)
+}

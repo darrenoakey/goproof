@@ -1,0 +1,64 @@
+{
+  "base": "R1722",
+  "patch_sha": "bd41134cd921544ecf94090598bece0c0cec6860e7dc5185949221fa0c8c65e4",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "4c7884d8f1e3cbad6878a3067c1eb92d1b804fabfd595e8076161108af5cece2",
+      "source_basename": "Functions.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_functions_supporter_analyze.go": "6b48261b829c73885dd4dbdacb84833eadb4785e1a90e237522e0286b1425c8d",
+    "viper/port/silver/scoped_source_silicon_snapshot_ast.go": "bc7877ed8f53dd9bb16026bb1f8c08c1ea6c8c364057d33c383ae945e64092c2"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_functions_supporter_analyze.go": null,
+    "viper/port/silver/scoped_source_silicon_snapshot_ast.go": "786b3bf1cb242d82cfde7987fd15f2f7fc2cd9c2d9a511b764af6004966087a6"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected FunctionsSupporter.analyze continuation preserving complete sorted heights and source quantified fields/InsertionOrderedSet, original new FunctionData class and ordered constructor getter arguments, deferred predicateData closure, completed TreeSeqMap concat and same translator map assignment; units actual retained Map.values map List. Mandatory concrete source effects and broader owner/Vector fallback/positive alternative/verification/physical/runtime held.",
+  "whole_sha": "1414ecd6e7bc34d0812f3510eaa65bdc0d60319de20239b8f854d6e4295bf763"
+}
