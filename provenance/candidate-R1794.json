@@ -1,6 +1,7 @@
 {
   "base": "R1793",
   "patch_sha": "e67d42a010813d87c5ce945887e26762a47dd18fb0563e5ef3029ec85e3b44ee",
+  "paths": 2361,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -27,10 +28,12 @@
     "viper/port/deps/sourcewriterlist/flatmap_list_iterator.go": "188a1df0f0fa7cef93b50c798deb6b1cbd249f3635ad7ae70e4af48ec0b64983",
     "viper/port/deps/sourcewriterlist/source_list_iterator.go": "531dfd5c1e3071cf6a7951ec212af18929fdf02a613ea7d03242d10f53821f4f"
   },
+  "receipt_sha256": "c786ff8038fc9f00dc4e5cf9e4c50c8cf6bea9694c5f76e9c9d23891a2400681",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Correct actual positive List iterator dispatch to StrictOptimizedLinearSeqOps.iterator eager head then tail before return; selected canonical Nil unchanged, all shared typed List callback consumers retain actual iterator ordering. Generic LinearSeqIterator not used by concrete List. Physical cursor/backing/empty exception/runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "8bfbbf13182e21a65900605e59d6fa2f3b9eb2fdd367d11f76f6526350283c26"
 }
