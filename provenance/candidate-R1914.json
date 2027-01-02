@@ -1,0 +1,22 @@
+{
+  "base": "980d33831631d104e727e7e3bae7026d3f136b62",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_specification_store.go": "f5f065653161aee8497c0569d15e3bac2cdc72f0c9a00a169d22c4f856dd00e5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected debugging-false argsStore strict map, result fresh AST key and retained formal Result/Option, original Store factory and actual direct Map concat. Positive debugging/physical held."
+}

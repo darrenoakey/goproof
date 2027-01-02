@@ -1,0 +1,28 @@
+{
+  "base": "fb429d83006901d228cf33e170d623f8407d1711",
+  "pins": [
+    {
+      "sha256": "308c75ce4e6a9db41899fcc0f970d4bf603f454ab09e058b0f58ba3e00600e68",
+      "source_basename": "AnnotationSupporter.scala"
+    },
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_initial_annotation_modes.go": "73e1efb269b84ac308446b529d89366927c2369929d39f0ce288bf080e4f26f2",
+    "source/viper/port/silver/scoped_source_initial_annotation_info.go": "b464b18ac134a8ddd5840484c5d3f30ac47dcc6eaf412d31f0d5eb327a9edb4f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_initial_annotation_modes.go": null,
+    "source/viper/port/silver/scoped_source_initial_annotation_info.go": null
+  },
+  "recreated_after_reboot": true,
+  "review_status": "corrected numeric JoinMode module before parse; exact peer review pending",
+  "scope": "Original source selected AnnotationSupporter absent or valid modes; source Info ClassTag and Map1 lookup, independent stable mode and numeric apply witness; actual authority/invalid warning/runtime held."
+}

@@ -1,0 +1,14 @@
+{
+  "base": "def8d8083981d234a33b4a7cbe249dddc4b6930c",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_strict_map.go": "3b88e0ddace6fef716a64f7cd43af3cdcef4906b8c455c5bc73c7276f89fe9da"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original concrete TreeSeqMap.map selected typed insertion builder and unaliased mutable ordering append, actual tuple and key/value callbacks; wider modification/ordinal wrap/physical held."
+}

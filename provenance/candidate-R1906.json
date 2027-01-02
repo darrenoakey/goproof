@@ -1,0 +1,23 @@
+{
+  "base": "a2bb7df49c4f4ea53bb351af10fb8d22292d63b5",
+  "pins": [
+    {
+      "sha256": "511de6dcb3453e89b2e7bd0fc1fca2884514f1c9940eda05f94be5877125c287",
+      "source_basename": "Message.scala"
+    },
+    {
+      "sha256": "635adebb1a0d60ae56a483324784c04c4d4c9cca95ed3f8e1749dc0b15a4bfe7",
+      "source_basename": "package.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/reporter_message.go": "5d285da588791135ea2dfe49318853079a7ecdea6a5333172b629d33379cc53f",
+    "source/viper/port/silver/scoped_source_entity_result_message.go": "2b04c9751fbeb39216f4c8becb5e22a0e873019e4e9068f0eaa490b19d3f3ecd"
+  },
+  "preimages": {
+    "source/viper/port/silver/reporter_message.go": "0b48f3c38c017cfdfef52f2a6bcd398ad9eeb62839d604177f5c46a7979c5dde",
+    "source/viper/port/silver/scoped_source_entity_result_message.go": null
+  },
+  "review_status": "native authority guard corrected; exact peer review pending",
+  "scope": "Original source result case apply, retained source entity and Failure, selected false cached flags and primary getters; native raw product/format and physical reporter held."
+}

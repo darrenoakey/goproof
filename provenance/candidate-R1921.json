@@ -1,0 +1,18 @@
+{
+  "base": "5aed53ddff9d7ef041b8241153615fb6b18e0aae",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_execution_flow_locally.go": "bae9dad3eef80db84a893d7a41f4aab7e8d9a750fb5ecb54c07ac93727c88e53"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original locally/locallyWithResult selected actual spec state/normal scope push, callback Some once and Success, independent pop then Fatal/NonFatal and continuation; physical backend and branch/exception/nonempty removed assumptions held."
+}

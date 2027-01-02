@@ -1,0 +1,26 @@
+{
+  "base": "48ded39efa7c324854c0e4ce63506c0ac4594ed6",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "5ac7b64bf87200c0dcc30ea021e67e2ef34104d66c44fea020e00e80d0261398",
+      "source_basename": "VerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_member_verification.go": "87fc1239f904ca993c4365a5819e011f52e97908e69f04bf65282071f3450dab"
+  },
+  "review_status": "unreviewed source-only selected dormant",
+  "scope": "Original normal function and predicate verification List phases, unchanged concrete hook, supporter receiver before state, selected actual source verification witnesses, complete extract/condense/report/logger deferred second result/scope; exceptional and actual verification/IO runtime held."
+}

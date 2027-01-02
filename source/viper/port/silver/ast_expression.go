@@ -2888,6 +2888,7 @@ func (*LocalVar) ConstructFrom(args []any) any {
 
 // Result is a special local variable for the result of a function.
 type Result struct {
+ sourceResult *sourceFunctionResultOwner
 	abstractLocalVarBase
 	name rt.Lazy[string]
 }
@@ -2901,11 +2902,13 @@ func NewResult(typ Type, pos Position, info Info, errT ErrorTrafo) *Result {
 }
 
 func (x *Result) Name() string {
+ if x.sourceResult!=nil{if !ScopedSourceFunctionResultKnown(x){panic(SourceAnnotationInfoUnavailable{Stage:"source Result owner"})};v,k:=x.name.GetQualified(func()(string,bool){x.sourceResult.nameKnown=true;return "result",true},func(string)bool{return x.sourceResult.nameKnown});if !k{panic(SourceAnnotationInfoUnavailable{Stage:"source Result name Lazy"})};return v}
 	return x.name.Get(func() string { return "result" })
 }
 func (*Result) ProductPrefix() string    { return "Result" }
-func (x *Result) ProductElements() []any { return []any{x.typ} }
-func (*Result) ConstructFrom(args []any) any {
+func (x *Result) ProductElements() []any { if x.sourceResult!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source Result native product held"})};return []any{x.typ} }
+func (x *Result) ConstructFrom(args []any) any {
+ if x.sourceResult!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source Result native construct held"})}
 	return NewResult(rt.As[Type](args[0]), rt.As[Position](args[1]), rt.As[Info](args[2]), rt.As[ErrorTrafo](args[3]))
 }
 

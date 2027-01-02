@@ -1,0 +1,14 @@
+{
+  "base": "0d8ad8197261d17c7265ad31980695542aefbf39",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_initial_state.go": "79940c1a94f03d88eb03d3aa0d8e9aaaa7b22d6d466ff3e7bb8e791d274737c8"
+  },
+  "review_status": "unreviewed source-only candidate",
+  "scope": "Original createInitialState selected modes, fresh mutable cache and false optimization, same retained State default and two predicate snap getters; physical effects and other branches held."
+}

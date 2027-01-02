@@ -378,3 +378,5 @@ Reviewed source checkpoint R1892: 2469 retained source-tree paths (not original 
 Reviewed source checkpoint R1893: 2471 retained source-tree paths (not original production-file count), whole SHA256 ea3d678e2c43f2725c5be785ef5df409f29ad77b49bd3d56685dd5cf5070bba9.
 
 Reviewed source checkpoint R1903 (persistent Git recovery, R1896/R1898 corrected V2): 2482 tracked source files, source tree 38637f4d5b09c9065ec685f91cde6d45b06ea0b7, tracked-source manifest SHA256 63c02524c7050e7931caa61fa749fd856a7f1b94a8e910f450df27c1c7dcb6a2. Earlier temporary private-path manifest was not recreated. No build, test, runtime or parity claim.
+
+Reviewed source checkpoint R1921 (persistent Git recovery, corrected R1904/R1906/R1909): 2501 tracked source files, source tree 2533592082738f47c380930660c33e2cbc406873, tracked-source manifest SHA256 6fba3d1ea7eb4a8337835c46cbb27ea897f7118bc39edd2ed0d5a37eb212b974. No build, test, runtime or parity claim.

@@ -144,7 +144,7 @@ func (b *BaseVerifierBase) SetSymbExLog(logger MemberSymbExLogger) { b.requireOr
 	b.currentSymbExLog = rt.Some(logger)
 }
 
-func (b *BaseVerifierBase) HeapSupporter() HeapSupportRules { b.requireOrdinarySourceBase(); return b.heapSupporter }
+func (b *BaseVerifierBase) HeapSupporter() HeapSupportRules { if b.sourceBase!=nil{if !sourceBaseVerifierKnown(b)||b.sourceBase.heap!=b.heapSupporter{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BaseVerifier heap supporter owner"})}}; return b.heapSupporter }
 
 func (b *BaseVerifierBase) Counter(id any) *Counter { b.requireOrdinarySourceBase();
 	return b.counters.GetOrElseUpdate(id, func() *Counter { return NewCounter(0) })
