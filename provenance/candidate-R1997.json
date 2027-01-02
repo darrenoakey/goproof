@@ -1,0 +1,34 @@
+{
+  "base": "a0fa834053ac8d9ccbb442272560d83e8be1f501",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "5b715aef0a8d984c9e3525c8fa28bbd803aeb36b0f0df7a12138e18e98dc57b8"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected nested Method verify original outer locally/produce, afterContract saturation, PRE oldHeap/debug false, first locally/post WF record/open/produce/close/Success; by-name && second locally/actual Executor empty CFG/current label/debug false/Consumer false Snap/Success, then independent reset options/log close/Seq(result). Mandatory actual logger/config/provider/class witnesses; positive contracts/body/runtime held."
+}
