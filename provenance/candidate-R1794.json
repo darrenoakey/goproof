@@ -1,0 +1,36 @@
+{
+  "base": "R1793",
+  "patch_sha": "e67d42a010813d87c5ce945887e26762a47dd18fb0563e5ef3029ec85e3b44ee",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_list_iterator.go": "caf1d2e76814a6293d4d6cffd1c275e1fdd079dccc30bb94beabac8a601b7851",
+    "viper/port/deps/sourcewriterlist/source_list_iterator.go": "75925e5e08c3956a8692cf1b20be3e0c9c0708f15c86092bc840daa40b6ceba1"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_list_iterator.go": "188a1df0f0fa7cef93b50c798deb6b1cbd249f3635ad7ae70e4af48ec0b64983",
+    "viper/port/deps/sourcewriterlist/source_list_iterator.go": "531dfd5c1e3071cf6a7951ec212af18929fdf02a613ea7d03242d10f53821f4f"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Correct actual positive List iterator dispatch to StrictOptimizedLinearSeqOps.iterator eager head then tail before return; selected canonical Nil unchanged, all shared typed List callback consumers retain actual iterator ordering. Generic LinearSeqIterator not used by concrete List. Physical cursor/backing/empty exception/runtime held.",
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+}
