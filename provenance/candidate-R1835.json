@@ -1,6 +1,7 @@
 {
   "base": "R1834",
   "patch_sha": "9d63e3f7f97980e9324481be7324ef4f60a1b279a7a0d6674a4ac16f133f2d50",
+  "paths": 2404,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_expression_translation_domain_app.go": null,
     "viper/port/silver/scoped_source_silicon_domain_app_args.go": null
   },
+  "receipt_sha256": "8ab41d5e3f254816f698f2530232e91f853a0c1e3491cd8aea135a1bdb2fefd4",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original ExpressionTranslator DomainFuncApp actual retained List args: complete term map then independent sort map and result sort, current isBuiltin then original Identifier receiver and selected singleton Seq mkString before Fun then App. Owner and actual deferred recursive callback mandatory; fitting Vector/mixed other families, physical String/Seq builder and actual caller/runtime held.",
-  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
+  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00",
+  "whole_source_sha256": "ac2d292adc842996138ba345d96c7dd2bdcc792dcded636aec7e28cd95bbcecf"
 }
