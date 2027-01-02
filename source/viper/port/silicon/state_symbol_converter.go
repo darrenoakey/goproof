@@ -31,7 +31,7 @@ type DefaultSymbolConverter interface {
 	SymbolConverter
 }
 
-type DefaultSymbolConverterBase struct{ rt.SelfHolder;sourceConverter *sourceSymbolConverterOwner }
+type DefaultSymbolConverterBase struct{ rt.SelfHolder;sourceConverter *sourceSymbolConverterOwner;sourceBuiltinAware *sourceBuiltinAwareOwner }
 
 func (*DefaultSymbolConverterBase) InitDefaultSymbolConverter() {}
 
@@ -49,7 +49,7 @@ func NewDefaultSymbolConverter() DefaultSymbolConverter {
 
 // ToSort: def toSort(typ: ast.Type): Sort
 func (c *DefaultSymbolConverterBase) ToSort(typ silver.Type) Sort {
- if c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native toSort held"})}
+ if c.sourceConverter!=nil||c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native toSort held"})}
 	switch t := typ.(type) {
 	case *silver.BoolT:
 		return Bool
@@ -95,7 +95,7 @@ func (c *DefaultSymbolConverterBase) ToSort(typ silver.Type) Sort {
 
 // ToSortSpecificId: def toSortSpecificId(name: String, sorts: Seq[Sort]): Identifier = Identifier(name + sorts.mkString("[", ",", "]"))
 func (c *DefaultSymbolConverterBase) ToSortSpecificId(name string, sorts []Sort) Identifier {
- if c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
+ if c.sourceConverter!=nil||c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
 	parts := make([]string, 0, len(sorts))
 	for _, s := range sorts {
 		parts = append(parts, rt.Str(s))
@@ -105,7 +105,7 @@ func (c *DefaultSymbolConverterBase) ToSortSpecificId(name string, sorts []Sort)
 
 // ToFunction: def toFunction(function: ast.DomainFunc, program: ast.Program): terms.Applicable
 func (c *DefaultSymbolConverterBase) ToFunction(function *silver.DomainFunc, program *silver.Program) Applicable {
- if c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
+ if c.sourceConverter!=nil||c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
 	inSorts := []Sort{}
 	for _, a := range function.FormalArgs() {
 		inSorts = append(inSorts, c.self().ToSort(a.Typ()))
@@ -121,7 +121,7 @@ func (c *DefaultSymbolConverterBase) ToFunction(function *silver.DomainFunc, pro
 
 // ToFunction2: def toFunction(function: ast.DomainFunc, sorts: Seq[Sort], program: ast.Program): terms.DomainFun
 func (c *DefaultSymbolConverterBase) ToFunction2(function *silver.DomainFunc, sorts []Sort, program *silver.Program) *DomainFun {
- if c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
+ if c.sourceConverter!=nil||c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
 	rt.Assert(len(sorts) > 0, func() string { return "Expected at least one sort, but found none" })
 	inSorts := sorts[:len(sorts)-1]
 	outSort := sorts[len(sorts)-1]
@@ -137,7 +137,7 @@ func (c *DefaultSymbolConverterBase) ToFunction2(function *silver.DomainFunc, so
 
 // ToFunction3: def toFunction(function: ast.Function, program: ast.Program): terms.HeapDepFun
 func (c *DefaultSymbolConverterBase) ToFunction3(function *silver.Function, program *silver.Program) *HeapDepFun {
- if c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
+ if c.sourceConverter!=nil||c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SymbolConverter native function/specific id held"})}
 	if VerifierObj.Config().MaskHeapMode().Apply() {
 		resources := MaskHeapSupporter.GetResourceSeq(function.Pres(), program)
 		heapSorts := []Sort{}

@@ -437,6 +437,7 @@ func NewBuiltinDomainAwareSymbolConverter(sourceDomainName string, targetSortFac
 }
 
 func (c *BuiltinDomainAwareSymbolConverter) ToSort(typ silver.Type) Sort {
+    if c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BuiltinDomainAwareSymbolConverter native entry held"})}
 	if dt, ok := typ.(*silver.DomainType); ok && dt.DomainName() == c.sourceDomainName {
 		return c.targetSortFactory(rt.Map1(dt.TypVarsMap().Values(), c.ToSort))
 	}

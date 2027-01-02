@@ -1,0 +1,58 @@
+{
+  "base": "R1780",
+  "patch_sha": "7dea094e0800d827dc9297e9852757495f1c57ab0c7bb6658f6e321034a0251d",
+  "pins": [
+    {
+      "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
+      "source_basename": "SymbolConverter.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "6ec6120d2f254a50055f45ac580482340fea63f5eb873b6871347b408d8500ce",
+      "source_basename": "DefaultMapsContributor.scala"
+    },
+    {
+      "sha256": "c0f68412c2ebc103481b4ad53290bc8d0d743570f569e038ea748cce94896b7d",
+      "source_basename": "DefaultMultisetsContributor.scala"
+    },
+    {
+      "sha256": "033f0ff383065984c5c0999931401afbb007e523b76ecc9d4d5dc4b911cf1c64",
+      "source_basename": "DefaultSequencesContributor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_aware_owner.go": "86aea430d7d4cda6b67500e2cb4de01156fb2e9c24785103fb5828d54e463e68",
+    "viper/port/silicon/state_symbol_converter.go": "8665e4e9e497d34f4f739907dc3c1c06233a795eba2a547184ec9742191a7154",
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "ae23f4ebd85a3fe607ead5acbcc10ba03dfa926893de0221e1977021fa0dc03b"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_aware_owner.go": null,
+    "viper/port/silicon/state_symbol_converter.go": "b43da313fe40e9dd854fc3d9148be4f102967cf96843d74f624569a2ce20a7c9",
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "3c11537625aee025589802b0d77d1457e9f8c28ab5971bbdd53211907e123c36"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original same symbolConverter Lazy actual class before name/eta closure, retained actual concrete converter source owner, selected matching DomainType values.map actual List/target factory size and head; super selected body virtual recursion. Native marked receiver guards, exact R1780 rebased supporter native guard; actual module/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
