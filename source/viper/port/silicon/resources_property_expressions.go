@@ -115,6 +115,7 @@ func (x *Check[K]) ProductElements() []any {
 type ForEach struct {
 	chunkVariables []*ChunkVariable
 	body           PropertyExpression[Boolean]
+ sourceForEach *sourcePropertyForEachOwner
 }
 
 func NewForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean]) *ForEach {
@@ -123,13 +124,14 @@ func NewForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean
 	rt.Require(distinctChunkVariables(chunkVariables) == len(chunkVariables), func() string {
 		return "Cannot quantify over non-distinct variables."
 	})
-	return &ForEach{chunkVariables, body}
+	return &ForEach{chunkVariables:chunkVariables,body:body}
 }
 func (*ForEach) Is_PropertyExpression()              {}
-func (x *ForEach) ChunkVariables() []*ChunkVariable  { return x.chunkVariables }
-func (x *ForEach) Body() PropertyExpression[Boolean] { return x.body }
-func (*ForEach) ProductPrefix() string               { return "ForEach" }
+func (x *ForEach) ChunkVariables() []*ChunkVariable {sourcePropertyForEachNative(x);return x.chunkVariables}
+func (x *ForEach) Body() PropertyExpression[Boolean] {sourcePropertyForEachNative(x);return x.body}
+func (x *ForEach) ProductPrefix() string {sourcePropertyForEachNative(x);return "ForEach"}
 func (x *ForEach) ProductElements() []any {
+ sourcePropertyForEachNative(x)
 	return []any{x.chunkVariables, x.body}
 }
 

@@ -1,0 +1,54 @@
+{
+  "base": "015113fea35e45917f9a558d52e5507f6c035728",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "6b368c485b9be543453d780d3a3f8b16ddcb89e14f43ba4df03cdf47188e0a63",
+      "source_basename": "ArrayOps.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcearrayseq/source_to_list.go": "9335c4b3b2f303ec47ad8cce0ff3b80eff4c9a7620fdf895946c7f1a1e4bc3bc",
+    "source/viper/port/deps/sourcewriterlist/source_length.go": "735a5928fdaeb90d5ca8e7e74c7d1f2e6b96d89be7cf16f53321d60d7dab33dd",
+    "source/viper/port/silicon/resources_property_expressions.go": "f727ca83aaccef2ef9103b3b640fbdae75ff2b21d20d006636cf6e8144a63278",
+    "source/viper/port/silicon/scoped_source_property_for_each.go": "a0866a5c1b4496d365a6104198a520c207b976c0e92ff35175d6a242d9c18084",
+    "source/viper/port/silicon/scoped_source_property_operators.go": "ceee28406ac98a48b36ac15253056d3a64e90baf955a3802dd5a13dc0ab5acd9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "d6e3fec40b482d6aea8c2b1563e4595f1cf9993a9b142c49e3ac7eb1a29f10ea",
+    "source/viper/port/silicon/scoped_source_property_operators.go": "a9aac1dfcea32982837951ed05d918cc7fb63d0ef273298caf5446201ae37a39"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected original ForEach(Seq(c1,c2),body) companion then actual Seq receiver/reference varargs ArraySeq and List.from, body callback then fresh class and two original successful require calls, strict List.distinct actual private mutable HashSet/ChunkVariable selected case law then independent tail-only lengths. Exact retained List and primary, native raw projection/marked inputs held. Wider malformed/physical/interpretation/runtime held."
+}

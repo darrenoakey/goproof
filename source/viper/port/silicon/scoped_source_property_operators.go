@@ -14,6 +14,7 @@ type sourcePropertyOperatorOwner struct{self any;w *sourcePropertyOperatorWitnes
 func sourcePropertyOperatorNative(o *sourcePropertyOperatorOwner){if o!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Property operator native product held"})}}
 func sourcePropertyNativeExpression(x any){
  switch a:=x.(type){
+ case *ForEach:sourcePropertyForEachNative(a)
  case *True:if a!=nil{sourcePropertyPlaceholderNative(a.sourcePlaceholder)}
  case *This:if a!=nil{sourcePropertyPlaceholderNative(a.sourcePlaceholder)}
  case *ChunkVariable:if a!=nil{sourcePropertyPlaceholderNative(a.sourcePlaceholder)}
@@ -49,6 +50,7 @@ func sourcePropertyPermissionKnown(a PropertyExpression[Permission],w *sourcePro
 func sourcePropertyBooleanKnown(a PropertyExpression[Boolean],w *sourcePropertyOperatorWitness)bool{
  if !w.known(){return false}
  switch x:=a.(type){
+ case *ForEach:return x!=nil&&x.sourceForEach!=nil&&x.sourceForEach.w.operators==w&&sourcePropertyForEachKnown(x,x.sourceForEach.w)
  case *True:return sourcePropertyPlaceholderKnown(x,w.cases)
  case *PropertyEquals[Argument]:return x!=nil&&sourcePropertyOperatorPrimaryKnown(x,x.sourceOperator,w,"Equals",x.left,x.right)&&sourcePropertyArgumentKnown(x.left,w)&&sourcePropertyArgumentKnown(x.right,w)
  case *PropertyEquals[Value]:return x!=nil&&sourcePropertyOperatorPrimaryKnown(x,x.sourceOperator,w,"Equals",x.left,x.right)&&sourcePropertyValueKnown(x.left,w)&&sourcePropertyValueKnown(x.right,w)
