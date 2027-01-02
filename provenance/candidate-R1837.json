@@ -1,6 +1,7 @@
 {
   "base": "R1836",
   "patch_sha": "667762604e0fef77a0c6938aff19c632e1230f17d906ef36f30e555dd97f6172",
+  "paths": 2405,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -19,10 +20,12 @@
     "viper/port/silicon/scoped_source_equals_apply.go": null,
     "viper/port/silicon/state_terms.go": "7122f90c9102dae36dca7e3b47f2e58df0adb91133fbb4066939afc4cbd66419"
   },
+  "receipt_sha256": "9a68a2d9149bd1eeebdd512e27afb9cd521d7ea81cd80207006663701ab7afb9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Equals.apply actual selected two App operands; sort assertion, actual tuple and both stable pattern equality then source stable Snap access and case branch, CustomEquals collection sort vs BuiltinEquals otherwise; actual module witness external. Both non-Literal and non-SortWrapper known, wider operands/diagnostics/physical/runtime held. Ordinary native marked operands guarded.",
-  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2"
+  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2",
+  "whole_source_sha256": "2e653144879efe706bb8fd604a7fe846c4089dd55036fe4ddd1947832ee20049"
 }
