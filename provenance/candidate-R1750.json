@@ -1,6 +1,7 @@
 {
   "base": "R1749",
   "patch_sha": "c999906155168223d7548154beb86668e5185d53517062982ed68fdd145bbdbb",
+  "paths": 2319,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_depth_flatmap.go": null
   },
+  "receipt_sha256": "4b391316aed3a448ed37d59ddc2d2d0b609f7a9bc5ddef418329bf35a015937e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DomainInstances selected compact Map.flatMap actual View.FlatMap initial isEmpty iterator probe may evaluate callbacks, independent builder then new actual flat iterator and all pairs. HashMap strict optimized outer/physical/runtime held.",
-  "whole_sha": "3822672bbf0af748a04de339afffe2c024677c370aaf8ca81ffe956ffe87ec79"
+  "whole_sha": "3822672bbf0af748a04de339afffe2c024677c370aaf8ca81ffe956ffe87ec79",
+  "whole_source_sha256": "9f688149628ebd4aaf5a604090e799c8723472ff76f7cca519ce2018e75985d5"
 }
