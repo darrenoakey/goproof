@@ -17,6 +17,7 @@ type sourceZ3ProverOwner struct{
     debug bool;preamble sourcewriterlist.List[*DebugAxiom]
     decls sourcewriterlist.List[Decl];emits sourcewriterlist.List[string]
     run *sourceZ3RunOwner
+    lifecycle *sourceZ3LifecycleEffects
     module *sourceStdIOProverModule;name,environment,staticPreamble string
     minVersion *Version;maxVersion sourceoption.Option[*Version]
     dependencies sourcewriterlist.List[*silver.DefaultDependency];args,seeds sourcewriterlist.List[string]
