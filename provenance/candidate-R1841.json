@@ -1,6 +1,7 @@
 {
   "base": "R1840",
   "patch_sha": "c604ca751552d2962e9a20b8104392931420838001d62a20b9efb4ace85b968e",
+  "paths": 2411,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_user_domain_analyze.go": null
   },
+  "receipt_sha256": "e50900f0c531b082ed8730901f5a2ff7634e4ead13b9b09b5b2480aa9d54b476",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DefaultDomainsContributor actual analyze and collectDomainMembers selected source path: prepare full sets, collect sorts then actual Set.foreach complete function region before independent domain annotation, actual retained Domain axioms foreach, translate then preconditions then config+short circuit annotation, supported Noop analysis actual repeated ax.exp info/node and original ordered set incl tuple with two-varargs And then AxiomInfo. Positive enabled analysis/wider source expressions/other witnesses/physical/runtime held. Conditional R1840 exact freeze.",
-  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c",
+  "whole_source_sha256": "4ad524ac321f43781e67be13d5edd2d247a5f4fd6745081a304496c912a9e193"
 }
