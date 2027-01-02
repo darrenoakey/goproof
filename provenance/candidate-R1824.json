@@ -1,6 +1,6 @@
 {
   "base": "R1823",
-  "patch_sha": "18427cc0af902cafbf9f57da87d4b2f4fb134f90b600f3a63372f682f0dedfde",
+  "patch_sha": "dfe24f618591eb946afcea0ef344eb09852d523742fc6830ab7c476e81557666",
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -19,12 +19,16 @@
       "source_basename": "HashSet.scala"
     },
     {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
       "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
       "source_basename": "Set.scala"
     }
   ],
   "postimages": {
-    "viper/port/silicon/scoped_source_user_domain_collect_functions.go": "629cff63c9801da3f9988d9a9bbebad3df23a0a482cfc0e2389cf7422439f09a"
+    "viper/port/silicon/scoped_source_user_domain_collect_functions.go": "b982e7016b916c42ea5f84ae8c1b29b0d7bfd9e1c4516fd5097d2f09414465e7"
   },
   "preimages": {
     "viper/port/silicon/scoped_source_user_domain_collect_functions.go": null

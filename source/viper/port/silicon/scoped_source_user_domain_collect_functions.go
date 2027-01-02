@@ -5,7 +5,14 @@ package silicon
 import("gobra-direct/viper/deps/scalachamp";"gobra-direct/viper/silver")
 func sourceUserDomainCollectSorts(x *DefaultDomainsContributor,types scalachamp.Set[*silver.DomainType])bool{
     if !sourceUserDomainKnown(x)||!types.Valid(){return false}
-    if !types.Each(func(d *silver.DomainType)bool{yes,k:=silver.ScopedSourceBuiltinDomainConcrete(d);return k&&yes}){return false}
+    // Original HashSet inherits IterableOnceOps.forall using its
+    // actual iterator; compact Set1–4 override direct field forall.
+    if types.Factory()==scalachamp.HashSetFactory{
+        it,k:=scalachamp.NewSourceSetIterator(types);if !k{return false}
+        for{more,k:=it.HasNext();if !k{return false};if !more{break}
+            d,k:=it.Next();if !k{return false};yes,k:=silver.ScopedSourceBuiltinDomainConcrete(d);if !k||!yes{return false}
+        }
+    }else if !types.Each(func(d *silver.DomainType)bool{yes,k:=silver.ScopedSourceBuiltinDomainConcrete(d);return k&&yes}){return false}
     return types.Each(func(d *silver.DomainType)bool{
         o:=x.sourceUserDomain
         sort,k:=sourceSymbolConverterToSort(o.converter,d,o.effects.sortFactory);if !k{return false}
