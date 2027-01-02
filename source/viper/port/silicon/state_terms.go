@@ -6611,13 +6611,14 @@ type SnapshotTerm interface {
 
 // Combine: class Combine(val p0: Term, val p1: Term) extends SnapshotTerm with ConditionalFlyweightBinaryOp[Combine]
 type Combine struct {
+ sourceCombine *sourceSnapshotCombineOwner
 	CondFlyweight
 	TermBase
 	p0 Term
 	p1 Term
 }
 
-func NewCombine(p0 Term, p1 Term) *Combine {
+func NewCombine(p0 Term, p1 Term) *Combine { sourceTermNativeGuard(p0);sourceTermNativeGuard(p1);
 	Utils.AssertSort(p0, func() string { return "first operand" }, Snap)
 	Utils.AssertSort(p1, func() string { return "second operand" }, Snap)
 	x := &Combine{p0: p0, p1: p1}
@@ -6629,13 +6630,14 @@ func NewCombine(p0 Term, p1 Term) *Combine {
 func (*Combine) Is_Term()         {}
 func (*Combine) Is_SnapshotTerm() {}
 func (*Combine) Is_BinaryOp()     {}
-func (x *Combine) Op() string     { return BinaryOp_Op(x) }
-func (x *Combine) P0() Term       { return x.p0 }
-func (x *Combine) P1() Term       { return x.p1 }
-func (*Combine) Sort() Sort       { return Snap }
+func (x *Combine) Op() string { if x.sourceCombine!=nil{v,k:=sourceSnapshotCombineOp(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Combine op"})};return v};return BinaryOp_Op(x) }
+func (x *Combine) P0() Term { if x.sourceCombine!=nil&&!sourceSnapshotCombineKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Combine owner"})};return x.p0 }
+func (x *Combine) P1() Term { if x.sourceCombine!=nil&&!sourceSnapshotCombineKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Combine owner"})};return x.p1 }
+func (x *Combine) Sort() Sort { if x.sourceCombine!=nil{if !sourceSnapshotCombineKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Combine owner"})};return x.sourceCombine.sort};return Snap }
 
 // String: override lazy val toString = s"($p0, $p1)"
 func (x *Combine) String() string {
+ if x.sourceCombine!=nil{v,k:=sourceSnapshotCombineString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Combine String"})};return v}
 	return x.toString.Get(func() string {
 		return fmt.Sprintf("(%s, %s)", rt.Str(x.p0), rt.Str(x.p1))
 	})
@@ -6643,23 +6645,25 @@ func (x *Combine) String() string {
 
 // CombineObjT: object Combine extends CondFlyweightTermFactory[(Term, Term), Combine]
 type CombineObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeCombine bool
 	condFlyweightFactoryBase[rt.Tuple2[Term, Term], *Combine]
 }
 
-var CombineObj = &CombineObjT{newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *Combine]()}
+var CombineObj = &CombineObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *Combine]()}
 
 // Apply: override def apply(v0: (Term, Term)) = createIfNonExistent(v0._1.convert(sorts.Snap), v0._2.convert(sorts.Snap))
-func (o *CombineObjT) Apply(v0 rt.Tuple2[Term, Term]) Term {
+func (o *CombineObjT) Apply(v0 rt.Tuple2[Term, Term]) Term {o.requireOrdinaryCombine();sourceTermNativeGuard(v0.F1);sourceTermNativeGuard(v0.F2);
 	return cfCreate(o.pool, rt.Tuple2[Term, Term]{F1: v0.F1.Convert(Snap), F2: v0.F2.Convert(Snap)}, o.ActualCreate)
 }
 
 // ActualCreate: override def actualCreate(args: (Term, Term)): Combine
-func (*CombineObjT) ActualCreate(args rt.Tuple2[Term, Term]) *Combine {
+func (o *CombineObjT) ActualCreate(args rt.Tuple2[Term, Term]) *Combine {o.requireOrdinaryCombine();
 	return NewCombine(args.F1, args.F2)
 }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
-func (o *CombineObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *Combine {
+func (o *CombineObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *Combine {o.requireOrdinaryCombine();sourceTermNativeGuard(args.F1);sourceTermNativeGuard(args.F2);
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

@@ -1,0 +1,24 @@
+{
+  "base": "1310605b6a9fc7e2b0a2a8f5ea02f3e96469952c",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "32c25140769f44c52c5e562fac3a2a7ba3b63d739e82bc87e986a3530c63a91a",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "e0da031accdfdf598e20a86ac8b6b1d7b924bd47175dfa2b63b2f4f23c9e9989",
+    "source/viper/port/silicon/scoped_source_snapshot_combine.go": "caebd52cf1d3cfbc3b7c6bd875b5582350736dcb7577cc269e5b70586dcbd009",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "d9d82dd19553ec32262d4f0090d19450aea941b08cf88136fe8aca2a1881dfab",
+    "source/viper/port/silicon/state_terms.go": "025b9eedaa0a65d9fe8ac46db0c4466a812c05c0d9fa9fa7c928791fbcf6bf35"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "861ff623d5e069787685fa1d0a1ed8dd15b021b1cfc5f90d8c9534c425c83307",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "277d22f296f8dc48fe90106a458031c6d55503345a2ba224d1c8cffe1424ed1c",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "0e9e489b9e977ed2c43cbd55f2573edac04e09115e0eecbf2ad292588252b042",
+    "source/viper/port/silicon/state_terms.go": "aed8cbc6c623f98c748accffb4974e2b70df766999f651719cc68b46e9178237"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Combine actual module/pool and primary Tuple2 then independent Snap sort and Term.convert identity for each, separate createIfNonExistent tuple/false CF, eager Snap/defining tuple then two independent actual utils.assertSort Snap/Predef; original same Lazy String, native module/term guards. Hash/render/equality/other sorts/physical/runtime held."
+}
