@@ -1,5 +1,5 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
-// Consumer.scala96–155 selected Main single pure Boolean top-level
+// Consumer.scala96–155 selected Main pure Boolean top-level
 // postcondition, actual strict receiver and first-success wrapper.
 package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourceoption")
@@ -14,7 +14,7 @@ func(w *sourceFunctionConsumeSelectedWitness)known(x *ConsumerT,v *DefaultMainVe
  return w!=nil&&w.self==w&&w.empty.known(x,v)&&w.positive.known(x,v)&&w.empty.module==w.positive.module&&w.empty.state==w.positive.states&&w.seqModule!=nil&&w.pveKnown!=nil
 }
 func sourceFunctionConsumesSelected(x *ConsumerT,s *State,as sourcewriterlist.List[silver.Exp],pvef func(silver.Exp)(silver.PartialVerificationError,bool),v *DefaultMainVerifierImpl,analysis *NoopAnalysisInfosT,q func(*State,sourceoption.Option[Term],*DefaultMainVerifierImpl)(VerificationResult,bool),w *sourceFunctionConsumeSelectedWitness)(VerificationResult,bool){
- if !w.known(x,v)||!sourceSpecificationStateKnown(s)||s.sourceInitialState.specification.w!=w.empty.state||!as.Known()||as.Len()>1||pvef==nil||q==nil||analysis==nil||analysis.sourceNoop==nil||!sourceNoopAnalysisKnown(analysis,analysis.sourceNoop.witness){return nil,false}
+ if !w.known(x,v)||!sourceSpecificationStateKnown(s)||s.sourceInitialState.specification.w!=w.empty.state||!as.Known()||pvef==nil||q==nil||analysis==nil||analysis.sourceNoop==nil||!sourceNoopAnalysisKnown(analysis,analysis.sourceNoop.witness){return nil,false}
  // Actual original two independent mutable ListBuffer() factories.
  allTlcs,k:=sourceProducerNewListBuffer[silver.Exp](w.empty.listBufferModule,w.empty.listBufferVarargs);if !k{return nil,false}
  allPves,k:=sourceProducerNewListBuffer[silver.PartialVerificationError](w.empty.listBufferModule,w.empty.listBufferVarargs);if !k{return nil,false}
@@ -36,11 +36,28 @@ func sourceFunctionConsumesSelected(x *ConsumerT,s *State,as sourcewriterlist.Li
   n,k:=sourceFunctionEvalCopy(s1,s,26,w.empty.state);if !k{return nil,false}
   return q(n,snap,v1)
  }
- // Original consumeTlcs empty false None, or head then independent
- // pves.head before actual tail.isEmpty and wrappedConsumeTlc.
- if tlcs.IsEmpty(){if !pves.IsEmpty(){return nil,false};return finish(s,h,sourceoption.None[Term](),v)}
+ return sourceFunctionConsumeTlcsNoSnapshot(x,s,h,tlcs,pves,v,analysis,finish,w.positive)
+}
+// Original consumeTlcs: selected returnSnap=false across actual
+// retained strict Lists. Each recursive tail is demanded inside Q.
+func sourceFunctionConsumeTlcsNoSnapshot(x *ConsumerT,s *State,h *ListBackedHeap,tlcs sourcewriterlist.List[silver.Exp],pves sourcewriterlist.List[silver.PartialVerificationError],v *DefaultMainVerifierImpl,analysis *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*DefaultMainVerifierImpl)(VerificationResult,bool),w *sourceFunctionConsumeBooleanWitness)(VerificationResult,bool){
+ if !tlcs.Known()||!pves.Known()||q==nil{return nil,false}
+ // Original independent head and pves.head before tlcs.tail.isEmpty.
+
+ if tlcs.IsEmpty(){if !pves.IsEmpty(){return nil,false};return q(s,h,sourceoption.None[Term](),v)}
  if pves.IsEmpty(){return nil,false}
  a:=sourcewriterlist.Head(tlcs);pve:=sourcewriterlist.Head(pves)
- if !sourcewriterlist.DropOne(tlcs).IsEmpty()||!sourceFunctionContractKnown(a){return nil,false}
- return sourceFunctionConsumeBooleanTlc(x,s,h,a,pve,v,analysis,finish,w.positive)
+ if !sourceFunctionContractKnown(a){return nil,false}
+ if sourcewriterlist.DropOne(tlcs).IsEmpty(){return sourceFunctionConsumeBooleanTlc(x,s,h,a,pve,v,analysis,q,w)}
+ return sourceFunctionConsumeBooleanTlc(x,s,h,a,pve,v,analysis,func(s1 *State,h1 *ListBackedHeap,snap1 sourceoption.Option[Term],v1 *DefaultMainVerifierImpl)(VerificationResult,bool){
+  return sourceFunctionConsumeTlcsNoSnapshot(x,s1,h1,sourcewriterlist.DropOne(tlcs),sourcewriterlist.DropOne(pves),v1,analysis,func(s2 *State,h2 *ListBackedHeap,snap2 sourceoption.Option[Term],v2 *DefaultMainVerifierImpl)(VerificationResult,bool){
+   // Original fresh (snap1,snap2) primary and ordered Some/Some then
+   // None/None match; selected false returnSnap and None/None only.
+   pair:=&sourceConsumedSnapshotPair{snap1,snap2}
+   if !pair.first.Known()||!pair.second.Known(){return nil,false}
+   if pair.first.IsDefined()&&pair.second.IsDefined(){return nil,false}
+   if pair.first.IsEmpty()&&pair.second.IsEmpty(){return q(s2,h2,sourceoption.None[Term](),v2)}
+   return nil,false // original unexpected result exception held
+  },w)
+ },w)
 }
