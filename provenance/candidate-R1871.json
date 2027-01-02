@@ -1,6 +1,7 @@
 {
   "base": "R1870",
   "patch_sha": "a01c7312dd8f0f8b6443e877ab4fec7f6774f17c58c5ad1178749310d8f60458",
+  "paths": 2446,
   "pins": [
     {
       "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
@@ -33,10 +34,12 @@
     "viper/port/silicon/scoped_source_main_verifier_construct.go": null,
     "viper/port/silicon/verifier_default_main_verifier.go": "91e75c2f1d5e7f1083fb2c00e9515dc70b3c3f87bbab0233a15437d7f304df86"
   },
+  "receipt_sha256": "cd10aede79b1a0ef795c81fe4a43f4e92bfcb45d1e9a1f0f6f6732b377ed87c8",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected MainVerifier new class token and constructor using real reviewed source BaseVerifier, retained contributor families in original order, exact virtual getters and independently selected Functions/Predicate modules before each actual five eager Seq preamble orders. Original pool/stateful lazy untouched and native entry held; actual effects/lifecycle/verify/physical/runtime held. Conditional R1868\u201370 exact freezes.",
-  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb",
+  "whole_source_sha256": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
 }

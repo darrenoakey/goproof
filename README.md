@@ -330,3 +330,5 @@ Reviewed source checkpoint R1868: 2443 retained source-tree paths (not original 
 Reviewed source checkpoint R1869: 2444 retained source-tree paths (not original production-file count), whole SHA256 a40124b76d1b954c658214c2029856394c43bf7ab8d05790dacee651bdc6e0d8.
 
 Reviewed source checkpoint R1870: 2445 retained source-tree paths (not original production-file count), whole SHA256 5897a0ab954e3233e711fa09bf71b8891187a5952e79144392bd11b1fdf016c8.
+
+Reviewed source checkpoint R1871: 2446 retained source-tree paths (not original production-file count), whole SHA256 ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997.
