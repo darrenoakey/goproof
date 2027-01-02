@@ -1,6 +1,7 @@
 {
   "base": "R1767",
   "patch_sha": "6c679fdd5e66ac5dcdaf08ac8769bb5eb6f75f040af9dc0bf26291bbda1fb904",
+  "paths": 2337,
   "pins": [
     {
       "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_instance_distinct.go": null
   },
+  "receipt_sha256": "ef2da4eb05c19ff94db7f3c9751c4f9842e5058141b65aac952741fd35292dbf",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected List/fitting Vector distinctBy exact builder-before-seen-before-iterator and ordered add, actual previous source filter family. Wider vectors/physical/runtime held.",
-  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2",
+  "whole_source_sha256": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
 }
