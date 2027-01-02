@@ -326,7 +326,7 @@ type FunctionData struct {
 	postAxiomWithInfo                        rt.Lazy[any]
 	postAxiom                                rt.Lazy[[]Term]
 	predicateTriggers                        rt.Lazy[rt.Map[string, *App]]
-	optBody                                  rt.Lazy[rt.Option[Term]]
+	optBody                                  rt.Lazy[any]
 	definitionalAxiomWithInfo                rt.Lazy[rt.Option[rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]]
 	definitionalAxiom                        rt.Lazy[rt.Option[Term]]
 	bodyPreconditionPropagationAxiomWithInfo rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
@@ -745,13 +745,13 @@ func (x *FunctionData) PredicateTriggers() rt.Map[string, *App] { x.requireOrdin
 }
 
 func (x *FunctionData) OptBody() rt.Option[Term] { x.requireOrdinaryFunctionData();
-	return x.optBody.Get(func() rt.Option[Term] {
+	return x.optBody.Get(func() any {
 		rt.Assert(x.phase == 2, func() string {
 			return fmt.Sprintf("Definitional axiom must be generated in phase 2, current phase is %d", x.phase)
 		})
 
 		return x.expressionTranslatorField.Translate2(x.program, x.programFunction, x)
-	})
+	}).(rt.Option[Term])
 }
 
 func (x *FunctionData) DefinitionalAxiomWithInfo() rt.Option[rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]] { x.requireOrdinaryFunctionData();
