@@ -1,6 +1,7 @@
 {
   "base": "R1761",
   "patch_sha": "9e08d22e4f729154c1ed56f81d3065a966711d87f8d97ccc8d8c233f1b62fff3",
+  "paths": 2332,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -25,10 +26,12 @@
     "viper/port/silver/ast_utility_domain_instances.go": "a326bf6255cb10fce0e3ec68d5c1d5de3ae434dc446f4a11971c21c84c859116",
     "viper/port/silver/scoped_source_program_ground_type_instances.go": null
   },
+  "receipt_sha256": "15dc54d37f6a12a3a8899006442a543f3ae2c3f54678d91e2aa07d388c85b082",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Program groundTypeInstances same Lazy cell, actual DomainInstances module/default accessor and completed selected source method, reciprocal program and exact witness retained. Marked native getters and method refused. Conditional R1761 freeze; physical module and runtime held.",
-  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0",
+  "whole_source_sha256": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
 }
