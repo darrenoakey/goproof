@@ -1,0 +1,58 @@
+{
+  "base": "R1740",
+  "patch_sha": "52eda595770ee225256c4d8f852dcbb40b3f207b48ac6382cfd4e8ee58d2ae21",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "6bc2f371f1599ae02a56c5c54891d9ac9032fef61c33e045eb24305e5be9dbaa",
+      "source_basename": "ArrayBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_gtis.go": "05151d57349be42694bae2e80cdc2da7cdaa166931488da3ae6ffd2b6b7981e2"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_gtis.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DomainInstances gtis complete original ArrayBuffer flatMap, per DFA group lookup then complete List.flatMap of independent domains/typVars and retained source map lookups, actual unification/default, fresh DomainType and singleton/empty Set, separate List.toSet. Independent ArrayBuffer downClosureGround flatMap and Set.from, only then original direct builder result and union with gtis. Requires reviewed actual ArrayBuffer/Set iterator and concat donors; broader coordinate phase/physical/runtime held.",
+  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01"
+}
