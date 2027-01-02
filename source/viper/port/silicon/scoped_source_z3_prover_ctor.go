@@ -16,6 +16,7 @@ type sourceZ3ProverOwner struct{
     uniqueId string;converter *TermToSMTLib2Converter;ids *DefaultIdentifierFactory;reporter silver.Reporter
     debug bool;preamble sourcewriterlist.List[*DebugAxiom]
     decls sourcewriterlist.List[Decl];emits sourcewriterlist.List[string]
+    run *sourceZ3RunOwner
     module *sourceStdIOProverModule;name,environment,staticPreamble string
     minVersion *Version;maxVersion sourceoption.Option[*Version]
     dependencies sourcewriterlist.List[*silver.DefaultDependency];args,seeds sourcewriterlist.List[string]
