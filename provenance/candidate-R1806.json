@@ -1,0 +1,48 @@
+{
+  "base": "R1805",
+  "patch_sha": "0ca0167192623073967a6628990ab4c5d301f70fce82e554e181c0431a7d6a36",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "ef77a39e2257b524229e431febffa9488661309970d0c57d995e07866b6c9567",
+    "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": "6c01fb6aa7d98108995380a0f97bf610126009096fc6efdedb1e7a55f75e07c7"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "29cb60e352403a2cf473d6c0c1b221c0ec1817c27d58b8ffd3aabe498c7e2f12",
+    "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": "5ea14c8765602b05e7661ddcaf70aee8f252ae7cda59c2cf76116a4de5a62b4d"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Selected DefaultSets positive QP branch actual Program.fields complete foreach set type incl, independent Ref SetType, nested ViperEmbedding companion before Snap and fresh embedding/SetType, then unchanged map concat. Conditional exact source extension law R1805, actual source key/module witnesses/physical/runtime held.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}

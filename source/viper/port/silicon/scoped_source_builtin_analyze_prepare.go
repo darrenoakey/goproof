@@ -29,6 +29,9 @@ type sourceBuiltinAnalyzeEffects struct{
     cache *sourceBuiltinProgramCacheWitness
     attachment func()(bool,bool)
     converter *sourceBuiltinAwareEffects
+    // Actual QP-only nested ViperEmbedding companion and Snap module.
+    embeddingCompanion func()bool
+    embeddingSorts *sourceAtomicSortModuleWitness
 }
 func(w *sourceBuiltinAnalyzeEffects)known()bool{return w!=nil&&w.self==w&&w.ground.Known()&&w.groundTypes.known()&&w.domainTypes.known()&&w.instances.known()&&w.url.known()&&w.cache.known()&&w.attachment!=nil&&w.converter.known()}
 type sourceBuiltinPrepared struct{
