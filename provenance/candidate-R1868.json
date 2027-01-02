@@ -1,6 +1,7 @@
 {
   "base": "R1867",
   "patch_sha": "82db0b9ddcd5b6d7d0541a6ab2f69eb27164398b104f1e9314f9db1924538994",
+  "paths": 2443,
   "pins": [
     {
       "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
@@ -33,10 +34,12 @@
     "viper/port/silicon/verifier_base_verifier.go": "b22fc4630ac851d031ea52c87c46972dfb1b8b14fd72d21c4644eb08b2f11dbd",
     "viper/port/silicon/verifier_verifier.go": "55a53bc9d051563a8d5874f780024a23e0e8f5baaec072501775b297368987d8"
   },
+  "receipt_sha256": "e170930bd4a86990db3ca75a1f60bc3b20b8a61052ecc06fa66334d8385fdbcc",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BaseVerifier selected constructor, inherited atomic trait plus logger/class/source counters and two mask guards, actual reviewed concrete components in source order and actual retained Decider/SMT/identifier List lifecycle. Actual source providers, MainVerifier caller, reset/other modes/runtime held. Conditional R1865\u201367 exact freezes.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "5f8838ca93af85ebe8b7751f556aaf4b9ce37b56fb437fd9dd82b5c0b2348afe"
 }
