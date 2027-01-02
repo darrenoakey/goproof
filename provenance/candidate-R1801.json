@@ -1,6 +1,7 @@
 {
   "base": "R1800",
   "patch_sha": "cfc9749312b83cec340423b02112403347eb69c6b837f4af77a3f79f806226db",
+  "paths": 2369,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_set_type.go": null
   },
+  "receipt_sha256": "07a3f906c71ad7a6e2d645e5007b1598da1c7fa617ecc0bf8b4a7d6a75e29ef2",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected source Silver SetType actual retained constructor, MapType extractor used key and value, Field actual type getter; no source extension key law yet, broader caller/physical/runtime held.",
-  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb",
+  "whole_source_sha256": "3b0fea3c655f9a7a7e49fd1ce64a46219c9f1cf9e29015318cc29be5055ad6b0"
 }
