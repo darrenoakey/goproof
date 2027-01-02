@@ -1,0 +1,46 @@
+{
+  "base": "R1760",
+  "patch_sha": "1d7af4b2a87801b04387650a0faa15ca5c263b1ca81c099900ca57a2f6ed83a0",
+  "pins": [
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "726789ee097794c9b37686409f28cfe24037ef2cde4eac7625b511b6929ae13c",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_coordinate_result.go": "eb8229548740b29550265e898d0d951ef48ad4e05e6d9a5913134b598d6d3dff"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_coordinate_result.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected DomainInstances final done.map via actual mutable HashSet strict builder and iterator then independent immutable Set.from, integrated selected full findNecessaryTypeInstances source chain. Conditional R1760 exact freeze. Publication Program lazy/other families/physical/runtime held.",
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+}
