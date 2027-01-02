@@ -1,6 +1,7 @@
 {
   "base": "R1830",
   "patch_sha": "dc2df790ee93e97203d388582567e4185e3cea610bcb29a800aca8478e423b76",
+  "paths": 2399,
   "pins": [
     {
       "sha256": "c95f7f0fec687bfdc2b59e9261016c3ba42d3f07b24a1008e33c907889bfe570",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_function_precondition_transformer.go": null,
     "viper/port/silicon/state_function_precondition_transformer.go": "8efc97de6c38bdc05fa8d96a642690ac97ccffe78b9491b2c40fde40ac42c79d"
   },
+  "receipt_sha256": "82c16f6c545ae0d37dbc7d7d77d17777770e3eb0f706f228c857ce31e9d2f5cd",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected actual FunctionPreconditionTransformer Literal/Quantification/App extractor HeapDepFun and other.subterms List branches, actual module receiver before independent recursive mapping/same retained args/preconditionVersion and And simplification, guarded native entry and prior access. Original And/Or/Implies/Ite/Let beyond admitted source term family, positive nontrivial And/other physical/runtime held. Requires R1827\u201329.",
-  "whole_sha": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018"
+  "whole_sha": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018",
+  "whole_source_sha256": "62f476a451b8b2f2b4e330ea1e4ae46f48a5e047017dae4efc05bcce761c75a5"
 }
