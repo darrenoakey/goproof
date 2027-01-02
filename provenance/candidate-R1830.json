@@ -1,6 +1,7 @@
 {
   "base": "R1829",
   "patch_sha": "b549416c0c9a4ee211a7cc08fc18925a392e7261510641cb02143e85380e4b93",
+  "paths": 2398,
   "pins": [
     {
       "sha256": "a88d77d7bf8b1c4c02b5d7925f6f60b4686b63db2c01f83794aa862903b3d82b",
@@ -17,10 +18,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_direct_frontend_config_options.go": null
   },
+  "receipt_sha256": "3a194ff40a937f4e65515d8bf3dfee1f7291df64efacf199ea57ca8a0a3b873f",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Exact independently approved disk donor fa8cb61bd73ad85c6047cbd274b7cf9e697628cf treecdc6add314150e5bae20047f52d15743fe08b521 relative 2beb56f2 converter prefix. First four original actual Config options selected root and retained prefix, includeMethods explicit wildcard, excludeMethods implicit String, source root/previous converter/ABI verified; actual complete Config owner/parser/physical/runtime held. Conditional R1826 exact freeze.",
-  "whole_sha": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018"
+  "whole_sha": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018",
+  "whole_source_sha256": "2a040b5da78677c2066c34dc8c00e4b71c291084674e25861bdde47473bb4ac1"
 }
