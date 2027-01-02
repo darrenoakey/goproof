@@ -1,6 +1,7 @@
 {
   "base": "R1795",
   "patch_sha": "10610b9dcf1ee49e53328641c6aa338c64572e5963bc7eca0453c872e55d9976",
+  "paths": 2364,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_domain_function.go": null
   },
+  "receipt_sha256": "742d387f4877a6376f4e2c15b5c20bbb450deee0c460ea22e6d960b1d3d87c0e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected BuiltinDomainAware inherited toFunction full complete formal type map, virtual sort map then result sort, actual interpretation branch, source Seq append/init/last then Program Option/name and identifier module, singleton sort mkString or direct interpretation and actual selected DomainFun/SMTFun factory. Requires R1793\u201395 source freeze; actual module/config/physical String/caller/runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "2ba102f31ff8e8ef55d0700c4ff281fca02db1eddd12388d0843ac09f390c4c7"
 }
