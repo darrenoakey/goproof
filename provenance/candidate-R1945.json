@@ -1,0 +1,37 @@
+{
+  "base": "a6e42b51028b38f9be58e92c53e793885408530f",
+  "pins": [
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_default_function_encoding.go": "04a7f4883304bec8a060de0956f8db322117c1ce1814285a1cf1fd236d6c45f9",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "bfc12a891a5162a461a0b56d40981ef3af509e62be485035308676ddce8b4b1c",
+    "source/viper/port/silicon/scoped_source_functions_supporter_init.go": "a2b9194367446e9b73b848620125615fc45bec9018c2ec2b451fd06adb03c0bf"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_default_function_encoding.go": "70e7acbb80d56d79b48dcab4367f1443de6c27e9e8a1b40d276accac97dc453e",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "1efce6309a4cf201a5735fc91b67c5bf793be3c9610e089ebbeb3bab8da797cb",
+    "source/viper/port/silicon/scoped_source_functions_supporter_init.go": "6a1ff07dd58fa5bfa880cd85181cebbbd95d11daa66f64fe4572d0aeda37e2bb"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Exact original three FunctionEncoding auxiliary defaults Seq() each independently demand same retained actual Seq module and zero-varargs factory; no constructor eager module invocation. Same supporter witness used for propagation lazy Seq() actual occurrence. All previous callers now get actual default receiver path."
+}

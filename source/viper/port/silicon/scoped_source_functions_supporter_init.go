@@ -8,7 +8,7 @@ type sourceFunctionsSupporterWitness struct{
     self *sourceFunctionsSupporterWitness
     verifier Verifier
     module func(Verifier)(first,known bool)
-    mapModule,vectorModule,seqModule,encodingClass func()bool
+    mapModule,vectorModule,seqModule,seqVarargs,encodingClass func()bool
     config func()(*Config,bool)
     mask func(*Config)(*scallop.SourceScallopOption[bool],bool)
     predef *sourcePredefWitness
@@ -36,11 +36,11 @@ type sourceFunctionsSupporterOwner struct{
     axiomsAfterVerification sourcewritervec.SourceWriterEffectVector[Term]
 }
 func(w *sourceFunctionsSupporterWitness)known(v Verifier)bool{
-    return w!=nil&&w.self==w&&v!=nil&&w.verifier==v&&w.module!=nil&&w.mapModule!=nil&&w.vectorModule!=nil&&w.seqModule!=nil&&w.encodingClass!=nil&&w.config!=nil&&w.mask!=nil&&w.predef.known()&&w.translator.known()&&w.converter!=nil&&w.reporter!=nil&&w.decider!=nil&&w.fresh!=nil&&w.positionedString!=nil&&w.positionString!=nil
+    return w!=nil&&w.self==w&&v!=nil&&w.verifier==v&&w.module!=nil&&w.mapModule!=nil&&w.vectorModule!=nil&&w.seqModule!=nil&&w.seqVarargs!=nil&&w.encodingClass!=nil&&w.config!=nil&&w.mask!=nil&&w.predef.known()&&w.translator.known()&&w.converter!=nil&&w.reporter!=nil&&w.decider!=nil&&w.fresh!=nil&&w.positionedString!=nil&&w.positionString!=nil
 }
 func sourceFunctionsSupporterKnown(x *DefaultFunctionsSupporterT)bool{
     if x==nil||x.Self()!=x||x.sourceFunctionsSupporter==nil{return false};o:=x.sourceFunctionsSupporter
-    return o.self==x&&o.base==&x.FunctionsSupporterBase&&o.witness.known(x.verifier)&&o.witness.retained==x&&o.functionData.Known()&&o.predicateAssigned==o.predicateData.Known()&&o.emitted.Known()&&o.post.Known()&&o.freshVars.Known()&&sourceDefaultFunctionEncodingKnown(o.encoding)&&sourceHeapTranslatorKnown(o.translator)&&o.encoding==x.functionEncodingField&&o.translator==x.expressionTranslator&&o.sortsAfterAnalysis.Known()&&o.sortsAfterAnalysis.IsEmpty()&&o.sortsAfterVerification.Known()&&o.sortsAfterVerification.IsEmpty()&&o.axiomsAfterAnalysis.Known()&&o.axiomsAfterAnalysis.IsEmpty()&&o.symbolsAfterVerification.Known()&&o.symbolsAfterVerification.IsEmpty()&&o.axiomsAfterVerification.Known()&&o.axiomsAfterVerification.Len()==0
+    return o.self==x&&o.base==&x.FunctionsSupporterBase&&o.witness.known(x.verifier)&&o.witness.retained==x&&o.functionData.Known()&&o.predicateAssigned==o.predicateData.Known()&&o.emitted.Known()&&o.post.Known()&&o.freshVars.Known()&&sourceDefaultFunctionEncodingKnown(o.encoding)&&sourceHeapTranslatorKnown(o.translator)&&o.encoding.sourceDefaultEncoding.supporter==o.witness&&o.encoding==x.functionEncodingField&&o.translator==x.expressionTranslator&&o.sortsAfterAnalysis.Known()&&o.sortsAfterAnalysis.IsEmpty()&&o.sortsAfterVerification.Known()&&o.sortsAfterVerification.IsEmpty()&&o.axiomsAfterAnalysis.Known()&&o.axiomsAfterAnalysis.IsEmpty()&&o.symbolsAfterVerification.Known()&&o.symbolsAfterVerification.IsEmpty()&&o.axiomsAfterVerification.Known()&&o.axiomsAfterVerification.Len()==0
 }
 func sourceFunctionsSupporterFresh(o *sourceFunctionsSupporterOwner,id string,s Sort,p sourceoption.Option[silver.PType])(*Var,bool){
     w:=o.witness
@@ -76,7 +76,7 @@ func sourceFunctionsSupporterModule(v Verifier,w *sourceFunctionsSupporterWitnes
     if !w.vectorModule(){return nil,false};o.post=sourcewritervec.EmptySourceVector[*sourceFunctionsSupporterAxiomPair]()
     // Original dynamic mask option, selected false creates actual DefaultFunctionEncoding.
     cfg,k:=w.config();if !k||cfg==nil{return nil,false};opt,k:=w.mask(cfg);if !k||opt==nil{return nil,false};mask,k:=opt.ToOption();if !k||mask.IsEmpty()||mask.Get()||!w.encodingClass(){return nil,false}
-    o.encoding,k=sourceNewDefaultFunctionEncoding(w.predef);if !k{return nil,false};b.functionEncodingField=o.encoding
+    o.encoding,k=sourceNewDefaultFunctionEncoding(w.predef,w);if !k{return nil,false};b.functionEncodingField=o.encoding
     // Original translator new-expression class before independent converter,
     // fresh/resolution/false closures, reporter and encoding argument.
     ctor,k:=sourceHeapTranslatorClass(w.translator);if !k{return nil,false}
