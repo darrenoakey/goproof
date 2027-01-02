@@ -1,0 +1,40 @@
+{
+  "base": "07a6f15f73d7522c023e38af629e3da6cff5eafe",
+  "pins": [
+    {
+      "sha256": "b64ca527bb7c21e0e00c4f6aa348e5060a8cd8a3dd335c860ef39826ca642a8a",
+      "source_basename": "Cfg.scala"
+    },
+    {
+      "sha256": "9725553580181770cd39bcaba6d5b6fe4954a215d07cd634ab1b6782fd4712dd",
+      "source_basename": "SilverCfg.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/cfg_cfg.go": "61f48695fc26bc7cbced42dca6bd1952e30328263424b4f1feb4bcb3176e7790",
+    "source/viper/port/silver/cfg_silver_silver_cfg.go": "da8a645bc0194c9fb595a5b81c8a7d7920fc607eb4a63d7c94f2e0cefa90f1cd",
+    "source/viper/port/silver/scoped_source_silver_cfg_empty_edges.go": "dbd4e946d1326ba911e1b5ce3b673ec95ee144afd64e3ebdd7855804447fadd6"
+  },
+  "preimages": {
+    "source/viper/port/silver/cfg_cfg.go": "0c19b0df12b32ddb2bc8e513b57459063caabfa2c5429ae113176d5c0814985c",
+    "source/viper/port/silver/cfg_silver_silver_cfg.go": "f21a6133c6fb3ac326ef77bc6d84c299bc9bbd894009d9fd9f3604be011d79e9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original SilverCfg one retained source block/no edges primary, actual inherited two independently empty groupBy mutable.Map.empty/iterator/immutable.HashMap.empty/mutable iterator before concrete cache mutable.Map() constructor. Source selected outEdges getOrElse actual independent Seq.empty on miss, raw inherited/native operations held. Physical owners and wider graphs held."
+}
