@@ -1,0 +1,28 @@
+{
+  "base": "R1885",
+  "patch_sha": "0c747c77ff122f3216f6470a78b943ab640b8eaa15e07268b79df4de583abc30",
+  "pins": [
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_fvf_preamble_binding.go": "7fadb306c60030a869a674cb94987b7bac8792d0b9ac83c776f75f6b79627dd8",
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "7f8d863bd840c33473e333a260ea6431f3a6ec60a2a0971273b70236006cbda1"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_fvf_preamble_binding.go": null,
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "566c1020703f29f10382fa68b726b49d61d49d5359fb102ecaa85a76977f4a35"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual retained DefaultMainVerifier FVF component through original analyze, declareSorts, sortsAfterAnalysis, declareSymbols and emitAxioms callback positions; same source owner and Main factories/wrapper authority, other component dispatch retained; no runtime, physical and remaining QP contributor branches held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
