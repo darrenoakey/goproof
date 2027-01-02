@@ -80,3 +80,14 @@ func(c *sourceSilFrontendConfig) ScopedSiliconSourceCounterexample() (*scallop.S
     }
     return c.counterexample,true
 }
+
+// Original subclass validateFileOpt uses this same inherited physical
+// provider retained by the exact source superclass owner. The caller
+// must register the deferred validation; this method is not demanded
+// during source registration.
+func(c *sourceSilFrontendConfig) ScopedSiliconSourceValidateFile(optionName,filepath string) (*scallop.SourceScallopValidationResult,bool) {
+    if !c.known() || c.projectName!="Silicon" || c.sourceValidateFile==nil {
+        return nil,false
+    }
+    return c.sourceValidateFile(optionName,filepath)
+}

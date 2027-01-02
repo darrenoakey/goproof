@@ -10,6 +10,7 @@ type sourceSilFrontendConfig struct{
  root *scallop.SourceScallopRoot
  args sourcewriterlist.List[string]
  projectName string
+ sourceValidateFile func(string,string)(*scallop.SourceScallopValidationResult,bool)
  error sourceoption.Option[string]
  exit,printHelp bool
  parseOnly *scallop.SourceScallopOption[bool]
@@ -38,7 +39,7 @@ func newSourceSilFrontendConfig[F,P,U,R any](args sourcewriterlist.List[string],
  // Original concrete ScallopConf superclass precedes SilFrontendConfig
  // fields. Package implicit converter first demand remains by thunk.
  root,known:=scallop.NewSourceScallopRoot(args,effects,module);if !known{return nil,false}
- c:=&sourceSilFrontendConfig{root:root,args:args,projectName:projectName};c.self=c
+ c:=&sourceSilFrontendConfig{root:root,args:args,projectName:projectName,sourceValidateFile:validateFile};c.self=c
  c.error=sourceoption.None[string]()
  c.exit=false;c.printHelp=false
  c.parseOnly,known=sourceSilConfigFlag(root,"parseOnly","Exit right after parsing the program",true);if !known{return nil,false}
