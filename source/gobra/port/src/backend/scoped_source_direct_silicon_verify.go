@@ -36,6 +36,8 @@ func newSourceDirectGobraSilicon(args sourcewriterlist.List[string]) (*Silicon,b
 type sourceDirectGobraSiliconBodyEffects[E any] struct {
     frontend *silicon.ScopedSourceSiliconFrontendBinding
     currentTimeMillis func()(int64,bool)
+    // Actual stable case Success (module/equality) before Failure pattern.
+    successPattern func(vpr.VerificationResult)(bool,bool)
     successMessageCompanion func()bool
     failureMessageCompanion func()bool
     // Actual original selected f@Failure(_) extractor qualification.
@@ -116,16 +118,18 @@ func sourceDirectGobraSiliconFutureBody[E any](s *Silicon,rep vpr.Reporter,progr
     // Original report receiver and the selected message companion, followed
     // by independent verifier/name and currentTimeMillis argument demands.
     var message vpr.Message
-    switch f:=result.(type) {
-    case *vpr.SuccessT:
-        if f!=vpr.Success || w.successMessageCompanion==nil || !w.successMessageCompanion() { return no,false }
+    if w.successPattern==nil { return no,false }
+    success,known:=w.successPattern(result)
+    if !known { return no,false }
+    if success {
+        if result!=vpr.Success || w.successMessageCompanion==nil || !w.successMessageCompanion() { return no,false }
         v,known:=silicon.ScopedSourceSiliconFrontendVerifier(api)
         if !known { return no,false }
         name:=v.Name()
         now,known:=w.currentTimeMillis()
         if !known { return no,false }
         message=vpr.NewOverallSuccessMessage(name,vpr.Time(now-start))
-    case *vpr.Failure:
+    } else if f,ok:=result.(*vpr.Failure); ok {
         errors,known:=vpr.ScopedSourceVerificationFailureErrors(f)
         if !known || w.failurePattern==nil { return no,false }
         matched,known:=w.failurePattern(f,errors)
@@ -137,7 +141,7 @@ func sourceDirectGobraSiliconFutureBody[E any](s *Silicon,rep vpr.Reporter,progr
         now,known:=w.currentTimeMillis()
         if !known { return no,false }
         message=vpr.NewOverallFailureMessage(name,vpr.Time(now-start),f)
-    default:
+    } else {
         // Actual MatchError/other thrown categories not provided here.
         return no,false
     }
