@@ -57,6 +57,7 @@ type sourceDirectSiliconFrontendOwner struct {
     effects sourceDirectSiliconFrontendConstructionEffects
     start func(*Silicon)bool
     verifyExecutor *sourceSiliconExecutorEffects
+    bridge *ScopedSourceSiliconFrontendBinding
     complete bool
 }
 
