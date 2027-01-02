@@ -1,6 +1,7 @@
 {
   "base": "R1736",
   "patch_sha": "8662e1ff92b757a35abc9577f750cf5199c342605a9ac5218c17269cab271e8d",
+  "paths": 2305,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_strict_zip.go": null
   },
+  "receipt_sha256": "1970f417e5a7dc5f449f7084b33d2eb44ddfb6104fca5221919d6478cbe33bc9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected strictOptimizedZip source receiver builder before both List/fitting Vector iterator opens, short-circuit left then right hasNext, independent left/right next and fresh pair/add. Actual ListBuffer/VectorBuilder results. Canonical logical zero and physical/wider caller/runtime held.",
-  "whole_sha": "795bdb2dcb1b58c3beb25d8bc94f2f1dc9f54d2694fb62cabd3262a9cc8315ea"
+  "whole_sha": "795bdb2dcb1b58c3beb25d8bc94f2f1dc9f54d2694fb62cabd3262a9cc8315ea",
+  "whole_source_sha256": "8bdaf2fe261514f183e65ae688a9170afde369e475a93a404dc28127e6f8299d"
 }
