@@ -927,6 +927,7 @@
   "viper/port/deps/scalachamp/source_map_value.go": "a4e7f4ab4fbd8af81d45731bf9ed9efa81ba5deb408db390b9d3ba81a2c60bdb",
   "viper/port/deps/scalachamp/source_map_value_iterator.go": "813817c74000d2fae86e885ef1b94382a8eaf3da2b482325913d9af960d15f2f",
   "viper/port/deps/scalachamp/source_mutable_set_iterator.go": "eac60d58611290a2adc5da4ee79d03429528520b1fc022540f1d6b1dfa53ed03",
+  "viper/port/deps/scalachamp/source_mutable_set_union.go": "dae7b89790c4e4e7dbf7d0bf03409eb50a2675516dbef972d9dc9924f9fa6c30",
   "viper/port/deps/scalachamp/source_set_concat_ordinary.go": "c4edc8f945b97ed48f809d8eb1f31056980794933bbac8249df16f6bf4e260ff",
   "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": "6f1da1eddf98081c2badcee17bc8b435ada2638776f20593c48b46c746e52228",
   "viper/port/deps/scalachamp/source_set_iterator.go": "db68efa63e6c975a2ca5c7efdcd3b9e7fb60f6d531526a9699d6aa6fec31e21c",

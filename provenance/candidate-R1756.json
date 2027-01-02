@@ -1,6 +1,7 @@
 {
   "base": "R1755",
   "patch_sha": "9ff7e15bfdfd66a1f7ba594676142227cefcbb8b00a433052ad8a5aa969120ae",
+  "paths": 2326,
   "pins": [
     {
       "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_mutable_set_union.go": null
   },
+  "receipt_sha256": "8914df78698e816dbf78cdbd99e5a3dd778c3dbd31e2a0e836a9489264ff7bbe",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original mutable.HashSet union generic View.Concat (not clone or direct OR), actual HashSet.from knownSize capacity and independent addAll sizeHint, retained fresh table and actual deferred concatenated source iterators before rehash/addOne. Physical backing/oversize/runtime held.",
-  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
+  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e",
+  "whole_source_sha256": "5c621e2ab995b276e4d6a978ffd65aa3d6123c394fb5cd38ca73659127e76ccd"
 }
