@@ -49,7 +49,7 @@ func sourceSMTRenderSelectedApp(x *TermToSMTLib2Converter,name string,args sourc
     as,k=silver.ScopedSourcePrettySpaced(as,sort);if !k{return nil,false};return silver.ScopedSourcePrettyParens(as)
 }
 func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSelectedTermRenderEffects)(*silver.SourcePrettyDoc,bool){
-    if !w.known(x)||x.sourceSMT.termRender!=w||!sourceSelectedTermKnown(t){return nil,false}
+    if !w.known(x)||x.sourceSMT.termRender!=w||!sourceBuiltinAxiomTermKeyKnown(t){return nil,false}
     // Selected actual terms implement no HasVarRepr.
     switch a:=t.(type){
     case *TrueObjT,*FalseObjT:return sourceSMTRenderSelectedBoolean(t,w)
@@ -59,6 +59,7 @@ func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSe
         _,smt:=a.Applicable().(*SMTFun)
         name:=a.Applicable().Id().Name();args:=a.sourceApp.members.args;out:=a.Sort()
         return sourceSMTRenderSelectedApp(x,name,args,out,smt,w)
+    case *Quantification:return sourceSMTRenderSelectedQuantification(x,a,w)
     case *BuiltinEquals:return sourceSMTRenderSelectedBinary(x,"=",a,w)
     case *CustomEquals:
         sort:=a.P0().Sort()

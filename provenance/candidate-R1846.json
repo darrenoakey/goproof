@@ -1,0 +1,38 @@
+{
+  "base": "R1845",
+  "patch_sha": "2ecfcbe490706e722b6b5fe7f1019ca9ea2c5537f572c9bb99836f1ac7e21377",
+  "pins": [
+    {
+      "sha256": "eb9fb69ac8d82f666e52c8b3fbbfe877534defd7c01010630b1726642c01fefc",
+      "source_basename": "PrettyPrinter.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_smt_quantification_render.go": "20c405c97650f241c0fabd637a5d7597e4d385976a94f07fc74527bdc0094de5",
+    "viper/port/silicon/scoped_source_smt_term_render.go": "c0d0530532461befd53e5d1c5e2abbcc21af75769ed70c8466eec12d9c1309e3",
+    "viper/port/silver/scoped_source_pretty_term_export.go": "c2fe319b9025865fe5baf8b4bbec707eb8ceef583ed3f6d1130172e17db8f0de"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_smt_quantification_render.go": null,
+    "viper/port/silicon/scoped_source_smt_term_render.go": "20059ec1ddbf89a66cc04edbee21a88a681b64317f87d79bf400b36e7a05e3e6",
+    "viper/port/silver/scoped_source_pretty_term_export.go": "47b371f77c25ac53643c5837a0976400ae6ea96440f7ca5d89013eb3b2a39018"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original TermToSMTLib2Converter actual selected Forall with nonempty retained variables and None weight: independent extractor module/Some, body before complete vars map and stable Forall, trigger collect nonempty with complete terms map, independent pattern map+ssep line, qid, weight nil, original bare vs annotated nested Pretty docs. Existing source convert now dispatches quantified owner. Empty vars warning/Exists/positive weight/wider physical/runtime held.",
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+}
