@@ -1,0 +1,58 @@
+{
+  "base": "R1852",
+  "patch_sha": "31294bee238bc0cff777e107cd0134dba2b7329f83ea05dab01b5598c80a7a00",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "334839257c384ac3cb7971a7c8cccf070b2e2e87743011ab424d15af6d1974e1",
+      "source_basename": "ConditionalSpecialCasing.java"
+    },
+    {
+      "sha256": "6a2fa40e9dbc624061ef4a513b4ba042db15a700df382bf4ba522e294443cbce",
+      "source_basename": "Locale.java"
+    },
+    {
+      "sha256": "4689d77ee91265cfeff65dbba856f690a4a741ac98b9664a9055868d9698743b",
+      "source_basename": "String.java"
+    },
+    {
+      "sha256": "e66b45dcadf2cfdd96f56f0c08c6108cc0fe6072666082e698dfbcc9ceeddf1b",
+      "source_basename": "StringLatin1.java"
+    },
+    {
+      "sha256": "46ec554c98ce7f0b081c9989d128a7e422432fb1c0b25b52e07baa3772f7fd5c",
+      "source_basename": "CliOptions.scala"
+    },
+    {
+      "sha256": "2c6c32f8b4483786bafb8d6a44e4c1f4489fce9360ba77e8ce5366bb3f86a2c3",
+      "source_basename": "DefaultConverters.scala"
+    },
+    {
+      "sha256": "af19dac60f9d5d9b56406c023bb9bc17847a5f5bf211f6195139a5ac3f0f49ab",
+      "source_basename": "LazyMap.scala"
+    },
+    {
+      "sha256": "0c5bc6a68302b6b4cfa096de46d9ac40d497636c96320d097afce6d0842b07ac",
+      "source_basename": "ScallopConfBase.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_locale_owner.go": "5bdf17d1c3b6030a1dd5dd19c3125bd4a59833c7d10078af62ac08f656903d4f",
+    "viper/port/silicon/scoped_source_direct_frontend_config_log_level.go": "828dfb469ef0aac4040f4deb934fefc653d20d17cb49ce3e2d0b7f5efcdcb8d8",
+    "viper/port/silicon/scoped_source_direct_frontend_config_log_props_options.go": "ff8cd2560fba65cb52c01e3ed0f88b846c0597cec2b8337b66bb0d4783fa1c05"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_locale_owner.go": null,
+    "viper/port/silicon/scoped_source_direct_frontend_config_log_level.go": null,
+    "viper/port/silicon/scoped_source_direct_frontend_config_log_props_options.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently reviewed disk source cohort6d848edef132fd3be4ada23992e30b9057d9a8c7 tree3a534f315da1a1245a465025594113505af64c87 parent80cf34eb. All original OpenJDK jdk21+35 blobs verified against official pin. Selected Locale default startup/ASCII case owner and ordered logLevel/logger properties options, actual System Properties/getInstance/cache/extensions/physical effects and complete selected Config dispatch unbound. No runtime.",
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+}
