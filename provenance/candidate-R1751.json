@@ -1,0 +1,22 @@
+{
+  "base": "R1750",
+  "patch_sha": "07050ee898f638a56a49c6008d8cb5a1c9e0f7c4983d92253fd4c3a4059b5ce1",
+  "pins": [
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_mutable_set_iterator.go": "eac60d58611290a2adc5da4ee79d03429528520b1fc022540f1d6b1dfa53ed03"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_mutable_set_iterator.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Scala mutable.HashSet iterator fresh even empty, captured length, actual bucket scan and extract before next; separate foreach reads next after callback. Mutable table logical source substrate only, physical and runtime held.",
+  "whole_sha": "3822672bbf0af748a04de339afffe2c024677c370aaf8ca81ffe956ffe87ec79"
+}
