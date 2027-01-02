@@ -1,6 +1,7 @@
 {
   "base": "R1794",
   "patch_sha": "35bd36319c7f97c63f76af720003023c34388dbef997bedbb6a4b577de5a8b56",
+  "paths": 2363,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -47,10 +48,12 @@
     "viper/port/deps/sourcewriterlist/init_last.go": null,
     "viper/port/deps/sourcewritervec/init_last_fitting.go": null
   },
+  "receipt_sha256": "dd9094fd4ad655fddada0bf48f2bc80a21441bf4d9ae45d007e35ddb152823f4",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected positive List.init generic strict dropRight builder then sizeHint unknown, independent lead iterator/drop SliceIterator lazy skip and second iterator, loop append before lead.next, original List.last scout; fitted Vector1.init canonical Vector0 or fresh copyInit and last. Physical backing/error/larger/runtime held, requires corrected actual List iterator.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "7c856210c7c9d32a568efdb5cecb18d7a8f76ede3973baad17470daab33c71f2"
 }
