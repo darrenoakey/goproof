@@ -43,7 +43,7 @@ func sourceVerificationPoolStop(x *DefaultVerificationPoolManager)bool{
  }
  if o.workers.Known(){
   // Original fitting Vector.foreach worker.stop within each attempt.
-  workers:=o.workers;for i:=0;i<workers.Len();i++{worker,k:=workers.At(i);if !k||worker==nil{return false}
+  workers:=o.workers;for i:=0;i<workers.Len();i++{worker:=workers.At(i);if worker==nil{return false}
    if !attempt(func()bool{return sourceWorkerVerifierLifecycle(&worker.WorkerVerifierBase,"Stop")}){return false}
   }
   if !attempt(func()bool{return w.shutdown(o.threadPool)}){return false}

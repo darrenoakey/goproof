@@ -1,6 +1,6 @@
 {
   "base": "R1876",
-  "patch_sha": "fdd6ca033766b78fd2f72c722ac7d18c833b64ec7a80c7e7caade5daf69f54fd",
+  "patch_sha": "d6d713971e7a2ca8f5c2a49438224ab0b590cd1472b303fdf4eb1233c32c202e",
   "pins": [
     {
       "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
@@ -12,19 +12,15 @@
     }
   ],
   "postimages": {
-    "viper/port/silicon/scoped_source_verification_pool_setup.go": "b7f07b9435844b8c83fe596909a71dcd32879cfb9f12d8df0330f1f66a8e6e4a",
-    "viper/port/silicon/scoped_source_verification_pool_stop.go": "805f4ee7278bdc2cb1575c0c1930e51f2c112e439e0da3ede936103a3734ce52",
-    "viper/port/silicon/verifier_verification_pool_manager.go": "0ea9f8b5c5975c79683b552f5221a6a956dcc3175e4ba2cd63842dd01c790bfa"
+    "viper/port/silicon/scoped_source_verification_pool_stop.go": "a759dedde708e0a7c0861782bddcc240ec6ca4eb18e228d230709b594b6797b4"
   },
   "preimages": {
-    "viper/port/silicon/scoped_source_verification_pool_setup.go": "5a26b25b5c89dcf24dd0394f7f3bc3f63bcab21d7fe3ab086b9d4e0103b26dfa",
-    "viper/port/silicon/scoped_source_verification_pool_stop.go": null,
-    "viper/port/silicon/verifier_verification_pool_manager.go": "523a20254023b22ba6543b2befb525a0c4ed89e70ddaad6e9271ff420bd58cbf"
+    "viper/port/silicon/scoped_source_verification_pool_stop.go": "805f4ee7278bdc2cb1575c0c1930e51f2c112e439e0da3ede936103a3734ce52"
   },
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
   "review_status": "unreviewed exact source-only candidate; not approved or integrated",
-  "scope": "Original pool teardown worker foreach each actual attempt then shutdown/await(10,SECONDS)/close independently, actual thrown Exception classifier and first retained failure, interrupted thread restoration/warn or actual rethrow witness. Technical false never converted into original Exception, repeat stop/physical providers/runtime held. Pending rebase on R1874 candidate; exact frozen rebase required.",
+  "scope": "Original pool teardown worker foreach each actual attempt then shutdown/await(10,SECONDS)/close independently, actual thrown Exception classifier and first retained failure, interrupted thread restoration/warn or actual rethrow witness. Technical false never converted into original Exception, repeat stop/physical providers/runtime held. Pending rebase on R1874 candidate; exact frozen rebase required. Pending correction-only Vector.At exact ABI.",
   "whole_sha": "def5762ce8538e90dd7c4cfb893b1efea621db855ad29d9e389bdda8c07abdf6"
 }
