@@ -85,6 +85,7 @@ func (x *QuantifierContext) ProductElements() []any  { return []any{x.q} }
 
 // ActualFunctionRecorder is case class ActualFunctionRecorder(...) extends FunctionRecorder.
 type ActualFunctionRecorder struct {
+ sourceActualRecorder *sourceActualRecorderOwner
 	data_                rt.Either[*FunctionData, rt.Tuple2[*silver.Predicate, []*Var]]
 	locToSnaps           rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]
 	fappToSnaps          rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]
@@ -137,49 +138,49 @@ func (*ActualFunctionRecorder) Is_FunctionRecorder() {}
 func (*ActualFunctionRecorder) Is_Mergeable()        {}
 
 func (*ActualFunctionRecorder) ProductPrefix() string { return "ActualFunctionRecorder" }
-func (x *ActualFunctionRecorder) ProductElements() []any {
+func (x *ActualFunctionRecorder) ProductElements() []any { x.requireOrdinaryActualRecorder();
 	return []any{x.data_, x.locToSnaps, x.fappToSnaps, x.freshFvfsAndDomains, x.freshPermMaps, x.freshFieldInvs,
 		x.freshConstrainedVars, x.freshConstraints, x.freshSnapshots, x.freshPathSymbols, x.freshMacros, x.depth, x.context_}
 }
 
-func (x *ActualFunctionRecorder) Data_() rt.Either[*FunctionData, rt.Tuple2[*silver.Predicate, []*Var]] {
+func (x *ActualFunctionRecorder) Data_() rt.Either[*FunctionData, rt.Tuple2[*silver.Predicate, []*Var]] { x.requireOrdinaryActualRecorder();
 	return x.data_
 }
 
-func (x *ActualFunctionRecorder) LocToSnaps() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+func (x *ActualFunctionRecorder) LocToSnaps() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] { x.requireOrdinaryActualRecorder();
 	return x.locToSnaps
 }
 
-func (x *ActualFunctionRecorder) FappToSnaps() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+func (x *ActualFunctionRecorder) FappToSnaps() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] { x.requireOrdinaryActualRecorder();
 	return x.fappToSnaps
 }
-func (x *ActualFunctionRecorder) FreshFvfsAndDomains() *InsertionOrderedSet[*SnapshotMapDefinition] {
+func (x *ActualFunctionRecorder) FreshFvfsAndDomains() *InsertionOrderedSet[*SnapshotMapDefinition] { x.requireOrdinaryActualRecorder();
 	return x.freshFvfsAndDomains
 }
-func (x *ActualFunctionRecorder) FreshPermMaps() *InsertionOrderedSet[*PermMapDefinition] {
+func (x *ActualFunctionRecorder) FreshPermMaps() *InsertionOrderedSet[*PermMapDefinition] { x.requireOrdinaryActualRecorder();
 	return x.freshPermMaps
 }
-func (x *ActualFunctionRecorder) FreshFieldInvs() *InsertionOrderedSet[*InverseFunctions] {
+func (x *ActualFunctionRecorder) FreshFieldInvs() *InsertionOrderedSet[*InverseFunctions] { x.requireOrdinaryActualRecorder();
 	return x.freshFieldInvs
 }
-func (x *ActualFunctionRecorder) FreshConstrainedVars() *InsertionOrderedSet[rt.Tuple2[*Var, Term]] {
+func (x *ActualFunctionRecorder) FreshConstrainedVars() *InsertionOrderedSet[rt.Tuple2[*Var, Term]] { x.requireOrdinaryActualRecorder();
 	return x.freshConstrainedVars
 }
-func (x *ActualFunctionRecorder) FreshConstraints() *InsertionOrderedSet[Term] {
+func (x *ActualFunctionRecorder) FreshConstraints() *InsertionOrderedSet[Term] { x.requireOrdinaryActualRecorder();
 	return x.freshConstraints
 }
-func (x *ActualFunctionRecorder) FreshSnapshots() *InsertionOrderedSet[Function] {
+func (x *ActualFunctionRecorder) FreshSnapshots() *InsertionOrderedSet[Function] { x.requireOrdinaryActualRecorder();
 	return x.freshSnapshots
 }
-func (x *ActualFunctionRecorder) FreshPathSymbols() *InsertionOrderedSet[Function] {
+func (x *ActualFunctionRecorder) FreshPathSymbols() *InsertionOrderedSet[Function] { x.requireOrdinaryActualRecorder();
 	return x.freshPathSymbols
 }
-func (x *ActualFunctionRecorder) FreshMacros() *InsertionOrderedSet[*MacroDecl] { return x.freshMacros }
-func (x *ActualFunctionRecorder) Depth() int                                    { return x.depth }
-func (x *ActualFunctionRecorder) Context_() []ExpContext                        { return x.context_ }
+func (x *ActualFunctionRecorder) FreshMacros() *InsertionOrderedSet[*MacroDecl] { x.requireOrdinaryActualRecorder(); return x.freshMacros }
+func (x *ActualFunctionRecorder) Depth() int                                    { x.requireOrdinaryActualRecorder(); return x.depth }
+func (x *ActualFunctionRecorder) Context_() []ExpContext                        { x.requireOrdinaryActualRecorder(); return x.context_ }
 
 // Copy builds a copy, recomputing nothing but passing the given field updates on top of the receiver's values.
-func (x *ActualFunctionRecorder) Copy(set func(c *ActualFunctionRecorderFields)) *ActualFunctionRecorder {
+func (x *ActualFunctionRecorder) Copy(set func(c *ActualFunctionRecorderFields)) *ActualFunctionRecorder { x.requireOrdinaryActualRecorder();
 	c := ActualFunctionRecorderFields{
 		data_:                x.data_,
 		locToSnaps:           x.locToSnaps,
@@ -251,7 +252,7 @@ type ActualFunctionRecorderFields struct {
  * unfolding's in-clause, which, as argued before, are not part of f.
  */
 
-func (x *ActualFunctionRecorder) Arguments() rt.Option[[]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]] {
+func (x *ActualFunctionRecorder) Arguments() rt.Option[[]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]] { x.requireOrdinaryActualRecorder();
 	if x.data_.IsLeft() {
 		fd := x.data_.LeftGet()
 		return rt.Some(rt.Zip(fd.ArgumentsDuringFunctionVerification(), fd.ArgumentExpsDuringFunctionVerification()))
@@ -264,7 +265,7 @@ func (x *ActualFunctionRecorder) Arguments() rt.Option[[]rt.Tuple2[*Var, rt.Opti
 	return rt.Some(out)
 }
 
-func (x *ActualFunctionRecorder) exprToSnap[E silver.Exp](recordings rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]) rt.Map[rt.Tuple2[E, []ExpContext], Term] {
+func (x *ActualFunctionRecorder) exprToSnap[E silver.Exp](recordings rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]) rt.Map[rt.Tuple2[E, []ExpContext], Term] { x.requireOrdinaryActualRecorder();
 	out := rt.EmptyMap[rt.Tuple2[E, []ExpContext], Term]()
 	for _, e := range recordings.Entries() {
 		out = out.Updated(e.F1, x.toTerm(e.F2, rt.None[Term]()))
@@ -272,7 +273,7 @@ func (x *ActualFunctionRecorder) exprToSnap[E silver.Exp](recordings rt.Map[rt.T
 	return out
 }
 
-func (x *ActualFunctionRecorder) toTerm(snaps *InsertionOrderedSet[rt.Tuple2[[]Term, Term]], alternative rt.Option[Term]) Term {
+func (x *ActualFunctionRecorder) toTerm(snaps *InsertionOrderedSet[rt.Tuple2[[]Term, Term]], alternative rt.Option[Term]) Term { x.requireOrdinaryActualRecorder();
 	rt.Assert(!snaps.IsEmpty(), nil)
 	elems := snaps.Iterator()
 	if snaps.Size() == 1 {
@@ -332,11 +333,11 @@ func (x *ActualFunctionRecorder) toTerm(snaps *InsertionOrderedSet[rt.Tuple2[[]T
 	return x.toTerm(dropFirst(group2), newAlt)
 }
 
-func (x *ActualFunctionRecorder) LocToSnap() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], Term] {
+func (x *ActualFunctionRecorder) LocToSnap() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], Term] { x.requireOrdinaryActualRecorder();
 	return x.exprToSnap(x.locToSnaps)
 }
 
-func (x *ActualFunctionRecorder) FappToSnap() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], Term] {
+func (x *ActualFunctionRecorder) FappToSnap() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], Term] { x.requireOrdinaryActualRecorder();
 	return x.exprToSnap(x.fappToSnaps)
 }
 
@@ -345,7 +346,7 @@ func (x *ActualFunctionRecorder) recordExpressionSnapshot[E silver.Exp](
 	guards []Term,
 	snap Term,
 	recordings rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]],
-) rt.Option[rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]] {
+) rt.Option[rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]] { x.requireOrdinaryActualRecorder();
 	if x.depth == 0 {
 		key := rt.T2(loc, x.context_)
 		guardsToSnaps := recordings.GetOrElse(key, func() *InsertionOrderedSet[rt.Tuple2[[]Term, Term]] {
@@ -357,7 +358,7 @@ func (x *ActualFunctionRecorder) recordExpressionSnapshot[E silver.Exp](
 	return rt.None[rt.Map[rt.Tuple2[E, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]]()
 }
 
-func (x *ActualFunctionRecorder) RecordSnapshot(loc silver.LocationAccess, guards []Term, snap Term) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordSnapshot(loc silver.LocationAccess, guards []Term, snap Term) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	updatedLocToSnaps, ok := x.recordExpressionSnapshot(loc, guards, snap, x.locToSnaps).Unpack()
 	if !ok {
 		return x
@@ -365,7 +366,7 @@ func (x *ActualFunctionRecorder) RecordSnapshot(loc silver.LocationAccess, guard
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.locToSnaps = updatedLocToSnaps })
 }
 
-func (x *ActualFunctionRecorder) RecordSnapshot2(fapp *silver.FuncApp, guards []Term, snap Term) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordSnapshot2(fapp *silver.FuncApp, guards []Term, snap Term) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	updatedFAppToSnaps, ok := x.recordExpressionSnapshot(fapp, guards, snap, x.fappToSnaps).Unpack()
 	if !ok {
 		return x
@@ -373,7 +374,7 @@ func (x *ActualFunctionRecorder) RecordSnapshot2(fapp *silver.FuncApp, guards []
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.fappToSnaps = updatedFAppToSnaps })
 }
 
-func (x *ActualFunctionRecorder) RecordFvfAndDomain(fvfDef *SnapshotMapDefinition) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordFvfAndDomain(fvfDef *SnapshotMapDefinition) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) {
 			c.freshFvfsAndDomains = x.freshFvfsAndDomains.Incl(fvfDef)
@@ -382,21 +383,21 @@ func (x *ActualFunctionRecorder) RecordFvfAndDomain(fvfDef *SnapshotMapDefinitio
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordPermMap(pmDef *PermMapDefinition) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordPermMap(pmDef *PermMapDefinition) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshPermMaps = x.freshPermMaps.Incl(pmDef) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordFieldInv(inv *InverseFunctions) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordFieldInv(inv *InverseFunctions) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshFieldInvs = x.freshFieldInvs.Incl(inv) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordConstrainedVar(arp *Var, constraint Term) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordConstrainedVar(arp *Var, constraint Term) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) {
 			c.freshConstrainedVars = x.freshConstrainedVars.Incl(rt.T2[*Var, Term](arp, constraint))
@@ -405,43 +406,43 @@ func (x *ActualFunctionRecorder) RecordConstrainedVar(arp *Var, constraint Term)
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordConstraint(constraint Term) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordConstraint(constraint Term) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshConstraints = x.freshConstraints.Incl(constraint) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordFreshSnapshot(snap Function) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordFreshSnapshot(snap Function) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 3 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshSnapshots = x.freshSnapshots.Incl(snap) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordPathSymbol(symbol Function) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordPathSymbol(symbol Function) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 2 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshPathSymbols = x.freshPathSymbols.Incl(symbol) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) RecordFreshMacro(decl *MacroDecl) FunctionRecorder {
+func (x *ActualFunctionRecorder) RecordFreshMacro(decl *MacroDecl) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth <= 1 {
 		return x.Copy(func(c *ActualFunctionRecorderFields) { c.freshMacros = x.freshMacros.Incl(decl) })
 	}
 	return x
 }
 
-func (x *ActualFunctionRecorder) ChangeDepthBy(delta int) FunctionRecorder {
+func (x *ActualFunctionRecorder) ChangeDepthBy(delta int) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.depth = x.depth + delta })
 }
 
-func (x *ActualFunctionRecorder) EnterLet(l *silver.Let) FunctionRecorder {
+func (x *ActualFunctionRecorder) EnterLet(l *silver.Let) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.context_ = rt.Append[ExpContext](x.context_, NewLetContext(l)) })
 }
 
-func (x *ActualFunctionRecorder) LeaveLet(l *silver.Let) FunctionRecorder {
+func (x *ActualFunctionRecorder) LeaveLet(l *silver.Let) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	rt.Assert(len(x.context_) != 0 && func() bool {
 		lc, ok := x.context_[len(x.context_)-1].(*LetContext)
 		return ok && rt.Equal(lc.L(), l)
@@ -449,11 +450,11 @@ func (x *ActualFunctionRecorder) LeaveLet(l *silver.Let) FunctionRecorder {
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.context_ = rt.Init(x.context_) })
 }
 
-func (x *ActualFunctionRecorder) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder {
+func (x *ActualFunctionRecorder) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.context_ = rt.Append[ExpContext](x.context_, NewQuantifierContext(q)) })
 }
 
-func (x *ActualFunctionRecorder) LeaveQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder {
+func (x *ActualFunctionRecorder) LeaveQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	rt.Assert(len(x.context_) != 0 && func() bool {
 		qc, ok := x.context_[len(x.context_)-1].(*QuantifierContext)
 		return ok && rt.Equal(qc.Q(), q)
@@ -461,7 +462,7 @@ func (x *ActualFunctionRecorder) LeaveQuantifiedExp(q silver.QuantifiedExp) Func
 	return x.Copy(func(c *ActualFunctionRecorderFields) { c.context_ = rt.Init(x.context_) })
 }
 
-func (x *ActualFunctionRecorder) Merge(other FunctionRecorder) FunctionRecorder {
+func (x *ActualFunctionRecorder) Merge(other FunctionRecorder) FunctionRecorder { x.requireOrdinaryActualRecorder();
 	if x.depth > 1 {
 		return x
 	}
@@ -532,7 +533,7 @@ func functionRecorderStripMargin(s string) string {
 }
 
 // String is the lazy val toString.
-func (x *ActualFunctionRecorder) String() string {
+func (x *ActualFunctionRecorder) String() string { x.requireOrdinaryActualRecorder();
 	return x.toStringLazy.Get(func() string {
 		var ltsStrs []string
 		for _, kv := range x.locToSnaps.Entries() {
