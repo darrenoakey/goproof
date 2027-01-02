@@ -20,6 +20,7 @@ func sourceFunctionDataAdvanceFirst(data *FunctionData,recorders sourcewritervec
  p,k:=sourceRecorderHandlerMergePrefix(data,recorders);if !k{return false}
  if !sourceRecorderMergeSymbols(p,additional,w)||!p.symbolsComplete{return false}
  // Original phase += 1 after all assignments.
+ a.firstAdvance=p
  a.phase=int32(uint32(a.phase)+1)
  data.phase=int(a.phase)
  return true
