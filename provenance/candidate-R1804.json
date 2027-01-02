@@ -1,0 +1,36 @@
+{
+  "base": "R1803",
+  "patch_sha": "a3ce7f419ed3ec4442b1924d29f5ee52e0f12f07f13972d956ee299215569d33",
+  "pins": [
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "29cb60e352403a2cf473d6c0c1b221c0ec1817c27d58b8ffd3aabe498c7e2f12",
+    "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": "5ea14c8765602b05e7661ddcaf70aee8f252ae7cda59c2cf76116a4de5a62b4d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "d2ede08c142177cd60db796438b69a432b34947bd918a297e27cb2e74148b2d1",
+    "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Selected original Set override actual super complete ground, independent existsDefined guard false then current receiver before complete Map ground collect/flatten and ordered concat. Positive QP branch and ViperEmbedding source key law explicitly held; requires R1800\u201303 exact freeze, physical/runtime held.",
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+}

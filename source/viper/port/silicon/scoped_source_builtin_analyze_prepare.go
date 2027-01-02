@@ -43,9 +43,7 @@ type sourceBuiltinPrepared struct{
 func sourceBuiltinComputeGround(x BuiltinDomainsContributor,p *silver.Program,w *sourceBuiltinAnalyzeEffects)(*sourceBuiltinOrderedSet[silver.GenericType],bool){
     if !sourceBuiltinConcreteKnown(x)||!w.known(){return nil,false}
     o,_,_,_:=sourceBuiltinConcreteFields(x)
-    // DefaultSets overrides with additional quantified/map types;
-    // do not silently invoke base implementation for that receiver.
-    if o.kind=="Set"{return nil,false}
+    if o.kind=="Set"{return sourceBuiltinComputeSetGround(x,p,w)}
     return sourceBuiltinGroundCollect(w.groundTypes,func()(scalachamp.Set[silver.Type],bool){return w.ground.GroundTypeInstances(p)},func(t silver.Type)(silver.GenericType,bool,bool){return o.tag(t)})
 }
 func sourceBuiltinAnalyzePrepare(x BuiltinDomainsContributor,p *silver.Program,w *sourceBuiltinAnalyzeEffects)(*sourceBuiltinPrepared,bool){
