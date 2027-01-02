@@ -1,6 +1,7 @@
 {
   "base": "R1781",
   "patch_sha": "80b5956c4092e3a083771cc054b586f2a01a85faa8b4d4c64e22f256a61613c1",
+  "paths": 2351,
   "pins": [
     {
       "sha256": "160b5e3a2fbc4e92d3b99bfe76a56909ac6a728dfed48528934876eb1072865d",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_parse_program.go": null
   },
+  "receipt_sha256": "e49dc595404518b975f2a676a55c99c0729c8793dac1ec19ca6da5aa48c6cc96",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected normal parseProgramFromUrl actual Paths/fromResource then Source/fromURL outside try, mkString with finally close, class/new FastParser and selected parse/errors assert, independent Resolver and Translator companions and actual Option.get. External qualified callbacks mandatory, error/physical/runtime held.",
-  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f",
+  "whole_source_sha256": "05229bfdda37c4bad4e90a403e8a3d964b4e17f0ee4e59c4402755955e1c2368"
 }
