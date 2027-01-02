@@ -1,6 +1,7 @@
 {
   "base": "R1759",
   "patch_sha": "cc3fd0ad12bfcae10b863649080f3c8d060a2ef161135943516ba34b94aacdb7",
+  "paths": 2330,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -53,10 +54,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_loop.go": null
   },
+  "receipt_sha256": "0b6fc7b190aa72033d1e32344cc56f737bbc92cbfd03f6799a21c1f4add5d376",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected DomainInstances coordinate worklist main while: dequeue/asserts/fresh ntcs, actual generic args forall/cache collectTypes and each substitution/coordinate/contains/inflation/luggage, independent ntcs foreach per-child fresh union and recursive enqueue. Final done map/result separate. Conditional R1759 freeze; broader source owner/physical/runtime held.",
-  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0",
+  "whole_source_sha256": "aa66154268cabcae1792da48b8c7f57bbc01f88a23fa23acaa52bee8aa6264bb"
 }
