@@ -17,9 +17,10 @@ type sourceFunctionVerifyWitness struct{
  openLog func(*DefaultFunctionsSupporterT,*silver.Function)bool
  closeLog func(*DefaultFunctionsSupporterT)bool
  handle func(*DefaultFunctionsSupporterT,*State,*silver.Function)(VerificationResult,bool)
+ selected *sourceFunctionHandleAbstractWitness
 }
 func(w *sourceFunctionVerifyWitness)known(x *DefaultFunctionsSupporterT)bool{
- return w!=nil&&w.self==w&&w.supporter==x&&sourceFunctionsSupporterKnown(x)&&w.logger!=nil&&w.debug!=nil&&w.annotations.known()&&w.mapModule!=nil&&w.key!=nil&&w.constModule!=nil&&w.factories.known()&&w.openLog!=nil&&w.closeLog!=nil&&w.handle!=nil
+ return w!=nil&&w.self==w&&w.supporter==x&&sourceFunctionsSupporterKnown(x)&&w.logger!=nil&&w.debug!=nil&&w.annotations.known()&&w.mapModule!=nil&&w.key!=nil&&w.constModule!=nil&&w.factories.known()&&w.openLog!=nil&&w.closeLog!=nil&&((w.handle!=nil&&w.selected==nil)||(w.handle==nil&&w.selected!=nil&&w.selected.self==w.selected&&w.selected.wrapper==w))
 }
 func sourceFunctionVerifyDecider(x *DefaultFunctionsSupporterT)(*DefaultDeciderT,bool){
  d,k:=x.sourceFunctionsSupporter.witness.decider(x.verifier);if !k{return nil,false};actual,k:=d.(*DefaultDeciderT);return actual,k&&sourceDefaultDeciderKnown(actual)
@@ -64,7 +65,7 @@ func sourceFunctionVerifySelected(x *DefaultFunctionsSupporterT,s *State,f *silv
  for{more,k:=it.HasNext();if !k{return no,false};if !more{break};v,k:=it.Next();if !k||!sourceFunctionVerifyConst(x,func()(*Var,bool){return v,true},w){return no,false}}
  if !sourceFunctionVerifyConst(x,func()(*Var,bool){if !sourceFunctionDataInitialKnown(data){return nil,false};return data.sourceFunctionPrefix.formalResult,true},w){return no,false}
  // Seq factory receiver before actual handleFunction argument.
- if !x.sourceFunctionsSupporter.witness.seqModule(){return no,false};r,k:=w.handle(x,s,f);if !k{return no,false};if _,k:=sourceSiliconResultFields(r);!k{return no,false}
+ if !x.sourceFunctionsSupporter.witness.seqModule(){return no,false};var r VerificationResult;if w.selected!=nil{r,k=sourceFunctionHandleAbstract(x,s,f,w.selected)}else{r,k=w.handle(x,s,f)};if !k{return no,false};if _,k:=sourceSiliconResultFields(r);!k{return no,false}
  results:=sourcewriterlist.Literal(r)
  d,k=sourceFunctionVerifyDecider(x);if !k||!sourceDefaultDeciderResetProverOptions(d)||!w.closeLog(x){return no,false}
  return results,true
