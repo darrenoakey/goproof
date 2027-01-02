@@ -1,6 +1,7 @@
 {
   "base": "R1815",
   "patch_sha": "49597aff86bd2f74ce87a29ca3b64be591ba2391019b6bd93bc07f1a2aa2cd3e",
+  "paths": 2382,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -17,10 +18,12 @@
   "preimages": {
     "viper/port/deps/sourcewriterlist/receiver_accessors.go": null
   },
+  "receipt_sha256": "4c887a042d4e9bce6ccbee19ecf127024d3596021b8360d92fd22ac0a9490b0e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Narrow actual source ABI correction: retained List receiver Head/DropOne spellings alias existing qualified package lower, same cell and logical behavior. Original List.head/tail and selected drop(1) source operations, empty tail exception held unchanged. No new collection state/runtime.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "df18301c81c68bbf08f66eb384d216f11292968670fadce1004f692aed135550"
 }

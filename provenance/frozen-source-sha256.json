@@ -1034,6 +1034,7 @@
   "viper/port/deps/sourcewriterlist/product.go": "22d35bb334094ab8bf6609b54447dca0ba90dc48d950b2c25f2a37100ad3b6fd",
   "viper/port/deps/sourcewriterlist/projected_map.go": "c994a9a7cae4a8f2b2dba4aca2f2224f8e2b3f78c9ff174e0f3cc719fbcb2c36",
   "viper/port/deps/sourcewriterlist/queue.go": "6e0b9e4e68e40f3dde2ae5001e4bbb924611ed7c631facfdeadde2a2d6854d91",
+  "viper/port/deps/sourcewriterlist/receiver_accessors.go": "5afc082459a5f283f4042333a70784b7b8af71d59479a9cad85e8db22361bf9a",
   "viper/port/deps/sourcewriterlist/scallop_partitions.go": "c4f7521b4ff03c4a133bf051fd4ee0bebb0304caaa91bd8a6c0c0ddbe279e2f3",
   "viper/port/deps/sourcewriterlist/set_to_list.go": "a5ad1bde1f774d613d314db913121b276a7e725f688f1914663807501f741074",
   "viper/port/deps/sourcewriterlist/size_at_most_one.go": "e07d4db79effdfe58ee7011d550d47ceb128a284d9ceca850d3f9908c48e192e",
