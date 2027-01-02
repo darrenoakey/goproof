@@ -16,7 +16,7 @@ type sourceSnapshotCreatePairWitness struct{
  debug func(*Config)(bool,bool)
 }
 func(w *sourceSnapshotCreatePairWitness)known(x *DefaultSnapshotSupporter)bool{
- return w!=nil&&w.self==w&&w.supporter==x&&x!=nil&&x.sourceSnapshot.known(x)&&w.projection.known()&&w.combine.known()&&w.combine.projection==w.projection&&w.unit!=nil&&w.equals.known()&&w.projection.factory==w.equals.keys.factories&&w.projection.sorts==w.equals.bools.sorts&&w.unit.sorts==w.projection.sorts&&w.assume!=nil&&w.optionModule!=nil&&w.utilsModule!=nil&&w.config!=nil&&w.debug!=nil
+ return w!=nil&&w.self==w&&w.supporter==x&&x!=nil&&x.sourceSnapshot.known(x)&&w.projection.known()&&w.combine.known()&&w.combine.projection==w.projection&&w.unit!=nil&&w.equals.known()&&w.projection.factory==w.equals.keys.factories&&w.projection.sorts==w.equals.bools.sorts&&w.unit.sorts==w.projection.sorts&&w.assume!=nil&&w.assume.pairAuthority!=nil&&w.assume.pairAuthority.terms==w.equals.keys&&w.optionModule!=nil&&w.utilsModule!=nil&&w.config!=nil&&w.debug!=nil
 }
 type sourceSnapshotTermPair struct{first,second Term}
 type sourceSnapshotTermTriple struct{first,second,equality Term}

@@ -1,0 +1,27 @@
+{
+  "base": "3c748548a01fbeb81c835662e07573a11556c5a7",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_snapshot_create_pair.go": "1919f3419ca52d879d51026339c7cca9e56b410e5933106be870daabb06ba1a2",
+    "source/viper/port/silicon/scoped_source_worker_producer_boolean.go": "ce71ff80c175adff9e1942ff6d69d2e5d805d2f648f4b83e9ec214166dcd72c5"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_snapshot_create_pair.go": "792a5c99d2f2a38d775d8ffdc171c1f8bcd7ad6f1f14ac3e70d9337b907de3e4",
+    "source/viper/port/silicon/scoped_source_worker_producer_boolean.go": "52b0c3c1e4efce195f1bfd7c48911d5ea41260ce8a15a59b30d95a9c3672a624"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original positive multiple produceTlcs successful try: after original first skip and tail.isEmpty, actual snapshot receiver and AST.BigAnd module before independent tail, actual source createSnapshotPair, wrapped head/sf0 and deferred recursive tail/sf1/original analysisInfos then Q. Same exact term-key/assume owner bound. IllegalArgumentException catch/other terms/physical/runtime held."
+}
