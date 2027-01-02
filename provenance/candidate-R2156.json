@@ -1,0 +1,22 @@
+{
+  "base": "16ba873e1997e53d70567fe0c8cda8780403d842",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "7fbd645490f6595a1aafa4128793fa5153fadc159dd6ec0bed0d6e838547cddd",
+    "source/viper/port/silicon/scoped_source_property_placeholders.go": "772e3c1eeac6bcf8e3fe9be269ea06295d8f4d8756e22f8950727902ff7935f2"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "00ba3e55b3ad349d4acd871ac95ddc15ebf90b818bd5b5e333c7775b2a6ce5d5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected original ChunkVariable c1/c2, This and True generated companion/class occurrence and successful require, fresh reciprocal typed case owners. No ordinary raw product/name entry or inferred source qualification. Delayed property construction, full key laws and physical provider/runtime held."
+}

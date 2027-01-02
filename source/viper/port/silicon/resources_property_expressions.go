@@ -353,14 +353,14 @@ type PropertyBooleanLiteral interface {
 	Is_PropertyBooleanLiteral()
 }
 
-type True struct{ _ byte }
+type True struct{ _ byte;sourcePlaceholder *sourcePropertyPlaceholderOwner }
 
 func NewTrue() *True { return &True{} }
 
 func (*True) Is_PropertyExpression()     {}
 func (*True) Is_PropertyBooleanLiteral() {}
-func (*True) ProductPrefix() string      { return "True" }
-func (*True) ProductElements() []any     { return nil }
+func (x *True) ProductPrefix() string {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return "True"}
+func (x *True) ProductElements() []any {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return nil}
 
 type False struct{ _ byte }
 
@@ -395,29 +395,31 @@ type ChunkPlaceholder interface {
 
 type ChunkVariable struct {
 	name string
+ sourcePlaceholder *sourcePropertyPlaceholderOwner
 }
 
 func NewChunkVariable(name string) *ChunkVariable {
 	rt.Require(name != "this", nil)
-	return &ChunkVariable{name}
+	return &ChunkVariable{name:name}
 }
 func (*ChunkVariable) Is_PropertyExpression() {}
 func (*ChunkVariable) Is_ChunkPlaceholder()   {}
-func (x *ChunkVariable) Name() string         { return x.name }
-func (*ChunkVariable) ProductPrefix() string  { return "ChunkVariable" }
+func (x *ChunkVariable) Name() string {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return x.name}
+func (x *ChunkVariable) ProductPrefix() string {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return "ChunkVariable"}
 func (x *ChunkVariable) ProductElements() []any {
+ sourcePropertyPlaceholderNative(x.sourcePlaceholder)
 	return []any{x.name}
 }
 
-type This struct{ _ byte }
+type This struct{ _ byte;sourcePlaceholder *sourcePropertyPlaceholderOwner }
 
 func NewThis() *This { return &This{} }
 
 func (*This) Is_PropertyExpression() {}
 func (*This) Is_ChunkPlaceholder()   {}
-func (*This) Name() string           { return "this" }
-func (*This) ProductPrefix() string  { return "This" }
-func (*This) ProductElements() []any { return nil }
+func (x *This) Name() string {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return "this"}
+func (x *This) ProductPrefix() string {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return "This"}
+func (x *This) ProductElements() []any {sourcePropertyPlaceholderNative(x.sourcePlaceholder);return nil}
 
 type ArgumentAccess struct {
 	chunk ChunkPlaceholder
