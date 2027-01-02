@@ -1,6 +1,7 @@
 {
   "base": "R1884",
   "patch_sha": "7caa65072f82cdd98a98dfa88528d0db65de65331d499182dfa7e359c595a303",
+  "paths": 2462,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -41,10 +42,12 @@
     "viper/port/silicon/scoped_source_fvf_emit.go": null,
     "viper/port/silicon/scoped_source_main_sort_iterable.go": "563e848f3a99603d0d66836968a412113eef76e84edc6cfad0c72bd2feee2bf6"
   },
+  "receipt_sha256": "e67b6d8a5711301f4b7d64bf68e788fd79362451dd13f1047bb0f7e5ce327f44",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original FVF sort declaration, concrete covariant ordered sort getter and preamble symbols/axioms actual initially Seq/List or generated ordered Iterable; positive varargs ArraySeq flatten builder before actual nested iterator and independent foreach, original comment by-name then actual AllProvers emit decider and pooled separately. Physical source ArraySeq/port solver and main caller held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "e595ac4fe2b3521893bdd4a13d862bacb1190f8ee864b25ccdf36aa1b363d5dc"
 }
