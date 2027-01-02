@@ -1,6 +1,7 @@
 {
   "base": "R1802",
   "patch_sha": "096b4b81e2c93f4ee920e9b5c1de0da9ac03e0a47f729d2fc184963e083d51d6",
+  "paths": 2371,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_map_set_ground.go": null
   },
+  "receipt_sha256": "f3c7d31028ef2d5ba290e6476bf02f2c9ba46960d27b2327d7db2e5fd65192f5",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected DefaultSets independent groundTypeInstances collect MapType key/value, complete two SetType ctor arguments then original compact Set factory; temporary Set[Set] source key law and actual full flatten before separate ordered set concat. Conditional R1801/02, actual source ops/module/physical/runtime held.",
-  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb",
+  "whole_source_sha256": "80f3f3c0af861fed5be842aebbc188d957b9190661c60a2e0162e615126bf3e9"
 }
