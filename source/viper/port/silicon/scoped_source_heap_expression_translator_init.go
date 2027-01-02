@@ -23,6 +23,10 @@ type sourceHeapExpressionTranslatorOwner struct{
     context sourcewriterlist.List[ExpContext]
     functionData scala21318treeseqmap.SourceValueTreeSeqMap
     assigned bool
+    program *silver.Program
+    function *silver.Function
+    data *FunctionData
+    bodyTranslated bool
 }
 func(w *sourceHeapTranslatorWitness)known()bool{return w!=nil&&w.self==w&&w.class!=nil&&w.seqModule!=nil&&w.reporterKnown!=nil}
 func sourceHeapTranslatorClass(w *sourceHeapTranslatorWitness)(*sourceHeapTranslatorConstruction,bool){
@@ -45,7 +49,7 @@ func sourceHeapTranslatorConstruct(c *sourceHeapTranslatorConstruction,converter
 }
 func sourceHeapTranslatorKnown(x *HeapAccessReplacingExpressionTranslator)bool{
     if x==nil||x.Self()!=x||x.sourceHeapTranslator==nil||x.ExpressionTranslatorBase.sourceHeapTranslator!=x{return false};o:=x.sourceHeapTranslator
-    return o.self==x&&o.witness.known()&&o.converter==x.symbolConverter&&o.fresh!=nil&&o.resolutionFailureMessage!=nil&&o.stopOnResolutionFailure!=nil&&o.reporter==x.reporter&&o.witness.reporterKnown(o.reporter)&&o.encoding==x.functionEncoding&&sourceDefaultFunctionEncodingKnown(o.encoding)&&x.logger==nil&&x.program==nil&&x.func_==nil&&x.data==nil&&!x.ignoreAccessPredicates&&!x.failed&&!x.checkInnerContexts&&!x.isBuiltin&&o.context.Known()&&o.context.IsEmpty()&&o.assigned==o.functionData.Known()
+    return o.self==x&&o.witness.known()&&o.converter==x.symbolConverter&&o.fresh!=nil&&o.resolutionFailureMessage!=nil&&o.stopOnResolutionFailure!=nil&&o.reporter==x.reporter&&o.witness.reporterKnown(o.reporter)&&o.encoding==x.functionEncoding&&sourceDefaultFunctionEncodingKnown(o.encoding)&&x.logger==nil&&x.program==o.program&&x.func_==o.function&&x.data==o.data&&(!o.bodyTranslated&&o.program==nil&&o.function==nil&&o.data==nil||o.bodyTranslated&&o.data!=nil&&sourceFunctionDataPhaseTwoKnown(o.data)&&o.data.program==o.program&&o.data.programFunction==o.function&&o.data.expressionTranslatorField==x)&&!x.ignoreAccessPredicates&&!x.failed&&!x.checkInnerContexts&&!x.isBuiltin&&o.context.Known()&&o.context.IsEmpty()&&o.assigned==o.functionData.Known()
 }
 func sourceHeapTranslatorSetFunctionData(x *HeapAccessReplacingExpressionTranslator,m scala21318treeseqmap.SourceValueTreeSeqMap)bool{
     if !sourceHeapTranslatorKnown(x)||!m.Known(){return false};o:=x.sourceHeapTranslator
