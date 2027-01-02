@@ -33,7 +33,8 @@ func(w *sourceDeciderSmokeWitness)known(d *DefaultDeciderT)bool{return w!=nil&&w
 func sourceDeciderCheckSmoke(d *DefaultDeciderT,infos *NoopAnalysisInfosT,isAssert bool,w *sourceDeciderSmokeWitness)(bool,bool){
  if !w.known(d)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return false,false}
  // Original isAssert branch config and independent selected Option.
- cfg,k:=w.config();if !k||cfg==nil{return false,false}
+ v,k:=d.sourceDecider.witness.provider.self_.(*WorkerVerifierImpl);if !k||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase){return false,false}
+ cfg,k:=w.config();if !k||cfg==nil||cfg!=v.sourceBase.config{return false,false}
  var timeout sourceoption.Option[int32]
  if isAssert{timeout,k=w.assertTimeout(cfg)}else{timeout,k=w.checkTimeout(cfg)}
  if !k||!timeout.Known(){return false,false}

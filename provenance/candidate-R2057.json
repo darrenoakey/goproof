@@ -1,0 +1,36 @@
+{
+  "base": "5372f07628941cca5cb598735ea49fad2b013a99",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_check_smoke.go": "9a8c7a70924edd6a06899e3bf30905e285b89fda3ef6d20a04265bdd0ce03a8b",
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "5f0712dd13242928a75b482553a84ffc82df2f2d0354239b0ac2a8aab867a371",
+    "source/viper/port/silicon/scoped_source_executor_assert_false.go": "8f4c3731c4123c1f3afda06a9ab70803f4b1f1e77c563800865e66c716aefaa6"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_check_smoke.go": "f1cb5ad58e27b81e8658ca4d94137564dc44290f7df2f4953679c5b9a6e4da35",
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "149b278da0f630a6ce29a259e6f2f6fd9d1458c6e7b39a6c756f30231b7f989f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original assert false selected not-in-package, actual flow receiver before magicWand eval heap and fresh copy; tryOrFail0 actual checkSmoke true on stock Z3 source, original copy h and QS; independent InfeasiblePath module/default and disabled exploration returns by-name Success, Q unforced. Actual config owner strengthened. Failed smoke/debug/explore/physical/runtime held."
+}
