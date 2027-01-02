@@ -26,3 +26,17 @@ func sourceEqualsApplyApps(module *EqualsObjT,e0,e1 Term,w *sourceEqualsEffects)
     if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
     return sourceBuiltinEqualsApply(BuiltinEqualsObj,e0,e1,w.keys.factories,w.bools.sorts)
 }
+
+// Original Equals.apply selected actual snapshot Var and terms.Unit.
+func sourceEqualsApplyVarUnit(module *EqualsObjT,e0 *Var,e1 *UnitObjT,w *sourceEqualsEffects)(Term,bool){
+ if module!=EqualsObj||!w.known()||!sourceVarKnown(e0)||!sourceSnapshotUnitKnown(e1){return nil,false}
+ s0,s1:=e0.Sort(),e1.Sort();same,k:=sourceSortEqual(s0,s1);if !k||!same{return nil,false}
+ pair:=&sourceBuiltinEqualsMembers{left:e0,right:e1}
+ same,k=sourceTermKeyEqual(e0,pair.left,w.keys);if !k||!same{return nil,false};same,k=sourceTermKeyEqual(e0,pair.right,w.keys);if !k||same{return nil,false}
+ // Original not both Literal; stable Snap match demands module after
+ // independently repeated e0.sort; neither operand SortWrapper.
+ sort:=e0.Sort();snap,k:=sourceAtomicSort("Snap",w.bools.sorts);if !k{return nil,false}
+ isSnap,k:=sourceSortEqual(snap,sort);if !k||!isSnap{return nil,false}
+ if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
+ return sourceBuiltinEqualsApply(BuiltinEqualsObj,e0,e1,w.keys.factories,w.bools.sorts)
+}

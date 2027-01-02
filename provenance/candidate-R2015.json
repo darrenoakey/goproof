@@ -1,0 +1,19 @@
+{
+  "base": "798b310ce8e6815da7a1be3b350bb0600ebe731f",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "0cca83a86d17fa76bf1413495f1674682fde0e7197dfa27583a063e73dea0d6a",
+    "source/viper/port/silicon/scoped_source_equals_apply.go": "f0813dcb05f67e65f6f62144536ccd726488b97d28f0c0f366719f7944aa1b7a"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "c4c217afc45849e4d8d84fbb53bbbebca26defd71c49d0f0adf105c5a8fc7de0",
+    "source/viper/port/silicon/scoped_source_equals_apply.go": "5f806c3f1d1184c969704c1d3ebcd40b2af4dfded1a76671c52d76f347afca11"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Equals.apply selected snapshot Var/Unit same sort assert and actual stable e0 repeated equality, not both literals, independent Snap stable module, neither SortWrapper, actual BuiltinEquals module and fresh tuple false flyweight constructor; widen existing actual selected owner only to this pair. Wider/runtime held."
+}

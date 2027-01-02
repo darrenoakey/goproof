@@ -11,7 +11,7 @@ func sourceBuiltinEqualsApply(module *BuiltinEqualsObjT,left,right Term,w *sourc
     // Original primary Tuple2 and override PF: actual App operands
     // are neither Var nor PermLiteral, so no simplification.
     tuple:=&sourceBuiltinEqualsMembers{left,right}
-    a,ak:=left.(*App);b,bk:=right.(*App);if !ak||!bk||!sourceAppKnown(a)||!sourceAppKnown(b){return nil,false}
+    if !sourceBuiltinEqualsSelectedOperands(left,right){return nil,false}
     fly,k:=w.useFlyweight();if !k||fly{return nil,false}
     x:=&BuiltinEquals{p0:tuple.left,p1:tuple.right};x.InitSelf(x)
     // ConditionalFlyweightBinaryOp original eager pair, independently
@@ -25,7 +25,7 @@ func sourceBuiltinEqualsKnown(x *BuiltinEquals)bool{
     if x==nil||x.sourceBuiltinEquals==nil||x.Self()!=x{return false}
     o:=x.sourceBuiltinEquals
     if o.self!=x||o.members==nil||x.CondFlyweight.self!=x||x.CondFlyweight.equalityDefiningMembers!=o.members||o.members.left!=x.p0||o.members.right!=x.p1||o.sort!=Bool||!sourceSortKnown(o.sort)||o.op!="=="{return false}
-    a,ak:=x.p0.(*App);b,bk:=x.p1.(*App);return ak&&bk&&sourceAppKnown(a)&&sourceAppKnown(b)
+    return sourceBuiltinEqualsSelectedOperands(x.p0,x.p1)
 }
 func sourceBuiltinEqualsString(x *BuiltinEquals)(string,bool){
     if !sourceBuiltinEqualsKnown(x){return "",false};o:=x.sourceBuiltinEquals
@@ -42,4 +42,10 @@ func(x *BuiltinEquals)requireSourceBuiltinEquals(){if !sourceBuiltinEqualsKnown(
 func(x *BuiltinEquals)requireOrdinaryBuiltinEquals(){if x.sourceBuiltinEquals!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BuiltinEquals native entry held"})}}
 func(o *BuiltinEqualsObjT)Unapply(x *BuiltinEquals)rt.Option[rt.Tuple2[Term,Term]]{
     sourceSelectedFactoryNativeGuard(o.sourceModule);sourceTermNativeGuard(x);return o.condFlyweightFactoryBase.Unapply(x)
+}
+
+func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
+ if a,k:=left.(*App);k{b,k:=right.(*App);return k&&sourceAppKnown(a)&&sourceAppKnown(b)}
+ if a,k:=left.(*Var);k{b,k:=right.(*UnitObjT);return k&&sourceVarKnown(a)&&sourceSnapshotUnitKnown(b)}
+ return false
 }
