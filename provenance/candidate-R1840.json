@@ -1,6 +1,7 @@
 {
   "base": "R1839",
   "patch_sha": "b04df46cf7ad80417d132bde93e277657a86b960f8f6fffefa87ba7e97e4ef94",
+  "paths": 2410,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -39,10 +40,12 @@
     "viper/port/deps/sourcearrayseq/source_exists.go": null,
     "viper/port/silicon/scoped_source_and_varargs.go": null
   },
+  "receipt_sha256": "8c7b91c0213774a828b822928988069d03e87de2acbf38e21e4dfb23560e8a0f",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original And.apply(Term*) actual two-element source reference ArraySeq direct createAnd, complete flatMap inner List then filterNot True and actual distinct, fresh independent Seq extractors and indexed lengthCompare/one element apply, else actual False contains via exists iterator. Actual producer/builder/class witness mandatory and same original retained Term key law; positive nonsimplified/nested and wider physical/runtime held. Conditional R1839 exact freeze.",
-  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c",
+  "whole_source_sha256": "bf796e4c85b9e964600ec86576a723f570567751d7d1005410de4cbf134f4105"
 }
