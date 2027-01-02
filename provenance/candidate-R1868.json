@@ -1,0 +1,42 @@
+{
+  "base": "R1867",
+  "patch_sha": "066fb4d1ed9351d0fdbeea060cfb0959245cba2d6cba1f0efb6d2087913c8cb0",
+  "pins": [
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_base_verifier_construct.go": "2e481ab21b9622ae0be55642bf2e59408d3a191cd6ac80b6481338465fdd989a",
+    "viper/port/silicon/verifier_base_verifier.go": "2020ab5ea7df5dcb39a051fddc00d7e67f7181a186033541a95e8c572c4e4ef9",
+    "viper/port/silicon/verifier_verifier.go": "47e1ba20b5f7503ea9cf6f8197da3b418c0ea49b366956e74054c5bf37548f23"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_base_verifier_construct.go": null,
+    "viper/port/silicon/verifier_base_verifier.go": "b22fc4630ac851d031ea52c87c46972dfb1b8b14fd72d21c4644eb08b2f11dbd",
+    "viper/port/silicon/verifier_verifier.go": "55a53bc9d051563a8d5874f780024a23e0e8f5baaec072501775b297368987d8"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BaseVerifier selected constructor, inherited atomic trait plus logger/class/source counters and two mask guards, actual reviewed concrete components in source order and actual retained Decider/SMT/identifier List lifecycle. Actual source providers, MainVerifier caller, reset/other modes/runtime held. Conditional R1865\u201367 exact freezes.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}

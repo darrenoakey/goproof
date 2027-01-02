@@ -37,6 +37,7 @@ type BaseVerifier interface {
 // rt.SelfHolder) is NoOpStatefulComponentBase; DefaultDeciderProviderBase has a SelfHolder of its own and is therefore a
 // named field with delegating methods.
 type BaseVerifierBase struct {
+ sourceBase *sourceBaseVerifierOwner
 	NoOpStatefulComponentBase
 	VerifierBase
 	deciderProvider DefaultDeciderProviderBase
@@ -75,7 +76,7 @@ type BaseVerifierBase struct {
 
 // InitBaseVerifier is the constructor body. InitSelf has to be called before. As in Scala, the body calls the overridable
 // member decider; a subclass overriding that member has to be able to answer it before calling this function.
-func (b *BaseVerifierBase) InitBaseVerifier(config *Config, uniqueId string) {
+func (b *BaseVerifierBase) InitBaseVerifier(config *Config, uniqueId string) { b.requireOrdinarySourceBase();
 	self := b.Self().(BaseVerifier)
 	b.InitVerifier(self)
 	b.deciderProvider.InitDefaultDeciderProvider(self)
@@ -126,77 +127,77 @@ func (*BaseVerifierBase) Is_VerifierComponent()      {}
 func (*BaseVerifierBase) Is_DefaultDeciderProvider() {}
 
 // Decider is the member of DefaultDeciderProvider, with the result type of its root declaration Verifier.decider.
-func (b *BaseVerifierBase) Decider() Decider { return b.deciderProvider.Decider() }
+func (b *BaseVerifierBase) Decider() Decider { b.requireSourceBaseIfMarked(); return b.deciderProvider.Decider() }
 
-func (b *BaseVerifierBase) Config() *Config { return b.config }
+func (b *BaseVerifierBase) Config() *Config { b.requireSourceBaseIfMarked(); return b.config }
 
-func (b *BaseVerifierBase) UniqueId() string { return b.uniqueId }
+func (b *BaseVerifierBase) UniqueId() string { b.requireSourceBaseIfMarked(); return b.uniqueId }
 
-func (b *BaseVerifierBase) Logger() *logging.Logger { return b.logger }
+func (b *BaseVerifierBase) Logger() *logging.Logger { b.requireSourceBaseIfMarked(); return b.logger }
 
-func (b *BaseVerifierBase) SymbExLog() MemberSymbExLogger {
+func (b *BaseVerifierBase) SymbExLog() MemberSymbExLogger { b.requireOrdinarySourceBase();
 	return b.currentSymbExLog.GetOrElse(func() MemberSymbExLogger { return NoopMemberSymbExLog })
 }
 
 // SetSymbExLog is the protected setter symbExLog_=.
-func (b *BaseVerifierBase) SetSymbExLog(logger MemberSymbExLogger) {
+func (b *BaseVerifierBase) SetSymbExLog(logger MemberSymbExLogger) { b.requireOrdinarySourceBase();
 	b.currentSymbExLog = rt.Some(logger)
 }
 
-func (b *BaseVerifierBase) HeapSupporter() HeapSupportRules { return b.heapSupporter }
+func (b *BaseVerifierBase) HeapSupporter() HeapSupportRules { b.requireOrdinarySourceBase(); return b.heapSupporter }
 
-func (b *BaseVerifierBase) Counter(id any) *Counter {
+func (b *BaseVerifierBase) Counter(id any) *Counter { b.requireOrdinarySourceBase();
 	return b.counters.GetOrElseUpdate(id, func() *Counter { return NewCounter(0) })
 }
 
-func (b *BaseVerifierBase) StateFormatter() StateFormatter              { return b.stateFormatter }
-func (b *BaseVerifierBase) SymbolConverter() SymbolConverter            { return b.symbolConverter }
-func (b *BaseVerifierBase) TermConverter() *TermToSMTLib2Converter      { return b.termConverter }
-func (b *BaseVerifierBase) DomainTranslator() *DefaultDomainsTranslator { return b.domainTranslator }
-func (b *BaseVerifierBase) IdentifierFactory() IdentifierFactory        { return b.identifierFactory }
-func (b *BaseVerifierBase) ChunkFactory() ChunkFactory                  { return b.chunkFactory }
-func (b *BaseVerifierBase) TriggerGenerator() *TriggerGenerator         { return b.triggerGenerator }
-func (b *BaseVerifierBase) AxiomRewriter() *AxiomRewriter               { return b.axiomRewriter }
-func (b *BaseVerifierBase) QuantifierSupporter() QuantifierSupporter    { return b.quantifierSupporter }
-func (b *BaseVerifierBase) SnapshotSupporter() SnapshotSupporter        { return b.snapshotSupporter }
+func (b *BaseVerifierBase) StateFormatter() StateFormatter              { b.requireSourceBaseIfMarked(); return b.stateFormatter }
+func (b *BaseVerifierBase) SymbolConverter() SymbolConverter            { b.requireSourceBaseIfMarked(); return b.symbolConverter }
+func (b *BaseVerifierBase) TermConverter() *TermToSMTLib2Converter      { b.requireSourceBaseIfMarked(); return b.termConverter }
+func (b *BaseVerifierBase) DomainTranslator() *DefaultDomainsTranslator { b.requireSourceBaseIfMarked(); return b.domainTranslator }
+func (b *BaseVerifierBase) IdentifierFactory() IdentifierFactory        { b.requireSourceBaseIfMarked(); return b.identifierFactory }
+func (b *BaseVerifierBase) ChunkFactory() ChunkFactory                  { b.requireSourceBaseIfMarked(); return b.chunkFactory }
+func (b *BaseVerifierBase) TriggerGenerator() *TriggerGenerator         { b.requireSourceBaseIfMarked(); return b.triggerGenerator }
+func (b *BaseVerifierBase) AxiomRewriter() *AxiomRewriter               { b.requireSourceBaseIfMarked(); return b.axiomRewriter }
+func (b *BaseVerifierBase) QuantifierSupporter() QuantifierSupporter    { b.requireSourceBaseIfMarked(); return b.quantifierSupporter }
+func (b *BaseVerifierBase) SnapshotSupporter() SnapshotSupporter        { b.requireSourceBaseIfMarked(); return b.snapshotSupporter }
 
-func (b *BaseVerifierBase) defaultStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) defaultStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.defaultStateConsolidator_.Get(func() StateConsolidationRules { return NewDefaultStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) minimalStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) minimalStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.minimalStateConsolidator_.Get(func() StateConsolidationRules { return NewMinimalStateConsolidator() })
 }
 
-func (b *BaseVerifierBase) retryingStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) retryingStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.retryingStateConsolidator_.Get(func() StateConsolidationRules { return NewRetryingStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) retryingFailOnlyStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) retryingFailOnlyStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.retryingFailOnlyStateConsolidator_.Get(func() StateConsolidationRules { return NewRetryingFailOnlyStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) lastRetryStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) lastRetryStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.lastRetryStateConsolidator_.Get(func() StateConsolidationRules { return NewLastRetryStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) lastRetryFailOnlyStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) lastRetryFailOnlyStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.lastRetryFailOnlyStateConsolidator_.Get(func() StateConsolidationRules { return NewLastRetryFailOnlyStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) minimalRetryingStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) minimalRetryingStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.minimalRetryingStateConsolidator_.Get(func() StateConsolidationRules { return NewMinimalRetryingStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) moreComplexExhaleStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) moreComplexExhaleStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.moreComplexExhaleStateConsolidator_.Get(func() StateConsolidationRules { return NewMoreComplexExhaleStateConsolidator(b.config) })
 }
 
-func (b *BaseVerifierBase) maskHeapStateConsolidator() StateConsolidationRules {
+func (b *BaseVerifierBase) maskHeapStateConsolidator() StateConsolidationRules { b.requireOrdinarySourceBase();
 	return b.maskHeapStateConsolidator_.Get(func() StateConsolidationRules { return NewMaskHeapStateConsolidator() })
 }
 
-func (b *BaseVerifierBase) StateConsolidator(s *State) StateConsolidationRules {
+func (b *BaseVerifierBase) StateConsolidator(s *State) StateConsolidationRules { b.requireOrdinarySourceBase();
 	var mode *rt.EnumValue
 	if member, ok := s.CurrentMember().Unpack(); ok {
 		mode = AnnotationSupporter.GetStateConsolidationMode(member, b.Self().(BaseVerifier).Reporter()).
@@ -231,13 +232,14 @@ func (b *BaseVerifierBase) StateConsolidator(s *State) StateConsolidationRules {
 /* Lifetime */
 
 func (b *BaseVerifierBase) Start() {
+ if b.sourceBase!=nil{if !sourceBaseVerifierLifecycle(b,"Start"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected BaseVerifier lifecycle held"})};return}
 	b.NoOpStatefulComponentBase.Start()
 	for _, c := range b.statefulSubcomponents {
 		c.Start()
 	}
 }
 
-func (b *BaseVerifierBase) Reset() {
+func (b *BaseVerifierBase) Reset() { b.requireOrdinarySourceBase();
 	b.NoOpStatefulComponentBase.Reset()
 	for _, c := range b.statefulSubcomponents {
 		c.Reset()
@@ -247,6 +249,7 @@ func (b *BaseVerifierBase) Reset() {
 }
 
 func (b *BaseVerifierBase) Stop() {
+ if b.sourceBase!=nil{if !sourceBaseVerifierLifecycle(b,"Stop"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected BaseVerifier lifecycle held"})};return}
 	b.NoOpStatefulComponentBase.Stop()
 	for _, c := range b.statefulSubcomponents {
 		c.Stop()

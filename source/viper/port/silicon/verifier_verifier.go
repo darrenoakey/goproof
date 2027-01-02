@@ -82,62 +82,63 @@ type Verifier interface {
 // VerifierBase holds the state and the concrete members of the trait Verifier. It is mixed into classes whose main
 // chain already holds rt.SelfHolder, hence it keeps its own reference to the verifier.
 type VerifierBase struct {
+ sourceVerifier *sourceBaseVerifierOwner
 	thisVerifier        Verifier
 	errorsReportedSoFar *AtomicInteger
 	heapRecorder_       rt.Lazy[*DebugHeapRecorder]
 }
 
 // InitVerifier initialises the trait base.
-func (b *VerifierBase) InitVerifier(self Verifier) {
+func (b *VerifierBase) InitVerifier(self Verifier) { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	b.thisVerifier = self
 	b.errorsReportedSoFar = NewAtomicInteger(0)
 }
 
 func (*VerifierBase) Is_Verifier() {}
 
-func (b *VerifierBase) ErrorsReportedSoFar() *AtomicInteger { return b.errorsReportedSoFar }
+func (b *VerifierBase) ErrorsReportedSoFar() *AtomicInteger { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})}; return b.errorsReportedSoFar }
 
-func (b *VerifierBase) heapRecorder() *DebugHeapRecorder {
+func (b *VerifierBase) heapRecorder() *DebugHeapRecorder { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder_.Get(func() *DebugHeapRecorder { return NewDebugHeapRecorder() })
 }
 
-func (b *VerifierBase) GetDebugOldLabel(s *State, pos silver.Position, h rt.Option[Heap]) string {
+func (b *VerifierBase) GetDebugOldLabel(s *State, pos silver.Position, h rt.Option[Heap]) string { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().GetDebugOldLabel(s, b.thisVerifier, pos, h)
 }
 
-func (b *VerifierBase) GetDebugHeapLabel(s *State, h rt.Option[Heap]) rt.Option[string] {
+func (b *VerifierBase) GetDebugHeapLabel(s *State, h rt.Option[Heap]) rt.Option[string] { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().GetDebugHeapLabel(s, b.thisVerifier, h)
 }
 
-func (b *VerifierBase) RecordHeap(s *State, parentLabel string, cause HeapCause, oldPCS PathConditionStack) *State {
+func (b *VerifierBase) RecordHeap(s *State, parentLabel string, cause HeapCause, oldPCS PathConditionStack) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().RecordHeap(s, b.thisVerifier, rt.None[string](), parentLabel, cause, oldPCS, b.thisVerifier.Decider().Pcs().Duplicate())
 }
 
-func (b *VerifierBase) RecordHeap2(s *State, currentLabel string, parentLabel string, cause HeapCause, oldPCS PathConditionStack) *State {
+func (b *VerifierBase) RecordHeap2(s *State, currentLabel string, parentLabel string, cause HeapCause, oldPCS PathConditionStack) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().RecordHeap(s, b.thisVerifier, rt.Some(currentLabel), parentLabel, cause, oldPCS, b.thisVerifier.Decider().Pcs().Duplicate())
 }
 
-func (b *VerifierBase) StartKeyHeap(s *State, parentLabel string, cause HeapCause) *State {
+func (b *VerifierBase) StartKeyHeap(s *State, parentLabel string, cause HeapCause) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().StartKeyHeap(s, parentLabel, cause, b.thisVerifier.Decider().Pcs().Duplicate())
 }
 
-func (b *VerifierBase) RecordIntermediateHeap(s *State) *State {
+func (b *VerifierBase) RecordIntermediateHeap(s *State) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().RecordIntermediateHeap(s, b.thisVerifier, b.thisVerifier.Decider().Pcs().Duplicate(), rt.None[HeapCause]())
 }
 
-func (b *VerifierBase) RecordIntermediateHeap2(s *State, cause HeapCause) *State {
+func (b *VerifierBase) RecordIntermediateHeap2(s *State, cause HeapCause) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().RecordIntermediateHeap(s, b.thisVerifier, b.thisVerifier.Decider().Pcs().Duplicate(), rt.Some(cause))
 }
 
-func (b *VerifierBase) FinishKeyHeap(s *State) *State {
+func (b *VerifierBase) FinishKeyHeap(s *State) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().FinishKeyHeap(s, b.thisVerifier, b.thisVerifier.Decider().Pcs().Duplicate())
 }
 
-func (b *VerifierBase) MergeHeapRecord(s *State, kv rt.Tuple2[string, *HeapRecord]) *State {
+func (b *VerifierBase) MergeHeapRecord(s *State, kv rt.Tuple2[string, *HeapRecord]) *State { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return b.heapRecorder().MergeHeapRecord(s, kv.F1, kv.F2)
 }
 
-func (b *VerifierBase) ReportFurtherErrors() bool {
+func (b *VerifierBase) ReportFurtherErrors() bool { if b.sourceVerifier!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Verifier trait native entry held"})};
 	return VerifierObj.Config().NumberOfErrorsToReport().Apply() > b.thisVerifier.ErrorsReportedSoFar().Get() ||
 		VerifierObj.Config().NumberOfErrorsToReport().Apply() == 0
 }
