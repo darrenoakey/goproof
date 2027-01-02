@@ -60,7 +60,7 @@ type Program struct {
 	predicatesByName                        rt.Lazy[rt.Map[string, *Predicate]]
 	methodsByName                           rt.Lazy[rt.Map[string, *Method]]
 	scopedDecls                             []Declaration
-	magicWandStructures                     rt.Lazy[[]*MagicWand]
+	magicWandStructures                     rt.Lazy[any]
 	check                                   rt.Lazy[[]*ConsistencyError]
 	checkMethodCallsAreValid                rt.Lazy[[]*ConsistencyError]
 	checkAbstractPredicatesUsage            rt.Lazy[[]*ConsistencyError]
@@ -189,14 +189,15 @@ func (x *Program) ScopedDecls() []Declaration {
 
 // MagicWandStructures: lazy val magicWandStructures = this.deepCollect({ case wand: MagicWand => wand.structure(this) }).distinct
 func (x *Program) MagicWandStructures() []*MagicWand {
-	return x.magicWandStructures.Get(func() []*MagicWand {
+    if ScopedSourceProgramMarked(x){panic(SourceAnnotationInfoUnavailable{Stage:"source Program magicWandStructures actual source getter required"})}
+	return x.magicWandStructures.Get(func() any {
 		return rt.Distinct(Node_DeepCollect(x, func(n Node) (*MagicWand, bool) {
 			if wand, ok := n.(*MagicWand); ok {
 				return wand.Structure(x, false), true
 			}
 			return nil, false
 		}))
-	})
+	}).([]*MagicWand)
 }
 
 // Check: override lazy val check.
