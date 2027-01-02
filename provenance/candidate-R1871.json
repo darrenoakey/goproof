@@ -1,0 +1,42 @@
+{
+  "base": "R1870",
+  "patch_sha": "a01c7312dd8f0f8b6443e877ab4fec7f6774f17c58c5ad1178749310d8f60458",
+  "pins": [
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_preamble_orders.go": "4f00feca5315a469a28654069a54046407896ce37c849e52098c17ebf2b12df2",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "1e96a75bcf79e5c4792dbe23ec2a2e538d452d0060e9eeb9291a40496d9d6e46",
+    "viper/port/silicon/verifier_default_main_verifier.go": "88e648565c2a320036026ee219156a8b345853d4773d897d6973b061f83702fc"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_preamble_orders.go": "699e9e6e77c270e58c1fec99c9876017b29149221e1c13e4af83a94588c7204d",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": null,
+    "viper/port/silicon/verifier_default_main_verifier.go": "91e75c2f1d5e7f1083fb2c00e9515dc70b3c3f87bbab0233a15437d7f304df86"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected MainVerifier new class token and constructor using real reviewed source BaseVerifier, retained contributor families in original order, exact virtual getters and independently selected Functions/Predicate modules before each actual five eager Seq preamble orders. Original pool/stateful lazy untouched and native entry held; actual effects/lifecycle/verify/physical/runtime held. Conditional R1868\u201370 exact freezes.",
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+}

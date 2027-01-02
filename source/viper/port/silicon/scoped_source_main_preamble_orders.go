@@ -9,20 +9,22 @@ type sourceMainPreambleOrderWitness struct{
  self *sourceMainPreambleOrderWitness;verifier DefaultMainVerifier
  component func(DefaultMainVerifier,string)(any,bool) // actual concrete original contributor receiver
  knownComponent func(any)bool
+ seqModule func()bool
+ varargs func([]any)bool
 }
-func(w *sourceMainPreambleOrderWitness)known(v DefaultMainVerifier)bool{return w!=nil&&w.self==w&&v!=nil&&w.verifier==v&&w.component!=nil&&w.knownComponent!=nil}
+func(w *sourceMainPreambleOrderWitness)known(v DefaultMainVerifier)bool{return w!=nil&&w.self==w&&v!=nil&&w.verifier==v&&w.component!=nil&&w.knownComponent!=nil&&w.seqModule!=nil&&w.varargs!=nil}
 type sourceMainPreambleOrders struct{
  self *sourceMainPreambleOrders;verifier DefaultMainVerifier;witness *sourceMainPreambleOrderWitness
  analysis,sorts,wrappers,symbols,axioms sourcewriterlist.List[any]
  retained [5]sourcewriterlist.List[any]
 }
 func sourceMainPreambleOrder(v DefaultMainVerifier,w *sourceMainPreambleOrderWitness,symbols bool)(sourcewriterlist.List[any],bool){
- if !w.known(v){return sourcewriterlist.List[any]{},false}
+ if !w.known(v)||!w.seqModule(){return sourcewriterlist.List[any]{},false}
  // Original all arguments evaluated before the actual Seq/List factory.
  names:=[]string{"sequencesContributor","setsContributor","multisetsContributor","mapsContributor","domainsContributor","fieldValueFunctionsContributor","heapFunctionsContributor","predicateAndWandSnapFunctionsContributor","magicWandSnapFunctionsContributor","functionsSupporter","predicateSupporter"}
  if symbols{names[0]="setsContributor";names[1]="multisetsContributor";names[2]="sequencesContributor"}
  values:=make([]any,len(names));for i,name:=range names{component,k:=w.component(v,name);if !k||component==nil||!w.knownComponent(component){return sourcewriterlist.List[any]{},false};values[i]=component}
- return sourcewriterlist.Literal(values...),true
+ if !w.varargs(values){return sourcewriterlist.List[any]{},false};return sourcewriterlist.Literal(values...),true
 }
 func sourceMainNewPreambleOrders(v DefaultMainVerifier,w *sourceMainPreambleOrderWitness)(*sourceMainPreambleOrders,bool){
  if !w.known(v){return nil,false}
