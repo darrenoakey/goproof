@@ -1,6 +1,7 @@
 {
   "base": "R1844",
   "patch_sha": "8a30a3501c8a69b9d3afd01b81d3ecab0b0c810f79bc0f2e01338218a04dd764",
+  "paths": 2416,
   "pins": [
     {
       "sha256": "eb9fb69ac8d82f666e52c8b3fbbfe877534defd7c01010630b1726642c01fefc",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_smt_term_render.go": null,
     "viper/port/silver/scoped_source_pretty_term_export.go": null
   },
+  "receipt_sha256": "0d4bfe08fcff8de365823cd1aebd661468487633d8fe2fcd99430b306a5f1e4b",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original actual selected TermToSMTLib2Converter.convert term and render Var/App/BuiltinEquals/CustomEquals/True/False using retained source Pretty primitives and actual argument list/map, sanitize preceding callbacks, original group/nest/line/width. Selected Bool requires preceding stable module occurrence witness. Ordinary Convert/Render3 reject marked terms, actual solver transport/config/other terms/backend runtime held.",
-  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c",
+  "whole_source_sha256": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
 }
