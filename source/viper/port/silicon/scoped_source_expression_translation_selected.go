@@ -4,11 +4,11 @@ package silicon
 import "gobra-direct/viper/silver"
 type sourceSelectedExpressionTranslatorEffects struct{
     self *sourceSelectedExpressionTranslatorEffects
-    leaf *sourceExpressionTranslationLeafEffects;domain *sourceExpressionDomainAppEffects;equals *sourceEqualsEffects
+    leaf *sourceExpressionTranslationLeafEffects;domain *sourceExpressionDomainAppEffects;equals *sourceEqualsEffects;quantification *sourceExpressionQuantificationEffects
 }
 func(w *sourceSelectedExpressionTranslatorEffects)known()bool{
     return w!=nil&&w.self==w&&w.leaf.known()&&w.domain.known()&&w.equals.known()&&
-        w.leaf.ids==w.domain.ids&&w.leaf.bools==w.equals.bools&&w.domain.functions==w.equals.keys.factories
+        w.leaf.ids==w.domain.ids&&w.leaf.bools==w.equals.bools&&w.domain.functions==w.equals.keys.factories&&(w.quantification==nil||w.quantification.known(w))
 }
 func sourceSelectedExpressionTranslateFactory(owner *DefaultDomainsTranslator,toSort func(silver.Type)(Sort,bool),w *sourceSelectedExpressionTranslatorEffects)(func(silver.Exp)(Term,bool),bool){
     if !sourceDomainsTranslatorKnown(owner)||!w.known()||owner.sourceDomainsTranslator.effects.selected!=w||toSort==nil{return nil,false}
@@ -20,6 +20,7 @@ func sourceSelectedExpressionTranslate(owner *DefaultDomainsTranslator,toSort fu
     // original exp match. No native fallback for unqualified cases.
     f:=func(child silver.Exp)(Term,bool){return sourceSelectedExpressionTranslate(owner,toSort,child,w)}
     switch x:=e.(type){
+    case *silver.Forall:if w.quantification==nil{return nil,false};return sourceTranslateSelectedForall(owner,x,toSort,f,w)
     case *silver.TrueLit,*silver.FalseLit,*silver.LocalVar,*silver.Result:return sourceTranslateSelectedLeaf(e,toSort,w.leaf)
     case *silver.EqCmp:
         left,right,k:=silver.ScopedSourceSiliconEqCmpFields(x);if !k{return nil,false}
