@@ -2,7 +2,7 @@
 // Executor.scala120–132,224–258,374–394 actual selected empty
 // StatementBlock and no edges, false block messages.
 package silicon
-import("gobra-direct/viper/silver";"gobra-direct/viper/rt";"gobra-direct/viper/deps/sourceoption")
+import("gobra-direct/viper/silver";"gobra-direct/viper/rt";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/sourcewriterlist")
 type sourceExecutorEmptyGraphWitness struct{
  self *sourceExecutorEmptyGraphWitness
  module *sourceExecutorModuleWitness
@@ -44,8 +44,8 @@ func sourceExecutorEmptyGraph(x *ExecutorT,s *State,graph *silver.SilverCfg,v *W
   jp:=sourceoption.None[silver.SilverBlock]()
   if mode>=allID{if !edges.IsEmpty(){return nil,false};head:=sourceoption.None[silver.SilverEdge]();if !head.IsEmpty(){return nil,false}}
   // Original tuple then Seq() pattern retained actual module/extractor.
-  pair:=&struct{edgesEmpty bool;jp sourceoption.Option[silver.SilverBlock]}{edges.IsEmpty(),jp}
-  if !w.seqExtractor()||!pair.edgesEmpty||!pair.jp.IsEmpty(){return nil,false}
+  pair:=&struct{edges sourcewriterlist.List[silver.SilverEdge];jp sourceoption.Option[silver.SilverBlock]}{edges,jp}
+  if !w.seqExtractor()||!pair.edges.IsEmpty()||!pair.jp.IsEmpty(){return nil,false}
   return q(sLocal,v)
  }();if !k{return nil,false}
  // Original independent generateBlockMessages again, false short-circuit.
