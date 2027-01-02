@@ -2,7 +2,7 @@
 // Original HeapDepFun, DomainFun and SMTFun primary and GenericFunction tuple.
 package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/rt")
-type sourceOtherFunOwner struct{self Function;base *CondFlyweight;members *sourceFunArgs;stringKnown bool}
+type sourceOtherFunOwner struct{self Function;base *CondFlyweight;members *sourceFunArgs;stringKnown bool;hashKnown bool;hashAuthority *sourceDomainFunKeyWitness}
 func sourceOtherFunKnown(f Function)bool{
  var o *sourceOtherFunOwner;var base *CondFlyweight;var id Identifier;var result Sort;var native []Sort
  switch x:=f.(type){
