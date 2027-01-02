@@ -138,6 +138,8 @@ func (b *BufferingPrintWriterBasedMultiRunRecorderBase) Stop() {
 
 // MultiRunRecordersT is the object that keeps track of all named recorders.
 type MultiRunRecordersT struct {
+ sourceRecorders *sourceMultiRunRecordersOwner
+ sourceNativeAccess bool
 	recorders *rt.MutMap[string, MultiRunRecorder]
 	sinks     *rt.Buffer[*silver.JPrintWriter]
 	// The source is set by the Silicon verifier (in method [[viper.silicon.Silicon.verify]]) after parsing and type
@@ -156,16 +158,17 @@ func newMultiRunRecorders() *MultiRunRecordersT {
 	}
 }
 
-func (m *MultiRunRecordersT) Source() rt.Option[string]     { return m.source }
-func (m *MultiRunRecordersT) SetSource(s rt.Option[string]) { m.source = s }
-func (m *MultiRunRecordersT) config() *Config               { return VerifierObj.Config() }
+func (m *MultiRunRecordersT) Source() rt.Option[string]     { m.requireOrdinarySourceMultiRunRecorders(); return m.source }
+func (m *MultiRunRecordersT) SetSource(s rt.Option[string]) { m.requireOrdinarySourceMultiRunRecorders(); m.source = s }
+func (m *MultiRunRecordersT) config() *Config               { m.requireOrdinarySourceMultiRunRecorders(); return VerifierObj.Config() }
 
 func (m *MultiRunRecordersT) Start() {
+ if m.sourceRecorders!=nil{if !sourceMultiRunRecordersLifecycle(m,"Start"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MultiRunRecorders lifecycle held"})};return};m.requireOrdinarySourceMultiRunRecorders()
 	rt.Assert(m.recorders.IsEmpty(), nil)
 	rt.Assert(m.sinks.IsEmpty(), nil)
 }
 
-func (m *MultiRunRecordersT) sink(name string) *silver.JPrintWriter {
+func (m *MultiRunRecordersT) sink(name string) *silver.JPrintWriter { m.requireOrdinarySourceMultiRunRecorders();
 	writer := silver.Common.PrintWriter(
 		rt.NewPath(m.config().TempDirectory().Apply(), name+".log"), false, false)
 
@@ -177,7 +180,7 @@ func (m *MultiRunRecordersT) sink(name string) *silver.JPrintWriter {
 // Get returns the recorder named name, creating it with newRecorder (the Go counterpart of the reflective
 // construction of R with the (PrintWriter, () => Option[String]) constructor) on first use.
 // The caller casts the result to the concrete recorder type with rt.As.
-func (m *MultiRunRecordersT) Get(name string, newRecorder func(sink *silver.JPrintWriter, sourceProvider func() rt.Option[string]) MultiRunRecorder) MultiRunRecorder {
+func (m *MultiRunRecordersT) Get(name string, newRecorder func(sink *silver.JPrintWriter, sourceProvider func() rt.Option[string]) MultiRunRecorder) MultiRunRecorder { m.requireOrdinarySourceMultiRunRecorders();
 	recorder := m.recorders.GetOrElseUpdate(name, func() MultiRunRecorder {
 		return newRecorder(m.sink(name), func() rt.Option[string] { return m.Source() })
 	})
@@ -186,6 +189,7 @@ func (m *MultiRunRecordersT) Get(name string, newRecorder func(sink *silver.JPri
 }
 
 func (m *MultiRunRecordersT) Reset() {
+ if m.sourceRecorders!=nil{if !sourceMultiRunRecordersLifecycle(m,"Reset"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MultiRunRecorders lifecycle held"})};return};m.requireOrdinarySourceMultiRunRecorders()
 	for _, r := range m.recorders.Values() {
 		r.Reset()
 	}
@@ -195,6 +199,7 @@ func (m *MultiRunRecordersT) Reset() {
 }
 
 func (m *MultiRunRecordersT) Stop() {
+ if m.sourceRecorders!=nil{if !sourceMultiRunRecordersLifecycle(m,"Stop"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MultiRunRecorders lifecycle held"})};return};m.requireOrdinarySourceMultiRunRecorders()
 	for _, r := range m.recorders.Values() {
 		r.Stop()
 	}
