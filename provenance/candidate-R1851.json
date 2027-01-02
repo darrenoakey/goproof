@@ -1,0 +1,40 @@
+{
+  "base": "R1850",
+  "patch_sha": "74750b9323bcd0b55cc211077f3af92e47729ae02821476e41a2607352ac3c9c",
+  "pins": [
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_smt_distinct_render.go": "fe67a9b3eaeaf799cd5b002cf57713381391eb6e8a8e9789fc7b0348441ccda2",
+    "viper/port/silicon/scoped_source_smt_term_render.go": "d1c640361fde70dbe5620e7c3aac88f7d6ba156bc03df37580fb747077853773"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_smt_distinct_render.go": null,
+    "viper/port/silicon/scoped_source_smt_term_render.go": "c0d0530532461befd53e5d1c5e2abbcc21af75769ed70c8466eec12d9c1309e3"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Distinct SMT rendering actual extractor then text before full Set.toSeq source List iteration, independent id map then actual Seq conversion/ssep/space/parens. Selected actual Distinct retained term owner, conditional R1849 exact freeze. No backend invocation/runtime.",
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+}
