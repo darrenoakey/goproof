@@ -2868,6 +2868,7 @@ type And struct {
 // arbitrary terms into a single root for trigger search (e.g. `And(invertibles)` in
 // QuantifiedChunkSupport.getFreshInverseFunctions). Such terms should never be sent to the prover.
 func NewAnd(ts []Term) *And {
+    for _,t:=range ts{sourceTermNativeGuard(t)}
 	rt.Assert(len(ts) > 0, func() string { return "Expected at least one term, but found none" })
 	x := &And{ts: ts}
 	x.initCF(x, ts)
@@ -2889,10 +2890,11 @@ func (x *And) String() string {
 
 // AndObjT: object And extends GeneralCondFlyweightFactory[Iterable[Term], Seq[Term], Term, And]
 type AndObjT struct {
+    sourceModule *sourceSelectedFactoryOwner
 	condFlyweightFactoryBase[[]Term, *And]
 }
 
-var AndObj = &AndObjT{newCondFlyweightFactoryBase[[]Term, *And]()}
+var AndObj = &AndObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[[]Term,*And]()}
 
 // Apply: def apply(ts: Term*): Term = createAnd(ts)
 func (o *AndObjT) Apply(ts ...Term) Term { return o.CreateAnd(ts) }
@@ -2902,6 +2904,7 @@ func (o *AndObjT) Apply2(ts []Term) Term { return o.CreateAnd(ts) }
 
 // CreateAnd: @inline def createAnd(ts: Seq[Term]): Term
 func (o *AndObjT) CreateAnd(ts []Term) Term {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);for _,t:=range ts{sourceTermNativeGuard(t)}
 	flattened := []Term{}
 	for _, t := range ts {
 		if and, ok := t.(*And); ok {
@@ -2924,10 +2927,11 @@ func (o *AndObjT) CreateAnd(ts []Term) Term {
 }
 
 // ActualCreate: override def actualCreate(args: Seq[Term]): And
-func (*AndObjT) ActualCreate(args []Term) *And { return NewAnd(args) }
+func (o *AndObjT) ActualCreate(args []Term) *And {sourceSelectedFactoryNativeGuard(o.sourceModule);for _,t:=range args{sourceTermNativeGuard(t)};return NewAnd(args)}
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *AndObjT) CreateIfNonExistent(args []Term) *And {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);for _,t:=range args{sourceTermNativeGuard(t)}
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 
