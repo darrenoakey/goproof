@@ -432,6 +432,7 @@ type ConditionalFlyweight interface {
 // CondFlyweight holds the state of a ConditionalFlyweight[T, V] implementation.
 // self is the concrete object (set by initCF); equalityDefiningMembers is the Scala val of the same name.
 type CondFlyweight struct {
+    sourceTermHashAuthority *sourceTermKeyEffects
 	self                    any
 	equalityDefiningMembers any
 	hashCode                rt.Lazy[int32]
