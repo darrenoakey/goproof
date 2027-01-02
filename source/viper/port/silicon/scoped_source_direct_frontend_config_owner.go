@@ -32,6 +32,8 @@ type sourceDirectSiliconConfigOwner struct {
     dependencyAnalysisOptions rt.Lazy[*DependencyAnalysisOptions]
     analyzeInfeasiblePaths rt.Lazy[bool]
     analyzeInfeasiblePathsKnown bool
+    proverTimeout rt.Lazy[int32]
+    proverTimeoutKnown bool
 }
 
 // In the qualified source-owner scope, the supplied module/Locale/Runtime
