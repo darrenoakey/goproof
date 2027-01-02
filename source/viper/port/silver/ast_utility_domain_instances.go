@@ -500,6 +500,8 @@ func NewCollectionClass() *CollectionClass { return &CollectionClass{} }
 
 type CollectionClassObjT struct {
 	rt.Enumeration
+    sourceClass *sourceCollectionClassOwner
+    sourceClassNativeAccessed bool
 	seq, set, multiset *rt.EnumValue
 }
 
@@ -507,17 +509,18 @@ var CollectionClassObj = newCollectionClassObjT()
 
 func newCollectionClassObjT() *CollectionClassObjT {
 	x := &CollectionClassObjT{}
-	x.seq = x.NewValue("Seq")
-	x.set = x.NewValue("Set")
-	x.multiset = x.NewValue("Multiset")
+	x.seq = x.Enumeration.NewValue("Seq")
+	x.set = x.Enumeration.NewValue("Set")
+	x.multiset = x.Enumeration.NewValue("Multiset")
 	return x
 }
 
-func (x *CollectionClassObjT) Seq() *rt.EnumValue      { return x.seq }
-func (x *CollectionClassObjT) Set() *rt.EnumValue      { return x.set }
-func (x *CollectionClassObjT) Multiset() *rt.EnumValue { return x.multiset }
+func (x *CollectionClassObjT) Seq() *rt.EnumValue { x.requireOrdinaryCollectionClass();return x.seq }
+func (x *CollectionClassObjT) Set() *rt.EnumValue { x.requireOrdinaryCollectionClass();return x.set }
+func (x *CollectionClassObjT) Multiset() *rt.EnumValue { x.requireOrdinaryCollectionClass();return x.multiset }
 
 func (x *CollectionClassObjT) MakeCT(cc *rt.EnumValue, et Type) CollectionType {
+    x.requireOrdinaryCollectionClass()
 	switch cc {
 	case x.set:
 		return NewSetType(et)
@@ -530,6 +533,7 @@ func (x *CollectionClassObjT) MakeCT(cc *rt.EnumValue, et Type) CollectionType {
 }
 
 func (x *CollectionClassObjT) GetCC(ct CollectionType) *rt.EnumValue {
+    x.requireOrdinaryCollectionClass()
 	switch ct.(type) {
 	case *SetType:
 		return x.set
@@ -542,6 +546,7 @@ func (x *CollectionClassObjT) GetCC(ct CollectionType) *rt.EnumValue {
 }
 
 func (x *CollectionClassObjT) CcName(cc *rt.EnumValue) string {
+    x.requireOrdinaryCollectionClass()
 	switch cc {
 	case x.set:
 		return "Set"
