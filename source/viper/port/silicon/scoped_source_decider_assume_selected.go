@@ -40,16 +40,28 @@ func sourceDeciderAssumeKnownTrue(d *DefaultDeciderT,t Term,w *sourceDeciderAssu
  // Original selected concrete term cannot match Quantification/And.
  return a.elements.underlying.Contains(t)
 }
+// Technical qualification of the identical original Decider owner
+// across the two concrete BaseVerifier classes; no new source getter.
+func sourceDeciderAssumeBase(d *DefaultDeciderT)(*sourceBaseVerifierOwner,bool){
+ if !sourceDefaultDeciderKnown(d){return nil,false}
+ switch v:=d.sourceDecider.witness.provider.self_.(type){
+ case *WorkerVerifierImpl:
+  if !sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||v.sourceBase.decider!=d{return nil,false};return v.sourceBase,true
+ case *DefaultMainVerifierImpl:
+  if !sourceMainVerifierKnown(&v.DefaultMainVerifierBase)||v.sourceBase.decider!=d{return nil,false};return v.sourceBase,true
+ }
+ return nil,false
+}
 func sourceDeciderAssumeLog(d *DefaultDeciderT,w *sourceDeciderAssumeWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(d);if !k||l==nil{return nil,false}
- v,k:=d.sourceDecider.witness.provider.self_.(*WorkerVerifierImpl);if !k||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false}
- return l,l==v.sourceBase.symbEx.Get()
+ b,k:=sourceDeciderAssumeBase(d);if !k||!b.symbEx.Known()||b.symbEx.IsEmpty(){return nil,false}
+ return l,l==b.symbEx.Get()
 }
 func sourceDeciderAssumeWithoutSmoke(d *DefaultDeciderT,terms *sourceBuiltinOrderedSet[Term],infos *NoopAnalysisInfosT,w *sourceDeciderAssumeWitness)bool{
  if !w.known(d)||!terms.known()||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return false}
  // Original assumeWithoutSmokeChecks explicit false isDefinition and
  // fresh nodeIds/proverAssume closures; selected actual path false.
- v,k:=d.sourceDecider.witness.provider.self_.(*WorkerVerifierImpl);if !k||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||w.path.configOwner!=v.sourceBase.config{return false}
+ b,k:=sourceDeciderAssumeBase(d);if !k||w.path.configOwner!=b.config{return false}
  p,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return false}
  skip,k:=sourcePathStackMarkedInfeasible(p);if !k||skip||!w.recordClass(){return false}
  rec,k:=sourceNewDeciderAssumeRecord(terms);if !k{return false}

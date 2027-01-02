@@ -24,9 +24,9 @@ func(w *sourceExecutorAssertWitness)known(x *ExecutorT,v *WorkerVerifierImpl)boo
 func sourceExecutorAssert(x *ExecutorT,s *State,stmt *silver.Assert,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorAssertWitness)(VerificationResult,bool){
  if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||stmt==nil||stmt.Self()!=stmt||!w.statementKnown(stmt)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Original prior case Assert(FalseLit) probe, selected nonmatch.
- if !w.extractor(stmt,1){return nil,false};if _,k:=stmt.Exp().(*silver.FalseLit);k{
+ if !w.extractor(stmt,1){return nil,false};if a,k:=stmt.Exp().(*silver.FalseLit);k{
   if s.sourceInitialState.isInPackage{return nil,false}
-  return sourceExecutorAssertFalse(x,s,v,infos,q,w,w.falseSmoke)
+  return sourceExecutorAssertFalse(x,s,stmt,a,v,infos,q,w,w.falseSmoke)
  }
  // Original prior guarded Assert extractor and actual Config getter.
  if !w.extractor(stmt,2){return nil,false};guardedExp:=stmt.Exp()

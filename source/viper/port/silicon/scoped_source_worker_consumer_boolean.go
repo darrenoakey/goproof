@@ -32,6 +32,9 @@ func sourceWorkerConsumeHeapCopy(s *State,h *ListBackedHeap,w *sourceMethodNeste
  return sourceMethodNestedCopy(s,old,h,102,w)
 }
 func sourceWorkerConsumeBooleanTlc(x *ConsumerT,s *State,h *ListBackedHeap,a silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
+ return sourceWorkerConsumeBooleanTlcSnap(x,s,h,a,false,pve,v,infos,q,w)
+}
+func sourceWorkerConsumeBooleanTlcSnap(x *ConsumerT,s *State,h *ListBackedHeap,a silver.Exp,returnSnap bool,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
  if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceStateHeapKnown(h)||!sourceMethodBooleanContractKnown(a)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness)||q==nil{return nil,false}
  // Original wrappedConsumeTlc fresh copy h, actual executionFlow
  // receiver before tryOrFail2 then h0 and fresh s0.copy(h=s.h).
@@ -64,7 +67,7 @@ func sourceWorkerConsumeBooleanTlc(x *ConsumerT,s *State,h *ListBackedHeap,a sil
   if !s1.sourceInitialState.reserveHeaps.IsEmpty(){return nil,false}
   // Original regular-expression fallback, actual evalAndAssert then
   // Q(s2,h0,snap2,v2) and wrapped closeScope/try continuation.
-  return sourceConsumerEvalAndAssert(x,s1,a,pve,v1,analysis,func(s2 *State,snap sourceoption.Option[Term],v2 *WorkerVerifierImpl)(VerificationResult,bool){
+  return sourceConsumerEvalAndAssertSnap(x,s1,a,returnSnap,pve,v1,analysis,func(s2 *State,snap sourceoption.Option[Term],v2 *WorkerVerifierImpl)(VerificationResult,bool){
    l,k:=sourceWorkerConsumeLog(v2,w);if !k||!w.close(l,id){return nil,false}
    return qs(s2,h0,snap,v2)
   },w.evalAssert)

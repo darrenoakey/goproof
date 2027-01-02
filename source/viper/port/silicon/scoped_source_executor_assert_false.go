@@ -2,7 +2,7 @@
 // Executor.scala548–561 original assert false actual smoke success and
 // disabled exploration; original failure/extended/package held.
 package silicon
-import("gobra-direct/viper/deps/scala21318treeseqmap")
+import("gobra-direct/viper/deps/scala21318treeseqmap";"gobra-direct/viper/silver")
 type sourceExecutorAssertFalseWitness struct{
  self *sourceExecutorAssertFalseWitness
  root *sourceExecutorAssertWitness
@@ -11,11 +11,12 @@ type sourceExecutorAssertFalseWitness struct{
  retry *sourceWorkerTryOrFailWitness
  infeasible *sourceInfeasiblePathWitness
  analyze func(*Config)(bool,bool)
+ failure *sourceExecutorFalseFailureWitness
 }
 func(w *sourceExecutorAssertFalseWitness)known(x *ExecutorT,v *WorkerVerifierImpl,root *sourceExecutorAssertWitness)bool{
  return w!=nil&&w.self==w&&w.root==root&&root.falseSmoke==w&&root.known(x,v)&&w.flowModule!=nil&&w.magicWandModule!=nil&&w.continueDefault!=nil&&w.successModule!=nil&&w.smoke!=nil&&w.retry.known(v)&&w.infeasible!=nil&&w.analyze!=nil
 }
-func sourceExecutorAssertFalse(x *ExecutorT,s *State,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),root *sourceExecutorAssertWitness,w *sourceExecutorAssertFalseWitness)(VerificationResult,bool){
+func sourceExecutorAssertFalse(x *ExecutorT,s *State,stmt *silver.Assert,a *silver.FalseLit,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),root *sourceExecutorAssertWitness,w *sourceExecutorAssertFalseWitness)(VerificationResult,bool){
  if !w.known(x,v,root)||!sourceMethodExecutionStateKnown(s)||s.sourceInitialState.isInPackage||q==nil{return nil,false}
  // Original executionFlowController receiver first, then fresh
  // s.copy(h=magicWandSupporter.getEvalHeap(s,v)); nonextended only.
@@ -23,7 +24,7 @@ func sourceExecutorAssertFalse(x *ExecutorT,s *State,v *WorkerVerifierImpl,infos
  start,k:=sourceExecutorExecutionHeapCopy(s,root.consumer.state);if !k{return nil,false}
  return sourceWorkerTryOrFail0(start,v,func(s1 *State,v1 *WorkerVerifierImpl,qs func(*State,*WorkerVerifierImpl)(VerificationResult,bool))(VerificationResult,bool){
   d,k:=v1.Decider().(*DefaultDeciderT);if !k{return nil,false}
-  smoke,k:=sourceDeciderCheckSmoke(d,infos,true,w.smoke);if !k||!smoke{return nil,false}
+  smoke,k:=sourceDeciderCheckSmoke(d,infos,true,w.smoke);if !k{return nil,false};if !smoke{return sourceExecutorAssertFalseFailure(x,s1,stmt,a,v1,infos,qs,root,w,w.failure)}
   // Original smoke success QS(s1.copy(h=s.h),v1), fresh 49
   // generated defaults and independently retained outer h.
   old,k:=s1.sourceInitialState.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k{return nil,false}

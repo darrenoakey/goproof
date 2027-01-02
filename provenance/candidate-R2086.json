@@ -1,0 +1,27 @@
+{
+  "base": "78b5680c344160413d63cb78b3b44ced3385cf9b",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_consume_one.go": "9af9f6dec29ae03af06bad39805a4e59c623b8b4565373da54dd5010cd109b48",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "39d8f7e4acde5b2c23d49c77828f5ac819199e657cacc867da78504a8651b6b0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_worker_consume_one.go": "68f7e490a13dd69372fc81076547b20a2f54d4b7965008bbdb7f744c93bc61a4",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "ac964b1ccfc02e2bb83848c5ab7fb207b6bf11d56ceefd13c20b0f50ee3a69b9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected positive returnSnap consumeTlcs empty Unit Some, wrapped single, recursive Some/Some original Some receiver before actual snapshot supporter and independent tail/Combine, None/None false unchanged. Single-expression consume original Some.map actual source finalize identity and repeated topLevel, fresh Some after state copy. Unexpected snapshot/other source returnSnap callers/physical/runtime held."
+}

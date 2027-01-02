@@ -1,0 +1,31 @@
+{
+  "approved_commits": [
+    "78bdd3f25fd834e33e7eee994aa3e3255ba52868",
+    "f0af0e17f0b8ecd0aa614758bac953585d065ce5",
+    "1310605b6a9fc7e2b0a2a8f5ea02f3e96469952c",
+    "f2c0520d71bb46d90af594ec5c7ec36b3901e1a0",
+    "aa695d189e17d1d6cd64b39c1acf8d8a328e93b4",
+    "dee65faa0b630eb0e1cd279e578adf3839151b8b",
+    "4214c7fe046e60a7df8b73ec53484a2f086b97e1",
+    "3c748548a01fbeb81c835662e07573a11556c5a7",
+    "653cc5aa44b57e6050b7ed65d5550a3c825c79b0",
+    "767f7335c6c39237225d9b76ecc80753402d8671",
+    "78b5680c344160413d63cb78b3b44ced3385cf9b",
+    "75f9e431ecc722bce6171c2b3924cc462cfd53f8",
+    "da59c5b22a7249ca90db6ffaa5f53fd1524e72d6",
+    "e216b107857ade1b04c849ec23a0128ece479a36",
+    "5a3b4201cd4257292891fe089608b6d5cb4e963d",
+    "1b24f4cc475b6235f872aa856355f2f2e477503f"
+  ],
+  "git_source_cohort_patch_sha256": "755e3fb18bf25b994638c86e4a4c991529c01ea18e4510112d58eb0e58e3e9da",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved.",
+  "pending_exact_commit": "1b24f4cc475b6235f872aa856355f2f2e477503f",
+  "prior_reviewed_commit": "c0997cfe497d6a226db284dda3518f934caf3d7d",
+  "prior_reviewed_source_tree": "3104807b67b121d52ff0d6542bd9b6727fac259f",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2075\u2013R2090 failed false assertion, selected snapshot wrappers/Combine and key/render, SnapshotSupporter pairs, BigAnd and recursive Producer/Consumer returned Snap, Main function selected evaluator State.copy/Decider assumption and direct Boolean result equality",
+  "source_only": true,
+  "source_tree_expected": "d03806cba08787c9bcde407ca5c4ef214d2105d4",
+  "tracked_source_files": 2627,
+  "tracked_source_manifest_sha256": "ff6daffe990706b98d17dee5db49ba82ce91cd43fadb48867801abdfcf009c25"
+}

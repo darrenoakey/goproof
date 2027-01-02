@@ -7,6 +7,7 @@ type sourceSMTSelectedTermRenderEffects struct{
     bools *sourceBooleanLiteralWitness
     precedingLiteral func(string,Term)(matched,known bool)
     seqModule func()bool
+    projectionExtractor func(Term)bool
 }
 func(w *sourceSMTSelectedTermRenderEffects)known(x *TermToSMTLib2Converter)bool{
     return w!=nil&&w.self==w&&w.converter==x&&sourceSMTTermConverterKnown(x)&&x.sourceSMT.sortRender!=nil&&
@@ -52,6 +53,14 @@ func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSe
     if !w.known(x)||x.sourceSMT.termRender!=w||!sourceBuiltinAxiomTermKeyKnown(t){return nil,false}
     // Selected actual terms implement no HasVarRepr.
     switch a:=t.(type){
+    case *First,*Second:
+        if w.projectionExtractor==nil||!w.projectionExtractor(t){return nil,false}
+        owner,_,k:=sourceSnapshotProjectionFields(t);if !k{return nil,false}
+        name:="$Snap.second";if owner.kind=="First"{name="$Snap.first"}
+        head,k:=sourceSMTDocText(name);if !k{return nil,false}
+        child,k:=sourceSMTRenderSelectedTerm(x,owner.p,w);if !k{return nil,false}
+        doc,k:=silver.ScopedSourcePrettySpaced(head,child);if !k{return nil,false};return silver.ScopedSourcePrettyParens(doc)
+    case *Combine:return sourceSMTRenderSelectedBinary(x,"$Snap.combine",a,w)
     case *UnitObjT:
         // Original IntLiteral type mismatch then actual stable Unit.
         same,k:=w.precedingLiteral("Unit",t);if !k||!same||!sourceSnapshotUnitKnown(a){return nil,false};return sourceSMTDocText("$Snap.unit")

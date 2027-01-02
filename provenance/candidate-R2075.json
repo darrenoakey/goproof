@@ -1,0 +1,38 @@
+{
+  "base": "9099756322d2f8db5d809cdcb23534bded81062e",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_consumer_assert_failure.go": "a33a1b3b41a69c2d68d2031b3a135105c889793b1eb77551c73db3850dc6fe26",
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "b95126bc640d5eb272ddf7ccfc7db1b23a99c8c046ca4b943ac85d0b23d196dc",
+    "source/viper/port/silicon/scoped_source_executor_assert_false.go": "71f9bedfdd1e575fbbba4790e47e098c42548f78f7a03265caaeca7317f36951",
+    "source/viper/port/silicon/scoped_source_executor_assert_false_failure.go": "2706bc826bb56f6155f3068ba5500aebaa683f364789a8178bea42198a4113a5"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_consumer_assert_failure.go": "946c3ff411766fb1590698871b8f734fa57ef6134b75b248aedc6e91e21c6b33",
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "8e71b602c03ad0a9dfcd00af253637d2f9941d36a5e9a626f7a293bfaa2b1982",
+    "source/viper/port/silicon/scoped_source_executor_assert_false.go": "8f4c3731c4123c1f3afda06a9ab70803f4b1f1e77c563800865e66c716aefaa6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original failed assert false smoke branch actual partial+AssertionFalse, independent stable False and two original Option.when false, generateNewModel=true held by no-model config, original recordFailedFalseAssertion Option.when/stable False and shared exact recordFailedAssertion/handleFailedAssertion lower, final retryLevel/reportFurther and by-name result.combine. Actual selected retry path remains earlier Minimal/empty removal; physical/runtime held."
+}

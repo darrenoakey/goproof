@@ -1,0 +1,21 @@
+{
+  "base": "653cc5aa44b57e6050b7ed65d5550a3c825c79b0",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_snapshot_combine.go": "d4aff4821baa8e77ec0713e726048b61e0d0fa5bb20d34e6471df335f427dd09"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_snapshot_combine.go": "caebd52cf1d3cfbc3b7c6bd875b5582350736dcb7577cc269e5b70586dcbd009"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected same-sort Combine of actual source Unit and nested Combine in addition to existing Var/projections, same original independent convert/constructor and existing key/render law. Needed actual DefaultSnapshotSupporter.combineSnapshots consumer positive. Other wraps/physical/runtime held."
+}

@@ -12,6 +12,7 @@ type sourceConsumerEvalAssertWitness struct{
  states *sourceMethodNestedStateWitness
  origin *silver.ScopedSourceSiliconOriginWitness
  failure *sourceConsumerAssertFailureWitness
+ snapshots *sourceConsumerReturnSnapWitness
  magicWandModule,flowModule,optionModule func()bool
  quantificationProbe func(Term)(matched,known bool)
 }
@@ -19,6 +20,9 @@ func(w *sourceConsumerEvalAssertWitness)known(x *ConsumerT,v *WorkerVerifierImpl
  return w!=nil&&w.self==w&&sourceConsumerModuleKnown(x,w.module)&&w.evaluator!=nil&&w.assert!=nil&&w.try.known(v)&&w.states.known()&&w.origin!=nil&&w.magicWandModule!=nil&&w.flowModule!=nil&&w.optionModule!=nil&&w.quantificationProbe!=nil
 }
 func sourceConsumerEvalAndAssert(x *ConsumerT,s *State,e silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceConsumerEvalAssertWitness)(VerificationResult,bool){
+ return sourceConsumerEvalAndAssertSnap(x,s,e,false,pve,v,infos,q,w)
+}
+func sourceConsumerEvalAndAssertSnap(x *ConsumerT,s *State,e silver.Exp,returnSnap bool,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceConsumerEvalAssertWitness)(VerificationResult,bool){
  if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanContractKnown(e)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Original independent magicWandSupporter.getEvalHeap then fresh
  // State.copy(h,reserveHeaps=Nil,exhaleExt=false).
@@ -44,9 +48,10 @@ func sourceConsumerEvalAndAssert(x *ConsumerT,s *State,e silver.Exp,pve silver.P
    },w.assert)
   },w.evaluator)
  },func(s4 *State,v4 *WorkerVerifierImpl)(VerificationResult,bool){
-  // Original fresh restoration copy from independently captured s,
-  // then false returnSnap -> canonical None and Q.
+  // Original fresh restoration from independently captured s then
+  // returnSnap Some(actual v4.snapshotSupporter.unitSnapshot) or None.
   restored,k:=sourceEvaluatorRestoreHeapState(s4,s,w.states);if !k{return nil,false}
-  return q(restored,sourceoption.None[Term](),v4)
+  snap,k:=sourceConsumerSnapshotOption(v4,returnSnap,w.snapshots);if !k{return nil,false}
+  return q(restored,snap,v4)
  },w.try)
 }

@@ -1,0 +1,26 @@
+{
+  "base": "e216b107857ade1b04c849ec23a0128ece479a36",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_eval_simple.go": "9c706784285f033c69f1b33528c855fe14b2d2741ae40050de74edd2b5288ffa",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "8b61cc636dc078acba48a9e6d275aad8ea19779a11b00feede30d72db8f9b1d0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "3eeaf8b2735027933e6c1e6073df9001311364267cf9ccb1b4e9e0b2097b4507"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected actual Main ordinary TrueLit/FalseLit/LocalVar evaluation, same inherited debug lazy, same retained State recorder/actual PCS and original record, log/hooks, both State.copy and deferred continuation. Wider terms, debug, physical actual providers held."
+}

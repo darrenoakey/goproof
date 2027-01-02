@@ -47,19 +47,33 @@ func sourceWorkerConsumesSelected(consumer *ConsumerT,s *State,as silver.SourceD
 // both subsequent tail demands and the fresh snapshot tuple occur there.
 type sourceConsumedSnapshotPair struct{first,second sourceoption.Option[Term]}
 func sourceWorkerConsumeBooleanTlcs(x *ConsumerT,s *State,h *ListBackedHeap,tlcs sourcewriterlist.List[silver.Exp],pves sourcewriterlist.List[silver.PartialVerificationError],v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
+ return sourceWorkerConsumeBooleanTlcsSnap(x,s,h,tlcs,false,pves,v,infos,q,w)
+}
+func sourceWorkerConsumeBooleanTlcsSnap(x *ConsumerT,s *State,h *ListBackedHeap,tlcs sourcewriterlist.List[silver.Exp],returnSnap bool,pves sourcewriterlist.List[silver.PartialVerificationError],v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
  if !tlcs.Known()||!pves.Known()||q==nil{return nil,false}
- if tlcs.IsEmpty(){return q(s,h,sourceoption.None[Term](),v)}
+ if tlcs.IsEmpty(){if !returnSnap{return q(s,h,sourceoption.None[Term](),v)};if !w.known(x,v){return nil,false};snap,k:=sourceConsumerSnapshotOption(v,true,w.evalAssert.snapshots);if !k{return nil,false};return q(s,h,snap,v)}
  if pves.IsEmpty(){return nil,false}
  a:=sourcewriterlist.Head(tlcs)
  pve:=sourcewriterlist.Head(pves)
- if sourcewriterlist.DropOne(tlcs).IsEmpty(){return sourceWorkerConsumeBooleanTlc(x,s,h,a,pve,v,infos,q,w)}
- return sourceWorkerConsumeBooleanTlc(x,s,h,a,pve,v,infos,func(s1 *State,h1 *ListBackedHeap,snap1 sourceoption.Option[Term],v1 *WorkerVerifierImpl)(VerificationResult,bool){
-  return sourceWorkerConsumeBooleanTlcs(x,s1,h1,sourcewriterlist.DropOne(tlcs),sourcewriterlist.DropOne(pves),v1,infos,func(s2 *State,h2 *ListBackedHeap,snap2 sourceoption.Option[Term],v2 *WorkerVerifierImpl)(VerificationResult,bool){
+ if sourcewriterlist.DropOne(tlcs).IsEmpty(){return sourceWorkerConsumeBooleanTlcSnap(x,s,h,a,returnSnap,pve,v,infos,q,w)}
+ return sourceWorkerConsumeBooleanTlcSnap(x,s,h,a,returnSnap,pve,v,infos,func(s1 *State,h1 *ListBackedHeap,snap1 sourceoption.Option[Term],v1 *WorkerVerifierImpl)(VerificationResult,bool){
+  return sourceWorkerConsumeBooleanTlcsSnap(x,s1,h1,sourcewriterlist.DropOne(tlcs),returnSnap,sourcewriterlist.DropOne(pves),v1,infos,func(s2 *State,h2 *ListBackedHeap,snap2 sourceoption.Option[Term],v2 *WorkerVerifierImpl)(VerificationResult,bool){
    paired:=&sourceConsumedSnapshotPair{snap1,snap2}
-   // Original match (None,None) if !returnSnap. All Some and
-   // unexpected snapshot error branches remain outside selected scope.
-   if !paired.first.Known()||!paired.second.Known()||!paired.first.IsEmpty()||!paired.second.IsEmpty(){return nil,false}
-   return q(s2,h2,sourceoption.None[Term](),v2)
+   if !paired.first.Known()||!paired.second.Known(){return nil,false}
+   // Original first Some/Some case and true returnSnap; Some receiver
+   // before actual snapshotSupporter, independent tail then Combine.
+   if paired.first.IsDefined()&&paired.second.IsDefined()&&returnSnap{
+    s0,s1:=paired.first.Get(),paired.second.Get()
+    effects:=w.evalAssert.snapshots
+    if effects==nil||effects.someModule==nil||!effects.someModule(){return nil,false}
+    support,k:=v2.SnapshotSupporter().(*DefaultSnapshotSupporter);if !k||support!=v2.sourceBase.snapshot||!effects.known(support){return nil,false}
+    result,k:=sourceConsumerCombineSnapshot(v2,s2,s0,s1,a,sourcewriterlist.DropOne(tlcs),effects);if !k{return nil,false}
+    return q(s2,h2,result,v2)
+   }
+   // Original None/None case and false returnSnap.
+   if paired.first.IsEmpty()&&paired.second.IsEmpty()&&!returnSnap{return q(s2,h2,sourceoption.None[Term](),v2)}
+   // Other unexpected snapshot exception held.
+   return nil,false
   },w)
  },w)
 }

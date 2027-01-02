@@ -12,6 +12,8 @@ type sourceWorkerProduceBooleanWitness struct{
  evaluator *sourceEvaluatorBooleanWitness
  decider *sourceDeciderAssumeWitness
  sorts *sourceAtomicSortModuleWitness
+ pair *sourceSnapshotCreatePairWitness
+ bigAnd *sourceProducerBigAndWitness
  recordClass,optionModule func()bool
  log func(*WorkerVerifierImpl)(MemberSymbExLogger,bool)
  open func(MemberSymbExLogger,*ProduceRecord)(int32,bool)
@@ -82,7 +84,21 @@ func sourceWorkerProducerTlcsSelected(x *ProducerT,r *sourceWorkerProducerPrepar
  hooks,k:=sourceDefaultDeciderAnalysisHooks(d,w.hooks);if !k{return nil,false}
  infos,k:=sourceNoAnalysisEnterNode(hooks,r.analysis,a.Info(),a,w.hooks);if !k||!sourceWorkerProduceSkipFalse(r.s,a,r.v,infos,w){return nil,false}
  // Original single conjunct branch after first skip; repeated skip
- // inside wrappedProduceTlc. Multiple conjunct snapshot-pair held.
- if !sourcewriterlist.DropOne(r.as).IsEmpty(){return nil,false}
- return sourceWorkerProduceBooleanTlc(x,r.s,r.sf,a,pve,r.v,infos,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){return q(s1,v1)},w)
+ // inside wrappedProduceTlc. Positive multiple original try body.
+ if sourcewriterlist.DropOne(r.as).IsEmpty(){
+  return sourceWorkerProduceBooleanTlc(x,r.s,r.sf,a,pve,r.v,infos,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){return q(s1,v1)},w)
+ }
+ // Actual snapshotSupporter receiver before s,sf,a and AST.BigAnd
+ // module before independent as.tail. Only normal return selected,
+ // original IllegalArgumentException catch alternative held.
+ snap,k:=r.v.SnapshotSupporter().(*DefaultSnapshotSupporter);if !k||snap!=r.v.sourceBase.snapshot||!w.pair.known(snap)||w.pair.assume!=w.decider||!w.bigAnd.known()||!w.bigAnd.astModule(){return nil,false}
+ tail,k:=sourceProducerBigAnd(sourcewriterlist.DropOne(r.as),w.bigAnd);if !k{return nil,false}
+ pair,k:=sourceSnapshotCreatePair(snap,r.s,r.sf,a,tail,r.v,infos,w.pair);if !k||pair==nil{return nil,false}
+ return sourceWorkerProduceBooleanTlc(x,r.s,pair.first,a,pve,r.v,infos,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){
+  // Original recursive produceTlcs with sf1 and independent
+  // as.tail/pves.tail only after local Q; original analysisInfos
+  // not current entered infos. Fresh technical owner view only.
+  next:=&sourceWorkerProducerPrepared{s:s1,v:v1,w:r.w,sf:pair.second,as:sourcewriterlist.DropOne(r.as),pves:sourcewriterlist.DropOne(r.pves),analysis:r.analysis};next.self=next
+  return sourceWorkerProducerTlcsSelected(x,next,q,w)
+ },w)
 }
