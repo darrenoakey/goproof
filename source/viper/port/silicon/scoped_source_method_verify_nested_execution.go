@@ -14,6 +14,7 @@ type sourceMethodNestedExecutionWitness struct{
  locallyModule,producerModule,consumerModule,utilsModule,wellformedClass func()bool
  contractError func()(func(silver.Exp)(silver.PartialVerificationError,bool),bool)
  config func()(*Config,bool)
+ configDebug func(*Config)(bool,bool)
  fresh func(Decider,Sort,sourceoption.Option[silver.PType])(*Var,bool)
  log func(*WorkerVerifierImpl)(MemberSymbExLogger,bool)
  openScope func(MemberSymbExLogger,*WellformednessCheckRecord)(int32,bool)
@@ -25,7 +26,7 @@ type sourceMethodNestedExecutionWitness struct{
  singletonResult func(VerificationResult)bool
 }
 func(w *sourceMethodNestedExecutionWitness)known(v *WorkerVerifierImpl)bool{
- return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&w.producerModule!=nil&&w.consumerModule!=nil&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&w.debug!=nil&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
+ return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&w.producerModule!=nil&&w.consumerModule!=nil&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.configDebug!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&w.debug!=nil&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
 }
 func sourceMethodNestedLog(v *WorkerVerifierImpl,w *sourceMethodNestedExecutionWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false}
@@ -36,7 +37,7 @@ func sourceMethodNestedFresh(w *sourceMethodNestedExecutionWitness)(*sourceWorke
  sf:=&sourceWorkerProducerSnapshotFunction{apply:func(sort Sort,v *WorkerVerifierImpl)(Term,bool){
   d:=v.Decider();if d==nil{return nil,false}
   cfg,k:=w.config();if !k||cfg!=v.sourceBase.config{return nil,false}
-  debug,k:=w.debug(v);if !k||debug{return nil,false}
+  debug,k:=w.configDebug(cfg);if !k||debug{return nil,false}
   return w.fresh(d,sort,sourceoption.None[silver.PType]())
  }};sf.self=sf
  return sf,true
@@ -46,8 +47,7 @@ func sourceMethodNestedExecution(o *sourceMethodPreExecutionOwner,w *sourceMetho
  if w==nil||o==nil||o.self!=o||o.w!=w.pre||!sourceMethodVerifyStateKnown(o.state)||!sourcePathStackKnown(o.emptyPCS){return no,false}
  s:=o.state;args:=s.sourceInitialState.methodVerify.args;prefix:=args.prefix
  v,k:=prefix.w.supporter.verifier.(*WorkerVerifierImpl);if !k||!w.known(v){return no,false}
- pres,k:=silver.ScopedSourceSiliconDomainSeqList(prefix.pres);if !k{return no,false}
- posts,k:=silver.ScopedSourceSiliconDomainSeqList(prefix.posts);if !k{return no,false}
+ pres,posts:=prefix.pres,prefix.posts;if !sourceWorkerContractKnown(pres)||!sourceWorkerContractKnown(posts){return no,false}
  if !w.locallyModule(){return no,false}
  result,k:=sourceWorkerExecutionLocally(s,v,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){
   if !w.producerModule(){return nil,false}

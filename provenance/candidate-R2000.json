@@ -1,0 +1,43 @@
+{
+  "base": "be6ecbd48eecbd2e166af7b7542ba1d96e377240",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "e89c7aeb14e0f81f7d6155a80d9c67ca3b575f2dcb95fa58eb68eb736cc65c75",
+      "source_basename": "WellformednessCheckRecord.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "c69decc396cbac095dad579ec20d917950f36ee1d51629efa60b7ebf6cd71418",
+    "source/viper/port/silicon/scoped_source_method_wellformedness_record.go": "fbc8e35f46ef04e38d96bb1c19170b8e5f462d6c78416a0bfd29dca4734aa49c",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "cb8bc87c5578a1b866aacc79fba60991dbcef2677c83b2d34097b40404599335",
+    "source/viper/port/silicon/scoped_source_worker_producer_produces.go": "8b29da75d8e1acb07502bbf2a00665124bbd48a1363b7aa44bbcf2f7bfe4824c"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "5b715aef0a8d984c9e3525c8fa28bbd803aeb36b0f0df7a12138e18e98dc57b8",
+    "source/viper/port/silicon/scoped_source_method_wellformedness_record.go": "86d49482bb05423e4848ee95833833c67e7f5caecd4eca2c0d99ada73de431e3",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "910b0ebc4f9cfd7ef914ebb5d323e1096117af7dad34d3d4f5ff70dab49a4013",
+    "source/viper/port/silicon/scoped_source_worker_producer_produces.go": "c41532925557c1f7224a79fc105753218d228b164b75bbf67f802ec21ee6d625"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original Worker Producer/Consumer contracts same retained List or fitting Vector foreach, no conversion; WellformednessCheckRecord retains same source family; original nested method passes both retained sequences. FreshSnap deferred actual current config.enableDebugging distinct producer.debugOn. Positive contracts/physical/runtime held."
+}

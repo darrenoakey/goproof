@@ -2,21 +2,21 @@
 // WellformednessCheckRecord original SymbolicRecord.id=-1, DataRecord
 // untouched Lazies then retained conditions/state/pcs assumptions.
 package silicon
-import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourcewriterlist")
+import("gobra-direct/viper/silver")
 type sourceMethodWellformednessRecordOwner struct{
  self *WellformednessCheckRecord
- conditions sourcewriterlist.List[silver.Exp]
+ conditions silver.SourceDomainSeq[silver.Exp]
  state *State
  assumptions *sourceBuiltinOrderedSet[Term]
 }
 func sourceMethodWellformednessRecordKnown(x *WellformednessCheckRecord)bool{
  if x==nil||x.Self()!=x||x.sourceWellformedness==nil{return false}
  o:=x.sourceWellformedness
- return o.self==x&&o.conditions.Known()&&sourceMethodVerifyStateKnown(o.state)&&o.assumptions.known()&&x.value==nil&&x.state==o.state&&x.pcs==nil&&x.conditions.IsEmpty()
+ return o.self==x&&sourceWorkerContractKnown(o.conditions)&&sourceMethodVerifyStateKnown(o.state)&&o.assumptions.known()&&x.value==nil&&x.state==o.state&&x.pcs==nil&&x.conditions.IsEmpty()
 }
 func(x *WellformednessCheckRecord)requireOrdinaryWellformedness(){if x.sourceWellformedness!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected WellformednessCheckRecord raw data held"})}}
-func sourceMethodNewWellformednessRecord(conditions sourcewriterlist.List[silver.Exp],s *State,p *LayeredPathConditionStack)(*WellformednessCheckRecord,bool){
- if !conditions.Known()||!sourceMethodVerifyStateKnown(s)||!sourcePathStackKnown(p){return nil,false}
+func sourceMethodNewWellformednessRecord(conditions silver.SourceDomainSeq[silver.Exp],s *State,p *LayeredPathConditionStack)(*WellformednessCheckRecord,bool){
+ if !sourceWorkerContractKnown(conditions)||!sourceMethodVerifyStateKnown(s)||!sourcePathStackKnown(p){return nil,false}
  x:=&WellformednessCheckRecord{};x.InitSymbolicRecordBase(x)
  // Original val value=null; conditions=v; state=s; pcs=p.assumptions.
  // LayeredPathConditionStack.assumptions retains allAssumptions.
