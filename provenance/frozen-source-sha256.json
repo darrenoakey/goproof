@@ -1013,6 +1013,7 @@
   "viper/port/deps/scallop/source_verify_names.go": "d4017f200630493bea64f3080b6d38983a549498f5a351b860659b39f97fd7a4",
   "viper/port/deps/scallop/source_verify_option.go": "6be9fdf1162db6cb73e5b4b2ccd859745bbe563c5c6d4939172c78ec59b407f7",
   "viper/port/deps/sourcearrayseq/source_arrayseq.go": "b40a42f007db50fc167cc51d8883aadc61260cc44bc03bd4f1905e40349499cb",
+  "viper/port/deps/sourcearrayseq/source_strict_builder.go": "c55cc5b3e3d41242e2eeb232fd4e2538317cec28d222b0f12e7f41dae57570c4",
   "viper/port/deps/sourceoption/option.go": "0fc73d9c6bb207061565ca6b9a64697025f68ee4c5a73ea3b64f120a284cf005",
   "viper/port/deps/sourcewriterlist/append_iterable_qualified.go": "969175554fb29660ec67db0ede273dba6d9f20f1c578036a1d1151761f910bcf",
   "viper/port/deps/sourcewriterlist/append_map_keys.go": "281289c2f00cd1a2dad0534b9b2a88d4ca78ed8920385c99083d5448ce1076e9",

@@ -1,6 +1,7 @@
 {
   "base": "R1838",
   "patch_sha": "99c0b8e548781913fadd1ef74a32b26967cae4d83c10136de1128944c018c3f8",
+  "paths": 2408,
   "pins": [
     {
       "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
@@ -53,10 +54,12 @@
   "preimages": {
     "viper/port/deps/sourcearrayseq/source_strict_builder.go": null
   },
+  "receipt_sha256": "408f21254d3155b35e365297cdb467604ba2b4bd695cc2a377b4784a4e376e7e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Scala2.13.18 selected reference ArraySeq strict flatMap/list, filterNot, distinct, actual mapResult ArrayBuffer16 addOne then toArray fresh logical result even empty, and original positive two-element Predef.wrapRefArray. Actual factory/ClassTag/array witness mandatory, no physical allocation/identity/synchronization, >16 growth/wider runtime held.",
-  "whole_sha": "ac2d292adc842996138ba345d96c7dd2bdcc792dcded636aec7e28cd95bbcecf"
+  "whole_sha": "ac2d292adc842996138ba345d96c7dd2bdcc792dcded636aec7e28cd95bbcecf",
+  "whole_source_sha256": "81b51c2730d1d984b4f3fe18c9d012280c18ea4fc3107674019e2ac4f83950b0"
 }
