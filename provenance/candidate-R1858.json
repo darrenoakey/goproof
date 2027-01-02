@@ -1,6 +1,7 @@
 {
   "base": "R1857",
   "patch_sha": "0666e1d8ae38b7769769ae52f579c5ec0411d5ae5bcb888b86698f7fa287ede7",
+  "paths": 2432,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_direct_frontend_config_executable_options.go": null
   },
+  "receipt_sha256": "5fb071bdf973dd7187ecd549355bcb032205caf6f34c03fc38a9901fa03a09b1",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Exact independently scoped disk d8cca5836472bb4d04bd715094d2ac6c43082308 tree9c8d4da749b0b96ef4558ee8f5917c2f39e09322 parent7c5eae97 source four next Config executable/log metadata options. Source retained module/root/prior timeout options and List ABI exact. Actual env/path/prover log/owner/parser/dispatch/physical runtime held.",
-  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935"
+  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935",
+  "whole_source_sha256": "2cfd630aab294acf4cf1780a935fe5fbe336d6c469dbe51fd022a6ee868f45a1"
 }
