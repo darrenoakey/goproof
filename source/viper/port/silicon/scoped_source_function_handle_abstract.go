@@ -23,6 +23,7 @@ type sourceFunctionHandleAbstractWitness struct{
  spec *sourceFunctionSpecVerificationWitness
  symbols *sourceRecorderMergeSymbolWitness
  emit *sourceFunctionAxiomEmitWitness
+ body *sourceFunctionHandleBodyWitness
 }
 func(w *sourceFunctionHandleAbstractWitness)known(x *DefaultFunctionsSupporterT)bool{return w!=nil&&w.self==w&&w.wrapper.known(x)&&w.state.known()&&w.spec.known(x)&&w.spec.wrapper==w.wrapper&&w.symbols.known()&&w.symbols.factories==w.wrapper.factories&&w.emit.known(x)&&w.emit.wrapper==w.wrapper}
 func sourceFunctionHandleAbstract(x *DefaultFunctionsSupporterT,sInit *State,f *silver.Function,w *sourceFunctionHandleAbstractWitness)(VerificationResult,bool){
@@ -58,6 +59,8 @@ func sourceFunctionHandleAbstract(x *DefaultFunctionsSupporterT,sInit *State,f *
  beforePost:=x.sourceFunctionsSupporter.post
  again,k:=sourceFunctionDataEmptyPostAxiom(data,false,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!again.IsEmpty()||!beforePost.Known(){return nil,false}
  x.sourceFunctionsSupporter.post=beforePost
- body,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k||!body.IsEmpty(){return nil,false}
- return result1,true
+ body,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k{return nil,false}
+ if body.IsEmpty(){return result1,true}
+ if w.body==nil{return nil,false}
+ return sourceFunctionHandleBody(x,f,data,result1,pair.phase1,w,w.body)
 }

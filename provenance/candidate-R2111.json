@@ -1,0 +1,22 @@
+{
+  "base": "871c553662f4086ebbbe9bb465b00326304c3fbe",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "2f81086797de59a659067f1e0b29914e84998d21e42e1abe1ff262d38d3353ca",
+    "source/viper/port/silicon/scoped_source_function_handle_body.go": "ad3ef0c8905979bdad0137c5bebe6e34373453c4654cd15dac227474fd3b87d8"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "bfc12a891a5162a461a0b56d40981ef3af509e62be485035308676ddce8b4b1c"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected positive function body branch same actual handleFunction after completed phase1; verify actual prefix/fold/local/second advance, original fatal result append or independent definitional Option.toSeq and body propagation actual List emissions, result1 && already-computed result2. Abstract original identity unchanged; no actual provider binding/runtime."
+}
