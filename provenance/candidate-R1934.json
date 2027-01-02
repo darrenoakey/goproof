@@ -1,0 +1,26 @@
+{
+  "base": "5fc9c81dfd1a42d3fe892ac31d5f06a3042161ee",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "f9377e6c921509923e3b9ee5c3de476d2990a1fe516cc1c7c38f514c37bf4a98"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected empty List pre/post function well-definedness through actual logger/data/Store/state/joins/locally/mark/produce/recorded path/Phase1Data and recorders. Explicit pending original advancePhase; no completed result or positive symbolic/physical effects admitted."
+}
