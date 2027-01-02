@@ -1,6 +1,7 @@
 {
   "base": "R1832",
   "patch_sha": "db5b72ca85d82cfd1a131a00402fde14a2ed40db06c36924c21ec95186dbbf72",
+  "paths": 2402,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_expression_translation_leaf.go": null,
     "viper/port/silver/scoped_source_silicon_translation_leaf.go": null
   },
+  "receipt_sha256": "15a133695ae26627d374c1d3461b721cb2b897cf8f6f07cc139031ea0fa92d02",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original ExpressionTranslator.scala selected TrueLit, FalseLit and actual LocalVar/Result AbstractLocalVar. Original Var receiver before nested Identifier and name then independently type/toSort and false factory. No inferred source AST/term owner; original recursive translator, other literal/ops/constructors and actual caller/physical/runtime held.",
-  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
+  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00",
+  "whole_source_sha256": "9b43a824df8ef9e936290a184c03aea7fc4f860ffdba6b362c69efa060933a85"
 }
