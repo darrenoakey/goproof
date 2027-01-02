@@ -7,6 +7,8 @@ type sourceHeapTranslateBodyWitness struct{
  self *sourceHeapTranslateBodyWitness
  translator *HeapAccessReplacingExpressionTranslator
  leaf *sourceExpressionTranslationLeafEffects
+ equals *sourceEqualsEffects
+ eqExtractor func(*silver.EqCmp)bool
  // Actual eta receiver/function formation, independent each occurrence.
  eta func(*DefaultSymbolConverterImpl)(func(silver.Type)(Sort,bool),bool)
 }

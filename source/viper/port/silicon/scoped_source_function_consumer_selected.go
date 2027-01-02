@@ -41,6 +41,6 @@ func sourceFunctionConsumesSelected(x *ConsumerT,s *State,as sourcewriterlist.Li
  if tlcs.IsEmpty(){if !pves.IsEmpty(){return nil,false};return finish(s,h,sourceoption.None[Term](),v)}
  if pves.IsEmpty(){return nil,false}
  a:=sourcewriterlist.Head(tlcs);pve:=sourcewriterlist.Head(pves)
- if !sourcewriterlist.DropOne(tlcs).IsEmpty()||!sourceFunctionProduceSimpleKnown(a){return nil,false}
+ if !sourcewriterlist.DropOne(tlcs).IsEmpty()||!sourceFunctionContractKnown(a){return nil,false}
  return sourceFunctionConsumeBooleanTlc(x,s,h,a,pve,v,analysis,finish,w.positive)
 }
