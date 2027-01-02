@@ -20,3 +20,5 @@ remain in provenance. Upstream and existing third-party licenses and notices
 are retained; this snapshot does not relicense upstream/derived source.
 Unresolved source witnesses and technical holds are not a claim of completed
 translation. No execution or publication as a usable release is authorized.
+
+Latest reviewed source checkpoint R1717: 2287 original paths, whole SHA256 1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e.

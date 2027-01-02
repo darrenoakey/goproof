@@ -1,6 +1,7 @@
 {
   "base": "R1716",
   "patch_sha": "2308af2952161cadedc035a6de406e5b68b7c1448ac9e0b66cdbeb468c795bf8",
+  "paths": 2287,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -55,10 +56,12 @@
     "viper/port/deps/sourcewriterlist/append_only_listbuffer.go": null,
     "viper/port/silver/scoped_source_member_references.go": null
   },
+  "receipt_sha256": "0b5c89703f850df5c6ad2fb9d0c9d497c148ed39ecaed9e435050a9a9c8705c3",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual Nodes memberReferencingNodes source preorder append-only ListBuffer followed by strict retained List.map source Program member lookups and distinct original builder/HashSet/iterator. Selected valid Method/Function/Predicate source owner families only; lookup errors/wider visitors/physical/runtime held.",
-  "whole_sha": "cf2434049cdb3484e061a50aac118a89a79b79569cf409393658ea477766d3ae"
+  "whole_sha": "cf2434049cdb3484e061a50aac118a89a79b79569cf409393658ea477766d3ae",
+  "whole_source_sha256": "1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e"
 }
