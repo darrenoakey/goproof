@@ -7,6 +7,8 @@ type sourceHeapTranslateBodyWitness struct{
  self *sourceHeapTranslateBodyWitness
  translator *HeapAccessReplacingExpressionTranslator
  leaf *sourceExpressionTranslationLeafEffects
+ equals *sourceEqualsEffects
+ eqExtractor func(*silver.EqCmp)bool
  // Actual eta receiver/function formation, independent each occurrence.
  eta func(*DefaultSymbolConverterImpl)(func(silver.Type)(Sort,bool),bool)
 }
@@ -24,20 +26,10 @@ func sourceHeapTranslateBody(x *HeapAccessReplacingExpressionTranslator,p *silve
  // ordinary simple body before independently formed private eta.
  body,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k||!body.Known(){return no,false}
  if body.IsEmpty(){return sourceoption.None[Term](),sourceHeapTranslatorKnown(x)}
- exp:=body.Get();if !sourceEvaluatorSimpleExpressionKnown(exp){return no,false}
+ exp:=body.Get();if !sourceFunctionBodyExpressionKnown(exp){return no,false}
  toSort,k:=w.eta(o.converter);if !k||toSort==nil{return no,false}
- var term Term
- // Original overriding AbstractLocalVar case actual formalArgs.get.
- // Selected successful Some returns retained original Var unchanged.
- if local,isLocal:=exp.(*silver.LocalVar);isLocal{
-  entry,k:=data.sourceFunctionPrefix.formalArgs.Get(local);if !k||entry.IsEmpty(){return no,false}
-  term=entry.Get();if !sourceSelectedTermKnown(term){return no,false}
- }else{
-  // Original super.translate(symbolConverter.toSort)(e), independent
-  // second eta, not reuse of incoming toSort.
-  lower,k:=w.eta(o.converter);if !k||lower==nil{return no,false}
-  term,k=sourceTranslateSelectedLeaf(exp,lower,w.leaf);if !k{return no,false}
- }
+ // Same actual original virtual override used for postconditions.
+ term,k:=sourceHeapTranslateSelectedExpr(x,exp,toSort,data,w,false);if !k{return no,false}
  result:=sourceoption.Some(term)
  // Original failed check after complete Option.map.
  if x.failed{return sourceoption.None[Term](),true}

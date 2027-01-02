@@ -1,0 +1,29 @@
+{
+  "base": "3b02c78e6e3b2aebd9fec6eb3c9a30f75a1cf8d4",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "84ec985bb540e9703a2f01fe13dfd7d5999152c863b68308ae8c6f1e5b226842",
+      "source_basename": "Tuple2.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_selected.go": "e8716f8d812e168e8ca6f060c7d6a8d2f809c30ddf58653d2d66c6f009be6dfe"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_selected.go": "4e81332db60198c663eee9ce5e9693fd96dc3e7236c8535639b7de7d201b4f4d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Consumer consumes selected Main returnSnap=false actual ListBuffer preparation and recursive consumeTlcs: independent head/pves.head/tail, wrapped Tlc then deferred independent tlcs.tail/pves.tail within continuation, fresh pair and selected None/None, original final State.copy and empty Option.map. Positive snapshots, exception and higher phase1 multiple production remain held. No runtime."
+}

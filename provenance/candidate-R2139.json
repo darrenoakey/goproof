@@ -1,0 +1,31 @@
+{
+  "base": "46d4cc0f4031f364066031692a956048914fcf82",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_producer_simple.go": "25b08f791ede609217e5d7c800ba9d06561436ab67738e8847bea90c7c6e871c",
+    "source/viper/port/silicon/scoped_source_snapshot_create_pair.go": "8b17a015c45d1083f9cfdb2c83ea60b2ce8bb98dbdfe81f1dd0742f19c6ccfbf"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_producer_simple.go": "1e79d459440723aa66264579fcb4552f9d4683c99d6c146b9820ac1966c615bb",
+    "source/viper/port/silicon/scoped_source_snapshot_create_pair.go": "1919f3419ca52d879d51026339c7cca9e56b410e5933106be870daabb06ba1a2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Main positive multiple produceTlcs normal createSnapshotPair: actual same concrete SnapshotSupporter shared private nonUnit projection/Combine/assume sequence, original fresh independent toSf closures with same term; actual BigAnd before tail and retained source producer Q recursion with original infos. Existing Worker path preserved. Unit/exception/smoke alternative, wider resource/physical/runtime held."
+}

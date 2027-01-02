@@ -1,19 +1,20 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
-// Original actual InsertionOrderedSet and VectorMap append-only
+// Original actual InsertionOrderedSet and fitting VectorMap
 // generic source family. Physical erased empty authorities required.
 package silicon
 import("gobra-direct/viper/deps/scalachamp";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/sourcewritervec")
 type sourceBuiltinVectorMapValue struct{slot int;unit struct{}}
 type sourceBuiltinVectorMap[A any] struct{
     self *sourceBuiltinVectorMap[A]
-    fields sourcewritervec.SourceWriterEffectVector[A]
+    fields sourcewritervec.SourceWriterEffectVector[any]
+    authority *sourceBuiltinOrderedWitness[A]
     underlying scalachamp.Map[A,*sourceBuiltinVectorMapValue]
     size,dropped int
     keyKnown func(A)bool
 }
-func(m *sourceBuiltinVectorMap[A])known()bool{return m!=nil&&m.self==m&&m.keyKnown!=nil&&m.fields.Known()&&m.underlying.Valid()&&m.underlying.Factory()==scalachamp.HashMapFactory&&m.dropped==0&&m.size==m.underlying.Len()&&m.size==m.fields.Len()}
-func sourceBuiltinVectorMapNew[A any](fields sourcewritervec.SourceWriterEffectVector[A],underlying scalachamp.Map[A,*sourceBuiltinVectorMapValue],keyKnown func(A)bool)(*sourceBuiltinVectorMap[A],bool){
-    m:=&sourceBuiltinVectorMap[A]{fields:fields,underlying:underlying,size:underlying.Len(),keyKnown:keyKnown};m.self=m;return m,m.known()
+func(m *sourceBuiltinVectorMap[A])known()bool{return m!=nil&&m.self==m&&m.keyKnown!=nil&&m.authority.known()&&m.fields.Known()&&m.underlying.Valid()&&m.underlying.Factory()==scalachamp.HashMapFactory&&m.dropped==0&&m.size==m.underlying.Len()&&m.size<=m.fields.Len()&&m.fields.Len()<=32&&(m.size!=0||m.fields.Len()==0)}
+func sourceBuiltinVectorMapNew[A any](fields sourcewritervec.SourceWriterEffectVector[any],underlying scalachamp.Map[A,*sourceBuiltinVectorMapValue],w *sourceBuiltinOrderedWitness[A])(*sourceBuiltinVectorMap[A],bool){
+    if !w.known(){return nil,false};m:=&sourceBuiltinVectorMap[A]{fields:fields,underlying:underlying,size:underlying.Len(),keyKnown:w.keyKnown,authority:w};m.self=m;return m,m.known()
 }
 func(m *sourceBuiltinVectorMap[A])updated(key A)(*sourceBuiltinVectorMap[A],bool){
     if !m.known()||!m.keyKnown(key){return nil,false}
@@ -24,15 +25,15 @@ func(m *sourceBuiltinVectorMap[A])updated(key A)(*sourceBuiltinVectorMap[A],bool
     if opt.IsDefined(){
         old:=opt.Get();entry:=&sourceBuiltinVectorMapValue{slot:old.slot}
         u,k:=m.underlying.Updated(key,entry);if !k{return nil,false}
-        return sourceBuiltinVectorMapNew(m.fields,u,m.keyKnown)
+        return sourceBuiltinVectorMapNew(m.fields,u,m.authority)
     }
-    fields,k:=sourcewritervec.AppendOne(m.fields,key);if !k{return nil,false}
+    fields,k:=sourcewritervec.AppendOne[any](m.fields,key);if !k{return nil,false}
     entry:=&sourceBuiltinVectorMapValue{slot:m.fields.Len()+m.dropped}
     u,k:=m.underlying.Updated(key,entry);if !k{return nil,false}
-    return sourceBuiltinVectorMapNew(fields,u,m.keyKnown)
+    return sourceBuiltinVectorMapNew(fields,u,m.authority)
 }
-type sourceBuiltinOrderedSet[A any]struct{self *sourceBuiltinOrderedSet[A];elements *sourceBuiltinVectorMap[A];canonical any}
-func(s *sourceBuiltinOrderedSet[A])known()bool{return s!=nil&&s.self==s&&s.elements.known()&&(s.elements.size==0)==(s.canonical!=nil)}
+type sourceBuiltinOrderedSet[A any]struct{self *sourceBuiltinOrderedSet[A];elements *sourceBuiltinVectorMap[A];canonical any;freshEmpty bool}
+func(s *sourceBuiltinOrderedSet[A])known()bool{return s!=nil&&s.self==s&&s.elements.known()&&((s.elements.size==0&&s.elements.authority.mapOwner==s.elements&&((s.canonical!=nil)!=s.freshEmpty))||(s.elements.size>0&&s.canonical==nil&&!s.freshEmpty))}
 type sourceBuiltinOrderedWitness[A any]struct{
     self *sourceBuiltinOrderedWitness[A]
     module func()bool
@@ -56,7 +57,7 @@ func(w *sourceBuiltinOrderedWitness[A])mapView(actual any)(*sourceBuiltinVectorM
     if w.mapOwner!=nil{same,k:=w.same(w.mapIdentity,actual);return w.mapOwner,k&&same&&w.mapOwner.known()&&w.mapOwner.size==0}
     ops,k:=scalachamp.NewMapOps(w.keys,func(a,b *sourceBuiltinVectorMapValue)(bool,bool){return a==b,a!=nil&&b!=nil});if !k{return nil,false}
     u,k:=scalachamp.EmptyMap(ops,scalachamp.HashMapFactory);if !k{return nil,false}
-    m,k:=sourceBuiltinVectorMapNew(sourcewritervec.EmptySourceVector[A](),u,w.keyKnown);if !k{return nil,false}
+    m,k:=sourceBuiltinVectorMapNew(sourcewritervec.EmptySourceVector[any](),u,w);if !k{return nil,false}
     w.mapOwner,w.mapIdentity=m,actual;return m,true
 }
 type sourceBuiltinOrderedBuilder[A any]struct{w *sourceBuiltinOrderedWitness[A];elements *sourceBuiltinVectorMap[A]}
@@ -93,8 +94,9 @@ type sourceBuiltinOrderedIterator[A any]struct{m *sourceBuiltinVectorMap[A];leng
 func(i *sourceBuiltinOrderedIterator[A])advance()bool{
     next:=i.slot+1
     if next>=i.length{var no A;i.slot=i.length;i.key=no;return true}
-    entry:=&sourceBuiltinVectorMapField[A]{slot:next,key:i.m.fields.At(next)}
-    if !i.m.keyKnown(entry.key){return false};i.slot,i.key=entry.slot,entry.key;return true
+    entry,k:=i.m.nextValidField(next);if !k{return false}
+    if entry.slot==-1{var no A;i.slot=i.length;i.key=no;return true}
+    i.slot,i.key=entry.slot,entry.key;return true
 }
 func(s *sourceBuiltinOrderedSet[A])iterator()(*sourceBuiltinOrderedIterator[A],bool){
     if !s.known(){return nil,false}

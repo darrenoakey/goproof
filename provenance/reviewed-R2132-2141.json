@@ -1,0 +1,25 @@
+{
+  "approved_commits": [
+    "36e05da1fb5a62b4080db2d2590e449483733ed5",
+    "0651584ccc81b649c4eb7135603775b66754df75",
+    "7627515ea537f6541321a08fabef221c139b01d6",
+    "04c3a513870d20bbc8adcb941b0cbdff528bd5ed",
+    "d18acf11585c98ce9739ed6744ab0ba2e003ed38",
+    "3b02c78e6e3b2aebd9fec6eb3c9a30f75a1cf8d4",
+    "46d4cc0f4031f364066031692a956048914fcf82",
+    "5ba8ab47be86b4e832a160292b9a85e6e8d5b194",
+    "332016cd439095d9cb6931be4b82540bab02439f",
+    "bb07ab3556e5290ac40dbd1aa9dffdb9c530c1c7"
+  ],
+  "git_source_cohort_patch_sha256": "ad468b2ba2b25faf9db52b02c420c0e8815eca29edd2f0f41dfa32c5ffcb65a5",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved. Actual compiler/provider witnesses remain unbound.",
+  "pending_exact_commit": "bb07ab3556e5290ac40dbd1aa9dffdb9c530c1c7",
+  "prior_reviewed_commit": "22995feaa1ff8eabea11cb77d9139a0e3721b2be",
+  "prior_reviewed_source_tree": "2abe02f46267e790e80dd1b27d6e78186aa5ca74",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2132\u2013R2141 actual selected Main Result and EqCmp evaluation/translation, retained positive contract recursive produce/consume, fitting positive PCS removal and conjunction flattening, multiple contract admission and exact List Vector append, selected EqCmp body.",
+  "source_only": true,
+  "source_tree_expected": "72cfc3e21705c21879abe4b07e8339cfa16fbb72",
+  "tracked_source_files": 2668,
+  "tracked_source_manifest_sha256": "2b358f12071899273233d19a057a4e1a5456c55043519dacff80860601312dda"
+}

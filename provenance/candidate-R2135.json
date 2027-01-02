@@ -1,0 +1,67 @@
+{
+  "base": "7627515ea537f6541321a08fabef221c139b01d6",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "7103a039b6e0b419f26365696ed40dc9c8af73911cd36dacb024df9edefa849a",
+      "source_basename": "HeapAccessReplacingExpressionTranslator.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    },
+    {
+      "sha256": "04576bb588b7ed95812d17cb3940fe77e56bb33f03925ea3e39939a289a42fe1",
+      "source_basename": "ConsumeRecord.scala"
+    },
+    {
+      "sha256": "7c280a4f6f4f4aefed883857a304848e2acb4eb4d5b0159dfc4c5c091932f27e",
+      "source_basename": "ProduceRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "e676b74ca69575aa13cd07a67d36c974661c1f6394c5089caaa4af4797a78417",
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "38b34daa9879fb8dc02f121284e02bd9c04df3768fe296a9df2f4fdb0d4a5589",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "d63ef5638f879250a5f6b9cfdd85d37cb3e85b56bf3bbb010cf442a3b16928b6",
+    "source/viper/port/silicon/scoped_source_function_consumer_eval_assert.go": "b96dd865f31b58d6665dad124f337dba524472a09084ecb2fcc5f944715ce3d2",
+    "source/viper/port/silicon/scoped_source_function_consumer_selected.go": "4e81332db60198c663eee9ce5e9693fd96dc3e7236c8535639b7de7d201b4f4d",
+    "source/viper/port/silicon/scoped_source_function_consumer_simple.go": "b706948157d3b5678a6d19a728bd93c76110657d13581ac40edf4213fb309120",
+    "source/viper/port/silicon/scoped_source_function_producer_simple.go": "1e79d459440723aa66264579fcb4552f9d4683c99d6c146b9820ac1966c615bb",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "4b0730426618c49de9150bde718759d63f96128c9e5dbc98b1665630ae30031a",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "b5fe8a4fd776236fca516c7a06ac9f9b500ecd20494078751491d28b24767196",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "2b1bcd34801fd9af642f27c2609800eec505a2f756761bad2c3b75cc36b187af",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "4aba9d27bdd29c3b8132e5bc4c6f28720b51123ae39a0143e183d8b11121b336",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "d10ca7491de93dc172732d55b994cd26fef074299c4f1f79e82395183b5187b4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "78b05bedc42cf6636da2a14511898bf333be3b787377e838c665d65913b51417",
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "5128d1c19215e7c782fca562d99086324784d998dd3c28a432696f8807f05196",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "93a6732bdad197a940278dda954bf74ba3ed42ca78a118e517b334a529680cdd",
+    "source/viper/port/silicon/scoped_source_function_consumer_eval_assert.go": "5a9bd781a5a19711899c338da546b16c5a0aa5a181c402f7adfbef0304d28ce0",
+    "source/viper/port/silicon/scoped_source_function_consumer_selected.go": "e7d1a371fef464da6051084f33afe22ac10f55e051a85c144cc491d713ffef9e",
+    "source/viper/port/silicon/scoped_source_function_consumer_simple.go": "1e1b1f7b5ae6cd1f63a7c4cea31e274f9734473070c68e3a39ee381db0364570",
+    "source/viper/port/silicon/scoped_source_function_producer_simple.go": "38549d3bbb5f77eee621955f493589ddae6a9dca38de84dec7703bd47dd663ca",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "a6ac11176b89e8dcffbd6c6ac9c496233474ba11734a4289013bb07e30ef345e",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "f98499fb2c51b74246f1e1a22cf7314b15f30d4cc2958e0f2dfc2cf9f11d0420",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "0f3ccf40a45f685b476e1b354ba84ed8881fd0baa1f2166053639ad80d69e35b",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "5ef57420d5e332d3cd57515e17fb9373f11ea6165f8b262ce30712cee3bce3ff",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "7749db0f5f82b7a220387767793165976a868693cafc6776f8d31b6f34fd89d0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main first-success positive singleton contract producer/consumer and source record admission generalized to marked Boolean Result and exact EqCmp LocalVar/Result primary operands. Retained phase1 post translator virtual recursive override, independent super eta and inherited f, Equals module and left/right Var conversion; same original recorder and phase scopes. Actual source provider and pattern witnesses remain unbound; positive scope removal and broader contracts held."
+}

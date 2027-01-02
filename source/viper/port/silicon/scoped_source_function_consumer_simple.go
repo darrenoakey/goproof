@@ -36,7 +36,7 @@ func sourceFunctionConsumerSkipFalse(v *DefaultMainVerifierImpl,w *sourceFunctio
  pcs,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return false};infeasible,k:=sourcePathStackMarkedInfeasible(pcs);return k&&!infeasible
 }
 func sourceFunctionConsumeBooleanTlc(x *ConsumerT,s *State,h *ListBackedHeap,a silver.Exp,pve silver.PartialVerificationError,v *DefaultMainVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*DefaultMainVerifierImpl)(VerificationResult,bool),w *sourceFunctionConsumeBooleanWitness)(VerificationResult,bool){
- if !w.known(x,v)||!sourceSpecificationStateKnown(s)||!sourceStateHeapKnown(h)||s.sourceInitialState.heap!=h||!sourceFunctionProduceSimpleKnown(a)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness)||q==nil{return nil,false}
+ if !w.known(x,v)||!sourceSpecificationStateKnown(s)||!sourceStateHeapKnown(h)||s.sourceInitialState.heap!=h||!sourceFunctionContractKnown(a)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness)||q==nil{return nil,false}
  // Original wrappedConsumeTlc fresh heap copy before flow receiver
  // and original first-success tryOrFail2, selected same retained heap.
  initial,k:=sourceFunctionEvalCopy(s,s,102,w.states);if !k||!w.flowModule(){return nil,false}

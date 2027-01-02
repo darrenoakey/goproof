@@ -19,7 +19,7 @@ func(w *sourceFunctionConsumerEvalAssertWitness)known(x *ConsumerT,v *DefaultMai
  return w!=nil&&w.self==w&&w.main==v&&v!=nil&&sourceMainVerifierKnown(&v.DefaultMainVerifierBase)&&sourceConsumerModuleKnown(x,w.module)&&w.evaluator!=nil&&w.assert!=nil&&w.try.known(v)&&w.states.known()&&w.try.state==w.states&&w.evaluator.states==w.states&&w.origin!=nil&&w.magicWandModule!=nil&&w.flowModule!=nil&&w.optionModule!=nil&&w.quantificationProbe!=nil
 }
 func sourceFunctionConsumerEvalAndAssert(x *ConsumerT,s *State,e silver.Exp,pve silver.PartialVerificationError,v *DefaultMainVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,sourceoption.Option[Term],*DefaultMainVerifierImpl)(VerificationResult,bool),w *sourceFunctionConsumerEvalAssertWitness)(VerificationResult,bool){
- if !w.known(x,v)||!sourceSpecificationStateKnown(s)||!sourceFunctionProduceSimpleKnown(e)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
+ if !w.known(x,v)||!sourceSpecificationStateKnown(s)||!sourceFunctionContractKnown(e)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Actual original independent magicWandSupporter.getEvalHeap and
  // fresh State.copy before original flow tryOrFail0 receiver.
  if !w.magicWandModule(){return nil,false}
