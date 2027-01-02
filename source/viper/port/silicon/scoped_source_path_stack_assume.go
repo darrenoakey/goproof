@@ -8,10 +8,11 @@ type sourcePathAssumeWitness struct{
  stack *sourcePathStackWitness
  conjuncts *sourceTermTopLevelWitness
  pathConditionsModule func()bool
+ configOwner *Config
  config func()(*Config,bool)
  dependencyEnabled func(*Config)(bool,bool)
 }
-func(w *sourcePathAssumeWitness)known(p *LayeredPathConditionStack)bool{return w!=nil&&w.self==w&&sourcePathStackKnown(p)&&w.stack==p.sourceStack.w&&w.conjuncts!=nil&&w.pathConditionsModule!=nil&&w.config!=nil&&w.dependencyEnabled!=nil}
+func(w *sourcePathAssumeWitness)known(p *LayeredPathConditionStack)bool{return w!=nil&&w.self==w&&sourcePathStackKnown(p)&&w.stack==p.sourceStack.w&&w.conjuncts!=nil&&w.pathConditionsModule!=nil&&w.configOwner!=nil&&w.config!=nil&&w.dependencyEnabled!=nil}
 func sourcePathNonGlobalTermKnown(t Term)bool{
  switch x:=t.(type){case *BuiltinEquals:return sourceBuiltinEqualsKnown(x);case *TrueObjT:return sourceBooleanLiteralKnown(x);case *FalseObjT:return sourceBooleanLiteralKnown(x)};return false
 }
@@ -23,7 +24,7 @@ func sourcePathLayerAddAssumption(l *PathConditionStackLayer,t Term,node sourceo
  o:=l.sourceLayer
  set,k:=o.nonGlobal.incl(t);if !k{return false};o.nonGlobal=set
  // Original recordsNodeIds independently current config; disabled path.
- cfg,k:=w.config();if !k||cfg==nil{return false};enabled,k:=w.dependencyEnabled(cfg);return k&&!enabled
+ cfg,k:=w.config();if !k||cfg!=w.configOwner{return false};enabled,k:=w.dependencyEnabled(cfg);return k&&!enabled
 }
 func sourcePathStackAddAssumption(p *LayeredPathConditionStack,t Term,node sourceoption.Option[int32],w *sourcePathAssumeWitness)bool{
  if !w.known(p)||!sourcePathNonGlobalTermKnown(t)||!node.Known()||!node.IsEmpty(){return false}

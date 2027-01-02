@@ -18,6 +18,7 @@ type sourceDeciderAssumeWitness struct{
  decider *DefaultDeciderT
  pairs *sourceBuiltinOrderedWitness[*sourceAssumptionPair]
  pairAuthority *sourceAssumptionPairAuthority
+ keyAuthority *sourceBuiltinKeyAuthority
  terms *sourceBuiltinOrderedWitness[Term]
  bools *sourceBooleanLiteralWitness
  path *sourcePathAssumeWitness
@@ -28,7 +29,7 @@ type sourceDeciderAssumeWitness struct{
  close func(MemberSymbExLogger,int32)bool
 }
 func(w *sourceDeciderAssumeWitness)known(d *DefaultDeciderT)bool{
- return w!=nil&&w.self==w&&w.decider==d&&sourceDefaultDeciderKnown(d)&&w.pairs.known()&&w.terms.known()&&w.pairAuthority!=nil&&w.pairAuthority.self==w.pairAuthority&&w.pairAuthority.terms.known()&&w.pairs.keys==w.pairAuthority.ops&&w.bools.known()&&w.path!=nil&&w.path.stack!=nil&&w.path.stack.layer.terms==w.terms&&w.recordClass!=nil&&w.seqModule!=nil&&w.singletonPair!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil
+ return w!=nil&&w.self==w&&w.decider==d&&sourceDefaultDeciderKnown(d)&&w.pairs.known()&&w.terms.known()&&w.pairAuthority!=nil&&w.pairAuthority.self==w.pairAuthority&&w.pairAuthority.terms.known()&&w.keyAuthority.known()&&w.keyAuthority.terms==w.pairAuthority.terms&&w.terms.keys==w.keyAuthority.axioms&&w.pairs.keys==w.pairAuthority.ops&&w.bools.known()&&w.path!=nil&&w.path.stack!=nil&&w.path.stack.layer.terms==w.terms&&w.path.configOwner!=nil&&w.recordClass!=nil&&w.seqModule!=nil&&w.singletonPair!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil
 }
 func sourceDeciderAssumeKnownTrue(d *DefaultDeciderT,t Term,w *sourceDeciderAssumeWitness)(bool,bool){
  if !w.known(d)||!sourcePathNonGlobalTermKnown(t){return false,false}
@@ -48,6 +49,7 @@ func sourceDeciderAssumeWithoutSmoke(d *DefaultDeciderT,terms *sourceBuiltinOrde
  if !w.known(d)||!terms.known()||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return false}
  // Original assumeWithoutSmokeChecks default false isDefinition and
  // fresh nodeIds/proverAssume closures; selected actual path false.
+ v,k:=d.sourceDecider.witness.provider.self_.(*WorkerVerifierImpl);if !k||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||w.path.configOwner!=v.sourceBase.config{return false}
  p,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return false}
  skip,k:=sourcePathStackMarkedInfeasible(p);if !k||skip||!w.recordClass(){return false}
  rec,k:=sourceNewDeciderAssumeRecord(terms);if !k{return false}
