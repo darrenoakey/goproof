@@ -1,6 +1,7 @@
 {
   "base": "R1773",
   "patch_sha": "4521005e7741a86896ac2f407c4884695e280afc32d567f4c5816d92c7df1456",
+  "paths": 2344,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -25,10 +26,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_ground_access.go": null
   },
+  "receipt_sha256": "50922aeb43dc5505455ee5aca2f45080669bebfa7469bec8571cca5d03edad00",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected technical cross-package actual Program ground-type and domain owner capability; no effect or identity fabricated, same reciprocal witness retained before any actual source demand; actual source Type/Domain key/lookup exports. Runtime and actual effects held.",
-  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23",
+  "whole_source_sha256": "e55c7454df95be2da99032fbca69d6423fae90bf48c02a36db6276119065b921"
 }
