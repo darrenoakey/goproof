@@ -132,7 +132,7 @@ func (*UnitObjT) Is_SnapshotTerm()       {}
 func (*UnitObjT) Is_Literal()            {}
 func (x *UnitObjT) Sort() Sort {if x.sourceUnit!=nil{if !sourceSnapshotUnitKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source snapshot Unit owner held"})};return x.sourceUnit.sort};x.sourceNativeUnit=true;return Snap}
 func (x *UnitObjT) String() string {if x.sourceUnit!=nil{s,k:=sourceSnapshotUnitString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source snapshot Unit String held"})};return s};x.sourceNativeUnit=true;return "_"}
-func (*UnitObjT) ProductPrefix() string  { return "Unit" }
+func (x *UnitObjT) ProductPrefix() string {if x.sourceUnit==nil{x.sourceNativeUnit=true};return "Unit"}
 func (x *UnitObjT) ProductElements() []any {x.requireOrdinarySourceUnit();return nil}
 
 // HeapSort: case class HeapSort(valueSort: Sort) extends Sort
