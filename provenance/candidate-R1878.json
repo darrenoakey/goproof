@@ -1,6 +1,7 @@
 {
   "base": "R1877",
   "patch_sha": "1a903076ea170232e6d3cfa7be7cf650bcc6a8da300423d92d8db99ba0dfda5e",
+  "paths": 2454,
   "pins": [
     {
       "sha256": "ad1e7116245f6034b6f3927e4757a7a3cdbcec0dd2e7653ff68aafdc8abdc9ed",
@@ -35,10 +36,12 @@
     "viper/port/silicon/supporters_functions_function_verification_unit.go": "391c348e53bb3b976ca48a7f8f3106a6cb02031104acd06256521e0416ba1b11",
     "viper/port/silicon/verifier_default_main_verifier.go": "6957e500198de240ca4ebfe9d38fc443eb9b89777f44190e9d559db2b44c5262"
   },
+  "receipt_sha256": "10f8600da7c3c4dbca844d9078d60fc7e62780df71e4f6de3aa3a34eb62cebab",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original MainVerifier super Start/Stop before same retained lazy List of 16 actual independent getters/modules, direct List foreach selected concrete lifetimes incl actual Worker pool setup/teardown and MultiRunRecorders. Original Silicon input recorder setter bound to same real selected singleton. Actual effects/Reset/verification/physical/runtime held. Conditional exact frozen R1874\u201377 rebase.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "b7bd662b181671e7841036fd6e00d9630abb8b760b4e9dd572ec8b1d5decf8be"
 }
