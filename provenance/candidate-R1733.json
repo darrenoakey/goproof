@@ -1,0 +1,50 @@
+{
+  "base": "R1732",
+  "patch_sha": "5eb021f511a30c1c90b2b11225ca67b73642ebf514a2be53e3b49caeebe809b1",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "7fe44f578019ee3449c41acc1a3f3e8760f0976c46a9e680a7b5ba86317234b2",
+      "source_basename": "LinkedHashSet.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_quantified_fields.go": "d99c49f2ca2911f70cb6e4f241c8b80b0ef77d254601bf5784be5d5cf1618570"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_quantified_fields.go": "18064b0f0191b0f200bd0f05bf41a7f17d14310d5591b46c4aeafc55ae21bdb7"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Corrected prior held Vector trigger fallback: actual selected List mixed inner iterator or fitting VectorBuilder flatMap, independent source collect then actual selected result iterator LinkedHashSet addAll, direct QP branch unchanged. Requires exact reviewed List mixed inner lower. Larger Vector/legacy source trigger/physical/runtime held.",
+  "whole_sha": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf"
+}
