@@ -1,0 +1,23 @@
+{
+  "base": "eb1b765bb541109fb90222b95a7db93416026037",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_produce_one.go": "0a3098d100c182b44e39bc1f72ffda45a86c9bb44fa602af157a47eaa104c5bd"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original single-expression produce/produceR selected source whenInhaling, snapshot receiver before topLevel, default identity adapter, independent topLevel and Seq.fill before original same prepared source produceTlcs. Multiple snapshot-pair path/physical/runtime held."
+}
