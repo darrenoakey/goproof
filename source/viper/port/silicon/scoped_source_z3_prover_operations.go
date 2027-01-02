@@ -107,24 +107,26 @@ func sourceZ3OnUnsat(run *sourceZ3RunOwner,w *sourceZ3OperationEffects)bool{
     enabled,k:=w.unsatCores();if !k{return false};if !enabled{return true}
     if !sourceZ3WriteLine(run,"(get-unsat-core)",w){return false};_,k=sourceZ3ReadLine(run,w);return k
 }
-func sourceZ3AssertUsingPushPop(run *sourceZ3RunOwner,goal string,timeout sourceoption.Option[int32],label sourceoption.Option[string],w *sourceZ3OperationEffects)(bool,int64,bool){
+type sourceZ3AssertionResult struct{result bool;duration int64}
+func sourceZ3AssertUsingPushPop(run *sourceZ3RunOwner,goal string,timeout sourceoption.Option[int32],label sourceoption.Option[string],w *sourceZ3OperationEffects)(*sourceZ3AssertionResult,bool){
     // Original push() default timeout None, then independent setTimeout
     // and assert negated goal before clock/check-sat.
-    if !sourceZ3Push(run,1,sourceoption.None[int32](),w)||!sourceZ3SetTimeout(run,timeout,w){return false,0,false}
-    negated:="(not "+goal+")";actual,k:=sourceZ3LabelOr(run,label,w);if !k||!sourceZ3WriteAssert(run,negated,actual,w){return false,0,false}
-    start,k:=w.currentMillis();if !k||!sourceZ3WriteLine(run,"(check-sat)",w){return false,0,false}
-    result,k:=sourceZ3ReadUnsat(run,w);if !k{return false,0,false};end,k:=w.currentMillis();if !k{return false,0,false}
-    if result{if !sourceZ3OnUnsat(run,w){return false,0,false}}else{
-        model,k:=w.counterexampleDefined();if !k||model{return false,0,false}
-        reason,k:=w.reportReasonUnknown();if !k||reason{return false,0,false}
+    if !sourceZ3Push(run,1,sourceoption.None[int32](),w)||!sourceZ3SetTimeout(run,timeout,w){return nil,false}
+    negated:="(not "+goal+")";actual,k:=sourceZ3LabelOr(run,label,w);if !k||!sourceZ3WriteAssert(run,negated,actual,w){return nil,false}
+    start,k:=w.currentMillis();if !k||!sourceZ3WriteLine(run,"(check-sat)",w){return nil,false}
+    result,k:=sourceZ3ReadUnsat(run,w);if !k{return nil,false};end,k:=w.currentMillis();if !k{return nil,false}
+    if result{if !sourceZ3OnUnsat(run,w){return nil,false}}else{
+        model,k:=w.counterexampleDefined();if !k||model{return nil,false}
+        reason,k:=w.reportReasonUnknown();if !k||reason{return nil,false}
     }
-    if !sourceZ3Pop(run,1,w){return false,0,false};return result,end-start,true
+    if !sourceZ3Pop(run,1,w){return nil,false};return &sourceZ3AssertionResult{result:result,duration:end-start},true
 }
 func sourceZ3ProverAssert(x *Z3ProverStdIOImpl,t Term,timeout sourceoption.Option[int32],w *sourceZ3OperationEffects)(bool,bool){
     run,k:=sourceZ3OperationsInputs(x,w);if !k||!timeout.Known(){return false,false}
     goal,k:=sourceSMTConvertTerm(x.sourceStdIO.converter,t);if !k{return false,false}
     push,k:=w.assertionPushPop();if !k||!push{return false,false}
-    result,_,k:=sourceZ3AssertUsingPushPop(run,goal,timeout,sourceoption.None[string](),w)
+    pair,k:=sourceZ3AssertUsingPushPop(run,goal,timeout,sourceoption.None[string](),w);if !k||pair==nil{return false,false}
+    result,duration:=pair.result,pair.duration;_ = duration
     // Original duration and statistics comment by-name unforced in
     // selected no-log run. Positive logger/model/reason/modes held.
     return result,k
