@@ -1,0 +1,42 @@
+{
+  "base": "R1757",
+  "patch_sha": "ae772b03a54dbb9bed6e129ea1165d4b7ab8eaa5b3ee74bc621b0b071418d9f9",
+  "pins": [
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_map_concat_actual.go": "4a3511ff38bb73a117984dd4ebeb22aa9b375f93f9f14d27a2de47a9ea75e772"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_map_concat_actual.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original actual Map.concat selected receiver families: EmptyMap exact right, hashed-hashed existing optimized lower, hashed-compact default foreachEntry actual tuple iterator, compact positive generic View.Concat actual deferred suffix and builder. Wider identity/physical/runtime held.",
+  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
+}
