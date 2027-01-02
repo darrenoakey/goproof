@@ -8,7 +8,10 @@
 // actual exit def and error var getter on the retained source base.
 package silver
 
-import "gobra-direct/viper/deps/sourceoption"
+import (
+    "gobra-direct/viper/deps/sourceoption"
+    "gobra-direct/viper/deps/sourcewriterlist"
+)
 
 func(c *sourceSilFrontendConfig) ScopedSiliconSourceExit()(bool,bool) {
     if !c.known() || c.projectName!="Silicon" { return false,false }
@@ -22,4 +25,9 @@ func(c *sourceSilFrontendConfig) ScopedSiliconSourceError()(sourceoption.Option[
 func(c *sourceSilFrontendConfig) ScopedSiliconSourceProjectName()(string,bool) {
     if !c.known() || c.projectName!="Silicon" { return "",false }
     return c.projectName,true
+}
+
+func(c *sourceSilFrontendConfig) ScopedSiliconSourceArguments()(sourcewriterlist.List[string],bool) {
+    if !c.known() || c.projectName!="Silicon" { return sourcewriterlist.List[string]{},false }
+    return c.args,true
 }
