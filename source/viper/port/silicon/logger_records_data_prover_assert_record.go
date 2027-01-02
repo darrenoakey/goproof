@@ -17,6 +17,7 @@ import (
 // ProverAssertRecord is a data record for a prover assert.
 type ProverAssertRecord struct {
 	dataRecordBase
+ sourceProverAssert *sourceProverAssertRecordOwner
 	term        Term
 	timeout     rt.Option[int]
 	value       silver.Node
@@ -28,6 +29,7 @@ type ProverAssertRecord struct {
 
 // NewProverAssertRecord constructs a ProverAssertRecord.
 func NewProverAssertRecord(term Term, timeout rt.Option[int]) *ProverAssertRecord {
+ sourceTermNativeGuard(term)
 	if n, ok := timeout.Unpack(); ok { timeout=rt.Some(int(int32(n))) }
  x := &ProverAssertRecord{term: term, timeout: timeout, statistics: rt.None[rt.Map[string, string]]()}
 	x.InitSymbolicRecordBase(x)
@@ -35,16 +37,16 @@ func NewProverAssertRecord(term Term, timeout rt.Option[int]) *ProverAssertRecor
 }
 
 func (*ProverAssertRecord) Is_DataRecord()                                      {}
-func (x *ProverAssertRecord) Term() Term                                        { return x.term }
-func (x *ProverAssertRecord) Timeout() rt.Option[int]                           { return x.timeout }
-func (x *ProverAssertRecord) Value() silver.Node                                { return x.value }
-func (x *ProverAssertRecord) State() *State                                     { return x.state }
-func (x *ProverAssertRecord) Pcs() *InsertionOrderedSet[Term]                   { return x.pcs }
-func (x *ProverAssertRecord) Statistics() rt.Option[rt.Map[string, string]]     { return x.statistics }
-func (x *ProverAssertRecord) SetStatistics(v rt.Option[rt.Map[string, string]]) { x.statistics = v }
+func (x *ProverAssertRecord) Term() Term                                        { x.requireOrdinaryProverAssertRecord(); return x.term }
+func (x *ProverAssertRecord) Timeout() rt.Option[int]                           { x.requireOrdinaryProverAssertRecord(); return x.timeout }
+func (x *ProverAssertRecord) Value() silver.Node                                { x.requireOrdinaryProverAssertRecord(); return x.value }
+func (x *ProverAssertRecord) State() *State                                     { x.requireOrdinaryProverAssertRecord(); return x.state }
+func (x *ProverAssertRecord) Pcs() *InsertionOrderedSet[Term]                   { x.requireOrdinaryProverAssertRecord(); return x.pcs }
+func (x *ProverAssertRecord) Statistics() rt.Option[rt.Map[string, string]]     { x.requireOrdinaryProverAssertRecord(); return x.statistics }
+func (x *ProverAssertRecord) SetStatistics(v rt.Option[rt.Map[string, string]]) { x.requireOrdinaryProverAssertRecord(); x.statistics = v }
 func (*ProverAssertRecord) ToTypeString() string                                { return "prover assert" }
 
-func (x *ProverAssertRecord) ToSimpleString() string {
+func (x *ProverAssertRecord) ToSimpleString() string { x.requireOrdinaryProverAssertRecord();
 	return x.toSimpleStr.Get(func() string {
 		if x.term != nil {
 			return x.term.String()
@@ -54,7 +56,7 @@ func (x *ProverAssertRecord) ToSimpleString() string {
 }
 
 // GetData is the getData override of ProverAssertRecord.
-func (x *ProverAssertRecord) GetData(config *LogConfig) *RecordData {
+func (x *ProverAssertRecord) GetData(config *LogConfig) *RecordData { x.requireOrdinaryProverAssertRecord();
 	data := x.dataRecordBase.GetData(config)
 	data.SetIsSmtQuery(true)
 	data.SetSmtStatistics(x.statistics)
