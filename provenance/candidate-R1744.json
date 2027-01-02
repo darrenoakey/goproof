@@ -1,6 +1,7 @@
 {
   "base": "R1743",
   "patch_sha": "486948df3edee74e90c0bee0412b83026de0cd67657f3eb0a73b155b866759f7",
+  "paths": 2312,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_keys.go": null
   },
+  "receipt_sha256": "bf7e54641cb32496fbf50958367ca5f462f342f428fea59015bcb0b9b1a7e52c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual TypeCoordinate selected case classes atomic bit and abstract GenericInstance primary gname,args (not gt), structural hash/equality with actual Seq family and mixed iterator chronology; subTCs actual args.toSet and retained full DomainType substitution or canonical empty. Requires reviewed reciprocal constructor source owner; broader collectTypes/physical/runtime held.",
-  "whole_sha": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e"
+  "whole_sha": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e",
+  "whole_source_sha256": "427491501538fc410c699ed7ed1b24e6356c5da8d1c66383d961d36e0c772553"
 }
