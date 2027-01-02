@@ -1,0 +1,48 @@
+{
+  "base": "R1839",
+  "patch_sha": "b04df46cf7ad80417d132bde93e277657a86b960f8f6fffefa87ba7e97e4ef94",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "da317c4cecbdc6e19a964928fc5daa6286a10136fc4db2faac6de6623500f4bb",
+      "source_basename": "IndexedSeq.scala"
+    },
+    {
+      "sha256": "dec30a95eb988fa4088437430b8b69b391b2736673e95225f37c1eabe6e8ece9",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcearrayseq/source_exists.go": "b33700ea4faac9b5665f1cb0bfc6aa2defd05613e58c5f997ba1584b491244d9",
+    "viper/port/silicon/scoped_source_and_varargs.go": "840d70a087969d269df6120acc1133f1515c804170867f00dd97f1745c002c61"
+  },
+  "preimages": {
+    "viper/port/deps/sourcearrayseq/source_exists.go": null,
+    "viper/port/silicon/scoped_source_and_varargs.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original And.apply(Term*) actual two-element source reference ArraySeq direct createAnd, complete flatMap inner List then filterNot True and actual distinct, fresh independent Seq extractors and indexed lengthCompare/one element apply, else actual False contains via exists iterator. Actual producer/builder/class witness mandatory and same original retained Term key law; positive nonsimplified/nested and wider physical/runtime held. Conditional R1839 exact freeze.",
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+}
