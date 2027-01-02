@@ -31,27 +31,33 @@ func sourceSymbolStableTypeEqual(original,typ silver.Type)(bool,bool){
 }
 func sourceSymbolConverterToSort(c *DefaultSymbolConverterImpl,typ silver.Type,w *sourceSymbolSortFactory)(Sort,bool){
  if !w.known(c)||typ==nil{return nil,false}
+ return sourceSymbolConverterSortBody(typ,w.atomic,w.collection,func(t silver.Type)(Sort,bool){return sourceSymbolConverterToSort(c,t,w)})
+}
+// Original selected DefaultSymbolConverter.toSort body, with actual
+// virtual recursive dispatch supplied by qualified concrete receiver.
+func sourceSymbolConverterSortBody(typ silver.Type,atomic func(string)(Sort,bool),collection func(string,Sort,Sort)(Sort,bool),recur func(silver.Type)(Sort,bool))(Sort,bool){
+ if typ==nil||atomic==nil||collection==nil||recur==nil{return nil,false}
  // Original stable-id patterns, stable receiver on the left, in order.
  for _,entry:=range []struct{original silver.Type;name string}{{silver.Bool,"Bool"},{silver.Int,"Int"},{silver.Perm,"Perm"},{silver.Ref,"Ref"}}{
-  same,k:=sourceSymbolStableTypeEqual(entry.original,typ);if !k{return nil,false};if same{sort,k:=w.atomic(entry.name);return sort,k&&sort!=nil}
+  same,k:=sourceSymbolStableTypeEqual(entry.original,typ);if !k{return nil,false};if same{sort,k:=atomic(entry.name);return sort,k&&sort!=nil}
  }
  // Selected actual concrete type owner known via existing retained
  // source tag and actual primary fields. Recursion dispatches same
- // concrete selected converter; overrides and other types held.
+ // concrete source receiver callback, preserving virtual override.
  // Actual known embedding is disjoint from all intervening concrete
  // collection/Domain/Backend pattern types; retain embedded sort.
  if embedded,k:=typ.(*ViperEmbedding);k{if !sourceViperEmbeddingKnown(embedded){return nil,false};return embedded.sourceEmbedded.embeddedSort,true}
  if _,k:=silver.SourceMeasureTypeFieldsOf(typ);!k{return nil,false}
  switch t:=typ.(type){
  case *silver.SeqType:
-  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Seq",a,nil);return sort,k&&sort!=nil
+  a,k:=recur(t.ElementType());if !k{return nil,false};sort,k:=collection("Seq",a,nil);return sort,k&&sort!=nil
  case *silver.SetType:
-  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Set",a,nil);return sort,k&&sort!=nil
+  a,k:=recur(t.ElementType());if !k{return nil,false};sort,k:=collection("Set",a,nil);return sort,k&&sort!=nil
  case *silver.MultisetType:
-  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Multiset",a,nil);return sort,k&&sort!=nil
+  a,k:=recur(t.ElementType());if !k{return nil,false};sort,k:=collection("Multiset",a,nil);return sort,k&&sort!=nil
  case *silver.MapType:
-  key,value:=t.KeyType(),t.ValueType();a,k:=sourceSymbolConverterToSort(c,key,w);if !k{return nil,false}
-  b,k:=sourceSymbolConverterToSort(c,value,w);if !k{return nil,false};sort,k:=w.collection("Map",a,b);return sort,k&&sort!=nil
+  key,value:=t.KeyType(),t.ValueType();a,k:=recur(key);if !k{return nil,false}
+  b,k:=recur(value);if !k{return nil,false};sort,k:=collection("Map",a,b);return sort,k&&sort!=nil
  case *silver.DomainType:
   name,k:=silver.ScopedSourceSiliconDomainSortName(t);if !k{return nil,false}
   id,k:=sourceNewSimpleIdentifier(name);if !k{return nil,false};return sourceNewNamedSort("UserSort",id)

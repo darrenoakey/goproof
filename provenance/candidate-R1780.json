@@ -1,0 +1,32 @@
+{
+  "base": "R1779",
+  "patch_sha": "60154854e822bfbcb9950e78081a031eeb01a34739196f0563b860323e8ee525",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
+      "source_basename": "SymbolConverter.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_symbol_converter_sort.go": "e7741ee7c7413d79b33c058991bbf5ae9eadc74d71f8a5bb394463f55a01c794",
+    "viper/port/silver/scoped_source_builtin_domain_values.go": "f875204308960b66583a01f17780a11a9cc4ff7b1c2123e4dd191af5cf7477e9"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_symbol_converter_sort.go": "a9c9c5d935e5ab16d32042f18f8d84c4ed8a22d8e6e7ab00abc3a7a1967fc9f6",
+    "viper/port/silver/scoped_source_builtin_domain_values.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Factored exact prior selected DefaultSymbolConverter.toSort body for actual virtual recursive callback without altering existing concrete selected receiver behavior; source DomainType retained full map cross-package export. Original builtin-aware caller and runtime held.",
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+}
