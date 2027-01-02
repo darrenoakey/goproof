@@ -15,6 +15,7 @@ import (
 // ConsumeRecord is a data record for a consume operation.
 type ConsumeRecord struct {
 	dataRecordBase
+ sourceConsume *sourceMethodConsumeRecordOwner
 	value silver.Exp
 	state *State
 	pcs   *InsertionOrderedSet[Term]
@@ -22,6 +23,7 @@ type ConsumeRecord struct {
 
 // NewConsumeRecord constructs a ConsumeRecord.
 func NewConsumeRecord(v silver.Exp, s *State, p PathConditionStack) *ConsumeRecord {
+ if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ConsumeRecord native constructor held"})}
 	x := &ConsumeRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -31,8 +33,8 @@ func NewConsumeRecord(v silver.Exp, s *State, p PathConditionStack) *ConsumeReco
 }
 
 func (*ConsumeRecord) Is_DataRecord()                    {}
-func (x *ConsumeRecord) Value() silver.Node { return x.value }
-func (x *ConsumeRecord) ExpValue() silver.Exp { return x.value }
-func (x *ConsumeRecord) State() *State                   { return x.state }
-func (x *ConsumeRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *ConsumeRecord) Value() silver.Node { x.requireOrdinaryConsumeRecord(); return x.value }
+func (x *ConsumeRecord) ExpValue() silver.Exp { x.requireOrdinaryConsumeRecord(); return x.value }
+func (x *ConsumeRecord) State() *State                   { x.requireOrdinaryConsumeRecord(); return x.state }
+func (x *ConsumeRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryConsumeRecord(); return x.pcs }
 func (*ConsumeRecord) ToTypeString() string              { return "consume" }
