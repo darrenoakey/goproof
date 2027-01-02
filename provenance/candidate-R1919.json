@@ -1,0 +1,26 @@
+{
+  "base": "87812dd4472ced304650f513ee9d8e16a50cc5e6",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "01d4002760ac23fb8d5c979c5e73ea626a0bcee309ddd32146270d0b03dc693a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original nested scope pop selected empty removed assumptions; head/tail, target lookup, actual map.remove, List.dropWhile last false predicate removal and tail. Positive assumptions and error paths held."
+}
