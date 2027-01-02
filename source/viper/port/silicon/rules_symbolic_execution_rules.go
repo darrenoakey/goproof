@@ -216,6 +216,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure7(ve silver.VerificationError,
 // Inherited native operations must latch the same actual Executor owner
 // before any lazy or failure operation, including prior native access.
 func(b *SymbolicExecutionRulesBase)requireOrdinaryInheritedExecutor(){
+ if x,k:=b.Self().(*InfeasiblePathT);k{x.requireOrdinarySourceInfeasible()}
  if x,k:=b.Self().(*ExecutorT);k{
   if x.sourceExecutor!=nil&&b!=&x.SymbolicExecutionRulesBase{panic(silver.SourceAnnotationInfoUnavailable{Stage:"copied selected Executor symbolic base held"})}
   x.requireOrdinarySourceExecutor()
