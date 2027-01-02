@@ -11,6 +11,7 @@ type sourceConsumerEvalAssertWitness struct{
  try *sourceWorkerTryOrFailWitness
  states *sourceMethodNestedStateWitness
  origin *silver.ScopedSourceSiliconOriginWitness
+ failure *sourceConsumerAssertFailureWitness
  magicWandModule,flowModule,optionModule func()bool
  quantificationProbe func(Term)(matched,known bool)
 }
@@ -31,7 +32,7 @@ func sourceConsumerEvalAndAssert(x *ConsumerT,s *State,e silver.Exp,pve silver.P
    matched,k:=w.quantificationProbe(t);if !k||matched{return nil,false}
    d,k:=v2.Decider().(*DefaultDeciderT);if !k{return nil,false}
    return sourceDeciderAssertKnown(d,t,infos,func(success bool)(VerificationResult,bool){
-    if !success{return nil,false}
+    if !success{return sourceConsumerAssertFailure(x,s2,t,e,newExp,pve,v2,infos,qs,w,w.failure)}
     // Original actual decider receiver before t/Option.when(debugOn)
     // then eNew and independent overrideDependencyType Internal.
     d,k:=v2.Decider().(*DefaultDeciderT);if !k||!w.optionModule(){return nil,false}
