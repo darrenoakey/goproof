@@ -1,6 +1,7 @@
 {
   "base": "R1729",
   "patch_sha": "5478afca99868e37facd028775d1f8efca8522ae60fd0c4cd9e8d40306d86982",
+  "paths": 2298,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/deps/sourcewriterlist/group_by.go": "05121fa0e0ae9c83e55292ef39c41df1fd392989392856a4dea825b1d82248fc"
   },
+  "receipt_sha256": "22ec8305ea55bc7df3fb0491b23c751ed410d57a70a95736c8c54289a02b77fc",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Correct existing source List.groupBy to actual original iterator before key/getOrElseUpdate then actual append-only ListBuffer.addOne and separate actual result/toList alias, original mutable HashMap iterator then persistent immutable HashMap.updated untouched. Other group helpers and physical/runtime held.",
-  "whole_sha": "9a830db284e3d7751a36e986673f93855910fbef01d18606018f76531daa70b1"
+  "whole_sha": "9a830db284e3d7751a36e986673f93855910fbef01d18606018f76531daa70b1",
+  "whole_source_sha256": "eb1d342a11f59e69fd563e2087105f1713f56e40f6a517845df2965e21ce057b"
 }
