@@ -1,6 +1,7 @@
 {
   "base": "R1726",
   "patch_sha": "f699c13a3106dc5392a2173f6878da1c7b459f2ae1d3b872757aa8898596d53d",
+  "paths": 2296,
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": null
   },
+  "receipt_sha256": "3c9928b9f70e9e013f67afc9bd062625ffda6c5cc1e627dc16bc4352dfe9eee2",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual source Set.flatMap strict source builder and iterator; each inner Set addAll uses actual ordinary iterator, or HashSetBuilder(HashSet) retained original hash then payload/update before cursor++. Generic EmptySet view zero guard. Compact receiver concat original generic empty View.Concat or strict receiver incl iterator; physical backing/wider caller/runtime held.",
-  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed"
+  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed",
+  "whole_source_sha256": "11a3f4ea52861e80eb5702b2f5e772f850e8f33985cf02df9982fb51240952bb"
 }
