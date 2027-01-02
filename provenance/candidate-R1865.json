@@ -1,6 +1,7 @@
 {
   "base": "R1864",
   "patch_sha": "7459c0abafa8b0b7c8d33ff4b725146463c08d65bc9cd646b1cbd46e6b8ff445",
+  "paths": 2439,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -29,10 +30,12 @@
     "viper/port/silicon/scoped_source_default_decider.go": "9bf327ada3882d211c02f6ff3db2632998ad9080144002109f7c70ed46c4bbf9",
     "viper/port/silicon/scoped_source_default_decider_start.go": null
   },
+  "receipt_sha256": "74447082bc1ab5a81d32478efcf9e5b7d84c734e98a3bbd840e74d591a73cb9c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected AbstractDecider.start actual LayeredPathConditionStack before nonparallel declared function empty, Vector empty macros, HashSet empty names and independent prover/proverArgs before actual createProver. Actual reciprocal marked Start/Stop/PathConditions/Pcs dispatch, true parallel/reset/further symbolic mutations and unbound physical/runtime held. Requires R1864 exact freeze.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "bc3b3bd9061836264a9ea2689cbb522cd1e1f6405db74555c6f489d701359831"
 }
