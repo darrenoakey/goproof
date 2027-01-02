@@ -1,0 +1,34 @@
+{
+  "base": "c83c0009d8c661e3d3f4a9114a42df471ccb5bbc",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "4ba2c753b7c972bd229fb5260059730d069f71d1b20be9eaffb25cd2d119ad5e",
+    "source/viper/port/silicon/scoped_source_evaluator_state_copy.go": "954068c08544ae175f67f56006ae63ed9e9fb711aa0766df5200f4de8a5ac801"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_evaluator_state_copy.go": "879c1112a5664847e244df1bf2f4c1fcad91d30a781a896c24b6bd0ebae6c682"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Consumer.evalAndAssert selected known-true Boolean false returnSnap: actual magicWand eval heap state copy, tryOrFail0, actual evaluator, mandatory selected Quantification no-match probe, actual Decider.assert knownTrue, true branch independent decider/Option.when debug false/Internal actual Noop override/assume, try restore and fresh original h/reserve/exhale State.copy then None/Q. Failure/quantification/non-known solver/runtime held."
+}
