@@ -1,0 +1,22 @@
+{
+  "base": "1b151ff85afed90158573817e3b9f980c1775903",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "272a7cf17ff0f150bf7cd9863ea013321e4391bcdafab9ce6c1697fb2b733632",
+    "source/viper/port/silicon/scoped_source_method_queued_state.go": "ed78bf114e11b8386238908e03973487a067d01de5a9a17e517670cac515a055"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "aacb2617fb64e8e2ed5a4e99ede2c6907696ba971bbf22d121750822fadb396e"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual Method queue initial State.copy named parallelizeBranches false, same global Config getter, 49 independent generated defaults excluding ordinal11, actual fresh logical State and original derived Method/upper/retry/heap-record fields. Distinct reciprocal source marker. Positive parallelism and worker method body held."
+}
