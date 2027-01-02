@@ -1,0 +1,38 @@
+{
+  "base": "R1875",
+  "patch_sha": "0270bfbd3d39bf1f0a664873f95956ed8e6ef0a733115c8f3d2bd8de9cb9e736",
+  "pins": [
+    {
+      "sha256": "91e011fcaf01f2f49b82bc535244efe9b3277dbb2f1a113a507e9fb451325532",
+      "source_basename": "MaskHeapSupporter.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/rules_mask_heap_supporter.go": "79b0f2f84da6fd702681271dfd879c70303d2228cb4abb0bf5db355521c99728",
+    "viper/port/silicon/rules_symbolic_execution_rules.go": "7d15db67f445d6763c7f57fb091afe07d55e8950309d470310cff35c1d841bb9",
+    "viper/port/silicon/scoped_source_mask_heap_module.go": "6f91e371ed1ecd564cb28f8be9a5a6462ee967c93e83a06039d8a575dc4c16af"
+  },
+  "preimages": {
+    "viper/port/silicon/rules_mask_heap_supporter.go": "386b17584dc21dba6809ef71f9952895d983fe8fc2c8acd7515a2956a06a683e",
+    "viper/port/silicon/rules_symbolic_execution_rules.go": "bfc59c0ee36f60eef0cc067f18e01d0e144b21bc8e1e7b585af8149ef3ffa340",
+    "viper/port/silicon/scoped_source_mask_heap_module.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original maskHeapSupporter actual first/known singleton, inherited/own Lazies untouched, eager true then original HashMap() empty mutable factory; selected Start/Stop no-op and Reset cache clear, source owner exact and native own/inherited methods guarded. Positive mask processing, key/physical source witnesses/runtime held.",
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+}

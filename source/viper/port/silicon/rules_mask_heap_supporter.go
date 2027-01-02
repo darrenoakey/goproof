@@ -17,6 +17,8 @@ import (
 
 // MaskHeapSupporterT: object maskHeapSupporter extends SymbolicExecutionRules with StatefulComponent with HeapSupportRules
 type MaskHeapSupporterT struct {
+ sourceMask *sourceMaskHeapOwner
+ sourceNativeAccess bool
 	SymbolicExecutionRulesBase
 	assumeGoodMask    bool
 	simplifyOnConsume rt.Lazy[bool]
@@ -37,19 +39,20 @@ func newMaskHeapSupporterT() *MaskHeapSupporterT {
 func (*MaskHeapSupporterT) Is_HeapSupportRules() {}
 
 // AssumeGoodMask: val assumeGoodMask = true
-func (mhs *MaskHeapSupporterT) AssumeGoodMask() bool { return mhs.assumeGoodMask }
+func (mhs *MaskHeapSupporterT) AssumeGoodMask() bool { if mhs.sourceMask!=nil{if !sourceMaskHeapKnown(mhs){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected maskHeapSupporter field held"})};return mhs.sourceMask.assumeGoodMask};mhs.requireOrdinarySourceMask();return mhs.assumeGoodMask }
 
 // SimplifyOnConsume: lazy val simplifyOnConsume: Boolean = Verifier.config.simplifyOnConsume()
-func (mhs *MaskHeapSupporterT) SimplifyOnConsume() bool {
+func (mhs *MaskHeapSupporterT) SimplifyOnConsume() bool { mhs.requireOrdinarySourceMask();
 	return mhs.simplifyOnConsume.Get(func() bool { return VerifierObj.Config().SimplifyOnConsume().Apply() })
 }
 
 // ResCache: val resCache = mutable.HashMap[Seq[ast.Exp], Seq[Any]]()
-func (mhs *MaskHeapSupporterT) ResCache() *rt.MutMap[[]silver.Exp, []any] { return mhs.resCache }
+func (mhs *MaskHeapSupporterT) ResCache() *rt.MutMap[[]silver.Exp, []any] { mhs.requireOrdinarySourceMask(); return mhs.resCache }
 
-func (mhs *MaskHeapSupporterT) Start() {}
-func (mhs *MaskHeapSupporterT) Stop()  {}
+func (mhs *MaskHeapSupporterT) Start() {if mhs.sourceMask!=nil{if !sourceMaskHeapKnown(mhs){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected maskHeapSupporter owner held"})};return};mhs.requireOrdinarySourceMask()}
+func (mhs *MaskHeapSupporterT) Stop() {if mhs.sourceMask!=nil{if !sourceMaskHeapKnown(mhs){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected maskHeapSupporter owner held"})};return};mhs.requireOrdinarySourceMask()}
 func (mhs *MaskHeapSupporterT) Reset() {
+ if mhs.sourceMask!=nil{if !sourceMaskHeapKnown(mhs){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected maskHeapSupporter reset held"})};mhs.sourceMask.cache.Clear();return};mhs.requireOrdinarySourceMask()
 	mhs.resCache.Clear()
 }
 
@@ -74,7 +77,7 @@ func maskHeapZeroMaskFor(resource any) Term {
 	return PredZeroMask
 }
 
-func (mhs *MaskHeapSupporterT) GetResourceSeq(tlcs []silver.Exp, program *silver.Program) []any {
+func (mhs *MaskHeapSupporterT) GetResourceSeq(tlcs []silver.Exp, program *silver.Program) []any { mhs.requireOrdinarySourceMask();
 	key := tlcs
 	current := mhs.resCache.Get(key)
 	if current.IsDefined() {
@@ -102,7 +105,7 @@ func (mhs *MaskHeapSupporterT) GetResourceSeq(tlcs []silver.Exp, program *silver
 	return resources
 }
 
-func (mhs *MaskHeapSupporterT) MergePreservingFirstOrder(fst rt.Map[any, Term], snd rt.Map[any, Term]) rt.Map[any, Term] {
+func (mhs *MaskHeapSupporterT) MergePreservingFirstOrder(fst rt.Map[any, Term], snd rt.Map[any, Term]) rt.Map[any, Term] { mhs.requireOrdinarySourceMask();
 	if fst.IsEmpty() {
 		return snd
 	}
@@ -125,17 +128,17 @@ func (mhs *MaskHeapSupporterT) MergePreservingFirstOrder(fst rt.Map[any, Term], 
 	return merged.ToMap()
 }
 
-func (mhs *MaskHeapSupporterT) FindMaskHeapChunk(h Heap, r any) *BasicMaskHeapChunk {
+func (mhs *MaskHeapSupporterT) FindMaskHeapChunk(h Heap, r any) *BasicMaskHeapChunk { mhs.requireOrdinarySourceMask();
 	return mhs.FindMaskHeapChunkOptionally(h, r).Get()
 }
 
-func (mhs *MaskHeapSupporterT) FindMaskHeapChunkOptionally(h Heap, r any) rt.Option[*BasicMaskHeapChunk] {
+func (mhs *MaskHeapSupporterT) FindMaskHeapChunkOptionally(h Heap, r any) rt.Option[*BasicMaskHeapChunk] { mhs.requireOrdinarySourceMask();
 	return rt.Find(h.Values(), func(c Chunk) bool {
 		return rt.Equal(c.(MaskHeapChunk).Resource(), r)
 	}).Map(func(c Chunk) *BasicMaskHeapChunk { return c.(*BasicMaskHeapChunk) })
 }
 
-func (mhs *MaskHeapSupporterT) FindOrCreateMaskHeapChunk(h Heap, res any, s *State, v Verifier) (Heap, *BasicMaskHeapChunk) {
+func (mhs *MaskHeapSupporterT) FindOrCreateMaskHeapChunk(h Heap, res any, s *State, v Verifier) (Heap, *BasicMaskHeapChunk) { mhs.requireOrdinarySourceMask();
 	found := rt.Find(h.Values(), func(c Chunk) bool {
 		return rt.Equal(c.(MaskHeapChunk).Resource(), res)
 	})
@@ -155,7 +158,7 @@ func (mhs *MaskHeapSupporterT) FindOrCreateMaskHeapChunk(h Heap, res any, s *Sta
 	panic(rt.NewMatchError(res))
 }
 
-func (mhs *MaskHeapSupporterT) MergeWandHeaps(h Heap, newH Heap, v Verifier, s rt.Option[*State], analysisInfos AnalysisInfos) Heap {
+func (mhs *MaskHeapSupporterT) MergeWandHeaps(h Heap, newH Heap, v Verifier, s rt.Option[*State], analysisInfos AnalysisInfos) Heap { mhs.requireOrdinarySourceMask();
 	resourceOf := func(c Chunk) any { return c.(*BasicMaskHeapChunk).Resource() }
 	resources := rt.Distinct(rt.Concat(rt.Map1(h.Values(), resourceOf), rt.Map1(newH.Values(), resourceOf)))
 
@@ -189,12 +192,12 @@ func (mhs *MaskHeapSupporterT) MergeWandHeaps(h Heap, newH Heap, v Verifier, s r
 	return mergedHeap
 }
 
-func (mhs *MaskHeapSupporterT) ConvertFromSnapshot(as []silver.Exp, snap Term, s *State, v Verifier) rt.Map[any, Term] {
+func (mhs *MaskHeapSupporterT) ConvertFromSnapshot(as []silver.Exp, snap Term, s *State, v Verifier) rt.Map[any, Term] { mhs.requireOrdinarySourceMask();
 	resources := mhs.GetResourceSeq(as, s.Program())
 	return mhs.ConvertFromSnapshot2(snap, resources, s, v)
 }
 
-func (mhs *MaskHeapSupporterT) ConvertFromSnapshot2(snap Term, resources []any, s *State, v Verifier) rt.Map[any, Term] {
+func (mhs *MaskHeapSupporterT) ConvertFromSnapshot2(snap Term, resources []any, s *State, v Verifier) rt.Map[any, Term] { mhs.requireOrdinarySourceMask();
 	snapParts := FromSnapTree.Apply2(snap, len(resources))
 	heapParts := rt.Map1(rt.Zip(snapParts, resources), func(tpl rt.Tuple2[Term, any]) rt.Tuple2[any, Term] {
 		if hts, ok := tpl.F1.(*HeapToSnap); ok {
@@ -206,7 +209,7 @@ func (mhs *MaskHeapSupporterT) ConvertFromSnapshot2(snap Term, resources []any, 
 	return rt.MapOf(heapParts...)
 }
 
-func (mhs *MaskHeapSupporterT) ConvertToSnapshot(masks rt.Map[any, Term], resources []any, h Heap, s *State, d Decider) Term {
+func (mhs *MaskHeapSupporterT) ConvertToSnapshot(masks rt.Map[any, Term], resources []any, h Heap, s *State, d Decider) Term { mhs.requireOrdinarySourceMask();
 	snapTerms := rt.Map1(resources, func(r any) Term {
 		chunk := mhs.FindMaskHeapChunkOptionally(h, r)
 		if chunk.IsEmpty() {
@@ -219,7 +222,7 @@ func (mhs *MaskHeapSupporterT) ConvertToSnapshot(masks rt.Map[any, Term], resour
 	return ToSnapTree.Apply(snapTerms)
 }
 
-func (mhs *MaskHeapSupporterT) UpperBoundAssertion(mask Term, v Verifier) Term {
+func (mhs *MaskHeapSupporterT) UpperBoundAssertion(mask Term, v Verifier) Term { mhs.requireOrdinarySourceMask();
 	receivers := rt.NewMutSet[Term]()
 	masks := rt.NewMutSet[Term]()
 
@@ -256,7 +259,7 @@ func (mhs *MaskHeapSupporterT) UpperBoundAssertion(mask Term, v Verifier) Term {
 	return AndObj.Apply(individualAssumes, maskAssume)
 }
 
-func (mhs *MaskHeapSupporterT) RemoveSingleAdd(origMask Term, at Term, amount Term, s *State, v Verifier, analysisInfos AnalysisInfos) Term {
+func (mhs *MaskHeapSupporterT) RemoveSingleAdd(origMask Term, at Term, amount Term, s *State, v Verifier, analysisInfos AnalysisInfos) Term { mhs.requireOrdinarySourceMask();
 	if !mhs.SimplifyOnConsume() {
 		return v.Decider().CreateAlias(MaskAddObj.Apply(rt.T3[Term, Term, Term](origMask, at, PermNegationObj.Apply(amount))), s)
 	}
@@ -359,7 +362,7 @@ func (mhs *MaskHeapSupporterT) RemoveSingleAdd(origMask Term, at Term, amount Te
 	return v.Decider().CreateAlias(MaskAddObj.Apply(rt.T3[Term, Term, Term](origMask, at, PermNegationObj.Apply(amount))), s)
 }
 
-func (mhs *MaskHeapSupporterT) SubtractMask(origMask Term, removedMask Term, resource any, program *silver.Program, v Verifier, analysisInfos AnalysisInfos) Term {
+func (mhs *MaskHeapSupporterT) SubtractMask(origMask Term, removedMask Term, resource any, program *silver.Program, v Verifier, analysisInfos AnalysisInfos) Term { mhs.requireOrdinarySourceMask();
 	if !mhs.SimplifyOnConsume() {
 		return MaskDiffObj.Apply(rt.T2[Term, Term](origMask, removedMask))
 	}
@@ -491,7 +494,7 @@ func (mhs *MaskHeapSupporterT) ConsumeSingleLocation(s *State,
 	returnSnap bool,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	resource := resourceAccess.Res(s.Program())
 
@@ -721,7 +724,7 @@ func (mhs *MaskHeapSupporterT) Consume(s *State,
 	returnSnap bool,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	inverseFunctions, imagesOfCodomain := QuantifiedChunkSupporter.GetFreshInverseFunctions(
 		qvars,
@@ -1026,7 +1029,7 @@ func (mhs *MaskHeapSupporterT) Consume(s *State,
 }
 
 // mhsDescribe is Option.when(debugOn)(DebugExp.createInstance(description)).
-func (mhs *MaskHeapSupporterT) mhsDescribe(description string) rt.Option[DebugExp] {
+func (mhs *MaskHeapSupporterT) mhsDescribe(description string) rt.Option[DebugExp] { mhs.requireOrdinarySourceMask();
 	if mhs.DebugOn() {
 		return rt.Some[DebugExp](DebugExpObj.CreateInstance4(description))
 	}
@@ -1034,7 +1037,7 @@ func (mhs *MaskHeapSupporterT) mhsDescribe(description string) rt.Option[DebugEx
 }
 
 // mhsDescribeInternal is Option.when(debugOn)(DebugExp.createInstance(description, isInternal_ = true)).
-func (mhs *MaskHeapSupporterT) mhsDescribeInternal(description string) rt.Option[DebugExp] {
+func (mhs *MaskHeapSupporterT) mhsDescribeInternal(description string) rt.Option[DebugExp] { mhs.requireOrdinarySourceMask();
 	if mhs.DebugOn() {
 		return rt.Some[DebugExp](DebugExpObj.CreateInstance5(description, true))
 	}
@@ -1042,7 +1045,7 @@ func (mhs *MaskHeapSupporterT) mhsDescribeInternal(description string) rt.Option
 }
 
 // mhsUnknownType is Option.when(debugOn)(PUnknown()).
-func (mhs *MaskHeapSupporterT) mhsUnknownType() rt.Option[silver.PType] {
+func (mhs *MaskHeapSupporterT) mhsUnknownType() rt.Option[silver.PType] { mhs.requireOrdinarySourceMask();
 	if mhs.DebugOn() {
 		return rt.Some[silver.PType](silver.NewPUnknown())
 	}
@@ -1065,7 +1068,7 @@ func (mhs *MaskHeapSupporterT) ProduceSingleLocation(s *State,
 	v Verifier,
 	snap Term,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	resId := resource
 	if mw, ok := resource.(*silver.MagicWand); ok {
@@ -1139,7 +1142,7 @@ func (mhs *MaskHeapSupporterT) Produce(s *State,
 	notInjectiveReason func() silver.ErrorReason,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	gain := PermTimesObj.Apply(rt.T2[Term, Term](tPerm, s.PermissionScalingFactor()))
 
@@ -1379,7 +1382,7 @@ func (mhs *MaskHeapSupporterT) EvalFieldAccess(s *State,
 	ve silver.VerificationError,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Term, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Term, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	resChunk := rt.As[*BasicMaskHeapChunk](rt.Find(s.H().Values(),
 		func(c Chunk) bool { return rt.Equal(rt.As[MaskHeapChunk](c).Resource(), fa.Field()) }).Get())
@@ -1406,7 +1409,7 @@ func (mhs *MaskHeapSupporterT) CollectForPermConditions(s *State,
 	resource silver.Resource,
 	qVars []rt.Tuple2[*Var, *silver.LocalVar],
 	tArgs []Term,
-	eArgs rt.Option[[]silver.Exp]) []rt.Tuple5[Term, rt.Tuple2[silver.Exp, rt.Option[silver.Exp]], []*Var, Store, []*Trigger] {
+	eArgs rt.Option[[]silver.Exp]) []rt.Tuple5[Term, rt.Tuple2[silver.Exp, rt.Option[silver.Exp]], []*Var, Store, []*Trigger] { mhs.requireOrdinarySourceMask();
 
 	var resId any = resource
 	if mw, ok := resource.(*silver.MagicWand); ok {
@@ -1443,7 +1446,7 @@ func (mhs *MaskHeapSupporterT) HavocResource(s *State,
 	resource silver.Resource,
 	condInfo HavocHelperData,
 	v Verifier,
-	analysisInfos AnalysisInfos) Heap {
+	analysisInfos AnalysisInfos) Heap { mhs.requireOrdinarySourceMask();
 
 	var resourceId any = resource
 	if mw, ok := resource.(*silver.MagicWand); ok {
@@ -1506,7 +1509,7 @@ func (mhs *MaskHeapSupporterT) ProduceSingle(s *State,
 	mergeAndTrigger bool,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	return mhs.ProduceSingleLocation(s, resource, tArgs, tPerm, v, tSnap, analysisInfos, Q)
 }
@@ -1523,7 +1526,7 @@ func (mhs *MaskHeapSupporterT) ConsumeSingle(s *State,
 	pve silver.PartialVerificationError,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	codomainQVars := s.GetFormalArgVars(resAcc.Res(s.Program()), v)
 	return mhs.ConsumeSingleLocation(s, h, codomainQVars, tArgs, eArgs, resAcc, tPerm, ePerm, pve, returnSnap, v, analysisInfos, Q)
@@ -1556,7 +1559,7 @@ func (mhs *MaskHeapSupporterT) ProduceQuantified(s *State,
 	notInjectiveReason func() silver.ErrorReason,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	tSnap := sf(nil, v)
 	var resId any = resource
@@ -1596,7 +1599,7 @@ func (mhs *MaskHeapSupporterT) ConsumeQuantified(s *State,
 	insufficientPermissionReason func() silver.ErrorReason,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	return mhs.Consume(s, h, resource, qvars, qvarExps, tFormalArgs, eFormalArgs, qid, optTrigger, tTriggers, auxGlobals,
 		auxNonGlobals, auxGlobalsExp, auxNonGlobalsExp, tCond, eCond, tArgs, eArgs, tPerm, ePerm, pve,
@@ -1604,7 +1607,7 @@ func (mhs *MaskHeapSupporterT) ConsumeQuantified(s *State,
 }
 
 // GetEmptyHeap is maskHeapSupporter.getEmptyHeap.
-func (mhs *MaskHeapSupporterT) GetEmptyHeap(program *silver.Program, v Verifier, mayDefineNewVars bool) Heap {
+func (mhs *MaskHeapSupporterT) GetEmptyHeap(program *silver.Program, v Verifier, mayDefineNewVars bool) Heap { mhs.requireOrdinarySourceMask();
 	if !mayDefineNewVars {
 		fieldChunks := rt.Map1(program.Fields(), func(f *silver.Field) Chunk {
 			return BasicMaskHeapChunkObj.Apply(FieldID, f, ZeroMask, DummyHeapObj.Apply(NewHeapSort(v.SymbolConverter().ToSort(f.Typ()))))
@@ -1632,7 +1635,7 @@ func (mhs *MaskHeapSupporterT) EvalCurrentPerm(s *State,
 	eArgs rt.Option[[]silver.Exp],
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Term, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Term, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	var res any
 	if w, ok := resAcc.(*silver.MagicWand); ok {
@@ -1668,7 +1671,7 @@ func (mhs *MaskHeapSupporterT) ExecFieldAssign(s *State,
 	pve silver.PartialVerificationError,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { mhs.requireOrdinarySourceMask();
 
 	// silver.FieldAssign.Lhs is typed as the trait Lhs in Go; upstream it is a FieldAccess.
 	lhs := rt.As[*silver.FieldAccess](ass.Lhs())
@@ -1688,7 +1691,7 @@ func (mhs *MaskHeapSupporterT) ExecFieldAssign(s *State,
 }
 
 // IsPossibleTrigger is maskHeapSupporter.isPossibleTrigger.
-func (mhs *MaskHeapSupporterT) IsPossibleTrigger(s *State, fa *silver.FieldAccess) bool {
+func (mhs *MaskHeapSupporterT) IsPossibleTrigger(s *State, fa *silver.FieldAccess) bool { mhs.requireOrdinarySourceMask();
 	return true
 }
 
@@ -1698,7 +1701,7 @@ func (mhs *MaskHeapSupporterT) TriggerResourceIfNeeded(s *State,
 	tArgs []Term,
 	eArgs rt.Option[[]silver.Exp],
 	v Verifier,
-	analysisInfos AnalysisInfos) *State {
+	analysisInfos AnalysisInfos) *State { mhs.requireOrdinarySourceMask();
 
 	return s
 }
@@ -1710,7 +1713,7 @@ func (mhs *MaskHeapSupporterT) CreateWandChunk(s *State,
 	eArgs rt.Option[[]silver.Exp],
 	snapshot *MagicWandSnapshot,
 	v Verifier,
-	analysisInfos AnalysisInfos) (Chunk, []Term, rt.Option[[]DebugExp]) {
+	analysisInfos AnalysisInfos) (Chunk, []Term, rt.Option[[]DebugExp]) { mhs.requireOrdinarySourceMask();
 
 	argTerm := ToSnapTree.Apply(tArgs)
 	newMask := MaskAddObj.Apply(rt.T3[Term, Term, Term](PredZeroMask, argTerm, FullPerm))
@@ -1724,22 +1727,22 @@ func (mhs *MaskHeapSupporterT) CreateWandChunk(s *State,
 }
 
 // TriggerWandIfNeeded is maskHeapSupporter.triggerWandIfNeeded.
-func (mhs *MaskHeapSupporterT) TriggerWandIfNeeded(s *State, wand *silver.MagicWand, chWand Chunk, v Verifier, analysisInfos AnalysisInfos) *State {
+func (mhs *MaskHeapSupporterT) TriggerWandIfNeeded(s *State, wand *silver.MagicWand, chWand Chunk, v Verifier, analysisInfos AnalysisInfos) *State { mhs.requireOrdinarySourceMask();
 	/* Wand chunks are BasicMaskHeapChunks in maskHeapMode; there is no quantified wand
 	 * chunk variant that would require triggering. */
 	return s
 }
 
 // PredicateTriggerSort is maskHeapSupporter.predicateTriggerSort.
-func (mhs *MaskHeapSupporterT) PredicateTriggerSort() Sort { return PredHeapSort }
+func (mhs *MaskHeapSupporterT) PredicateTriggerSort() Sort { mhs.requireOrdinarySourceMask(); return PredHeapSort }
 
 // PredicateTriggerSnapArg is maskHeapSupporter.predicateTriggerSnapArg.
-func (mhs *MaskHeapSupporterT) PredicateTriggerSnapArg(s *State, predicate *silver.Predicate, snap Term, hLookup Heap) Term {
+func (mhs *MaskHeapSupporterT) PredicateTriggerSnapArg(s *State, predicate *silver.Predicate, snap Term, hLookup Heap) Term { mhs.requireOrdinarySourceMask();
 	return mhs.FindMaskHeapChunk(hLookup, predicate).Heap()
 }
 
 // FoldedPredicateSnapshot is maskHeapSupporter.foldedPredicateSnapshot.
-func (mhs *MaskHeapSupporterT) FoldedPredicateSnapshot(s *State, predicate *silver.Predicate, tArgs []Term, snap Term) Term {
+func (mhs *MaskHeapSupporterT) FoldedPredicateSnapshot(s *State, predicate *silver.Predicate, tArgs []Term, snap Term) Term { mhs.requireOrdinarySourceMask();
 	// SnapToHeap(HeapToSnap(hp, _, r), r, _) simplifies at the Scala level to hp,
 	// so this becomes HeapMapTerm({predicate -> HeapSingleton(tArgs, snap, PredHeapSort)}).
 	// HeapLookup(HeapSingleton(r, v, _), r) then simplifies to snap (the body consume snap),
@@ -1755,7 +1758,7 @@ func (mhs *MaskHeapSupporterT) FoldedPredicateSnapshot(s *State, predicate *silv
 }
 
 // UnfoldedBodySnapshotFunction is maskHeapSupporter.unfoldedBodySnapshotFunction.
-func (mhs *MaskHeapSupporterT) UnfoldedBodySnapshotFunction(s *State, predicate *silver.Predicate, tArgs []Term, snap Term, hLookup Heap, v Verifier) func(Sort, Verifier) Term {
+func (mhs *MaskHeapSupporterT) UnfoldedBodySnapshotFunction(s *State, predicate *silver.Predicate, tArgs []Term, snap Term, hLookup Heap, v Verifier) func(Sort, Verifier) Term { mhs.requireOrdinarySourceMask();
 	var predSnap Term
 	switch t := snap.(type) {
 	case *MaskMapTerm:
@@ -1784,20 +1787,20 @@ func (mhs *MaskHeapSupporterT) UnfoldedBodySnapshotFunction(s *State, predicate 
 }
 
 // FunctionAppSnapArgs is maskHeapSupporter.functionAppSnapArgs.
-func (mhs *MaskHeapSupporterT) FunctionAppSnapArgs(s *State, fn *silver.Function, tArgs []Term, snap Term, v Verifier) ([]Term, Term) {
+func (mhs *MaskHeapSupporterT) FunctionAppSnapArgs(s *State, fn *silver.Function, tArgs []Term, snap Term, v Verifier) ([]Term, Term) { mhs.requireOrdinarySourceMask();
 	resources := mhs.GetResourceSeq(fn.Pres(), s.Program())
 	args := rt.Map1(resources, func(r any) Term { return mhs.FindMaskHeapChunk(s.H(), r).Heap() })
 	return args, HeapMapTermObj.Apply(rt.MapOf(rt.Zip(resources, args)...))
 }
 
 // HandlesResourceTrigger is maskHeapSupporter.handlesResourceTrigger.
-func (mhs *MaskHeapSupporterT) HandlesResourceTrigger(ra silver.ResourceAccess, s *State) bool {
+func (mhs *MaskHeapSupporterT) HandlesResourceTrigger(ra silver.ResourceAccess, s *State) bool { mhs.requireOrdinarySourceMask();
 	return true
 }
 
 // ResourceTriggerVariants is maskHeapSupporter.resourceTriggerVariants.
 func (mhs *MaskHeapSupporterT) ResourceTriggerVariants(ra silver.ResourceAccess, s *State, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos) (
-	[]Term, [][]Term, []*SnapshotMapDefinition, *State) {
+	[]Term, [][]Term, []*SnapshotMapDefinition, *State) { mhs.requireOrdinarySourceMask();
 
 	resource := ra.Res(s.Program())
 	var chunk rt.Option[*BasicMaskHeapChunk]
@@ -1827,7 +1830,7 @@ func (mhs *MaskHeapSupporterT) ResourceTriggerVariants(ra silver.ResourceAccess,
 }
 
 // AdaptTriggerTerms is maskHeapSupporter.adaptTriggerTerms.
-func (mhs *MaskHeapSupporterT) AdaptTriggerTerms(terms []Term, s *State) []Term {
+func (mhs *MaskHeapSupporterT) AdaptTriggerTerms(terms []Term, s *State) []Term { mhs.requireOrdinarySourceMask();
 	pre := func(t Term) (Term, bool) {
 		app, ok := t.(*App)
 		if !ok {
@@ -1870,13 +1873,13 @@ func (mhs *MaskHeapSupporterT) AdaptTriggerTerms(terms []Term, s *State) []Term 
 }
 
 // MergeReserveHeaps is maskHeapSupporter.mergeReserveHeaps.
-func (mhs *MaskHeapSupporterT) MergeReserveHeaps(hUsed Heap, hOps Heap, hLhs Heap, s *State, v Verifier, analysisInfos AnalysisInfos) Heap {
+func (mhs *MaskHeapSupporterT) MergeReserveHeaps(hUsed Heap, hOps Heap, hLhs Heap, s *State, v Verifier, analysisInfos AnalysisInfos) Heap { mhs.requireOrdinarySourceMask();
 	return mhs.MergeWandHeaps(mhs.MergeWandHeaps(hUsed, hOps, v, rt.Some(s), analysisInfos), hLhs, v, rt.Some(s), analysisInfos)
 }
 
 // MergeTransferredChunks is maskHeapSupporter.mergeTransferredChunks.
 func (mhs *MaskHeapSupporterT) MergeTransferredChunks(fr FunctionRecorder, s *State, h Heap, usedChunks []Chunk, v Verifier,
-	analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] {
+	analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] { mhs.requireOrdinarySourceMask();
 
 	return rt.T2[FunctionRecorder, Heap](fr, rt.FoldLeft(usedChunks, h, func(cur Heap, chnk Chunk) Heap {
 		return mhs.MergeWandHeaps(cur, HeapObj.Apply2([]Chunk{chnk}), v, rt.Some(s), analysisInfos)
@@ -1884,7 +1887,7 @@ func (mhs *MaskHeapSupporterT) MergeTransferredChunks(fr FunctionRecorder, s *St
 }
 
 // AddWandChunk is maskHeapSupporter.addWandChunk.
-func (mhs *MaskHeapSupporterT) AddWandChunk(h Heap, chWand Chunk, s *State, v Verifier) Heap {
+func (mhs *MaskHeapSupporterT) AddWandChunk(h Heap, chWand Chunk, s *State, v Verifier) Heap { mhs.requireOrdinarySourceMask();
 	newChunk := rt.As[*BasicMaskHeapChunk](chWand)
 	curChunk, ok := mhs.FindMaskHeapChunkOptionally(h, newChunk.Resource()).Unpack()
 	if !ok {
@@ -1897,7 +1900,7 @@ func (mhs *MaskHeapSupporterT) AddWandChunk(h Heap, chWand Chunk, s *State, v Ve
 }
 
 // AppliedWandSnapshot is maskHeapSupporter.appliedWandSnapshot.
-func (mhs *MaskHeapSupporterT) AppliedWandSnapshot(snapWand Term, snapLhs Term, s *State, v Verifier) Term {
+func (mhs *MaskHeapSupporterT) AppliedWandSnapshot(snapWand Term, snapLhs Term, s *State, v Verifier) Term { mhs.requireOrdinarySourceMask();
 	if h2s, ok := snapWand.(*HeapToSnap); ok {
 		if ma, ok := h2s.Mask().(*MaskAdd); ok {
 			return MagicWandSnapshotObj.Apply(HeapLookupObj.Apply(rt.T2[Term, Term](h2s.Heap(), ma.At()))).ApplyToMWSF(snapLhs)
@@ -1918,4 +1921,4 @@ func (mhs *MaskHeapSupporterT) AppliedWandSnapshot(snapWand Term, snapLhs Term, 
 }
 
 // CheckEmptyExhaleExtState is maskHeapSupporter.checkEmptyExhaleExtState.
-func (mhs *MaskHeapSupporterT) CheckEmptyExhaleExtState(s *State) {}
+func (mhs *MaskHeapSupporterT) CheckEmptyExhaleExtState(s *State) { mhs.requireOrdinarySourceMask();}
