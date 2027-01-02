@@ -1,0 +1,14 @@
+{
+  "base": "65fcb3442f207669e59d052b4df3e6d6829714e1",
+  "pins": [
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewriterlist/source_listbuffer_snapshot_clear.go": "276382533478bb170e6ae674017a0204ba398c1ca7e6763bb41b0c4563a92267"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original mutable ListBuffer.toList same actual cons owner and aliased flag, independently later clear same buffer mutation count/first/len/last/alias reset, no mutation of prior cons. Physical releaseFence and arbitrary aliased mutations held."
+}
