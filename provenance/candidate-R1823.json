@@ -1,6 +1,7 @@
 {
   "base": "R1822",
   "patch_sha": "b9b28d627bd845f7edf4aeb4c46436b3ba8bb9a8b33edfd72ba4b09a63c1b124",
+  "paths": 2388,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_user_domain_owner.go": null,
     "viper/port/silicon/supporters_domains.go": "f75acd23a523fc994e0d444db756962ddfe768d6aa99e55de01d226d22453c45"
   },
+  "receipt_sha256": "b31bac9b7760e702a0ec9569b97655fbe95f3b983279275dd8c506ee5c59dc5c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected user DefaultDomainsContributor new-class demand before caller args, retained converter/translator, three independent ordered empty fields and nested MultiMap.empty; original reset ordered fields, no-op lifetime and global update unchanged, marked native entries/constructor held. Actual source key authority and physical effects/runtime held. Conditional R1821/22.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "f4022ad38002e7cbc5b5fd30e342e94ce44e4e91177cf851a369db811541c018"
 }
