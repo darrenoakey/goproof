@@ -1,0 +1,22 @@
+{
+  "base": "8471c4a650029edcf19d95f56775282d707c8a3d",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_path_stack_duplicate.go": "632cc2579bd4669072cbc887bd40ddde0670ce98e2189c0541f55fdbfc38cab0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual LayeredPathConditionStack.duplicate new complete original owner including mandatory initial layer, immutable data owner assignment order, fresh Counter.clone then complete original List.map logical shallow layer super.clone and cast; distinct mutable layer owner with same retained immutable fields. Physical Object.clone/class effects and caller/runtime held."
+}
