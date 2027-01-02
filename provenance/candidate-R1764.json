@@ -1,0 +1,38 @@
+{
+  "base": "R1763",
+  "patch_sha": "8f9073d8aadb9c51708873ccaf027265484c1718b5f536f64102cfa5158af86e",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "85f45cf9cec9b6d964c394e987e89c2fae4d3cd3c18a8dcd61b472bad5d245c3",
+      "source_basename": "Rewritable.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_instance_changed.go": "791118c9a86a428a0e90ff30968575b63840177337134dadf6b156218bd45b74"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_instance_changed.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected changed DomainFunc and LocalVarDecl/UnnamedLocalVarDecl primary fields then actual mirror, standard or special DomainMember metadata, direct selected source constructor retains concrete List/Vector. Driver and wider owners/runtime held.",
+  "whole_sha": "aa66154268cabcae1792da48b8c7f57bbc01f88a23fa23acaa52bee8aa6264bb"
+}
