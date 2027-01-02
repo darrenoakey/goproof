@@ -1,0 +1,22 @@
+{
+  "base": "R1841",
+  "patch_sha": "3400ef38dfffa63b8cad339aa3cef21dc8b741b2e58858ede74d091903b58777",
+  "pins": [
+    {
+      "sha256": "2c6c32f8b4483786bafb8d6a44e4c1f4489fce9360ba77e8ce5366bb3f86a2c3",
+      "source_basename": "DefaultConverters.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scallop/source_props_converter.go": "732396098df8688f53346aba795124a189987e6de28bf5e047e943729c1f0da2"
+  },
+  "preimages": {
+    "viper/port/deps/scallop/source_props_converter.go": "be308ed4017bb7585cf16f554a721b73323a8b362f2474efb896d3ae80ae798d"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently reviewed disk donor80cf34eb277663a452a448203a7aaa958a0f61cd tree844407619cdf8eebb6b2a67132edab866410d174 relative64003b6d, exact selected preimage. Scallop4.0.4 original two escaped backslash-delimiter Go literal spellings, no parser behavior change or runtime.",
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+}

@@ -74,12 +74,12 @@ func sourceScallopPropsConverter[A any](conv *sourceScallopConverter[A])(*source
   trimmed,known:=sourcewriterlist.MapQualified(flattened,sourceScallopPropsTrim);if !known{return nil,false}
   filtered,known:=sourcewriterlist.FilterQualified(trimmed,func(s string)(bool,bool){return s!=",",true});if !known{return nil,false}
   split,known:=sourceScallopPropsCommaFlatMap(filtered);if !known{return nil,false}
-  pairs:=sourcewriterlist.Map(split,func(s string)string{return strings.ReplaceAll(s,"\,",",")})
+  pairs:=sourcewriterlist.Map(split,func(s string)string{return strings.ReplaceAll(s,"\\,",",")})
   mapped,known:=sourcewriterlist.MapQualified(pairs,func(pair string)(*sourceScallopPropsPair[A],bool){
    raw,known:=sourceScallopPropsSplit(pair,'=');if !known{return nil,false}
    // Original Array.map complete before independent kv(0),kv(1).
    kv:=make([]string,len(raw.values))
-   for i,v:=range raw.values{kv[i]=strings.ReplaceAll(v,"\=","=")}
+   for i,v:=range raw.values{kv[i]=strings.ReplaceAll(v,"\\=","=")}
    if len(kv)<2{return nil,false}
    key,value:=kv[0],kv[1]
    invocation,known:=newSourceScallopInvocation("",sourcewriterlist.Literal(value));if !known{return nil,false}
