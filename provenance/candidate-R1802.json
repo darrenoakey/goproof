@@ -1,0 +1,30 @@
+{
+  "base": "R1801",
+  "patch_sha": "41628ee8a7d488f26332f70351ea61c9095f28d86aaddd383af82090b2f90e30",
+  "pins": [
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/compact_set_value_law.go": "d481b23f7dcd982c0d822c0f247859ccb218c0884e68ff67b3522bc01310c381"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/compact_set_value_law.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected compact positive Set1/2 value hash original MurmurHash unordered iterator, canEqual/size/subsetOf direct forall contains law after caller reference identity qualification. Wider sets and physical/runtime held.",
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+}
