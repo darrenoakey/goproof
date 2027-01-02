@@ -1,0 +1,42 @@
+{
+  "base": "R1791",
+  "patch_sha": "7f42b2f4c5cd5df7c8ad4f090d423f059ec8144ee1cc79267ae4cc71917d1c8b",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "baa333af7cc72c3ba0926d82d288a676a35feb0def1e886a741ed1e226bf82b5",
+      "source_basename": "Triggers.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_term_transform.go": "b3dddc1c2d16653cc4d6e8dc9b66829410059eedb46b120772c4545119276974"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_term_transform.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected builtin axiom pre PF named Quantification direct copy or Equals extractor/actual BuiltinEquals, explicit recursion true and actual selected Var/IntLiteral/App/Quantification/exception-free two-App equality recursion with original sort assertion/companion chronology, empty post. Conditional R1788/R1791; wider terms/physical/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
