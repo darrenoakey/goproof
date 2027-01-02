@@ -1,0 +1,46 @@
+{
+  "base": "R1725",
+  "patch_sha": "33ee24624fa6add3da489af0927ef4d4b6aafdc183a889f94a00c9eadfd4d622",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_down1.go": "27f231aa8a24e9cf69c3d3d9a5dfe353248c3c65ae49d4e5fb251288d1cdea33"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_down1.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual DomainInstances.down1Types selected source DomainType full actual map.values.toSet with independent knownSize0/builder actual values iterator; CollectionType singleton, MapType two independently captured arguments and source Set factory, BuiltInType/TypeVar canonical empty. Actual selected source Type hash/equality laws; wider types/physical/runtime held.",
+  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed"
+}
