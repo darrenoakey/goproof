@@ -1,0 +1,27 @@
+{
+  "base": "18ac0231abf1aeb32148ca771d22fe6d8f57346f",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "20e5bdf5c095657fad8d5ac6f1eeda9f926f87b5b308d37936204467ff161e92",
+    "source/viper/port/silicon/scoped_source_worker_retry_after_failure.go": "1b6b04a291fd4c9b7805e1a35fe083b8c17855e6d7b15246771acc577155aac4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "787460b28fe1c1ff6ead57014365ea9341b59b68e189272b6437c19b99bf75ae",
+    "source/viper/port/silicon/scoped_source_worker_retry_after_failure.go": "271b9173008d3759aeabec47411af8a784cf11bb59296914ced83d12e482b976"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original popUntilMark Predef.assert receiver before actual contains, true branch leaves by-name diagnostic unforced, actual retry binding retains mandatory source module witness. No other order changes."
+}

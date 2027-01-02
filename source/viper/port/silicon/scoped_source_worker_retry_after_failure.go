@@ -10,12 +10,12 @@ type sourceWorkerRetryWitness struct{
  annotations *sourceInitialAnnotationModesWitness
  config func()(*Config,bool)
  exhaleMode func(*Config,bool)(ExhaleMode,bool)
- recordClass func()bool
+ recordClass,popPredef func()bool
  log func(*WorkerVerifierImpl)(MemberSymbExLogger,bool)
  open func(MemberSymbExLogger,*CommentRecord)(int32,bool)
  close func(MemberSymbExLogger,int32)bool
 }
-func(w *sourceWorkerRetryWitness)known(v *WorkerVerifierImpl,root *sourceWorkerTryOrFailWitness)bool{return w!=nil&&w.self==w&&w.root==root&&root.retry==w&&root.known(v)&&w.minimal.known(v)&&w.annotations.known()&&w.config!=nil&&w.exhaleMode!=nil&&w.recordClass!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil}
+func(w *sourceWorkerRetryWitness)known(v *WorkerVerifierImpl,root *sourceWorkerTryOrFailWitness)bool{return w!=nil&&w.self==w&&w.root==root&&root.retry==w&&root.known(v)&&w.minimal.known(v)&&w.annotations.known()&&w.config!=nil&&w.exhaleMode!=nil&&w.recordClass!=nil&&w.popPredef!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil}
 func sourceWorkerRetryLog(v *WorkerVerifierImpl,w *sourceWorkerRetryWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false};return l,l==v.sourceBase.symbEx.Get()
 }
@@ -46,7 +46,7 @@ func sourceWorkerRetryAfterFailure[R any](s *State,v *WorkerVerifierImpl,mark in
  // Original v.decider.pcs.popUntilMark(beforeTryMark) then actual
  // stateConsolidator(s).consolidate(s,v). Minimal selected identity.
  d,k:=v.Decider().(*DefaultDeciderT);if !k{return nil,false}
- pcs,k:=d.Pcs().(*LayeredPathConditionStack);if !k||!sourcePathStackPopUntilMarkEmpty(pcs,mark){return nil,false}
+ pcs,k:=d.Pcs().(*LayeredPathConditionStack);if !k||!sourcePathStackPopUntilMarkEmpty(pcs,mark,w.popPredef){return nil,false}
  consolidation,k:=sourceWorkerMinimalConsolidator(v,s,w.minimal);if !k{return nil,false}
  s0:=consolidation.Consolidate(s,v);if s0!=s||!sourceMethodExecutionStateKnown(s0){return nil,false}
  // Original new Retry CommentRecord class then independent actual

@@ -13,8 +13,10 @@ func sourcePathStackPopScope(x *LayeredPathConditionStack)bool{
 }
 // Original popUntilMark asserts contained mark, does not touch
 // scopeMarks, and delegates same selected popLayersAndRemoveMark.
-func sourcePathStackPopUntilMarkEmpty(x *LayeredPathConditionStack,mark int32)bool{
- if !sourcePathStackKnown(x){return false}
+func sourcePathStackPopUntilMarkEmpty(x *LayeredPathConditionStack,mark int32,predef func()bool)bool{
+ if !sourcePathStackKnown(x)||predef==nil||!predef(){return false}
+ // Original Predef.assert receiver before markToLength.contains;
+ // true guard leaves deferred message unforced.
  present,k:=x.sourceStack.markToLength.Contains(mark);if !k||!present{return false}
  return sourcePathStackPopLayersEmpty(x,mark)
 }
