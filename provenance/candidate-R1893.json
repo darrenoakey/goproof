@@ -1,6 +1,7 @@
 {
   "base": "R1892",
   "patch_sha": "2fd72a88107c833d511795130e27274bddf2f7586ce99230c83825406ecc7ba4",
+  "paths": 2471,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_paw_generate.go": null,
     "viper/port/silver/scoped_source_magicwand_string_export.go": null
   },
+  "receipt_sha256": "88feb8b1ad7c3a5eeead6316cd88e39bea20ac8bfc272bb89bbc3ee5092c8087",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original PaW independent predicate ordered map and wand immutable Set map, exact 2-entry TreeSeqMap substitutions and actual qualified preamble reads, declarations ghostFreeWand String vs axioms captured id, fresh tuple after original sort String; independent ordered concat and retained generation assignments. Actual inherited Exp.toString source Lazy export, positive source structure/physical/runtime held.",
-  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785"
+  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785",
+  "whole_source_sha256": "ea3d678e2c43f2725c5be785ef5df409f29ad77b49bd3d56685dd5cf5070bba9"
 }
