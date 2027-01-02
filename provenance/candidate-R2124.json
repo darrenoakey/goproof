@@ -1,0 +1,30 @@
+{
+  "base": "79bf3fb1ea4edc2a2ce30eee229c97d8695d444d",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "7103a039b6e0b419f26365696ed40dc9c8af73911cd36dacb024df9edefa849a",
+      "source_basename": "HeapAccessReplacingExpressionTranslator.scala"
+    },
+    {
+      "sha256": "aa9a534588cdb788fb97cbfb394607a339e0af0c41f9cf2c98513a3682998782",
+      "source_basename": "DependencyAnalysisInfo.scala"
+    },
+    {
+      "sha256": "dc4f14b4354f4fd9fc47ddf1b00173f06c290ef47f7183a5935a5bda3fd5eade",
+      "source_basename": "DependencyAnalysisSourceInfo.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_translated_posts.go": "63ad8b8ba02772a7867009175efdaa863dcecc3f6d9774fbbcba0cf747b29b25",
+    "source/viper/port/silicon/supporters_functions_function_data.go": "aa1f16827013b7ecbf0eaef011e76eb9e2c59d7e27b23aa48fcb1897846aa055"
+  },
+  "preimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "1d837a3b1fe91bf2b155f53fd0cb48a3b275aabc292e3cbae377449695c755a9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original phase1 translatedPostsWithInfo retained Lazy, actual assert, independent repeated posts and complete topLevelConjuncts flatMap; strict map actual translator Seq(p)/head and independent AxiomInfo receiver, defaultInfo.addInfo, Sink/Down SimpleJoin and name, fresh pair; independent translatedPosts Lazy maps pair._1. Selected ordinary simple post. Later cached phase2 admitted; native guarded type casts."
+}
