@@ -9,9 +9,10 @@ type sourceInitialAnnotationModesWitness struct{
  classTag func()bool
  exhale func(int)(ExhaleMode,bool)
  join func(int)(*rt.EnumValue,bool)
- joinApply func(int32)(*rt.EnumValue,bool)
+ joinReceiver func()(*JoinModeT,bool)
+ joinApply func(*JoinModeT,int32)(*rt.EnumValue,bool)
 }
-func(w *sourceInitialAnnotationModesWitness)known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.classTag!=nil&&w.exhale!=nil&&w.join!=nil&&w.joinApply!=nil}
+func(w *sourceInitialAnnotationModesWitness)known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.classTag!=nil&&w.exhale!=nil&&w.join!=nil&&w.joinReceiver!=nil&&w.joinApply!=nil}
 func sourceInitialAnnotationValues(m silver.Member,key func()string,w *sourceInitialAnnotationModesWitness)(silver.SourceAnnotationValuesVector,bool,bool){
  if !w.known()||!silver.ScopedSourceSiliconInitialStateMemberKnown(m)||key==nil{return nil,false,false}
  info,k:=silver.ScopedSourceInitialAnnotationInfo(m.Info(),w.classTag);if !k{return nil,false,false}
@@ -43,6 +44,7 @@ func sourceInitialAnnotationJoin(o *AnnotationSupporterT,m silver.Member,reporte
  }
  if v.Len()!=1{return no,false}
  s,k:=v.SourceBackendAnnotationValueAt(0);if !k||!utf8.ValidString(s){return no,false}
+ receiver,k:=w.joinReceiver();if !k||receiver!=JoinMode{return no,false}
  n,k:=jdk21parseint.Parse(utf16.Encode([]rune(s)));if !k{return no,false}
- x,k:=w.joinApply(n);if !k||x==nil{return no,false};return sourceoption.Some(x),true
+ x,k:=w.joinApply(receiver,n);if !k||x==nil{return no,false};return sourceoption.Some(x),true
 }

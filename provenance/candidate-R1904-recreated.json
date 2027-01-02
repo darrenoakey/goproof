@@ -15,7 +15,7 @@
     }
   ],
   "postimages": {
-    "source/viper/port/silicon/scoped_source_initial_annotation_modes.go": "b41f1e406868412ad67b596f84a26b5c21c1bdcd7f34a0ceccc8728fbe0276c0",
+    "source/viper/port/silicon/scoped_source_initial_annotation_modes.go": "73e1efb269b84ac308446b529d89366927c2369929d39f0ce288bf080e4f26f2",
     "source/viper/port/silver/scoped_source_initial_annotation_info.go": "b464b18ac134a8ddd5840484c5d3f30ac47dcc6eaf412d31f0d5eb327a9edb4f"
   },
   "preimages": {
@@ -23,6 +23,6 @@
     "source/viper/port/silver/scoped_source_initial_annotation_info.go": null
   },
   "recreated_after_reboot": true,
-  "review_status": "unreviewed source-only pending; prior temp R1904 lost",
+  "review_status": "corrected numeric JoinMode module before parse; exact peer review pending",
   "scope": "Original source selected AnnotationSupporter absent or valid modes; source Info ClassTag and Map1 lookup, independent stable mode and numeric apply witness; actual authority/invalid warning/runtime held."
 }
