@@ -1,6 +1,7 @@
 {
   "base": "R1724",
   "patch_sha": "af6bd383a01c113e7b39b43c058ab3857624d0df57d3cc3218af790a685a4e0b",
+  "paths": 2294,
   "pins": [
     {
       "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
@@ -23,10 +24,12 @@
     "viper/port/silicon/scoped_source_main_functions_preamble_binding.go": null,
     "viper/port/silicon/scoped_source_main_preamble_analysis.go": "b9c54c66aee7ddb8c0bf214b138504ec9d49eb84a004b09b3efd08332f1e18c4"
   },
+  "receipt_sha256": "c2db8e788e51e12f62c3fc07dd0096ab1c836897841bb5b5e2e9f2f65a01f9d5",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected DefaultFunctionsSupporter concrete preamble analyzer dispatch to already reviewed analyze, sort/axiom no-op, retained sort getter and symbol declaration. Original independent FunctionsSupporter getter calls unchanged, actual retained functionData getter and same predicateData setter now bound. Other concrete contributors retained; external effects/runtime held.",
-  "whole_sha": "d9290d1f36e291d0ba576d461596f4862dafe2e9695abfd3e81a8968e2dc6955"
+  "whole_sha": "d9290d1f36e291d0ba576d461596f4862dafe2e9695abfd3e81a8968e2dc6955",
+  "whole_source_sha256": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed"
 }
