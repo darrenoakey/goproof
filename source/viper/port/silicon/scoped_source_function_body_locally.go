@@ -22,7 +22,7 @@ type sourceFunctionBodyLocallyWitness struct{
 func(w *sourceFunctionBodyLocallyWitness)known(o *sourceFunctionBodyPrefix,v *DefaultMainVerifierImpl)bool{
  return w!=nil&&w.self==w&&o.known()&&w.prefix==o.w&&w.local.known(v)&&w.and.known()&&w.bigAnd.known()&&w.branch!=nil&&w.eval!=nil&&w.consume!=nil&&w.factories.known()&&w.keys.known()&&w.keys.keys.factories==w.factories&&w.and.authority.terms==w.keys.keys&&w.eval.bools==w.keys.bools&&w.config!=nil&&w.locallyModule!=nil&&w.astBigAndReceiver!=nil&&w.optionModule!=nil&&w.errorsModule!=nil&&w.partialModule!=nil&&w.anonymousClass!=nil&&w.partialApply!=nil
 }
-func sourceFunctionBodyDebug(w *sourceFunctionBodyLocallyWitness)(bool,bool){return sourceEvaluatorDebug(Evaluator,w.eval.module)}
+func sourceFunctionBodyDebug(w *sourceFunctionBodyLocallyWitness)(bool,bool){x,k:=sourceEvaluatorModule(w.eval.module);if !k{return false,false};return sourceEvaluatorDebug(x,w.eval.module)}
 func sourceFunctionBodyLocalBlock(o *sourceFunctionBodyPrefix,phase *sourcePhase1DataOwner,s *State,v *DefaultMainVerifierImpl,w *sourceFunctionBodyLocallyWitness)(VerificationResult,bool){
  if !w.known(o,v)||phase==nil||!sourceSpecificationStateKnown(s)||phase.sPre!=s||!phase.bcsPre.IsEmpty()||!phase.bcsPreExp.IsEmpty()||!phase.pcsPre.IsEmpty(){return nil,false}
  // Original terms.And receiver before complete labelled branch List.map.
