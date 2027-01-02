@@ -1,0 +1,38 @@
+{
+  "base": "R1837",
+  "patch_sha": "8ac630415f4567545d85eb6f28b44a663f09b1080b6c0d249c579c51d4318bc8",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_domains_translator_wrapper.go": "6bfc6c368470195482da2be0cf5c5f20a10c7cd878dd25f1180e5ef44fcded53",
+    "viper/port/silicon/scoped_source_expression_translation_selected.go": "23864de43c97d8c7b01bbc2f16277ad987f321a0dea2b04c9cdbe859ce95445c",
+    "viper/port/silver/scoped_source_silicon_translation_eq_cmp.go": "d01155d923630ee189b6888f48a3e131ff5395a74b4d16e46d27aadd59f5d52d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_domains_translator_wrapper.go": "eba774ff1bf1f42fc6181d4dd40a773e9949ec121ae5d83daaa8142c3aa9d43b",
+    "viper/port/silicon/scoped_source_expression_translation_selected.go": null,
+    "viper/port/silver/scoped_source_silicon_translation_eq_cmp.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original ExpressionTranslator actual curried recursive selected method, bound to same DefaultDomainsTranslator owner with exclusive selected source vs prior external full effect. Fresh eta f before original match; leaf, EqCmp two-App equality and DomainFuncApp retained List. EqCmp captures original fields then Equals receiver before ordered recursive operands; selected root/child unknown technical stop. No qualification of other cases/quantifier/physical/runtime. Conditional exact earlier selected leaf/domain/equality freezes.",
+  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2"
+}
