@@ -7,6 +7,7 @@ type sourceExecutorLocalStatementWitness struct{
  self *sourceExecutorLocalStatementWitness
  executor *sourceExecutorModuleWitness
  store *sourceExecutorLocalStoreWitness
+ assignment *sourceExecutorLocalAssignWitness
  duplicate *sourcePathDuplicateWitness
  hooks *sourceNoAnalysisHooksWitness
  noop *sourceNoopAnalysisWitness
@@ -26,14 +27,14 @@ func(w *sourceExecutorLocalStatementWitness)known(x *ExecutorT)bool{
 func sourceExecutorLocalLog(v *WorkerVerifierImpl,w *sourceExecutorLocalStatementWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false};return l,l==v.sourceBase.symbEx.Get()
 }
-func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt *silver.LocalVarDeclStmt,v *WorkerVerifierImpl,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorLocalStatementWitness)(VerificationResult,bool){
- if !w.known(x)||!sourceMethodExecutionStateKnown(state)||!silver.ScopedSourceCfgLocalDeclStmtKnown(stmt)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||q==nil{return nil,false}
+func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt silver.Stmt,v *WorkerVerifierImpl,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorLocalStatementWitness)(VerificationResult,bool){
+ if !w.known(x)||!sourceMethodExecutionStateKnown(state)||!sourceExecutorStatementKnown(stmt,w.assignment)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||q==nil{return nil,false}
  // Original v.symbExLog receiver before new ExecuteRecord class
  // and original stmt,state,v.decider.pcs then openScope.
  log,k:=sourceExecutorLocalLog(v,w);if !k||!w.recordClass(){return nil,false}
  d,k:=v.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
  pcs,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return nil,false}
- rec,k:=sourceMethodNewExecuteRecord(stmt,state,pcs);if !k{return nil,false}
+ rec,k:=sourceMethodNewExecuteRecord(stmt,state,pcs,w.assignment);if !k{return nil,false}
  id,k:=w.open(log,rec);if !k{return nil,false}
  // Original independent decider.analysisHooks receiver then another
  // decider.defaultAnalysisInfos getter, stmt.info and actual stmt.
@@ -71,6 +72,15 @@ func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt *silver.LocalVa
  d,k=v.Decider().(*DefaultDeciderT);if !k{return nil,false};p,k:=d.Prover().(*Z3ProverStdIOImpl);if !k{return nil,false};if _,k:=sourceZ3BoundOperations(p);!k{return nil,false};p.Comment(func()string{return "[exec]"})
  d,k=v.Decider().(*DefaultDeciderT);if !k{return nil,false};p,k=d.Prover().(*Z3ProverStdIOImpl);if !k{return nil,false};if _,k:=sourceZ3BoundOperations(p);!k{return nil,false}
  p.Comment(func()string{text,k:=w.nodeString(stmt);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"actual statement formatter unavailable"})};return text})
- next,k:=sourceExecutorLocalDeclaration(s,stmt,v,w.store);if !k{return nil,false}
- return nextQ(next,v)
+ // Original independent case extractor after shared execution
+ // decorator, selected local declaration or actual local assignment.
+ switch stmt:=stmt.(type){
+ case *silver.LocalVarDeclStmt:
+  next,k:=sourceExecutorLocalDeclaration(s,stmt,v,w.store);if !k{return nil,false}
+  return nextQ(next,v)
+ case *silver.LocalVarAssign:
+  if w.assignment==nil||w.assignment.executor!=w.executor||w.assignment.states!=w.store.states{return nil,false}
+  return sourceExecutorLocalAssign(x,s,stmt,v,analysis,nextQ,w.assignment)
+ }
+ return nil,false
 }

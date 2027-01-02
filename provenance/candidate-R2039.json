@@ -1,0 +1,33 @@
+{
+  "base": "3fc245a10fa64b6289d82b60a83c798ba967926c",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "4e6dcf352171199eb0851259f3ce49c43af22828b6b3b0b517436197b4c8df66",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "5008c97cc77846b87e1d660b67e2168c7ae0685039ef81e64020e0813443f25d",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "1922c06bfeaa3d77dd2c42cc58b949a5625a8ebc9c42b77f05d18b3ecb434775"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "cb6982a331de801740ca8779b8de636117a1af24bb78e0102ae7bd2360e9025f",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "d0bad910d66072e2b0634745ac3e25afa1832cdde9ac8a8fdc50112b7a5c0a57",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "5088497c4688c4d71a9c90ba9056d1b7fa06f79281fa78b5a5a8df32e0d5fbb3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original selected LocalVarAssign reaches shared exec/exec2 recorder, analysis, heap/state, logger and actual no-log prover, then selected assignment body; same original Q captures statement tail and closes scope on completed branch. Source record retains actual qualified assignment witness, no arbitrary raw statement claiming separate source mark. Other statements/debug/physical/runtime held."
+}
