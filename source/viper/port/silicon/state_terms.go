@@ -8780,7 +8780,7 @@ func (x *Let) Sort() Sort                   { if x.sourceLet!=nil{x.requireSourc
 
 // String: override lazy val toString = s"let ${bindings.map(p => s"${p._1} = ${p._2}")} in $body"
 func (x *Let) String() string {
- if x.sourceLet!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Let String held"})}
+ if x.sourceLet!=nil{v,k:=sourceLetString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Let String unavailable"})};return v}
 	return x.toString.Get(func() string {
 		parts := []string{}
 		for _, e := range x.bindings.Entries() {

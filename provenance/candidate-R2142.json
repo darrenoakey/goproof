@@ -1,0 +1,58 @@
+{
+  "base": "bb07ab3556e5290ac40dbd1aa9dffdb9c530c1c7",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "0b3f35942bedef275e8fc941382bfd22de2f77dffe5f73c57842f601a65c40af",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "bca7ff92e816412683db750fb02805f4d88192bd9729b72abbc1d0eb94f7af49",
+      "source_basename": "StringContext.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "fc77879fc42e26af614cade7a883f979db72a9cdb660ecd232412c3c02fe7268",
+    "source/viper/port/silicon/scoped_source_let_singleton.go": "779b0266efbe36ba05dcaaf14283bbfde296ebbb8bdee623251ec2ccd3a75bdb",
+    "source/viper/port/silicon/scoped_source_let_string.go": "5429a84c4d262c2fa68858e45ab0c7292f93a70b5fa2d835c7639b2d3cbe0c23",
+    "source/viper/port/silicon/state_terms.go": "87733902dffa9071919cd6066395c3fb50b0f578674664dd38b0346841311c91"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "826a1be8e198eeae5dfbb88ae654a656ee7b9129505aa3d72318e80beb7916f1",
+    "source/viper/port/silicon/scoped_source_let_singleton.go": "a96fc1c8225504ae20676b25da8f30414bb93ba1ad4762e4fbe4f9423e0b5877",
+    "source/viper/port/silicon/state_terms.go": "9f28da2395e30901ac883013a41c3358d2ab9f24e7d1fd34972d1d80ec2a4f3d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Let same String Lazy: TreeSeqMap nonpair strict map actual immutable.Iterable delegated List builder before iterator, independent key/value interpolation and addOne, complete mapped List and body argument before outer List.toString mkString/addString actual List iterator then body conversion. Marked String accessor routes selected helper; physical String/builder identities and arbitrary Map/Let/term families remain held."
+}

@@ -1,10 +1,10 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // Terms.scala2910–2929 selected actual singleton TreeSeqMap Let.
-// Original String and arbitrary Map/Let transformations held.
+// Original arbitrary Map/Let transformations held.
 package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/rt";"gobra-direct/viper/deps/scala21318treeseqmap";"gobra-direct/viper/deps/scalavalue")
 type sourceLetMembers struct{bindings scala21318treeseqmap.SourceTypedTreeSeqMap[*Var,Term];body Term}
-type sourceLetOwner struct{self *Let;members *sourceLetMembers;sort Sort;key *Var;value Term}
+type sourceLetOwner struct{self *Let;members *sourceLetMembers;sort Sort;key *Var;value Term;stringKnown bool}
 func sourceLetKnown(x *Let)bool{
  if x==nil||x.Self()!=x||x.sourceLet==nil{return false};o:=x.sourceLet
  if o.self!=x||o.members==nil||x.CondFlyweight.self!=x||x.CondFlyweight.equalityDefiningMembers!=o.members||o.members.body!=x.body||x.body==x||!sourceSelectedTermKnown(x.body)||o.sort!=x.sort||!sourceSortKnown(o.sort)||x.bindings.Len()!=0||!sourceVarKnown(o.key)||!sourceSelectedTermKnown(o.value){return false}
