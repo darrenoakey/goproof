@@ -1,0 +1,32 @@
+{
+  "base": "R1724",
+  "patch_sha": "af6bd383a01c113e7b39b43c058ab3857624d0df57d3cc3218af790a685a4e0b",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_functions_preamble_binding.go": "e4121d9e8f19c70d06b1b5eeaa8d4b89d38e60f06e280e9ae42de3c66721754b",
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "4d239290a4d42c1c9dfa327a56358d5786bfd6a745a7e257ee9e8948eda6bccc"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_functions_preamble_binding.go": null,
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "b9c54c66aee7ddb8c0bf214b138504ec9d49eb84a004b09b3efd08332f1e18c4"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DefaultFunctionsSupporter concrete preamble analyzer dispatch to already reviewed analyze, sort/axiom no-op, retained sort getter and symbol declaration. Original independent FunctionsSupporter getter calls unchanged, actual retained functionData getter and same predicateData setter now bound. Other concrete contributors retained; external effects/runtime held.",
+  "whole_sha": "d9290d1f36e291d0ba576d461596f4862dafe2e9695abfd3e81a8968e2dc6955"
+}
