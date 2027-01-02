@@ -1,0 +1,28 @@
+{
+  "base": "7ea16b3848523e4dd5149553102fd8064a71f056",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_eval_state.go": "271959d628c17f072bfe43ee5694181ad7b2b55f95156e864b5e487591ad1e46",
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "0e3706b22787ef9044b0b2a041dfc14bb65d94887bf79ac5197326e577fe895e",
+    "source/viper/port/silicon/scoped_source_function_try_or_fail.go": "347cf5f89dbfc40e103c9f82c5d9e27f9028b45182fcfa369adec4121ffd2de5"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_eval_state.go": "dc99f7b4f061dc75ec939b890ddc7403331c1e615d6e7740c41c037d4a2f5d24",
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "b45fedf424627efa9526107d53a1305f94585501d68cf47d364a4c404f43a533"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main first-success tryOrFail0/2: current PCS.mark, fresh retryLevel State.copy 49 generated defaults and signed increment, actual continuation marks success and restores captured retryLevel, original short-circuit result.IsFatal only when no success; actual failed retry held. Additional fresh heap-only State.copy 49 defaults for Consumer. Existing eval/consume copies unchanged."
+}
