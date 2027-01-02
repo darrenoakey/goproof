@@ -364,14 +364,14 @@ func (b *DefaultMainVerifierBase) PostConditionAxioms() []Term { b.requireOrdina
 
 /* Verifier orchestration */
 
-func (b *DefaultMainVerifierBase) AllProvers() AllProvers { b.requireOrdinarySourceMain(); return b.DefaultAllProvers() }
+func (b *DefaultMainVerifierBase) AllProvers() AllProvers { if b.sourceMain!=nil{return b.DefaultAllProvers()};b.requireOrdinarySourceMain();return b.DefaultAllProvers() }
 
 // DefaultAllProversT is the nested object DefaultAllProvers extends AllProvers; there is one instance per main verifier.
 type DefaultAllProversT struct {
 	AllProversBase
 }
 
-func (b *DefaultMainVerifierBase) DefaultAllProvers() *DefaultAllProversT { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) DefaultAllProvers() *DefaultAllProversT { if b.sourceMain!=nil{x,k:=sourceMainAllProversModule(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected AllProvers module held"})};return x};b.requireOrdinarySourceMain();
 	return b.defaultAllProvers.Get(func() *DefaultAllProversT {
 		x := &DefaultAllProversT{}
 		x.InitSelf(x)
@@ -387,11 +387,13 @@ type AllProvers interface {
 
 // AllProversBase holds the concrete members of the trait AllProvers, which is nested in DefaultMainVerifier.
 type AllProversBase struct {
+ sourceAggregate *sourceAggregateOwner
 	ProverLikeBase
 	mainVerifier DefaultMainVerifier // the enclosing instance
 }
 
 func (p *AllProversBase) InitAllProvers(mainVerifier DefaultMainVerifier) {
+ if p.sourceAggregate!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected AllProvers native reinit held"})};if m,k:=mainVerifier.(*DefaultMainVerifierImpl);k&&m.sourceMain!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected main native AllProvers ctor held"})}
 	p.mainVerifier = mainVerifier
 	p.ProverLikeInit()
 }
@@ -399,26 +401,31 @@ func (p *AllProversBase) InitAllProvers(mainVerifier DefaultMainVerifier) {
 func (*AllProversBase) Is_AllProvers() {}
 
 func (p *AllProversBase) Emit(content string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateEmit(p.sourceAggregate,content){sourceAggregateUnavailable()};return}
 	p.mainVerifier.Decider().Prover().Emit(content)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Emit(content)
 }
 
 func (p *AllProversBase) Emit2(contents []string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.mainVerifier.Decider().Prover().Emit2(contents)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Emit2(contents)
 }
 
 func (p *AllProversBase) Assume(term Term) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateAssume(p.sourceAggregate,term){sourceAggregateUnavailable()};return}
 	p.mainVerifier.Decider().Prover().Assume(term)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Assume(term)
 }
 
 func (p *AllProversBase) Declare(decl Decl) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateDeclare(p.sourceAggregate,decl){sourceAggregateUnavailable()};return}
 	p.mainVerifier.Decider().Prover().Declare(decl)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Declare(decl)
 }
 
 func (p *AllProversBase) Comment(content func() string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if content==nil||!sourceAggregateComment(p.sourceAggregate,func()(string,bool){return content(),true}){sourceAggregateUnavailable()};return}
 	var lazyC rt.Lazy[string]
 	c := func() string { return lazyC.Get(content) }
 	p.mainVerifier.Decider().Prover().Comment(c)
@@ -426,21 +433,25 @@ func (p *AllProversBase) Comment(content func() string) {
 }
 
 func (p *AllProversBase) Saturate(timeout int, comment string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if int(int32(timeout))!=timeout||!sourceAggregateSaturateDirect(p.sourceAggregate,int32(timeout),comment){sourceAggregateUnavailable()};return}
 	p.mainVerifier.Decider().Prover().Saturate(timeout, comment)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Saturate(timeout, comment)
 }
 
 func (p *AllProversBase) Saturate2(data rt.Option[*ProverStateSaturationTimeout]) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.mainVerifier.Decider().Prover().Saturate2(data)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().Saturate2(data)
 }
 
 func (p *AllProversBase) EmitSettings(contents []string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.mainVerifier.Decider().Prover().EmitSettings(contents)
 	p.mainVerifier.VerificationPoolManager_().PooledVerifiers().EmitSettings(contents)
 }
 
 func (p *AllProversBase) SetOption(name string, value string) string {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};old,k:=sourceAggregateSetOption(p.sourceAggregate,name,value);if !k{sourceAggregateUnavailable()};return old.text}
 	p.mainVerifier.Decider().Prover().SetOption(name, value)
 	return p.mainVerifier.VerificationPoolManager_().PooledVerifiers().SetOption(name, value)
 }

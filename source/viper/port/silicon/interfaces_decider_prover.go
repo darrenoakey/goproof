@@ -68,7 +68,7 @@ func (b *ProverLikeBase) ProverLikeInit() { sourceStdIOProverLikeNativeGuard(b);
 	b.preambleAssumptions = []*DebugAxiom{}
 }
 
-func (b *ProverLikeBase) DebugMode() bool { sourceStdIOProverLikeNativeGuard(b); return b.debugMode }
+func (b *ProverLikeBase) DebugMode() bool { if o:=sourceAggregateMarker(b);o!=nil{if !sourceAggregateBaseKnown(o,b){sourceAggregateUnavailable()};return o.debug};sourceStdIOProverLikeNativeGuard(b);return b.debugMode }
 
 func (b *ProverLikeBase) PreambleAssumptions() []*DebugAxiom { sourceStdIOProverLikeNativeGuard(b); return b.preambleAssumptions }
 
