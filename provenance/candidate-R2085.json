@@ -1,0 +1,28 @@
+{
+  "base": "767f7335c6c39237225d9b76ecc80753402d8671",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "56d9b8d10f6abd158dfe6d164222cf212481adc974f760e38475eb4c35428015",
+    "source/viper/port/silicon/scoped_source_consumer_return_snap.go": "ac56e1828353cb24b6e40e8a4c634fdb7349437e144d755c7c7d9bf8f9a4f55c",
+    "source/viper/port/silicon/scoped_source_worker_consumer_boolean.go": "c578fab133501bb184e23dec336d09673a17df113df1df3fba00a9dda13183d0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "9cee8a366fefdc80d5b81e720bff87736d12c00310f5703a404b05da768a0282",
+    "source/viper/port/silicon/scoped_source_worker_consumer_boolean.go": "2b0841b36c9616bc72e64aa5d934718b647f3c514aba53709381280251688e15"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Consumer evalAndAssert and wrapped positive returnSnap threading existing false entry unchanged; original after restoration Some receiver before actual snapshot supporter/stable Unit, exact fresh Some. Actual selected DefaultSnapshotSupporter.combineSnapshots helper same retained Combine source. Recursive/top-level caller next; physical/runtime held."
+}
