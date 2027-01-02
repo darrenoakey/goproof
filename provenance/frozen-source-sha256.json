@@ -1455,7 +1455,7 @@
   "viper/port/silicon/scoped_source_verify_prefix.go": "4395b45f583415883413afacd07968b46cf6fe740cef4452bcd259cade350a41",
   "viper/port/silicon/scoped_source_version_comparator.go": "eaa9b37cfb58f1ef0735e89972021fe1267ec058bd86a440e9f0cc0e66ccafa7",
   "viper/port/silicon/scoped_source_viper_embedding.go": "2f2a3d12991e1fb852e64df112fa5509b4c20b8c2be96a7e79b3542229783079",
-  "viper/port/silicon/silicon.go": "4d3e0d212225717481e6e5c02c8d1ea72d00b63458dab07af40e1e1c984770d3",
+  "viper/port/silicon/silicon.go": "7d43ce737becda234fc3c2e41ebef910e6df08c505211c70e0380aff3988783a",
   "viper/port/silicon/state_chunks_chunk_factory.go": "45c725b53e2d0a9c920cb2b804da4c5fee9ce1dfb36215de195faaee83304787",
   "viper/port/silicon/state_chunks_chunks.go": "72b816602d819beca4ff278fcd6c6b66c977f0c41f95763da0c8570eb6754e4e",
   "viper/port/silicon/state_chunks_chunks_interfaces.go": "d93217a96062e4cc3c3ddb3f64da74e76ecab5c7f135c60211ad1fb660543e8e",
