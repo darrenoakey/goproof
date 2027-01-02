@@ -988,7 +988,7 @@
   "viper/port/deps/scallop/source_package_module.go": "682fd3071b0e60dcff843495345307f1142b7d5e760caf8f7ebc5a24491126e8",
   "viper/port/deps/scallop/source_parse_rest.go": "aac492c892259a481cb5530c7834bc20b82924e53395b565a4702aa8f08ad17a",
   "viper/port/deps/scallop/source_parse_tail.go": "4490a9e8ec216896c21c528629b29f2254e26dd8a9fe6977fec6d4f06bc26339",
-  "viper/port/deps/scallop/source_props_converter.go": "be308ed4017bb7585cf16f554a721b73323a8b362f2474efb896d3ae80ae798d",
+  "viper/port/deps/scallop/source_props_converter.go": "732396098df8688f53346aba795124a189987e6de28bf5e047e943729c1f0da2",
   "viper/port/deps/scallop/source_reflection_class_binding.go": "9695b41d2c89e07859a96fc15cc83a47afdd1330c940ac9bd9fee9b2350dfe0b",
   "viper/port/deps/scallop/source_reflection_class_methods.go": "6bf3d5cca19509bd413d7f6691eed3389452385d68a9723802655e102f8758f7",
   "viper/port/deps/scallop/source_reflection_linked_map.go": "120c6177f2665f4e4f834cba4c007d4c20e231bbcf6ef6b210e4c092f7e4163d",
