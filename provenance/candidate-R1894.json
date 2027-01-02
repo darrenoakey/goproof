@@ -1,0 +1,38 @@
+{
+  "base": "R1893",
+  "patch_sha": "d85fc83fe175ef79266aeb280ce161536ebb1a4bbc9d88de240f2b0ec415a891",
+  "pins": [
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "e69ad2beb4b4a3c6ee62b0a8c2d3d2eb9e359fccfe9e86e7707700d73c38961a",
+      "source_basename": "MaskHeapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "cc633757add42b99d7b7fde616aa79851cdbe96950fd23e26cae014c720ac4d1",
+      "source_basename": "PredicateAndWandSnapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_fvf_emit.go": "b400b5ee74cffca75e66b7ee85835b0d8439806e46afeccb49a1ae0a9c828067",
+    "viper/port/silicon/scoped_source_main_paw_mask_binding.go": "264a11fb54e66e864951b630d5b99ed46796f3330a0726b704baad7f04244a10",
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "270a0b0875cc0efc3316e50f443f9e83a3d5716d6f7c0f35214daa4609d1748a"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_fvf_emit.go": "2ba1b3f14c689cd04e73971c774aa4b24e4859dcb259603a563a26b596df3b3e",
+    "viper/port/silicon/scoped_source_main_paw_mask_binding.go": null,
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "7f8d863bd840c33473e333a260ea6431f3a6ec60a2a0971273b70236006cbda1"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original PaW and selected false-mask actual Main source retained contributor callback routing, same qualified source QP block emitter extracted unchanged for identical original emitPreambleLines, independent actual sort decl/typed retained sort getter/declareSymbols/emitAxioms. Other callbacks unchanged. True mask/source wand structure/external providers/runtime held.",
+  "whole_sha": "dd6aec25b38772fb2ddffe3472156bae858b85a3a3d922dd9521d73ac037aa11"
+}
