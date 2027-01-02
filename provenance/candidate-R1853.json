@@ -1,6 +1,7 @@
 {
   "base": "R1852",
   "patch_sha": "31294bee238bc0cff777e107cd0134dba2b7329f83ea05dab01b5598c80a7a00",
+  "paths": 2427,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -49,10 +50,12 @@
     "viper/port/silicon/scoped_source_direct_frontend_config_log_level.go": null,
     "viper/port/silicon/scoped_source_direct_frontend_config_log_props_options.go": null
   },
+  "receipt_sha256": "2c67570a78771b2b4a2b591953efbb143050a4991a3ad20ca17d3584c9939c0a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Exact independently reviewed disk source cohort6d848edef132fd3be4ada23992e30b9057d9a8c7 tree3a534f315da1a1245a465025594113505af64c87 parent80cf34eb. All original OpenJDK jdk21+35 blobs verified against official pin. Selected Locale default startup/ASCII case owner and ordered logLevel/logger properties options, actual System Properties/getInstance/cache/extensions/physical effects and complete selected Config dispatch unbound. No runtime.",
-  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85",
+  "whole_source_sha256": "9ceceebda7e5972bfcaa931f6f6b08d177b3df9c3607031eb5b7f387905d8d70"
 }
