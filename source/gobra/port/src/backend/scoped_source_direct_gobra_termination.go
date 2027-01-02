@@ -27,10 +27,12 @@ func sourceGobraTerminateAndAssertInexistanceOfTimeout(x *sourceDefaultGobraExec
     if !known { return no,false }
     // Original Int product widened to Long at terminate(Long).
     thrown,known:=x.base.SourceTerminate(int64(10*timeoutMs),w.termination)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=core.ScopedSourceTerminationOutcome(thrown,known,w.termination)
+    if !known || thrown.IsDefined() { return thrown,known }
     end,known:=w.currentTimeMillis()
     if !known { return no,false }
     terminateDurationMs:=end-start
     if w.predefModule==nil || !w.predefModule() || w.assert==nil { return no,false }
-    return w.assert(terminateDurationMs<int64(timeoutMs))
+    thrown,known=w.assert(terminateDurationMs<int64(timeoutMs))
+    return core.ScopedSourceTerminationOutcome(thrown,known,w.termination)
 }

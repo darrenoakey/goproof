@@ -13,6 +13,9 @@ package core
 import "gobra-direct/viper/deps/sourceoption"
 
 type ScopedSourceVerificationTerminationEffects struct {
+    // Technical knowledge of the exact actual source Throwable owner.
+    // Not a native Go type or an additional source classifier effect.
+    KnownThrowable func(any)bool
     IllegalStateExceptionClass func()bool
     IllegalStateException func(string)(any,bool)
     NoneModule func()bool
@@ -26,6 +29,19 @@ type ScopedSourceVerificationTerminationEffects struct {
     AwaitTermination func(any,int64,any)(bool,sourceoption.Option[any],bool)
 }
 
+// Return only qualified source Option outcomes. A technical unknown or
+// malformed Some is not an original Throwable and cannot be reported as
+// a known successful/throwing invocation.
+func ScopedSourceTerminationOutcome(thrown sourceoption.Option[any],known bool,w *ScopedSourceVerificationTerminationEffects)(sourceoption.Option[any],bool) {
+    var no sourceoption.Option[any]
+    if !known || !thrown.Known() || w==nil { return no,false }
+    if thrown.IsDefined() {
+        value:=thrown.Get()
+        if value==nil || w.KnownThrowable==nil || !w.KnownThrowable(value) { return no,false }
+    }
+    return thrown,true
+}
+
 // The original getter system.getOrElse(throw new IllegalStateException(...)).
 // A selected None causes an actual represented Throwable, not a native
 // panic or a nil actor substituted for the old system.
@@ -36,7 +52,8 @@ func(c *ScopedSourceVerificationContext) SourceActorSystem(w *ScopedSourceVerifi
     if w.IllegalStateExceptionClass==nil || !w.IllegalStateExceptionClass() || w.IllegalStateException==nil { return nil,no,false }
     thrown,known:=w.IllegalStateException("actor system has been terminated")
     if !known || thrown==nil { return nil,no,false }
-    return nil,sourceoption.Some[any](thrown),true
+    qualified,known:=ScopedSourceTerminationOutcome(sourceoption.Some[any](thrown),true,w)
+    return nil,qualified,known
 }
 
 // Original terminate(timeoutMSec): actor getter; assign None; Await.ready
@@ -47,28 +64,33 @@ func(c *ScopedSourceVerificationContext) SourceTerminate(timeoutMSec int64,w *Sc
     var no sourceoption.Option[any]
     if !c.known() || w==nil { return no,false }
     old,thrown,known:=c.SourceActorSystem(w)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=ScopedSourceTerminationOutcome(thrown,known,w)
+    if !known || thrown.IsDefined() { return thrown,known }
     if w.NoneModule==nil || !w.NoneModule() { return no,false }
     c.system=sourceoption.None[any]()
     if w.AwaitModule==nil || !w.AwaitModule() || w.ActorTerminate==nil { return no,false }
     terminated,thrown,known:=w.ActorTerminate(old)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=ScopedSourceTerminationOutcome(thrown,known,w)
+    if !known || thrown.IsDefined() { return thrown,known }
     if w.FiniteDurationCompanion==nil || !w.FiniteDurationCompanion() || w.Milliseconds==nil { return no,false }
     millis,known:=w.Milliseconds()
     if !known || w.FiniteDuration==nil { return no,false }
     duration,thrown,known:=w.FiniteDuration(timeoutMSec,millis)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=ScopedSourceTerminationOutcome(thrown,known,w)
+    if !known || thrown.IsDefined() { return thrown,known }
     if w.AwaitReady==nil { return no,false }
     thrown,known=w.AwaitReady(terminated,duration)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=ScopedSourceTerminationOutcome(thrown,known,w)
+    if !known || thrown.IsDefined() { return thrown,known }
     service,known:=c.sourceExecutorService()
     if !known || w.Shutdown==nil { return no,false }
     thrown,known=w.Shutdown(service)
-    if !known || !thrown.Known() || thrown.IsDefined() { return thrown,known }
+    thrown,known=ScopedSourceTerminationOutcome(thrown,known,w)
+    if !known || thrown.IsDefined() { return thrown,known }
     service,known=c.sourceExecutorService()
     if !known { return no,false }
     millis,known=w.Milliseconds()
     if !known || w.AwaitTermination==nil { return no,false }
     _,thrown,known=w.AwaitTermination(service,timeoutMSec,millis)
-    return thrown,known
+    return ScopedSourceTerminationOutcome(thrown,known,w)
 }
