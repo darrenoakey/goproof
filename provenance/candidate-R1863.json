@@ -1,6 +1,7 @@
 {
   "base": "R1862",
   "patch_sha": "a8c4f97c411b0374fc11f57c59528fe7403e6f5cbc6480e834fe224657cbade2",
+  "paths": 2437,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -23,10 +24,12 @@
     "viper/port/silicon/decider_path_conditions.go": "eb934a042dd1b64e606d2203e82a7b59609265cafa4abbc6c4315b02ada3dcac",
     "viper/port/silicon/scoped_source_path_condition_layer.go": null
   },
+  "receipt_sha256": "d735cbc5db082c6116b0c562c03b19bcb4a6c57445caebc266b3f930c81cfa52",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original PathConditionStackLayer actual ordered constructor, independent None/empty ordered sets/Vector/Stack and inherited debug owner. Exact marked native guard and selected typed owner retained; further mutations, physical authority and actual caller/runtime held.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "e7bb64ad7ca9f61c7b3d57717b8023a36c1707012392f5a123e8e2eed3cc9ced"
 }
