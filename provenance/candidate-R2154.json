@@ -1,0 +1,40 @@
+{
+  "base": "15f24e0d66fc21ed4d332b8b81b9639ebb8fa2c5",
+  "pins": [
+    {
+      "sha256": "ad64002fc609720e884c58f6006f25327fde38eaf0dd8c45c8d802ed242db9e1",
+      "source_basename": "Resources.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_resource_descriptions.go": "4cfd685ca6c282d24e4f97f3bbe8c38a607b173d73656c238531aaca4f5aa97f",
+    "source/viper/port/silicon/resources_resources.go": "5a1aa3f44b1b6f7193b8bad0c825528eb55514719404f83d5f93041360f74ba9",
+    "source/viper/port/silicon/scoped_source_resources_module.go": "ddc989f1a4996b475c53bda2084abda588857ec0a6b0329617981c15699c14d7"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_resource_descriptions.go": "d955d7762b99dcdfba0ba27c3d20a2c2f088c7d5c270afdae1fd6d0e76493b2a",
+    "source/viper/port/silicon/resources_resources.go": "7beb2947b8738c99ccbafe8b00d8a91638a48941326f535b714adab46f2a5d4b"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Resources eager actual module: Map receiver before three independent Predef ArrowAssoc/ResourceID actual singleton and concrete description constructor, retained exact typed triple TreeSeqMap. Reciprocal case-object ID first/known source witnesses and identity/hash law, description fresh source owners and native raw property method guards. Actual original delayed property bodies and physical providers/runtime held."
+}

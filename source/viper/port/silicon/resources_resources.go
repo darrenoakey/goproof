@@ -10,9 +10,12 @@ package silicon
 
 import (
 	"gobra-direct/viper/rt"
+ "gobra-direct/viper/silver"
 )
 
 type ResourcesT struct {
+ sourceResources *sourceResourcesOwner
+ sourceNative bool
 	resourceDescriptions rt.Lazy[rt.Map[ResourceID, ResourceDescription]]
 }
 
@@ -20,6 +23,7 @@ var Resources = &ResourcesT{}
 
 // resourceDescriptions: val resourceDescriptions: Map[ResourceID, ResourceDescription]
 func (x *ResourcesT) ResourceDescriptions() rt.Map[ResourceID, ResourceDescription] {
+ if x.sourceResources!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Resources native map held"})};x.sourceNative=true
 	return x.resourceDescriptions.Get(func() rt.Map[ResourceID, ResourceDescription] {
 		return rt.MapOf(
 			rt.T2[ResourceID, ResourceDescription](PredicateID, NewPredicateDescription()),
@@ -40,6 +44,8 @@ type BaseID interface {
 
 // PredicateIDT: case object PredicateID extends BaseID
 type PredicateIDT struct {
+ sourceResourceID *sourceResourceIDOwner
+ sourceNative bool
 	_ byte
 }
 
@@ -52,13 +58,15 @@ func newPredicateID() *PredicateIDT {
 
 func (*PredicateIDT) Is_ResourceID()        {}
 func (*PredicateIDT) Is_BaseID()            {}
-func (*PredicateIDT) ProductPrefix() string { return "PredicateID" }
-func (*PredicateIDT) ProductElements() []any {
-	return nil
+func (x *PredicateIDT) ProductPrefix() string { sourceResourceIDNative(x);return "PredicateID" }
+func (x *PredicateIDT) ProductElements() []any {
+ sourceResourceIDNative(x);return nil
 }
 
 // FieldIDT: case object FieldID extends BaseID
 type FieldIDT struct {
+ sourceResourceID *sourceResourceIDOwner
+ sourceNative bool
 	_ byte
 }
 
@@ -76,6 +84,8 @@ func (*FieldIDT) ProductElements() []any { return nil }
 
 // MagicWandIDT: case object MagicWandID extends ResourceID
 type MagicWandIDT struct {
+ sourceResourceID *sourceResourceIDOwner
+ sourceNative bool
 	_ byte
 }
 

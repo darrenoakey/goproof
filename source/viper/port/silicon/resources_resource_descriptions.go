@@ -41,27 +41,28 @@ type BasicDescription interface {
 
 // BasicDescriptionBase holds the concrete members of the abstract class BasicDescription.
 type BasicDescriptionBase struct {
+ sourceDescription *sourceResourceDescriptionOwner
 	rt.SelfHolder
 }
 
 func (*BasicDescriptionBase) Is_BasicDescription() {}
 
-func (b *BasicDescriptionBase) InstanceProperties(withPermUpperBounds bool) []*Property {
+func (b *BasicDescriptionBase) InstanceProperties(withPermUpperBounds bool) []*Property { b.requireOrdinaryResourceDescription();
 	return []*Property{b.self().PermAtLeastZero()}
 }
 
-func (b *BasicDescriptionBase) DelayedProperties(withPermUpperBounds bool) []*Property {
+func (b *BasicDescriptionBase) DelayedProperties(withPermUpperBounds bool) []*Property { b.requireOrdinaryResourceDescription();
 	return []*Property{b.self().ValNeqImpliesLocNeq()}
 }
 
 func (b *BasicDescriptionBase) self() BasicDescription { return b.Self().(BasicDescription) }
 
-func (b *BasicDescriptionBase) PermAtLeastZero() *Property {
+func (b *BasicDescriptionBase) PermAtLeastZero() *Property { b.requireOrdinaryResourceDescription();
 	description := "Permissions are non-negative"
 	return NewProperty(NewGreaterThanEquals(NewPermissionAccess(NewThis()), NewPermissionLiteral(big.NewInt(0), big.NewInt(1))), "permAtLeastZero", description)
 }
 
-func (b *BasicDescriptionBase) ValNeqImpliesLocNeq() *Property {
+func (b *BasicDescriptionBase) ValNeqImpliesLocNeq() *Property { b.requireOrdinaryResourceDescription();
 	c1 := NewChunkVariable("c1")
 	c2 := NewChunkVariable("c2")
 	noPerm := NewPermissionLiteral(big.NewInt(0), big.NewInt(1))
@@ -104,31 +105,31 @@ func NewFieldDescription() *FieldDescription {
 
 func (*FieldDescription) Is_ResourceDescription() {}
 
-func (x *FieldDescription) InstanceProperties(withPermUpperBounds bool) []*Property {
+func (x *FieldDescription) InstanceProperties(withPermUpperBounds bool) []*Property { x.requireOrdinaryResourceDescription();
 	if withPermUpperBounds {
 		return []*Property{x.PermAtLeastZero(), x.PermAtMostOne(), x.PermImpliesNonNull()}
 	}
 	return []*Property{x.PermAtLeastZero(), x.PermImpliesNonNull()}
 }
 
-func (x *FieldDescription) DelayedProperties(withPermUpperBounds bool) []*Property {
+func (x *FieldDescription) DelayedProperties(withPermUpperBounds bool) []*Property { x.requireOrdinaryResourceDescription();
 	if withPermUpperBounds {
 		return []*Property{x.PermUpperBoundDiseq(), x.ValNeqImpliesLocNeq()}
 	}
 	return []*Property{x.ValNeqImpliesLocNeq()}
 }
 
-func (x *FieldDescription) PermAtMostOne() *Property {
+func (x *FieldDescription) PermAtMostOne() *Property { x.requireOrdinaryResourceDescription();
 	description := "Field permissions are at most one"
 	return NewProperty(NewLessThanEquals(NewPermissionAccess(NewThis()), NewPermissionLiteral(big.NewInt(1), big.NewInt(1))), "permAtMostOne", description)
 }
 
-func (x *FieldDescription) PermImpliesNonNull() *Property {
+func (x *FieldDescription) PermImpliesNonNull() *Property { x.requireOrdinaryResourceDescription();
 	exp := NewPropertyImplies(NewGreaterThan(NewPermissionAccess(NewThis()), NewPermissionLiteral(big.NewInt(0), big.NewInt(1))), NewPropertyNot(NewPropertyEquals[Argument](NewArgumentAccess(NewThis()), NewNull())))
 	return NewProperty(exp, "permImpliesNonNull", "Permission implies non-null receiver")
 }
 
-func (x *FieldDescription) PermUpperBoundDiseq() *Property {
+func (x *FieldDescription) PermUpperBoundDiseq() *Property { x.requireOrdinaryResourceDescription();
 	c1 := NewChunkVariable("c1")
 	c2 := NewChunkVariable("c2")
 	perm1 := NewPermissionAccess(c1)
@@ -143,6 +144,7 @@ func (x *FieldDescription) String() string { return "Field" }
 
 // MagicWandDescription is the class MagicWandDescription.
 type MagicWandDescription struct {
+ sourceDescription *sourceResourceDescriptionOwner
 	rt.SelfHolder
 }
 
@@ -156,15 +158,15 @@ func NewMagicWandDescription() *MagicWandDescription {
 
 func (*MagicWandDescription) Is_ResourceDescription() {}
 
-func (x *MagicWandDescription) InstanceProperties(withPermUpperBounds bool) []*Property {
+func (x *MagicWandDescription) InstanceProperties(withPermUpperBounds bool) []*Property { x.requireOrdinaryResourceDescription();
 	return []*Property{x.PermAtLeastZero()}
 }
 
-func (x *MagicWandDescription) DelayedProperties(withPermUpperBounds bool) []*Property {
+func (x *MagicWandDescription) DelayedProperties(withPermUpperBounds bool) []*Property { x.requireOrdinaryResourceDescription();
 	return []*Property{}
 }
 
-func (x *MagicWandDescription) PermAtLeastZero() *Property {
+func (x *MagicWandDescription) PermAtLeastZero() *Property { x.requireOrdinaryResourceDescription();
 	description := "Permissons are non-negative"
 	return NewProperty(NewGreaterThanEquals(NewPermissionAccess(NewThis()), NewPermissionLiteral(big.NewInt(0), big.NewInt(1))), "permAtLeastZero", description)
 }
