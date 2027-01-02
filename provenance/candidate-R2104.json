@@ -1,0 +1,23 @@
+{
+  "base": "5e792a31abb2ef3baad55edf2d515607f58f4f38",
+  "pins": [
+    {
+      "sha256": "4c7884d8f1e3cbad6878a3067c1eb92d1b804fabfd595e8076161108af5cece2",
+      "source_basename": "Functions.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_recursive_calls_simple.go": "f38b2282ac2cee36e9ad1db02593bcacc8952b02fb14abc7905509c83fed2277"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected simple function body recursiveCallsAndSurroundingUnfoldings: actual Functions and initial Seq(), Option.foreach then independent Seq() per body, real selected shallowCollect lifted no-match and actual source retained child traversal, unchanged canonical empty result. Positive Let/Unfolding/FuncApp held."
+}
