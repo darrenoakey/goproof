@@ -1,0 +1,32 @@
+{
+  "base": "7172ee2a9a185757f72e3bfea006cc9a635b5a6f",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_triple_literal.go": "6d11bb8268109550e2670c98cb4f24681d86de8bfcb9ac60d7a0e628525a17e8",
+    "source/viper/port/deps/sourcearrayseq/source_ref_triple.go": "a7d7a6bca9dcc5c47139df4d932eac3cf44bca8f7bf016853a95afc364a35817"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected three-entry TreeSeqMap literal: actual module/independent three tuple args/reference varargs wrap, fresh Builder MapBuilderImpl then actual ArraySeq iterator, per-key getOrElse miss, fresh binding before appendInPlace then ordinal increment, retained compact map result. Duplicate/modification/physical/caller/runtime held."
+}
