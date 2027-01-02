@@ -1,6 +1,7 @@
 {
   "base": "R1878",
   "patch_sha": "c8edfad11a709663880fce9ba2d34794ffd67002effac80286b8f1707b9c7beb",
+  "paths": 2455,
   "pins": [
     {
       "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
@@ -37,10 +38,12 @@
     "viper/port/silicon/scoped_source_decider_z3_options.go": null,
     "viper/port/silicon/scoped_source_z3_prover_operations.go": "fa7b425212be63c20090b489edd7a798179eca23157625c95eca77f112bce502"
   },
+  "receipt_sha256": "7627e81beb60500b11cce6d15537132c88309f7a9343446f70e1bb0f50e41f97",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected StdIO get-option/read actual returned String witness and set-option emit; original Decider first map concat assignment, strict actual map callback fresh tuple/build then reset map concat; actual reset foreach independent setters and two original canonical Map.empty demands. Unsupported exceptions, raw native Map projections, actual physical read/witness/solver/runtime held.",
-  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
+  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8",
+  "whole_source_sha256": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
 }
