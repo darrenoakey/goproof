@@ -1,6 +1,6 @@
 {
   "base": "R1804",
-  "patch_sha": "4de297447cccd146769a7eb1b4b879552c478709c1f93496c75f36a14222fb9f",
+  "patch_sha": "f0c08b2385766905a07ecceb83c21f80ac8907e4e2126c3469d9dd414b0d7b0d",
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -25,7 +25,7 @@
     "viper/port/silver/scoped_source_domain_type_listn.go": "38f9e6a793bd6e8dc0a9dd058b8dbc562800a895d6a8b231b1fe095dcb3ed9cb",
     "viper/port/silver/scoped_source_domain_type_mapn_substitution.go": "ee7e3f28e85216610196a40fbfd2d87c90a4e553888aef21b4ff03441d5cebde",
     "viper/port/silver/scoped_source_fixed_member_check.go": "cf162ea8c40701b13840ba8a41e9e60dfdbb93859c1b9c8acf57ce73aa1dc0df",
-    "viper/port/silver/scoped_source_silicon_embedding_type.go": "c95f7f84d88dbc39d9d8de30d0e3fb618b60656237ca2a2b5ed7cd85f78755d3",
+    "viper/port/silver/scoped_source_silicon_embedding_type.go": "ded6a5973cfbcf1f951ec9766c2461a109efd5f0386bd2f24b9e15680426d2f9",
     "viper/port/silver/scoped_source_silver_collection_type_consumers.go": "6d8bb5659ea9262168bcb4bddcfa312dd682319f4198b1ffa9f6df758e06e19e",
     "viper/port/silver/scoped_source_type_product_law.go": "9f798d404b6d75332a6a4e32524e6fa94711d152b9eebaad90f8c135f45d8998",
     "viper/port/silver/scoped_source_vector_domain_type_consumers.go": "2d4ee45da2b641f7e31484056c31205ca302c4bbe86c9fb843a63bf7124335e5"
