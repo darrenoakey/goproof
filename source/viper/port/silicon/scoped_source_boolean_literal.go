@@ -15,11 +15,11 @@ func sourceBooleanLiteralFields(v Term)(*sourceBooleanLiteralOwner,bool){
 func sourceBooleanLiteralKnown(v Term)bool{_,k:=sourceBooleanLiteralFields(v);return k}
 func sourceBooleanLiteralAccess(value bool,w *sourceBooleanLiteralWitness)(Term,bool){
     if !w.known(){return nil,false}
-    var v BooleanLiteral;var owner **sourceBooleanLiteralOwner;name:="False"
-    if value{v=TrueObj;owner=&TrueObj.sourceBoolean;name="True"}else{v=FalseObj;owner=&FalseObj.sourceBoolean}
+    var v BooleanLiteral;var owner **sourceBooleanLiteralOwner;var prior *bool;name:="False"
+    if value{v=TrueObj;owner=&TrueObj.sourceBoolean;prior=&TrueObj.sourceNativeBoolean;name="True"}else{v=FalseObj;owner=&FalseObj.sourceBoolean;prior=&FalseObj.sourceNativeBoolean}
     first,k:=w.access(name,v);if !k{return nil,false}
     if first{
-        if *owner!=nil{return nil,false}
+        if *owner!=nil||*prior{return nil,false}
         // Original inherited BooleanTerm eager Bool then concrete val.
         sort,k:=sourceAtomicSort("Bool",w.sorts);if !k{return nil,false}
         *owner=&sourceBooleanLiteralOwner{self:v,witness:w,sort:sort,value:value,name:name}
