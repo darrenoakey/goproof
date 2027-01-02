@@ -1,0 +1,40 @@
+{
+  "base": "R1742",
+  "patch_sha": "b3a169f3111121efb3913ce1eae8c7ab160b007c1bcd2ab99f23a1379c427829",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "50e9ea663ef47528131dd78b9e0efb8a4131d04dcbb1cb80421825fb34dd43ed",
+      "source_basename": "Enumeration.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/ast_utility_domain_instances.go": "a326bf6255cb10fce0e3ec68d5c1d5de3ae434dc446f4a11971c21c84c859116",
+    "viper/port/silver/scoped_source_domain_coordinate_construct.go": "154864e1a39f583c5ca2f52e8c998fe1c1cf25662fef3e958e039eac7ca54c92"
+  },
+  "preimages": {
+    "viper/port/silver/ast_utility_domain_instances.go": "c7385cfe03e77118861d34865186cab5e985267098f6acd10dcdcbcb32c65154",
+    "viper/port/silver/scoped_source_domain_coordinate_construct.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected makeTypeCoordinate class before recursive args, CollectionClass original two module demand then name/Seq/require and independent cc, Map key/value and Seq, Atomic companion/class/require, Domain complete retained parameter map and constructor name/args/require. Reciprocal native owners, marked native product/format/collection/hash/equality/copy holds; actual worklist/key law/physical/runtime held.",
+  "whole_sha": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e"
+}

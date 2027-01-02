@@ -483,7 +483,7 @@ type TypeCoordinate interface {
 	String() string
 }
 
-type TypeCoordinateBase struct{ t Type }
+type TypeCoordinateBase struct{ t Type;sourceCoordinate *sourceDomainCoordinateOwner }
 
 func (b *TypeCoordinateBase) initTypeCoordinate(t Type) {
 	b.t = t
@@ -491,8 +491,8 @@ func (b *TypeCoordinateBase) initTypeCoordinate(t Type) {
 }
 
 func (*TypeCoordinateBase) Is_TypeCoordinate() {}
-func (b *TypeCoordinateBase) T() Type          { return b.t }
-func (b *TypeCoordinateBase) String() string   { return rt.Str(b.t) }
+func (b *TypeCoordinateBase) T() Type { b.requireSourceCoordinate();return b.t }
+func (b *TypeCoordinateBase) String() string { b.requireOrdinaryCoordinate();return rt.Str(b.t) }
 
 type CollectionClass struct{ _ byte }
 
@@ -569,10 +569,10 @@ func NewAtomicTypeCoordinate(bit BuiltInType) *AtomicTypeCoordinate {
 	return x
 }
 
-func (x *AtomicTypeCoordinate) Bit() BuiltInType       { return x.bit }
-func (*AtomicTypeCoordinate) SubTCs() rt.Set[TypeCoordinate] { return rt.EmptySet[TypeCoordinate]() }
+func (x *AtomicTypeCoordinate) Bit() BuiltInType { x.requireSourceCoordinate();return x.bit }
+func (x *AtomicTypeCoordinate) SubTCs() rt.Set[TypeCoordinate] { x.requireOrdinaryCoordinate();return rt.EmptySet[TypeCoordinate]() }
 func (*AtomicTypeCoordinate) ProductPrefix() string    { return "AtomicTypeCoordinate" }
-func (x *AtomicTypeCoordinate) ProductElements() []any { return []any{x.bit} }
+func (x *AtomicTypeCoordinate) ProductElements() []any { x.requireOrdinaryCoordinate();return []any{x.bit} }
 
 type GenericInstanceTypeCoordinate interface {
 	TypeCoordinate
@@ -597,19 +597,21 @@ func (b *GenericInstanceTypeCoordinateBase) initGenericInstanceTypeCoordinate(gn
 }
 
 func (*GenericInstanceTypeCoordinateBase) Is_GenericInstanceTypeCoordinate() {}
-func (b *GenericInstanceTypeCoordinateBase) Gname() string                   { return b.gname }
-func (b *GenericInstanceTypeCoordinateBase) Args() []TypeCoordinate          { return b.args }
-func (b *GenericInstanceTypeCoordinateBase) Gt() GenericType                 { return b.gt }
-func (b *GenericInstanceTypeCoordinateBase) SubTCs() rt.Set[TypeCoordinate]  { return rt.SetOf(b.args...) }
+func (b *GenericInstanceTypeCoordinateBase) Gname() string { b.requireSourceCoordinate();return b.gname }
+func (b *GenericInstanceTypeCoordinateBase) Args() []TypeCoordinate { b.requireOrdinaryCoordinate();return b.args }
+func (b *GenericInstanceTypeCoordinateBase) Gt() GenericType { b.requireSourceCoordinate();return b.gt }
+func (b *GenericInstanceTypeCoordinateBase) SubTCs() rt.Set[TypeCoordinate] { b.requireOrdinaryCoordinate();return rt.SetOf(b.args...) }
 
 // Equals is the case class equality, which all subclasses inherit unchanged.
 func (b *GenericInstanceTypeCoordinateBase) Equals(other any) bool {
+    b.requireOrdinaryCoordinate();sourceDomainCoordinateNativeGuard(other)
 	o, ok := other.(GenericInstanceTypeCoordinate)
 	return ok && b.gname == o.Gname() && rt.Equal(b.args, o.Args())
 }
-func (b *GenericInstanceTypeCoordinateBase) HashCode() int32     { return rt.ProductHash(b) }
+func (b *GenericInstanceTypeCoordinateBase) HashCode() int32 { b.requireOrdinaryCoordinate();return rt.ProductHash(b) }
 func (*GenericInstanceTypeCoordinateBase) ProductPrefix() string { return "GenericInstanceTypeCoordinate" }
 func (b *GenericInstanceTypeCoordinateBase) ProductElements() []any {
+    b.requireOrdinaryCoordinate()
 	return []any{b.gname, b.args}
 }
 
@@ -619,30 +621,34 @@ type CollectionTypeCoordinate struct {
 }
 
 func NewCollectionTypeCoordinate(ct CollectionType, etc TypeCoordinate) *CollectionTypeCoordinate {
+    sourceDomainCoordinateNativeGuard(etc)
 	x := &CollectionTypeCoordinate{}
 	x.initGenericInstanceTypeCoordinate(CollectionClassObj.CcName(CollectionClassObj.GetCC(ct)), []TypeCoordinate{etc}, ct)
 	x.cc = CollectionClassObj.GetCC(ct)
 	return x
 }
 
-func (x *CollectionTypeCoordinate) Cc() *rt.EnumValue                  { return x.cc }
-func (*CollectionTypeCoordinate) CollectTypes(p *Program) rt.Set[Type] { return rt.EmptySet[Type]() }
-func (*CollectionTypeCoordinate) TypeSubstitution() rt.Map[*TypeVar, Type] {
+func (x *CollectionTypeCoordinate) Cc() *rt.EnumValue { x.requireOrdinaryCoordinate();return x.cc }
+func (x *CollectionTypeCoordinate) CollectTypes(p *Program) rt.Set[Type] { x.requireOrdinaryCoordinate();return rt.EmptySet[Type]() }
+func (x *CollectionTypeCoordinate) TypeSubstitution() rt.Map[*TypeVar, Type] {
+    x.requireOrdinaryCoordinate()
 	return rt.EmptyMap[*TypeVar, Type]()
 }
 
 type MapTypeCoordinate struct{ GenericInstanceTypeCoordinateBase }
 
 func NewMapTypeCoordinate(mt *MapType, keyCoord TypeCoordinate, valueCoord TypeCoordinate) *MapTypeCoordinate {
+    sourceDomainCoordinateNativeGuard(keyCoord);sourceDomainCoordinateNativeGuard(valueCoord)
 	x := &MapTypeCoordinate{}
 	x.initGenericInstanceTypeCoordinate("Map", []TypeCoordinate{keyCoord, valueCoord}, mt)
 	return x
 }
 
-func (*MapTypeCoordinate) TypeSubstitution() rt.Map[*TypeVar, Type] {
+func (x *MapTypeCoordinate) TypeSubstitution() rt.Map[*TypeVar, Type] {
+    x.requireOrdinaryCoordinate()
 	return rt.EmptyMap[*TypeVar, Type]()
 }
-func (*MapTypeCoordinate) CollectTypes(p *Program) rt.Set[Type] { return rt.EmptySet[Type]() }
+func (x *MapTypeCoordinate) CollectTypes(p *Program) rt.Set[Type] { x.requireOrdinaryCoordinate();return rt.EmptySet[Type]() }
 
 type DomainInstanceTypeCoordinate struct {
 	GenericInstanceTypeCoordinateBase
@@ -650,17 +656,20 @@ type DomainInstanceTypeCoordinate struct {
 }
 
 func NewDomainInstanceTypeCoordinate(dt *DomainType, typeArgs []TypeCoordinate) *DomainInstanceTypeCoordinate {
+    for _,arg:=range typeArgs{sourceDomainCoordinateNativeGuard(arg)}
 	x := &DomainInstanceTypeCoordinate{dt: dt}
 	x.initGenericInstanceTypeCoordinate(dt.DomainName(), typeArgs, dt)
 	return x
 }
 
-func (x *DomainInstanceTypeCoordinate) Dt() *DomainType { return x.dt }
+func (x *DomainInstanceTypeCoordinate) Dt() *DomainType { x.requireSourceCoordinate();return x.dt }
 func (x *DomainInstanceTypeCoordinate) CollectTypes(p *Program) rt.Set[Type] {
+    x.requireOrdinaryCoordinate()
 	domain := p.FindDomain(x.dt.DomainName())
 	return DomainInstances.CollectDomainTypes(domain, p)
 }
 func (x *DomainInstanceTypeCoordinate) TypeSubstitution() rt.Map[*TypeVar, Type] {
+    x.requireOrdinaryCoordinate()
 	return x.dt.TypVarsMap()
 }
 
