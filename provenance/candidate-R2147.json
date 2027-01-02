@@ -1,0 +1,33 @@
+{
+  "base": "a1927068d29ea04b7b02d54928fff56c533e7f62",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "da317c4cecbdc6e19a964928fc5daa6286a10136fc4db2faac6de6623500f4bb",
+      "source_basename": "IndexedSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_default_consolidator_single_merge.go": "4fad26b71bff727ead982436b701dbd315266204473efcfcc968f3c8103f4480"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_default_consolidator_single_merge.go": "befe5a2f78aef59f1f8545bd51cc773f8ced6a81ef2342301898b05403bb05dc"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2145 corrective original selected empty foldLeft direct LinearSeqOps List emptiness and indexed Vector length guard, no synthetic empty iterator; same source Tuple4/log scope. No reachable physical/runtime."
+}

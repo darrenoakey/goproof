@@ -51,10 +51,10 @@ func sourceDefaultSingleMergeEmpty(x *DefaultStateConsolidator,fr FunctionRecord
  empty:=sourceEmptyChunkSeq{list:sourcewriterlist.Nil[Chunk]()}
  snaps,k:=sourceBuiltinOrderedEmpty(w.terms);if !k{return nil,false}
  result:=&sourceEmptySingleMergeResult{recorder:fr,merged:dest,newChunks:empty,snapEqs:snaps}
- // Original newChunks.foldLeft initial, concrete empty Vector/List:
- // no callback, canonical empty iterator. Independent log close.
- if newChunks.list.Known(){it,k:=sourcewriterlist.NewSourceListIterator(newChunks.list);if !k{return nil,false};more,k:=it.HasNext();if !k||more{return nil,false}
- }else{it,k:=sourcewritervec.NewSourceFittingVectorIterator(newChunks.vector);if !k{return nil,false};more,k:=it.HasNext();if !k||more{return nil,false}}
+ // Original newChunks.foldLeft initial. List inherits LinearSeqOps
+ // direct these.isEmpty/head/tail; Vector IterableOnceOps.foldLeft
+ // indexed branch tests length at index zero. Neither opens iterator.
+ if newChunks.list.Known(){if !newChunks.list.IsEmpty(){return nil,false}}else if newChunks.vector.Len()!=0{return nil,false}
  log,k=sourceDefaultSingleMergeLog(v,base,w);if !k||!w.close(log,id){return nil,false}
  return result,true
 }
