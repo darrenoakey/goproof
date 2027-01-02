@@ -1,6 +1,7 @@
 {
   "base": "R1725",
   "patch_sha": "33ee24624fa6add3da489af0927ef4d4b6aafdc183a889f94a00c9eadfd4d622",
+  "paths": 2295,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_down1.go": null
   },
+  "receipt_sha256": "0960d00d544634dc6d9b4f4254804460a045b749d78d82f603e122057c2f6e4e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual DomainInstances.down1Types selected source DomainType full actual map.values.toSet with independent knownSize0/builder actual values iterator; CollectionType singleton, MapType two independently captured arguments and source Set factory, BuiltInType/TypeVar canonical empty. Actual selected source Type hash/equality laws; wider types/physical/runtime held.",
-  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed"
+  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed",
+  "whole_source_sha256": "80a070cd047fc8ad0710349cfff80b150de2977797f406e49cb68791d84c42c6"
 }
