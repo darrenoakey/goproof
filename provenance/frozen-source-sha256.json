@@ -1365,7 +1365,7 @@
   "viper/port/silicon/scoped_source_default_function_encoding.go": "70e7acbb80d56d79b48dcab4367f1443de6c27e9e8a1b40d276accac97dc453e",
   "viper/port/silicon/scoped_source_dependency_enable_annotation.go": "107235d907ad230133f1cef9ff93f4ed5226e18ec9229215e342988b415ddba3",
   "viper/port/silicon/scoped_source_direct_frontend_config_converters.go": "5f6988181f81c61ec56491054afa09a04f9cdfff78bfa7a701eac291826d270a",
-  "viper/port/silicon/scoped_source_direct_frontend_config_options.go": "d561d1bf4f4f8dcb55d2ed280afc973665dbec891be3d5584029260ce86aa082",
+  "viper/port/silicon/scoped_source_direct_frontend_config_options.go": "18f261373a42095e5ef5e3abf7765373f427fc1d6a507286e0c2f91a008b7009",
   "viper/port/silicon/scoped_source_domain_fun_key.go": "8e1146b79e112a11e2ddda5962533bb865fb85337fadd87fdd9d9dcbebb2880b",
   "viper/port/silicon/scoped_source_domains_translator_wrapper.go": "eba774ff1bf1f42fc6181d4dd40a773e9949ec121ae5d83daaa8142c3aa9d43b",
   "viper/port/silicon/scoped_source_expression_translation_domain_app.go": "bb7e1302c9d0af8f0b910e9983cfcce7a542fa6e9cc05919b12809a7ee8ed90f",
