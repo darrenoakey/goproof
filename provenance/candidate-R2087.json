@@ -1,0 +1,26 @@
+{
+  "base": "75f9e431ecc722bce6171c2b3924cc462cfd53f8",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_eval_state.go": "46660806bcb0b7dd0f71bc6ea771fbf576f3bcab17ec45d40147f1be0be3f3bb",
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "ead574fa43b4a3230a9e3ae924ef2d5e3ec830d55beb363290fab4cf9c2581c0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "55c88cc5ed154ac4e56b918714c6e00cc7cc6aefee435c68e442be02ec613f62"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Function evaluation State.copy h/reserveHeaps/exhaleExt explicit fields and independent 47 defaults plus fresh derived function config, same retained actual recorder/Store/Heap/oldHeaps and reciprocal source owner. Original function phase1 root unchanged. Actual Main evaluator next."
+}
