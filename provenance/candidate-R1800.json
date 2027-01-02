@@ -1,6 +1,7 @@
 {
   "base": "R1799",
   "patch_sha": "d19209371918dbbacd84fd488b3785edc028fc1af0950b4489e6eba21480f605",
+  "paths": 2368,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_set_quantified_guard.go": null
   },
+  "receipt_sha256": "ca0f137ca60776a7cd207e5c22da72ac5b3aebc2c2a5dc0b75e2cddfbc04548b",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DefaultSetsContributor selected preorder existsDefined probe-only, Forall/Exists complete actual trigger flatten then separate resource exists, generic quantified original purity fallback, short-circuit through actual source visitor. Legacy trigger/larger/unsupported node/physical/runtime held.",
-  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb",
+  "whole_source_sha256": "cdd3a4ff75f5b40aab824700609b0bdc3e85016708bf3448a227719bf5ef3e25"
 }
