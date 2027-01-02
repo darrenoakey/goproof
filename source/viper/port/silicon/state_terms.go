@@ -8667,12 +8667,14 @@ func (o *SortWrapperObjT) CreateIfNonExistent(args rt.Tuple2[Term, Sort]) *SortW
 
 // Distinct: class Distinct(val ts: Set[DomainFun]) extends BooleanTerm with ConditionalFlyweight[Set[DomainFun], Distinct]
 type Distinct struct {
+    sourceDistinct *sourceDistinctOwner
 	CondFlyweight
 	TermBase
 	ts rt.Set[*DomainFun]
 }
 
 func NewDistinct(ts rt.Set[*DomainFun]) *Distinct {
+    sourceDistinctNativeInputs(ts)
 	rt.Assert(ts.Len() >= 2, func() string { return "Distinct requires at least two terms" })
 	x := &Distinct{ts: ts}
 	x.initCF(x, ts)
@@ -8682,12 +8684,13 @@ func NewDistinct(ts rt.Set[*DomainFun]) *Distinct {
 
 func (*Distinct) Is_Term()                      {}
 func (*Distinct) Is_BooleanTerm()               {}
-func (x *Distinct) Ts() rt.Set[*DomainFun]      { return x.ts }
-func (x *Distinct) Symbols() rt.Set[*DomainFun] { return x.ts } // Ts, as bound by the Distinct(symbols) patterns
-func (*Distinct) Sort() Sort                    { return Bool }
+func (x *Distinct) Ts() rt.Set[*DomainFun]      { x.requireOrdinaryDistinct();return x.ts }
+func (x *Distinct) Symbols() rt.Set[*DomainFun] { x.requireOrdinaryDistinct();return x.ts } // Ts, as bound by the Distinct(symbols) patterns
+func (x *Distinct) Sort() Sort {if x.sourceDistinct!=nil{if !sourceDistinctKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Distinct owner"})};return x.sourceDistinct.sort};return Bool}
 
 // String: override lazy val toString = s"Distinct($ts)"
 func (x *Distinct) String() string {
+    if x.sourceDistinct!=nil{v,k:=sourceDistinctString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Distinct String"})};return v}
 	return x.toString.Get(func() string {
 		return fmt.Sprintf("Distinct(%s)", rt.Str(x.ts))
 	})
@@ -8695,13 +8698,15 @@ func (x *Distinct) String() string {
 
 // DistinctObjT: object Distinct extends CondFlyweightTermFactory[Set[DomainFun], Distinct]
 type DistinctObjT struct {
+    sourceModule *sourceSelectedFactoryOwner
 	condFlyweightFactoryBase[rt.Set[*DomainFun], *Distinct]
 }
 
-var DistinctObj = &DistinctObjT{newCondFlyweightFactoryBase[rt.Set[*DomainFun], *Distinct]()}
+var DistinctObj = &DistinctObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Set[*DomainFun], *Distinct]()}
 
 // Apply: override def apply(ts: Set[DomainFun]): Term
 func (o *DistinctObjT) Apply(ts rt.Set[*DomainFun]) Term {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);sourceDistinctNativeInputs(ts)
 	if ts.Len() >= 2 {
 		return cfCreate(o.pool, ts, o.ActualCreate)
 	}
@@ -8709,10 +8714,11 @@ func (o *DistinctObjT) Apply(ts rt.Set[*DomainFun]) Term {
 }
 
 // ActualCreate: override def actualCreate(args: Set[DomainFun]): Distinct
-func (*DistinctObjT) ActualCreate(args rt.Set[*DomainFun]) *Distinct { return NewDistinct(args) }
+func (o *DistinctObjT) ActualCreate(args rt.Set[*DomainFun]) *Distinct {sourceSelectedFactoryNativeGuard(o.sourceModule);return NewDistinct(args)}
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *DistinctObjT) CreateIfNonExistent(args rt.Set[*DomainFun]) *Distinct {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);sourceDistinctNativeInputs(args)
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

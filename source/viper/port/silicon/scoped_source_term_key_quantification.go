@@ -39,16 +39,19 @@ func sourceTermKeyQuantificationMembersEqual(a,b *Quantification,w *sourceTermKe
     return x.isGlobal==y.isGlobal&&x.weight.IsEmpty()&&y.weight.IsEmpty(),true
 }
 func sourceBuiltinAxiomTermKeyKnown(t Term)bool{
+    if d,k:=t.(*Distinct);k{return sourceDistinctKnown(d)}
     if q,k:=t.(*Quantification);k{return sourceQuantificationKnown(q)}
     return sourceSelectedTermKnown(t)
 }
 func sourceBuiltinAxiomTermHash(t Term,w *sourceTermKeyEffects)(uint32,bool){
+    if d,k:=t.(*Distinct);k{return sourceDistinctHash(d,w)}
     if q,k:=t.(*Quantification);k{return sourceTermKeyQuantificationHash(q,w)}
     return sourceTermKeyHash(t,w)
 }
 func sourceBuiltinAxiomTermEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
     if !sourceBuiltinAxiomTermKeyKnown(a)||!sourceBuiltinAxiomTermKeyKnown(b)||!w.known(){return false,false}
     if a==b{return true,true}
+    _,ad:=a.(*Distinct);_,bd:=b.(*Distinct);if ad||bd{return sourceDistinctTermEqual(a,b,w)}
     x,xk:=a.(*Quantification);y,yk:=b.(*Quantification)
     if !xk&&!yk{return sourceTermKeyEqual(a,b,w)}
     if sourceBooleanLiteralKnown(a){return false,true}

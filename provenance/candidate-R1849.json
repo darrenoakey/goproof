@@ -1,0 +1,50 @@
+{
+  "base": "R1848",
+  "patch_sha": "24a09fead6d7c2eb250fd53c8698204de3e5fa8dc6d33a6beeac059fd9b3bc91",
+  "pins": [
+    {
+      "sha256": "fa8922a0fbfd37c1b5f274216ca1264f8478cf3334ba1b3efd6a04031c3d07c4",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_distinct_term.go": "7ebeb319a8e9425f047f9200f545848091e9ff46715434f829172fee1f7f214e",
+    "viper/port/silicon/scoped_source_fun_decl_factories.go": "43874d1e5ff79bac62f75e61765aae7c9c8b2ef8619219afff46a53b74ba49d2",
+    "viper/port/silicon/scoped_source_term_key_quantification.go": "f36ccd0225aa612fc8c9f804f5f6c2261dc1187c449324e5127b2d8cfae5458f",
+    "viper/port/silicon/scoped_source_var_constructor.go": "e36360aeb49438c0fe35f0bdcbdbd4ebf3145b8c28d26fe1c7ee3817898c5588",
+    "viper/port/silicon/state_terms.go": "487538c524169e14e763bf204a0d3c301f89621d9057309f117f3a47c00ab90d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_distinct_term.go": null,
+    "viper/port/silicon/scoped_source_fun_decl_factories.go": "4650f37c16a57993898b9a111680dc6e5881731a6ee820b9f264b7d477630579",
+    "viper/port/silicon/scoped_source_term_key_quantification.go": "e8b2f8f729df0e664c3636869211b82d84adced9b19e8858ca837bb8f8f300a2",
+    "viper/port/silicon/scoped_source_var_constructor.go": "760361007539d0004040c161ef1104addefd15612fbbc66e6a2e45a6347233ae",
+    "viper/port/silicon/state_terms.go": "f4a9be8eaebfecf6c690e58072cc8f56ff899d017f00109ba751d3242786ef31"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Distinct factory actual retained ordinary Set[DomainFun], size<2 stable True else config false, fresh actual BooleanTerm Bool then size assertion/equality primary Set owner, same String Lazy logical inner Set mkString then interpolation. Qualified CF hash/equality actual retained Set hash/root law and exact source authority, marked native constructors/factory/unapply/raw fields held. Conditional R1848 exact freeze. Runtime/physical/prover held.",
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+}
