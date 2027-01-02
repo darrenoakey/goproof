@@ -1,0 +1,40 @@
+{
+  "base": "R1880",
+  "patch_sha": "b480e88203c715c7f657519a253557e308c9493fde2c175c8d6e411e001dca35",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "316101fdbade7abcd0539da7bf5ee117f2f740c1101280342e479ed761e2ea69",
+      "source_basename": "PredicateSnapGenerator.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
+      "source_basename": "VerificationPoolManager.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_actual_preamble_binding.go": "a044700b1239a841025732f23358839b990e90fde13fd1bbd49af8ea4d7d93d6",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "1299a585dc9e492bb6630b110b5be7d7ef9704c8f996d4df322c7d4acd874121"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_actual_preamble_binding.go": null,
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "39ee861df81bb080d427c4120347d756fad8d1b11452487067d020d9b3de6943"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected MainVerifier retained preamble orders, independent actual getter graph bindings for own modules/reader/report/logger/PredicateSnap and function/predicate/domain/symbol; direct actual pooled and stock-Z3 source IO, no unknown fallback. Complete prior source preamble owner retained; source QP analyses/config/actual member verification and physical runtime still held. Conditional R1880 frozen.",
+  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785"
+}
