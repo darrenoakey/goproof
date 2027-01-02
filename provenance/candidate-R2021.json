@@ -1,0 +1,32 @@
+{
+  "base": "f5dcf3e8c1b40f8b75719374756e42287d4a59ca",
+  "pins": [
+    {
+      "sha256": "0ec1d9ce3740b4cfa4fac4597e4ca177376cb3c06909e3443fbd4e0c20b1483d",
+      "source_basename": "DeciderAssumeRecord.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_decider_assume_record.go": "785ce8d591fd79ad3fb025b8d3b6486c747bfedc2562a96b49d7241157d6e155",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "c0eb2d3282747f22a38c20ac99d59898d33bca548a0126a330af81f2fa7a2d63",
+    "source/viper/port/silicon/scoped_source_decider_assume_record.go": "1277e91a7c698dcf8df489b07c13de42116b7e8145f0e75fa4a802cc5cf1d56b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_decider_assume_record.go": "535652b62cc9cea4b51162f7c0d94892fef967ac7d19e03760df4eaf2c2126eb",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "9102f7aa6934ec91314c5e05a22c5940d7a40c93d58161c26c691af8c5172b80"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original DeciderAssumeRecord selected actual Iterable ordered set primary, inherited SymbolicRecord id=-1 and untouched deferred toSimpleString/toString, null value/state/pcs. Marked native raw and inherited data/format held; actual logger/provider/runtime held."
+}
