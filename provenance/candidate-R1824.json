@@ -1,0 +1,38 @@
+{
+  "base": "R1823",
+  "patch_sha": "18427cc0af902cafbf9f57da87d4b2f4fb134f90b600f3a63372f682f0dedfde",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
+      "source_basename": "SymbolConverter.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_user_domain_collect_functions.go": "629cff63c9801da3f9988d9a9bbebad3df23a0a482cfc0e2389cf7422439f09a"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_user_domain_collect_functions.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected user-domain actual Set forall concrete then independent foreach sort val before incl, nested domain function interpretation None, default actual converter and result cast/collectedFunctions update before unique guard and formalArgs assertion, actual uniqueSymbols receiver prior resultSort and MultiMap.addBinding. Conditional R1821/23, broader annotations/axioms/physical/runtime held.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
