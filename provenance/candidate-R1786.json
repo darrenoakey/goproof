@@ -1,0 +1,38 @@
+{
+  "base": "R1785",
+  "patch_sha": "7cd8626e07a1faf8bd6a225dfef0fc09b0a406cff7880d2923be2b521eb403c2",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_builtin_silver_members.go": "f635a04668f87a8aba2163436ffb54108fccb0a55e81c9a6060a26bc85e29fb6"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_builtin_silver_members.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor actual retained Domain.functions/axioms getter and concrete List/Vector prefix1 foreach order, actual DomainFunc interpretation.isEmpty and DomainType.isConcrete, cross-package selected source exports. Larger/wider/physical/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
