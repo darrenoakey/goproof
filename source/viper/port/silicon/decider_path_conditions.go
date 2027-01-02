@@ -990,6 +990,7 @@ func (d *DefaultRecordedPathConditions) QuantifiedExp(quantifier Quantifier,
 
 // LayeredPathConditionStack is the private[decider] class viper.silicon.decider.LayeredPathConditionStack.
 type LayeredPathConditionStack struct {
+ sourceStack *sourcePathStackOwner
 	layers         []*PathConditionStackLayer
 	markToLength   rt.Map[Mark, int]
 	scopeMarks     []Mark
@@ -1017,22 +1018,22 @@ func (*LayeredPathConditionStack) Is_PathConditionStack() {}
 
 func (l *LayeredPathConditionStack) Is_Cloneable() {}
 
-func (l *LayeredPathConditionStack) Layers() []*PathConditionStackLayer { return l.layers }
+func (l *LayeredPathConditionStack) Layers() []*PathConditionStackLayer { l.requireOrdinarySourcePathStack(); return l.layers }
 
-func (l *LayeredPathConditionStack) SetLayers(v []*PathConditionStackLayer) { l.layers = v }
+func (l *LayeredPathConditionStack) SetLayers(v []*PathConditionStackLayer) { l.requireOrdinarySourcePathStack(); l.layers = v }
 
-func (l *LayeredPathConditionStack) SetCurrentBranchCondition(condition Term, conditionExp rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]) {
+func (l *LayeredPathConditionStack) SetCurrentBranchCondition(condition Term, conditionExp rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]) { l.requireOrdinarySourcePathStack();
 	/* TODO: Split condition into top-level conjuncts as well? */
 
 	l.layers[0].SetBranchCondition(condition)
 	l.layers[0].SetBranchConditionExp(conditionExp)
 }
 
-func (l *LayeredPathConditionStack) MarkPathInfeasible(isInfeasible bool) {
+func (l *LayeredPathConditionStack) MarkPathInfeasible(isInfeasible bool) { l.requireOrdinarySourcePathStack();
 	l.layers[0].MarkPathInfeasible(isInfeasible)
 }
 
-func (l *LayeredPathConditionStack) IsPathMarkedInfeasible() bool {
+func (l *LayeredPathConditionStack) IsPathMarkedInfeasible() bool { l.requireOrdinarySourcePathStack();
 	for _, layer := range l.layers {
 		if layer.IsPathMarkedInfeasible() {
 			return true
@@ -1041,31 +1042,31 @@ func (l *LayeredPathConditionStack) IsPathMarkedInfeasible() bool {
 	return false
 }
 
-func (l *LayeredPathConditionStack) SetCurrentInfeasibilityNode(node rt.Option[int]) {
+func (l *LayeredPathConditionStack) SetCurrentInfeasibilityNode(node rt.Option[int]) { l.requireOrdinarySourcePathStack();
 	l.layers[0].SetInfeasibilityNodeId(node)
 }
 
-func (l *LayeredPathConditionStack) StartDebugSubExp() {
+func (l *LayeredPathConditionStack) StartDebugSubExp() { l.requireOrdinarySourcePathStack();
 	l.layers[0].StartDebugSubExp()
 }
 
-func (l *LayeredPathConditionStack) FinishDebugSubExp(description string) {
+func (l *LayeredPathConditionStack) FinishDebugSubExp(description string) { l.requireOrdinarySourcePathStack();
 	l.layers[0].FinishDebugSubExp(description)
 }
 
-func (l *LayeredPathConditionStack) AddDebugExp(e DebugExp) {
+func (l *LayeredPathConditionStack) AddDebugExp(e DebugExp) { l.requireOrdinarySourcePathStack();
 	l.layers[0].AddDebugExp(e)
 }
 
-func (l *LayeredPathConditionStack) AddNonGlobalDebugExp(assumptionDebugExp DebugExp) {
+func (l *LayeredPathConditionStack) AddNonGlobalDebugExp(assumptionDebugExp DebugExp) { l.requireOrdinarySourcePathStack();
 	l.layers[0].AddNonGlobalDebugExp(assumptionDebugExp)
 }
 
-func (l *LayeredPathConditionStack) AddGlobalDebugExp(assumptionDebugExp DebugExp) {
+func (l *LayeredPathConditionStack) AddGlobalDebugExp(assumptionDebugExp DebugExp) { l.requireOrdinarySourcePathStack();
 	l.layers[0].AddGlobalDebugExp(assumptionDebugExp)
 }
 
-func (l *LayeredPathConditionStack) Add(assumption Term, nodeId rt.Option[int]) {
+func (l *LayeredPathConditionStack) Add(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathStack();
 	/* TODO: Would be cleaner to not add assumptions that are already set as branch conditions */
 
 	tlcs := assumption.TopLevelConjuncts()
@@ -1079,7 +1080,7 @@ func (l *LayeredPathConditionStack) Add(assumption Term, nodeId rt.Option[int]) 
 	}
 }
 
-func (l *LayeredPathConditionStack) AddDefinition(assumption Term, nodeId rt.Option[int]) {
+func (l *LayeredPathConditionStack) AddDefinition(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathStack();
 	/* TODO: Would be cleaner to not add assumptions that are already set as branch conditions */
 
 	tlcs := assumption.TopLevelConjuncts()
@@ -1092,27 +1093,27 @@ func (l *LayeredPathConditionStack) AddDefinition(assumption Term, nodeId rt.Opt
 	}
 }
 
-func (l *LayeredPathConditionStack) Add2(declaration Decl) {
+func (l *LayeredPathConditionStack) Add2(declaration Decl) { l.requireOrdinarySourcePathStack();
 	l.layers[0].Add2(declaration)
 }
 
-func (l *LayeredPathConditionStack) AddAnalysisLabel(assumption Term, nodeId rt.Option[int]) {
+func (l *LayeredPathConditionStack) AddAnalysisLabel(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathStack();
 	l.layers[0].AddAnalysisLabel(assumption, nodeId)
 }
 
-func (l *LayeredPathConditionStack) PushScope() {
+func (l *LayeredPathConditionStack) PushScope() { l.requireOrdinarySourcePathStack();
 	scopeMark := l.pushLayer()
 	l.scopeMarks = rt.Prepend(scopeMark, l.scopeMarks)
 }
 
-func (l *LayeredPathConditionStack) PopScope() {
+func (l *LayeredPathConditionStack) PopScope() { l.requireOrdinarySourcePathStack();
 	scopeMark := l.scopeMarks[0]
 	l.scopeMarks = l.scopeMarks[1:]
 
 	l.popLayersAndRemoveMark(scopeMark)
 }
 
-func (l *LayeredPathConditionStack) pushLayer() Mark {
+func (l *LayeredPathConditionStack) pushLayer() Mark { l.requireOrdinarySourcePathStack();
 	mark := l.markCounter.Next()
 
 	l.markToLength = l.markToLength.Updated(mark, len(l.layers))
@@ -1131,12 +1132,12 @@ func (l *LayeredPathConditionStack) pushLayer() Mark {
 	return mark
 }
 
-func (l *LayeredPathConditionStack) PopUntilMark(mark Mark) {
+func (l *LayeredPathConditionStack) PopUntilMark(mark Mark) { l.requireOrdinarySourcePathStack();
 	rt.Assert(l.markToLength.Contains(mark), func() string { return "Cannot pop unknown mark" })
 	l.popLayersAndRemoveMark(mark)
 }
 
-func (l *LayeredPathConditionStack) popLayersAndRemoveMark(mark Mark) {
+func (l *LayeredPathConditionStack) popLayersAndRemoveMark(mark Mark) { l.requireOrdinarySourcePathStack();
 	targetLength := l.markToLength.Apply(mark)
 	dropLength := len(l.layers) - targetLength
 
@@ -1162,7 +1163,7 @@ func (l *LayeredPathConditionStack) popLayersAndRemoveMark(mark Mark) {
 		}))
 }
 
-func (l *LayeredPathConditionStack) BranchConditions() []Term {
+func (l *LayeredPathConditionStack) BranchConditions() []Term { l.requireOrdinarySourcePathStack();
 	out := []Term{}
 	for _, layer := range l.layers {
 		if layer.BranchCondition().IsDefined() {
@@ -1172,7 +1173,7 @@ func (l *LayeredPathConditionStack) BranchConditions() []Term {
 	return out
 }
 
-func (l *LayeredPathConditionStack) BranchConditionExps() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] {
+func (l *LayeredPathConditionStack) BranchConditionExps() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] { l.requireOrdinarySourcePathStack();
 	out := []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]{}
 	for _, layer := range l.layers {
 		if layer.BranchConditionExp().IsDefined() {
@@ -1182,15 +1183,15 @@ func (l *LayeredPathConditionStack) BranchConditionExps() []rt.Tuple2[silver.Exp
 	return out
 }
 
-func (l *LayeredPathConditionStack) Assumptions() *InsertionOrderedSet[Term] {
+func (l *LayeredPathConditionStack) Assumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathStack();
 	return l.allAssumptions
 }
 
-func (l *LayeredPathConditionStack) AssumptionExps() *InsertionOrderedSet[DebugExp] {
+func (l *LayeredPathConditionStack) AssumptionExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_AssumptionExps(l.layers)
 }
 
-func (l *LayeredPathConditionStack) DefiningAssumptionExps() *InsertionOrderedSet[DebugExp] {
+func (l *LayeredPathConditionStack) DefiningAssumptionExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathStack();
 	out := []DebugExp{}
 	for _, layer := range l.layers {
 		out = append(out, layer.GlobalDefiningAssumptionDebugExps().Iterator()...)
@@ -1201,15 +1202,15 @@ func (l *LayeredPathConditionStack) DefiningAssumptionExps() *InsertionOrderedSe
 	return InsertionOrderedSetObj_Apply4[DebugExp](out)
 }
 
-func (l *LayeredPathConditionStack) Declarations() *InsertionOrderedSet[Decl] {
+func (l *LayeredPathConditionStack) Declarations() *InsertionOrderedSet[Decl] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_Declarations(l.layers) // Note: Performance?
 }
 
-func (l *LayeredPathConditionStack) AnalysisLabels() *InsertionOrderedSet[Term] {
+func (l *LayeredPathConditionStack) AnalysisLabels() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_AnalysisLabels(l.layers)
 }
 
-func (l *LayeredPathConditionStack) InfeasibilityNodeId() rt.Option[int] {
+func (l *LayeredPathConditionStack) InfeasibilityNodeId() rt.Option[int] { l.requireOrdinarySourcePathStack();
 	for _, layer := range l.layers {
 		if layer.InfeasibilityNodeId().IsDefined() {
 			return layer.InfeasibilityNodeId()
@@ -1218,27 +1219,27 @@ func (l *LayeredPathConditionStack) InfeasibilityNodeId() rt.Option[int] {
 	return rt.None[int]()
 }
 
-func (l *LayeredPathConditionStack) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] {
+func (l *LayeredPathConditionStack) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_AssumptionsWithNodeIds(l.layers)
 }
 
-func (l *LayeredPathConditionStack) BranchConditionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] {
+func (l *LayeredPathConditionStack) BranchConditionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_BranchConditionsWithNodeIds(l.layers)
 }
 
-func (l *LayeredPathConditionStack) DefiningAssumptions() *InsertionOrderedSet[Term] {
+func (l *LayeredPathConditionStack) DefiningAssumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_DefiningAssumptions(l.layers) // Note: Performance?
 }
 
-func (l *LayeredPathConditionStack) Contains(assumption Term) bool {
+func (l *LayeredPathConditionStack) Contains(assumption Term) bool { l.requireOrdinarySourcePathStack();
 	return l.allAssumptions.Contains(assumption)
 }
 
-func (l *LayeredPathConditionStack) Conditionalized() []Term {
+func (l *LayeredPathConditionStack) Conditionalized() []Term { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_Conditionalized(l.layers)
 }
 
-func (l *LayeredPathConditionStack) ConditionalizedExp() []DebugExp {
+func (l *LayeredPathConditionStack) ConditionalizedExp() []DebugExp { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_ConditionalizedExp(l.layers)
 }
 
@@ -1247,7 +1248,7 @@ func (l *LayeredPathConditionStack) Quantified(quantifier Quantifier,
 	triggers []*Trigger,
 	name string,
 	isGlobal bool,
-	ignore Term) ([]Term, []*Quantification) {
+	ignore Term) ([]Term, []*Quantification) { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_Quantified(l.layers, quantifier, qvars, triggers, name, isGlobal, ignore)
 }
 
@@ -1258,20 +1259,20 @@ func (l *LayeredPathConditionStack) QuantifiedExp(quantifier Quantifier,
 	tTriggers []*Trigger,
 	name string,
 	isGlobal bool,
-	ignore Term) (*InsertionOrderedSet[DebugExp], *InsertionOrderedSet[DebugExp]) {
+	ignore Term) (*InsertionOrderedSet[DebugExp], *InsertionOrderedSet[DebugExp]) { l.requireOrdinarySourcePathStack();
 	return LayeredPathConditionStackLike_QuantifiedExp(l.layers, quantifier, qvars, tQvars, triggers, tTriggers, name, isGlobal, ignore)
 }
 
-func (l *LayeredPathConditionStack) Mark() Mark { return l.pushLayer() }
+func (l *LayeredPathConditionStack) Mark() Mark { l.requireOrdinarySourcePathStack(); return l.pushLayer() }
 
-func (l *LayeredPathConditionStack) After(mark Mark) RecordedPathConditions {
+func (l *LayeredPathConditionStack) After(mark Mark) RecordedPathConditions { l.requireOrdinarySourcePathStack();
 	afterLength := len(l.layers) - l.markToLength.Apply(mark)
 	afterLayers := rt.Take(l.layers, afterLength)
 
 	return NewDefaultRecordedPathConditions(afterLayers)
 }
 
-func (l *LayeredPathConditionStack) IsEmpty() bool {
+func (l *LayeredPathConditionStack) IsEmpty() bool { l.requireOrdinarySourcePathStack();
 	for _, layer := range l.layers {
 		if layer.BranchCondition().IsDefined() {
 			return false
@@ -1287,7 +1288,7 @@ func (l *LayeredPathConditionStack) IsEmpty() bool {
 	return marks.IsEmpty()
 }
 
-func (l *LayeredPathConditionStack) Duplicate() PathConditionStack {
+func (l *LayeredPathConditionStack) Duplicate() PathConditionStack { l.requireOrdinarySourcePathStack();
 	/* Attention: the original and its clone must not share any mutable data! */
 
 	clonedStack := NewLayeredPathConditionStack()
@@ -1308,7 +1309,7 @@ func (l *LayeredPathConditionStack) Duplicate() PathConditionStack {
 	return clonedStack
 }
 
-func (l *LayeredPathConditionStack) DefinitionsOnly() RecordedPathConditions {
+func (l *LayeredPathConditionStack) DefinitionsOnly() RecordedPathConditions { l.requireOrdinarySourcePathStack();
 	result := l.Duplicate().(*LayeredPathConditionStack)
 	defs := make([]*PathConditionStackLayer, len(l.layers))
 	for i, layer := range l.layers {
@@ -1326,7 +1327,7 @@ func (l *LayeredPathConditionStack) DefinitionsOnly() RecordedPathConditions {
 	return result
 }
 
-func (l *LayeredPathConditionStack) String() string {
+func (l *LayeredPathConditionStack) String() string { l.requireOrdinarySourcePathStack();
 	sb := &strings.Builder{}
 	sb.WriteString("LayeredPathConditionStack:\n")
 	sep := " " + strings.Repeat("-", 10) + "\n"
