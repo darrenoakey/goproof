@@ -1,6 +1,7 @@
 {
   "base": "R1860",
   "patch_sha": "9bf5aaafbdb9104c2a47600b3583536c9ad7abac4441541eea93f3fb77cb05c1",
+  "paths": 2435,
   "pins": [
     {
       "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
@@ -31,10 +32,12 @@
     "viper/port/silicon/decider_decider.go": "c1ac9211b30f1979c0c303f65e18df3f489d9eea982de4d4e78ac0e8d00017c1",
     "viper/port/silicon/scoped_source_default_decider.go": null
   },
+  "receipt_sha256": "647534850125c9bedad6d77b91135aa273e55a9d9529cc3bf3bf50e13f7c916b",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original actual per-provider DefaultDecider module/AbstractDecider eager options/reset/debugger/map owner, actual retained source Z3 factory first stable name and concrete constructor class before ordered provider args, original createProver assignment before start/version then path/name/version report/logger and min comparison warning, max None. Source marker native guard and actual selected public Decider/prover getters. Actual member/path stack lifecycle, CVC5/API/unknown provider/wider debug/physical runtime held. Conditional R1859 exact freeze.",
-  "whole_sha": "2cfd630aab294acf4cf1780a935fe5fbe336d6c469dbe51fd022a6ee868f45a1"
+  "whole_sha": "2cfd630aab294acf4cf1780a935fe5fbe336d6c469dbe51fd022a6ee868f45a1",
+  "whole_source_sha256": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
 }
