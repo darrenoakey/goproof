@@ -1,7 +1,7 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // CfgGenerator.scala277–450 selected straight-line Phase2 construction.
 package silver
-import("gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/scalachamp")
+import("gobra-direct/viper/rt";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/scalachamp")
 type sourceCfgPhase2Witness struct{
  self *sourceCfgPhase2Witness
  phase1 *sourceCfgPhase1Witness
@@ -23,6 +23,9 @@ type sourceCfgPhase2 struct{
  current sourceoption.Option[int32]
  loops *scalachamp.SourceMutableLookupMap[SilverBlock,scalachamp.Set[SilverBlock]]
  blockKeys *scalachamp.Ops[SilverBlock]
+ entryLazy,exitLazy rt.Lazy[SilverBlock]
+ cfgLazy rt.Lazy[*SilverCfg]
+ loopsLazy rt.Lazy[scalachamp.Map[SilverBlock,scalachamp.Set[SilverBlock]]]
 }
 func sourceCfgPhase2BlockKnown(b SilverBlock)bool{x,k:=b.(*StatementBlock[Stmt,Exp]);return k&&sourceCfgStatementBlockKnown(x)}
 func sourceCfgIntKeys()(*scalachamp.Ops[int32],bool){

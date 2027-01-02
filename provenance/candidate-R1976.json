@@ -1,0 +1,38 @@
+{
+  "base": "fe93090bb4af036553597acf1f09d712722c6234",
+  "pins": [
+    {
+      "sha256": "7e7fcae27c5301e093e91822474894c934f4767a8aa1009f03961159f5f351ff",
+      "source_basename": "CfgGenerator.scala"
+    },
+    {
+      "sha256": "9725553580181770cd39bcaba6d5b6fe4954a215d07cd634ab1b6782fd4712dd",
+      "source_basename": "SilverCfg.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_cfg_phase2_lazy_results.go": "66f5c9129f0855403eaec1c639735236ecbdf362fec5f61041834a921ac80197",
+    "source/viper/port/silver/scoped_source_cfg_phase2_straightline.go": "1cec06905000fd5fd6bfc05da4d68cb7e9ba447d97452938e2a8c39b90452d35"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_cfg_phase2_straightline.go": "d609836872834d5023a9455ca02ad6321def002f7c5efa27907dd0dfdfeb85c6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Phase2 actual four retained lazy cells, entry mutable blocks(0), exit Some lookup/unused default, cfg companion before actual values iterator\u2192List, edges.toList same owner, independent entry/Some(exit), fresh source SilverCfg; loops original mutable map.toMap positive actual pair builder incl orphan block information, no recomputed map. Prune/detect/simplify held."
+}
