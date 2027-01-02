@@ -1,6 +1,7 @@
 {
   "base": "R1846",
   "patch_sha": "3a071517d17d03393d14a106d9b37634c4cbb89dd89bb09d1eac04b4e3a49fa7",
+  "paths": 2419,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -37,10 +38,12 @@
     "viper/port/silicon/scoped_source_expression_translation_selected.go": "23864de43c97d8c7b01bbc2f16277ad987f321a0dea2b04c9cdbe859ce95445c",
     "viper/port/silver/scoped_source_silicon_quantifier_translation.go": null
   },
+  "receipt_sha256": "f339b7adf249f40d655b2076e36a64bfe9de3663b4082845047ca7cbb9f37612",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original ExpressionTranslator selected Forall actual retained List declaration and trigger family: stable Forall demand then trigger getter and tuple, independent body/complete declaration.localVar map, per-trigger module/complete source exp map and selected App extractor, separate actual weight and annotation Info None lookup then Quantification receiver before full Var map/recursive body and actual apply. Selected no weight/HeapDepFun nonmatch, wider metadata/mixed/Exists/physical/runtime held.",
-  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb",
+  "whole_source_sha256": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
 }
