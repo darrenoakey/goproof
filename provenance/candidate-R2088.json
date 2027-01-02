@@ -1,0 +1,21 @@
+{
+  "base": "da59c5b22a7249ca90db6ffaa5f53fd1524e72d6",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "2e7dfdb80b262215444da0d3355b2d8257fbac2ca3716c584a2e86feb2a4d193"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "833ecc592c4703d37fe60096bbd832c01eccf7adf832e56a100634b18d2c7136"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected original Decider assumption path accepts reciprocal actual Main or Worker BaseVerifier owner, same retained config/log/decider; original source assumption sequence unchanged. No physical effects or activation."
+}
