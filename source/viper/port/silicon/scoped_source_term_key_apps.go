@@ -19,7 +19,7 @@ func sourceTermKeyApplicableHash(f Applicable,w *sourceTermKeyEffects)(uint32,bo
     if x,k:=f.(*DomainFun);k{return sourceDomainFunHash(x,w.domainFunctions)}
     m,c,kind,k:=sourceTermKeyFunctionMembers(f);if !k{return 0,false}
     return sourceCFKeyHash(c,f,kind,w,func()(uint32,bool){
-        id,k:=sourceSimpleIdentifierHash(m.id);if !k{return 0,false}
+        id,k:=sourceFreshIdentifierHash(m.id);if !k{return 0,false}
         args,k:=sourcewriterlist.Hash(m.args,sourceSortHash);if !k{return 0,false}
         result,k:=sourceSortHash(m.result);if !k{return 0,false}
         return scalavalue.ScalaCaseClassValueHash("Tuple3",id,args,result)
@@ -39,7 +39,7 @@ func sourceTermKeyApplicableEqual(a,b Applicable,w *sourceTermKeyEffects)(bool,b
     if x,k:=a.(*Var);k{y,k:=b.(*Var);if !k{return false,false};return sourceTermKeyVarMembersEqual(x,y)}
     x,_,kind,k:=sourceTermKeyFunctionMembers(a);if !k{return false,false}
     y,_,other,k:=sourceTermKeyFunctionMembers(b);if !k||other!=kind{return false,false}
-    same,k=sourceSimpleIdentifierEqual(x.id,y.id);if !k||!same{return same,k}
+    same,k=sourceFreshIdentifierEqual(x.id,y.id);if !k||!same{return same,k}
     same,k=sourcewriterlist.Equal(x.args,y.args,sourceSortEqual);if !k||!same{return same,k}
     return sourceSortEqual(x.result,y.result)
 }

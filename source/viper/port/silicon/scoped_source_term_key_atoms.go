@@ -27,7 +27,7 @@ func sourceTermKeyVarHash(x *Var,w *sourceTermKeyEffects)(uint32,bool){
     if !sourceVarKnown(x){return 0,false}
     m:=x.sourceVar.members
     return sourceCFKeyHash(&x.CondFlyweight,x,"Var",w,func()(uint32,bool){
-        id,k:=sourceSimpleIdentifierHash(m.id);if !k{return 0,false}
+        id,k:=sourceFreshIdentifierHash(m.id);if !k{return 0,false}
         sort,k:=sourceSortHash(m.sort);if !k{return 0,false}
         boolHash:=uint32(1237);if m.wildcard{boolHash=1231}
         return scalavalue.ScalaCaseClassValueHash("Tuple3",id,sort,boolHash)
@@ -44,7 +44,7 @@ func sourceTermKeyIntHash(x *IntLiteral,w *sourceTermKeyEffects)(uint32,bool){
 func sourceTermKeyVarMembersEqual(a,b *Var)(bool,bool){
     if !sourceVarKnown(a)||!sourceVarKnown(b){return false,false}
     x,y:=a.sourceVar.members,b.sourceVar.members
-    same,k:=sourceSimpleIdentifierEqual(x.id,y.id);if !k||!same{return same,k}
+    same,k:=sourceFreshIdentifierEqual(x.id,y.id);if !k||!same{return same,k}
     same,k=sourceSortEqual(x.sort,y.sort);if !k||!same{return same,k}
     return x.wildcard==y.wildcard,true
 }

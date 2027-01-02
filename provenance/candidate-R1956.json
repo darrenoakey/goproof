@@ -1,0 +1,32 @@
+{
+  "base": "5a15cf84c6a93e13643a7d9f0f1be2741b18a6c2",
+  "pins": [
+    {
+      "sha256": "0fbf492f83a172588ca9c00ef4aa6fe6de99d1a1ba7ad27ac6b6aa87c9b190c7",
+      "source_basename": "Identifiers.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "469ad71f5c3d0862468a82e5a7c9ef51646536a7cba278b473ef83ec63ddfd9e",
+      "source_basename": "ScalaRunTime.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_identifier_fresh_key.go": "b4fb1cf29b2b8984cc658db1caec8fa3619a94294bd1e8251bdcfaec1d199073",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "ea7ea7f8ddebbd66f7867848a43a5b6a8303f97fa21f1df1eb039fc8b323b231",
+    "source/viper/port/silicon/scoped_source_term_key_atoms.go": "85142de4cc4825a6a338d458bcdfbeec44f718823a3276b0b5f92b66eae73ddb"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "007ea925ff0c1cc48f98823f8b0c6c426d4ee47dfc862cdc4cb882016b43963d",
+    "source/viper/port/silicon/scoped_source_term_key_atoms.go": "7a5e6e10de43102401745919a3e5d4518da453985d68190bc6abfd9fd2bb5ac8"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original case class SuffixedIdentifier primary prefix/sep/suffix source hash/equality, selected concrete simple prefix fresh actual identifier. Extend existing Var and selected Fun CF structural member law without native String/hash fallback; wider sort-based prefix held."
+}
