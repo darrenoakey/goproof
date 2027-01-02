@@ -1,0 +1,30 @@
+{
+  "base": "73d882f7bd6afc873db296e9d5b04b855737eb01",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "64395ef229043f291ea1a372d1f64137d87da91ec48690c972764f9631281eda",
+      "source_basename": "AnalysisHooks.scala"
+    },
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "d0bad910d66072e2b0634745ac3e25afa1832cdde9ac8a8fdc50112b7a5c0a57",
+    "source/viper/port/silicon/scoped_source_executor_local_store.go": "35b3ef5fab924d8a18e471214a372d25f312fe2c4c547b6c6348a576077ea1e8"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_store.go": "4bf0159c97a19ec74d21505b73a613b5bf3df2c53fb87118da397186bf2c695d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Executor positive local declaration original open ExecuteRecord, independent NoAnalysisHooks/defaultInfos/stmt.info, actual nonextended fresh State.copy heap, deferred moveToReserve/close scope, actual oldLabel and PCS duplicate, two independent by-name debug and comment receivers, actual LocalVarDeclStmt extractor witness then fresh/store/copy and continuation. All real formatter/log/provider/physical/runtime held."
+}

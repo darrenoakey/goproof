@@ -8,10 +8,11 @@ type sourceExecutorLocalStoreWitness struct{
  states *sourceMethodNestedStateWitness
  fresh *sourceDeciderFreshVarWitness
  sorts *sourceSymbolSortFactory
+ localExtractor func(*silver.LocalVarDeclStmt)bool
  arrowPredef func()bool
  arrowLocal func(*silver.LocalVar)bool
 }
-func(w *sourceExecutorLocalStoreWitness)known()bool{return w!=nil&&w.self==w&&w.states.known()&&w.fresh!=nil&&w.sorts!=nil&&w.arrowPredef!=nil&&w.arrowLocal!=nil}
+func(w *sourceExecutorLocalStoreWitness)known()bool{return w!=nil&&w.self==w&&w.states.known()&&w.fresh!=nil&&w.sorts!=nil&&w.localExtractor!=nil&&w.arrowPredef!=nil&&w.arrowLocal!=nil}
 func sourceExecutorExecutionHeapCopy(s *State,w *sourceMethodNestedStateWitness)(*State,bool){
  if !sourceMethodExecutionStateKnown(s)||s.sourceInitialState.exhaleExt||!w.known(){return nil,false}
  // Original magicWandSupporter.getExecutionHeap returns exact h on
@@ -22,6 +23,7 @@ func sourceExecutorExecutionHeapCopy(s *State,w *sourceMethodNestedStateWitness)
 func sourceExecutorLocalDeclaration(s *State,stmt *silver.LocalVarDeclStmt,v *WorkerVerifierImpl,w *sourceExecutorLocalStoreWitness)(*State,bool){
  if !w.known()||!sourceMethodExecutionStateKnown(s)||!silver.ScopedSourceCfgLocalDeclStmtKnown(stmt)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase){return nil,false}
  // Original extractor and decl.localVar, then actual decider.fresh(x).
+ if !w.localExtractor(stmt){return nil,false}
  decl:=stmt.Decl();if decl==nil{return nil,false};x:=decl.LocalVar();if !silver.SourceLocalVarAdmitted(x){return nil,false}
  d,k:=v.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
  fresh,k:=sourceDefaultDeciderFreshLocal(d,x,w.fresh,w.sorts);if !k{return nil,false}
