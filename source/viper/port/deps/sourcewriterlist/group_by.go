@@ -8,22 +8,24 @@ import "gobra-direct/viper/deps/scalachamp"
 func GroupBy[A,K any](v List[A],keys *scalachamp.Ops[K],key func(A)(K,bool))(scalachamp.Map[K,List[A]],bool){
     var no scalachamp.Map[K,List[A]]
     if !v.Known()||key==nil{return no,false}
-    m,k:=scalachamp.NewSourceMutableLookupMap[K,*listBuilder[A]](keys);if !k{return no,false}
-    for c:=v.head;c!=nil;c=c.tail{
-        elem,ok:=c.head.(A);if !ok{return no,false}
+    m,k:=scalachamp.NewSourceMutableLookupMap[K,*sourceAppendOnlyListBuffer[A]](keys);if !k{return no,false}
+    it,k:=NewSourceListIterator(v);if !k{return no,false}
+    for{
+        more,k:=it.HasNext();if !k{return no,false};if !more{break}
+        elem,k:=it.Next();if !k{return no,false}
         name,k:=key(elem);if !k{return no,false}
-        b,k:=m.GetOrElseUpdate(name,func()(*listBuilder[A],bool){return &listBuilder[A]{},true})
+        b,k:=m.GetOrElseUpdate(name,func()(*sourceAppendOnlyListBuffer[A],bool){return &sourceAppendOnlyListBuffer[A]{},true})
         if !k||b==nil{return no,false}
         // Actual newSpecificBuilder.addOne fresh unpublished cons.
-        b.add(elem)
+        if !b.addOne(elem){return no,false}
     }
     ops,k:=scalachamp.NewMapOps[K,List[A]](keys,Same[A,A]);if !k{return no,false}
     result,k:=scalachamp.EmptyMap(ops,scalachamp.HashMapFactory);if !k{return no,false}
-    k=m.IteratePairs(func(p *scalachamp.SourceMutableMapPair[K,*listBuilder[A]])bool{
+    k=m.IteratePairs(func(p *scalachamp.SourceMutableMapPair[K,*sourceAppendOnlyListBuffer[A]])bool{
         // Original mapIt.next tuple before b.result, update then
         // next iterator demand. Private builder cannot escape.
         b:=p.Value();if b==nil{return false}
-        list:=b.finish()
+        list:=b.result()
         var known bool
         result,known=result.Updated(p.Key(),list)
         return known
