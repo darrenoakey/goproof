@@ -1,6 +1,7 @@
 {
   "base": "R1765",
   "patch_sha": "d1de3c5420a4f6c0851965ad8ffbab083e6ce2201cda8fb52417c7cbd7de5e85",
+  "paths": 2336,
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_set_subset.go": null
   },
+  "receipt_sha256": "ad2263ef969953d399d6197b5763d6ca42c1e0d222d378bc01b93cb02e5614eb",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected immutable Set.subsetOf compact direct forall, hashed empty/right-empty guards and generic iterator fallback, actual CHAMP root identity/bitmap subset and ordered data-data/data-node/node-node recursion. Distinct collision roots physical Vector traversal held; runtime held.",
-  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2",
+  "whole_source_sha256": "87a9067c4025ee39438a2483b148791c98da092a327ac2267dcb01029adb11d0"
 }
