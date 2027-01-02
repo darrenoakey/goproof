@@ -1,0 +1,22 @@
+{
+  "base": "7ee6981112a2d9dd772133f76dd02e2e259f3c04",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "ad1e7116245f6034b6f3927e4757a7a3cdbcec0dd2e7653ff68aafdc8abdc9ed",
+      "source_basename": "Silicon.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_verify_selected.go": "b04c31061908438e7a96f07122f22060ace9b51bcbc3a7f1476e660f95fdc7b3",
+    "source/viper/port/silicon/scoped_source_run_verifier.go": "0e0a3b8d13f6254112b64ec45abb3ac60810519a8b79d640bb141183f67c8a08"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_run_verifier.go": "7af13e01a98c9de9261b9f2a35b16b57571a1895fbce94d82da2073158530b89"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual concrete Main selected verify composition, original runVerifier same actual independent verifier receiver selects actual source Main rather than unbound backend callback; exclusive reciprocal bound witness, no native fallback. Selected empty method/CFG and actual qualified effects; no positive runtime or full parity."
+}

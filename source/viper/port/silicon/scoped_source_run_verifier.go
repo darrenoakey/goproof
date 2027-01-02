@@ -10,19 +10,20 @@ type sourceSiliconRunEffects struct{
  verifier DefaultMainVerifier
  currentMillis func()(int64,bool)
  mainVerify func(DefaultMainVerifier,*silver.Program,sourcewriterlist.List[*silver.SilverCfg],sourceoption.Option[string])(sourcewriterlist.List[VerificationResult],bool)
+ selectedMain *sourceMainVerifySelectedWitness
  logger func(*Silicon)(*logging.Logger,bool)
  debug func(*logging.Logger,string)bool
  secondsFormat func(float32)(string,bool)
  minuteSecondsFormat func(int64)(string,bool)
  hourMinuteSecondsFormat func(int64,int64)(string,bool)
 }
-func(w *sourceSiliconRunEffects)known(x *Silicon)bool{return w!=nil&&w.self==w&&w.silicon==x&&x!=nil&&w.verifier!=nil&&x.verifier==w.verifier&&w.currentMillis!=nil&&w.mainVerify!=nil&&w.logger!=nil&&w.debug!=nil&&w.secondsFormat!=nil&&w.minuteSecondsFormat!=nil&&w.hourMinuteSecondsFormat!=nil}
+func(w *sourceSiliconRunEffects)known(x *Silicon)bool{return w!=nil&&w.self==w&&w.silicon==x&&x!=nil&&w.verifier!=nil&&x.verifier==w.verifier&&w.currentMillis!=nil&&((w.mainVerify!=nil&&w.selectedMain==nil)||(w.mainVerify==nil&&w.selectedMain!=nil&&w.selectedMain.self==w.selectedMain&&w.verifier==w.selectedMain.main))&&w.logger!=nil&&w.debug!=nil&&w.secondsFormat!=nil&&w.minuteSecondsFormat!=nil&&w.hourMinuteSecondsFormat!=nil}
 func sourceSiliconRunVerifier(x *Silicon,p *silver.Program,cfgs sourcewriterlist.List[*silver.SilverCfg],inputFile sourceoption.Option[string],w *sourceSiliconRunEffects)(sourcewriterlist.List[*Failure],bool){
  var no sourcewriterlist.List[*Failure];if !w.known(x)||!cfgs.Known()||!inputFile.Known(){return no,false};if _,k:=silver.ScopedSourceProgramFieldsOf(p);!k{return no,false}
  start,k:=w.currentMillis();if !k{return no,false};x.startTime=start
  // Original independent verifier getter after start, actual selected
  // retained verifier callback (currently unbound source backend).
- verifier:=x.verifier;results,k:=w.mainVerify(verifier,p,cfgs,inputFile);if !k{return no,false}
+ verifier:=x.verifier;var results sourcewriterlist.List[VerificationResult];if w.selectedMain!=nil{actual,ok:=verifier.(*DefaultMainVerifierImpl);if !ok||actual!=w.selectedMain.main{return no,false};results,k=sourceMainVerifySelected(actual,p,cfgs,inputFile,w.selectedMain)}else{results,k=w.mainVerify(verifier,p,cfgs,inputFile)};if !k{return no,false}
  end,k:=w.currentMillis();if !k{return no,false};x.elapsedMillis=end-x.startTime
  failures,k:=sourceSiliconCollectSortedFailures(results);if !k{return no,false}
  // Original failures.foreach(logFailure(_, s=>logger.debug(s))).
