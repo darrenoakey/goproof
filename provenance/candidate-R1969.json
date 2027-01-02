@@ -1,0 +1,26 @@
+{
+  "base": "739d81b685f9c57f515560236ffa35668ad09adc",
+  "pins": [
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "a01df32e54d5daecd61935041f2bf5a1d4767599c002ca9fd9376c153e6df6a2",
+      "source_basename": "Buffer.scala"
+    },
+    {
+      "sha256": "57e452e5bba18d0f3209fe4a58dfc2ad5ffdca357d642ee833269b7bb8348033",
+      "source_basename": "MutationTracker.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewriterlist/source_listbuffer_checked_iterator.go": "de3576ef1e5b2caf658498b7e90579899e53014911b5531a67d49a474d36f2e2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual append-only ListBuffer append/addOne, length and original first.iterator then fresh CheckedIterator captures mutationCount, hasNext checks original mutation, next directly delegates, no premature toList/result or aliased owner. Physical fencing/exception mutation held."
+}
