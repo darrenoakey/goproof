@@ -64,6 +64,7 @@ type DefaultMainVerifier interface {
 
 // DefaultMainVerifierBase holds the state and behaviour of class DefaultMainVerifier.
 type DefaultMainVerifierBase struct {
+ sourceMain *sourceMainVerifierOwner
 	BaseVerifierBase
 
 	reporter         silver.Reporter
@@ -112,7 +113,7 @@ func NewDefaultMainVerifier(config *Config, reporter silver.Reporter, rootSymbEx
 
 // InitDefaultMainVerifier is the constructor body. As in Scala, it calls the overridable member functionsSupporter;
 // a subclass overriding that member has to be able to answer it before calling this function.
-func (b *DefaultMainVerifierBase) InitDefaultMainVerifier(config *Config, reporter silver.Reporter, rootSymbExLogger SymbExLogger[MemberSymbExLogger]) {
+func (b *DefaultMainVerifierBase) InitDefaultMainVerifier(config *Config, reporter silver.Reporter, rootSymbExLogger SymbExLogger[MemberSymbExLogger]) { b.requireOrdinarySourceMain();
 	b.reporter = reporter
 	b.rootSymbExLogger = rootSymbExLogger
 	b.InitBaseVerifier(config, "00")
@@ -236,14 +237,15 @@ func (b *DefaultMainVerifierBase) self() DefaultMainVerifier {
 	return b.Self().(DefaultMainVerifier)
 }
 
-func (b *DefaultMainVerifierBase) Reporter() silver.Reporter { return b.reporter }
-func (b *DefaultMainVerifierBase) RootSymbExLogger() SymbExLogger[MemberSymbExLogger] {
+func (b *DefaultMainVerifierBase) Reporter() silver.Reporter { b.requireSourceMainGetter("Reporter"); return b.reporter }
+func (b *DefaultMainVerifierBase) RootSymbExLogger() SymbExLogger[MemberSymbExLogger] { b.requireSourceMainGetter("RootSymbExLogger");
 	return b.rootSymbExLogger
 }
-func (b *DefaultMainVerifierBase) DebugMode() bool { return b.debugMode }
+func (b *DefaultMainVerifierBase) DebugMode() bool { b.requireSourceMainGetter("DebugMode"); return b.debugMode }
 
 // FunctionsSupporter is the member of the mixin DefaultFunctionVerificationUnitProvider.
 func (b *DefaultMainVerifierBase) FunctionsSupporter() FunctionsSupporter {
+ if b.sourceMain!=nil{x,k:=sourceMainFunctionsSupporter(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected main FunctionsSupporter module held"})};return x}
 	return b.defaultFunctionsSupporter.Get(func() *DefaultFunctionsSupporterT {
 		return NewDefaultFunctionsSupporterT(b.self())
 	})
@@ -251,67 +253,68 @@ func (b *DefaultMainVerifierBase) FunctionsSupporter() FunctionsSupporter {
 
 // PredicateSupporter is the object predicateSupporter of the mixin DefaultPredicateVerificationUnitProvider.
 func (b *DefaultMainVerifierBase) PredicateSupporter() PredicateVerificationUnit {
+ if b.sourceMain!=nil{x,k:=sourceMainPredicateSupporter(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected main PredicateSupporter module held"})};return x}
 	return b.predicateSupporter.Get(func() *PredicateSupporterObjT {
 		return NewPredicateSupporterObj(b.self())
 	})
 }
 
-func (b *DefaultMainVerifierBase) NextUniqueVerifierId() string {
+func (b *DefaultMainVerifierBase) NextUniqueVerifierId() string { b.requireOrdinarySourceMain();
 	return fmt.Sprintf("%02d", b.uniqueIdCounter.Next())
 }
 
-func (b *DefaultMainVerifierBase) OpenSymbExLogger(member silver.Member) {
+func (b *DefaultMainVerifierBase) OpenSymbExLogger(member silver.Member) { b.requireOrdinarySourceMain();
 	self := b.self()
 	self.SetSymbExLog(self.RootSymbExLogger().OpenMemberScope(member, self.Decider().Pcs()))
 }
 
-func (b *DefaultMainVerifierBase) CreateWorkerVerifier() WorkerVerifier {
+func (b *DefaultMainVerifierBase) CreateWorkerVerifier() WorkerVerifier { b.requireOrdinarySourceMain();
 	self := b.self()
 	return NewWorkerVerifier(self, self.NextUniqueVerifierId(), self.Reporter(), self.DebugMode())
 }
 
-func (b *DefaultMainVerifierBase) PreambleReader() PreambleReader[string, string] {
+func (b *DefaultMainVerifierBase) PreambleReader() PreambleReader[string, string] { b.requireSourceMainGetter("PreambleReader");
 	return b.preambleReader
 }
 
-func (b *DefaultMainVerifierBase) SequencesContributor() *DefaultSequencesContributor {
+func (b *DefaultMainVerifierBase) SequencesContributor() *DefaultSequencesContributor { b.requireSourceMainGetter("SequencesContributor");
 	return b.sequencesContributor
 }
-func (b *DefaultMainVerifierBase) SetsContributor() *DefaultSetsContributor { return b.setsContributor }
-func (b *DefaultMainVerifierBase) MultisetsContributor() *DefaultMultisetsContributor {
+func (b *DefaultMainVerifierBase) SetsContributor() *DefaultSetsContributor { b.requireSourceMainGetter("SetsContributor"); return b.setsContributor }
+func (b *DefaultMainVerifierBase) MultisetsContributor() *DefaultMultisetsContributor { b.requireSourceMainGetter("MultisetsContributor");
 	return b.multisetsContributor
 }
-func (b *DefaultMainVerifierBase) MapsContributor() *DefaultMapsContributor { return b.mapsContributor }
-func (b *DefaultMainVerifierBase) DomainsContributor() *DefaultDomainsContributor {
+func (b *DefaultMainVerifierBase) MapsContributor() *DefaultMapsContributor { b.requireSourceMainGetter("MapsContributor"); return b.mapsContributor }
+func (b *DefaultMainVerifierBase) DomainsContributor() *DefaultDomainsContributor { b.requireSourceMainGetter("DomainsContributor");
 	return b.domainsContributor
 }
-func (b *DefaultMainVerifierBase) FieldValueFunctionsContributor() *DefaultFieldValueFunctionsContributor {
+func (b *DefaultMainVerifierBase) FieldValueFunctionsContributor() *DefaultFieldValueFunctionsContributor { b.requireSourceMainGetter("FieldValueFunctionsContributor");
 	return b.fieldValueFunctionsContributor
 }
-func (b *DefaultMainVerifierBase) PredSnapGenerator() *PredicateSnapGenerator {
+func (b *DefaultMainVerifierBase) PredSnapGenerator() *PredicateSnapGenerator { b.requireSourceMainGetter("PredSnapGenerator");
 	return b.predSnapGenerator
 }
-func (b *DefaultMainVerifierBase) HeapFunctionsContributor() *MaskHeapFunctionsContributor {
+func (b *DefaultMainVerifierBase) HeapFunctionsContributor() *MaskHeapFunctionsContributor { b.requireSourceMainGetter("HeapFunctionsContributor");
 	return b.heapFunctionsContributor
 }
-func (b *DefaultMainVerifierBase) PredicateAndWandSnapFunctionsContributor() *DefaultPredicateAndWandSnapFunctionsContributor {
+func (b *DefaultMainVerifierBase) PredicateAndWandSnapFunctionsContributor() *DefaultPredicateAndWandSnapFunctionsContributor { b.requireSourceMainGetter("PredicateAndWandSnapFunctionsContributor");
 	return b.predicateAndWandSnapFunctionsContributor
 }
-func (b *DefaultMainVerifierBase) MagicWandSnapFunctionsContributor() *MagicWandSnapFunctionsContributor {
+func (b *DefaultMainVerifierBase) MagicWandSnapFunctionsContributor() *MagicWandSnapFunctionsContributor { b.requireSourceMainGetter("MagicWandSnapFunctionsContributor");
 	return b.magicWandSnapFunctionsContributor
 }
 
-func (b *DefaultMainVerifierBase) VerificationPoolManager_() VerificationPoolManager {
+func (b *DefaultMainVerifierBase) VerificationPoolManager_() VerificationPoolManager { b.requireOrdinarySourceMain();
 	return b.verificationPoolManager_.Get(func() VerificationPoolManager {
 		return NewDefaultVerificationPoolManager(b.self())
 	})
 }
 
-func (b *DefaultMainVerifierBase) VerificationPoolManager() VerificationPoolManager {
+func (b *DefaultMainVerifierBase) VerificationPoolManager() VerificationPoolManager { b.requireOrdinarySourceMain();
 	return b.self().VerificationPoolManager_()
 }
 
-func (b *DefaultMainVerifierBase) statefulSubcomponents() []silver.StatefulComponent {
+func (b *DefaultMainVerifierBase) statefulSubcomponents() []silver.StatefulComponent { b.requireOrdinarySourceMain();
 	return b.statefulSubcomponents_.Get(func() []silver.StatefulComponent {
 		return []silver.StatefulComponent{
 			b.uniqueIdCounter,
@@ -330,45 +333,45 @@ func (b *DefaultMainVerifierBase) statefulSubcomponents() []silver.StatefulCompo
 
 /* Lifetime */
 
-func (b *DefaultMainVerifierBase) Start() {
+func (b *DefaultMainVerifierBase) Start() { b.requireOrdinarySourceMain();
 	b.BaseVerifierBase.Start()
 	for _, c := range b.statefulSubcomponents() {
 		c.Start()
 	}
 }
 
-func (b *DefaultMainVerifierBase) Reset() {
+func (b *DefaultMainVerifierBase) Reset() { b.requireOrdinarySourceMain();
 	b.BaseVerifierBase.Reset()
 	for _, c := range b.statefulSubcomponents() {
 		c.Reset()
 	}
 }
 
-func (b *DefaultMainVerifierBase) Stop() {
+func (b *DefaultMainVerifierBase) Stop() { b.requireOrdinarySourceMain();
 	b.BaseVerifierBase.Stop()
 	for _, c := range b.statefulSubcomponents() {
 		c.Stop()
 	}
 }
 
-func (b *DefaultMainVerifierBase) AxiomsAfterAnalysis() []Term {
+func (b *DefaultMainVerifierBase) AxiomsAfterAnalysis() []Term { b.requireOrdinarySourceMain();
 	return b.domainsContributor.AxiomsAfterAnalysis()
 }
 
-func (b *DefaultMainVerifierBase) PostConditionAxioms() []Term {
+func (b *DefaultMainVerifierBase) PostConditionAxioms() []Term { b.requireOrdinarySourceMain();
 	return b.self().FunctionsSupporter().GetPostConditionAxioms()
 }
 
 /* Verifier orchestration */
 
-func (b *DefaultMainVerifierBase) AllProvers() AllProvers { return b.DefaultAllProvers() }
+func (b *DefaultMainVerifierBase) AllProvers() AllProvers { b.requireOrdinarySourceMain(); return b.DefaultAllProvers() }
 
 // DefaultAllProversT is the nested object DefaultAllProvers extends AllProvers; there is one instance per main verifier.
 type DefaultAllProversT struct {
 	AllProversBase
 }
 
-func (b *DefaultMainVerifierBase) DefaultAllProvers() *DefaultAllProversT {
+func (b *DefaultMainVerifierBase) DefaultAllProvers() *DefaultAllProversT { b.requireOrdinarySourceMain();
 	return b.defaultAllProvers.Get(func() *DefaultAllProversT {
 		x := &DefaultAllProversT{}
 		x.InitSelf(x)
@@ -446,11 +449,11 @@ func (p *AllProversBase) SetOption(name string, value string) string {
 
 // VerifyMember verifies `member` using the verifier `v` by invoking `doVerify(v, member)`. This is a hook for subclasses
 // that need to set up and tear down per-member state around the verification of each member.
-func (b *DefaultMainVerifierBase) VerifyMember(v Verifier, member silver.Member, doVerify func(Verifier, silver.Member) []VerificationResult) []VerificationResult {
+func (b *DefaultMainVerifierBase) VerifyMember(v Verifier, member silver.Member, doVerify func(Verifier, silver.Member) []VerificationResult) []VerificationResult { b.requireOrdinarySourceMain();
 	return doVerify(v, member)
 }
 
-func (b *DefaultMainVerifierBase) Verify(originalProgram *silver.Program, cfgs []*silver.SilverCfg, inputFile rt.Option[string]) []VerificationResult {
+func (b *DefaultMainVerifierBase) Verify(originalProgram *silver.Program, cfgs []*silver.SilverCfg, inputFile rt.Option[string]) []VerificationResult { b.requireOrdinarySourceMain();
 	self := b.self()
 	config := b.Config()
 	reporter := self.Reporter()
@@ -651,13 +654,13 @@ func (b *DefaultMainVerifierBase) Verify(originalProgram *silver.Program, cfgs [
 	return verificationResults
 }
 
-func (b *DefaultMainVerifierBase) AfterVerification(verificationResults []VerificationResult, program *silver.Program, inputFile rt.Option[string]) {
+func (b *DefaultMainVerifierBase) AfterVerification(verificationResults []VerificationResult, program *silver.Program, inputFile rt.Option[string]) { b.requireOrdinarySourceMain();
 }
 
 func (b *DefaultMainVerifierBase) createInitialState(member silver.Member,
 	program *silver.Program,
 	functionData rt.Map[string, *FunctionData],
-	predicateData rt.Map[string, *PredicateData]) *State {
+	predicateData rt.Map[string, *PredicateData]) *State { b.requireOrdinarySourceMain();
 	reporter := b.self().Reporter()
 
 	quantifiedFields := InsertionOrderedSetObj_Apply4(silver.QuantifiedPermissions.QuantifiedFields(member, program).ToSeq())
@@ -779,7 +782,7 @@ func (b *DefaultMainVerifierBase) createInitialState(member silver.Member,
 func (b *DefaultMainVerifierBase) createInitialState2(_ *silver.SilverCfg,
 	program *silver.Program,
 	functionData rt.Map[string, *FunctionData],
-	predicateData rt.Map[string, *PredicateData]) *State {
+	predicateData rt.Map[string, *PredicateData]) *State { b.requireOrdinarySourceMain();
 	quantifiedFields := InsertionOrderedSetObj_Apply4(program.Fields())
 	quantifiedPredicates := InsertionOrderedSetObj_Apply4(program.Predicates())
 	quantifiedMagicWands := InsertionOrderedSetObj_Apply[*MagicWandIdentifier]() // TODO: Implement support for quantified magic wands.
@@ -858,7 +861,7 @@ func defaultMainVerifierStateDefaults() StateFields {
 	}
 }
 
-func (b *DefaultMainVerifierBase) excludeMethod(method *silver.Method) bool {
+func (b *DefaultMainVerifierBase) excludeMethod(method *silver.Method) bool { b.requireOrdinarySourceMain();
 	return !defaultMainVerifierMatches(method.Name(), b.Config().IncludeMethods().Apply()) ||
 		defaultMainVerifierMatches(method.Name(), b.Config().ExcludeMethods().Apply())
 }
@@ -870,7 +873,7 @@ func defaultMainVerifierMatches(s string, regex string) bool {
 
 /* Prover preamble: Static preamble */
 
-func (b *DefaultMainVerifierBase) emitStaticPreamble(sink ProverLike) {
+func (b *DefaultMainVerifierBase) emitStaticPreamble(sink ProverLike) { b.requireOrdinarySourceMain();
 	config := b.Config()
 	prover := b.self().Decider().Prover()
 
@@ -907,7 +910,7 @@ func (b *DefaultMainVerifierBase) emitStaticPreamble(sink ProverLike) {
 
 /* Prover preamble: After program analysis */
 
-func (b *DefaultMainVerifierBase) analyzeProgramAndEmitPreambleContributions(program *silver.Program, sink ProverLike) (rt.Map[string, *FunctionData], rt.Map[string, *PredicateData]) {
+func (b *DefaultMainVerifierBase) analyzeProgramAndEmitPreambleContributions(program *silver.Program, sink ProverLike) (rt.Map[string, *FunctionData], rt.Map[string, *PredicateData]) { b.requireOrdinarySourceMain();
 	for _, component := range b.analysisOrder {
 		component.Analyze(program)
 	}
@@ -961,7 +964,7 @@ func (b *DefaultMainVerifierBase) analyzeProgramAndEmitPreambleContributions(pro
 	return functionData, predicateData
 }
 
-func (b *DefaultMainVerifierBase) emitSortWrappers(ss []Sort, sink ProverLike) {
+func (b *DefaultMainVerifierBase) emitSortWrappers(ss []Sort, sink ProverLike) { b.requireOrdinarySourceMain();
 	if len(ss) > 0 {
 		sink.Comment(func() string { return "Declaring additional sort wrappers" })
 
@@ -998,7 +1001,7 @@ func (b *DefaultMainVerifierBase) emitSortWrappers(ss []Sort, sink ProverLike) {
 	}
 }
 
-func (b *DefaultMainVerifierBase) setErrorScope(results []VerificationResult, scope silver.Member) []VerificationResult {
+func (b *DefaultMainVerifierBase) setErrorScope(results []VerificationResult, scope silver.Member) []VerificationResult { b.requireOrdinarySourceMain();
 	for _, r := range results {
 		if f, ok := r.(*Failure); ok {
 			f.Message().SetScope(rt.Some(scope))
@@ -1010,6 +1013,6 @@ func (b *DefaultMainVerifierBase) setErrorScope(results []VerificationResult, sc
 // extractAllVerificationResults: In case Silicon encounters an expected error (i.e. `ErrorMessage.isExpected`), Silicon continues (until at most
 // config.numberOfErrorsToReport() have been encountered (per member)).
 // This function combines the verification result with verification results stored in its `previous` field.
-func (b *DefaultMainVerifierBase) extractAllVerificationResults(res VerificationResult) []VerificationResult {
+func (b *DefaultMainVerifierBase) extractAllVerificationResults(res VerificationResult) []VerificationResult { b.requireOrdinarySourceMain();
 	return rt.Prepend(res, res.Previous())
 }
