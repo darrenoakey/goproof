@@ -234,7 +234,7 @@ func (b *AbstractDeciderBase) Prover_() Prover { b.requireOrdinarySourceDecider(
 
 func (b *AbstractDeciderBase) SetProver_(p Prover) { b.requireOrdinarySourceDecider(); b.prover_ = p }
 
-func (b *AbstractDeciderBase) PathConditions() PathConditionStack { b.requireOrdinarySourceDecider(); return b.pathConditions }
+func (b *AbstractDeciderBase) PathConditions() PathConditionStack { if b.sourceDecider!=nil{_,k:=b.sourceDeciderSelectedSelf();if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected source Decider path conditions held"})};return b.pathConditions};b.requireOrdinarySourceDecider();return b.pathConditions }
 
 func (b *AbstractDeciderBase) SetPathConditionsState(p PathConditionStack) { b.requireOrdinarySourceDecider(); b.pathConditions = p }
 
@@ -244,7 +244,7 @@ func (b *AbstractDeciderBase) MacroDecls() []*MacroDecl { b.requireOrdinarySourc
 
 func (b *AbstractDeciderBase) Prover() Prover {if b.sourceDecider!=nil{x,k:=b.sourceDeciderSelectedSelf();if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Decider prover owner held"})};return x.prover_};return b.prover_}
 
-func (b *AbstractDeciderBase) Pcs() PathConditionStack { b.requireOrdinarySourceDecider(); return b.pathConditions }
+func (b *AbstractDeciderBase) Pcs() PathConditionStack { if b.sourceDecider!=nil{return b.PathConditions()};b.requireOrdinarySourceDecider();return b.pathConditions }
 
 func (b *AbstractDeciderBase) DebugVariableTypes() rt.Map[string, silver.PType] { b.requireOrdinarySourceDecider();
 	return b.debugVariableTypes_
@@ -343,7 +343,7 @@ func (b *AbstractDeciderBase) emptyFreshFunctions() rt.Set[*FunctionDecl] { b.re
 	return rt.EmptySet[*FunctionDecl]()
 }
 
-func (b *AbstractDeciderBase) Start() { b.requireOrdinarySourceDecider();
+func (b *AbstractDeciderBase) Start() { if b.sourceDecider!=nil{x,k:=b.sourceDeciderSelectedSelf();if !k||!sourceDefaultDeciderStart(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected source Decider start held"})};return};b.requireOrdinarySourceDecider();
     b.requireOrdinaryOptionOwner()
 	b.pathConditions = NewLayeredPathConditionStack()
 	b.declaredFreshFunctions = b.emptyFreshFunctions() /* [BRANCH-PARALLELISATION] */
@@ -362,7 +362,7 @@ func (b *AbstractDeciderBase) Reset() { b.requireOrdinarySourceDecider();
 	b.proverOptions = rt.EmptyMap[string, string]()
 }
 
-func (b *AbstractDeciderBase) Stop() { b.requireOrdinarySourceDecider();
+func (b *AbstractDeciderBase) Stop() { if b.sourceDecider!=nil{x,k:=b.sourceDeciderSelectedSelf();if !k||!sourceDefaultDeciderStop(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected source Decider stop held"})};return};b.requireOrdinarySourceDecider();
     b.requireOrdinaryOptionOwner()
 	if b.prover_ != nil {
 		b.prover_.Stop()

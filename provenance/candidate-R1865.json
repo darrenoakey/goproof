@@ -1,0 +1,38 @@
+{
+  "base": "R1864",
+  "patch_sha": "7459c0abafa8b0b7c8d33ff4b725146463c08d65bc9cd646b1cbd46e6b8ff445",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_decider.go": "cdfd191b1a0a5e89e5a4c32e2d4145679ecd8cba655c4ca9936f50bfeaa9452e",
+    "viper/port/silicon/scoped_source_default_decider.go": "282c35a2935d9979007b344824b783f1d994eae96788509374afae870ad9bd9a",
+    "viper/port/silicon/scoped_source_default_decider_start.go": "4987f94c65bf58ad727f5788589d941470602ad36de1c5b30257f50d48dd4e12"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_decider.go": "14c89a16ed47bb5254059b98c25f3fb21015bdb462c93a1be12e7091d1dd003e",
+    "viper/port/silicon/scoped_source_default_decider.go": "9bf327ada3882d211c02f6ff3db2632998ad9080144002109f7c70ed46c4bbf9",
+    "viper/port/silicon/scoped_source_default_decider_start.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected AbstractDecider.start actual LayeredPathConditionStack before nonparallel declared function empty, Vector empty macros, HashSet empty names and independent prover/proverArgs before actual createProver. Actual reciprocal marked Start/Stop/PathConditions/Pcs dispatch, true parallel/reset/further symbolic mutations and unbound physical/runtime held. Requires R1864 exact freeze.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
