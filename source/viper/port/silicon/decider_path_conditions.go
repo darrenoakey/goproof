@@ -869,8 +869,8 @@ type DefaultRecordedPathConditions struct {
 	analysisLabels              *InsertionOrderedSet[Term]
 	infeasibilityNodeId         rt.Option[int]
 	isPathMarkedInfeasible      bool
-	assumptionsWithNodeIds      rt.Lazy[[]rt.Tuple2[Term, rt.Option[int]]]
-	branchConditionsWithNodeIds rt.Lazy[[]rt.Tuple2[Term, rt.Option[int]]]
+	assumptionsWithNodeIds      rt.Lazy[any]
+	branchConditionsWithNodeIds rt.Lazy[any]
 	conditionalized             []Term
 	conditionalizedExp          rt.Lazy[[]DebugExp]
 }
@@ -937,16 +937,16 @@ func (d *DefaultRecordedPathConditions) IsPathMarkedInfeasible() bool { d.requir
 
 // AssumptionsWithNodeIds is the lazy val assumptionsWithNodeIds.
 func (d *DefaultRecordedPathConditions) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { d.requireOrdinaryRecordedPath();
-	return d.assumptionsWithNodeIds.Get(func() []rt.Tuple2[Term, rt.Option[int]] {
+	return d.assumptionsWithNodeIds.Get(func() any {
 		return LayeredPathConditionStackLike_AssumptionsWithNodeIds(d.from)
-	})
+	}).([]rt.Tuple2[Term, rt.Option[int]])
 }
 
 // BranchConditionsWithNodeIds is the lazy val branchConditionsWithNodeIds.
 func (d *DefaultRecordedPathConditions) BranchConditionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { d.requireOrdinaryRecordedPath();
-	return d.branchConditionsWithNodeIds.Get(func() []rt.Tuple2[Term, rt.Option[int]] {
+	return d.branchConditionsWithNodeIds.Get(func() any {
 		return LayeredPathConditionStackLike_BranchConditionsWithNodeIds(d.from)
-	})
+	}).([]rt.Tuple2[Term, rt.Option[int]])
 }
 
 func (d *DefaultRecordedPathConditions) DefinitionsOnly() RecordedPathConditions { d.requireOrdinaryRecordedPath();
