@@ -1,6 +1,7 @@
 {
   "base": "R1865",
   "patch_sha": "73f390df0b98dbb34025da1e2e902b7dda7a968921e6aa40e170de6fb7770bb1",
+  "paths": 2440,
   "pins": [
     {
       "sha256": "9e36d22d297b95cf7acc097d1d1d0f5e50a2da8d8784ee45b34b7a6cf5996125",
@@ -27,10 +28,12 @@
     "viper/port/silicon/state_chunks_chunk_factory.go": "45c725b53e2d0a9c920cb2b804da4c5fee9ce1dfb36215de195faaee83304787",
     "viper/port/silicon/supporters_quantifier_supporter.go": "c4a8ddb28a85199c3437af724d5d912adfdd89f2d46a0d24982c76c91cd0687e"
   },
+  "receipt_sha256": "bb77c3cbd353b3b11b892a98a7ef49255dcd04d3478fd61ea805ff60a85ad784",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected actual stateless StateFormatter and ChunkFactory concrete constructors, DefaultQuantifierSupporter retaining exact TriggerGenerator and nonempty-trigger identity branch. Class demand belongs actual BaseVerifier caller; marked native other methods held, no physical/runtime.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "fc1b1b084b2e7f40290cc3b12fee9b8b82bd48b7246f92dd39ecbec34dd27759"
 }
