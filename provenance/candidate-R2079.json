@@ -1,0 +1,27 @@
+{
+  "base": "f2c0520d71bb46d90af594ec5c7ec36b3901e1a0",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
+      "source_basename": "Common.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "57f0e37c4e2f3088f19bc40686faee21e6848d70fc63b83acde44cf40369a656",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "b24a97f787a9ddc3022bb6156aa468e326c0f5d22898466592e9726fe2860d5e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "9ba46ee46bb55d695152496623ed313e905d9c993b7ddaf012902c653c70d14d",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "5c6fcb9bad0e2d68ef2bead3b1019e702d0f8ec6a11fb0aa4c7a5a56b948cad9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original ConditionalFlyweight hash/equality for selected First/Second single p and Combine Tuple2, same existing class/hash Lazy and original class comparison. Selected SMT actual First/Second extractor witness and parens text spaced child, Combine original renderBinaryOp. Other terms/physical/runtime held."
+}

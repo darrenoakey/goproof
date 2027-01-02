@@ -46,6 +46,12 @@ func sourceTermKeyApplicableEqual(a,b Applicable,w *sourceTermKeyEffects)(bool,b
 func sourceTermKeyHash(t Term,w *sourceTermKeyEffects)(uint32,bool){
     if !w.known(){return 0,false}
     switch x:=t.(type){
+    case *First,*Second:
+        o,c,k:=sourceSnapshotProjectionFields(t);if !k{return 0,false}
+        return sourceCFKeyHash(c,t,o.kind,w,func()(uint32,bool){return sourceTermKeyHash(o.p,w)})
+    case *Combine:
+        if !sourceSnapshotCombineKnown(x){return 0,false};m:=x.sourceCombine.members
+        return sourceCFKeyHash(&x.CondFlyweight,x,"Combine",w,func()(uint32,bool){return sourceTermKeyBinaryHash(m.left,m.right,w)})
     case *UnitObjT:return sourceSnapshotUnitHash(x)
     case *TrueObjT:return sourceBooleanLiteralHash(x)
     case *FalseObjT:return sourceBooleanLiteralHash(x)
@@ -84,6 +90,13 @@ func sourceTermKeyEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
     if sourceBooleanLiteralKnown(b){fly,k:=w.factories.useFlyweight();_ = fly;return false,k}
     same,k:=sourceTermKeyComparableClass(a,b,w);if !k||!same{return same,k}
     switch x:=a.(type){
+    case *First,*Second:
+        l,_,k:=sourceSnapshotProjectionFields(a);if !k{return false,false}
+        r,_,k:=sourceSnapshotProjectionFields(b);if !k||l.kind!=r.kind{return false,false}
+        return sourceTermKeyEqual(l.p,r.p,w)
+    case *Combine:
+        y,k:=b.(*Combine);if !k{return false,false};l,r:=x.sourceCombine.members,y.sourceCombine.members
+        return sourceTermKeyBinaryEqual(l.left,l.right,r.left,r.right,w)
     case *Var:y,k:=b.(*Var);if !k{return false,false};return sourceTermKeyVarMembersEqual(x,y)
     case *IntLiteral:y,k:=b.(*IntLiteral);if !k{return false,false};return sourceTermKeyIntMembersEqual(x,y)
     case *App:
