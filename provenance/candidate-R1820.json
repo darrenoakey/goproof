@@ -1,6 +1,7 @@
 {
   "base": "R1819",
   "patch_sha": "bcd9887e4faf2e4af2ee2e0451a1046799f3b6499515d8b5a4b285d33ba13152",
+  "paths": 2385,
   "pins": [
     {
       "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
@@ -17,10 +18,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_set_incl_identity.go": null
   },
+  "receipt_sha256": "59f020cc44cf655ef46fdc3e3553e81fe4a3e38d2a24d50e29d1456e2b18b456",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected immutable Set.incl once then original unchanged-owner detection from retained logical CHAMP root or exact compact backing cell (not value equality); no extra predicate or hash. Physical Scala identity/error/runtime held.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "6334bbdc705955abbffa3a163e795929b6a7b1d4d2b3f274a4076e70d32d3104"
 }
