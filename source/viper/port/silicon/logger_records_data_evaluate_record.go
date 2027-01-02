@@ -23,7 +23,7 @@ type EvaluateRecord struct {
 
 // NewEvaluateRecord constructs an EvaluateRecord.
 func NewEvaluateRecord(v silver.Exp, s *State, p PathConditionStack) *EvaluateRecord {
- if s!=nil&&s.sourceInitialState!=nil||sourceEvaluatorExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected EvaluateRecord native constructor held"})}
+ if s!=nil&&s.sourceInitialState!=nil||sourceEvaluatorExpressionKnown(v)||sourceFunctionEvalLeafKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected EvaluateRecord native constructor held"})}
 	x := &EvaluateRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()

@@ -1,0 +1,35 @@
+{
+  "base": "86770fdcfcfcb8df4a4285130d3274a6fd3c8f65",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "b10d8738e28a47008fc9f81d6736785ab37501937bda2d30a7739f4041bf1700",
+    "source/viper/port/silicon/scoped_source_evaluator_store_get.go": "56cf8186cac34e67deeeaaf7e025643a23e69d0c579d2b98f3190650843de16c",
+    "source/viper/port/silicon/scoped_source_function_eval_simple.go": "b1a9285a7a70797e59d462050c5f4f3cc36f19d92251ad38fda96b3abf3a9f72",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "a585e4aa25b385796ae402aba51ee3afd3bcdfbbb79c43393b28828013bdef56"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "509afa5fa0e8cbbab31db6c878e621cdd07fb1c1acbfadde5d179a0ac01bfa14",
+    "source/viper/port/silicon/scoped_source_evaluator_store_get.go": "8cf3f53964bd0ea6140105af9a0f4bd5a6caad24d6d2e44747db4dd248e90b17",
+    "source/viper/port/silicon/scoped_source_function_eval_simple.go": "9c706784285f033c69f1b33528c855fe14b2d2741ae40050de74edd2b5288ffa",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "8b61cc636dc078acba48a9e6d275aad8ea19779a11b00feede30d72db8f9b1d0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Evaluator AbstractLocalVar selected Main Result access: retained specification Store mixed LocalVar/Result law, independent map.apply then map.get.flatMap and restored original state; source EvaluateRecord only admits Result on actual specification State and ordinary marked native constructor held. Wider result metadata and EqCmp caller remain held."
+}
