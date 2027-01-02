@@ -1,6 +1,7 @@
 {
   "base": "R1742",
   "patch_sha": "b3a169f3111121efb3913ce1eae8c7ab160b007c1bcd2ab99f23a1379c427829",
+  "paths": 2311,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -31,10 +32,12 @@
     "viper/port/silver/ast_utility_domain_instances.go": "c7385cfe03e77118861d34865186cab5e985267098f6acd10dcdcbcb32c65154",
     "viper/port/silver/scoped_source_domain_coordinate_construct.go": null
   },
+  "receipt_sha256": "3bdc7c433a82b31ef1dc192212d2bb21b943c85a10c8ea654e7e0b52e42d7986",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected makeTypeCoordinate class before recursive args, CollectionClass original two module demand then name/Seq/require and independent cc, Map key/value and Seq, Atomic companion/class/require, Domain complete retained parameter map and constructor name/args/require. Reciprocal native owners, marked native product/format/collection/hash/equality/copy holds; actual worklist/key law/physical/runtime held.",
-  "whole_sha": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e"
+  "whole_sha": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e",
+  "whole_source_sha256": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
 }
