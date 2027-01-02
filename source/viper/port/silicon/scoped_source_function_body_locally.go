@@ -12,6 +12,7 @@ type sourceFunctionBodyLocallyWitness struct{
  branch *sourceDeciderBranchWitness
  eval *sourceFunctionEvalWitness
  consume *sourceFunctionConsumeEmptyWitness
+ consumePositive *sourceFunctionConsumeSelectedWitness
  factories *sourceSelectedFactoryWitness
  keys *sourceEqualsEffects
  config func()(*Config,bool)
@@ -66,11 +67,13 @@ func sourceFunctionBodyLocalBlock(o *sourceFunctionBodyPrefix,phase *sourcePhase
   if !k||!sourceDeciderAssumeDebugNone(d,equality,debugExp,o.bodyInfo,w.branch.assume){return nil,false}
   debug,k=sourceFunctionBodyDebug(w);if !k||debug{return nil,false}
   consumer,k:=sourceConsumerModule(w.consume.module);if !k{return nil,false}
-  return sourceFunctionConsumesEmpty(consumer,s2,o.posts,o.postError,v,o.post,func(s3 *State,_ sourceoption.Option[Term],_ *DefaultMainVerifierImpl)(VerificationResult,bool){
+  postContinuation:=func(s3 *State,_ sourceoption.Option[Term],_ *DefaultMainVerifierImpl)(VerificationResult,bool){
    before:=o.recorders;recorder:=s3.sourceInitialState.functionRecorder
    if !sourceActualRecorderKnown(recorder){return nil,false}
    o.recorders,k=sourcewritervec.AppendOne[FunctionRecorder](before,recorder);if !k||!w.local.successModule(){return nil,false}
    r,k:=sourceNewSiliconSuccess();return r,k
-  },w.consume)
+  }
+  if w.consumePositive!=nil{if w.consumePositive.empty!=w.consume{return nil,false};return sourceFunctionConsumesSelected(consumer,s2,o.posts,o.postError,v,o.post,postContinuation,w.consumePositive)}
+  return sourceFunctionConsumesEmpty(consumer,s2,o.posts,o.postError,v,o.post,postContinuation,w.consume)
  },w.eval)
 }

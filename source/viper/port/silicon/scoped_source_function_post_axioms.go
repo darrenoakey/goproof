@@ -46,7 +46,7 @@ func sourceFunctionDataPostAxiom(data *FunctionData,w *sourceFunctionPostAxiomWi
  if !w.known(data){return no,false}
  raw,k:=data.postAxiomWithInfo.GetQualified(func()(any,bool){
   if !w.predef()||!sourceFunctionDataPhaseOneKnown(data){return nil,false}
-  posts,k:=silver.ScopedSourceSiliconFunctionContractList(data.programFunction,true);if !k||posts.IsEmpty(){return nil,false}
+  posts,k:=silver.ScopedSourceSiliconFunctionContractList(data.programFunction,true);if !k{return nil,false};if posts.IsEmpty(){if !w.seqModule(){return nil,false};return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true}
   p:=data.sourceFunctionPrefix;pre:=p.applications.precondition
   keys,k:=sourceFunctionBindingKeys(w.and.authority.terms);if !k{return nil,false}
   bindings,k:=sourceFunctionPostBindings(data,w,keys);if !k{return nil,false}

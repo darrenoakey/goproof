@@ -14,7 +14,7 @@ func sourceFunctionDataPostPropagation(data *FunctionData,w *sourceFunctionPostP
  if !w.known(data){return no,false}
  raw,k:=data.postPreconditionPropagationAxiomWithInfo.GetQualified(func()(any,bool){
   p:=data.sourceFunctionPrefix;pre:=p.applications.precondition
-  posts,k:=silver.ScopedSourceSiliconFunctionContractList(data.programFunction,true);if !k||posts.IsEmpty(){return nil,false}
+  posts,k:=silver.ScopedSourceSiliconFunctionContractList(data.programFunction,true);if !k{return nil,false};if posts.IsEmpty(){if !w.post.seqModule()||!w.post.seqVarargs(){return nil,false};return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true}
   keys,k:=sourceFunctionBindingKeys(w.post.and.authority.terms);if !k{return nil,false}
   bindings,k:=sourceFunctionPostBindings(data,w.post,keys);if !k{return nil,false}
   translated,k:=sourceFunctionTranslatedPostsWithInfo(data,w.post.translated);if !k{return nil,false}

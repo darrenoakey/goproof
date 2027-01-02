@@ -23,7 +23,7 @@ type sourceFunctionBodyPrefix struct{
  recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder]
  pre,post,bodyInfo *NoopAnalysisInfosT
 }
-func(o *sourceFunctionBodyPrefix)known()bool{return o!=nil&&o.self==o&&o.w.known(o.supporter)&&o.function!=nil&&sourceFunctionDataPhaseOneKnown(o.data)&&o.data.programFunction==o.function&&o.posts.Known()&&o.posts.IsEmpty()&&sourceEvaluatorSimpleExpressionKnown(o.body)&&o.postError!=nil&&o.recorders.Known()&&sourceNoopAnalysisKnown(o.pre,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.post,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.bodyInfo,o.w.analysis.noop)}
+func(o *sourceFunctionBodyPrefix)known()bool{return o!=nil&&o.self==o&&o.w.known(o.supporter)&&o.function!=nil&&sourceFunctionDataPhaseOneKnown(o.data)&&o.data.programFunction==o.function&&o.posts.Known()&&o.posts.Len()<=1&&sourcewriterlist.Forall(o.posts,sourceFunctionProduceSimpleKnown)&&sourceEvaluatorSimpleExpressionKnown(o.body)&&o.postError!=nil&&o.recorders.Known()&&sourceNoopAnalysisKnown(o.pre,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.post,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.bodyInfo,o.w.analysis.noop)}
 func sourceFunctionVerifyPhaseOneData(x *DefaultFunctionsSupporterT,f *silver.Function,w *sourceFunctionVerifyWitness)(*FunctionData,bool){
  if !w.known(x){return nil,false}
  // Same original retained functionData receiver and actual independent
@@ -39,7 +39,7 @@ func sourceFunctionBodyBeforeFold(x *DefaultFunctionsSupporterT,f *silver.Functi
  logger,k:=w.wrapper.logger(x);if !k||logger==nil||!w.wrapper.debug(logger,func()(string,bool){return "\n\n"+comment+"\n",true}){return nil,false}
  p,_,k:=sourceFunctionVerifyProver(x);if !k{return nil,false};p.Comment(func()string{return comment})
  data,k:=sourceFunctionVerifyPhaseOneData(x,f,w.wrapper);if !k{return nil,false}
- posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k||!posts.IsEmpty(){return nil,false}
+ posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k||posts.Len()>1||!sourcewriterlist.Forall(posts,sourceFunctionProduceSimpleKnown){return nil,false}
  bodyOpt,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k||bodyOpt.IsEmpty(){return nil,false}
  body:=bodyOpt.Get();if !sourceEvaluatorSimpleExpressionKnown(body){return nil,false}
  // Original deferred postcondition closure, not error construction.

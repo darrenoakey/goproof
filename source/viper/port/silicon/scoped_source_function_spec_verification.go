@@ -43,7 +43,8 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
  data,k:=sourceFunctionVerifyData(x,f,w.wrapper);if !k{return nil,false}
  pres,k:=silver.ScopedSourceSiliconFunctionContractList(f,false);if !k{return nil,false}
  posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k{return nil,false}
- if !posts.IsEmpty()||pres.Len()>1{return nil,false}
+ if posts.Len()>1||pres.Len()>1{return nil,false}
+ if !posts.IsEmpty()&&(w.positive==nil||!sourceFunctionProduceSimpleKnown(sourcewriterlist.Head(posts))){return nil,false}
  if !pres.IsEmpty()&&(w.positive==nil||!sourceFunctionProduceSimpleKnown(sourcewriterlist.Head(pres))){return nil,false}
  g,k:=sourceSpecificationStore(data,f,w.store);if !k{return nil,false}
  s0,k:=sourceFunctionSpecificationState(x,s,g,w.state);if !k{return nil,false}
@@ -84,12 +85,14 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
    }};fresh.self=fresh
    errorFactory,k:=w.contractError();if !k{return nil,false}
    second,k:=sourceProducerPrepare(s2,fresh,posts,errorFactory,v,post,w.producer);if !k{return nil,false}
-   return sourceProducerTlcsEmpty(second,func(s3 *State,_ *DefaultMainVerifierImpl)(VerificationResult,bool){
+   postContinuation:=func(s3 *State,_ *DefaultMainVerifierImpl)(VerificationResult,bool){
     before:=recorders;if !sourceSpecificationStateKnown(s3){return nil,false}
     recorder:=s3.sourceInitialState.functionRecorder;if !sourceActualRecorderKnown(recorder){return nil,false}
     recorders,k=sourcewritervec.AppendOne[FunctionRecorder](before,recorder);if !k||!w.locally.successModule(){return nil,false}
     success,k:=sourceNewSiliconSuccess();return success,k
-   })
+   }
+   if w.positive!=nil{return sourceFunctionProducerTlcsSelected(actualProducer,second,postContinuation,w.positive)}
+   return sourceProducerTlcsEmpty(second,postContinuation)
   }
   if w.positive!=nil{return sourceFunctionProducerTlcsSelected(actualProducer,prepared,continuation,w.positive)}
   return sourceProducerTlcsEmpty(prepared,continuation)
