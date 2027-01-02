@@ -1,6 +1,7 @@
 {
   "base": "R1880",
   "patch_sha": "b480e88203c715c7f657519a253557e308c9493fde2c175c8d6e411e001dca35",
+  "paths": 2457,
   "pins": [
     {
       "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
@@ -31,10 +32,12 @@
     "viper/port/silicon/scoped_source_main_actual_preamble_binding.go": null,
     "viper/port/silicon/scoped_source_main_verifier_construct.go": "39ee861df81bb080d427c4120347d756fad8d1b11452487067d020d9b3de6943"
   },
+  "receipt_sha256": "29441b002599d7054c75ce18f49e59d2945bc2f0858c238eb0b0b070c33c95c0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected MainVerifier retained preamble orders, independent actual getter graph bindings for own modules/reader/report/logger/PredicateSnap and function/predicate/domain/symbol; direct actual pooled and stock-Z3 source IO, no unknown fallback. Complete prior source preamble owner retained; source QP analyses/config/actual member verification and physical runtime still held. Conditional R1880 frozen.",
-  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785"
+  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785",
+  "whole_source_sha256": "a1026640406e16ddcbdcca61780b5cd90dd3a282c25d19b9c527bdb894d19f0e"
 }
