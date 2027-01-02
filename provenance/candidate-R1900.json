@@ -1,0 +1,42 @@
+{
+  "base": "R1899",
+  "patch_sha": "9d8515af328353b91dc6ef8abeb8c0d2670fd5d394685892c273126779271bce",
+  "pins": [
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "d9c7912c7bc18c72e740c8e3dd3e93ea3f5737b5152e754c55202bfce1ba469d",
+      "source_basename": "Heap.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_initial_state_defaults.go": "ab40bc4ea8357acbd752601ce015b72f33bd94c9a566d7a679f69a74b15de641",
+    "viper/port/silicon/state_state.go": "195d9766fbf123836e953e0420ebca08855fe84e5e21fc45ece22f8fb8b92a69",
+    "viper/port/silver/scoped_source_silicon_initial_state_member.go": "e7363ee96e8a0531b0d43d3de59b2fdf25e6e650bb09c51d7fcf270ff5247997"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_initial_state_defaults.go": null,
+    "viper/port/silicon/state_state.go": "19cffdd384959940aa6809892454912931e6096a518cb9900befd64eccd27a5c",
+    "viper/port/silver/scoped_source_silicon_initial_state_member.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original member State.apply selected exact named caller arguments retained, same companion and eager OldHeaps alias, independent omitted generated default getters by ordinal actual Store/Heap/Noop/FullPerm/SnapshotCache/Map/Stack and scalar defaults before fresh State class, original derived vals and untouched Lazy. Native compatibility State access/merge guarded; selected actual resource/enum/provider/copy and broader physical/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}
