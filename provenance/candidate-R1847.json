@@ -1,0 +1,46 @@
+{
+  "base": "R1846",
+  "patch_sha": "3a071517d17d03393d14a106d9b37634c4cbb89dd89bb09d1eac04b4e3a49fa7",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "baa333af7cc72c3ba0926d82d288a676a35feb0def1e886a741ed1e226bf82b5",
+      "source_basename": "Triggers.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_expression_translation_quantification.go": "e9b41bd8c2dfc5a03eef8fa8516684d9797e84f05a5caa1146e47bf9530d9145",
+    "viper/port/silicon/scoped_source_expression_translation_selected.go": "697366528623a1e60864c096396fd6e81ba8349f6635c6cce4d62afdc8c3ccdd",
+    "viper/port/silver/scoped_source_silicon_quantifier_translation.go": "7b2063f324fde8f0bb9dbe3fe395bd1a24389f0bc2036695f6ab87d287a570e5"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_expression_translation_quantification.go": null,
+    "viper/port/silicon/scoped_source_expression_translation_selected.go": "23864de43c97d8c7b01bbc2f16277ad987f321a0dea2b04c9cdbe859ce95445c",
+    "viper/port/silver/scoped_source_silicon_quantifier_translation.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original ExpressionTranslator selected Forall actual retained List declaration and trigger family: stable Forall demand then trigger getter and tuple, independent body/complete declaration.localVar map, per-trigger module/complete source exp map and selected App extractor, separate actual weight and annotation Info None lookup then Quantification receiver before full Var map/recursive body and actual apply. Selected no weight/HeapDepFun nonmatch, wider metadata/mixed/Exists/physical/runtime held.",
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+}
