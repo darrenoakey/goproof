@@ -46,6 +46,7 @@ type MethodSupporter interface {
 
 // MethodSupporterBase holds the state and concrete members of trait MethodSupporter.
 type MethodSupporterBase struct {
+ sourceMethod *sourceMethodSupporterOwner
 	rt.SelfHolder
 	verifier Verifier
 	units_   []*silver.Method
@@ -53,6 +54,7 @@ type MethodSupporterBase struct {
 
 // InitMethodSupporter initialises the trait base.
 func (b *MethodSupporterBase) InitMethodSupporter(self any, v Verifier) {
+ b.requireOrdinarySourceMethodSupporter()
 	b.InitSelf(self)
 	b.verifier = v
 }
@@ -62,17 +64,18 @@ func (*MethodSupporterBase) Is_MethodVerificationUnit() {}
 func (*MethodSupporterBase) Is_VerificationUnit()       {}
 
 func (b *MethodSupporterBase) Analyze(program *silver.Program) {
+ if b.sourceMethod!=nil{if !sourceMethodSupporterAnalyze(b,program){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MethodSupporter analysis held"})};return}
 	b.units_ = program.Methods()
 }
 
-func (b *MethodSupporterBase) Units() []*silver.Method { return b.units_ }
+func (b *MethodSupporterBase) Units() []*silver.Method { b.requireOrdinarySourceMethodSupporter(); return b.units_ }
 
 // Verify is the inherited name of VerificationUnit.verify; the overridable member is Verify2 (its name in members.tsv).
-func (b *MethodSupporterBase) Verify(sInit *State, method *silver.Method) []VerificationResult {
+func (b *MethodSupporterBase) Verify(sInit *State, method *silver.Method) []VerificationResult { b.requireOrdinarySourceMethodSupporter();
 	return b.Self().(MethodSupporter).Verify2(sInit, method)
 }
 
-func (b *MethodSupporterBase) Verify2(sInit *State, method *silver.Method) []VerificationResult {
+func (b *MethodSupporterBase) Verify2(sInit *State, method *silver.Method) []VerificationResult { b.requireOrdinarySourceMethodSupporter();
 	v := b.verifier
 	v.Logger().Debug("\n\n" + strings.Repeat("-", 10) + " METHOD " + method.Name() + strings.Repeat("-", 10) + "\n")
 	// Scala: "%s %s %s".format("-" * 10, method.name, "-" * 10)

@@ -1,0 +1,38 @@
+{
+  "base": "R1871",
+  "patch_sha": "cfe18eb621cc84018177c3812a75267340408b7580d495c1c4ad3eb7047a3b59",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "57aa289c00061ddb84a4a1fedca47b87f17d741210804016fa80eec2a6afcefc",
+      "source_basename": "CfgSupporter.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "0e52954f1b444c11cf505be3b467368a9fc97267b8250500a99cbc72e0959a63",
+      "source_basename": "WorkerVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_worker_supporter_initial.go": "bb60c5ea49e4eed7692bd3b506ee184a5d7487aa3aaa48fedb686b9e471e3052",
+    "viper/port/silicon/supporters_cfg_supporter.go": "dc566d5293f87d8f547bf1aacc58fe03c55901f8f302c8d8ba3d4f7c78d78a7f",
+    "viper/port/silicon/supporters_method_supporter.go": "841b137946a8c475b504645498a7a7ac785443af670af14bca5d2972e3293f58"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_worker_supporter_initial.go": null,
+    "viper/port/silicon/supporters_cfg_supporter.go": "fc404f85741aa181f2ed10356421f54b58ba839f502b958eed1282175f712962",
+    "viper/port/silicon/supporters_method_supporter.go": "1ef282a40df74ee646d0395cf695b28d0c9c98d12a5bce379671481a708d7fe4"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original per-Worker selected MethodSupporter/CfgSupporter module first/known actual witnesses, original null units before analyze/reset, Method analyze retains actual Program.methods source List, Cfg reset canonical Seq.empty and no-op original lifecycle. Cfg original unimplemented analyze and symbolic verification raw methods held, worker caller/runtime held.",
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+}
