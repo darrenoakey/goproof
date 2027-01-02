@@ -30,6 +30,7 @@ type sourceFunctionSpecPendingAdvance struct{
  result VerificationResult
  phase1 sourcewritervec.SourceWriterEffectVector[*Phase1Data]
  recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder]
+ advanceStarted bool
 }
 func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *silver.Function,w *sourceFunctionSpecVerificationWitness)(*sourceFunctionSpecPendingAdvance,bool){
  if !w.known(x)||!sourceFunctionStateKnown(s)||s.sourceInitialState.args.member.Get()!=f{return nil,false}
@@ -85,7 +86,7 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
   })
  },w.locally);if !k{return nil,false}
  // Source technical boundary: original data.advancePhase(recorders)
- // still needs exact actual addRecorders/phase mutation. Do not return
+ // executes in sourceFunctionSpecComplete. Do not return
  // this as completed specification verification before that operation.
  r:=&sourceFunctionSpecPendingAdvance{data:data,result:result,phase1:phase1,recorders:recorders};r.self=r
  return r,true
