@@ -28,6 +28,10 @@ type sourceDirectSiliconConfigOwner struct {
     outputProverLog rt.Lazy[bool]
     outputProverLogKnown bool
     proverArgs rt.Lazy[sourceoption.Option[string]]
+    exhaleMode,exhaleModeQP rt.Lazy[ExhaleMode]
+    dependencyAnalysisOptions rt.Lazy[*DependencyAnalysisOptions]
+    analyzeInfeasiblePaths rt.Lazy[bool]
+    analyzeInfeasiblePathsKnown bool
 }
 
 // In the qualified source-owner scope, the supplied module/Locale/Runtime
