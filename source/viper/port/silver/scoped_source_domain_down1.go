@@ -16,9 +16,15 @@ func sourceDomainGroundTypeKnown(t Type)bool{
     default:return false
     }
 }
-func sourceDomainGroundTypeOps()(*scalachamp.Ops[Type],bool){
-    return scalachamp.NewOps(func(t Type)(uint32,bool){if !sourceDomainGroundTypeKnown(t){return 0,false};return SourceTypeHash(t)},func(a,b Type)(bool,bool){if !sourceDomainGroundTypeKnown(a)||!sourceDomainGroundTypeKnown(b){return false,false};return SourceTypeEqual(a,b)},func(a,b Type)(bool,bool){return a==b,sourceDomainGroundTypeKnown(a)&&sourceDomainGroundTypeKnown(b)})
-}
+// Technical source law is canonical across the selected source
+// collectGroundTypes and groundTypeInstances. This is not an original
+// Set/Map allocation or callback occurrence; it only ensures identical
+// retained source key law without comparing arbitrary function pointers.
+var sourceDomainGroundTypeLaw=func()*scalachamp.Ops[Type]{
+    ops,k:=scalachamp.NewOps(func(t Type)(uint32,bool){if !sourceDomainGroundTypeKnown(t){return 0,false};return SourceTypeHash(t)},func(a,b Type)(bool,bool){if !sourceDomainGroundTypeKnown(a)||!sourceDomainGroundTypeKnown(b){return false,false};return SourceTypeEqual(a,b)},func(a,b Type)(bool,bool){return a==b,sourceDomainGroundTypeKnown(a)&&sourceDomainGroundTypeKnown(b)})
+    if !k{return nil};return ops
+}()
+func sourceDomainGroundTypeOps()(*scalachamp.Ops[Type],bool){return sourceDomainGroundTypeLaw,sourceDomainGroundTypeLaw!=nil}
 func sourceDomainTypeFullMapView(d *DomainType)(scalachamp.Map[*TypeVar,Type],bool){
     var no scalachamp.Map[*TypeVar,Type]
     switch{

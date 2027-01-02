@@ -1,0 +1,30 @@
+{
+  "base": "R1766",
+  "patch_sha": "e928740eded7a384404c0bd902d8966426a803b473ad228a6caccc88d6938f4d",
+  "pins": [
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_down1.go": "56c2a86989cf53c97a410233a673228776d54aefb40b3e6e78be63d99808e3d7"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_down1.go": "27f231aa8a24e9cf69c3d3d9a5dfe353248c3c65ae49d4e5fb251288d1cdea33"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Technical canonical source Type key-law callback authority for independently allocated collectGroundTypes and Program groundTypeInstances sets; same stateless callbacks, no claimed original object identity or callback demand. Needed for exact subsetOf law qualification. Runtime held.",
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+}
