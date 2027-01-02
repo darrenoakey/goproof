@@ -1,0 +1,26 @@
+{
+  "base": "8933ab494f3ab7288c07fb707ee25ad762e29705",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "0ec1d9ce3740b4cfa4fac4597e4ca177376cb3c06909e3443fbd4e0c20b1483d",
+      "source_basename": "DeciderAssumeRecord.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "ff814e2cd1b8cdd19784606066efa445e30d2b0d1e2c8a7d932eb87fd1b3e1f3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Decider assume overload None expression or None debug, actual singleton/Seq IOS factory and source Tuple2/None key law, filterNot actual True then PCS assumptions contains, debug false, actual IOS map and outer identity, isPathMarkedInfeasible false then actual record/open, complete PCS foreach and independent actual stock Z3 assume foreach and close. Mandatory physical/log/config/provider authority; positive debug/global/marked path and runtime held."
+}
