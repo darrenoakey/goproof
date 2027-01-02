@@ -1,6 +1,7 @@
 {
   "base": "R1734",
   "patch_sha": "1f8681dadc9703fda73b70c51444ba007a742c9330d5aacdc4b766cd16ab97e4",
+  "paths": 2303,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_app_triple_key.go": null
   },
+  "receipt_sha256": "9088ddf3ee9f4b24b9377b003014c6ecb14030225f27ee6dacc1d25217f95b2c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected seenGroundDFAs original fresh (funcname,domainName,typVarMap) Tuple3 key, ordered case hash and equality, actual retained Map0/1/N identity/structural equality and map hash lower. Compact actual direct primary tuple forall and mixed hashed left iterator right lookup direction, both HashMap existing source lower. Wider ListMap/physical/runtime held.",
-  "whole_sha": "e928eb22b73e6b22ee71f4b13e3e036832c0ba32143c5478b06d014cc44360d5"
+  "whole_sha": "e928eb22b73e6b22ee71f4b13e3e036832c0ba32143c5478b06d014cc44360d5",
+  "whole_source_sha256": "795bdb2dcb1b58c3beb25d8bc94f2f1dc9f54d2694fb62cabd3262a9cc8315ea"
 }
