@@ -29,6 +29,7 @@ type ExpressionTranslator interface {
 // ExpressionTranslatorBase holds the state and the concrete members of trait ExpressionTranslator.
 type ExpressionTranslatorBase struct {
     sourceHeapTranslator *HeapAccessReplacingExpressionTranslator
+    sourceDomainsTranslator *sourceDomainsTranslatorOwner
 	rt.SelfHolder
 	isBuiltin bool
 }

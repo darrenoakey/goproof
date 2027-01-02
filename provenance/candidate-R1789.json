@@ -1,0 +1,34 @@
+{
+  "base": "R1788",
+  "patch_sha": "c072d85418041d4571212f67e5c48ac69550efb65c1d32257845b9a08da474d7",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_domains_translator_wrapper.go": "eba774ff1bf1f42fc6181d4dd40a773e9949ec121ae5d83daaa8142c3aa9d43b",
+    "viper/port/silicon/scoped_source_heap_expression_translator_init.go": "b56f5048ee63de3578c6ed506cedf14ce4e912d2dd902ab153631c401d0cddcb",
+    "viper/port/silicon/supporters_expression_translator.go": "b3ac668bdad1e5813b6692b1d72842f4a81ee259edbca84d5652e510641d1299"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_domains_translator_wrapper.go": null,
+    "viper/port/silicon/scoped_source_heap_expression_translator_init.go": "c12c03872687a9001af573f68e4ede1fdf6e0061adfdceaed607a0e6d0a130e9",
+    "viper/port/silicon/supporters_expression_translator.go": "d80c58c74298372d830166fac817730e0961fc0631e00db849a767699530a4f5"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original DefaultDomainsTranslator actual constructor inherited isBuiltin=false, selected translateAxiom assignment and curried translator factory before ax.exp, actual selected Quantification empty-name extract and named qid, module/weight overload, reset on normal success. Marked inherited native guard; conditional R1788, actual expression translator body and wider term/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}

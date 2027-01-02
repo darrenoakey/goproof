@@ -54,4 +54,4 @@ func sourceHeapTranslatorSetFunctionData(x *HeapAccessReplacingExpressionTransla
     return sourceHeapTranslatorKnown(x)
 }
 func(x *HeapAccessReplacingExpressionTranslator)requireOrdinarySourceTranslator(){if x.sourceHeapTranslator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source HeapAccessReplacingExpressionTranslator native entry held"})}}
-func(b *ExpressionTranslatorBase)requireOrdinarySourceHeapTranslator(){if b.sourceHeapTranslator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source ExpressionTranslator native inherited entry held"})}}
+func(b *ExpressionTranslatorBase)requireOrdinarySourceHeapTranslator(){if b.sourceHeapTranslator!=nil||b.sourceDomainsTranslator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source ExpressionTranslator native inherited entry held"})}}
