@@ -1,0 +1,29 @@
+{
+  "base": "36e05da1fb5a62b4080db2d2590e449483733ed5",
+  "pins": [
+    {
+      "sha256": "7103a039b6e0b419f26365696ed40dc9c8af73911cd36dacb024df9edefa849a",
+      "source_basename": "HeapAccessReplacingExpressionTranslator.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_translated_posts.go": "3fd4ed8d733a80328ccc2cb9914c3d71877c62d2b9ff5c2b73b28a678e5cf509",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "0f3ccf40a45f685b476e1b354ba84ed8881fd0baa1f2166053639ad80d69e35b",
+    "source/viper/port/silver/scoped_source_silicon_translation_leaf.go": "8b6ceee725d7b7c513dbaf68ad596f7f071b535aa1a06ba12168a8c7e49a6fcc"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_translated_posts.go": "63ad8b8ba02772a7867009175efdaa863dcecc3f6d9774fbbcba0cf747b29b25",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "f3cdb3cce02348381907396735bf80c0baad9b2d0c9804bbc383e3c785263b7b",
+    "source/viper/port/silver/scoped_source_silicon_translation_leaf.go": "e92942874d91366fae6d88b06dd71f1d6e28a62d7045a0137e46d030021e5346"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected HeapAccessReplacingExpressionTranslator postcondition Result case before AbstractLocalVar, actual retained FunctionData formalResult, no additional formalArgs lookup/second eta; strict List and independent postConditionInfo retained. Boolean Result qualified on source primary without extra getter. Full producer/consumer callsite and binary expression remain held."
+}

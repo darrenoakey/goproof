@@ -12,7 +12,7 @@ type sourceFunctionTranslatedPostsWitness struct{
 func(w *sourceFunctionTranslatedPostsWitness)known(data *FunctionData)bool{return w!=nil&&w.self==w&&(sourceFunctionDataPhaseOneKnown(data)||sourceFunctionDataPhaseTwoKnown(data))&&w.translator.known(data.expressionTranslatorField)&&w.metadata.known()&&data.sourceFunctionPrefix.metadata.effects==w.metadata&&w.predef!=nil&&w.seqModule!=nil&&w.seqVarargs!=nil}
 func sourceTranslatedPostPairKnown(p *sourceFunctionsSupporterAxiomPair)bool{return p!=nil&&sourceSelectedTermKnown(p.term)&&sourceAnalysisAxiomInfoKnown(p.info)}
 func sourceFunctionPostConditionInfo(data *FunctionData,post silver.Exp,w *sourceFunctionTranslatedPostsWitness)(*DependencyAnalysisAxiomInfo,bool){
- if !w.known(data)||!sourceFunctionProduceSimpleKnown(post){return nil,false}
+ if !w.known(data)||!sourceFunctionPostTranslateKnown(post){return nil,false}
  // Original AxiomInfo receiver before complete defaultAnalysisInfo
  // .addInfo and independently actual SimpleJoin receiver/arguments.
  return sourceAnalysisAxiomInfoApply(w.metadata.axiom,func()(*NoopAnalysisInfosT,bool){
@@ -36,7 +36,7 @@ func sourceFunctionTranslatedPostsWithInfo(data *FunctionData,w *sourceFunctionT
   posts,k=silver.ScopedSourceSiliconFunctionContractList(data.programFunction,true);if !k{return nil,false}
   tlcs,k:=sourcewriterlist.FlatMapListIteratorQualified(posts,func(p silver.Exp)(sourcewriterlist.List[silver.Exp],bool){return silver.ScopedSourceProducerTopLevelConjuncts(p)});if !k{return nil,false}
   return sourcewriterlist.MapQualified(tlcs,func(post silver.Exp)(*sourceFunctionsSupporterAxiomPair,bool){
-   if !sourceFunctionProduceSimpleKnown(post){return nil,false}
+   if !sourceFunctionPostTranslateKnown(post){return nil,false}
    // Translator receiver before program/Seq(p)/this and actual head,
    // then independent postConditionInfo in fresh Tuple2.
    translator:=data.expressionTranslatorField

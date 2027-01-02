@@ -13,3 +13,9 @@ func ScopedSourceSiliconTranslationLeafKnown(e Exp)bool{
 func ScopedSourceSiliconBooleanLocalKnown(e Exp)bool{
  x,k:=e.(*LocalVar);return k&&SourceLocalVarAdmitted(x)&&ScopedSourceSiliconTranslationLeafKnown(e)&&x.typ==Bool
 }
+
+// Selected Boolean Result, with the actual retained source Result owner;
+// no new original typ getter for the wildcard extractor.
+func ScopedSourceSiliconBooleanResultKnown(e Exp)bool{
+ x,k:=e.(*Result);return k&&ScopedSourceFunctionResultKnown(x)&&ScopedSourceSiliconTranslationLeafKnown(e)&&x.typ==Bool
+}
