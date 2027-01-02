@@ -1,6 +1,7 @@
 {
   "base": "R1869",
   "patch_sha": "e4c272554932ab4aeb46276f559aa9df35096dfea0cd361bc695088755b706ed",
+  "paths": 2445,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -53,10 +54,12 @@
     "viper/port/silicon/supporters_qps_mask_heap_functions_contributor.go": "df60815cc1e9943f5f11e6467c9191c76d7d44320c84140c49953ff138b48bc6",
     "viper/port/silicon/supporters_qps_predicate_and_wand_snap_functions_contributor.go": "f7b6a290aefeee33fbc9cba9870635b965d0d69d1511d9768ea6c80bdec0d478"
   },
+  "receipt_sha256": "5cb9dc9f3899a89f9f31241a67d6988264b1e94a8e5b41bff75cee57fde80a6a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original three selected quantified preamble contributor constructor eager sets then two Seq.empty, independent eager extractPreambleLines from actual positive single-varargs and strict flatten then independent flatMap. Source reset fields same order and does not recompute eager vals. Marked native methods held, actual Main constructor/positive analysis/physical/runtime held.",
-  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb",
+  "whole_source_sha256": "5897a0ab954e3233e711fa09bf71b8891187a5952e79144392bd11b1fdf016c8"
 }
