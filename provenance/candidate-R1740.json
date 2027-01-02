@@ -1,6 +1,7 @@
 {
   "base": "R1739",
   "patch_sha": "e99f2cf123e643b59575daedb6e3f54cd4d158c419762286d5bb919a60f46852",
+  "paths": 2308,
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/concat.go": "456b5c51e68eadb0c4b77dfbb3133390341a033ea597a285b2780e82edb36297"
   },
+  "receipt_sha256": "d8cd776ed3fd71971a27d021bb898ba0849218560f23c57a0572a03b72a9e109",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Correction general retained immutable Set concat: actual HashSet non-hashed suffix iterator, persistent updated until first distinct root then same iterator shallow updates, unchanged HashSet+HashSet optimized branch. Compact empty/positive delegates exact reviewed iterator path; reuse outcomes maintained. Physical/runtime held.",
-  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01"
+  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01",
+  "whole_source_sha256": "1d3267c68a263a8dd5a2cfb480236f943f5148b9b7dab8f189e2d7da66ea8e64"
 }
