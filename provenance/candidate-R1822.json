@@ -1,6 +1,7 @@
 {
   "base": "R1821",
   "patch_sha": "b54a411f578b1f63eecddab611b7a22ce7615aefc0b6966cd6a6e0b73cbd3ba5",
+  "paths": 2387,
   "pins": [
     {
       "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_user_domain_axiom_key.go": null
   },
+  "receipt_sha256": "31ef0a1113145d58bffe4289d2b9fef67a0ece33588c7e16c42e06e9f4c0c77c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected user-domain axiom Tuple2 term and fresh DependencyAnalysisAxiomInfo structural key; exact NoopAnalysisInfos singleton case hash and primary member string, actual source Term law before info, known disabled analysis only. Physical/wider positive analysis/runtime held.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "e4df9d893f1bc5b5eda0aceb6de5e313fe23ad2663a1bfdbfaf1695f814ca19b"
 }
