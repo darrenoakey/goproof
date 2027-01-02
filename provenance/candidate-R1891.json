@@ -1,6 +1,7 @@
 {
   "base": "R1890",
   "patch_sha": "b2c98efe2c99513c667f1fda91b1815232f5af09a8934130151e56068a155e56",
+  "paths": 2468,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -23,10 +24,12 @@
     "viper/port/silicon/scoped_source_magicwand_identifier.go": null,
     "viper/port/silicon/state_chunks_chunks.go": "72b816602d819beca4ff278fcd6c6b66c977f0c41f95763da0c8570eb6754e4e"
   },
+  "receipt_sha256": "058daf0c80c591dcd0c4aaaaf667c1b105aa7e5c62eb429ff75067850051dd8b",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original MagicWandIdentifier overloaded companion actual structure then independent Program lazy/indexOf, generated case-class apply module and fresh primary/curried hash owner, actual signed override eq/hash and retained source String Lazy. Marked native factory/product and mixed equality held; source structure witness/physical/runtime held.",
-  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
+  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669",
+  "whole_source_sha256": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
 }
