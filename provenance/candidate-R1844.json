@@ -1,6 +1,7 @@
 {
   "base": "R1843",
   "patch_sha": "efe9975ff6f27092f8efa696661bb18bc17bfbd30328b40b01749918b4c55a7d",
+  "paths": 2414,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -29,10 +30,12 @@
     "viper/port/silicon/scoped_source_main_user_domain_preamble_binding.go": null,
     "viper/port/silicon/scoped_source_user_domain_emit.go": null
   },
+  "receipt_sha256": "0df027141da094414f1f885648cf740fbee5ec8df4f38879c8bab710ea643fcf",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DefaultDomainsContributor actual selected sorts/symbols declarations, retained ordered axiom tuple mapped to term before ProverLike.assumeAxioms debug false and independent decider/pooled assume; actual same-owner main analyzer dispatch and retained sort iterable. Original uniqueness callback remains mandatory external selected witness, positive debug/other physical/runtime held. Conditional R1841 exact freeze.",
-  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c",
+  "whole_source_sha256": "0352a5d392f5a6e5a765713258d8e47a9e6386ec4484692ad6f2e13b13f5039b"
 }
