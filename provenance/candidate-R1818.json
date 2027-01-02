@@ -1,0 +1,38 @@
+{
+  "base": "R1817",
+  "patch_sha": "a7c76ce8ccee82605d8955c111804ba30bb20c835eb44b38c23bb94c2a68824b",
+  "pins": [
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_set_map_actual.go": "a9e3844a2a6d2245f0db9f5ccbf5c4814598521913e3380fb926e06995e809dd"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_set_map_actual.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original immutable Set.map selected actual compact EmptySet View.Map knownSize0 canonical shortcut and strict positive/hash family source builder/iterator/complete callback then addOne. Physical runtime held.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
