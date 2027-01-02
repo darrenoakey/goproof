@@ -94,7 +94,7 @@ func sourceVerificationPoolStart(x *DefaultVerificationPoolManager)bool{
  // Original assert workerVerifiers.length then independent getMaxTotal.
  length:=o.workers.Len();max,k=w.maxTotal(o.config);if !k||int(max)!=length{return false}
  // Original fitting Vector foreach order.
- workers:=o.workers;for i:=0;i<workers.Len();i++{worker,k:=workers.At(i);if !k||!sourceWorkerVerifierKnown(&worker.WorkerVerifierBase)||!sourceWorkerVerifierLifecycle(&worker.WorkerVerifierBase,"Start"){return false}}
+ workers:=o.workers;for i:=0;i<workers.Len();i++{worker:=workers.At(i);if worker==nil||!sourceWorkerVerifierKnown(&worker.WorkerVerifierBase)||!sourceWorkerVerifierLifecycle(&worker.WorkerVerifierBase,"Start"){return false}}
  // New ForkJoinPool class before actual maxTotal and independently
  // new WorkerBorrowingForkJoinThreadFactory, null, false arguments.
  if !o.w.class("ForkJoinPool"){return false};max,k=w.maxTotal(o.config);if !k||max!=o.count{return false}

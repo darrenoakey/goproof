@@ -1,6 +1,6 @@
 {
   "base": "R1873",
-  "patch_sha": "1de189e6c6574068409dde18577d2509fc75481088990e9cdf60b9231092b671",
+  "patch_sha": "4f3f8f192a8afb4f7d46e471fb368cb8a4a2c62a680fe333e27686c77d025fc6",
   "pins": [
     {
       "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
@@ -16,17 +16,15 @@
     }
   ],
   "postimages": {
-    "viper/port/silicon/scoped_source_verification_pool_setup.go": "eb81dbe12a38f4dd14d69bee682b0f1336a900f87addfde14a7daf33751b8e51",
-    "viper/port/silicon/verifier_verification_pool_manager.go": "30142ccdba29a22c76e0df8bd4fa449ea0f45c6c9c704678c3613bcf2dcec927"
+    "viper/port/silicon/scoped_source_verification_pool_setup.go": "7112d27d36f2f032a249cbd88306e549bf3df17cbc23dc16d890dcf0ca3fa31b"
   },
   "preimages": {
-    "viper/port/silicon/scoped_source_verification_pool_setup.go": "b7f07b9435844b8c83fe596909a71dcd32879cfb9f12d8df0330f1f66a8e6e4a",
-    "viper/port/silicon/verifier_verification_pool_manager.go": "0ea9f8b5c5975c79683b552f5221a6a956dcc3175e4ba2cd63842dd01c790bfa"
+    "viper/port/silicon/scoped_source_verification_pool_setup.go": "eb81dbe12a38f4dd14d69bee682b0f1336a900f87addfde14a7daf33751b8e51"
   },
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
   "review_status": "unreviewed exact source-only candidate; not approved or integrated",
-  "scope": "Original selected pool manager new class before actual Main arg/config/number, original same Lazy field, successful first bounded fitting Vector worker setup actual config/factory/addObjects/worker start then ForkJoinPool constructor. Actual worker create/wrap deferred callbacks and retained source owners; native pool/queue/teardown/exception/physical/runtime held. Requires R1873 exact freeze and same-file rebase. Pending branch correction-only delta over later draft.",
+  "scope": "Original selected pool manager new class before actual Main arg/config/number, original same Lazy field, successful first bounded fitting Vector worker setup actual config/factory/addObjects/worker start then ForkJoinPool constructor. Actual worker create/wrap deferred callbacks and retained source owners; native pool/queue/teardown/exception/physical/runtime held. Requires R1873 exact freeze and same-file rebase. Pending correction-only Vector.At exact ABI.",
   "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
 }
