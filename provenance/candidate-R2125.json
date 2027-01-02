@@ -1,0 +1,27 @@
+{
+  "base": "cefb40e41362d3a6ace7e36392131ea215058283",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_singleton_literal.go": "0f04abea2e04b148610ed32f3d02faa379994e54bdcd38b0e8ddd4146edd1455"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected singleton typed TreeSeqMap MapFactory.apply: module before deferred actual pair and reference ArraySeq, ordinary from branch actual builder MapBuilderImpl/Ordering.Zero/ord0, source iterator and getOrElse miss, fresh binding/add then appendInPlace/increment and actual fresh result. Physical backing and larger families held."
+}

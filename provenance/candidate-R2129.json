@@ -1,0 +1,26 @@
+{
+  "base": "c36ba48f6b6052131e066a39f91022dcb74e060a",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_nested_axioms.go": "9f55160bc773f2d2bd14c9910d21bce96d84aaab1ebf9d425ef6939203d44309",
+    "source/viper/port/silicon/scoped_source_function_post_axioms.go": "a1d0723939409dfd7efc742cfc3350d028338ae4c8637c974a39a7669c85cc95"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_nested_axioms.go": "49ac367ac0cc55d5da4a6fbd60b9af97d57e928b977b5ef2db248e4e67d0907f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected positive postAxiomWithInfo disabled dependency analysis: actual phase1 Lazy assert, typed singleton Map arrow literal, outer And before nested defs/List/Implies/translated posts And, actual IOS toSeq, Seq receiver and adapt/Forall/wrapBody actual Let(toMap(Map)) and Trigger(limited), independent AxiomInfo(defaultInfo/name) fresh pair and Seq. Nested definitions selects first/second retained recorder per original phase. Propagation and integration separate."
+}

@@ -22,9 +22,11 @@ func sourceNestedEmptyMap[A,B any](token any,src *sourceBuiltinOrderedWitness[A]
  return b.result()
 }
 func sourceFunctionGenerateNestedEmpty(data *FunctionData,w *sourceFunctionNestedAxiomsWitness)(*sourceBuiltinOrderedSet[Term],bool){
- if !sourceFunctionDataPhaseTwoKnown(data)||!w.known(){return nil,false}
+ if !(sourceFunctionDataPhaseOneKnown(data)||sourceFunctionDataPhaseTwoKnown(data))||!w.known(){return nil,false}
  o:=data.FunctionRecorderHandlerBase.sourceRecorderHandler
- recorder:=data.sourceFunctionPrefix.axioms.secondAdvance.recorder
+ advance:=data.sourceFunctionPrefix.axioms.firstAdvance
+ if sourceFunctionDataPhaseTwoKnown(data){advance=data.sourceFunctionPrefix.axioms.secondAdvance}
+ recorder:=advance.recorder
  if !sourceActualRecorderKnown(recorder)||o==nil{return nil,false}
  known:=recorder.sourceActualRecorder.w.setKnown
  // Original freshSymbolsAcrossAllPhases.map(_.id) completes before

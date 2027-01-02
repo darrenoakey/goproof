@@ -19,7 +19,7 @@ func sourceHeapTranslateBody(x *HeapAccessReplacingExpressionTranslator,p *silve
  x.func_=f;o.function=f
  x.program=p;o.program=p
  x.data=data;o.data=data
- x.failed=false;o.bodyTranslated=true
+ x.failed=false;o.bodyTranslated=true;o.postTranslated=false
  // Actual func.body Option.map; no callback on empty. Selected defined
  // ordinary simple body before independently formed private eta.
  body,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k||!body.Known(){return no,false}

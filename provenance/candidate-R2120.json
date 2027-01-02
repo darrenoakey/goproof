@@ -1,0 +1,27 @@
+{
+  "base": "dc48b90a24cafcc0f5e2287f74082b95114ff5e3",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_eval_assert.go": "5a9bd781a5a19711899c338da546b16c5a0aa5a181c402f7adfbef0304d28ce0"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main Consumer evalAndAssert ordinary simple Boolean: eval heap State.copy, nested actual tryOrFail0, actual evaluator, selected nonquantified term match, actual Decider assert successful, independent debug/Origin override and assume, QS and original restore/None Q. Failure/retry/positive snapshot/wider body held."
+}

@@ -1,0 +1,28 @@
+{
+  "approved_commits": [
+    "dc48b90a24cafcc0f5e2287f74082b95114ff5e3",
+    "a9eadb10aed3be461dfe6fd38886a560e2342b3c",
+    "ad4d1afac87a59de2d9644afbc8adc2d875a1125",
+    "475595ff23098a1abecbf17e9d246d681c76cfc9",
+    "79bf3fb1ea4edc2a2ce30eee229c97d8695d444d",
+    "cefb40e41362d3a6ace7e36392131ea215058283",
+    "1a6f370eded5c59d0c8b30b197738aeb4fd16851",
+    "f589add51260c81101e22f2e0a5c2467741813d9",
+    "1227ab2d5330e03176f9156e0e2bec0da91516d5",
+    "c36ba48f6b6052131e066a39f91022dcb74e060a",
+    "9007a5f95fd7ffbcd7cc6b19fa24d0518de4cbdd",
+    "ce2bcf23fad7e8761338c460d83a40eec9ea15fd",
+    "86770fdcfcfcb8df4a4285130d3274a6fd3c8f65"
+  ],
+  "git_source_cohort_patch_sha256": "dd35c6912352b76592701854898632a4f0232ef2b4679504c0e3e7708a889c0f",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved. Actual compiler/provider witnesses remain unbound.",
+  "pending_exact_commit": "86770fdcfcfcb8df4a4285130d3274a6fd3c8f65",
+  "prior_reviewed_commit": "c0d8f9324179c1033180d46f1b7c144b60315057",
+  "prior_reviewed_source_tree": "73c2ef3e89a90b9f95ce7981d529e03b39badf43",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2119\u2013R2131 original selected positive Main postcondition consumer, phase1 translation/post info, singleton typed Let and SMT rendering, actual post axiom/propagation and independent post vector append/phase2 consume.",
+  "source_only": true,
+  "source_tree_expected": "2abe02f46267e790e80dd1b27d6e78186aa5ca74",
+  "tracked_source_files": 2665,
+  "tracked_source_manifest_sha256": "bc41eeb25dac5180a4543b7f85e5d96a3348a27aac07e39c3e3f487e16fe02fa"
+}

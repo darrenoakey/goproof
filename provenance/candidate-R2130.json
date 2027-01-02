@@ -1,0 +1,27 @@
+{
+  "base": "9007a5f95fd7ffbcd7cc6b19fa24d0518de4cbdd",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "c95f7f0fec687bfdc2b59e9261016c3ba42d3f07b24a1008e33c907889bfe570",
+      "source_basename": "FunctionPreconditionTransformer.scala"
+    },
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_post_propagation.go": "f636018f5db297027e7811abe77e89b29e2826bb6766610b84c65249aa04ec53"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected positive postPreconditionPropagationAxiomWithInfo: retained pre and posts condition, independent actual typed singleton map literal, complete first List.map Let(bindings,Implies(pre,transform(post))) preserving info, independent second List.map adapt/Forall Seq trigger limited and same info. Same existing Lazy, original empty route separate. No effects/runtime."
+}

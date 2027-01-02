@@ -1,0 +1,48 @@
+{
+  "base": "ce2bcf23fad7e8761338c460d83a40eec9ea15fd",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "6b3064b29b7e905eccb914a4f737ef46f8656233fea6b475543aef1eb2a4f29c",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "93a6732bdad197a940278dda954bf74ba3ed42ca78a118e517b334a529680cdd",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "34551223eb31259159b0d891ba90ac2ef6064e3939d0c4d9ca71fbc9d77e8f42",
+    "source/viper/port/silicon/scoped_source_function_post_axioms.go": "c4008a971420a0f03dc5605e5c25fc09cdf13b146b879fdc8f31fa30798d291b",
+    "source/viper/port/silicon/scoped_source_function_post_propagation.go": "54d1e19cdaf3ec537c1c16723a8e9388dc031a53257a571b548944629dd2d84c",
+    "source/viper/port/silicon/scoped_source_function_post_vector.go": "4b0c297b878cc04dc34e8dbce55f950532e9d8d637537c1e6cc8f307efeb42c5",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "a6ac11176b89e8dcffbd6c6ac9c496233474ba11734a4289013bb07e30ef345e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "f4de69f5be91fb31fa5bb743d53bbf21bd4b2e517f94f2d660068ef8b5b374c0",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "f0631826b92d92e6ea5cd4f125692bd1253fa7676c3de7e84909708b3554cd3e",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "2f81086797de59a659067f1e0b29914e84998d21e42e1abe1ff262d38d3353ca",
+    "source/viper/port/silicon/scoped_source_function_post_axioms.go": "a1d0723939409dfd7efc742cfc3350d028338ae4c8637c974a39a7669c85cc95",
+    "source/viper/port/silicon/scoped_source_function_post_propagation.go": "f636018f5db297027e7811abe77e89b29e2826bb6766610b84c65249aa04ec53",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "1ee0079e364fbf971ca79e6ed14afaedf6ae79c0fd3f72321da7306353098c9f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected function single simple Boolean positive post path assembled: phase1 independent second Producer, actual postAxiom/propagation same Lazy with empty alternative and List emission, independent postConditionAxiomsWithInfo receiver then repeated post lazy and Vector0 builder or fitting Vector1 append1IfSpace; actual phase2 body prefix and selected Main consumes success. Wider post, failure, resources and actual providers held."
+}

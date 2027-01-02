@@ -8756,6 +8756,7 @@ func (o *DistinctObjT) CreateIfNonExistent(args rt.Set[*DomainFun]) *Distinct {
 
 // Let: class Let(val bindings: Map[Var, Term], val body: Term) extends Term with ConditionalFlyweight[(Map[Var, Term], Term), Let]
 type Let struct {
+ sourceLet *sourceLetOwner
 	CondFlyweight
 	TermBase
 	bindings rt.Map[*Var, Term]
@@ -8764,6 +8765,7 @@ type Let struct {
 }
 
 func NewLet(bindings rt.Map[*Var, Term], body Term) *Let {
+ sourceTermNativeGuard(body);for _,p:=range bindings.Entries(){sourceTermNativeGuard(p.F1);sourceTermNativeGuard(p.F2)}
 	rt.Assert(bindings.NonEmpty(), func() string { return "Let needs to bind at least one variable" })
 	x := &Let{bindings: bindings, body: body, sort: body.Sort()}
 	x.initCF(x, rt.Tuple2[rt.Map[*Var, Term], Term]{F1: bindings, F2: body})
@@ -8772,12 +8774,13 @@ func NewLet(bindings rt.Map[*Var, Term], body Term) *Let {
 }
 
 func (*Let) Is_Term()                       {}
-func (x *Let) Bindings() rt.Map[*Var, Term] { return x.bindings }
-func (x *Let) Body() Term                   { return x.body }
-func (x *Let) Sort() Sort                   { return x.sort }
+func (x *Let) Bindings() rt.Map[*Var, Term] { if x.sourceLet!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Let raw bindings held"})};return x.bindings }
+func (x *Let) Body() Term                   { if x.sourceLet!=nil{x.requireSourceLet()};return x.body }
+func (x *Let) Sort() Sort                   { if x.sourceLet!=nil{x.requireSourceLet()};return x.sort }
 
 // String: override lazy val toString = s"let ${bindings.map(p => s"${p._1} = ${p._2}")} in $body"
 func (x *Let) String() string {
+ if x.sourceLet!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Let String held"})}
 	return x.toString.Get(func() string {
 		parts := []string{}
 		for _, e := range x.bindings.Entries() {
@@ -8789,18 +8792,22 @@ func (x *Let) String() string {
 
 // LetObjT: object Let extends CondFlyweightTermFactory[(Map[Var, Term], Term), Let]
 type LetObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeLet bool
 	condFlyweightFactoryBase[rt.Tuple2[rt.Map[*Var, Term], Term], *Let]
 }
 
-var LetObj = &LetObjT{newCondFlyweightFactoryBase[rt.Tuple2[rt.Map[*Var, Term], Term], *Let]()}
+var LetObj = &LetObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Tuple2[rt.Map[*Var, Term], Term], *Let]()}
 
 // Apply2: def apply(v: Var, t: Term, body: Term): Term = apply(Map(v -> t), body)
 func (o *LetObjT) Apply2(v *Var, t Term, body Term) Term {
+ o.requireOrdinaryLetFactory();sourceTermNativeGuard(v);sourceTermNativeGuard(t);sourceTermNativeGuard(body)
 	return o.Apply(rt.Tuple2[rt.Map[*Var, Term], Term]{F1: rt.MapOf(rt.Tuple2[*Var, Term]{F1: v, F2: t}), F2: body})
 }
 
 // Apply3: def apply(vs: Seq[Var], ts: Seq[Term], body: Term): Term = apply(toMap(vs zip ts), body)
 func (o *LetObjT) Apply3(vs []*Var, ts []Term, body Term) Term {
+ o.requireOrdinaryLetFactory();sourceTermNativeGuard(body);for _,v:=range vs{sourceTermNativeGuard(v)};for _,t:=range ts{sourceTermNativeGuard(t)}
 	pairs := []rt.Tuple2[*Var, Term]{}
 	for i := range vs {
 		if i < len(ts) {
@@ -8812,6 +8819,7 @@ func (o *LetObjT) Apply3(vs []*Var, ts []Term, body Term) Term {
 
 // Apply: override def apply(v0: (Map[Var, Term], Term)): Term
 func (o *LetObjT) Apply(v0 rt.Tuple2[rt.Map[*Var, Term], Term]) Term {
+ o.requireOrdinaryLetFactory();sourceTermNativeGuard(v0.F2);for _,p:=range v0.F1.Entries(){sourceTermNativeGuard(p.F1);sourceTermNativeGuard(p.F2)}
 	bindings, body := v0.F1, v0.F2
 	if bindings.IsEmpty() {
 		return body
@@ -8820,12 +8828,14 @@ func (o *LetObjT) Apply(v0 rt.Tuple2[rt.Map[*Var, Term], Term]) Term {
 }
 
 // ActualCreate: override def actualCreate(args: (Map[Var, Term], Term)): Let
-func (*LetObjT) ActualCreate(args rt.Tuple2[rt.Map[*Var, Term], Term]) *Let {
+func (o *LetObjT) ActualCreate(args rt.Tuple2[rt.Map[*Var, Term], Term]) *Let {
+ o.requireOrdinaryLetFactory()
 	return NewLet(args.F1, args.F2)
 }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *LetObjT) CreateIfNonExistent(args rt.Tuple2[rt.Map[*Var, Term], Term]) *Let {
+ o.requireOrdinaryLetFactory();sourceTermNativeGuard(args.F2);for _,p:=range args.F1.Entries(){sourceTermNativeGuard(p.F1);sourceTermNativeGuard(p.F2)}
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

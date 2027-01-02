@@ -321,8 +321,8 @@ type FunctionData struct {
 	phase                                  int
 
 	translatedPres                           rt.Lazy[[]Term]
-	translatedPosts                          rt.Lazy[[]Term]
-	translatedPostsWithInfo                  rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
+	translatedPosts                          rt.Lazy[any]
+	translatedPostsWithInfo                  rt.Lazy[any]
 	postAxiomWithInfo                        rt.Lazy[any]
 	postAxiom                                rt.Lazy[[]Term]
 	predicateTriggers                        rt.Lazy[any]
@@ -625,13 +625,13 @@ func (x *FunctionData) PostConditionInfo(post silver.Exp) *DependencyAnalysisAxi
 }
 
 func (x *FunctionData) TranslatedPosts() []Term { x.requireOrdinaryFunctionData();
-	return x.translatedPosts.Get(func() []Term {
+	return x.translatedPosts.Get(func() any {
 		return rt.Map1(x.TranslatedPostsWithInfo(), func(t rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]) Term { return t.F1 })
-	})
+	}).([]Term)
 }
 
 func (x *FunctionData) TranslatedPostsWithInfo() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] { x.requireOrdinaryFunctionData();
-	return x.translatedPostsWithInfo.Get(func() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] {
+	return x.translatedPostsWithInfo.Get(func() any {
 		rt.Assert(x.phase == 1, func() string {
 			return fmt.Sprintf("Postcondition axiom must be generated in phase 1, current phase is %d", x.phase)
 		})
@@ -645,7 +645,7 @@ func (x *FunctionData) TranslatedPostsWithInfo() []rt.Tuple2[Term, *DependencyAn
 			return out
 		}
 		return []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]{}
-	})
+	}).([]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo])
 }
 
 func (x *FunctionData) PostAxiomWithInfo() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] { x.requireOrdinaryFunctionData();

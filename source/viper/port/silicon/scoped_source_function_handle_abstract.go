@@ -24,6 +24,8 @@ type sourceFunctionHandleAbstractWitness struct{
  symbols *sourceRecorderMergeSymbolWitness
  emit *sourceFunctionAxiomEmitWitness
  body *sourceFunctionHandleBodyWitness
+ postAxiom *sourceFunctionPostAxiomWitness
+ postPropagation *sourceFunctionPostPropagationWitness
 }
 func(w *sourceFunctionHandleAbstractWitness)known(x *DefaultFunctionsSupporterT)bool{return w!=nil&&w.self==w&&w.wrapper.known(x)&&w.state.known()&&w.spec.known(x)&&w.spec.wrapper==w.wrapper&&w.symbols.known()&&w.symbols.factories==w.wrapper.factories&&w.emit.known(x)&&w.emit.wrapper==w.wrapper}
 func sourceFunctionHandleAbstract(x *DefaultFunctionsSupporterT,sInit *State,f *silver.Function,w *sourceFunctionHandleAbstractWitness)(VerificationResult,bool){
@@ -52,13 +54,24 @@ func sourceFunctionHandleAbstract(x *DefaultFunctionsSupporterT,sInit *State,f *
  auxiliary,k:=sourceDefaultFunctionAuxiliaryAxioms(encoding,data);if !k||!auxiliary.IsEmpty(){return nil,false}
  pairs,k:=sourcewriterlist.MapQualified(auxiliary,func(t Term)(*sourceFunctionsSupporterAxiomPair,bool){return &sourceFunctionsSupporterAxiomPair{term:t,info:data.sourceFunctionPrefix.metadata.auxiliary},true});if !k||!sourceFunctionEmitAxiomEmpty(x,pairs,w.emit){return nil,false}
  seqModule:=x.sourceFunctionsSupporter.witness.seqModule
- posts,k:=sourceFunctionDataEmptyPostAxiom(data,false,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!sourceFunctionEmitAxiomEmpty(x,posts,w.emit){return nil,false}
- propagation,k:=sourceFunctionDataEmptyPostAxiom(data,true,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!sourceFunctionEmitAxiomEmpty(x,propagation,w.emit){return nil,false}
- // Original += captures existing receiver before independent second
- // lazy demand. Known actual Nil suffix leaves same Vector.
- beforePost:=x.sourceFunctionsSupporter.post
- again,k:=sourceFunctionDataEmptyPostAxiom(data,false,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!again.IsEmpty()||!beforePost.Known(){return nil,false}
- x.sourceFunctionsSupporter.post=beforePost
+ if w.postAxiom!=nil{
+  if w.postPropagation==nil||w.postPropagation.post!=w.postAxiom{return nil,false}
+  posts,k:=sourceFunctionDataPostAxiom(data,w.postAxiom);if !k||!sourceFunctionEmitAxiomList(x,posts,w.emit){return nil,false}
+  propagation,k:=sourceFunctionDataPostPropagation(data,w.postPropagation);if !k||!sourceFunctionEmitAxiomList(x,propagation,w.emit){return nil,false}
+  // Original captured this.postConditionAxiomsWithInfo before second
+  // independent postAxiomWithInfo Lazy and actual Vector ++ List.
+  before:=x.sourceFunctionsSupporter.post
+  again,k:=sourceFunctionDataPostAxiom(data,w.postAxiom);if !k{return nil,false}
+  after,k:=sourceFunctionAppendPostVector(before,again,x.sourceFunctionsSupporter.witness.vectorModule);if !k{return nil,false}
+  x.sourceFunctionsSupporter.post=after
+ }else{
+  if w.postPropagation!=nil{return nil,false}
+  posts,k:=sourceFunctionDataEmptyPostAxiom(data,false,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!sourceFunctionEmitAxiomEmpty(x,posts,w.emit){return nil,false}
+  propagation,k:=sourceFunctionDataEmptyPostAxiom(data,true,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!sourceFunctionEmitAxiomEmpty(x,propagation,w.emit){return nil,false}
+  beforePost:=x.sourceFunctionsSupporter.post
+  again,k:=sourceFunctionDataEmptyPostAxiom(data,false,seqModule,x.sourceFunctionsSupporter.witness.seqVarargs);if !k||!again.IsEmpty()||!beforePost.Known(){return nil,false}
+  x.sourceFunctionsSupporter.post=beforePost
+ }
  body,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k{return nil,false}
  if body.IsEmpty(){return result1,true}
  if w.body==nil{return nil,false}

@@ -1,0 +1,28 @@
+{
+  "base": "475595ff23098a1abecbf17e9d246d681c76cfc9",
+  "pins": [
+    {
+      "sha256": "7103a039b6e0b419f26365696ed40dc9c8af73911cd36dacb024df9edefa849a",
+      "source_basename": "HeapAccessReplacingExpressionTranslator.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "f98499fb2c51b74246f1e1a22cf7314b15f30d4cc2958e0f2dfc2cf9f11d0420",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "f3cdb3cce02348381907396735bf80c0baad9b2d0c9804bbc383e3c785263b7b",
+    "source/viper/port/silicon/scoped_source_heap_expression_translator_init.go": "b947182de4f84cff23838be8212b6500693a5c97d2d4c0478cc65ef735285766"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "8f1c3a7219e73ea8d3e340d3bf31a1f2aac32e860eba989ea173403f5a7c5866",
+    "source/viper/port/silicon/scoped_source_heap_expression_translator_init.go": "27b0807ad81f12ec55c56b9a7988b3133eb5e0f0e6b08f7b1fbb46206a7772c4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected phase1 translatePostcondition actual mutable program/data/failed, does not overwrite retained func, strict List.map first eta then whenInhaling, actual formalArgs.get or independent super eta/leaf lower. Same owner admits later phase2 and normal body translation. Positive unresolved/context/provider held."
+}

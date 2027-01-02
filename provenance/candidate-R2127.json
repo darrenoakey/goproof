@@ -1,0 +1,27 @@
+{
+  "base": "f589add51260c81101e22f2e0a5c2467741813d9",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_singleton_retained.go": "e1b2eb1fb35d4a6090d23b523f5497aebd4652d0e6d7f6ce07c25a19cda5e568",
+    "source/viper/port/deps/scalachamp/source_singleton_retained.go": "10f7e00af6b8fb901dccc70aa8a93ef0e13602f76eaa0ffe14994c8f67ae1918",
+    "source/viper/port/silicon/scoped_source_let_singleton.go": "a96fc1c8225504ae20676b25da8f30414bb93ba1ad4762e4fbe4f9423e0b5877"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_let_singleton.go": "822bf5c9e93a6619146a73c2cd211e40f164c416a6bfa8f8e37c528cb411ef43"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Technical retained singleton Map binding projection for selected Let, checked compact or one-payload CHAMP root, TreeSeqMap ordering tip reciprocal key/ordinal, no original hash/equality/iterator or fresh source pair. Let known checks exact same key/value; original constructor no added source operations."
+}

@@ -4,7 +4,11 @@
 package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/deps/scala21318treeseqmap")
 func sourceFunctionEvalCopy(s,original *State,kind int,w *sourceSpecificationStateWitness)(*State,bool){
- if !w.known()||!sourceSpecificationStateKnown(s)||!sourceSpecificationStateKnown(original)||(kind!=132&&kind!=232&&kind!=26){return nil,false}
+ if kind!=132&&kind!=232&&kind!=26&&kind!=102{return nil,false}
+ return sourceFunctionCopyWithRetry(s,original,kind,0,w)
+}
+func sourceFunctionCopyWithRetry(s,original *State,kind int,retry int32,w *sourceSpecificationStateWitness)(*State,bool){
+ if !w.known()||!sourceSpecificationStateKnown(s)||!sourceSpecificationStateKnown(original)||(kind!=132&&kind!=232&&kind!=26&&kind!=102&&kind!=146&&kind!=246){return nil,false}
  prior:=s.sourceInitialState;base:=original.sourceInitialState
  // Original selected nonextended eval heap stays h, explicit reserve
  // Nil/exhaleExt=false then reverse captured h/reserve/exhale, all
@@ -13,7 +17,11 @@ func sourceFunctionEvalCopy(s,original *State,kind int,w *sourceSpecificationSta
  old,k:=prior.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||!old.Known(){return nil,false}
  // Original generated copy defaults except h2,reserveHeaps30,
  // exhaleExt32, before actual fresh State case class.
- for i:=1;i<=50;i++{if i==2||kind==26&&i==26||kind!=26&&(i==30||i==32){continue};if !w.defaults(s,i){return nil,false}}
+ for i:=1;i<=50;i++{
+  explicit:=false
+  switch kind{case 132,232:explicit=i==2||i==30||i==32;case 26:explicit=i==2||i==26;case 102:explicit=i==2;case 146,246:explicit=i==46}
+  if explicit{continue};if !w.defaults(s,i){return nil,false}
+ }
  if !w.class(){return nil,false}
  next:=&State{}
  o:=&sourceInitialStateOwner{
@@ -26,6 +34,10 @@ func sourceFunctionEvalCopy(s,original *State,kind int,w *sourceSpecificationSta
   arps:prior.arps,quantified:prior.quantified,packaging:prior.packaging,functionRecorder:prior.functionRecorder,
   possible:prior.possible,partiallyConsumed:prior.partiallyConsumed,scaling:prior.scaling,scalingExp:prior.scalingExp,
   reserveCfgs:prior.reserveCfgs,cache:prior.cache,qpTag:prior.qpTag,retryLevel:prior.retryLevel,
+ }
+ if kind==102||kind==146||kind==246{
+  o.reserveHeaps=prior.reserveHeaps;o.exhaleExt=prior.exhaleExt
+  if kind==146||kind==246{o.heap=prior.heap;o.retryLevel=retry}
  }
  if kind==26{
   // Original Consumer continuation copies explicit h and captured

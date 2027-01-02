@@ -1,0 +1,30 @@
+{
+  "base": "a9eadb10aed3be461dfe6fd38886a560e2342b3c",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "04576bb588b7ed95812d17cb3940fe77e56bb33f03925ea3e39939a289a42fe1",
+      "source_basename": "ConsumeRecord.scala"
+    },
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_simple.go": "1e1b1f7b5ae6cd1f63a7c4cea31e274f9734473070c68e3a39ee381db0364570",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "5ef57420d5e332d3cd57515e17fb9373f11ea6165f8b262ce30712cee3bce3ff"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "7172878be4062e62e12ecf96791c91607828abc42ca9a1a07817ecdafb36159a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main wrapped ordinary Boolean consumeTlc, fresh heap copy/tryOrFail2/retry restoration, actual record and inherited analysis hook/current config false-skip, three deferred logger calls, original simple evalAndAssert false returnSnap and closeScope before original Q. Shared record same source owner, failure/retry/resources/physical held."
+}
