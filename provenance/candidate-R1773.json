@@ -1,6 +1,7 @@
 {
   "base": "R1772",
   "patch_sha": "89b14d6bb49ab8389df425b3b375d91ff5655c46d148fc889694451ed233da05",
+  "paths": 2343,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -39,10 +40,12 @@
     "viper/port/deps/scalachamp/source_set_collect_actual.go": null,
     "viper/port/silicon/scoped_source_builtin_ground_collect.go": null
   },
+  "receipt_sha256": "f62bd2e4eb22852f3a587ccedf7d4f9725f4ce8d9849e679259fd4cd72a8a318",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor computeGroundTypeInstances selected actual module before ground lazy callback and strict Set.collect applyOrElse, EmptySet generic View.Collect empty branch, actual InsertionOrderedSet.from independent VectorMap builder then source set iterator. Conditional R1772; actual ClassTag/Program witness and runtime held.",
-  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23",
+  "whole_source_sha256": "c0e6c204ff95a57a160f8d3d5928baf81203700514b834d12ec72a755baccbd3"
 }
