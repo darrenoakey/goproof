@@ -1,6 +1,7 @@
 {
   "base": "R1768",
   "patch_sha": "4de3fb50e87e10dfb09b61fc375923b277016b8d29e75d0bbf218ef7055614ce",
+  "paths": 2338,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_instance_members.go": null
   },
+  "receipt_sha256": "b3a4d1847dbbf3b3ad58c9961f4cddbf1db29471069c7164d919a82247d8202c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original getInstanceMembers selected full functions map/substitute repeated dt map, complete filter each collectGroundTypes then independently actual Program groundTypeInstances subset, distinct; independent axioms region and fresh pair. Conditional R1765\u201368 freeze; actual broader members/contributor/runtime held.",
-  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2",
+  "whole_source_sha256": "07e45ceed7554a0d9ca4ce39feab533adb9987df269fea58459d9225ffa835bd"
 }

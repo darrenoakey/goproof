@@ -1721,6 +1721,7 @@
   "viper/port/silver/scoped_source_domain_instance_changed.go": "791118c9a86a428a0e90ff30968575b63840177337134dadf6b156218bd45b74",
   "viper/port/silver/scoped_source_domain_instance_distinct.go": "2513dc913d42b94a19c952a66d66e26b824f7662f3f0a061eeb73e0eeef5e427",
   "viper/port/silver/scoped_source_domain_instance_driver.go": "69ced3dd949fb61791693a17527720c15d90e7ca66aaf4a130b47eb127c6ee48",
+  "viper/port/silver/scoped_source_domain_instance_members.go": "360641daa10aa100c1c682ad9eebee6917f713a462625eb94d37b8f2059b90e2",
   "viper/port/silver/scoped_source_domain_instance_substitute_rule.go": "1ae7bf31f75d52cd1cd99c9b8b80a83ead36c0df61c4f1eeb0186e79530d59b1",
   "viper/port/silver/scoped_source_domain_lists.go": "bdb91d606a08a4c537cb295f0ba2608fc5f7d785ea0cafe95c3c809824f333ea",
   "viper/port/silver/scoped_source_domain_mixed.go": "0b05914fecbf4f6d47f9a756e4e0af90d9227486068a41afbb35a0560701640b",
