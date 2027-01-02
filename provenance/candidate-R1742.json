@@ -1,6 +1,7 @@
 {
   "base": "R1741",
   "patch_sha": "256f5239b09305239b7ce8b470a8973a364fce051a0403a96cbb5852c414965b",
+  "paths": 2310,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -31,10 +32,12 @@
     "viper/port/silver/ast_utility_domain_instances.go": "0fe27a945c611d144c5962a17be7b55089fef4c12d1a110a2c9663c77480e82f",
     "viper/port/silver/scoped_source_collection_class.go": null
   },
+  "receipt_sha256": "616fb424b4aff1148b9d68e5a894e0523aa28a1beb345f9271bffa070449913a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected CollectionClass Enumeration noarg Seq/Set/Multiset in original order, independent original eager superclass map/cache and Val ids, source module/first/Val-class witness, reciprocal raw projection; selected getCC/ccName/makeCT original stable order. Native marked entries guarded, physical module/other enum/caller/runtime held.",
-  "whole_sha": "1d3267c68a263a8dd5a2cfb480236f943f5148b9b7dab8f189e2d7da66ea8e64"
+  "whole_sha": "1d3267c68a263a8dd5a2cfb480236f943f5148b9b7dab8f189e2d7da66ea8e64",
+  "whole_source_sha256": "8fe529a823466c431d612ca311568b9fc0f8a26d65398d248839f1f9a820c53e"
 }
