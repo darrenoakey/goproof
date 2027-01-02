@@ -1,0 +1,54 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) 2011-2019 ETH Zurich.
+
+// Source: Silicon src/main/scala/logger/records/SymbolicRecord.scala
+
+package silicon
+
+import (
+	"fmt"
+
+	"gobra-direct/viper/rt"
+)
+
+// SymbolicRecord is a record in the symbolic-execution log.
+type SymbolicRecord interface {
+	Is_SymbolicRecord()
+	Id() int
+	SetId(v int)
+	String() string
+	ToTypeString() string
+	ToSimpleString() string
+	GetData(config *LogConfig) *RecordData
+}
+
+// symbolicRecordBase holds the state and default behaviour of the SymbolicRecord trait.
+type symbolicRecordBase struct {
+	rt.SelfHolder
+	id int
+}
+
+// InitSymbolicRecordBase initialises the trait base with its self reference.
+func (b *symbolicRecordBase) InitSymbolicRecordBase(self SymbolicRecord) {
+	b.InitSelf(self)
+	b.id = -1
+}
+
+func (*symbolicRecordBase) Is_SymbolicRecord() {}
+
+func (b *symbolicRecordBase) Id() int     { return b.id }
+func (b *symbolicRecordBase) SetId(v int) { b.id = int(int32(v)) }
+
+// String is the toString of SymbolicRecord: s"$toTypeString $toSimpleString".
+func (b *symbolicRecordBase) String() string {
+	self := b.Self().(SymbolicRecord)
+	return fmt.Sprintf("%s %s", self.ToTypeString(), self.ToSimpleString())
+}
+
+// GetData is the default getData of SymbolicRecord.
+func (b *symbolicRecordBase) GetData(config *LogConfig) *RecordData {
+	return NewRecordData()
+}

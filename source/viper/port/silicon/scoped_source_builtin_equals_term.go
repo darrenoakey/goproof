@@ -1,0 +1,42 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+// Copyright (c) 2011-2026 ETH Zurich.
+package silicon
+import("gobra-direct/viper/silver";"gobra-direct/viper/rt")
+type sourceBuiltinEqualsMembers struct{left,right Term}
+type sourceBuiltinEqualsOwner struct{self *BuiltinEquals;members *sourceBuiltinEqualsMembers;sort Sort;op string;stringKnown bool}
+func sourceBuiltinEqualsApply(module *BuiltinEqualsObjT,left,right Term,w *sourceSelectedFactoryWitness,sorts *sourceAtomicSortModuleWitness)(*BuiltinEquals,bool){
+    if !sourceSelectedFactoryKnown(module,w){return nil,false}
+    // Original primary Tuple2 and override PF: actual App operands
+    // are neither Var nor PermLiteral, so no simplification.
+    tuple:=&sourceBuiltinEqualsMembers{left,right}
+    a,ak:=left.(*App);b,bk:=right.(*App);if !ak||!bk||!sourceAppKnown(a)||!sourceAppKnown(b){return nil,false}
+    fly,k:=w.useFlyweight();if !k||fly{return nil,false}
+    x:=&BuiltinEquals{p0:tuple.left,p1:tuple.right};x.InitSelf(x)
+    // ConditionalFlyweightBinaryOp original eager pair, independently
+    // BooleanTerm sort and Equals.op following trait linearization.
+    members:=&sourceBuiltinEqualsMembers{x.p0,x.p1};x.initCF(x,members)
+    s,k:=sourceAtomicSort("Bool",sorts);if !k{return nil,false}
+    x.sourceBuiltinEquals=&sourceBuiltinEqualsOwner{self:x,members:members,sort:s,op:"=="}
+    return x,sourceBuiltinEqualsKnown(x)
+}
+func sourceBuiltinEqualsKnown(x *BuiltinEquals)bool{
+    if x==nil||x.sourceBuiltinEquals==nil||x.Self()!=x{return false}
+    o:=x.sourceBuiltinEquals
+    if o.self!=x||o.members==nil||x.CondFlyweight.self!=x||x.CondFlyweight.equalityDefiningMembers!=o.members||o.members.left!=x.p0||o.members.right!=x.p1||o.sort!=Bool||!sourceSortKnown(o.sort)||o.op!="=="{return false}
+    a,ak:=x.p0.(*App);b,bk:=x.p1.(*App);return ak&&bk&&sourceAppKnown(a)&&sourceAppKnown(b)
+}
+func sourceBuiltinEqualsString(x *BuiltinEquals)(string,bool){
+    if !sourceBuiltinEqualsKnown(x){return "",false};o:=x.sourceBuiltinEquals
+    return x.toString.GetQualified(func()(string,bool){
+        l,k:=sourceSelectedTermString(x.p0);if !k{return "",false}
+        op:=x.Op();r,k:=sourceSelectedTermString(x.p1);if !k{return "",false}
+        o.stringKnown=true;return l+" "+op+" "+r,true
+    },func(string)bool{return o.stringKnown})
+}
+func(x *BuiltinEquals)requireSourceBuiltinEquals(){if !sourceBuiltinEqualsKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"invalid source BuiltinEquals"})}}
+func(x *BuiltinEquals)requireOrdinaryBuiltinEquals(){if x.sourceBuiltinEquals!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BuiltinEquals native entry held"})}}
+func(o *BuiltinEqualsObjT)Unapply(x *BuiltinEquals)rt.Option[rt.Tuple2[Term,Term]]{
+    sourceSelectedFactoryNativeGuard(o.sourceModule);sourceTermNativeGuard(x);return o.condFlyweightFactoryBase.Unapply(x)
+}

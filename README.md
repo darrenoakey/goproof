@@ -1,0 +1,22 @@
+# Gobra / Viper Go literal source translation — WIP snapshot
+This is a source-preservation branch, not a release or a merge candidate.
+No build, test, activation, runtime parity or completed literal-source claim is made.
+The source translation remains incomplete. Stock native Z3 is retained.
+The existing GoProof native-gobra branch is at 1d2561b5efecf1c67e6dc3484f8cabc626f3e083;
+this isolated snapshot intentionally has no CI workflow or default-branch ancestry
+to avoid launching builds for incomplete translation.
+Original upstream source revisions:
+- Gobra: https://github.com/viperproject/gobra/tree/baa53cceb32035d0edf36bad9f132a92a16d8d06
+- ViperServer: https://github.com/viperproject/viperserver/tree/2fb14816d60ad3328f146231e63c17e950bfbd4c
+- Silicon: https://github.com/viperproject/silicon/tree/f6a8ac73dcfdd3bf47bf8672d30bbeedee2f8f5f
+- Silver: https://github.com/viperproject/silver/tree/0fc31d20b3e1ed40fc0bc39680f97e594be1dc74
+
+R1716 exact peer-reviewed dormant source checkpoint: original 2285-path
+whole manifest SHA256 cf2434049cdb3484e061a50aac118a89a79b79569cf409393658ea477766d3ae;
+receipt 6afb5d1dcc3599f6e8d28a16af9c42099fc390f81244a978241f4bfbd7b0ea57.
+All 2284 source files except the private-path provenance manifest are preserved
+byte-for-byte. The redacted source manifest and original whole-file hashes
+remain in provenance. Upstream and existing third-party licenses and notices
+are retained; this snapshot does not relicense upstream/derived source.
+Unresolved source witnesses and technical holds are not a claim of completed
+translation. No execution or publication as a usable release is authorized.

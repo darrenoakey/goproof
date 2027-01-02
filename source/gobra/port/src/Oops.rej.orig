@@ -1,0 +1,64 @@
+@@ -60,8 +60,8 @@
+ 
+ 	// specsSeen is Scala `private var specsSeen: Set[(FunctionMemberOrLitProxy, Set[Int])]`.
+-	specsSeen map[string]struct{}
++	specsSeen map[closureSpecKey]struct{}
+ 
+ 	// funcsUsedAsClosures is Scala `private var funcsUsedAsClosures: Set[FunctionMemberOrLitProxy]`.
+-	funcsUsedAsClosures map[string]struct{}
++	funcsUsedAsClosures map[closureProxyKey]struct{}
+ 
+ 	genMembers  []util.MemberWriter[vpr.Member]
+@@ -79,6 +79,6 @@
+ func NewClosureSpecsEncoder() *ClosureSpecsEncoder {
+ 	return &ClosureSpecsEncoder{
+-		specsSeen:           map[string]struct{}{},
+-		funcsUsedAsClosures: map[string]struct{}{},
++		specsSeen:           map[closureSpecKey]struct{}{},
++		funcsUsedAsClosures: map[closureProxyKey]struct{}{},
+ 		genericFuncType:     in.NewFunctionT(nil, nil, theory.RValue),
+ 	}
+@@ -337,15 +337,33 @@
+ func zero() int { return 0 }
+ 
++// Scala FunctionProxy and FunctionLitProxy are distinct case classes whose
++// first constructor list has only name; the parser info in the second list
++// does not participate in equality. Do not render a proxy to compare it.
++type closureProxyKey struct {
++	literal bool
++	name string
++}
++
++type closureSpecKey struct {
++	proxy closureProxyKey
++	indices string
++}
++
+ // specKey is the key of specsSeen: (proxy, set of parameter indices).
+-func specKey(spec *in.ClosureSpec) string {
+-	return proxyKey(specFunc(spec)) + "$" + paramIndicesString(spec.Params)
+-}
+-
+-// proxyKey is the case-class identity of a proxy: a function and a function literal may share a name.
+-func proxyKey(p in.FunctionMemberOrLitProxy) string {
+-	if isFunctionLitProxy(p) {
+-		return "lit:" + p.String()
+-	}
+-	return "func:" + p.String()
++// The sorted decimal indices separated by "_" encode the integer set
++// injectively, independently of declaration or map traversal order.
++func specKey(spec *in.ClosureSpec) closureSpecKey {
++	return closureSpecKey{proxy:proxyKey(specFunc(spec)), indices:paramIndicesString(spec.Params)}
++}
++
++func proxyKey(p in.FunctionMemberOrLitProxy) closureProxyKey {
++	switch x := p.(type) {
++	case *in.FunctionProxy:
++		return closureProxyKey{name:x.Name}
++	case *in.FunctionLitProxy:
++		return closureProxyKey{literal:true, name:x.Name}
++	default:
++		panic(rt.NewMatchError(p))
++	}
+ }
+ 

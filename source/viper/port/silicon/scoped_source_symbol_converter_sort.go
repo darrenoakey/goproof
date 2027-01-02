@@ -1,0 +1,71 @@
+// This Source Code Form is subject to Mozilla Public License, v. 2.0.
+// https://mozilla.org/MPL/2.0/.
+// Copyright (c) 2011-2022 ETH Zurich.
+// Original SymbolConverter.scala DefaultSymbolConverter.toSort selected
+// stable atomic and primary collection type constructors.
+package silicon
+import "gobra-direct/viper/silver"
+type sourceSymbolConverterOwner struct{self *DefaultSymbolConverterImpl;base *DefaultSymbolConverterBase}
+type sourceSymbolSortFactory struct{
+ self *sourceSymbolSortFactory
+ converter *DefaultSymbolConverterImpl
+ modules *sourceAtomicSortModuleWitness
+ atomic func(string)(Sort,bool)
+ collection func(string,Sort,Sort)(Sort,bool)
+}
+func sourceNewDefaultSymbolConverter()(*DefaultSymbolConverterImpl,bool){
+ x:=&DefaultSymbolConverterImpl{};x.InitSelf(x)
+ x.sourceConverter=&sourceSymbolConverterOwner{x,&x.DefaultSymbolConverterBase}
+ return x,true
+}
+func(w *sourceSymbolSortFactory)known(c *DefaultSymbolConverterImpl)bool{return c!=nil&&c.Self()==c&&c.sourceConverter!=nil&&c.sourceConverter.self==c&&c.sourceConverter.base==&c.DefaultSymbolConverterBase&&w!=nil&&w.self==w&&w.converter==c&&w.atomic!=nil&&w.collection!=nil}
+func sourceSymbolStableTypeEqual(original,typ silver.Type)(bool,bool){
+ if embedded,k:=typ.(*ViperEmbedding);k{
+  if !sourceViperEmbeddingKnown(embedded){return false,false}
+  // Original stable singleton case-object equality rejects a
+  // distinct concrete embedding class without reading its fields.
+  if same,k:=silver.SourceTypeEqual(original,original);!k||!same{return false,false}
+  return false,true
+ }
+ return silver.SourceTypeEqual(original,typ)
+}
+func sourceSymbolConverterToSort(c *DefaultSymbolConverterImpl,typ silver.Type,w *sourceSymbolSortFactory)(Sort,bool){
+ if !w.known(c)||typ==nil{return nil,false}
+ // Original stable-id patterns, stable receiver on the left, in order.
+ for _,entry:=range []struct{original silver.Type;name string}{{silver.Bool,"Bool"},{silver.Int,"Int"},{silver.Perm,"Perm"},{silver.Ref,"Ref"}}{
+  same,k:=sourceSymbolStableTypeEqual(entry.original,typ);if !k{return nil,false};if same{sort,k:=w.atomic(entry.name);return sort,k&&sort!=nil}
+ }
+ // Selected actual concrete type owner known via existing retained
+ // source tag and actual primary fields. Recursion dispatches same
+ // concrete selected converter; overrides and other types held.
+ // Actual known embedding is disjoint from all intervening concrete
+ // collection/Domain/Backend pattern types; retain embedded sort.
+ if embedded,k:=typ.(*ViperEmbedding);k{if !sourceViperEmbeddingKnown(embedded){return nil,false};return embedded.sourceEmbedded.embeddedSort,true}
+ if _,k:=silver.SourceMeasureTypeFieldsOf(typ);!k{return nil,false}
+ switch t:=typ.(type){
+ case *silver.SeqType:
+  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Seq",a,nil);return sort,k&&sort!=nil
+ case *silver.SetType:
+  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Set",a,nil);return sort,k&&sort!=nil
+ case *silver.MultisetType:
+  a,k:=sourceSymbolConverterToSort(c,t.ElementType(),w);if !k{return nil,false};sort,k:=w.collection("Multiset",a,nil);return sort,k&&sort!=nil
+ case *silver.MapType:
+  key,value:=t.KeyType(),t.ValueType();a,k:=sourceSymbolConverterToSort(c,key,w);if !k{return nil,false}
+  b,k:=sourceSymbolConverterToSort(c,value,w);if !k{return nil,false};sort,k:=w.collection("Map",a,b);return sort,k&&sort!=nil
+ case *silver.DomainType:
+  name,k:=silver.ScopedSourceSiliconDomainSortName(t);if !k{return nil,false}
+  id,k:=sourceNewSimpleIdentifier(name);if !k{return nil,false};return sourceNewNamedSort("UserSort",id)
+ case *silver.BackendType:
+  name,k:=silver.ScopedSourceSiliconBackendSortName(t);if !k{return nil,false}
+  id,k:=sourceNewSimpleIdentifier(name);if !k{return nil,false};return sourceNewNamedSort("SMTSort",id)
+ }
+ return nil,false // error branches held
+}
+
+func sourceNewSymbolSortFactory(c *DefaultSymbolConverterImpl,modules *sourceAtomicSortModuleWitness)(*sourceSymbolSortFactory,bool){
+ if c==nil||modules==nil||modules.self!=modules||modules.access==nil{return nil,false}
+ w:=&sourceSymbolSortFactory{converter:c,modules:modules,
+  atomic:func(kind string)(Sort,bool){return sourceAtomicSort(kind,modules)},
+  collection:sourceNewCollectionSort,
+ };w.self=w;return w,w.known(c)
+}

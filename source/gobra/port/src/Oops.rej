@@ -1,0 +1,22 @@
+@@ -18,4 +18,6 @@
+ 
+ import (
++	"slices"
++
+ 	"gobra-direct/translator/library"
+ 	"gobra-direct/viper/rt"
+@@ -68,8 +70,13 @@
+ // trafo come first and the context last.
+ func (g MethodGenerator[T]) Apply(args []vpr.Exp, targets []*vpr.LocalVar, x T) func(pos vpr.Position, info vpr.Info, errT vpr.ErrorTrafo) func(ctx Context) *vpr.MethodCall {
++	// Scala captures immutable Vector/Seq values in the partially applied
++	// function. The native Silver constructor retains its argument slices;
++	// isolate both the capture and every resulting call from mutable aliases.
++	args = slices.Clone(args)
++	targets = slices.Clone(targets)
+ 	return func(pos vpr.Position, info vpr.Info, errT vpr.ErrorTrafo) func(ctx Context) *vpr.MethodCall {
+ 		return func(ctx Context) *vpr.MethodCall {
+ 			method := g.GetMethod(x, ctx)
+-			return vpr.MethodCallObj.Apply(method, args, targets, pos, info, errT)
++			return vpr.MethodCallObj.Apply(method, slices.Clone(args), slices.Clone(targets), pos, info, errT)
+ 		}
+ 	}

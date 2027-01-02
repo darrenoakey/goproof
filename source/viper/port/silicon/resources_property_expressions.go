@@ -1,0 +1,466 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) 2011-2019 ETH Zurich.
+
+// Source: Silicon src/main/scala/resources/PropertyExpressions.scala
+
+package silicon
+
+import (
+	"math/big"
+
+	"gobra-direct/viper/rt"
+)
+
+type Kind interface {
+	Is_Kind()
+}
+
+// A kind that is allowed to occur in an <code>Equals</code> expression.
+type EquatableKind interface {
+	Kind
+	Is_EquatableKind()
+}
+
+// A kind that is allowed to occur in an <code>IfThenElse</code> or <code>CheckThenElse</code> expression.
+// TODO: This trait is needed, since it is currently not possible to build a term that puts
+// arguments into a terms.Ite expression, since arguments are lists.
+type IteUsableKind interface {
+	Kind
+	Is_IteUsableKind()
+}
+
+type KindsT struct{ _ byte }
+
+var Kinds = &KindsT{}
+
+type Boolean interface {
+	EquatableKind
+	IteUsableKind
+	Is_Boolean()
+}
+type Argument interface {
+	EquatableKind
+	Is_Argument()
+}
+type Value interface {
+	EquatableKind
+	IteUsableKind
+	Is_Value()
+}
+type Permission interface {
+	EquatableKind
+	IteUsableKind
+	Is_Permission()
+}
+type PropertyChunk interface {
+	Kind
+	Is_PropertyChunk()
+}
+
+type PropertyExpression[K Kind] interface {
+	Is_PropertyExpression()
+}
+
+type IfThenElse[K IteUsableKind] struct {
+	condition PropertyExpression[Boolean]
+	thenDo    PropertyExpression[K]
+	otherwise PropertyExpression[K]
+}
+
+func NewIfThenElse[K IteUsableKind](condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K]) *IfThenElse[K] {
+	return &IfThenElse[K]{condition, thenDo, otherwise}
+}
+func (*IfThenElse[K]) Is_PropertyExpression()                   {}
+func (*IfThenElse[K]) Is_IfThenElse()                           {}
+func (x *IfThenElse[K]) Condition() PropertyExpression[Boolean] { return x.condition }
+func (x *IfThenElse[K]) ThenDo() PropertyExpression[K]          { return x.thenDo }
+func (x *IfThenElse[K]) Otherwise() PropertyExpression[K]       { return x.otherwise }
+func (x *IfThenElse[K]) ThenDoRaw() any                         { return x.thenDo }
+func (x *IfThenElse[K]) OtherwiseRaw() any                      { return x.otherwise }
+func (*IfThenElse[K]) ProductPrefix() string                    { return "IfThenElse" }
+func (x *IfThenElse[K]) ProductElements() []any {
+	return []any{x.condition, x.thenDo, x.otherwise}
+}
+
+type Check[K IteUsableKind] struct {
+	condition PropertyExpression[Boolean]
+	thenDo    PropertyExpression[K]
+	otherwise PropertyExpression[K]
+}
+
+func NewCheck[K IteUsableKind](condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K]) *Check[K] {
+	return &Check[K]{condition, thenDo, otherwise}
+}
+func (*Check[K]) Is_PropertyExpression()                   {}
+func (*Check[K]) Is_Check()                                {}
+func (x *Check[K]) Condition() PropertyExpression[Boolean] { return x.condition }
+func (x *Check[K]) ThenDo() PropertyExpression[K]          { return x.thenDo }
+func (x *Check[K]) Otherwise() PropertyExpression[K]       { return x.otherwise }
+func (x *Check[K]) ThenDoRaw() any                         { return x.thenDo }
+func (x *Check[K]) OtherwiseRaw() any                      { return x.otherwise }
+func (*Check[K]) ProductPrefix() string                    { return "Check" }
+func (x *Check[K]) ProductElements() []any {
+	return []any{x.condition, x.thenDo, x.otherwise}
+}
+
+// ForEach c1, ..., cn iterates over all n-tuples of <b>distinct</b> chunks with the same chunk id.
+// @param chunkVariables a non-empty sequence of chunk variables without duplicates
+// @param body an expression
+type ForEach struct {
+	chunkVariables []*ChunkVariable
+	body           PropertyExpression[Boolean]
+}
+
+func NewForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean]) *ForEach {
+	rt.Require(len(chunkVariables) != 0, func() string { return "Cannot quantify over no variable." })
+	rt.Require(distinctChunkVariables(chunkVariables) == len(chunkVariables), func() string {
+		return "Cannot quantify over non-distinct variables."
+	})
+	return &ForEach{chunkVariables, body}
+}
+func (*ForEach) Is_PropertyExpression()              {}
+func (x *ForEach) ChunkVariables() []*ChunkVariable  { return x.chunkVariables }
+func (x *ForEach) Body() PropertyExpression[Boolean] { return x.body }
+func (*ForEach) ProductPrefix() string               { return "ForEach" }
+func (x *ForEach) ProductElements() []any {
+	return []any{x.chunkVariables, x.body}
+}
+
+// distinctChunkVariables returns the number of distinct elements of xs (upstream: xs.distinct.size).
+func distinctChunkVariables(xs []*ChunkVariable) int {
+	seen := rt.EmptySet[*ChunkVariable]()
+	for _, x := range xs {
+		seen = seen.Plus(x)
+	}
+	return seen.Len()
+}
+
+type PropertyEquals[K EquatableKind] struct {
+	left  PropertyExpression[K]
+	right PropertyExpression[K]
+}
+
+func NewPropertyEquals[K EquatableKind](left PropertyExpression[K], right PropertyExpression[K]) *PropertyEquals[K] {
+	return &PropertyEquals[K]{left, right}
+}
+func (*PropertyEquals[K]) Is_PropertyExpression()         {}
+func (*PropertyEquals[K]) Is_PropertyEquals()             {}
+func (x *PropertyEquals[K]) Left() PropertyExpression[K]  { return x.left }
+func (x *PropertyEquals[K]) Right() PropertyExpression[K] { return x.right }
+func (x *PropertyEquals[K]) LeftRaw() any                 { return x.left }
+func (x *PropertyEquals[K]) RightRaw() any                { return x.right }
+func (*PropertyEquals[K]) ProductPrefix() string          { return "Equals" }
+func (x *PropertyEquals[K]) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type GreaterThan struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewGreaterThan(left PropertyExpression[Permission], right PropertyExpression[Permission]) *GreaterThan {
+	return &GreaterThan{left, right}
+}
+func (*GreaterThan) Is_PropertyExpression()                  {}
+func (x *GreaterThan) Left() PropertyExpression[Permission]  { return x.left }
+func (x *GreaterThan) Right() PropertyExpression[Permission] { return x.right }
+func (*GreaterThan) ProductPrefix() string                   { return "GreaterThan" }
+func (x *GreaterThan) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type GreaterThanEquals struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewGreaterThanEquals(left PropertyExpression[Permission], right PropertyExpression[Permission]) *GreaterThanEquals {
+	return &GreaterThanEquals{left, right}
+}
+func (*GreaterThanEquals) Is_PropertyExpression()                  {}
+func (x *GreaterThanEquals) Left() PropertyExpression[Permission]  { return x.left }
+func (x *GreaterThanEquals) Right() PropertyExpression[Permission] { return x.right }
+func (*GreaterThanEquals) ProductPrefix() string                   { return "GreaterThanEquals" }
+func (x *GreaterThanEquals) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type LessThan struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewLessThan(left PropertyExpression[Permission], right PropertyExpression[Permission]) *LessThan {
+	return &LessThan{left, right}
+}
+func (*LessThan) Is_PropertyExpression()                  {}
+func (x *LessThan) Left() PropertyExpression[Permission]  { return x.left }
+func (x *LessThan) Right() PropertyExpression[Permission] { return x.right }
+func (*LessThan) ProductPrefix() string                   { return "LessThan" }
+func (x *LessThan) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type LessThanEquals struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewLessThanEquals(left PropertyExpression[Permission], right PropertyExpression[Permission]) *LessThanEquals {
+	return &LessThanEquals{left, right}
+}
+func (*LessThanEquals) Is_PropertyExpression()                  {}
+func (x *LessThanEquals) Left() PropertyExpression[Permission]  { return x.left }
+func (x *LessThanEquals) Right() PropertyExpression[Permission] { return x.right }
+func (*LessThanEquals) ProductPrefix() string                   { return "LessThanEquals" }
+func (x *LessThanEquals) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyNot struct {
+	argument PropertyExpression[Boolean]
+}
+
+func NewPropertyNot(argument PropertyExpression[Boolean]) *PropertyNot {
+	return &PropertyNot{argument}
+}
+func (*PropertyNot) Is_PropertyExpression()                  {}
+func (x *PropertyNot) Argument() PropertyExpression[Boolean] { return x.argument }
+func (*PropertyNot) ProductPrefix() string                   { return "Not" }
+func (x *PropertyNot) ProductElements() []any {
+	return []any{x.argument}
+}
+
+type PropertyAnd struct {
+	left  PropertyExpression[Boolean]
+	right PropertyExpression[Boolean]
+}
+
+func NewPropertyAnd(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyAnd {
+	return &PropertyAnd{left, right}
+}
+func (*PropertyAnd) Is_PropertyExpression()               {}
+func (x *PropertyAnd) Left() PropertyExpression[Boolean]  { return x.left }
+func (x *PropertyAnd) Right() PropertyExpression[Boolean] { return x.right }
+func (*PropertyAnd) ProductPrefix() string                { return "And" }
+func (x *PropertyAnd) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyOr struct {
+	left  PropertyExpression[Boolean]
+	right PropertyExpression[Boolean]
+}
+
+func NewPropertyOr(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyOr {
+	return &PropertyOr{left, right}
+}
+func (*PropertyOr) Is_PropertyExpression()               {}
+func (x *PropertyOr) Left() PropertyExpression[Boolean]  { return x.left }
+func (x *PropertyOr) Right() PropertyExpression[Boolean] { return x.right }
+func (*PropertyOr) ProductPrefix() string                { return "Or" }
+func (x *PropertyOr) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyImplies struct {
+	left  PropertyExpression[Boolean]
+	right PropertyExpression[Boolean]
+}
+
+func NewPropertyImplies(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyImplies {
+	return &PropertyImplies{left, right}
+}
+func (*PropertyImplies) Is_PropertyExpression()               {}
+func (x *PropertyImplies) Left() PropertyExpression[Boolean]  { return x.left }
+func (x *PropertyImplies) Right() PropertyExpression[Boolean] { return x.right }
+func (*PropertyImplies) ProductPrefix() string                { return "Implies" }
+func (x *PropertyImplies) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyPlus struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewPropertyPlus(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyPlus {
+	return &PropertyPlus{left, right}
+}
+func (*PropertyPlus) Is_PropertyExpression()                  {}
+func (x *PropertyPlus) Left() PropertyExpression[Permission]  { return x.left }
+func (x *PropertyPlus) Right() PropertyExpression[Permission] { return x.right }
+func (*PropertyPlus) ProductPrefix() string                   { return "Plus" }
+func (x *PropertyPlus) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyMinus struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewPropertyMinus(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyMinus {
+	return &PropertyMinus{left, right}
+}
+func (*PropertyMinus) Is_PropertyExpression()                  {}
+func (x *PropertyMinus) Left() PropertyExpression[Permission]  { return x.left }
+func (x *PropertyMinus) Right() PropertyExpression[Permission] { return x.right }
+func (*PropertyMinus) ProductPrefix() string                   { return "Minus" }
+func (x *PropertyMinus) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyTimes struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewPropertyTimes(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyTimes {
+	return &PropertyTimes{left, right}
+}
+func (*PropertyTimes) Is_PropertyExpression()                  {}
+func (x *PropertyTimes) Left() PropertyExpression[Permission]  { return x.left }
+func (x *PropertyTimes) Right() PropertyExpression[Permission] { return x.right }
+func (*PropertyTimes) ProductPrefix() string                   { return "Times" }
+func (x *PropertyTimes) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+type PropertyDiv struct {
+	left  PropertyExpression[Permission]
+	right PropertyExpression[Permission]
+}
+
+func NewPropertyDiv(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyDiv {
+	return &PropertyDiv{left, right}
+}
+func (*PropertyDiv) Is_PropertyExpression()                  {}
+func (x *PropertyDiv) Left() PropertyExpression[Permission]  { return x.left }
+func (x *PropertyDiv) Right() PropertyExpression[Permission] { return x.right }
+func (*PropertyDiv) ProductPrefix() string                   { return "Div" }
+func (x *PropertyDiv) ProductElements() []any {
+	return []any{x.left, x.right}
+}
+
+// sealed abstract class BooleanLiteral extends PropertyExpression[kinds.Boolean]
+type PropertyBooleanLiteral interface {
+	PropertyExpression[Boolean]
+	Is_PropertyBooleanLiteral()
+}
+
+type True struct{ _ byte }
+
+func NewTrue() *True { return &True{} }
+
+func (*True) Is_PropertyExpression()     {}
+func (*True) Is_PropertyBooleanLiteral() {}
+func (*True) ProductPrefix() string      { return "True" }
+func (*True) ProductElements() []any     { return nil }
+
+type False struct{ _ byte }
+
+func NewFalse() *False { return &False{} }
+
+func (*False) Is_PropertyExpression()     {}
+func (*False) Is_PropertyBooleanLiteral() {}
+func (*False) ProductPrefix() string      { return "False" }
+func (*False) ProductElements() []any     { return nil }
+
+type PermissionLiteral struct {
+	numerator   *big.Int
+	denominator *big.Int
+}
+
+func NewPermissionLiteral(numerator *big.Int, denominator *big.Int) *PermissionLiteral {
+	return &PermissionLiteral{numerator, denominator}
+}
+func (*PermissionLiteral) Is_PropertyExpression()  {}
+func (x *PermissionLiteral) Numerator() *big.Int   { return x.numerator }
+func (x *PermissionLiteral) Denominator() *big.Int { return x.denominator }
+func (*PermissionLiteral) ProductPrefix() string   { return "PermissionLiteral" }
+func (x *PermissionLiteral) ProductElements() []any {
+	return []any{x.numerator, x.denominator}
+}
+
+type ChunkPlaceholder interface {
+	PropertyExpression[PropertyChunk]
+	Is_ChunkPlaceholder()
+	Name() string
+}
+
+type ChunkVariable struct {
+	name string
+}
+
+func NewChunkVariable(name string) *ChunkVariable {
+	rt.Require(name != "this", nil)
+	return &ChunkVariable{name}
+}
+func (*ChunkVariable) Is_PropertyExpression() {}
+func (*ChunkVariable) Is_ChunkPlaceholder()   {}
+func (x *ChunkVariable) Name() string         { return x.name }
+func (*ChunkVariable) ProductPrefix() string  { return "ChunkVariable" }
+func (x *ChunkVariable) ProductElements() []any {
+	return []any{x.name}
+}
+
+type This struct{ _ byte }
+
+func NewThis() *This { return &This{} }
+
+func (*This) Is_PropertyExpression() {}
+func (*This) Is_ChunkPlaceholder()   {}
+func (*This) Name() string           { return "this" }
+func (*This) ProductPrefix() string  { return "This" }
+func (*This) ProductElements() []any { return nil }
+
+type ArgumentAccess struct {
+	chunk ChunkPlaceholder
+}
+
+func NewArgumentAccess(chunk ChunkPlaceholder) *ArgumentAccess { return &ArgumentAccess{chunk} }
+func (*ArgumentAccess) Is_PropertyExpression()                 {}
+func (x *ArgumentAccess) Chunk() ChunkPlaceholder              { return x.chunk }
+func (*ArgumentAccess) ProductPrefix() string                  { return "ArgumentAccess" }
+func (x *ArgumentAccess) ProductElements() []any {
+	return []any{x.chunk}
+}
+
+type PermissionAccess struct {
+	chunk ChunkPlaceholder
+}
+
+func NewPermissionAccess(chunk ChunkPlaceholder) *PermissionAccess {
+	return &PermissionAccess{chunk}
+}
+func (*PermissionAccess) Is_PropertyExpression()    {}
+func (x *PermissionAccess) Chunk() ChunkPlaceholder { return x.chunk }
+func (*PermissionAccess) ProductPrefix() string     { return "PermissionAccess" }
+func (x *PermissionAccess) ProductElements() []any {
+	return []any{x.chunk}
+}
+
+type ValueAccess struct {
+	chunk ChunkPlaceholder
+}
+
+func NewValueAccess(chunk ChunkPlaceholder) *ValueAccess { return &ValueAccess{chunk} }
+func (*ValueAccess) Is_PropertyExpression()              {}
+func (x *ValueAccess) Chunk() ChunkPlaceholder           { return x.chunk }
+func (*ValueAccess) ProductPrefix() string               { return "ValueAccess" }
+func (x *ValueAccess) ProductElements() []any {
+	return []any{x.chunk}
+}
+
+type Null struct{ _ byte }
+
+func NewNull() *Null { return &Null{} }
+
+func (*Null) Is_PropertyExpression() {}
+func (*Null) ProductPrefix() string  { return "Null" }
+func (*Null) ProductElements() []any { return nil }
