@@ -1,6 +1,7 @@
 {
   "base": "R1779",
   "patch_sha": "60154854e822bfbcb9950e78081a031eeb01a34739196f0563b860323e8ee525",
+  "paths": 2349,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -23,10 +24,12 @@
     "viper/port/silicon/scoped_source_symbol_converter_sort.go": "a9c9c5d935e5ab16d32042f18f8d84c4ed8a22d8e6e7ab00abc3a7a1967fc9f6",
     "viper/port/silver/scoped_source_builtin_domain_values.go": null
   },
+  "receipt_sha256": "2c6244e14d584685b48c15ae290de669cb5dcb959aba633abfac222774d69b93",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Factored exact prior selected DefaultSymbolConverter.toSort body for actual virtual recursive callback without altering existing concrete selected receiver behavior; source DomainType retained full map cross-package export. Original builtin-aware caller and runtime held.",
-  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f",
+  "whole_source_sha256": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
 }
