@@ -1,6 +1,7 @@
 {
   "base": "R1783",
   "patch_sha": "fbf21947c607cb4f160f975d1d79a671df6bf40b0960f2130cc925a99a51c703",
+  "paths": 2353,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_sequence_transform.go": null
   },
+  "receipt_sha256": "106ff04993534162deab8ce0224189e8ba7694b79397da1eb8e85d966bdc09e1",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DefaultSequencesContributor transformSourceDomainInstance actual full type map.head next and stable Int equality, non-Int independent function filterNot exact name and named axiom prefix guard, fresh source Domain.copy with original defaults and metadata. Physical String backing and runtime held.",
-  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f",
+  "whole_source_sha256": "2934683f7537b8010318108a12d317a84f1dc9116953b1eb78d17ea2f7e9fdac"
 }
