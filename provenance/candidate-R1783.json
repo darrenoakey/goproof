@@ -1,6 +1,7 @@
 {
   "base": "R1782",
   "patch_sha": "bf28c190aa731c435893f92beaff21b3f7dc78d38b9194323db2fbcb49b78b31",
+  "paths": 2352,
   "pins": [
     {
       "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
@@ -17,10 +18,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_program_cache.go": null
   },
+  "receipt_sha256": "483586ddb49ac90f2bdaadd83ddc4df51fa5f409e27df6f411bb82ee3db4c6e9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor companion first module eager actual ConcurrentHashMap source owner and retained exact subsequent authority; original lastModified URL protocol/file class/URI/file, then cache receiver/key conversion/actual compute callback retained unchanged pair or parse and fresh pair. Actual concurrent map implementation/managed String and runtime held; conditional R1782.",
-  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f",
+  "whole_source_sha256": "5273b0f120416f42ce2a71484889d138601749499174b94bf5335abe19fc4f4c"
 }
