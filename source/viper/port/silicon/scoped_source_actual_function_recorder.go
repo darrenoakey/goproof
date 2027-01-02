@@ -16,7 +16,7 @@ type sourceActualRecorderWitness struct{
  seqModule,seqVarargs func()bool
 }
 func(w *sourceActualRecorderWitness)known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.leftModule!=nil&&w.leftClass!=nil&&w.class!=nil&&w.defaultDemand!=nil&&w.mapModule!=nil&&w.mapVarargs!=nil&&w.mapIterator!=nil&&w.setLiteral!=nil&&w.setKnown!=nil&&w.same!=nil&&w.seqModule!=nil&&w.seqVarargs!=nil}
-type sourceActualRecorderLeft struct{data *FunctionData}
+type sourceActualRecorderLeft struct{data *FunctionData;prefix *sourceFunctionDataPrefix}
 type sourceActualRecorderOwner struct{
  self *ActualFunctionRecorder;w *sourceActualRecorderWitness;data *sourceActualRecorderLeft
  locToSnaps,fappToSnaps scala21318treeseqmap.SourceValueTreeSeqMap
@@ -27,7 +27,7 @@ type sourceActualRecorderOwner struct{
 func sourceActualRecorderKnown(x *ActualFunctionRecorder)bool{
  if x==nil||x.sourceActualRecorder==nil{return false}
  o:=x.sourceActualRecorder
- if o.self!=x||!o.w.known()||o.data==nil||!sourceFunctionDataInitialKnown(o.data.data)||!o.locToSnaps.Known()||!o.fappToSnaps.Known()||o.depth!=0||!o.context.Known()||!o.context.IsEmpty(){return false}
+ if o.self!=x||!o.w.known()||o.data==nil||o.data.data==nil||o.data.prefix==nil||o.data.data.sourceFunctionPrefix!=o.data.prefix||o.data.prefix.self!=o.data.data||!o.locToSnaps.Known()||!o.fappToSnaps.Known()||o.depth!=0||!o.context.Known()||!o.context.IsEmpty(){return false}
  for _,s:=range o.sets{if s==nil||!o.w.setKnown(s){return false};same,k:=o.w.same(o.sets[0],s);if !k||!same{return false}}
  return true
 }
@@ -35,7 +35,7 @@ func(x *ActualFunctionRecorder)requireOrdinaryActualRecorder(){if x.sourceActual
 func sourceActualRecorderFunction(data *FunctionData,w *sourceActualRecorderWitness)(*ActualFunctionRecorder,bool){
  if !w.known()||!sourceFunctionDataInitialKnown(data)||!w.module()||!w.leftModule()||!w.leftClass(){return nil,false}
  // Original generated companion before independent Left argument.
- left:=&sourceActualRecorderLeft{data:data};o:=&sourceActualRecorderOwner{w:w,data:left}
+ left:=&sourceActualRecorderLeft{data:data,prefix:data.sourceFunctionPrefix};o:=&sourceActualRecorderOwner{w:w,data:left}
  // First two defaults are independent Map() literal factories (fresh
  // source TreeSeqMap owners, not canonical Map.empty).
  if !w.defaultDemand(2){return nil,false};var k bool
