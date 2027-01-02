@@ -73,6 +73,7 @@ func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSe
         return sourceSMTRenderSelectedApp(x,name,args,out,smt,w)
     case *Quantification:return sourceSMTRenderSelectedQuantification(x,a,w)
     case *Distinct:return sourceSMTRenderSelectedDistinct(x,a,w)
+    case *Implies:return sourceSMTRenderSelectedBinary(x,"=>",a,w)
     case *BuiltinEquals:return sourceSMTRenderSelectedBinary(x,"=",a,w)
     case *CustomEquals:
         sort:=a.P0().Sort()

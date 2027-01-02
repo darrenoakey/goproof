@@ -88,6 +88,14 @@ func sourceForallApply(f *ForallT,vars sourcewriterlist.List[*Var],body Term,tri
     triggers:=sourcewriterlist.Cons(trigger,sourcewriterlist.Nil[*Trigger]())
     return sourceQuantificationApply(module,q,vars,body,triggers,name,w)
 }
+// Actual original Seq[Trigger] overload, no new singleton cons.
+func sourceForallApplyTriggers(f *ForallT,vars sourcewriterlist.List[*Var],body Term,triggers sourcewriterlist.List[*Trigger],w *sourceQuantificationEffects)(*Quantification,bool){
+ if !w.known()||!sourceForallModuleKnown(f)||f.sourceForall.witness!=w.forall||!triggers.Known(){return nil,false}
+ name,k:=sourceForallDefaultName(f);if !k{return nil,false}
+ module,k:=sourceQuantificationModule(w.module);if !k{return nil,false}
+ q,k:=sourceForallModule(w.forall);if !k{return nil,false}
+ return sourceQuantificationApply(module,q,vars,body,triggers,name,w)
+}
 func(x *Quantification)requireSourceQuantification(){if !sourceQuantificationKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"invalid source Quantification"})}}
 func(x *Quantification)requireOrdinarySourceQuantification(){if x.sourceQuantification!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Quantification native entry held"})}}
 func sourceQuantificationNativeInputs(q Quantifier,vars []*Var,body Term,triggers []*Trigger){

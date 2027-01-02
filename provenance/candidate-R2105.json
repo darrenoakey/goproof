@@ -1,0 +1,39 @@
+{
+  "base": "d5a1e5de13be9c95e14621c88290fda2471d9918",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "4c7884d8f1e3cbad6878a3067c1eb92d1b804fabfd595e8076161108af5cece2",
+      "source_basename": "Functions.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_value_empty_vector_concat.go": "c852c0bc92558e6a4fb114df751620dd2ae4b3eb53771ca91f2a236b1687f351",
+    "source/viper/port/silicon/scoped_source_function_predicate_triggers.go": "a2e19c7e5c39a724afcb48cf193d7bba871cc543f7d73240edfeeb45b4559aca",
+    "source/viper/port/silicon/supporters_functions_function_data.go": "799fca7776627e1b60b321b2d9f5ad6553e4a0ceec870a3723aae573808955db"
+  },
+  "preimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "d84ff3c1e6767618383d9083da2cdf362c9d4e619fe4aa1719e7b442dde4cb1c"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected empty predicateTriggers: actual recursive calls and empty List.flatMap, Vector.empty, complete actual function formal localVar map, Vector0.filter and map preserve canonical receiver, package.toMap actual Map.empty then fresh TreeSeqMap concat Vector0 actual emptyIterator. Same retained Lazy any/native guarded. Positive recursive predicate triggers held."
+}

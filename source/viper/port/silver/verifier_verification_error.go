@@ -463,6 +463,7 @@ type PartialVerificationErrorBase struct {
 	rt.SelfHolder
  sourcePredicatePartial *sourcePredicatePartialOwner
  sourceAssertPartial *sourceAssertPartialOwner
+ sourceFunctionPartial *sourceFunctionPartialOwner
 	toString rt.Lazy[string]
 }
 

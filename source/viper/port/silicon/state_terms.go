@@ -2941,6 +2941,7 @@ func (o *AndObjT) CreateIfNonExistent(args []Term) *And {
 
 // Implies: class Implies(val p0: Term, val p1: Term) extends BooleanTerm with ConditionalFlyweightBinaryOp[Implies]
 type Implies struct {
+ sourceImplies *sourceImpliesOwner
 	CondFlyweight
 	TermBase
 	p0 Term
@@ -2958,12 +2959,13 @@ func NewImplies(p0 Term, p1 Term) *Implies {
 func (*Implies) Is_Term()        {}
 func (*Implies) Is_BooleanTerm() {}
 func (*Implies) Is_BinaryOp()    {}
-func (*Implies) Sort() Sort      { return Bool }
-func (x *Implies) P0() Term      { return x.p0 }
-func (x *Implies) P1() Term      { return x.p1 }
-func (x *Implies) Op() string    { return "==>" }
+func (x *Implies) Sort() Sort {if x.sourceImplies!=nil{x.requireSourceImplies();return x.sourceImplies.sort};return Bool}
+func (x *Implies) P0() Term      { if x.sourceImplies!=nil{x.requireSourceImplies()};return x.p0 }
+func (x *Implies) P1() Term      { if x.sourceImplies!=nil{x.requireSourceImplies()};return x.p1 }
+func (x *Implies) Op() string    { if x.sourceImplies!=nil{x.requireSourceImplies();return x.sourceImplies.op};return "==>" }
 
 func (x *Implies) String() string {
+ if x.sourceImplies!=nil{s,k:=sourceImpliesString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Implies String held"})};return s}
 	return x.toString.Get(func() string {
 		return binaryOpString(x.p0, "==>", x.p1)
 	})

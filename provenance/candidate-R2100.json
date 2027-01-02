@@ -1,0 +1,17 @@
+{
+  "base": "19a86e4408f75cda1511b9e91b861baf4ead95a7",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "d84ff3c1e6767618383d9083da2cdf362c9d4e619fe4aa1719e7b442dde4cb1c"
+  },
+  "preimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "6618a7b5cae1279912dae733ac8f1557b4538cf209821f89169d84c2769da268"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Exact R2099 optBody retained same original Lazy cell representation accommodates source Option owner and ordinary compatibility rt.Option only in disjoint guarded native path. No second cache, no source conversion."
+}

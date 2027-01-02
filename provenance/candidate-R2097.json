@@ -1,0 +1,30 @@
+{
+  "base": "d3d1fffc9c2f243d5057fe05a36d3fe6020acb1c",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "da317c4cecbdc6e19a964928fc5daa6286a10136fc4db2faac6de6623500f4bb",
+      "source_basename": "IndexedSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_fold.go": "6c07e56f36d81f570dc8137938fae27ebb1b5b875a963b75017e041d13e62e17",
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "f83e4212e0e59e45a38d72682df3c2f32db2bf5e56b49583153c51ead4942727"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "7989bff370534527d00f5518d8fb1269b7597d4099faba6a0e957af5b3ee52a0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected singleton actual Phase1Data indexed foldLeft initial Success and fresh tuple, Fatal before pattern, mandatory actual extraction, by-name original && locally wrapper and selected body local block. AdvancePhase remains held; correction independently demand actual imported Evaluator module before every debugOn getter."
+}

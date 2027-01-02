@@ -12,7 +12,11 @@ type sourceRecorderHandlerMergePending struct{
  symbolsStarted,symbolsComplete bool
 }
 func sourceRecorderHandlerMergePrefix(data *FunctionData,recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder])(*sourceRecorderHandlerMergePending,bool){
- if !sourceFunctionDataInitialKnown(data)||!recorders.Known()||recorders.Len()!=1{return nil,false}
+ if !sourceFunctionDataInitialKnown(data){return nil,false}
+ return sourceRecorderHandlerMergeSingleton(data,recorders)
+}
+func sourceRecorderHandlerMergeSingleton(data *FunctionData,recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder])(*sourceRecorderHandlerMergePending,bool){
+ if !(sourceFunctionDataInitialKnown(data)||sourceFunctionDataPhaseOneKnown(data))||!recorders.Known()||recorders.Len()!=1{return nil,false}
  o:=data.FunctionRecorderHandlerBase.sourceRecorderHandler
  // Original recorders.tail evaluated before independent recorders.head.
  tail,k:=sourcewritervec.Tail(recorders);if !k{return nil,false}

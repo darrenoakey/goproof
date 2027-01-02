@@ -43,7 +43,7 @@ func scopedSourceSiliconStringInfoModule(w *ScopedSourceSiliconStringInfoWitness
 func ScopedSourceSiliconNewStringDependencyInfo(description string,w *ScopedSourceSiliconStringInfoWitness)(*StringDependencyAnalysisSourceInfo,bool){
     // Actual source apply receiver, default getter, then direct constructor.
     m,k:=scopedSourceSiliconStringInfoModule(w);if !k{return nil,false}
-    switch description{case "unverified function body","Auxiliary Axiom","Limited Axiom","Trigger Axiom":default:return nil,false}
+    switch description{case "unverified function body","Auxiliary Axiom","Limited Axiom","Trigger Axiom","preconditions":default:return nil,false}
     if w.NoPosition==nil{return nil,false};p,k:=w.NoPosition();if !k||p!=NoPosition{return nil,false}
     if w.CaseClass==nil||!w.CaseClass(){return nil,false}
     x:=&StringDependencyAnalysisSourceInfo{description:description,position:p}

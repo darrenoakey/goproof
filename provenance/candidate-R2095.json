@@ -1,0 +1,24 @@
+{
+  "base": "55cf04c72fc8cae808df0a24a8eb5db06388c7a8",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_function_partial_error.go": "d4c582d82594f0441e2cd33153713237b392f524e13adbb39b5c82e855e1a19f",
+    "source/viper/port/silver/scoped_source_predicate_partial_error.go": "f6fa27cb992b94a43ed2d3470fa18f142d4ac4f477d59c61b9cd2e6699441a11",
+    "source/viper/port/silver/verifier_verification_error.go": "f34176acc3ef25568916a469431fcb5b9a776fe7f7547ec50e8f9540c1077433"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_predicate_partial_error.go": "5ee684f3c859de5ab8949e54641478606486548338f8411d6cc6a7eeffbacc9a",
+    "source/viper/port/silver/verifier_verification_error.go": "7ad8488ff2571b3243bdda437b1c5d5420e3988795fb1a87421ee185b1cebd36"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected unapplied FunctionNotWellformed partial closure, actual errors and PartialVerificationError module then anonymous class, same captured original function; source partial raw guards and deferred apply provider held."
+}

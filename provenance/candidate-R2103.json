@@ -1,0 +1,42 @@
+{
+  "base": "f9256ed6c1ebe67ad63b4ab44f26060fb3fbd150",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_and_varargs.go": "d734a52fe74bda9ff39b4f78cac7b63f2248ec03569df01f3872b51239c47116",
+    "source/viper/port/silicon/scoped_source_builtin_ordered_to_seq.go": "7cf04333ed7757f3b8e84e2e8b9aa862cb45d797baa568b671f72023d1b75065"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_and_varargs.go": "840d70a087969d269df6120acc1133f1515c804170867f00dd97f1745c002c61"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original And single actual reference varargs ArraySeq uses same createAnd strict stages as pair; actual ordered Set concat(List) and Iterable.toSeq via immutable Seq.from/List.from and knownSize zero or actual iterator positive. No physical backing claim."
+}

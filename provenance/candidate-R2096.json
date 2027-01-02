@@ -1,0 +1,27 @@
+{
+  "base": "43452a2992fbef1a38f0d4db541c1caf41e19236",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "7989bff370534527d00f5518d8fb1269b7597d4099faba6a0e957af5b3ee52a0"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected function locally block, empty phase1 labelled branches/PCS strict List maps, actual And/BigAnd/Option, branch setter/empty assume, original saturation uses retained actual Config, independent debug guards, actual evaluator and FunctionNotWellformed partial, selected formal result equality assumption, empty postcondition consume, recorder append and Success. Fold/advance held, actual providers unbound."
+}

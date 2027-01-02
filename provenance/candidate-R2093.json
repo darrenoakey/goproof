@@ -1,0 +1,19 @@
+{
+  "base": "57abad0655f964bcac7ab99bc870801e4e9cbe5d",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "f0631826b92d92e6ea5cd4f125692bd1253fa7676c3de7e84909708b3554cd3e"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected function verify phase2 prefix: comment logger/deferred prover, exact retained functionData phase1 lookup, actual posts/Some body, deferred postcondition closure, independent Vector.empty then original pre/post/body analysis. Selected simple body/empty posts, no fold/phase advance/publication yet."
+}

@@ -1,0 +1,31 @@
+{
+  "approved_commits": [
+    "247ed3070ab064acc639c98b63131a0f53b5dc7e",
+    "57abad0655f964bcac7ab99bc870801e4e9cbe5d",
+    "bb32b28e763899755c024395539b2be970a22bee",
+    "55cf04c72fc8cae808df0a24a8eb5db06388c7a8",
+    "43452a2992fbef1a38f0d4db541c1caf41e19236",
+    "d3d1fffc9c2f243d5057fe05a36d3fe6020acb1c",
+    "d08af5e7248921ddc934658092cdbb729e0a1750",
+    "d3c6248d5c8fca008625be9ad6af04b92e7ec54c",
+    "19a86e4408f75cda1511b9e91b861baf4ead95a7",
+    "a2aafb13d6a38b1cb250165bbb68735086808f63",
+    "854e4bf045d9c69ac6c4d2de53be3a172db9e9f8",
+    "f9256ed6c1ebe67ad63b4ab44f26060fb3fbd150",
+    "5e792a31abb2ef3baad55edf2d515607f58f4f38",
+    "d5a1e5de13be9c95e14621c88290fda2471d9918",
+    "2b69a89f242700bcd98248e0148dad0f20eb9e4a",
+    "e7586890b643addabec2d05500b82f9bbd7819b7"
+  ],
+  "git_source_cohort_patch_sha256": "2a161e1440bbfffc14707640ffeabd3bca08e49792bb0bc3bd6e090bc1f37ece",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved.",
+  "pending_exact_commit": "e7586890b643addabec2d05500b82f9bbd7819b7",
+  "prior_reviewed_commit": "7317abc580ed657b382c44d73986ff8ac73e0caa",
+  "prior_reviewed_source_tree": "d03806cba08787c9bcde407ca5c4ef214d2105d4",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2091\u2013R2106 actual selected function body analysis, branch replay, Main locally/empty postcondition/phase2, actual optBody translator, nested empty axioms, Implies, And/IOS conversion, recursive-call traversal and empty predicate triggers, default encoding actual Forall Seq overload",
+  "source_only": true,
+  "source_tree_expected": "b85ad97a09d39ab49b498b0439e599220398fcc0",
+  "tracked_source_files": 2642,
+  "tracked_source_manifest_sha256": "440736662881eba0a53ccbef787948c2fd02f405925c8f57933b617d056d8478"
+}

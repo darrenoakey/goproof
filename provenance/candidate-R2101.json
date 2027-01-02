@@ -1,0 +1,27 @@
+{
+  "base": "a2aafb13d6a38b1cb250165bbb68735086808f63",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "a8be454a6394bf78dee7295ff82e46f7477ccdf5155dda8348777bba99a9ddac",
+      "source_basename": "StrictOptimizedSetOps.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_nested_axioms.go": "49ac367ac0cc55d5da4a6fbd60b9af97d57e928b977b5ef2db248e4e67d0907f"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected phase2 generateNestedDefinitionalAxioms: actual empty retained source symbol set map, independent ordered flatMap/map factories and successive concat, independent Config disabled dependency analysis, final actual strict filter builder/iterator. No free-variable warning callback applied; broader positive collection held."
+}

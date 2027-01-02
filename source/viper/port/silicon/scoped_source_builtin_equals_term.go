@@ -54,7 +54,17 @@ func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
   if unit,k:=right.(*UnitObjT);k{return sourceSnapshotUnitKnown(unit)}
   if combine,k:=right.(*Combine);k{return sourceSnapshotCombineKnown(combine)}
  }
- if a,k:=left.(*App);k{b,k:=right.(*App);return k&&sourceAppKnown(a)&&sourceAppKnown(b)}
+ if a,k:=left.(*App);k{
+  if !sourceAppKnown(a){return false}
+  if b,k:=right.(*App);k{return sourceAppKnown(b)}
+  // Selected direct function axiom result from retained App and
+  // same atomic source formal/literal. No extra original sort calls.
+  if b,k:=right.(*Var);k{return sourceVarKnown(b)&&sourceAtomicSortKnown(a.sourceApp.sort)&&a.sourceApp.sort==b.sourceVar.members.sort}
+  if a.sourceApp.sort==Bool&&sourceAtomicSortKnown(Bool){
+   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b)}
+  }
+  return false
+ }
  if a,k:=left.(*Var);k{
   if b,k:=right.(*Var);k{return sourceVarKnown(a)&&sourceVarKnown(b)}
   // Original direct BuiltinEquals factory for formal Boolean result

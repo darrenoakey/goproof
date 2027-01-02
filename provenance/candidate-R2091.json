@@ -1,0 +1,28 @@
+{
+  "base": "1b24f4cc475b6235f872aa856355f2f2e477503f",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "aa9a534588cdb788fb97cbfb394607a339e0af0c41f9cf2c98513a3682998782",
+      "source_basename": "DependencyAnalysisInfo.scala"
+    },
+    {
+      "sha256": "dc4f14b4354f4fd9fc47ddf1b00173f06c290ef47f7183a5935a5bda3fd5eade",
+      "source_basename": "DependencyAnalysisSourceInfo.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_analysis.go": "3169ed3d9144feb7226cdf6da1b9bc4038a329035b054ea43e0502a3b650bf2a",
+    "source/viper/port/silver/scoped_source_silicon_dependency_join.go": "af251e6f820251e5bdecb53119b1277ede47b615e2693503d7e5d0c4cbb67946",
+    "source/viper/port/silver/scoped_source_silicon_string_dependency_info.go": "5ca9ab64d02f11db0d97f9f61a66e8657129c4f2b952cbf5217ee406a800a09a"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_silicon_dependency_join.go": "8c817977017d3022199df2e95a2be971de07132ff0411092f469d872487b0a2b",
+    "source/viper/port/silver/scoped_source_silicon_string_dependency_info.go": "3a66821135a39ff949012aa9d3f6d97e05bacb11cb85f7ca77f7d98766ccdf71"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original function verification metadata: precondition named source info and Internal, independent Source/Down EvalStack join, analysisHooks before independent default infos and body info/actual body, independent fresh actual Source/Down SimpleDependencyAnalysisJoin. Same Noop identities; no physical effects."
+}
