@@ -1,0 +1,62 @@
+{
+  "base": "R1838",
+  "patch_sha": "99c0b8e548781913fadd1ef74a32b26967cae4d83c10136de1128944c018c3f8",
+  "pins": [
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    },
+    {
+      "sha256": "6b368c485b9be543453d780d3a3f8b16ddcb89e14f43ba4df03cdf47188e0a63",
+      "source_basename": "ArrayOps.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    },
+    {
+      "sha256": "6bc2f371f1599ae02a56c5c54891d9ac9032fef61c33e045eb24305e5be9dbaa",
+      "source_basename": "ArrayBuffer.scala"
+    },
+    {
+      "sha256": "542d840bd8d9773059ea70199890c9d555ff468de76b65116d4fd17fb71ec322",
+      "source_basename": "Builder.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcearrayseq/source_strict_builder.go": "c55cc5b3e3d41242e2eeb232fd4e2538317cec28d222b0f12e7f41dae57570c4"
+  },
+  "preimages": {
+    "viper/port/deps/sourcearrayseq/source_strict_builder.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Scala2.13.18 selected reference ArraySeq strict flatMap/list, filterNot, distinct, actual mapResult ArrayBuffer16 addOne then toArray fresh logical result even empty, and original positive two-element Predef.wrapRefArray. Actual factory/ClassTag/array witness mandatory, no physical allocation/identity/synchronization, >16 growth/wider runtime held.",
+  "whole_sha": "ac2d292adc842996138ba345d96c7dd2bdcc792dcded636aec7e28cd95bbcecf"
+}
