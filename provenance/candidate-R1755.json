@@ -1,6 +1,7 @@
 {
   "base": "R1754",
   "patch_sha": "b93b38e46f937e398c4a0febf3f5dd982f9203229171ff4d97056d6b9e640107",
+  "paths": 2325,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -25,10 +26,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_depth_recursive.go": null
   },
+  "receipt_sha256": "34c79650ed76d7946b85224ecff8f23f71e02e38add6f4df18785e6036a04b6e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected getFTVDepths full dispatcher: actual DomainType complete Map.flatMap concrete receiver, independent recursive map increment; Collection element; MapType independent actual branch; TypeVar singleton map with pair and BuiltIn empty. Conditional R1754 freeze; broader types/physical/runtime held.",
-  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f"
+  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f",
+  "whole_source_sha256": "a39c60c0b05cc61f3ad24bcdfdd4c1906ca8af131ed52e29a9d0c3c5cc9ea617"
 }
