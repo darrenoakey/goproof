@@ -8,6 +8,7 @@ type sourceExecutorLocalStatementWitness struct{
  executor *sourceExecutorModuleWitness
  store *sourceExecutorLocalStoreWitness
  assignment *sourceExecutorLocalAssignWitness
+ exhale *sourceExecutorExhaleWitness
  duplicate *sourcePathDuplicateWitness
  hooks *sourceNoAnalysisHooksWitness
  noop *sourceNoopAnalysisWitness
@@ -28,13 +29,13 @@ func sourceExecutorLocalLog(v *WorkerVerifierImpl,w *sourceExecutorLocalStatemen
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false};return l,l==v.sourceBase.symbEx.Get()
 }
 func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt silver.Stmt,v *WorkerVerifierImpl,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorLocalStatementWitness)(VerificationResult,bool){
- if !w.known(x)||!sourceMethodExecutionStateKnown(state)||!sourceExecutorStatementKnown(stmt,w.assignment)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||q==nil{return nil,false}
+ if !w.known(x)||!sourceMethodExecutionStateKnown(state)||!sourceExecutorStatementKnown(stmt,w)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||q==nil{return nil,false}
  // Original v.symbExLog receiver before new ExecuteRecord class
  // and original stmt,state,v.decider.pcs then openScope.
  log,k:=sourceExecutorLocalLog(v,w);if !k||!w.recordClass(){return nil,false}
  d,k:=v.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
  pcs,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return nil,false}
- rec,k:=sourceMethodNewExecuteRecord(stmt,state,pcs,w.assignment);if !k{return nil,false}
+ rec,k:=sourceMethodNewExecuteRecord(stmt,state,pcs,w);if !k{return nil,false}
  id,k:=w.open(log,rec);if !k{return nil,false}
  // Original independent decider.analysisHooks receiver then another
  // decider.defaultAnalysisInfos getter, stmt.info and actual stmt.
@@ -81,6 +82,9 @@ func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt silver.Stmt,v *
  case *silver.LocalVarAssign:
   if w.assignment==nil||w.assignment.executor!=w.executor||w.assignment.states!=w.store.states{return nil,false}
   return sourceExecutorLocalAssign(x,s,stmt,v,analysis,nextQ,w.assignment)
+ case *silver.Exhale:
+  if w.exhale==nil||w.exhale.executor!=w.executor||w.exhale.consumer.state!=w.store.states{return nil,false}
+  return sourceExecutorExhale(x,s,stmt,v,analysis,nextQ,w.exhale)
  }
  return nil,false
 }
