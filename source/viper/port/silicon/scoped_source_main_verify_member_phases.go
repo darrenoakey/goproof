@@ -11,6 +11,7 @@ type sourceMainVerifiedMemberPhases struct{
  preamble *sourceMainCompletePreamble
  functionResults,predicateResults sourcewriterlist.List[VerificationResult]
  pooledStarted,pooledComplete bool
+ finishStarted,finishComplete bool
 }
 func sourceMainVerifyMemberPhases(m *DefaultMainVerifierImpl,original *silver.Program,input sourceoption.Option[string],w *sourceMainMemberVerificationEffects)(*sourceMainVerifiedMemberPhases,bool){
  if m==nil||!sourceMainVerifierKnown(&m.DefaultMainVerifierBase)||w==nil||w.self!=w||w.main!=m||m.sourceMain.preamble==nil||m.sourceMain.verificationStarted{return nil,false}
