@@ -1,0 +1,38 @@
+{
+  "base": "R1843",
+  "patch_sha": "efe9975ff6f27092f8efa696661bb18bc17bfbd30328b40b01749918b4c55a7d",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "566c1020703f29f10382fa68b726b49d61d49d5359fb102ecaa85a76977f4a35",
+    "viper/port/silicon/scoped_source_main_user_domain_preamble_binding.go": "7cd76cf0a2b610cc0126c7c33c4e41d7480067de22ad692633a8680ea5c71989",
+    "viper/port/silicon/scoped_source_user_domain_emit.go": "ff455b90117e9bfb702033a4b8d22974e8174186c3f5b7d408863a21636c0043"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_preamble_analysis.go": "89a1cfeb1485ff2257656bb5f96032cae459c2a8c2b2ebe982de8ece2cdaf352",
+    "viper/port/silicon/scoped_source_main_user_domain_preamble_binding.go": null,
+    "viper/port/silicon/scoped_source_user_domain_emit.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original DefaultDomainsContributor actual selected sorts/symbols declarations, retained ordered axiom tuple mapped to term before ProverLike.assumeAxioms debug false and independent decider/pooled assume; actual same-owner main analyzer dispatch and retained sort iterable. Original uniqueness callback remains mandatory external selected witness, positive debug/other physical/runtime held. Conditional R1841 exact freeze.",
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+}

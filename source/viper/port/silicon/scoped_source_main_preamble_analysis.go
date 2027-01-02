@@ -4,7 +4,7 @@ package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/scala21318treeseqmap")
 type sourceMainPreambleAnalysisEffects struct{
  self *sourceMainPreambleAnalysisEffects;verifier DefaultMainVerifier
- orders *sourceMainPreambleOrders;wrappers *sourceSortWrapperEmitEffects;concreteBinding *sourceMainPreambleConcreteBinding;functionsBinding *sourceMainFunctionsPreambleBinding;builtinBinding *sourceMainBuiltinPreambleBinding
+ orders *sourceMainPreambleOrders;wrappers *sourceSortWrapperEmitEffects;concreteBinding *sourceMainPreambleConcreteBinding;functionsBinding *sourceMainFunctionsPreambleBinding;builtinBinding *sourceMainBuiltinPreambleBinding;userBinding *sourceMainUserDomainPreambleBinding
  analyze func(any,*silver.Program)bool
  predicateSupporter func(DefaultMainVerifier)(PredicateVerificationUnit,bool)
  predicateData func(PredicateVerificationUnit)(scala21318treeseqmap.SourceValueTreeSeqMap,bool)
