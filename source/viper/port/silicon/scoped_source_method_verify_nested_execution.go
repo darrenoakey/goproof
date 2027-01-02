@@ -8,6 +8,7 @@ type sourceMethodNestedExecutionWitness struct{
  pre *sourceMethodPreExecutionWitness
  locally *sourceWorkerExecutionLocallyWitness
  producer *sourceWorkerProducesWitness
+ positiveProducer *sourceWorkerProduceBooleanWitness
  consumer *sourceWorkerConsumesWitness
  executor *sourceExecutorEmptyGraphWitness
  states *sourceMethodNestedStateWitness
@@ -26,7 +27,7 @@ type sourceMethodNestedExecutionWitness struct{
  singletonResult func(VerificationResult)bool
 }
 func(w *sourceMethodNestedExecutionWitness)known(v *WorkerVerifierImpl)bool{
- return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&w.producerModule!=nil&&w.consumerModule!=nil&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.configDebug!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&w.debug!=nil&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
+ return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&((w.producerModule!=nil&&w.positiveProducer==nil)||(w.producerModule==nil&&w.positiveProducer!=nil&&w.positiveProducer.module!=nil&&w.states.actualProducer==w.positiveProducer.module&&w.pre.state.actualProducer==w.positiveProducer.module))&&w.consumerModule!=nil&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.configDebug!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&((w.positiveProducer==nil&&w.debug!=nil)||(w.positiveProducer!=nil&&w.debug==nil))&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
 }
 func sourceMethodNestedLog(v *WorkerVerifierImpl,w *sourceMethodNestedExecutionWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false}
@@ -50,11 +51,11 @@ func sourceMethodNestedExecution(o *sourceMethodPreExecutionOwner,w *sourceMetho
  pres,posts:=prefix.pres,prefix.posts;if !sourceWorkerContractKnown(pres)||!sourceWorkerContractKnown(posts){return no,false}
  if !w.locallyModule(){return no,false}
  result,k:=sourceWorkerExecutionLocally(s,v,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){
-  if !w.producerModule(){return nil,false}
+  producer,k:=sourceMethodProducerDemand(w);if !k{return nil,false}
   sf,k:=sourceMethodNestedFresh(w);if !k{return nil,false}
   errorFactory,k:=w.contractError();if !k{return nil,false}
   prepared,k:=sourceWorkerProducerPrepare(s1,sf,pres,errorFactory,v1,o.pre,w.producer);if !k{return nil,false}
-  return sourceWorkerProducerTlcsEmpty(prepared,func(s2 *State,v2 *WorkerVerifierImpl)(VerificationResult,bool){
+  return sourceMethodProducerTlcs(producer,prepared,func(s2 *State,v2 *WorkerVerifierImpl)(VerificationResult,bool){
    // Actual v2.decider.prover before independent current config and
    // retained saturation timeout module/afterContract option.
    d,k:=v2.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
@@ -69,14 +70,15 @@ func sourceMethodNestedExecution(o *sourceMethodPreExecutionOwner,w *sourceMetho
     pcs,k:=original.Pcs().(*LayeredPathConditionStack);if !k{return nil,false}
     record,k:=sourceMethodNewWellformednessRecord(posts,s,pcs);if !k{return nil,false}
     log,k:=sourceMethodNestedLog(v,w);if !k{return nil,false}
-    id,k:=w.openScope(log,record);if !k||!w.producerModule(){return nil,false}
+    id,k:=w.openScope(log,record);if !k{return nil,false}
+    producer,k:=sourceMethodProducerDemand(w);if !k{return nil,false}
     sf,k:=sourceMethodNestedFresh(w);if !k{return nil,false}
     errorFactory,k:=w.contractError();if !k{return nil,false}
     prepared,k:=sourceWorkerProducerPrepare(s3a,sf,posts,errorFactory,v3,o.post,w.producer);if !k{return nil,false}
-    return sourceWorkerProducerTlcsEmpty(prepared,func(_ *State,_ *WorkerVerifierImpl)(VerificationResult,bool){
+    return sourceMethodProducerTlcs(producer,prepared,func(_ *State,_ *WorkerVerifierImpl)(VerificationResult,bool){
      log,k:=sourceMethodNestedLog(v,w);if !k||!w.closeScope(log,id)||!w.locally.successModule(){return nil,false}
      return sourceNewSiliconSuccess()
-    })
+    },w)
    },w.locally);if !k{return nil,false}
    // Original by-name &&: second locally only on nonfatal first.
    return sourceSiliconResultAnd(first,func()(VerificationResult,bool){
@@ -88,16 +90,25 @@ func sourceMethodNestedExecution(o *sourceMethodPreExecutionOwner,w *sourceMetho
       // debug guard even when its String is never otherwise used.
       label,k:=w.debugLabel(v4,s4);if !k||!label.Known(){return nil,false}
       current:="finalHeapMissing";if label.IsDefined(){current=label.Get()};_=current
-      debug,k:=w.debug(v4);if !k||debug||!w.consumerModule(){return nil,false}
+      debug,k:=sourceMethodProducerDebug(v4,w.states.actualProducer,w.debug);if !k||debug||!w.consumerModule(){return nil,false}
       return sourceWorkerConsumesEmpty(s4,posts,args.postViolated,v4,o.post,func(_ *State,_ sourceoption.Option[Term],_ *WorkerVerifierImpl)(VerificationResult,bool){
        if !w.locally.successModule(){return nil,false};return sourceNewSiliconSuccess()
       },w.consumer)
      },w.executor)
     },w.locally)
    })
-  })
+  },w)
  },w.locally);if !k{return no,false}
  d,k:=v.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderResetProverOptions(d){return no,false}
  log,k:=sourceMethodNestedLog(v,w);if !k||!w.closeMember(log)||!w.seqModule()||!w.singletonResult(result){return no,false}
  return sourcewriterlist.Literal[VerificationResult](result),true
+}
+
+func sourceMethodProducerDemand(w *sourceMethodNestedExecutionWitness)(*ProducerT,bool){
+ if w.positiveProducer!=nil{return sourceProducerModule(w.positiveProducer.module)}
+ return nil,w.producerModule!=nil&&w.producerModule()
+}
+func sourceMethodProducerTlcs(p *ProducerT,r *sourceWorkerProducerPrepared,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceMethodNestedExecutionWitness)(VerificationResult,bool){
+ if w.positiveProducer!=nil{return sourceWorkerProducerTlcsSelected(p,r,q,w.positiveProducer)}
+ return sourceWorkerProducerTlcsEmpty(r,q)
 }

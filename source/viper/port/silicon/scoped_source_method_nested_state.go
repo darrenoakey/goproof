@@ -11,8 +11,9 @@ type sourceMethodNestedStateWitness struct{
  arrowAssoc func(scala21318treeseqmap.SourceTreeSeqKey)bool
  heapDefault func(*DefaultHeapSupporterT)(bool,bool)
  producerDebug func(*WorkerVerifierImpl)(bool,bool)
+ actualProducer *sourceProducerModuleWitness
 }
-func(w *sourceMethodNestedStateWitness)known()bool{return w!=nil&&w.self==w&&w.defaults!=nil&&w.class!=nil&&w.arrowPredef!=nil&&w.preLabel!=nil&&w.arrowAssoc!=nil&&w.heapDefault!=nil&&w.producerDebug!=nil}
+func(w *sourceMethodNestedStateWitness)known()bool{return w!=nil&&w.self==w&&w.defaults!=nil&&w.class!=nil&&w.arrowPredef!=nil&&w.preLabel!=nil&&w.arrowAssoc!=nil&&w.heapDefault!=nil&&((w.producerDebug!=nil&&w.actualProducer==nil)||(w.producerDebug==nil&&w.actualProducer!=nil))}
 type sourceMethodNestedStateOwner struct{
  self,prior *State;w *sourceMethodNestedStateWitness
  kind int;old scala21318treeseqmap.SourceValueTreeSeqMap;heap *ListBackedHeap;store *MapBackedStore
@@ -64,7 +65,7 @@ func sourceMethodPreHeapCopy(s *State,v *WorkerVerifierImpl,w *sourceMethodNeste
  pair,k:=scala21318treeseqmap.NewSourceValueTreeSeqPair(label,heap);if !k||pair==nil{return nil,false}
  updated,k:=old.Updated(label,heap);if !k{return nil,false}
  n,k:=sourceMethodNestedCopy(s,updated,o.heap,8,w);if !k{return nil,false}
- debug,k:=w.producerDebug(v);if !k||debug{return nil,false}
+ debug,k:=sourceMethodProducerDebug(v,w.actualProducer,w.producerDebug);if !k||debug{return nil,false}
  return n,true
 }
 func sourceMethodPostWellformedHeapCopy(s *State,v *WorkerVerifierImpl,w *sourceMethodNestedStateWitness)(*State,bool){

@@ -47,7 +47,7 @@ func sourceDeciderAssumeLog(d *DefaultDeciderT,w *sourceDeciderAssumeWitness)(Me
 }
 func sourceDeciderAssumeWithoutSmoke(d *DefaultDeciderT,terms *sourceBuiltinOrderedSet[Term],infos *NoopAnalysisInfosT,w *sourceDeciderAssumeWitness)bool{
  if !w.known(d)||!terms.known()||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return false}
- // Original assumeWithoutSmokeChecks default false isDefinition and
+ // Original assumeWithoutSmokeChecks explicit false isDefinition and
  // fresh nodeIds/proverAssume closures; selected actual path false.
  v,k:=d.sourceDecider.witness.provider.self_.(*WorkerVerifierImpl);if !k||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||w.path.configOwner!=v.sourceBase.config{return false}
  p,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return false}

@@ -11,8 +11,9 @@ type sourceMethodVerifyStateWitness struct{
  debugMapModule,mapVarargs func()bool
  mapIterator func()(bool,bool)
  producerDebug func(*WorkerVerifierImpl)(bool,bool)
+ actualProducer *sourceProducerModuleWitness
 }
-func(w *sourceMethodVerifyStateWitness)known()bool{return w!=nil&&w.self==w&&w.store!=nil&&w.state.known()&&w.heapDefault!=nil&&w.debugMapModule!=nil&&w.mapVarargs!=nil&&w.mapIterator!=nil&&w.producerDebug!=nil}
+func(w *sourceMethodVerifyStateWitness)known()bool{return w!=nil&&w.self==w&&w.store!=nil&&w.state.known()&&w.heapDefault!=nil&&w.debugMapModule!=nil&&w.mapVarargs!=nil&&w.mapIterator!=nil&&((w.producerDebug!=nil&&w.actualProducer==nil)||(w.producerDebug==nil&&w.actualProducer!=nil))}
 type sourceMethodVerifyStateOwner struct{
  self *State;w *sourceMethodVerifyStateWitness
  args *sourceMethodStoreResult
@@ -62,6 +63,11 @@ func sourceMethodVerifyState(r *sourceMethodStoreResult,w *sourceMethodVerifySta
  o.methodVerify=&sourceMethodVerifyStateOwner{self:next,w:w,args:r,heap:h,old:old,debugOld:dbg};next.sourceInitialState=o
  if !sourceMethodVerifyStateKnown(next){return nil,false}
  // Original producer.debugOn selected false; s0 is the same State.
- debug,k:=w.producerDebug(worker);if !k||debug{return nil,false}
+ debug,k:=sourceMethodProducerDebug(worker,w.actualProducer,w.producerDebug);if !k||debug{return nil,false}
  return next,true
+}
+
+func sourceMethodProducerDebug(v *WorkerVerifierImpl,actual *sourceProducerModuleWitness,external func(*WorkerVerifierImpl)(bool,bool))(bool,bool){
+ if actual!=nil{if external!=nil{return false,false};x,k:=sourceProducerModule(actual);if !k{return false,false};return sourceProducerDebug(x,actual)}
+ if external==nil{return false,false};return external(v)
 }
