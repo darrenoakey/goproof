@@ -1,6 +1,7 @@
 {
   "base": "R1753",
   "patch_sha": "f75ec16f063ef87593afa7a6cc271506755ee3344f3dbdf73b5e37422adf774a",
+  "paths": 2324,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -57,10 +58,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_depth_maptype.go": null
   },
+  "receipt_sha256": "2cbaf2b9ce6348cc9c1dd1b41fbc1706e394cfb896b8d2f480e6488be064f456",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected MapType getFTVDepths independent key/value recursion and increment maps, actual keySet union, strict Set.map independent Option.get/toList and List.concat/max, fresh pair then complete mapped Set and independent toMap. Actual source tuple structural hash and signed logical Int; wider physical/runtime held.",
-  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f"
+  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f",
+  "whole_source_sha256": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
 }
