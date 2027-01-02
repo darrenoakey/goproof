@@ -1,0 +1,38 @@
+{
+  "base": "R1902",
+  "patch_sha": "786b81870a67262c3aee0316bffe5028a651b4541e4088fbc4f99f519e3a83c9",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "8e71c221447a52bc6277549392c529cd43ef3b2e1cc1a611f65bcc611bb10286",
+      "source_basename": "Chunks.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_initial_state_resources.go": "5ba84a72c8745f29caf190f29c3d30a40b49df6a2392c3b95ff7abad5974b69b"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_initial_state_resources.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Main member createInitialState first four independent InsertionOrderedSet module/QuantifiedPermissions module/actual dependency or wand collection, actual from fresh builder and independent source iterator; original ordered wand/resource maps using real identifiers and qualified source structural keys. Source module/positive structure witnesses/remaining initial state and physical/runtime held.",
+  "whole_sha": "ea3d678e2c43f2725c5be785ef5df409f29ad77b49bd3d56685dd5cf5070bba9"
+}

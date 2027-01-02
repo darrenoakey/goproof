@@ -1,0 +1,46 @@
+{
+  "base": "R1894",
+  "patch_sha": "f51a7992b0dd87942b4277d3a4fbcf18f28425852a44f29dfc2444f7aad4912e",
+  "pins": [
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "d9c7912c7bc18c72e740c8e3dd3e93ea3f5737b5152e754c55202bfce1ba469d",
+      "source_basename": "Heap.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_state_empty_store_heap.go": "0f04a7b35f17065c25d639303ccf6cd5cd8f477ef55ef86406e4eeb35d607ac3",
+    "viper/port/silicon/state_heap.go": "20d06a3d2931e309330c988811c1b454e63c54027d107e881c6393090a9b815a",
+    "viper/port/silicon/state_store.go": "33e3c78ceb62e260175f927920410e7163837641d7a122c95c9fc748a0531356"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_state_empty_store_heap.go": null,
+    "viper/port/silicon/state_heap.go": "431d76e456ab383909cdb5dc06c31025a3810f8e292ae6122440cfcf259210cf",
+    "viper/port/silicon/state_store.go": "296d9b4cefe1f649bfa4b75a9f3b03b5d815e656e59ee81c4236809121328e89"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original State default Store() and Heap(), actual module then class-before-arguments and typed canonical TreeSeqMap.empty/Vector.empty logical retained owners, eager Store.values same source cell. Native marked module/operations fail closed, other Store/Heap operations and wider keys/backing/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}

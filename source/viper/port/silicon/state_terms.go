@@ -3626,10 +3626,12 @@ type PermLiteral interface {
 // permLiteralBase holds the constructor parameter of PermLiteral.
 type permLiteralBase struct {
 	literal *silver.Common_Rational
+ sourcePerm *sourcePermissionLiteralOwner
+ sourceNativePerm bool
 }
 
 func (*permLiteralBase) Is_PermLiteral()                    {}
-func (b *permLiteralBase) Literal() *silver.Common_Rational { return b.literal }
+func (b *permLiteralBase) Literal() *silver.Common_Rational {if b.sourcePerm!=nil{if b.sourcePerm.base!=b||!sourcePermissionLiteralKnown(b.sourcePerm.self){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source permission Literal owner"})};return b.sourcePerm.literal};b.sourceNativePerm=true;return b.literal}
 
 // NoPermT: case object NoPerm extends PermLiteral(Rational.zero)
 type NoPermT struct {
@@ -3640,7 +3642,7 @@ type NoPermT struct {
 var NoPerm = newNoPerm()
 
 func newNoPerm() *NoPermT {
-	x := &NoPermT{permLiteralBase: permLiteralBase{silver.Common_RationalObj.Zero()}}
+	x := &NoPermT{permLiteralBase: permLiteralBase{literal:silver.Common_RationalObj.Zero()}}
 	x.InitSelf(x)
 	return x
 }
@@ -3648,10 +3650,10 @@ func newNoPerm() *NoPermT {
 func (*NoPermT) Is_Node()               {}
 func (*NoPermT) Is_Term()               {}
 func (*NoPermT) Is_Permissions()        {}
-func (*NoPermT) Sort() Sort             { return Perm }
-func (*NoPermT) String() string         { return "Z" }
+func (x *NoPermT) Sort() Sort {if x.sourcePerm!=nil{if !sourcePermissionLiteralKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source permission sort owner"})};return x.sourcePerm.sort};x.sourceNativePerm=true;return Perm}
+func (x *NoPermT) String() string {if x.sourcePerm!=nil{s,k:=sourcePermissionLiteralString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source permission String owner"})};return s};x.sourceNativePerm=true;return "Z"}
 func (*NoPermT) ProductPrefix() string  { return "NoPerm" }
-func (*NoPermT) ProductElements() []any { return nil }
+func (x *NoPermT) ProductElements() []any {sourcePermissionLiteralNativeGuard(&x.permLiteralBase);return nil}
 
 // FullPermT: case object FullPerm extends PermLiteral(Rational.one)
 type FullPermT struct {
@@ -3662,7 +3664,7 @@ type FullPermT struct {
 var FullPerm = newFullPerm()
 
 func newFullPerm() *FullPermT {
-	x := &FullPermT{permLiteralBase: permLiteralBase{silver.Common_RationalObj.One()}}
+	x := &FullPermT{permLiteralBase: permLiteralBase{literal:silver.Common_RationalObj.One()}}
 	x.InitSelf(x)
 	return x
 }
@@ -3670,10 +3672,10 @@ func newFullPerm() *FullPermT {
 func (*FullPermT) Is_Node()               {}
 func (*FullPermT) Is_Term()               {}
 func (*FullPermT) Is_Permissions()        {}
-func (*FullPermT) Sort() Sort             { return Perm }
-func (*FullPermT) String() string         { return "W" }
+func (x *FullPermT) Sort() Sort {if x.sourcePerm!=nil{if !sourcePermissionLiteralKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source permission sort owner"})};return x.sourcePerm.sort};x.sourceNativePerm=true;return Perm}
+func (x *FullPermT) String() string {if x.sourcePerm!=nil{s,k:=sourcePermissionLiteralString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source permission String owner"})};return s};x.sourceNativePerm=true;return "W"}
 func (*FullPermT) ProductPrefix() string  { return "FullPerm" }
-func (*FullPermT) ProductElements() []any { return nil }
+func (x *FullPermT) ProductElements() []any {sourcePermissionLiteralNativeGuard(&x.permLiteralBase);return nil}
 
 // FractionPermLiteral: class FractionPermLiteral private[terms] (r: Rational) extends PermLiteral(r) with ConditionalFlyweight[Rational, FractionPermLiteral]
 type FractionPermLiteral struct {
@@ -3683,7 +3685,8 @@ type FractionPermLiteral struct {
 }
 
 func NewFractionPermLiteral(r *silver.Common_Rational) *FractionPermLiteral {
-	x := &FractionPermLiteral{permLiteralBase: permLiteralBase{r}}
+ if silver.ScopedSourceRationalMarked(r){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
+	x := &FractionPermLiteral{permLiteralBase: permLiteralBase{literal:r}}
 	x.initCF(x, r)
 	x.InitSelf(x)
 	return x
@@ -3709,11 +3712,12 @@ var FractionPermLiteralObj = &FractionPermLiteralObjT{newCondFlyweightFactoryBas
 
 // Apply: override def apply(r: Rational) = r match {...}
 func (o *FractionPermLiteralObjT) Apply(r *silver.Common_Rational) Permissions {
+ if silver.ScopedSourceRationalMarked(r){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
 	if r.Numerator().Sign() == 0 {
-		return NoPerm
+ sourceTermNativeGuard(NoPerm);return NoPerm
 	}
 	if r.Numerator().Cmp(r.Denominator()) == 0 {
-		return FullPerm
+ sourceTermNativeGuard(FullPerm);return FullPerm
 	}
 	return cfCreate(o.pool, r, o.ActualCreate)
 }
@@ -3725,6 +3729,7 @@ func (*FractionPermLiteralObjT) ActualCreate(args *silver.Common_Rational) *Frac
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *FractionPermLiteralObjT) CreateIfNonExistent(args *silver.Common_Rational) *FractionPermLiteral {
+ if silver.ScopedSourceRationalMarked(args){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

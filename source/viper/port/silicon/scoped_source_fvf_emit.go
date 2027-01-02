@@ -28,13 +28,16 @@ func sourceFVFGetSorts(x *DefaultFieldValueFunctionsContributor)(sourceMainSortI
  return sourceMainSortIterable{fvf:x.sourceQP.fvf},true
 }
 func sourceFVFEmitBlocks(x *DefaultFieldValueFunctionsContributor,sink *DefaultAllProversT,w *sourceFVFEmitEffects,axioms bool)bool{
- if !w.known(x,sink){return false};o:=w.owner
+ if !w.known(x,sink){return false};return sourceQPPreambleEmitBlocks(w.owner,sink,w.wrappers,w.wrap,axioms)
+}
+func sourceQPPreambleEmitBlocks(o *sourceQPPreambleOwner,sink *DefaultAllProversT,wrappers *sourceSortWrapperEmitEffects,wrap func(sourceFVFBlockIterable)bool,axioms bool)bool{
+ if o==nil||!sourceQPPreambleKnown(o.self,o)||sink==nil||sink.Self()!=sink||!wrappers.known(sink.mainVerifier)||wrap==nil{return false}
  // Actual original collected Iterable slot: before analyze/reset
  // canonical Seq/List, after generate concrete ordered set.
  var blocks sourceFVFBlockIterable
  if axioms{if o.generatedAxioms!=nil{blocks.ordered=o.generatedAxioms}else{blocks.list=o.axioms}}else{if o.generatedDeclarations!=nil{blocks.ordered=o.generatedDeclarations}else{blocks.list=o.declarations}}
  if !blocks.known(){return false}
- outer,k:=sourcearrayseq.WrapSourceRefOne(blocks,w.wrap);if !k{return false}
+ outer,k:=sourcearrayseq.WrapSourceRefOne(blocks,wrap);if !k{return false}
  flattened,k:=sourcearrayseq.FlatMapIteratorStrict(outer,o.w.untaggedFactory,func(v sourceFVFBlockIterable)(func()(bool,bool),func()(*sourceQPPreambleBlock,bool),bool){
   if !v.known(){return nil,nil,false}
   if v.list.Known(){it,k:=sourcewriterlist.NewSourceListIterator(v.list);if !k{return nil,nil,false};return it.HasNext,it.Next,true}
@@ -44,7 +47,7 @@ func sourceFVFEmitBlocks(x *DefaultFieldValueFunctionsContributor,sink *DefaultA
   if !sourceFVFBlockKnown(block){return false}
   // Pattern extraction captures comment and declarations before
   // independent sink.comment thunk then actual emit Iterable.
-  comment,lines:=block.comment,block.lines;static:=w.wrappers.preamble
+  comment,lines:=block.comment,block.lines;static:=wrappers.preamble
   if !sourceAllProversComment(sink,func()(string,bool){return comment,true},static.comments){return false}
   d,k:=static.comments.decider(sink.mainVerifier);if !k||d==nil{return false};p,k:=static.comments.prover(d);if !k||p==nil||!static.emit(p,lines){return false}
   manager,k:=static.comments.poolManager(sink.mainVerifier);if !k||manager==nil{return false};pooled,k:=static.comments.pooled(manager);return k&&pooled!=nil&&static.emit(pooled,lines)

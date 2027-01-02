@@ -1,0 +1,32 @@
+{
+  "base": "R1891 source base (supersedes V1 pending)",
+  "patch_sha": "e8eb18d6cf8471e4a605e2514e941a59d28b45fef3bed77763b301bb9970045c",
+  "pins": [
+    {
+      "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
+      "source_basename": "Common.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_permission_literal.go": "597aba18c6eafe76c3f6dca49d954c3e04ea84e2cf7360fdef818da784e942db",
+    "viper/port/silicon/scoped_source_var_constructor.go": "6fb90fb06d9604821e5934cbdb26ce0e27e826753d4059ebf3d76e44fb11fa9d",
+    "viper/port/silicon/state_terms.go": "c9edc53351c73437040c5beac4ffa17c48fc64e2166b0d5ee9d2e3c3e36efee0",
+    "viper/port/silver/scoped_source_rational_marker.go": "b1fcb893c09477b4c32d2d387560261dfb72d12119a8a145072642a414f0550b"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_permission_literal.go": null,
+    "viper/port/silicon/scoped_source_var_constructor.go": "e36360aeb49438c0fe35f0bdcbdbd4ebf3145b8c28d26fe1c7ee3817898c5588",
+    "viper/port/silicon/state_terms.go": "487538c524169e14e763bf204a0d3c301f89621d9057309f117f3a47c00ab90d",
+    "viper/port/silver/scoped_source_rational_marker.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed corrected source-only candidate; not approved or integrated",
+  "scope": "Original NoPerm/FullPerm selected stable case-object modules with actual Rational.zero/one constructor argument before Permissions eager stable Perm and same retained String Lazy; known reciprocal source literal getters, prior native latch, marked native product/Term operation guard. Broader permission arithmetic/physical/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}

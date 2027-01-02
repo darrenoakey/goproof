@@ -72,6 +72,7 @@ type StateFields struct {
 
 // State: final case class State(...) extends Mergeable[State]
 type State struct {
+ sourceInitialState *sourceInitialStateOwner
 	StateFields
 
 	// derived vals
@@ -162,6 +163,7 @@ func NewState(
 
 // newStateFrom runs the class body of State: computes every derived val.
 func newStateFrom(f StateFields) *State {
+    if StateObj.sourceState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source State native constructor held"})};StateObj.sourceNativeState=true
 	s := &State{StateFields: f}
 	// currentMember being None means we're verifying a CFG; this should behave like verifying a method.
 	s.isMethodVerification = f.currentMember.IsEmpty() || func() bool {
@@ -178,7 +180,7 @@ func newStateFrom(f StateFields) *State {
 }
 
 // Copy: def copy(...) on the case class.
-func (s *State) Copy(set func(c *StateFields)) *State {
+func (s *State) Copy(set func(c *StateFields)) *State { s.requireOrdinaryInitialState();
 	c := s.StateFields
 	set(&c)
 	return newStateFrom(c)
@@ -187,7 +189,7 @@ func (s *State) Copy(set func(c *StateFields)) *State {
 // ProductPrefix / ProductElements: case class members.
 func (*State) Is_Mergeable()         {}
 func (*State) ProductPrefix() string { return "State" }
-func (s *State) ProductElements() []any {
+func (s *State) ProductElements() []any { s.requireOrdinaryInitialState();
 	f := s.StateFields
 	var methodCfg any // null stays an untyped nil
 	if f.methodCfg != nil {
@@ -208,71 +210,71 @@ func (s *State) ProductElements() []any {
  * Accessors (case class param vals)
  */
 
-func (s *State) G() Store                                        { return s.g }
-func (s *State) H() Heap                                         { return s.h }
-func (s *State) Program() *silver.Program                        { return s.program }
-func (s *State) CurrentMember() rt.Option[silver.Member]         { return s.currentMember }
-func (s *State) CurrentBlock() rt.Option[rt.Tuple2[string, int]] { return s.currentBlock }
-func (s *State) PredicateData() rt.Map[string, *PredicateData]   { return s.predicateData }
-func (s *State) FunctionData() rt.Map[string, *FunctionData]     { return s.functionData }
-func (s *State) OldHeaps() rt.Map[string, Heap]                  { return s.oldHeaps }
-func (s *State) DebugOldHeaps() rt.Map[string, *HeapRecord]      { return s.debugOldHeaps }
-func (s *State) TemporaryHeapRecord() rt.Option[rt.Tuple4[string, HeapCause, PathConditionStack, rt.Map[string, *IntermediateHeapRecord]]] {
+func (s *State) G() Store                                        { s.requireOrdinaryInitialState(); return s.g }
+func (s *State) H() Heap                                         { s.requireOrdinaryInitialState(); return s.h }
+func (s *State) Program() *silver.Program                        { s.requireOrdinaryInitialState(); return s.program }
+func (s *State) CurrentMember() rt.Option[silver.Member]         { s.requireOrdinaryInitialState(); return s.currentMember }
+func (s *State) CurrentBlock() rt.Option[rt.Tuple2[string, int]] { s.requireOrdinaryInitialState(); return s.currentBlock }
+func (s *State) PredicateData() rt.Map[string, *PredicateData]   { s.requireOrdinaryInitialState(); return s.predicateData }
+func (s *State) FunctionData() rt.Map[string, *FunctionData]     { s.requireOrdinaryInitialState(); return s.functionData }
+func (s *State) OldHeaps() rt.Map[string, Heap]                  { s.requireOrdinaryInitialState(); return s.oldHeaps }
+func (s *State) DebugOldHeaps() rt.Map[string, *HeapRecord]      { s.requireOrdinaryInitialState(); return s.debugOldHeaps }
+func (s *State) TemporaryHeapRecord() rt.Option[rt.Tuple4[string, HeapCause, PathConditionStack, rt.Map[string, *IntermediateHeapRecord]]] { s.requireOrdinaryInitialState();
 	return s.temporaryHeapRecord
 }
-func (s *State) ParallelizeBranches() bool                     { return s.parallelizeBranches }
-func (s *State) RecordVisited() bool                           { return s.recordVisited }
-func (s *State) Visited() []*silver.Predicate                   { return s.visited }
-func (s *State) MethodCfg() *silver.SilverCfg                  { return s.methodCfg }
-func (s *State) InvariantContexts() []Heap                     { return s.invariantContexts }
-func (s *State) ConstrainableARPs() *InsertionOrderedSet[*Var] { return s.constrainableARPs }
-func (s *State) QuantifiedVariables() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) ParallelizeBranches() bool                     { s.requireOrdinaryInitialState(); return s.parallelizeBranches }
+func (s *State) RecordVisited() bool                           { s.requireOrdinaryInitialState(); return s.recordVisited }
+func (s *State) Visited() []*silver.Predicate                   { s.requireOrdinaryInitialState(); return s.visited }
+func (s *State) MethodCfg() *silver.SilverCfg                  { s.requireOrdinaryInitialState(); return s.methodCfg }
+func (s *State) InvariantContexts() []Heap                     { s.requireOrdinaryInitialState(); return s.invariantContexts }
+func (s *State) ConstrainableARPs() *InsertionOrderedSet[*Var] { s.requireOrdinaryInitialState(); return s.constrainableARPs }
+func (s *State) QuantifiedVariables() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	return s.quantifiedVariables
 }
-func (s *State) PackagingWandSnapshots() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) PackagingWandSnapshots() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	return s.packagingWandSnapshots
 }
-func (s *State) Retrying() bool                             { return s.retrying }
-func (s *State) UnderJoin() bool                            { return s.underJoin }
-func (s *State) FunctionRecorder() FunctionRecorder         { return s.functionRecorder }
-func (s *State) ConservingSnapshotGeneration() bool         { return s.conservingSnapshotGeneration }
-func (s *State) RecordPossibleTriggers() bool               { return s.recordPossibleTriggers }
-func (s *State) PossibleTriggers() rt.Map[silver.Exp, Term] { return s.possibleTriggers }
-func (s *State) TriggerExp() bool                           { return s.triggerExp }
-func (s *State) PartiallyConsumedHeap() rt.Option[Heap]     { return s.partiallyConsumedHeap }
-func (s *State) PermissionScalingFactor() Term              { return s.permissionScalingFactor }
-func (s *State) PermissionScalingFactorExp() rt.Option[silver.Exp] {
+func (s *State) Retrying() bool                             { s.requireOrdinaryInitialState(); return s.retrying }
+func (s *State) UnderJoin() bool                            { s.requireOrdinaryInitialState(); return s.underJoin }
+func (s *State) FunctionRecorder() FunctionRecorder         { s.requireOrdinaryInitialState(); return s.functionRecorder }
+func (s *State) ConservingSnapshotGeneration() bool         { s.requireOrdinaryInitialState(); return s.conservingSnapshotGeneration }
+func (s *State) RecordPossibleTriggers() bool               { s.requireOrdinaryInitialState(); return s.recordPossibleTriggers }
+func (s *State) PossibleTriggers() rt.Map[silver.Exp, Term] { s.requireOrdinaryInitialState(); return s.possibleTriggers }
+func (s *State) TriggerExp() bool                           { s.requireOrdinaryInitialState(); return s.triggerExp }
+func (s *State) PartiallyConsumedHeap() rt.Option[Heap]     { s.requireOrdinaryInitialState(); return s.partiallyConsumedHeap }
+func (s *State) PermissionScalingFactor() Term              { s.requireOrdinaryInitialState(); return s.permissionScalingFactor }
+func (s *State) PermissionScalingFactorExp() rt.Option[silver.Exp] { s.requireOrdinaryInitialState();
 	return s.permissionScalingFactorExp
 }
-func (s *State) IsEvalInOld() bool                                        { return s.isEvalInOld }
-func (s *State) ReserveHeaps() []Heap                                     { return s.reserveHeaps }
-func (s *State) ReserveCfgs() []*silver.SilverCfg                         { return s.reserveCfgs }
-func (s *State) ExhaleExt() bool                                          { return s.exhaleExt }
-func (s *State) IsInPackage() bool                                        { return s.isInPackage }
-func (s *State) SsCache() StateSsCache                                    { return s.ssCache }
-func (s *State) AssertReadAccessOnly() bool                               { return s.assertReadAccessOnly }
-func (s *State) QpFields() *InsertionOrderedSet[*silver.Field]            { return s.qpFields }
-func (s *State) QpPredicates() *InsertionOrderedSet[*silver.Predicate]    { return s.qpPredicates }
-func (s *State) QpMagicWands() *InsertionOrderedSet[*MagicWandIdentifier] { return s.qpMagicWands }
-func (s *State) PermLocations() *InsertionOrderedSet[silver.Location]     { return s.permLocations }
-func (s *State) SmCache() *SnapshotMapCache                               { return s.smCache }
-func (s *State) PmCache() StatePmCache                                    { return s.pmCache }
-func (s *State) SmDomainNeeded() bool                                     { return s.smDomainNeeded }
-func (s *State) QpTag() rt.Option[int]                                    { return s.qpTag }
-func (s *State) PredicateSnapMap() rt.Map[string, Sort]                   { return s.predicateSnapMap }
-func (s *State) PredicateFormalVarMap() rt.Map[string, []*Var]            { return s.predicateFormalVarMap }
-func (s *State) RetryLevel() int                                          { return s.retryLevel }
-func (s *State) HeapDependentTriggers() *InsertionOrderedSet[any]         { return s.heapDependentTriggers }
-func (s *State) MoreCompleteExhale() bool                                 { return s.moreCompleteExhale }
-func (s *State) MoreCompleteExhaleQP() bool                               { return s.moreCompleteExhaleQP }
-func (s *State) MoreJoins() *rt.EnumValue                                 { return s.moreJoins }
-func (s *State) IsMethodVerification() bool                               { return s.isMethodVerification }
-func (s *State) MayAssumeUpperBounds() bool                               { return s.mayAssumeUpperBounds }
-func (s *State) IsLastRetry() bool                                        { return s.isLastRetry }
-func (s *State) IsRecordingHeaps() bool                                   { return s.isRecordingHeaps }
+func (s *State) IsEvalInOld() bool                                        { s.requireOrdinaryInitialState(); return s.isEvalInOld }
+func (s *State) ReserveHeaps() []Heap                                     { s.requireOrdinaryInitialState(); return s.reserveHeaps }
+func (s *State) ReserveCfgs() []*silver.SilverCfg                         { s.requireOrdinaryInitialState(); return s.reserveCfgs }
+func (s *State) ExhaleExt() bool                                          { s.requireOrdinaryInitialState(); return s.exhaleExt }
+func (s *State) IsInPackage() bool                                        { s.requireOrdinaryInitialState(); return s.isInPackage }
+func (s *State) SsCache() StateSsCache                                    { s.requireOrdinaryInitialState(); return s.ssCache }
+func (s *State) AssertReadAccessOnly() bool                               { s.requireOrdinaryInitialState(); return s.assertReadAccessOnly }
+func (s *State) QpFields() *InsertionOrderedSet[*silver.Field]            { s.requireOrdinaryInitialState(); return s.qpFields }
+func (s *State) QpPredicates() *InsertionOrderedSet[*silver.Predicate]    { s.requireOrdinaryInitialState(); return s.qpPredicates }
+func (s *State) QpMagicWands() *InsertionOrderedSet[*MagicWandIdentifier] { s.requireOrdinaryInitialState(); return s.qpMagicWands }
+func (s *State) PermLocations() *InsertionOrderedSet[silver.Location]     { s.requireOrdinaryInitialState(); return s.permLocations }
+func (s *State) SmCache() *SnapshotMapCache                               { s.requireOrdinaryInitialState(); return s.smCache }
+func (s *State) PmCache() StatePmCache                                    { s.requireOrdinaryInitialState(); return s.pmCache }
+func (s *State) SmDomainNeeded() bool                                     { s.requireOrdinaryInitialState(); return s.smDomainNeeded }
+func (s *State) QpTag() rt.Option[int]                                    { s.requireOrdinaryInitialState(); return s.qpTag }
+func (s *State) PredicateSnapMap() rt.Map[string, Sort]                   { s.requireOrdinaryInitialState(); return s.predicateSnapMap }
+func (s *State) PredicateFormalVarMap() rt.Map[string, []*Var]            { s.requireOrdinaryInitialState(); return s.predicateFormalVarMap }
+func (s *State) RetryLevel() int                                          { s.requireOrdinaryInitialState(); return s.retryLevel }
+func (s *State) HeapDependentTriggers() *InsertionOrderedSet[any]         { s.requireOrdinaryInitialState(); return s.heapDependentTriggers }
+func (s *State) MoreCompleteExhale() bool                                 { s.requireOrdinaryInitialState(); return s.moreCompleteExhale }
+func (s *State) MoreCompleteExhaleQP() bool                               { s.requireOrdinaryInitialState(); return s.moreCompleteExhaleQP }
+func (s *State) MoreJoins() *rt.EnumValue                                 { s.requireOrdinaryInitialState(); return s.moreJoins }
+func (s *State) IsMethodVerification() bool                               { s.requireOrdinaryInitialState(); return s.isMethodVerification }
+func (s *State) MayAssumeUpperBounds() bool                               { s.requireOrdinaryInitialState(); return s.mayAssumeUpperBounds }
+func (s *State) IsLastRetry() bool                                        { s.requireOrdinaryInitialState(); return s.isLastRetry }
+func (s *State) IsRecordingHeaps() bool                                   { s.requireOrdinaryInitialState(); return s.isRecordingHeaps }
 
 // IsUsedAsTrigger: def isUsedAsTrigger(res: ast.Resource): Boolean
-func (s *State) IsUsedAsTrigger(res silver.Resource) bool {
+func (s *State) IsUsedAsTrigger(res silver.Resource) bool { s.requireOrdinaryInitialState();
 	var identifier any = res
 	if mw, ok := res.(*silver.MagicWand); ok {
 		identifier = MagicWandIdentifierObj.Apply(mw, s.program)
@@ -281,7 +283,7 @@ func (s *State) IsUsedAsTrigger(res silver.Resource) bool {
 }
 
 // IsQuantifiedResource: def isQuantifiedResource(res: ast.Resource): Boolean
-func (s *State) IsQuantifiedResource(res silver.Resource) bool {
+func (s *State) IsQuantifiedResource(res silver.Resource) bool { s.requireOrdinaryInitialState();
 	switch r := res.(type) {
 	case *silver.Field:
 		return s.qpFields.Contains(r)
@@ -294,7 +296,7 @@ func (s *State) IsQuantifiedResource(res silver.Resource) bool {
 }
 
 // GetFormalArgVars: def getFormalArgVars(res: ast.Resource, v: Verifier): Seq[Var]
-func (s *State) GetFormalArgVars(res silver.Resource, v Verifier) []*Var {
+func (s *State) GetFormalArgVars(res silver.Resource, v Verifier) []*Var { s.requireOrdinaryInitialState();
 	switch r := res.(type) {
 	case *silver.Field:
 		return []*Var{Predef.Qr()}
@@ -316,7 +318,7 @@ func (s *State) GetFormalArgVars(res silver.Resource, v Verifier) []*Var {
 }
 
 // GetFormalArgDecls: def getFormalArgDecls(res: ast.Resource): Seq[ast.LocalVarDecl]
-func (s *State) GetFormalArgDecls(res silver.Resource) []*silver.LocalVarDecl {
+func (s *State) GetFormalArgDecls(res silver.Resource) []*silver.LocalVarDecl { s.requireOrdinaryInitialState();
 	switch r := res.(type) {
 	case *silver.Field:
 		return []*silver.LocalVarDecl{silver.NewLocalVarDecl("r", silver.Ref, silver.NoPosition, silver.NoInfo, silver.NoTrafos)}
@@ -334,12 +336,12 @@ func (s *State) GetFormalArgDecls(res silver.Resource) []*silver.LocalVarDecl {
 }
 
 // SetCurrentBlock: def setCurrentBlock(b: (String, Integer)) = copy(currentBlock = Some(b))
-func (s *State) SetCurrentBlock(b rt.Tuple2[string, int]) *State {
+func (s *State) SetCurrentBlock(b rt.Tuple2[string, int]) *State { s.requireOrdinaryInitialState();
 	return s.Copy(func(c *StateFields) { c.currentBlock = rt.Some(b) })
 }
 
 // IncCycleCounter: def incCycleCounter(m: ast.Predicate)
-func (s *State) IncCycleCounter(m *silver.Predicate) *State {
+func (s *State) IncCycleCounter(m *silver.Predicate) *State { s.requireOrdinaryInitialState();
 	if s.recordVisited {
 		return s.Copy(func(c *StateFields) { c.visited = append([]*silver.Predicate{m}, s.visited...) })
 	}
@@ -347,7 +349,7 @@ func (s *State) IncCycleCounter(m *silver.Predicate) *State {
 }
 
 // DecCycleCounter: def decCycleCounter(m: ast.Member)
-func (s *State) DecCycleCounter(m silver.Member) *State {
+func (s *State) DecCycleCounter(m silver.Member) *State { s.requireOrdinaryInitialState();
 	if s.recordVisited {
 		rt.Require(s.visitedContains(m), nil)
 		ms := []*silver.Predicate{}
@@ -365,7 +367,7 @@ func (s *State) DecCycleCounter(m silver.Member) *State {
 	return s
 }
 
-func (s *State) visitedContains(m silver.Member) bool {
+func (s *State) visitedContains(m silver.Member) bool { s.requireOrdinaryInitialState();
 	for _, p := range s.visited {
 		if rt.Equal(p, m) {
 			return true
@@ -375,7 +377,7 @@ func (s *State) visitedContains(m silver.Member) bool {
 }
 
 // Cycles: def cycles(m: ast.Member) = visited.count(_ == m)
-func (s *State) Cycles(m silver.Member) int {
+func (s *State) Cycles(m silver.Member) int { s.requireOrdinaryInitialState();
 	n := 0
 	for _, p := range s.visited {
 		if rt.Equal(p, m) {
@@ -386,7 +388,7 @@ func (s *State) Cycles(m silver.Member) int {
 }
 
 // SetConstrainable: def setConstrainable(arps: Iterable[Var], constrainable: Boolean)
-func (s *State) SetConstrainable(arps []*Var, constrainable bool) *State {
+func (s *State) SetConstrainable(arps []*Var, constrainable bool) *State { s.requireOrdinaryInitialState();
 	newConstrainableARPs := s.constrainableARPs
 	if constrainable {
 		for _, a := range arps {
@@ -401,7 +403,7 @@ func (s *State) SetConstrainable(arps []*Var, constrainable bool) *State {
 }
 
 // ScalePermissionFactor: def scalePermissionFactor(p: Term, exp: Option[ast.Exp])
-func (s *State) ScalePermissionFactor(p Term, exp rt.Option[silver.Exp]) *State {
+func (s *State) ScalePermissionFactor(p Term, exp rt.Option[silver.Exp]) *State { s.requireOrdinaryInitialState();
 	return s.Copy(func(c *StateFields) {
 		c.permissionScalingFactor = PermTimesObj.Apply(rt.Tuple2[Term, Term]{F1: p, F2: s.permissionScalingFactor})
 		c.permissionScalingFactorExp = s.permissionScalingFactorExp.Map(func(psf silver.Exp) silver.Exp {
@@ -412,15 +414,15 @@ func (s *State) ScalePermissionFactor(p Term, exp rt.Option[silver.Exp]) *State 
 }
 
 // Merge: def merge(other: State): State = State.merge(this, other)
-func (s *State) Merge(other *State) *State { return StateObj.Merge(s, other) }
+func (s *State) Merge(other *State) *State { s.requireOrdinaryInitialState(); return StateObj.Merge(s, other) }
 
 // PreserveAfterLocalEvaluation: def preserveAfterLocalEvaluation(post: State): State
-func (s *State) PreserveAfterLocalEvaluation(post *State) *State {
+func (s *State) PreserveAfterLocalEvaluation(post *State) *State { s.requireOrdinaryInitialState();
 	return StateObj.PreserveAfterLocalEvaluation(s, post)
 }
 
 // FunctionRecorderQuantifiedVariables: def functionRecorderQuantifiedVariables(): Seq[(Var, Option[ast.AbstractLocalVar])]
-func (s *State) FunctionRecorderQuantifiedVariables() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) FunctionRecorderQuantifiedVariables() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	if args, ok := s.functionRecorder.Arguments().Unpack(); ok {
 		return args
 	}
@@ -428,7 +430,7 @@ func (s *State) FunctionRecorderQuantifiedVariables() []rt.Tuple2[*Var, rt.Optio
 }
 
 // RelevantQuantifiedVariables: def relevantQuantifiedVariables(filterPredicate: Var => Boolean)
-func (s *State) RelevantQuantifiedVariables(filterPredicate func(*Var) bool) []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) RelevantQuantifiedVariables(filterPredicate func(*Var) bool) []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	out := append([]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]{}, s.FunctionRecorderQuantifiedVariables()...)
 	for _, x := range s.packagingWandSnapshots {
 		if filterPredicate(x.F1) {
@@ -444,7 +446,7 @@ func (s *State) RelevantQuantifiedVariables(filterPredicate func(*Var) bool) []r
 }
 
 // RelevantQuantifiedVariables2: def relevantQuantifiedVariables(occurringIn: Seq[Term])
-func (s *State) RelevantQuantifiedVariables2(occurringIn []Term) []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) RelevantQuantifiedVariables2(occurringIn []Term) []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	return s.RelevantQuantifiedVariables(func(x *Var) bool {
 		for _, t := range occurringIn {
 			if t.Contains(x) {
@@ -456,7 +458,7 @@ func (s *State) RelevantQuantifiedVariables2(occurringIn []Term) []rt.Tuple2[*Va
 }
 
 // SubstituteVarsInExp: def substituteVarsInExp(e: ast.Exp): ast.Exp
-func (s *State) SubstituteVarsInExp(e silver.Exp) silver.Exp {
+func (s *State) SubstituteVarsInExp(e silver.Exp) silver.Exp { s.requireOrdinaryInitialState();
 	varMapping := rt.EmptyMap[string, rt.Option[silver.Exp]]()
 	for _, kv := range s.g.ExpValues().Entries() {
 		localVar, finalExp := kv.F1, kv.F2
@@ -466,7 +468,7 @@ func (s *State) SubstituteVarsInExp(e silver.Exp) silver.Exp {
 }
 
 // RelevantQuantifiedVariables3: lazy val relevantQuantifiedVariables
-func (s *State) RelevantQuantifiedVariables3() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
+func (s *State) RelevantQuantifiedVariables3() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] { s.requireOrdinaryInitialState();
 	return s.relevantQuantifiedVariablesLazy.Get(func() []rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]] {
 		out := append([]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]{}, s.FunctionRecorderQuantifiedVariables()...)
 		out = append(out, s.packagingWandSnapshots...)
@@ -476,7 +478,7 @@ func (s *State) RelevantQuantifiedVariables3() []rt.Tuple2[*Var, rt.Option[silve
 }
 
 // String: override val toString = s"${this.getClass.getSimpleName}(...)"
-func (s *State) String() string { return "State(...)" }
+func (s *State) String() string {s.requireOrdinaryInitialState();return "State(...)"}
 
 /*
  * Heap causes
@@ -630,15 +632,16 @@ type stateDebugOldHeaps = rt.Map[string, *HeapRecord]
 type stateTemporaryRecord = rt.Tuple4[string, HeapCause, PathConditionStack, rt.Map[string, *IntermediateHeapRecord]]
 
 // StateObjT: object State
-type StateObjT struct{ _ byte }
+type StateObjT struct{ _ byte;sourceState *sourceStateModuleOwner;sourceNativeState bool }
 
 var StateObj = &StateObjT{}
 
 // OldHeaps: val OldHeaps = Map. Upstream only applies it to no arguments: OldHeaps() is the empty map.
-func (*StateObjT) OldHeaps() StateOldHeaps { return rt.EmptyMap[string, Heap]() }
+func (o *StateObjT) OldHeaps() StateOldHeaps {if o.sourceState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source State OldHeaps raw factory held"})};o.sourceNativeState=true;return rt.EmptyMap[string, Heap]()}
 
 // Merge: def merge(s1: State, s2: State): State
 func (*StateObjT) Merge(s1 *State, s2 *State) *State {
+    if s1!=nil{s1.requireOrdinaryInitialState()};if s2!=nil{s2.requireOrdinaryInitialState()}
 	/* Decompose state s1 */
 	f1 := s1.StateFields
 	/* Decompose state s2: most values must match those of s1 */
@@ -793,6 +796,7 @@ func (*StateObjT) productElementNames() []string {
 
 // generateStateMismatchErrorMessage: private def generateStateMismatchErrorMessage(s1: State, s2: State): Nothing
 func (*StateObjT) generateStateMismatchErrorMessage(s1 *State, s2 *State) {
+    if s1!=nil{s1.requireOrdinaryInitialState()};if s2!=nil{s2.requireOrdinaryInitialState()}
 	err := &strings.Builder{}
 	e1 := s1.ProductElements()
 	e2 := s2.ProductElements()
@@ -955,6 +959,7 @@ func (*StateObjT) MergeHeap(h1 Heap, cond1 Term, cond1Exp rt.Option[silver.Exp],
 
 // Merge2: def merge(s1, pc1, s2, pc2, v, analysisInfos): State
 func (*StateObjT) Merge2(s1 *State, pc1 RecordedPathConditions, s2 *State, pc2 RecordedPathConditions, v Verifier, analysisInfos AnalysisInfos) *State {
+    if s1!=nil{s1.requireOrdinaryInitialState()};if s2!=nil{s2.requireOrdinaryInitialState()}
 	withExp := VerifierObj.Config().EnableDebugging().Apply()
 	conditions1 := AndObj.Apply2(pc1.BranchConditions())
 	var conditions1Exp rt.Option[silver.Exp] = rt.None[silver.Exp]()
@@ -978,6 +983,7 @@ func (*StateObjT) Merge2(s1 *State, pc1 RecordedPathConditions, s2 *State, pc2 R
 // Merges two states, by putting s1 under condition conditions1 and s2 under conditions2.
 // Assumes that conditions1 and conditions2 are mutually exclusive.
 func (*StateObjT) Merge3(s1 *State, conditions1 Term, conditions1Exp rt.Option[silver.Exp], s2 *State, conditions2 Term, conditions2Exp rt.Option[silver.Exp], v Verifier, analysisInfos AnalysisInfos) *State {
+    if s1!=nil{s1.requireOrdinaryInitialState()};if s2!=nil{s2.requireOrdinaryInitialState()}
 	/* Decompose state s1 */
 	f1 := s1.StateFields
 	/* Decompose state s2: most values must match those of s1 */
@@ -1220,6 +1226,7 @@ func (*StateObjT) Merge3(s1 *State, conditions1 Term, conditions1Exp rt.Option[s
 
 // PreserveAfterLocalEvaluation: def preserveAfterLocalEvaluation(pre: State, post: State): State
 func (*StateObjT) PreserveAfterLocalEvaluation(pre *State, post *State) *State {
+    if pre!=nil{pre.requireOrdinaryInitialState()};if post!=nil{post.requireOrdinaryInitialState()}
 	return pre.Copy(func(c *StateFields) {
 		c.debugOldHeaps = post.debugOldHeaps
 		c.temporaryHeapRecord = post.temporaryHeapRecord

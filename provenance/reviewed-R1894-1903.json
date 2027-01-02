@@ -1,0 +1,27 @@
+{
+  "approved_commits": [
+    "a96dc35",
+    "375a236",
+    "4d73feb",
+    "fafc5b3",
+    "aebb7c1",
+    "ac1d6c4",
+    "87b151a",
+    "a96818a",
+    "16e1883",
+    "73530e4",
+    "fb429d8"
+  ],
+  "git_source_cohort_patch_sha256": "794d237ec487d46bbacb8b564dcfe5c8d063173e746cbcd687b81e0fa1019002",
+  "historical_private_manifest_sha256_not_recreated": "f2ec81246848640e36ecd6272db6f6fa2b5199c9400304533c7abbf5caf5377d",
+  "note": "Candidate provenance copied byte-for-byte; prior pending tags in those candidate files superseded only by this scoped review receipt. This recovered persistent receipt deliberately excludes the inaccessible historical private-path manifest from the current source-file count/hash.",
+  "pending_exact_commit": "fb429d83006901d228cf33e170d623f8407d1711",
+  "prior_reviewed_commit": "aeb2616508d730c97bc7e7bf6dd933210d6fca8d",
+  "prior_reviewed_source_tree": "0705b477b18177ad1dfdffbeeab72971295bf28c",
+  "review_status": "independent source review approved exact persisted source deltas, original pins, applicable strict replay and inversion; no runtime/build/test/activation",
+  "reviewed_scope": "R1894\u2013R1903 exact persisted cohort; R1896/R1898 corrected V2",
+  "source_only": true,
+  "source_tree_expected": "38637f4d5b09c9065ec685f91cde6d45b06ea0b7",
+  "tracked_source_files": 2482,
+  "tracked_source_manifest_sha256": "63c02524c7050e7931caa61fa749fd856a7f1b94a8e910f450df27c1c7dcb6a2"
+}
