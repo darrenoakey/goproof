@@ -1,6 +1,7 @@
 {
   "base": "R1757",
   "patch_sha": "ae772b03a54dbb9bed6e129ea1165d4b7ab8eaa5b3ee74bc621b0b071418d9f9",
+  "paths": 2328,
   "pins": [
     {
       "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_map_concat_actual.go": null
   },
+  "receipt_sha256": "b89980ccce8ca8b06b1dfe0b3f9b9fad8745a45242939e6b7b1684846f597f87",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original actual Map.concat selected receiver families: EmptyMap exact right, hashed-hashed existing optimized lower, hashed-compact default foreachEntry actual tuple iterator, compact positive generic View.Concat actual deferred suffix and builder. Wider identity/physical/runtime held.",
-  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
+  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e",
+  "whole_source_sha256": "0649aae811353144847869c7f86e16d56853b932d576dac05054da24820b4684"
 }
