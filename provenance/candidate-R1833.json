@@ -1,0 +1,36 @@
+{
+  "base": "R1832",
+  "patch_sha": "db5b72ca85d82cfd1a131a00402fde14a2ed40db06c36924c21ec95186dbbf72",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "0fbf492f83a172588ca9c00ef4aa6fe6de99d1a1ba7ad27ac6b6aa87c9b190c7",
+      "source_basename": "Identifiers.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_expression_translation_leaf.go": "4321be61ec1d1c8c71eb6a36d3b618648691877db3da9bec19aec5ec11db1a05",
+    "viper/port/silver/scoped_source_silicon_translation_leaf.go": "988184f35340aa48b90d224ece20f87ccb4154574f8504ad9daf28f01165f9f8"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_expression_translation_leaf.go": null,
+    "viper/port/silver/scoped_source_silicon_translation_leaf.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original ExpressionTranslator.scala selected TrueLit, FalseLit and actual LocalVar/Result AbstractLocalVar. Original Var receiver before nested Identifier and name then independently type/toSort and false factory. No inferred source AST/term owner; original recursive translator, other literal/ops/constructors and actual caller/physical/runtime held.",
+  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
+}
