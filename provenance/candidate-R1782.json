@@ -1,0 +1,38 @@
+{
+  "base": "R1781",
+  "patch_sha": "80b5956c4092e3a083771cc054b586f2a01a85faa8b4d4c64e22f256a61613c1",
+  "pins": [
+    {
+      "sha256": "160b5e3a2fbc4e92d3b99bfe76a56909ac6a728dfed48528934876eb1072865d",
+      "source_basename": "FastParser.scala"
+    },
+    {
+      "sha256": "a80d0198660eba9b2082f3406e344ca511546232c3c2bd4bfdfb97c174338834",
+      "source_basename": "Resolver.scala"
+    },
+    {
+      "sha256": "0addbaba1d46a5f920e0f549d247e327995106ffc3836a776f7487302cea23dc",
+      "source_basename": "Translator.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_parse_program.go": "1479f5c60fdf3999f512128814e0c1af76e0e83d31bfc971a2959a74f9565f63"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_parse_program.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected normal parseProgramFromUrl actual Paths/fromResource then Source/fromURL outside try, mkString with finally close, class/new FastParser and selected parse/errors assert, independent Resolver and Translator companions and actual Option.get. External qualified callbacks mandatory, error/physical/runtime held.",
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+}
