@@ -23,6 +23,7 @@ type DomainsContributor[SO, SY, AX, UA any] interface {
 
 // DefaultDomainsContributor is class DefaultDomainsContributor(symbolConverter, domainTranslator).
 type DefaultDomainsContributor struct {
+    sourceUserDomain *sourceUserDomainOwner
 	rt.SelfHolder
 	symbolConverter    SymbolConverter
 	domainTranslator   DomainsTranslator[Term]
@@ -33,6 +34,9 @@ type DefaultDomainsContributor struct {
 }
 
 func NewDefaultDomainsContributor(symbolConverter SymbolConverter, domainTranslator DomainsTranslator[Term]) *DefaultDomainsContributor {
+    if c,k:=symbolConverter.(*DefaultSymbolConverterImpl);k&&c!=nil&&c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source DefaultDomainsContributor native constructor held"})}
+    if c,k:=symbolConverter.(*BuiltinDomainAwareSymbolConverter);k&&c!=nil&&c.sourceBuiltinAware!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source DefaultDomainsContributor native constructor held"})}
+    if d,k:=domainTranslator.(*DefaultDomainsTranslator);k&&d!=nil&&d.sourceDomainsTranslator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source DefaultDomainsContributor native constructor held"})}
 	x := &DefaultDomainsContributor{symbolConverter: symbolConverter, domainTranslator: domainTranslator}
 	x.InitSelf(x)
 	x.collectedSorts = InsertionOrderedSetObj_Empty[Sort]()
@@ -48,6 +52,7 @@ func (*DefaultDomainsContributor) Is_DomainsContributor()  {}
 /* Lifetime */
 
 func (x *DefaultDomainsContributor) Reset() {
+    x.requireOrdinaryUserDomain()
 	x.collectedSorts = InsertionOrderedSetObj_Empty[Sort]()
 	x.collectedFunctions = InsertionOrderedSetObj_Empty[*DomainFun]()
 	x.collectedAxioms = InsertionOrderedSetObj_Empty[rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]()
@@ -60,6 +65,7 @@ func (x *DefaultDomainsContributor) Stop()  {}
 /* Functionality */
 
 func (x *DefaultDomainsContributor) Analyze(program *silver.Program) {
+    x.requireOrdinaryUserDomain()
 	/* Compute necessary instances of all user-declared Viper domains */
 	necessaryDomainTypes := []*silver.DomainType{}
 	for _, t := range program.GroundTypeInstances().ToSeq() {
@@ -85,6 +91,7 @@ func (x *DefaultDomainsContributor) Analyze(program *silver.Program) {
 }
 
 func (x *DefaultDomainsContributor) collectDomainSorts(domainTypes []*silver.DomainType) {
+    x.requireOrdinaryUserDomain()
 	rt.Assert(rt.Forall(domainTypes, func(d *silver.DomainType) bool { return d.IsConcrete() }), func() string {
 		return "Expected only concrete domain types"
 	})
@@ -96,6 +103,7 @@ func (x *DefaultDomainsContributor) collectDomainSorts(domainTypes []*silver.Dom
 }
 
 func (x *DefaultDomainsContributor) collectDomainMembers(instantiatedDomains rt.Set[*silver.Domain], program *silver.Program) {
+    x.requireOrdinaryUserDomain()
 	/* Since domain member instances come with Silver types, but the corresponding prover
 	 * declarations work with Silicon sorts, it can happen that two instances with different types
 	 * result in the same function declaration because the types are mapped to the same sort(s).
@@ -141,40 +149,48 @@ func (x *DefaultDomainsContributor) collectDomainMembers(instantiatedDomains rt.
 }
 
 func (x *DefaultDomainsContributor) SortsAfterAnalysis() []Sort {
+    x.requireOrdinaryUserDomain()
 	return x.collectedSorts.Iterator()
 }
 
 func (x *DefaultDomainsContributor) DeclareSortsAfterAnalysis(sink ProverLike) {
+    x.requireOrdinaryUserDomain()
 	for _, s := range x.collectedSorts.Iterator() {
 		sink.Declare(SortDeclObj.Apply(s))
 	}
 }
 
 func (x *DefaultDomainsContributor) SymbolsAfterAnalysis() []*DomainFun {
+    x.requireOrdinaryUserDomain()
 	return x.collectedFunctions.Iterator()
 }
 
 func (x *DefaultDomainsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) {
+    x.requireOrdinaryUserDomain()
 	for _, f := range x.collectedFunctions.Iterator() {
 		sink.Declare(FunctionDeclObj.Apply(f))
 	}
 }
 
 func (x *DefaultDomainsContributor) AxiomsAfterAnalysis() []Term {
+    x.requireOrdinaryUserDomain()
 	return rt.Map1(x.collectedAxioms.Iterator(), func(t rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]) Term { return t.F1 })
 }
 
 func (x *DefaultDomainsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) {
+    x.requireOrdinaryUserDomain()
 	sink.AssumeAxiomsWithAnalysisInfo(x.collectedAxioms, "Domain axioms")
 }
 
 func (x *DefaultDomainsContributor) UniquenessAssumptionsAfterAnalysis() []Term {
+    x.requireOrdinaryUserDomain()
 	return rt.Map1(x.uniqueSymbols.Map().Values(), func(set rt.Set[*DomainFun]) Term {
 		return DistinctObj.Apply(set)
 	})
 }
 
 func (x *DefaultDomainsContributor) EmitUniquenessAssumptionsAfterAnalysis(sink ProverLike) {
+    x.requireOrdinaryUserDomain()
 	sink.AssumeAxioms(InsertionOrderedSetObj_Apply4[Term](x.UniquenessAssumptionsAfterAnalysis()), "Uniqueness axioms")
 }
 

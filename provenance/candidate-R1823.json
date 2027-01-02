@@ -1,0 +1,36 @@
+{
+  "base": "R1822",
+  "patch_sha": "b9b28d627bd845f7edf4aeb4c46436b3ba8bb9a8b33edfd72ba4b09a63c1b124",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "fe842a08e53b75287d7d5ad7edba38d56088de5795a305a9721d1cb129cff844",
+      "source_basename": "MultiMap.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_user_domain_owner.go": "358e3096853d255a0ca9acadfa5ea93aa2dd5441c3da96df8ac7857f9954e0cf",
+    "viper/port/silicon/supporters_domains.go": "cfd6f95239a2461572bcd63b90d502e3dbd7516fb7667bc0b16fb4ec7203b0af"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_user_domain_owner.go": null,
+    "viper/port/silicon/supporters_domains.go": "f75acd23a523fc994e0d444db756962ddfe768d6aa99e55de01d226d22453c45"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected user DefaultDomainsContributor new-class demand before caller args, retained converter/translator, three independent ordered empty fields and nested MultiMap.empty; original reset ordered fields, no-op lifetime and global update unchanged, marked native entries/constructor held. Actual source key authority and physical effects/runtime held. Conditional R1821/22.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
