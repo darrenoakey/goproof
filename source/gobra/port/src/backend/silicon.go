@@ -24,6 +24,7 @@ import (
 // Silicon mirrors class Silicon(commandLineArguments: Seq[String]) extends ViperVerifier.
 type Silicon struct {
 	commandLineArguments []string
+    sourceDirect *sourceDirectGobraSiliconOwner
 }
 
 var _ ViperVerifier = (*Silicon)(nil)
@@ -40,6 +41,7 @@ func (s *Silicon) Verify(programID string, rep vpr.Reporter, program *vpr.Progra
 func (s *Silicon) verifyWithNativeTerminal(programID string,rep vpr.Reporter,program *vpr.Program,executor util.GobraExecutionContext,
     invocation *scopedNativeBackendInvocation,
 ) reporting.IntermediateVerifierResult[vpr.VerificationResult]{
+    if s!=nil && s.sourceDirect!=nil{util.Violation("actual source Silicon Future owner required")}
     if invocation!=nil&&!invocation.matches(s,programID,program,rep){
         util.Violation("scoped native Silicon invocation owner differs")
     }
