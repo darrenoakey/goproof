@@ -1,0 +1,50 @@
+{
+  "base": "R1755",
+  "patch_sha": "9ff7e15bfdfd66a1f7ba594676142227cefcbb8b00a433052ad8a5aa969120ae",
+  "pins": [
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "542d840bd8d9773059ea70199890c9d555ff468de76b65116d4fd17fb71ec322",
+      "source_basename": "Builder.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "726789ee097794c9b37686409f28cfe24037ef2cde4eac7625b511b6929ae13c",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_mutable_set_union.go": "dae7b89790c4e4e7dbf7d0bf03409eb50a2675516dbef972d9dc9924f9fa6c30"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_mutable_set_union.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original mutable.HashSet union generic View.Concat (not clone or direct OR), actual HashSet.from knownSize capacity and independent addAll sizeHint, retained fresh table and actual deferred concatenated source iterators before rehash/addOne. Physical backing/oversize/runtime held.",
+  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
+}
