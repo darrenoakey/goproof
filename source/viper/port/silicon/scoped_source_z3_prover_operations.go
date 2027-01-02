@@ -1,7 +1,7 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // Original stock-Z3 StdIO ordinary selected no-log, no debugger IO.
 package silicon
-import("strconv";"strings";"gobra-direct/viper/deps/sourceoption")
+import("strconv";"strings";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/scala21318treeseqmap")
 type sourceZ3OperationEffects struct{
     self *sourceZ3OperationEffects;run *sourceZ3RunOwner
     println func(any,string)bool
@@ -17,6 +17,7 @@ type sourceZ3OperationEffects struct{
     currentMillis func()(int64,bool)
     counterexampleDefined func()(bool,bool)
     reportReasonUnknown func()(bool,bool)
+    optionValue func(*sourceZ3RunOwner,string)(scala21318treeseqmap.SourceTreeSeqKey,bool)
 }
 func(w *sourceZ3OperationEffects)inputsKnown(run *sourceZ3RunOwner)bool{
     return w!=nil&&w.self==w&&w.run==run&&run.known()&&w.println!=nil&&w.readLine!=nil&&w.lowercase!=nil&&w.unsatCores!=nil&&w.defaultTimeout!=nil&&w.enableTimeBounds!=nil&&

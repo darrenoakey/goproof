@@ -343,7 +343,7 @@ func (b *ProverStdIOBase) Emit(content string) { if b.sourceStdIO!=nil{w,k:=sour
 
 func (b *ProverStdIOBase) GetAllEmits() []string { b.requireOrdinaryStdIO(); return b.allEmits }
 
-func (b *ProverStdIOBase) SetOption(name string, value string) string { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) SetOption(name string, value string) string { if b.sourceStdIO!=nil{x:=b.sourceStdIOSelectedSelf();w,k:=sourceZ3BoundOperations(x);if !k{b.sourceStdIOUnavailable()};old,_,k:=sourceZ3ProverSetOption(x,name,value,w);if !k{b.sourceStdIOUnavailable()};return old};b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	b.WriteLine("(get-option :" + name + ")")
 	oldVal := b.ReadLine()
