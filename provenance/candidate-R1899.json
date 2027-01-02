@@ -1,0 +1,30 @@
+{
+  "base": "R1898",
+  "patch_sha": "d97ef612bd6876d8cde62689f78e3922ddd824cd546cb9bd85bd61367428597c",
+  "pins": [
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_empty_literal.go": "636698958339f738f2cab1d4f63b1f54b135cfbdeb170747758512365de90af1"
+  },
+  "preimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_empty_literal.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original generic TreeSeqMap.apply empty varargs unlike canonical empty, fresh actual typed Builder/compact Map0 and ordinal0 result. Existing typed TreeSeqMap owner, actual source module/varargs/iterator callbacks required; no arbitrary native map or runtime.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}
