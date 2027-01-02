@@ -14,6 +14,7 @@ type sourceFunctionSpecVerificationWitness struct{
  phase *sourcePhase1DataWitness
  locally *sourceExecutionLocallyWitness
  producer *sourceProducerProducesWitness
+ positive *sourceFunctionProduceBooleanWitness
  vectorModule,locallyModule,producerModule,utilsModule func()bool
  verifierConfig func()(*Config,bool)
  dependencyEnabled func(*Config)(bool,bool)
@@ -42,7 +43,8 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
  data,k:=sourceFunctionVerifyData(x,f,w.wrapper);if !k{return nil,false}
  pres,k:=silver.ScopedSourceSiliconFunctionContractList(f,false);if !k{return nil,false}
  posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k{return nil,false}
- if !pres.IsEmpty()||!posts.IsEmpty(){return nil,false}
+ if !posts.IsEmpty()||pres.Len()>1{return nil,false}
+ if !pres.IsEmpty()&&(w.positive==nil||!sourceFunctionProduceSimpleKnown(sourcewriterlist.Head(pres))){return nil,false}
  g,k:=sourceSpecificationStore(data,f,w.store);if !k{return nil,false}
  s0,k:=sourceFunctionSpecificationState(x,s,g,w.state);if !k{return nil,false}
  pre,k:=sourceSpecificationJoin(x,true,w.joins);if !k{return nil,false}
@@ -54,12 +56,16 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
   d,k:=sourceFunctionVerifyDecider(x);if !k{return nil,false}
   mark,k:=sourceDeciderPathMark(d,w.locally.scopes);if !k{return nil,false}
   // Original producer receiver, s1, toSf(?s) captures actual term.
-  if !w.producerModule()||!w.utilsModule(){return nil,false}
+  var actualProducer *ProducerT
+  if w.positive!=nil{
+   actualProducer,k=sourceProducerModule(w.positive.module);if !k||!w.positive.known(actualProducer,v){return nil,false}
+  }else if !w.producerModule(){return nil,false}
+  if !w.utilsModule(){return nil,false}
   predef,k:=sourcePredefModule(x.sourceFunctionsSupporter.witness.predef);if !k{return nil,false};snap:=predef.Qs()
   sf:=&sourceProducerSnapshotFunction{apply:func(sort Sort,unused *DefaultMainVerifierImpl)(Term,bool){return w.convert(snap,sort)}};sf.self=sf
   errorFactory,k:=w.contractError();if !k{return nil,false}
   prepared,k:=sourceProducerPrepare(s1,sf,pres,errorFactory,v,pre,w.producer);if !k{return nil,false}
-  return sourceProducerTlcsEmpty(prepared,func(s2 *State,_ *DefaultMainVerifierImpl)(VerificationResult,bool){
+  continuation:=func(s2 *State,_ *DefaultMainVerifierImpl)(VerificationResult,bool){
    // Original debug false guard retains same s2.
    debug,k:=w.phase.debug();if !k||debug{return nil,false}
    d,k:=sourceFunctionVerifyDecider(x);if !k{return nil,false}
@@ -69,7 +75,8 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
    before:=phase1;value,k:=sourcePhase1DataNew(s2,recorded,nodes,w.phase);if !k{return nil,false}
    phase1,k=sourcewritervec.AppendOne(before,value);if !k{return nil,false}
    // Original independent producer/freshSnap closure and post error factory.
-   if !w.producerModule()||!w.utilsModule(){return nil,false}
+   if w.positive!=nil{actualProducer,k=sourceProducerModule(w.positive.module);if !k{return nil,false}}else if !w.producerModule(){return nil,false}
+   if !w.utilsModule(){return nil,false}
    fresh:=&sourceProducerSnapshotFunction{apply:func(sort Sort,vv *DefaultMainVerifierImpl)(Term,bool){
     d:=vv.Decider();if d==nil{return nil,false}
     c,k:=w.verifierConfig();if !k||c==nil{return nil,false};debug,k:=s0.sourceInitialState.w.debug(c);if !k||debug{return nil,false}
@@ -83,7 +90,9 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
     recorders,k=sourcewritervec.AppendOne[FunctionRecorder](before,recorder);if !k||!w.locally.successModule(){return nil,false}
     success,k:=sourceNewSiliconSuccess();return success,k
    })
-  })
+  }
+  if w.positive!=nil{return sourceFunctionProducerTlcsSelected(actualProducer,prepared,continuation,w.positive)}
+  return sourceProducerTlcsEmpty(prepared,continuation)
  },w.locally);if !k{return nil,false}
  // Source technical boundary: original data.advancePhase(recorders)
  // executes in sourceFunctionSpecComplete. Do not return

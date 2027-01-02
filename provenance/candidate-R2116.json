@@ -1,0 +1,27 @@
+{
+  "base": "336f0fb4e04d5510bf3093c4582bbbcae4bab1de",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "f4de69f5be91fb31fa5bb743d53bbf21bd4b2e517f94f2d660068ef8b5b374c0",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "1ee0079e364fbf971ca79e6ed14afaedf6ae79c0fd3f72321da7306353098c9f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_body_locally.go": "f83e4212e0e59e45a38d72682df3c2f32db2bf5e56b49583153c51ead4942727",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "94023f4f0a9debb0723f294120fe13d423ad68c275d26ade43b469eed28edae9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected single precondition simple Boolean in Main function specification: actual Producer module and prepared selected continuation, original mark/recording and independent post producer, selected empty post. Body verification actual retained PCS positive nodes strict map via NoAnalysisHooks.withLabel before original Iterable assume; no positive branch replay or nonselected simplification. Existing empty path retained."
+}
