@@ -1,0 +1,32 @@
+{
+  "base": "R1862",
+  "patch_sha": "a8c4f97c411b0374fc11f57c59528fe7403e6f5cbc6480e834fe224657cbade2",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_path_conditions.go": "21105ab33b082af9c5da5eb4a91b658c4613bffe999fcd40e0e4f6eb1c177c29",
+    "viper/port/silicon/scoped_source_path_condition_layer.go": "808310523b730ab5b9192b8c06a4827f25d19d06c3d2e90a356ce65f7bc328d7"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_path_conditions.go": "eb934a042dd1b64e606d2203e82a7b59609265cafa4abbc6c4315b02ada3dcac",
+    "viper/port/silicon/scoped_source_path_condition_layer.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original PathConditionStackLayer actual ordered constructor, independent None/empty ordered sets/Vector/Stack and inherited debug owner. Exact marked native guard and selected typed owner retained; further mutations, physical authority and actual caller/runtime held.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
