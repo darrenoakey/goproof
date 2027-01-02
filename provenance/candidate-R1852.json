@@ -1,6 +1,7 @@
 {
   "base": "R1851",
   "patch_sha": "d7fc428a5a2ae9ab009d1fc6263f6ce2a77ce9b25db1bce13c991bb178c03687",
+  "paths": 2424,
   "pins": [
     {
       "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
@@ -27,10 +28,12 @@
     "viper/port/silicon/interfaces_decider_prover.go": "8e1a97c57daa5e15ec4076e6ab099bbf90b818efe7c6514025c2971bd93a502a",
     "viper/port/silicon/scoped_source_z3_prover_ctor.go": null
   },
+  "receipt_sha256": "4d0753320934080222dd235f7d7e833a05fd4db9267e8a79968662cb21102c6d",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original actual concrete Z3ProverStdIO constructor class token before args then inherited ProverLike debug false/Seq0, LazyLogging untouched, ProverStdIO null/zero fields/independent Seq0, eight independent stable companion accesses. Selected reciprocal actual owner retained, all existing native receiver/effect entries held until actual source lifecycle. No process starts, no stock solver changes, physical/runtime held.",
-  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85",
+  "whole_source_sha256": "dcfb7bb2774ca7ed5434afbd59f560e4a72325665732f6ebd22d4a71b94d7f91"
 }
