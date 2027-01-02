@@ -1,0 +1,36 @@
+{
+  "base": "R1855",
+  "patch_sha": "b7ca674dbb444a56a5fcec4876425dabb8adb8b7cd02a342f43f25ce91974c53",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_z3_prover_operations.go": "621d51a657da6874bc5c75825e5262bd7faabddf992b26218005f54eb7e8bf67",
+    "viper/port/silicon/scoped_source_z3_prover_start.go": "113d980634930d8b6f0bfc380aa6bdb770fface1692d12f9d783682fbcecbd16"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_z3_prover_operations.go": null,
+    "viper/port/silicon/scoped_source_z3_prover_start.go": "13ea3cb4db9d17229933aac927458fc42d538844cf62a89074b2a5497ce0ed4a"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected stock-Z3 ProverStdIO operations writeLine/readLine no-log nonwarning/profile, readSuccess/readUnsat, source convert/assume/declare/emit, actual by-name label Option, timeout resource bounds, push/pop, ordinary PushPop assertion with original clock/check-sat/onUnsat or selected no model/reason options, pop and by-name unforced comments. Actual started owner and explicit physical effects mandatory. Conditional R1855 exact bind, other modes/branches/runtime held.",
+  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935"
+}
