@@ -215,7 +215,7 @@ func (dc *DefaultStateConsolidator) ConsolidateOptionally(s *State, v Verifier) 
 	return s
 }
 
-func (dc *DefaultStateConsolidator) Merge2(fr FunctionRecorder, s *State, h Heap, ch NonQuantifiedChunk, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] {
+func (dc *DefaultStateConsolidator) Merge2(fr FunctionRecorder, s *State, h Heap, ch NonQuantifiedChunk, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] { dc.requireOrdinaryDefaultConsolidator();
 	return dc.Self().(StateConsolidationRules).Merge(fr, s, h, HeapObj.Apply2([]Chunk{ch}), v, analysisInfos)
 }
 

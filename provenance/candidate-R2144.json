@@ -1,0 +1,17 @@
+{
+  "base": "52daf262ee87f5168c036fccf376190fec8a2506",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "17d893393883f835fcf2560dfc8c0d696f99f9c6a813443f6a66a15a12ab4037"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "305a85d7974b13dc1a4a141f087b69439cec3ec95f264562b546f691ccf8eb44"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2143 corrective same source Default consolidator guard at original Merge2 native entry before native HeapObj.Apply2; no ordinary behavior change, selected actual merge remains held."
+}
