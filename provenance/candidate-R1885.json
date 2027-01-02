@@ -1,0 +1,50 @@
+{
+  "base": "R1884",
+  "patch_sha": "7caa65072f82cdd98a98dfa88528d0db65de65331d499182dfa7e359c595a303",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcearrayseq/source_flatmap_iterator.go": "af40bb7041babb9c9c0ed09746a8d7a8034ffd3179b9fe5c37161b3bfe4d169b",
+    "viper/port/silicon/scoped_source_fvf_emit.go": "2ba1b3f14c689cd04e73971c774aa4b24e4859dcb259603a563a26b596df3b3e",
+    "viper/port/silicon/scoped_source_main_sort_iterable.go": "25b8d078cf4040b6e5c885cda1a20a71a2829630b39c433ffa443f3d2d86ff73"
+  },
+  "preimages": {
+    "viper/port/deps/sourcearrayseq/source_flatmap_iterator.go": null,
+    "viper/port/silicon/scoped_source_fvf_emit.go": null,
+    "viper/port/silicon/scoped_source_main_sort_iterable.go": "563e848f3a99603d0d66836968a412113eef76e84edc6cfad0c72bd2feee2bf6"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original FVF sort declaration, concrete covariant ordered sort getter and preamble symbols/axioms actual initially Seq/List or generated ordered Iterable; positive varargs ArraySeq flatten builder before actual nested iterator and independent foreach, original comment by-name then actual AllProvers emit decider and pooled separately. Physical source ArraySeq/port solver and main caller held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
