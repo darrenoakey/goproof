@@ -106,3 +106,8 @@ func(v *SourceTypedTreeSeqValuesView[K,V])ToSeq()(sourcewriterlist.List[V],bool)
  it,k:=v.Iterator();if !k{return sourcewriterlist.List[V]{},false}
  return sourcewriterlist.FromIteratorQualified(func()(V,bool,bool){var no V;more,k:=it.HasNext();if !k||!more{return no,false,k};value,k:=it.Next();return value,k,k})
 }
+
+// Original concrete TreeSeqMap.contains delegates directly to mapping.
+func(m SourceTypedTreeSeqMap[K,V])Contains(key K)(bool,bool){
+ _,mapping,_,k:=m.fields();if !k{return false,false};return mapping.Contains(key)
+}
