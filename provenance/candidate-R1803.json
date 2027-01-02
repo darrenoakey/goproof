@@ -1,0 +1,46 @@
+{
+  "base": "R1802",
+  "patch_sha": "096b4b81e2c93f4ee920e9b5c1de0da9ac03e0a47f729d2fc184963e083d51d6",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "044fb5c9ee2fd48bdcb88fb24ccf2a681520016f9d82a176f724fbf35621f880",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_map_set_ground.go": "7e65c395dbebc582d62f9d3005de758f9cfbaf18d838e0cd90378802a86c1d22"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_map_set_ground.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DefaultSets independent groundTypeInstances collect MapType key/value, complete two SetType ctor arguments then original compact Set factory; temporary Set[Set] source key law and actual full flatten before separate ordered set concat. Conditional R1801/02, actual source ops/module/physical/runtime held.",
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+}
