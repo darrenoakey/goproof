@@ -1,6 +1,7 @@
 {
   "base": "R1746",
   "patch_sha": "b3257285d0ed65b3c5bd0d6aaf41f90283b85501ee3699547075cb2b08f84fa2",
+  "paths": 2316,
   "pins": [
     {
       "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
@@ -47,10 +48,12 @@
     "viper/port/deps/scalachamp/source_set_concat_ordinary.go": null,
     "viper/port/silver/scoped_source_domain_set_iterables.go": null
   },
+  "receipt_sha256": "a2f4111aa6858b059f85339cef8563ff87468e9dc0a9752ebe4f95b0fd13e836",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected positive immutable Set concat ordinary List/Vector suffix (no Set-special optimization), fitting Vector flatMap Set addAll actual iterators, List actual existing flatMap Set, actual Map.values View.FlatMap cached nested iterator before List.from. Wider empty-left ordinary suffix, larger Vector/physical/runtime held.",
-  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2",
+  "whole_source_sha256": "a7ff12a13480715cf2ff9d36669f82b6872e79cac29129975d43e8dcf56126df"
 }
