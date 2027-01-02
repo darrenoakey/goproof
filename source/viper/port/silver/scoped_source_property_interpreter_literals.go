@@ -17,13 +17,15 @@ func(w *ScopedSourcePropertyLiteralWitness)known()bool{return w!=nil&&w.module!=
 func ScopedSourceNewPropertyLiteralWitness(module,class func(string)bool,position func(string)(Position,bool),info func(string)(Info,bool),trafo func(string)(ErrorTrafo,bool),bigIntModule func()bool)(*ScopedSourcePropertyLiteralWitness,bool){
  w:=&ScopedSourcePropertyLiteralWitness{module:module,class:class,position:position,info:info,trafo:trafo,bigIntModule:bigIntModule};return w,w.known()
 }
+type sourcePropertyLiteralOwner struct{self Exp;kind string;w *ScopedSourcePropertyLiteralWitness}
+func sourcePropertyLiteralOwnerKnown(e Exp,kind string,o *sourcePropertyLiteralOwner)bool{return o!=nil&&o.self==e&&o.kind==kind&&o.w.known()}
 type sourcePropertyPermOwner struct{self Exp;base *abstractConcretePermBase;numerator,denominator *scallop.SourceScalaBigInt;w *ScopedSourcePropertyLiteralWitness}
 func ScopedSourcePropertyLiteralKnown(e Exp,kind string)bool{
  if !sourcePureFunctionNodeOwned(e){return false}
  switch x:=e.(type){
- case *TrueLit:return kind=="TrueLit"&&x.value&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
- case *FalseLit:return kind=="FalseLit"&&!x.value&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
- case *NullLit:return kind=="NullLit"&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
+ case *TrueLit:return kind=="TrueLit"&&sourcePropertyLiteralOwnerKnown(x,kind,x.sourcePropertyLiteral)&&x.value&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
+ case *FalseLit:return kind=="FalseLit"&&sourcePropertyLiteralOwnerKnown(x,kind,x.sourcePropertyLiteral)&&!x.value&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
+ case *NullLit:return kind=="NullLit"&&sourcePropertyLiteralOwnerKnown(x,kind,x.sourcePropertyLiteral)&&x.pos==NoPosition&&x.info==NoInfo&&x.errT==NoTrafos
  case *NoPerm:return kind=="NoPerm"&&sourcePropertyPermKnown(e,&x.abstractConcretePermBase,0)
  case *FullPerm:return kind=="FullPerm"&&sourcePropertyPermKnown(e,&x.abstractConcretePermBase,1)
  }
@@ -43,9 +45,9 @@ func ScopedSourceNewPropertyLiteral(kind string,w *ScopedSourcePropertyLiteralWi
  tr,k:=w.trafo(kind);if !k||tr!=NoTrafos||!w.class(kind){return nil,false}
  var exp Exp
  switch kind{
- case "TrueLit":exp=NewTrueLit(p,info,tr)
- case "FalseLit":exp=NewFalseLit(p,info,tr)
- case "NullLit":exp=NewNullLit(p,info,tr)
+ case "TrueLit":x:=NewTrueLit(p,info,tr);x.sourcePropertyLiteral=&sourcePropertyLiteralOwner{self:x,kind:kind,w:w};exp=x
+ case "FalseLit":x:=NewFalseLit(p,info,tr);x.sourcePropertyLiteral=&sourcePropertyLiteralOwner{self:x,kind:kind,w:w};exp=x
+ case "NullLit":x:=NewNullLit(p,info,tr);x.sourcePropertyLiteral=&sourcePropertyLiteralOwner{self:x,kind:kind,w:w};exp=x
  default:
   // Original implicit BigInt conversions before the concrete superclass
   // constructor. Same cached Int references, no native BigInt fallback.
@@ -58,4 +60,18 @@ func ScopedSourceNewPropertyLiteral(kind string,w *ScopedSourcePropertyLiteralWi
   base.sourcePropertyPerm=&sourcePropertyPermOwner{self:exp,base:base,numerator:n,denominator:den,w:w}
  }
  return exp,ScopedSourcePropertyLiteralKnown(exp,kind)
+}
+
+// Technical same exact actual source constructor authority across
+// PropertyInterpreter's retained five independent literal occurrences.
+func ScopedSourcePropertyLiteralKnownFor(e Exp,kind string,w *ScopedSourcePropertyLiteralWitness)bool{
+ if !w.known()||!ScopedSourcePropertyLiteralKnown(e,kind){return false}
+ switch x:=e.(type){
+ case *TrueLit:return x.sourcePropertyLiteral.w==w
+ case *FalseLit:return x.sourcePropertyLiteral.w==w
+ case *NullLit:return x.sourcePropertyLiteral.w==w
+ case *NoPerm:return x.sourcePropertyPerm.w==w
+ case *FullPerm:return x.sourcePropertyPerm.w==w
+ }
+ return false
 }

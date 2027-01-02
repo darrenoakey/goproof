@@ -1,0 +1,25 @@
+{
+  "base": "ffa1f4dffc46403b4e458d764a22ae0f6d9fae7d",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "16c27f1466c00b1cb92c376698ec5b476f47dcfcd8f7617406ee6fb7445c8361",
+      "source_basename": "PropertyInterpreter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_non_quantified_property_interpreter.go": "853443060db66daa2ab9044777eaf1f1c7e98ae6800c5cee0d1ff50548d283ad",
+    "source/viper/port/silver/ast_expression.go": "a5669ebb9efbb1d797d82a2e690a37856b6f12d1f00f4f7a0a57a1f172c102c5",
+    "source/viper/port/silver/scoped_source_property_interpreter_literals.go": "b41fdb6923faa65f5049ad0499ed5e9b677525d1ef340d45216a5bfdab99621b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_non_quantified_property_interpreter.go": "636de40b83f3544ccb6953a210714f4e98fbaae90cb7c7f8583189b173bb5c21",
+    "source/viper/port/silver/ast_expression.go": "720019a5f43106a129e3b83872404dc2ba07883283cd6ca963a8380edc94e51b",
+    "source/viper/port/silver/scoped_source_property_interpreter_literals.go": "ff3cf9cd8566358bd3dc6ec684236eb713f45956e4eb3a347dd3798b52aaa0c9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2150 corrective exact per-kind private reciprocal property literal marker for TrueLit/FalseLit/NullLit (ordinary constructors unchanged), selected interpreter admission verifies same actual constructor witness for all five original independent literal occurrences. No original added getter/effect; no native inference/runtime."
+}

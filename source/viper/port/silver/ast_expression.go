@@ -1087,6 +1087,7 @@ func (*BoolLitObjT) Apply(b bool, pos Position, info Info, errT ErrorTrafo) Bool
 
 // TrueLit is the case class TrueLit() extends BoolLit(true).
 type TrueLit struct {
+ sourcePropertyLiteral *sourcePropertyLiteralOwner
 	boolLitBase
 }
 
@@ -1106,6 +1107,7 @@ func (*TrueLit) ConstructFrom(args []any) any {
 
 // FalseLit is the case class FalseLit() extends BoolLit(false).
 type FalseLit struct {
+ sourcePropertyLiteral *sourcePropertyLiteralOwner
 	boolLitBase
 }
 
@@ -1125,6 +1127,7 @@ func (*FalseLit) ConstructFrom(args []any) any {
 
 // NullLit is the case class NullLit() extends Literal.
 type NullLit struct {
+ sourcePropertyLiteral *sourcePropertyLiteralOwner
 	literalBase
 	typ rt.Lazy[Type]
 }

@@ -20,7 +20,7 @@ type sourceEmptyPropertyInterpreterOwner struct{
 func sourceEmptyPropertyInterpreterKnown(x *NonQuantifiedPropertyInterpreter)bool{
  if x==nil||x.Self()!=x||x.sourcePropertyInterpreter==nil{return false};o:=x.sourcePropertyInterpreter
  if o.self!=x||o.base!=&x.PropertyInterpreterBase||!o.w.known()||o.verifier==nil||o.verifierBase==nil||!sourceBaseVerifierKnown(o.verifierBase.base)||o.verifierBase.self!=o.verifier||x.verifier!=o.verifier||x.heap!=nil||x.nonQuantifiedChunks!=nil||!o.heap.Known()||!o.heap.IsEmpty()||!o.nonQuantified.Known()||!o.nonQuantified.IsEmpty()||x.withExp{return false}
- return silver.ScopedSourcePropertyLiteralKnown(x.trueLit,"TrueLit")&&silver.ScopedSourcePropertyLiteralKnown(x.falseLit,"FalseLit")&&silver.ScopedSourcePropertyLiteralKnown(x.nullLit,"NullLit")&&silver.ScopedSourcePropertyLiteralKnown(x.noPerm,"NoPerm")&&silver.ScopedSourcePropertyLiteralKnown(x.fullPerm,"FullPerm")
+ return silver.ScopedSourcePropertyLiteralKnownFor(x.trueLit,"TrueLit",o.w.literals)&&silver.ScopedSourcePropertyLiteralKnownFor(x.falseLit,"FalseLit",o.w.literals)&&silver.ScopedSourcePropertyLiteralKnownFor(x.nullLit,"NullLit",o.w.literals)&&silver.ScopedSourcePropertyLiteralKnownFor(x.noPerm,"NoPerm",o.w.literals)&&silver.ScopedSourcePropertyLiteralKnownFor(x.fullPerm,"FullPerm",o.w.literals)
 }
 func(b *PropertyInterpreterBase)requireOrdinaryPropertyInterpreter(){if b.sourcePropertyInterpreter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected PropertyInterpreter native entry held"})}}
 func sourcePropertyInterpreterNativeGuard(x PropertyInterpreter){if n,k:=x.(*NonQuantifiedPropertyInterpreter);k&&n!=nil{n.requireOrdinaryPropertyInterpreter()}}
