@@ -34,6 +34,6 @@ func sourceMethodNewEvaluateRecord(e silver.Exp,s *State,p *LayeredPathCondition
 }
 
 func sourceEvaluateRecordExpressionKnown(e silver.Exp,s *State)bool{
- if sourceSpecificationStateKnown(s){return sourceEvaluatorExpressionKnown(e)||sourceFunctionEvalLeafKnown(e)}
+ if sourceSpecificationStateKnown(s){cmp,k:=e.(*silver.EqCmp);return sourceEvaluatorExpressionKnown(e)||sourceFunctionEvalLeafKnown(e)||(k&&silver.ScopedSourceSiliconFunctionEqCmpKnown(cmp))}
  return sourceMethodExecutionStateKnown(s)&&sourceEvaluatorExpressionKnown(e)
 }
