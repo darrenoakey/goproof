@@ -1,6 +1,7 @@
 {
   "base": "R1858",
   "patch_sha": "6e4e7acf0bba7cdf4ed641c07a106cdbc36f17ab382d00999e2980971ae03912",
+  "paths": 2433,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -29,10 +30,12 @@
     "viper/port/silicon/scoped_source_z3_prover_ctor.go": "1f7e2848e6a73b4b5239f80b81eb63cebf2389777a125056ce558b5e696c2c2e",
     "viper/port/silicon/scoped_source_z3_prover_lifecycle.go": null
   },
+  "receipt_sha256": "b2b7f01261152217b62867631b5729e753f46d45662dc218a8f8790e5453ba60",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original concrete selected Z3 lifecycle and public Start/Stop/Reset/Emit/Assume/Declare/Comment/Version routes to reciprocal actual source owners and operation witness. No marked native fallback; selected source actual emitSettings false/true disableNL and saturation Option, exact regex version witness and no-log comment. Raw native option/collection and broader effects/runtime held. Conditional R1857 exact freeze.",
-  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
+  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7",
+  "whole_source_sha256": "700a433cb1a60133851282835cd2e77ff6c0e2cbf757c1abff9769fe8b192a3d"
 }
