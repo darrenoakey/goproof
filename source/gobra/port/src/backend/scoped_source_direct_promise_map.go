@@ -31,6 +31,7 @@ func (*sourcePromiseManyCallbacks) sourcePromiseCallbacks() {}
 // get/CAS operations on that same receiver, not simulated state.
 type sourcePromiseAtomicReference struct {
     self *sourcePromiseAtomicReference
+    owner *sourceDefaultPromise
     get func()(sourcePromiseState,bool)
     compareAndSet func(sourcePromiseState,sourcePromiseState)(bool,bool)
 }
@@ -40,14 +41,14 @@ type sourceDefaultPromise struct {
     mapOwner *sourcePromiseMapTransformation
 }
 func(p *sourceDefaultPromise) known()bool {
-    return p!=nil && p.self==p && p.atomic!=nil && p.atomic.self==p.atomic && p.atomic.get!=nil && p.atomic.compareAndSet!=nil && (p.mapOwner==nil || (p.mapOwner.self==p.mapOwner && &p.mapOwner.promise==p))
+    return p!=nil && p.self==p && p.atomic!=nil && p.atomic.self==p.atomic && p.atomic.owner==p && p.atomic.get!=nil && p.atomic.compareAndSet!=nil && (p.mapOwner==nil || (p.mapOwner.self==p.mapOwner && &p.mapOwner.promise==p))
 }
 
 type sourcePromiseMapEffects struct {
     noop *sourcePromiseNoop
     transformationClass func()bool
     prepare func(any)(any,bool)
-    newAtomic func(sourcePromiseState)(*sourcePromiseAtomicReference,bool)
+    newAtomic func(*sourceDefaultPromise,sourcePromiseState)(*sourcePromiseAtomicReference,bool)
     // Exact execute(this) may produce a real Scala Throwable, never a
     // technical unqualification converted to a Throwable.
     execute func(any,*sourcePromiseMapTransformation)(sourceoption.Option[any],bool)
@@ -75,11 +76,12 @@ func newSourcePromiseMapTransformation(f func(any)(any,sourceoption.Option[any],
     if w==nil || w.transformationClass==nil || !w.transformationClass() || w.prepare==nil { return nil,false }
     prepared,known:=w.prepare(ec)
     if !known || w.noop==nil || w.noop.self!=w.noop || w.newAtomic==nil { return nil,false }
-    atomic,known:=w.newAtomic(w.noop)
-    if !known { return nil,false }
     t:=&sourcePromiseMapTransformation{fun:f,ec:prepared,xform:sourcePromiseXformMap,effects:w}
     t.self=t
-    t.promise=sourceDefaultPromise{self:&t.promise,atomic:atomic,mapOwner:t}
+    t.promise=sourceDefaultPromise{self:&t.promise,mapOwner:t}
+    atomic,known:=w.newAtomic(&t.promise,w.noop)
+    if !known { return nil,false }
+    t.promise.atomic=atomic
     if !t.promise.known() { return nil,false }
     return t,true
 }

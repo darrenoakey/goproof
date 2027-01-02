@@ -25,7 +25,7 @@ type sourceBackendFutureUnitEffects struct {
     successCompanion func()bool
     promiseCompanion func()bool
     defaultPromiseClass func()bool
-    atomic func(sourcePromiseState)(*sourcePromiseAtomicReference,bool)
+    atomic func(*sourceDefaultPromise,sourcePromiseState)(*sourcePromiseAtomicReference,bool)
     failure *sourcePromiseThrowableEffects
 }
 type sourceBackendFutureModuleOwner struct {
@@ -40,9 +40,10 @@ func sourceBackendPromiseFromTry(value sourcePromiseState,w *sourceBackendFuture
     if w==nil || w.promiseCompanion==nil || !w.promiseCompanion() || w.defaultPromiseClass==nil || !w.defaultPromiseClass() { return nil,false }
     resolved,known:=sourcePromiseResolve(value,w.failure)
     if !known || w.atomic==nil { return nil,false }
-    ref,known:=w.atomic(resolved)
+    p:=&sourceDefaultPromise{}; p.self=p
+    ref,known:=w.atomic(p,resolved)
     if !known { return nil,false }
-    p:=&sourceDefaultPromise{atomic:ref}; p.self=p
+    p.atomic=ref
     if !p.known() { return nil,false }
     return p,true
 }
