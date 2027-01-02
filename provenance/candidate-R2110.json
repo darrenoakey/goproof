@@ -1,0 +1,31 @@
+{
+  "base": "5d1f5026e81bfbf43aa85bdd7afadc45da7b4972",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_axiom_emit_list.go": "16b2a06017eed68eb981d49a6c2587983d38cffd800bb6aefc2ad195bdd909df"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected emitAndRecordFunctionAxioms expanded actual Seq/List singleton varargs: retained prover receiver, IOS receiver before List.map and actual builder/iterator/assume, fitting previous positive Vector1 append1IfSpace with singleton List.sizeCompare/size/head. Empty delegates original selected empty route. No fresh reference varargs ArraySeq."
+}
