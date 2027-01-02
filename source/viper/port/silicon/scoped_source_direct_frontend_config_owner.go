@@ -34,6 +34,8 @@ type sourceDirectSiliconConfigOwner struct {
     analyzeInfeasiblePathsKnown bool
     proverTimeout rt.Lazy[int32]
     proverTimeoutKnown bool
+    z3Module,cvc5Module *sourceStdIOProverModuleWitness
+    z3Exe,cvc5Exe rt.Lazy[string]
 }
 
 // In the qualified source-owner scope, the supplied module/Locale/Runtime
@@ -85,7 +87,7 @@ func newSourceDirectSiliconConfigOwner[F,P,U,R,L any](
     if !registerSourceDirectConfigValidationPrefix(refs,z3,cvc5,api) { return nil,false }
     if !sourceDirectConfigRegisterMaskValidations(refs,state) { return nil,false }
     if !registerSourceDirectConfigFinalValidations(refs,locale,z3) { return nil,false }
-    owner:=&sourceDirectSiliconConfigOwner{base:base,final:final,validations:refs}
+    owner:=&sourceDirectSiliconConfigOwner{base:base,final:final,validations:refs,z3Module:z3,cvc5Module:cvc5}
     owner.self=owner
     return owner,true
 }
