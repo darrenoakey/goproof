@@ -186,48 +186,31 @@ func Concat[A any](left,right Set[A]) (Set[A],ConcatReuse,bool) {
         return Set[A]{ops:left.ops,hashed:true,root:root},ConcatFresh,true
     }
     if left.hashed{
-        // Actual non-HashSet iterator branch. It starts persistent and after
-        // the first change follows updateWithShallowMutations, not a fold of
-        // repeated immutable incl or HashSetBuilder duplicate replacement.
+        // Original HashSet.concat(non-HashSet): actual suffix iterator,
+        // persistent updated until first distinct root, then original
+        // shallow mutation loop consuming the same iterator.
+        it,k:=NewSourceSetIterator(right);if !k{return zero,ConcatFresh,false}
         current:=left.root
-        changed:=false
-        var mutable uint32
-        if !right.Each(func(v A)bool{
-            raw,ok:=left.ops.hash(v);if !ok{return false}
-            d:=item[A]{value:v,raw:raw}
-            if !changed{
-                next,ok:=updated(current,left.ops,d,0,false);if !ok{return false}
-                if next!=current{
-                    changed=true
-                    mutable=slot(improve(raw),0)
-                    current=next
+        for{
+            more,k:=it.HasNext();if !k{return zero,ConcatFresh,false};if !more{return left,ConcatLeft,true}
+            v,k:=it.Next();if !k{return zero,ConcatFresh,false}
+            raw,k:=left.ops.hash(v);if !k{return zero,ConcatFresh,false}
+            current,k=updated(current,left.ops,item[A]{value:v,raw:raw},0,false);if !k{return zero,ConcatFresh,false}
+            if current!=left.root{
+                mutable:=slot(improve(raw),0)
+                for{
+                    more,k:=it.HasNext();if !k{return zero,ConcatFresh,false};if !more{break}
+                    v,k:=it.Next();if !k{return zero,ConcatFresh,false}
+                    raw,k:=left.ops.hash(v);if !k{return zero,ConcatFresh,false}
+                    current,mutable,k=concatShallowUpdate(current,left.ops,item[A]{value:v,raw:raw},0,mutable);if !k{return zero,ConcatFresh,false}
                 }
-                return true
+                return Set[A]{ops:left.ops,hashed:true,root:current},ConcatFresh,true
             }
-            current,mutable,ok=concatShallowUpdate(current,left.ops,d,0,mutable)
-            return ok
-        }){return zero,ConcatFresh,false}
-        if !changed{return left,ConcatLeft,true}
-        return Set[A]{ops:left.ops,hashed:true,root:current},ConcatFresh,true
+        }
     }
-    if len(left.small)==0{
-        // EmptySet inherits SetOps.concat, then Set.from(View.Concat).
-        // A view is not one of Set.from's recognized concrete reuse cases.
-        if right.Len()==0{return left,ConcatLeft,true}
-        builder,ok:=NewBuilder(left.ops,SetFactory);if !ok{return zero,ConcatFresh,false}
-        if !right.Each(builder.Add){return zero,ConcatFresh,false}
-        return builder.Result(),ConcatFresh,true
-    }
-    // The explicit optimized Set1-4 branch in collection.SetOps.concat
-    // genuinely folds immutable incl for the entire input, even if it
-    // promotes partway through. This is the source branch, not an
-    // approximation of HashSet.concat(HashSet).
-    result:=left
-    if !right.Each(func(v A)bool{
-        var ok bool
-        result,ok=result.Add(v)
-        return ok
-    }){return zero,ConcatFresh,false}
+    // Original compact generic EmptySet View.Concat or positive
+    // StrictOptimizedSetOps.concat exact already qualified lower.
+    result,k:=CompactSetConcatIterator(left,right);if !k{return zero,ConcatFresh,false}
     if result.Len()==left.Len(){return left,ConcatLeft,true}
     return result,ConcatFresh,true
 }

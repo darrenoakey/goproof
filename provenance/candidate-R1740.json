@@ -1,0 +1,38 @@
+{
+  "base": "R1739",
+  "patch_sha": "e99f2cf123e643b59575daedb6e3f54cd4d158c419762286d5bb919a60f46852",
+  "pins": [
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/concat.go": "6a6f4cd9ba6e2bd013518d7bfe890f260f9f9da2c04b5cefc76448199f8a2ca2"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/concat.go": "456b5c51e68eadb0c4b77dfbb3133390341a033ea597a285b2780e82edb36297"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Correction general retained immutable Set concat: actual HashSet non-hashed suffix iterator, persistent updated until first distinct root then same iterator shallow updates, unchanged HashSet+HashSet optimized branch. Compact empty/positive delegates exact reviewed iterator path; reuse outcomes maintained. Physical/runtime held.",
+  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01"
+}
