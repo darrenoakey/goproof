@@ -1,6 +1,7 @@
 {
   "base": "R1874",
   "patch_sha": "8f5b4d53bfa63d6850dcd3a334752058b25a19ad94159e24fed22854128dbaa7",
+  "paths": 2451,
   "pins": [
     {
       "sha256": "19102631329e1343bbce4b3a9ae29ed421676110b7d7229b866a6f9fd2983283",
@@ -25,10 +26,12 @@
     "viper/port/silicon/scoped_source_multi_run_recorders.go": null,
     "viper/port/silver/scoped_source_arraybuffer_export.go": null
   },
+  "receipt_sha256": "9ba7348bd7bdba376b5d56023e93b6f7ee145210877348831c2d149bb93863e8",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original MultiRunRecorders first/known singleton source HashMap.empty then actual ArrayBuffer.empty and canonical None, selected original source assignment, independent start assertions and empty valuesIterator/ArrayBuffer foreach reset or stop clear both. Reuses reviewed concrete source ArrayBuffer lower. Positive recorder reflection/File/physical/runtime held.",
-  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997",
+  "whole_source_sha256": "c32702e1ef989dc86173d213bf19f08108e021e101e0dda7368adc1d81f9480f"
 }
