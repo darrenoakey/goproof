@@ -1,0 +1,44 @@
+{
+  "base": "R1877",
+  "patch_sha": "1a903076ea170232e6d3cfa7be7cf650bcc6a8da300423d92d8db99ba0dfda5e",
+  "pins": [
+    {
+      "sha256": "ad1e7116245f6034b6f3927e4757a7a3cdbcec0dd2e7653ff68aafdc8abdc9ed",
+      "source_basename": "Silicon.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "7436c11d185f642706bbb079a25180afeeef12861b48b05aac0388728600ba5a",
+    "viper/port/silicon/scoped_source_main_verifier_lifecycle.go": "66b547a28b2d024a414159db95f1eead62ac3d01ea8e7aa6122877fab68aae4e",
+    "viper/port/silicon/supporters_functions_function_verification_unit.go": "47523b51bdb896c096b0ca6ddf9c7d5d6020bb258cabbd210cb0f7bc0bbacfb8",
+    "viper/port/silicon/verifier_default_main_verifier.go": "31ca5d1f57b24177f5e318caf2bfb840a88db7cfc6eec1b7fe5c4a0329546a70"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "cb7e19d74abb27ace427889aecb528e91c99789a29758192554493a25b802f1e",
+    "viper/port/silicon/scoped_source_main_verifier_lifecycle.go": null,
+    "viper/port/silicon/supporters_functions_function_verification_unit.go": "391c348e53bb3b976ca48a7f8f3106a6cb02031104acd06256521e0416ba1b11",
+    "viper/port/silicon/verifier_default_main_verifier.go": "6957e500198de240ca4ebfe9d38fc443eb9b89777f44190e9d559db2b44c5262"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original MainVerifier super Start/Stop before same retained lazy List of 16 actual independent getters/modules, direct List foreach selected concrete lifetimes incl actual Worker pool setup/teardown and MultiRunRecorders. Original Silicon input recorder setter bound to same real selected singleton. Actual effects/Reset/verification/physical/runtime held. Conditional exact frozen R1874\u201377 rebase.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
