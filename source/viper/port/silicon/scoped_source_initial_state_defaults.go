@@ -59,6 +59,7 @@ type sourceInitialStateOwner struct{
  arps *sourceBuiltinOrderedSet[*Var]
  quantified,packaging sourcewriterlist.List[*sourceStateQuantifiedPair]
  recorder *NoopFunctionRecorderT
+ functionRecorder *ActualFunctionRecorder
  possible scala21318treeseqmap.SourceTypedTreeSeqMap[silver.Exp,Term]
  partiallyConsumed sourceoption.Option[Heap]
  scaling PermLiteral;scalingExp sourceoption.Option[silver.Exp]
@@ -73,7 +74,10 @@ func sourceStateArgsKnown(a sourceInitialStateArgs,w *sourceStateDefaultWitness)
 }
 func sourceInitialStateKnown(s *State)bool{
  if s==nil||s.sourceInitialState==nil{return false};o:=s.sourceInitialState
- return o.self==s&&o.w.known()&&sourceStateArgsKnown(o.args,o.w)&&sourceStateStoreKnown(o.store)&&sourceStateHeapKnown(o.heap)&&sourceNoopRecorderKnown(o.recorder)&&sourcePermissionLiteralKnown(o.scaling)&&sourceSnapshotCacheKnown(o.cache)&&o.possible.Known()&&o.currentBlock.Known()&&o.temporaryHeapRecord.Known()&&o.visited.Known()&&o.invariantContexts.Known()&&o.reserveHeaps.Known()&&o.arps.known()&&o.quantified.Known()&&o.packaging.Known()&&o.partiallyConsumed.Known()&&o.scalingExp.Known()&&o.reserveCfgs.Known()&&o.qpTag.Known()
+ return o.functionRecorder==nil&&sourceMemberStateFieldsKnown(s,o)&&sourceNoopRecorderKnown(o.recorder)
+}
+func sourceMemberStateFieldsKnown(s *State,o *sourceInitialStateOwner)bool{
+ return o!=nil&&o.self==s&&o.w.known()&&sourceStateArgsKnown(o.args,o.w)&&sourceStateStoreKnown(o.store)&&sourceStateHeapKnown(o.heap)&&sourcePermissionLiteralKnown(o.scaling)&&sourceSnapshotCacheKnown(o.cache)&&o.possible.Known()&&o.currentBlock.Known()&&o.temporaryHeapRecord.Known()&&o.visited.Known()&&o.invariantContexts.Known()&&o.reserveHeaps.Known()&&o.arps.known()&&o.quantified.Known()&&o.packaging.Known()&&o.partiallyConsumed.Known()&&o.scalingExp.Known()&&o.reserveCfgs.Known()&&o.qpTag.Known()
 }
 func(s *State)requireOrdinaryInitialState(){if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source State native field/operation held"})}}
 func sourceStateApplyMember(t *sourceStateApplyToken,a sourceInitialStateArgs)(*State,bool){
