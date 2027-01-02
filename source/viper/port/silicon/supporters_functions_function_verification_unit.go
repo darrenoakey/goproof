@@ -639,7 +639,7 @@ func (b *FunctionsSupporterBase) EmitAxiomsAfterVerification(sink ProverLike) {
 
 /* Lifetime */
 
-func (b *FunctionsSupporterBase) Start() { b.requireOrdinarySourceFunctionsSupporter();}
+func (b *FunctionsSupporterBase) Start() {if b.sourceFunctionsSupporter!=nil{if b.sourceFunctionsSupporter.base!=b||b.Self()!=b.sourceFunctionsSupporter.self||!sourceFunctionsSupporterKnown(b.sourceFunctionsSupporter.self){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected FunctionsSupporter lifecycle held"})};return};b.requireOrdinarySourceFunctionsSupporter()}
 
 func (b *FunctionsSupporterBase) Reset() {
     b.requireOrdinarySourceFunctionsSupporter()
@@ -649,7 +649,7 @@ func (b *FunctionsSupporterBase) Reset() {
 	b.freshVars = []*Var{}
 }
 
-func (b *FunctionsSupporterBase) Stop() { b.requireOrdinarySourceFunctionsSupporter();}
+func (b *FunctionsSupporterBase) Stop() {if b.sourceFunctionsSupporter!=nil{if b.sourceFunctionsSupporter.base!=b||b.Self()!=b.sourceFunctionsSupporter.self||!sourceFunctionsSupporterKnown(b.sourceFunctionsSupporter.self){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected FunctionsSupporter lifecycle held"})};return};b.requireOrdinarySourceFunctionsSupporter()}
 
 func (b *FunctionsSupporterBase) self() FunctionsSupporter {
     b.requireOrdinarySourceFunctionsSupporter()

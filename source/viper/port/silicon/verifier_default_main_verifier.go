@@ -333,7 +333,7 @@ func (b *DefaultMainVerifierBase) statefulSubcomponents() []silver.StatefulCompo
 
 /* Lifetime */
 
-func (b *DefaultMainVerifierBase) Start() { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) Start() { if b.sourceMain!=nil{if !sourceMainVerifierLifecycle(b,"Start"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MainVerifier lifecycle held"})};return};b.requireOrdinarySourceMain();
 	b.BaseVerifierBase.Start()
 	for _, c := range b.statefulSubcomponents() {
 		c.Start()
@@ -347,7 +347,7 @@ func (b *DefaultMainVerifierBase) Reset() { b.requireOrdinarySourceMain();
 	}
 }
 
-func (b *DefaultMainVerifierBase) Stop() { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) Stop() { if b.sourceMain!=nil{if !sourceMainVerifierLifecycle(b,"Stop"){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MainVerifier lifecycle held"})};return};b.requireOrdinarySourceMain();
 	b.BaseVerifierBase.Stop()
 	for _, c := range b.statefulSubcomponents() {
 		c.Stop()
