@@ -1,0 +1,32 @@
+{
+  "base": "f6c635a4bf3facb2490a68c551db13eb4f1efe45",
+  "pins": [
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "2fd259a47bff04804b6436485758f661f0f359e8572ef8ada06dc6794a348dd6",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "9102f7aa6934ec91314c5e05a22c5940d7a40c93d58161c26c691af8c5172b80",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "e843960bb597f2d585fb448235225af395fe5e0665056697e12a5424b5ea9d6f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "48eac653b24afa1d7f6c24cb194e46f84265e38a262f27c258baa1e1656a0f15",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "fa5369233bcce01d6dc450c39fc31216a133a6f3e93aea589246c88afb01cbcc"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Boolean AST EvaluateRecord original inherited id and retained expression/State/actual PCS assumptions, native constructor guards marked selected boolean or marked State, native raw/inherited projections held. Real logging/class/physical/runtime held."
+}
