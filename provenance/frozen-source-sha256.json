@@ -1686,6 +1686,7 @@
   "viper/port/silver/scoped_source_domain_call_translate.go": "34a17c980578482955f142638d6beb258b23f3b9755f98220118fb41f3c88b43",
   "viper/port/silver/scoped_source_domain_consumers.go": "4c43e0a95a08fa0698ca0a78968ca42da7f0eccb11e152b93c35e1728ca20da5",
   "viper/port/silver/scoped_source_domain_down1.go": "27f231aa8a24e9cf69c3d3d9a5dfe353248c3c65ae49d4e5fb251288d1cdea33",
+  "viper/port/silver/scoped_source_domain_down_closure.go": "41784ee613c9c95da627d9cf50e8d517480b5977e7a5a562e43f8b5c1231cc81",
   "viper/port/silver/scoped_source_domain_func.go": "25420a492afe79692a39cf8a9003836f3782fda0e39be42cd6a76821b8306e2a",
   "viper/port/silver/scoped_source_domain_lists.go": "bdb91d606a08a4c537cb295f0ba2608fc5f7d785ea0cafe95c3c809824f333ea",
   "viper/port/silver/scoped_source_domain_mixed.go": "0b05914fecbf4f6d47f9a756e4e0af90d9227486068a41afbb35a0560701640b",
