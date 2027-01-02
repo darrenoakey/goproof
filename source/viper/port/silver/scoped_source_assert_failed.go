@@ -41,5 +41,6 @@ func ScopedSourceSiliconAssertExpected(x *AssertFailed,classTag func()bool)(bool
  i,k:=offending.(Infoed);if !k{return false,true}
  info:=i.Info();if !classTag(){return false,false}
  expected,k:=sourcePluginUniqueInfo[FailureExpectedInfo](info,make(map[*ConsInfo]bool))
- return expected.IsDefined(),k
+ if !k||!expected.Known(){return false,false}
+ return expected.IsDefined(),true
 }

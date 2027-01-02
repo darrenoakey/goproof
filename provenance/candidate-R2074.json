@@ -1,0 +1,21 @@
+{
+  "base": "95ae93baaece578b31e44ecb231532d1d2dfaf88",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    },
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_assert_failed.go": "a33b8538f67f336d557800c5c882246ceab7290a8834216f8653120f27f150b1"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_assert_failed.go": "73d49eb048d6899e025fa8aadc64620f7e0744af5d0f600d7e7201cb1c5e16ec"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2072 narrow technical known source Option guard before isDefined; unknown Info returns held instead of invalid source Option demand. Original selected chronology unchanged."
+}
