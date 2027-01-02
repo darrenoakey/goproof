@@ -1,0 +1,54 @@
+{
+  "base": "R1728",
+  "patch_sha": "7c33c8d7cb817e95b6fd9060d3906612918db6099c12f06a7d82356f9815f38b",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_ground_collect.go": "c0c71ac10d944b599d46a9033c82a693c5d795b442c7512ea8b8b0e8420ef176"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_ground_collect.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DomainInstances.collectGroundTypes original deepCollect and independent guard/application, Type concrete and DomainFuncApp qualified retained Map0/1/N actual values forall and independent repeated domainName/findDomain typVars constructor, complete List then source Set.from iterator. Termination ListMap app, missing exceptions/wider types/physical/runtime held.",
+  "whole_sha": "9a830db284e3d7751a36e986673f93855910fbef01d18606018f76531daa70b1"
+}
