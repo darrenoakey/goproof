@@ -89,20 +89,22 @@ type Check[K IteUsableKind] struct {
 	condition PropertyExpression[Boolean]
 	thenDo    PropertyExpression[K]
 	otherwise PropertyExpression[K]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewCheck[K IteUsableKind](condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K]) *Check[K] {
-	return &Check[K]{condition, thenDo, otherwise}
+	sourcePropertyNativeExpression(condition);sourcePropertyNativeExpression(thenDo);sourcePropertyNativeExpression(otherwise);return &Check[K]{condition:condition,thenDo:thenDo,otherwise:otherwise}
 }
 func (*Check[K]) Is_PropertyExpression()                   {}
 func (*Check[K]) Is_Check()                                {}
-func (x *Check[K]) Condition() PropertyExpression[Boolean] { return x.condition }
-func (x *Check[K]) ThenDo() PropertyExpression[K]          { return x.thenDo }
-func (x *Check[K]) Otherwise() PropertyExpression[K]       { return x.otherwise }
-func (x *Check[K]) ThenDoRaw() any                         { return x.thenDo }
-func (x *Check[K]) OtherwiseRaw() any                      { return x.otherwise }
-func (*Check[K]) ProductPrefix() string                    { return "Check" }
+func (x *Check[K]) Condition() PropertyExpression[Boolean] { sourcePropertyOperatorNative(x.sourceOperator);return x.condition }
+func (x *Check[K]) ThenDo() PropertyExpression[K]          { sourcePropertyOperatorNative(x.sourceOperator);return x.thenDo }
+func (x *Check[K]) Otherwise() PropertyExpression[K]       { sourcePropertyOperatorNative(x.sourceOperator);return x.otherwise }
+func (x *Check[K]) ThenDoRaw() any                         { sourcePropertyOperatorNative(x.sourceOperator);return x.thenDo }
+func (x *Check[K]) OtherwiseRaw() any                      { sourcePropertyOperatorNative(x.sourceOperator);return x.otherwise }
+func (x *Check[K]) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "Check" }
 func (x *Check[K]) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.condition, x.thenDo, x.otherwise}
 }
 
@@ -141,35 +143,39 @@ func distinctChunkVariables(xs []*ChunkVariable) int {
 type PropertyEquals[K EquatableKind] struct {
 	left  PropertyExpression[K]
 	right PropertyExpression[K]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewPropertyEquals[K EquatableKind](left PropertyExpression[K], right PropertyExpression[K]) *PropertyEquals[K] {
-	return &PropertyEquals[K]{left, right}
+	sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right);return &PropertyEquals[K]{left:left,right:right}
 }
 func (*PropertyEquals[K]) Is_PropertyExpression()         {}
 func (*PropertyEquals[K]) Is_PropertyEquals()             {}
-func (x *PropertyEquals[K]) Left() PropertyExpression[K]  { return x.left }
-func (x *PropertyEquals[K]) Right() PropertyExpression[K] { return x.right }
-func (x *PropertyEquals[K]) LeftRaw() any                 { return x.left }
-func (x *PropertyEquals[K]) RightRaw() any                { return x.right }
-func (*PropertyEquals[K]) ProductPrefix() string          { return "Equals" }
+func (x *PropertyEquals[K]) Left() PropertyExpression[K]  { sourcePropertyOperatorNative(x.sourceOperator);return x.left }
+func (x *PropertyEquals[K]) Right() PropertyExpression[K] { sourcePropertyOperatorNative(x.sourceOperator);return x.right }
+func (x *PropertyEquals[K]) LeftRaw() any                 { sourcePropertyOperatorNative(x.sourceOperator);return x.left }
+func (x *PropertyEquals[K]) RightRaw() any                { sourcePropertyOperatorNative(x.sourceOperator);return x.right }
+func (x *PropertyEquals[K]) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "Equals" }
 func (x *PropertyEquals[K]) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.left, x.right}
 }
 
 type GreaterThan struct {
 	left  PropertyExpression[Permission]
 	right PropertyExpression[Permission]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewGreaterThan(left PropertyExpression[Permission], right PropertyExpression[Permission]) *GreaterThan {
-	return &GreaterThan{left, right}
+	sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right);return &GreaterThan{left:left,right:right}
 }
 func (*GreaterThan) Is_PropertyExpression()                  {}
-func (x *GreaterThan) Left() PropertyExpression[Permission]  { return x.left }
-func (x *GreaterThan) Right() PropertyExpression[Permission] { return x.right }
-func (*GreaterThan) ProductPrefix() string                   { return "GreaterThan" }
+func (x *GreaterThan) Left() PropertyExpression[Permission]  { sourcePropertyOperatorNative(x.sourceOperator);return x.left }
+func (x *GreaterThan) Right() PropertyExpression[Permission] { sourcePropertyOperatorNative(x.sourceOperator);return x.right }
+func (x *GreaterThan) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "GreaterThan" }
 func (x *GreaterThan) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.left, x.right}
 }
 
@@ -223,31 +229,35 @@ func (x *LessThanEquals) ProductElements() []any {
 
 type PropertyNot struct {
 	argument PropertyExpression[Boolean]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewPropertyNot(argument PropertyExpression[Boolean]) *PropertyNot {
-	return &PropertyNot{argument}
+	sourcePropertyNativeExpression(argument);return &PropertyNot{argument:argument}
 }
 func (*PropertyNot) Is_PropertyExpression()                  {}
-func (x *PropertyNot) Argument() PropertyExpression[Boolean] { return x.argument }
-func (*PropertyNot) ProductPrefix() string                   { return "Not" }
+func (x *PropertyNot) Argument() PropertyExpression[Boolean] { sourcePropertyOperatorNative(x.sourceOperator);return x.argument }
+func (x *PropertyNot) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "Not" }
 func (x *PropertyNot) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.argument}
 }
 
 type PropertyAnd struct {
 	left  PropertyExpression[Boolean]
 	right PropertyExpression[Boolean]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewPropertyAnd(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyAnd {
-	return &PropertyAnd{left, right}
+	sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right);return &PropertyAnd{left:left,right:right}
 }
 func (*PropertyAnd) Is_PropertyExpression()               {}
-func (x *PropertyAnd) Left() PropertyExpression[Boolean]  { return x.left }
-func (x *PropertyAnd) Right() PropertyExpression[Boolean] { return x.right }
-func (*PropertyAnd) ProductPrefix() string                { return "And" }
+func (x *PropertyAnd) Left() PropertyExpression[Boolean]  { sourcePropertyOperatorNative(x.sourceOperator);return x.left }
+func (x *PropertyAnd) Right() PropertyExpression[Boolean] { sourcePropertyOperatorNative(x.sourceOperator);return x.right }
+func (x *PropertyAnd) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "And" }
 func (x *PropertyAnd) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.left, x.right}
 }
 
@@ -286,16 +296,18 @@ func (x *PropertyImplies) ProductElements() []any {
 type PropertyPlus struct {
 	left  PropertyExpression[Permission]
 	right PropertyExpression[Permission]
+ sourceOperator *sourcePropertyOperatorOwner
 }
 
 func NewPropertyPlus(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyPlus {
-	return &PropertyPlus{left, right}
+	sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right);return &PropertyPlus{left:left,right:right}
 }
 func (*PropertyPlus) Is_PropertyExpression()                  {}
-func (x *PropertyPlus) Left() PropertyExpression[Permission]  { return x.left }
-func (x *PropertyPlus) Right() PropertyExpression[Permission] { return x.right }
-func (*PropertyPlus) ProductPrefix() string                   { return "Plus" }
+func (x *PropertyPlus) Left() PropertyExpression[Permission]  { sourcePropertyOperatorNative(x.sourceOperator);return x.left }
+func (x *PropertyPlus) Right() PropertyExpression[Permission] { sourcePropertyOperatorNative(x.sourceOperator);return x.right }
+func (x *PropertyPlus) ProductPrefix() string { sourcePropertyOperatorNative(x.sourceOperator);return "Plus" }
 func (x *PropertyPlus) ProductElements() []any {
+ sourcePropertyOperatorNative(x.sourceOperator)
 	return []any{x.left, x.right}
 }
 

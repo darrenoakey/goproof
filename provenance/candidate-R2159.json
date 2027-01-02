@@ -1,0 +1,22 @@
+{
+  "base": "f48f51d9c6d261a9f3372033ebf729d3c89e403f",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "57fa46a5677e7dd2f5442450e1924a05fe18c8c98f42ce9efcaa11569dc83455",
+    "source/viper/port/silicon/scoped_source_property_operators.go": "a9aac1dfcea32982837951ed05d918cc7fb63d0ef273298caf5446201ae37a39"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "f9c6330f59c781f77dbf927cfbc6add559bf179b119b80e6b76d694fa1881b53"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original delayed property selected Equals[Argument]/[Value], GreaterThan, Plus, Not, And, Check[Boolean] actual companion then complete independently evaluated typed operands then fresh class. Reciprocal retained typed primary and original selected same witness, native marked raw getters/product/constructors held. No interpretation or physical effects/runtime."
+}
