@@ -1132,7 +1132,8 @@ func (c *Config) AnalyzeInfeasiblePaths() bool {
 /* Option validation (trailing file argument is validated by parent class) */
 
 // addValidation registers a validation; they run in registration order and the first failure is reported.
-func (c *Config) addValidation(fn func() rt.Either[string, struct{ c.requireOrdinaryConfigProjection();}]) {
+func (c *Config) addValidation(fn func() rt.Either[string, struct{}]) {
+    c.requireOrdinaryConfigProjection()
 	c.validations = append(c.validations, fn)
 }
 
