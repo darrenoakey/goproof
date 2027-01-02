@@ -3260,6 +3260,7 @@ func (o *BuiltinEqualsObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *Bui
 // CustomEquals: class CustomEquals private[terms] (val p0: Term, val p1: Term) extends ConditionalFlyweightBinaryOp[CustomEquals] with Equals
 // Custom equality that (potentially) needs to be axiomatised.
 type CustomEquals struct {
+    sourceCustomEquals *sourceCustomEqualsOwner
 	CondFlyweight
 	TermBase
 	p0 Term
@@ -3267,6 +3268,7 @@ type CustomEquals struct {
 }
 
 func NewCustomEquals(p0 Term, p1 Term) *CustomEquals {
+    sourceTermNativeGuard(p0);sourceTermNativeGuard(p1)
 	x := &CustomEquals{p0: p0, p1: p1}
 	x.initCF(x, rt.Tuple2[Term, Term]{F1: p0, F2: p1})
 	x.InitSelf(x)
@@ -3278,12 +3280,13 @@ func (*CustomEquals) Is_BooleanTerm()    {}
 func (*CustomEquals) Is_ComparisonTerm() {}
 func (*CustomEquals) Is_Equals()         {}
 func (*CustomEquals) Is_BinaryOp()       {}
-func (x *CustomEquals) Sort() Sort       { return Bool }
-func (x *CustomEquals) P0() Term         { return x.p0 }
-func (x *CustomEquals) P1() Term         { return x.p1 }
+func (x *CustomEquals) Sort() Sort {if x.sourceCustomEquals!=nil{x.requireSourceCustomEquals();return x.sourceCustomEquals.sort};return Bool}
+func (x *CustomEquals) P0() Term {if x.sourceCustomEquals!=nil{x.requireSourceCustomEquals()};return x.p0}
+func (x *CustomEquals) P1() Term {if x.sourceCustomEquals!=nil{x.requireSourceCustomEquals()};return x.p1}
 func (x *CustomEquals) Op() string       { return "===" }
 
 func (x *CustomEquals) String() string {
+    if x.sourceCustomEquals!=nil{s,k:=sourceCustomEqualsString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source CustomEquals String held"})};return s}
 	return x.toString.Get(func() string {
 		return binaryOpString(x.p0, "===", x.p1)
 	})
@@ -3291,23 +3294,27 @@ func (x *CustomEquals) String() string {
 
 // CustomEqualsObjT: object CustomEquals extends CondFlyweightFactory[(Term, Term), BooleanTerm, CustomEquals]
 type CustomEqualsObjT struct {
+    sourceModule *sourceSelectedFactoryOwner
 	condFlyweightFactoryBase[rt.Tuple2[Term, Term], *CustomEquals]
 }
 
-var CustomEqualsObj = &CustomEqualsObjT{newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *CustomEquals]()}
+var CustomEqualsObj = &CustomEqualsObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Tuple2[Term, Term], *CustomEquals]()}
 
 // Apply: CondFlyweightFactory.apply(v1: T) = createIfNonExistent(v1)
 func (o *CustomEqualsObjT) Apply(v1 rt.Tuple2[Term, Term]) Term {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);sourceTermNativeGuard(v1.F1);sourceTermNativeGuard(v1.F2)
 	return cfCreate(o.pool, v1, o.ActualCreate)
 }
 
 // ActualCreate: override def actualCreate(args: (Term, Term)): CustomEquals
-func (*CustomEqualsObjT) ActualCreate(args rt.Tuple2[Term, Term]) *CustomEquals {
+func (o *CustomEqualsObjT) ActualCreate(args rt.Tuple2[Term, Term]) *CustomEquals {
+    sourceSelectedFactoryNativeGuard(o.sourceModule)
 	return NewCustomEquals(args.F1, args.F2)
 }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *CustomEqualsObjT) CreateIfNonExistent(args rt.Tuple2[Term, Term]) *CustomEquals {
+    sourceSelectedFactoryNativeGuard(o.sourceModule);sourceTermNativeGuard(args.F1);sourceTermNativeGuard(args.F2)
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

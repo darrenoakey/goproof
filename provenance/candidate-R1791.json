@@ -1,0 +1,34 @@
+{
+  "base": "R1790",
+  "patch_sha": "e1ae6f3a083cdc39a9e8ad77aba8c9fc8986f82f944621f28ec5f3a44688cc24",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_app_term.go": "bc757be71d5f51e39373ed886de3e37d02027629b68ebe51e39b88ff47f26dec",
+    "viper/port/silicon/scoped_source_custom_equals_term.go": "af2840e22cdfb759e45baaf6269068b92c28946774c6d44256ac02535172f923",
+    "viper/port/silicon/scoped_source_fun_decl_factories.go": "0718db87527ca132f468fb1ad764d50f31f8feb6d760707c0200eabcb935f138",
+    "viper/port/silicon/scoped_source_var_constructor.go": "524a5292a810d0dffe811fdb305050a542abf5149ef3c9a8b815aa39d870a0ec",
+    "viper/port/silicon/state_terms.go": "7b7e824a49fe046337e85784fec43e3f84511482516a0dfd1be0468583aff541"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_app_term.go": "3febb9ecddaa86b5ad740bc0e32dcd069278d1aba93d429c84a253f3fc34ea62",
+    "viper/port/silicon/scoped_source_custom_equals_term.go": null,
+    "viper/port/silicon/scoped_source_fun_decl_factories.go": "d64b437764fa6cf0630237807d7baa97df12fed22894a7d0a23f2d1c6c32aaa4",
+    "viper/port/silicon/scoped_source_var_constructor.go": "2b2edaebbae06da6e93b465261e02a69f6aabb89cf998555ce7cbc80f839f3af",
+    "viper/port/silicon/state_terms.go": "20e60caddb3f6b4d0117a6202d23fbd8357a9d364588e695b7a3cc723bc947e0"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original CustomEquals actual selected two-App constructor and inherited factory, eager independent pair/BooleanTerm and final overridden op, same source String Lazy, marked native constructors/factory/Unapply/CF guard. Wider operands/hash/true pool/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
