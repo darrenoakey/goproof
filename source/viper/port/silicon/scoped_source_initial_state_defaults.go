@@ -60,6 +60,7 @@ type sourceInitialStateOwner struct{
  quantified,packaging sourcewriterlist.List[*sourceStateQuantifiedPair]
  recorder *NoopFunctionRecorderT
  functionRecorder *ActualFunctionRecorder
+ specification *sourceSpecificationStateOwner
  possible scala21318treeseqmap.SourceTypedTreeSeqMap[silver.Exp,Term]
  partiallyConsumed sourceoption.Option[Heap]
  scaling PermLiteral;scalingExp sourceoption.Option[silver.Exp]

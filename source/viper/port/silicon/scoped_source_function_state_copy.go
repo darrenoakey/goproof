@@ -13,6 +13,9 @@ type sourceFunctionStateCopyWitness struct{
 func(w *sourceFunctionStateCopyWitness)known()bool{return w!=nil&&w.self==w&&w.recorder.known()&&w.defaultDemand!=nil&&w.class!=nil}
 func sourceFunctionStateKnown(s *State)bool{
  if s==nil||s.sourceInitialState==nil{return false};o:=s.sourceInitialState
+ return o.specification==nil&&sourceFunctionRecorderStateFieldsKnown(s,o)
+}
+func sourceFunctionRecorderStateFieldsKnown(s *State,o *sourceInitialStateOwner)bool{
  return sourceMemberStateFieldsKnown(s,o)&&o.recorder==nil&&sourceActualRecorderKnown(o.functionRecorder)&&o.conserving&&!o.methodVerification&&o.args.member.IsDefined()&&o.args.member.Get()==o.functionRecorder.sourceActualRecorder.data.data.programFunction
 }
 func sourceFunctionInitialStateCopy(s *State,data *FunctionData,w *sourceFunctionStateCopyWitness)(*State,bool){

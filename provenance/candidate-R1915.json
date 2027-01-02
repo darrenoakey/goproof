@@ -1,0 +1,34 @@
+{
+  "base": "0bbb60eac786771457d4a35d12f4dddc1de45b28",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "179ed33238dce298febae0836d6ea07560179da4be156c8b28da3a40e39a70c7",
+      "source_basename": "HeapSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_specification_state.go": "eb0e302e757bbd3fa7c14e32ce699a27b1c51b9edfc8d5372388b6d35c222e68",
+    "source/viper/port/silicon/scoped_source_function_state_copy.go": "7c10e05a83995a31aa7a12612264226072166690465d0cc6c7f4505766254225",
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "c9b8e06811d15478de5b3d980003bf029ca7fec1106a7783c0a24b1dd1f82c52",
+    "source/viper/port/silicon/verifier_base_verifier.go": "f5572404c792fde30ce6d84ea0c2b65d4076ad9cf6143c76d441cb375837fbda"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_state_copy.go": "f71ed18229b0abb109a4a69cb455fbb0069df3b7a4721952c05da44a108a68cd",
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "8265b37be5a4e5aa3e535a4073627e1bbefb2652c4d127f577c04c38a5719787",
+    "source/viper/port/silicon/verifier_base_verifier.go": "0e0c511584534ce06e11c37b96f065823e84b527e9d6709ba3a869358e01ace6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected default HeapSupporter getter and Heap(), independent OldHeaps literal, named State.copy three fields and retained defaults, fresh derived fields and false debug. Actual source effects and positive paths held."
+}
