@@ -718,184 +718,478 @@ func (c *Config) defineOptions() { c.requireOrdinaryConfigProjection();
 }
 
 // DisableSubsumption is val disableSubsumption, option --disableSubsumption.
-func (c *Config) DisableSubsumption() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableSubsumption }
+func (c *Config) DisableSubsumption() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.disableSubsumption)
+    }
+    return c.disableSubsumption
+}
 
 // IncludeMethods is val includeMethods, option --includeMethods.
-func (c *Config) IncludeMethods() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.includeMethods }
+func (c *Config) IncludeMethods() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.includeMethods)
+    }
+    return c.includeMethods
+}
 
 // ExcludeMethods is val excludeMethods, option --excludeMethods.
-func (c *Config) ExcludeMethods() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.excludeMethods }
+func (c *Config) ExcludeMethods() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.excludeMethods)
+    }
+    return c.excludeMethods
+}
 
 // ReportReasonUnknown is val reportReasonUnknown, option --reportReasonUnknown.
-func (c *Config) ReportReasonUnknown() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.reportReasonUnknown }
+func (c *Config) ReportReasonUnknown() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.reportReasonUnknown)
+    }
+    return c.reportReasonUnknown
+}
 
 // RecursivePredicateUnfoldings is val recursivePredicateUnfoldings, option --recursivePredicateUnfoldings.
-func (c *Config) RecursivePredicateUnfoldings() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.recursivePredicateUnfoldings }
+func (c *Config) RecursivePredicateUnfoldings() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.recursivePredicateUnfoldings)
+    }
+    return c.recursivePredicateUnfoldings
+}
 
 // DisableShortCircuitingEvaluations is val disableShortCircuitingEvaluations, option --disableShortCircuitingEvaluations.
-func (c *Config) DisableShortCircuitingEvaluations() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableShortCircuitingEvaluations }
+func (c *Config) DisableShortCircuitingEvaluations() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.disableShortCircuitingEvaluations)
+    }
+    return c.disableShortCircuitingEvaluations
+}
 
 // EnableSimplifiedUnfolds is val enableSimplifiedUnfolds, option --enableSimplifiedUnfolds.
-func (c *Config) EnableSimplifiedUnfolds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableSimplifiedUnfolds }
+func (c *Config) EnableSimplifiedUnfolds() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.previous.enableSimplifiedUnfolds)
+    }
+    return c.enableSimplifiedUnfolds
+}
 
 // LogLevel is val logLevel, option --logLevel.
-func (c *Config) LogLevel() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.logLevel }
+func (c *Config) LogLevel() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.previous.logLevel)
+    }
+    return c.logLevel
+}
 
 // Logger is val logger, option -L.
 func (c *Config) Logger() rt.Map[string, string] { c.requireOrdinaryConfigProjection(); return c.logger }
 
 // Timeout is val timeout, option --timeout.
-func (c *Config) Timeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.timeout }
+func (c *Config) Timeout() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.timeout)
+    }
+    return c.timeout
+}
 
 // AssertTimeout is val assertTimeout, option --assertTimeout.
-func (c *Config) AssertTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.assertTimeout }
+func (c *Config) AssertTimeout() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.assertTimeout)
+    }
+    return c.assertTimeout
+}
 
 // CheckTimeout is val checkTimeout, option --checkTimeout.
-func (c *Config) CheckTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.checkTimeout }
+func (c *Config) CheckTimeout() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.checkTimeout)
+    }
+    return c.checkTimeout
+}
 
 // DisableNL is val disableNL, option --disableNL.
-func (c *Config) DisableNL() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableNL }
+func (c *Config) DisableNL() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.disableNL)
+    }
+    return c.disableNL
+}
 
 // PushTimeout is val pushTimeout, option --pushTimeout.
-func (c *Config) PushTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.pushTimeout }
+func (c *Config) PushTimeout() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.pushTimeout)
+    }
+    return c.pushTimeout
+}
 
 // ProverEnableTimeBounds is val proverEnableTimeBounds, option --proverEnableTimeBounds.
-func (c *Config) ProverEnableTimeBounds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.proverEnableTimeBounds }
+func (c *Config) ProverEnableTimeBounds() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.proverEnableTimeBounds)
+    }
+    return c.proverEnableTimeBounds
+}
 
 // Z3ResourcesPerMillisecond is val z3ResourcesPerMillisecond, option --z3ResourcesPerMillisecond.
-func (c *Config) Z3ResourcesPerMillisecond() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.z3ResourcesPerMillisecond }
+func (c *Config) Z3ResourcesPerMillisecond() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.z3ResourcesPerMillisecond)
+    }
+    return c.z3ResourcesPerMillisecond
+}
 
 // Cvc5ResourcesPerMillisecond is val cvc5ResourcesPerMillisecond, option --cvc5ResourcesPerMillisecond.
-func (c *Config) Cvc5ResourcesPerMillisecond() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.cvc5ResourcesPerMillisecond }
+func (c *Config) Cvc5ResourcesPerMillisecond() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.timeout.cvc5ResourcesPerMillisecond)
+    }
+    return c.cvc5ResourcesPerMillisecond
+}
 
 // ProverRandomizeSeeds is val proverRandomizeSeeds, option --proverRandomizeSeeds.
-func (c *Config) ProverRandomizeSeeds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.proverRandomizeSeeds }
+func (c *Config) ProverRandomizeSeeds() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.proverRandomizeSeeds)
+    }
+    return c.proverRandomizeSeeds
+}
 
 // TempDirectory is val tempDirectory, option --tempDirectory.
-func (c *Config) TempDirectory() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.tempDirectory }
+func (c *Config) TempDirectory() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.tempDirectory)
+    }
+    return c.tempDirectory
+}
 
 // EnableTempDirectory is val enableTempDirectory, option --enableTempDirectory.
-func (c *Config) EnableTempDirectory() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableTempDirectory }
+func (c *Config) EnableTempDirectory() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.timeout.enableTempDirectory)
+    }
+    return c.enableTempDirectory
+}
 
 // ProverConfigArgs is val proverConfigArgs, option --proverConfigArgs.
 func (c *Config) ProverConfigArgs() silver.ScallopOption[rt.Map[string, string]] { c.requireOrdinaryConfigProjection(); return c.proverConfigArgs }
 
 // AssertionMode is val assertionMode, option --assertionMode.
-func (c *Config) AssertionMode() silver.ScallopOption[AssertionMode] { c.requireOrdinaryConfigProjection(); return c.assertionMode }
+func (c *Config) AssertionMode() silver.ScallopOption[AssertionMode] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.assertionMode)
+    }
+    return c.assertionMode
+}
 
 // SplitTimeout is val splitTimeout, option --qpSplitTimeout.
-func (c *Config) SplitTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.splitTimeout }
+func (c *Config) SplitTimeout() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.prover.splitTimeout)
+    }
+    return c.splitTimeout
+}
 
 // DisableValueMapCaching is val disableValueMapCaching, option --disableValueMapCaching.
-func (c *Config) DisableValueMapCaching() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableValueMapCaching }
+func (c *Config) DisableValueMapCaching() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.disableValueMapCaching)
+    }
+    return c.disableValueMapCaching
+}
 
 // DisableISCTriggers is val disableISCTriggers, option --disableISCTriggers.
-func (c *Config) DisableISCTriggers() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableISCTriggers }
+func (c *Config) DisableISCTriggers() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.disableISCTriggers)
+    }
+    return c.disableISCTriggers
+}
 
 // DisableChunkOrderHeuristics is val disableChunkOrderHeuristics, option --disableChunkOrderHeuristics.
-func (c *Config) DisableChunkOrderHeuristics() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableChunkOrderHeuristics }
+func (c *Config) DisableChunkOrderHeuristics() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.disableChunkOrderHeuristics)
+    }
+    return c.disableChunkOrderHeuristics
+}
 
 // EnablePredicateTriggersOnInhale is val enablePredicateTriggersOnInhale, option --enablePredicateTriggersOnInhale.
-func (c *Config) EnablePredicateTriggersOnInhale() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enablePredicateTriggersOnInhale }
+func (c *Config) EnablePredicateTriggersOnInhale() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.enablePredicateTriggersOnInhale)
+    }
+    return c.enablePredicateTriggersOnInhale
+}
 
 // DisableCaches is val disableCaches, option --disableCaches.
-func (c *Config) DisableCaches() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableCaches }
+func (c *Config) DisableCaches() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.disableCaches)
+    }
+    return c.disableCaches
+}
 
 // DisableFunctionUnfoldTrigger is val disableFunctionUnfoldTrigger, option --disableFunctionUnfoldTrigger.
-func (c *Config) DisableFunctionUnfoldTrigger() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableFunctionUnfoldTrigger }
+func (c *Config) DisableFunctionUnfoldTrigger() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.disableFunctionUnfoldTrigger)
+    }
+    return c.disableFunctionUnfoldTrigger
+}
 
 // MoreCompleteExhale is val moreCompleteExhale, option --enableMoreCompleteExhale.
-func (c *Config) MoreCompleteExhale() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.moreCompleteExhale }
+func (c *Config) MoreCompleteExhale() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.prover.moreCompleteExhale)
+    }
+    return c.moreCompleteExhale
+}
 
 // MaskHeapMode is val maskHeapMode, option --maskHeapMode.
-func (c *Config) MaskHeapMode() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.maskHeapMode }
+func (c *Config) MaskHeapMode() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().validations.prover.sourceMaskHeapMode()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.maskHeapMode unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.maskHeapMode
+}
 
 // SimplifyOnConsume is val simplifyOnConsume, option --simplifyOnConsume.
-func (c *Config) SimplifyOnConsume() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.simplifyOnConsume }
+func (c *Config) SimplifyOnConsume() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().validations.prover.sourceSimplifyOnConsume()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.simplifyOnConsume unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.simplifyOnConsume
+}
 
 // MoreJoins is val moreJoins, option --moreJoins.
-func (c *Config) MoreJoins() silver.ScallopOption[*rt.EnumValue] { c.requireOrdinaryConfigProjection(); return c.moreJoins }
+func (c *Config) MoreJoins() silver.ScallopOption[*rt.EnumValue] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.enums.moreJoins)
+    }
+    return c.moreJoins
+}
 
 // ExhaleModeOption is val exhaleModeOption, option --exhaleMode.
-func (c *Config) ExhaleModeOption() silver.ScallopOption[ExhaleMode] { c.requireOrdinaryConfigProjection(); return c.exhaleModeOption }
+func (c *Config) ExhaleModeOption() silver.ScallopOption[ExhaleMode] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.enums.exhaleModeOption)
+    }
+    return c.exhaleModeOption
+}
 
 // ExhaleModeOptionQP is val exhaleModeOptionQP, option --exhaleModeQP.
-func (c *Config) ExhaleModeOptionQP() silver.ScallopOption[ExhaleMode] { c.requireOrdinaryConfigProjection(); return c.exhaleModeOptionQP }
+func (c *Config) ExhaleModeOptionQP() silver.ScallopOption[ExhaleMode] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.enums.exhaleModeOptionQP)
+    }
+    return c.exhaleModeOptionQP
+}
 
 // UnsafeWildcardOptimization is val unsafeWildcardOptimization, option --unsafeWildcardOptimization.
-func (c *Config) UnsafeWildcardOptimization() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.unsafeWildcardOptimization }
+func (c *Config) UnsafeWildcardOptimization() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.enums.unsafeWildcardOptimization)
+    }
+    return c.unsafeWildcardOptimization
+}
 
 // NumberOfErrorsToReport is val numberOfErrorsToReport, option --numberOfErrorsToReport.
-func (c *Config) NumberOfErrorsToReport() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.numberOfErrorsToReport }
+func (c *Config) NumberOfErrorsToReport() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.enums.numberOfErrorsToReport)
+    }
+    return c.numberOfErrorsToReport
+}
 
 // StateConsolidationMode is val stateConsolidationMode, option --stateConsolidationMode.
-func (c *Config) StateConsolidationMode() silver.ScallopOption[*rt.EnumValue] { c.requireOrdinaryConfigProjection(); return c.stateConsolidationMode }
+func (c *Config) StateConsolidationMode() silver.ScallopOption[*rt.EnumValue] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.enums.stateConsolidationMode)
+    }
+    return c.stateConsolidationMode
+}
 
 // NumberOfParallelVerifiers is val numberOfParallelVerifiers, option --numberOfParallelVerifiers.
-func (c *Config) NumberOfParallelVerifiers() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.numberOfParallelVerifiers }
+func (c *Config) NumberOfParallelVerifiers() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.parallel.numberOfParallelVerifiers)
+    }
+    return c.numberOfParallelVerifiers
+}
 
 // ParallelizeBranches is val parallelizeBranches, option --parallelizeBranches.
-func (c *Config) ParallelizeBranches() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.parallelizeBranches }
+func (c *Config) ParallelizeBranches() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.parallel.parallelizeBranches)
+    }
+    return c.parallelizeBranches
+}
 
 // GenerateBlockMessages is val generateBlockMessages, option --generateBlockMessages.
-func (c *Config) GenerateBlockMessages() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.generateBlockMessages }
+func (c *Config) GenerateBlockMessages() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.parallel.generateBlockMessages)
+    }
+    return c.generateBlockMessages
+}
 
 // PrintTranslatedProgram is val printTranslatedProgram, option --printTranslatedProgram.
-func (c *Config) PrintTranslatedProgram() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.printTranslatedProgram }
+func (c *Config) PrintTranslatedProgram() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.parallel.printTranslatedProgram)
+    }
+    return c.printTranslatedProgram
+}
 
 // PrintMethodCFGs is val printMethodCFGs, option --printMethodCFGs.
-func (c *Config) PrintMethodCFGs() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.printMethodCFGs }
+func (c *Config) PrintMethodCFGs() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.parallel.printMethodCFGs)
+    }
+    return c.printMethodCFGs
+}
 
 // LogConfig is val logConfig, option --logConfig.
-func (c *Config) LogConfig() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.logConfig }
+func (c *Config) LogConfig() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.parallel.logConfig)
+    }
+    return c.logConfig
+}
 
 // ReportStateAfter is val reportStateAfter, option --reportStateAfter.
-func (c *Config) ReportStateAfter() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.reportStateAfter }
+func (c *Config) ReportStateAfter() silver.ScallopOption[int] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopIntValueView(c.sourceDirectBoundOwner().validations.parallel.reportStateAfter)
+    }
+    return c.reportStateAfter
+}
 
 // DisableCatchingExceptions is val disableCatchingExceptions, option --disableCatchingExceptions.
-func (c *Config) DisableCatchingExceptions() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableCatchingExceptions }
+func (c *Config) DisableCatchingExceptions() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.disableCatchingExceptions)
+    }
+    return c.disableCatchingExceptions
+}
 
 // EnableBranchconditionReporting is val enableBranchconditionReporting, option --enableBranchconditionReporting.
-func (c *Config) EnableBranchconditionReporting() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableBranchconditionReporting }
+func (c *Config) EnableBranchconditionReporting() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.enableBranchconditionReporting)
+    }
+    return c.enableBranchconditionReporting
+}
 
 // SetAxiomatizationFile is val setAxiomatizationFile, option --setAxiomatizationFile.
-func (c *Config) SetAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.setAxiomatizationFile }
+func (c *Config) SetAxiomatizationFile() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.setAxiomatizationFile)
+    }
+    return c.setAxiomatizationFile
+}
 
 // MultisetAxiomatizationFile is val multisetAxiomatizationFile, option --multisetAxiomatizationFile.
-func (c *Config) MultisetAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.multisetAxiomatizationFile }
+func (c *Config) MultisetAxiomatizationFile() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.multisetAxiomatizationFile)
+    }
+    return c.multisetAxiomatizationFile
+}
 
 // SequenceAxiomatizationFile is val sequenceAxiomatizationFile, option --sequenceAxiomatizationFile.
-func (c *Config) SequenceAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.sequenceAxiomatizationFile }
+func (c *Config) SequenceAxiomatizationFile() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.sequenceAxiomatizationFile)
+    }
+    return c.sequenceAxiomatizationFile
+}
 
 // MapAxiomatizationFile is val mapAxiomatizationFile, option --mapAxiomatizationFile.
-func (c *Config) MapAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.mapAxiomatizationFile }
+func (c *Config) MapAxiomatizationFile() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.mapAxiomatizationFile)
+    }
+    return c.mapAxiomatizationFile
+}
 
 // UseOldAxiomatization is val useOldAxiomatization, option --useOldAxiomatization.
-func (c *Config) UseOldAxiomatization() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.useOldAxiomatization }
+func (c *Config) UseOldAxiomatization() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.useOldAxiomatization)
+    }
+    return c.useOldAxiomatization
+}
 
 // DisableHavocHack407 is val disableHavocHack407, option --disableHavocHack407.
-func (c *Config) DisableHavocHack407() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableHavocHack407 }
+func (c *Config) DisableHavocHack407() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.disableHavocHack407)
+    }
+    return c.disableHavocHack407
+}
 
 // ConditionalizePermissions is val conditionalizePermissions, option --conditionalizePermissions.
-func (c *Config) ConditionalizePermissions() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.conditionalizePermissions }
+func (c *Config) ConditionalizePermissions() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.conditionalizePermissions)
+    }
+    return c.conditionalizePermissions
+}
 
 // AlternativeFunctionVerificationOrder is val alternativeFunctionVerificationOrder, option --alternativeFunctionVerificationOrder.
-func (c *Config) AlternativeFunctionVerificationOrder() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.alternativeFunctionVerificationOrder }
+func (c *Config) AlternativeFunctionVerificationOrder() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.reporting.alternativeFunctionVerificationOrder)
+    }
+    return c.alternativeFunctionVerificationOrder
+}
 
 // Prover is val prover, option --prover.
-func (c *Config) Prover() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.prover }
+func (c *Config) Prover() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.final.prover)
+    }
+    return c.prover
+}
 
 // EnableDebugging is val enableDebugging, option --enableDebugging.
-func (c *Config) EnableDebugging() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableDebugging }
+func (c *Config) EnableDebugging() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.final.enableDebugging)
+    }
+    return c.enableDebugging
+}
 
 // EnableUnsatCores is val enableUnsatCores, option --enableUnsatCores.
-func (c *Config) EnableUnsatCores() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableUnsatCores }
+func (c *Config) EnableUnsatCores() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.final.enableUnsatCores)
+    }
+    return c.enableUnsatCores
+}
 
 // DependencyAnalysis is val dependencyAnalysis, option --dependencyAnalysis.
-func (c *Config) DependencyAnalysis() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.dependencyAnalysis }
+func (c *Config) DependencyAnalysis() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.final.dependencyAnalysis)
+    }
+    return c.dependencyAnalysis
+}
 
 // EnableDependencyAnalysisDebugging is val enableDependencyAnalysisDebugging, option --enableDependencyAnalysisDebugging.
-func (c *Config) EnableDependencyAnalysisDebugging() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableDependencyAnalysisDebugging }
+func (c *Config) EnableDependencyAnalysisDebugging() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        return silver.ScopedSourceScallopValueView(c.sourceDirectBoundOwner().validations.final.enableDependencyAnalysisDebugging)
+    }
+    return c.enableDependencyAnalysisDebugging
+}
 
 /* Derived configuration values */
 
