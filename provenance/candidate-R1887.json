@@ -1,6 +1,7 @@
 {
   "base": "R1886",
   "patch_sha": "d43075d7662817279a7e2d6b802f863d12f3b91d310e9a30205902aee4dd83d4",
+  "paths": 2464,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_mask_preamble_false.go": null
   },
+  "receipt_sha256": "b8398fab2a2630e3f2db61697c5b8bed4cbf8bb5080da93d77eb0d69c1e8b800",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected MaskHeapFunctionsContributor false Verifier.config.maskHeapMode path without mutation, original covariant empty ordered Set concat actual right iterator and same erased canonical owner, declare sorts iterator and independent emitPreambleLines varargs/flatten/foreach on retained canonical empty List. True mode and real external config/physical/runtime held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "c15f2ec9725153e9c7028f82966f144598e4cf3d0c34e1d0c998fa87a652b477"
 }
