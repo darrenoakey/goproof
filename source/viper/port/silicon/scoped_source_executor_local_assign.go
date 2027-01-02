@@ -20,11 +20,15 @@ func(w *sourceExecutorLocalAssignWitness)known(x *ExecutorT)bool{
  return w!=nil&&w.self==w&&sourceExecutorModuleKnown(x,w.executor)&&w.states.known()&&w.evaluator!=nil&&w.config!=nil&&w.debug!=nil&&w.dependency!=nil&&w.assignmentKnown!=nil&&w.extractor!=nil&&w.assignmentFailedModule!=nil&&w.assignmentFailed!=nil
 }
 func sourceExecutorSelectedDebug(x *ExecutorT,v *WorkerVerifierImpl,w *sourceExecutorLocalAssignWitness)(bool,bool){
- if !w.known(x)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase){return false,false}
+ if !w.known(x){return false,false}
+ return sourceExecutorDebugKnown(x,v,w.executor,w.config,w.debug)
+}
+func sourceExecutorDebugKnown(x *ExecutorT,v *WorkerVerifierImpl,module *sourceExecutorModuleWitness,config func()(*Config,bool),debug func(*Config)(bool,bool))(bool,bool){
+ if !sourceExecutorModuleKnown(x,module)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||config==nil||debug==nil{return false,false}
  o:=x.sourceExecutor
  return x.debugOn.GetQualified(func()(bool,bool){
-  c,k:=w.config();if !k||c==nil||c!=v.sourceBase.config{return false,false}
-  enabled,k:=w.debug(c);if !k{return false,false};o.debugKnown=true;o.debug=enabled;return enabled,true
+  c,k:=config();if !k||c==nil||c!=v.sourceBase.config{return false,false}
+  enabled,k:=debug(c);if !k{return false,false};o.debugKnown=true;o.debug=enabled;return enabled,true
  },func(value bool)bool{return o.debugKnown&&o.debug==value})
 }
 func sourceExecutorSsaifySelectedRhs(rhs Term,rhsExp silver.Exp,rhsExpNew sourceoption.Option[silver.Exp],name string,typ silver.Type,v *WorkerVerifierImpl,s *State,infos *NoopAnalysisInfosT,w *sourceExecutorLocalAssignWitness)(*sourceStateStorePair,bool){
