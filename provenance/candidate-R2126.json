@@ -1,0 +1,42 @@
+{
+  "base": "1a6f370eded5c59d0c8b30b197738aeb4fd16851",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "826a1be8e198eeae5dfbb88ae654a656ee7b9129505aa3d72318e80beb7916f1",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "7b1883ff627fadbe9b1b6db6433ac60c62d6b249c9b5d43936fd5402f42c6d43",
+    "source/viper/port/silicon/scoped_source_let_singleton.go": "822bf5c9e93a6619146a73c2cd211e40f164c416a6bfa8f8e37c528cb411ef43",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "a2716dbaaf2f591cfc3f0a878f9c8cb683b8151829f4a979a07473bb7d487b0b",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "7c35f0ea5ec339df0c6f8ea80d9f4ab05d18bd496f1a7c17c7ca3f5222aaff83",
+    "source/viper/port/silicon/state_terms.go": "9f28da2395e30901ac883013a41c3358d2ab9f24e7d1fd34972d1d80ec2a4f3d"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "31304e0a541cb8521bb8519c889235df6ebd6e77e559d6ca2831a4f3e74333be",
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "e0da031accdfdf598e20a86ac8b6b1d7b924bd47175dfa2b63b2f4f23c9e9989",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "0684cb8bfdcc0e0594b6d0c0ee8442aa46294743f8ff369c6508c83eca091bb4",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "810f0b5968b03687e9b0adeb1bbebd2ac8d2fd9a94bf42e96f62d7a54b66d097",
+    "source/viper/port/silicon/state_terms.go": "1f78108b6c93599ee46b40be16dd387feeebe2d5fda44c744488377a290910ea"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected singleton typed TreeSeqMap Let source companion, empty simplifier or false factory, original assert then body.sort and retained primary Tuple2; same CF hash/equality using actual map iteration and singleton value laws, native constructor/module/raw binding guards. String, renderer and broader transformations explicitly held."
+}
