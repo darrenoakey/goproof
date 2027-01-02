@@ -25,6 +25,7 @@ func sourceSilverCollectionConcrete(t Type)bool{
     answer,known:=true,true
     completed:=view.owner.source.Each(func(e scalachamp.MapEntry[*TypeVar,Type])bool{
         v:=e.Value
+        if sourceSiliconEmbeddingKnown(v){answer=v.IsConcrete();return answer}
         switch x:=v.(type){
         case *SeqType,*SetType,*MultisetType,*MapType:
             if !sourceSilverCollectionMarked(v){known=false;return false};answer=sourceSilverCollectionConcrete(v)

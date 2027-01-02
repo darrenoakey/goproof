@@ -9,6 +9,7 @@ import(
 )
 func sourceSelectedTypeConcrete(t Type)(bool,bool){
  if !sourcePureFunctionNodeOwned(t){return false,false}
+ if sourceSiliconEmbeddingKnown(t){return t.IsConcrete(),true}
  switch x:=t.(type){
  case *TypeVar:if !sourceDomainTypeKeyKnown(x){return false,false}
  case AtomicType:if _,known:=SourceMeasureTypeTag(x);!known{return false,false}

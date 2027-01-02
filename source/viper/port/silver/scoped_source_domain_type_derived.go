@@ -26,6 +26,7 @@ func sourceDomainTypeIsConcrete(x *DomainType)bool{
     // yields the one stored original value, then forall callback.
     values:=&sourceDomainTypeValuesView{owner:x.sourceDomainType.full}
     v:=values.owner.pair.value
+    if sourceSiliconEmbeddingKnown(v){return v.IsConcrete()}
     switch t:=v.(type){
     case *SeqType,*SetType,*MultisetType,*MapType:return sourceSilverCollectionConcrete(v)
     case *DomainType:

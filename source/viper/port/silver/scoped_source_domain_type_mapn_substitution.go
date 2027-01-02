@@ -42,6 +42,7 @@ func sourceVectorDomainTypeMakeKeys(x *DomainType)bool{
 }
 func sourceScopedTypeSubstitute(typ Type,s sourceTypeSubstitution)(Type,bool){
     if !s.known()||!sourcePureFunctionNodeOwned(typ){return nil,false}
+    if sourceSiliconEmbeddingKnown(typ){return typ,true} // original ViperEmbedding.substitute identity
     switch t:=typ.(type){
     case *SeqType,*SetType,*MultisetType,*MapType:return sourceSilverCollectionSubstitute(typ,s)
     case AtomicType:

@@ -1,0 +1,50 @@
+{
+  "base": "R1804",
+  "patch_sha": "4de297447cccd146769a7eb1b4b879552c478709c1f93496c75f36a14222fb9f",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    },
+    {
+      "sha256": "bde0188e902fffc82dcc7d69b475715125af5ab76e7d8b2a620d0cbeac3a6f10",
+      "source_basename": "SyntheticMethods.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_viper_embedding.go": "2f2a3d12991e1fb852e64df112fa5509b4c20b8c2be96a7e79b3542229783079",
+    "viper/port/silver/scoped_source_domain_type_derived.go": "a639ee2c3b34737ff45135c71cd6f059514aa2f01e8e2fc2edc1e5940054091c",
+    "viper/port/silver/scoped_source_domain_type_listn.go": "38f9e6a793bd6e8dc0a9dd058b8dbc562800a895d6a8b231b1fe095dcb3ed9cb",
+    "viper/port/silver/scoped_source_domain_type_mapn_substitution.go": "ee7e3f28e85216610196a40fbfd2d87c90a4e553888aef21b4ff03441d5cebde",
+    "viper/port/silver/scoped_source_fixed_member_check.go": "cf162ea8c40701b13840ba8a41e9e60dfdbb93859c1b9c8acf57ce73aa1dc0df",
+    "viper/port/silver/scoped_source_silicon_embedding_type.go": "c95f7f84d88dbc39d9d8de30d0e3fb618b60656237ca2a2b5ed7cd85f78755d3",
+    "viper/port/silver/scoped_source_silver_collection_type_consumers.go": "6d8bb5659ea9262168bcb4bddcfa312dd682319f4198b1ffa9f6df758e06e19e",
+    "viper/port/silver/scoped_source_type_product_law.go": "9f798d404b6d75332a6a4e32524e6fa94711d152b9eebaad90f8c135f45d8998",
+    "viper/port/silver/scoped_source_vector_domain_type_consumers.go": "2d4ee45da2b641f7e31484056c31205ca302c4bbe86c9fb843a63bf7124335e5"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_viper_embedding.go": "d71ca719a23215d420c160c21e7307a1a631d294b53501d4e81f5bda4186e70e",
+    "viper/port/silver/scoped_source_domain_type_derived.go": "4648f5fd782053a77b51ed5a97e2a46d0f74b5137f10bfb04771330cf2a067e9",
+    "viper/port/silver/scoped_source_domain_type_listn.go": "42c105c477ca36354261235a2be0528f5a0a7bc8f3c00b94dee37f6935bf914c",
+    "viper/port/silver/scoped_source_domain_type_mapn_substitution.go": "4e7cc52f63974ec020769e0c1f61dbd86cb83ba2c9c9b77559b659fb3352147e",
+    "viper/port/silver/scoped_source_fixed_member_check.go": "21cd83233a05cb1f6b13d6702c1dd47709c677c7effb2d99a41cce419966844a",
+    "viper/port/silver/scoped_source_silicon_embedding_type.go": null,
+    "viper/port/silver/scoped_source_silver_collection_type_consumers.go": "f4f2afab22754b76fd016497b5d4ca5a795a93cf83e6b4d18756d14a52c286fd",
+    "viper/port/silver/scoped_source_type_product_law.go": "a8614bdb50fd260ae188debe77d6ff1beb366a9eed97079bfb95387f88dcadea",
+    "viper/port/silver/scoped_source_vector_domain_type_consumers.go": "84f30d7f7adb9a559542228028e8acba9c1147a10cf870bf70abd8f0c710b1ae"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Selected actual reciprocal Silicon ViperEmbedding ExtensionType source marker bridge, concrete primary hash/equality and original substitute self/isConcrete true through selected original generic collection/domain consumers. Nonmarked/other extensions held; wider source type product/visitors/physical/runtime held.",
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+}

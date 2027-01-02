@@ -114,6 +114,7 @@ func sourceListDomainTypeIsConcrete(x *DomainType)bool{
     values:=&sourceDomainTypeMapNValues{owner:x.sourceListDomainType.full.owner}
     answer,known:=true,true
     completed:=values.owner.source.Each(func(e scalachamp.MapEntry[*TypeVar,Type])bool{
+        if sourceSiliconEmbeddingKnown(e.Value){answer=e.Value.IsConcrete();return answer}
         switch v:=e.Value.(type){
         case *SeqType,*SetType,*MultisetType,*MapType:
             if !sourceSilverCollectionMarked(e.Value){known=false;return false};answer=sourceSilverCollectionConcrete(e.Value)

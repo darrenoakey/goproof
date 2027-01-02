@@ -24,6 +24,7 @@ type SourceMeasureTypeFields struct{
 // In particular, source self/class equality does not demand a Map
 // binding projection or recursively evaluate a child.
 func SourceMeasureTypeTag(t Type)(string,bool){
+    if sourceSiliconEmbeddingKnown(t){return "ViperEmbedding",true}
     switch x:=t.(type){
     case *IntT:return "Int",x==Int
     case *BoolT:return "Bool",x==Bool
@@ -105,6 +106,7 @@ func SourceTypeEqual(a,b Type)(bool,bool){
     yt,yKnown:=SourceMeasureTypeTag(b)
     if !xKnown||!yKnown{return false,false}
     if xt!=yt{return false,true}
+    if xt=="ViperEmbedding"{return a.(sourceSiliconEmbeddingType).SourceViperEmbeddingEqual(b)}
     if xt=="BackendType"{x,y:=a.(*BackendType),b.(*BackendType);if sourceBackendTypeMarked(x)||sourceBackendTypeMarked(y){return sourceBackendTypeEqual(x,y)}}
     if xt=="DomainType"{
         a,b:=a.(*DomainType),b.(*DomainType)
@@ -193,6 +195,7 @@ func sourceMeasureStringBindingsHash(xs []rt.Tuple2[string,string])(uint32,bool)
 // Closed supported original constructors are immutable acyclic types;
 // arbitrary extension or unsupported native key projection is technical.
 func SourceTypeHash(a Type)(uint32,bool){
+    if sourceSiliconEmbeddingKnown(a){return a.(sourceSiliconEmbeddingType).SourceViperEmbeddingHash()}
     if x,ok:=a.(*BackendType);ok&&sourceBackendTypeMarked(x){return sourceBackendTypeHash(x)}
     if d,ok:=a.(*DomainType);ok&&ScopedSourceListDomainTypeMarked(d){return sourceListDomainTypeHash(d)}
     if d,ok:=a.(*DomainType);ok&&ScopedSourceEmptyDomainTypeMarked(d){return sourceEmptyDomainTypeHash(d)}
