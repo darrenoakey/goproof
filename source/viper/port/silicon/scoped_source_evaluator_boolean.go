@@ -10,13 +10,13 @@ type sourceEvaluatorBooleanWitness struct{
  hooks *sourceNoAnalysisHooksWitness
  noop *sourceNoopAnalysisWitness
  bools *sourceBooleanLiteralWitness
- recordClass,magicWandModule func()bool
+ recordClass,magicWandModule,optionModule func()bool
  log func(*WorkerVerifierImpl)(MemberSymbExLogger,bool)
  open func(MemberSymbExLogger,*EvaluateRecord)(int32,bool)
  close func(MemberSymbExLogger,int32)bool
  pveKnown func(silver.PartialVerificationError)bool
 }
-func(w *sourceEvaluatorBooleanWitness)known(x *EvaluatorT)bool{return w!=nil&&w.self==w&&sourceEvaluatorModuleKnown(x,w.module)&&w.states.known()&&w.hooks!=nil&&w.noop.known()&&w.bools.known()&&w.recordClass!=nil&&w.magicWandModule!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil&&w.pveKnown!=nil}
+func(w *sourceEvaluatorBooleanWitness)known(x *EvaluatorT)bool{return w!=nil&&w.self==w&&sourceEvaluatorModuleKnown(x,w.module)&&w.states.known()&&w.hooks!=nil&&w.noop.known()&&w.bools.known()&&w.recordClass!=nil&&w.magicWandModule!=nil&&w.optionModule!=nil&&w.log!=nil&&w.open!=nil&&w.close!=nil&&w.pveKnown!=nil}
 func sourceEvaluatorBooleanLog(v *WorkerVerifierImpl,w *sourceEvaluatorBooleanWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false};return l,l==v.sourceBase.symbEx.Get()
 }
@@ -38,6 +38,7 @@ func sourceEvaluatorBoolean(x *EvaluatorT,s *State,e silver.Exp,pve silver.Parti
  if !w.magicWandModule(){return nil,false}
  s1,k:=sourceEvaluatorEnterState(s,w.states);if !k{return nil,false}
  // eval2 original Option.when(debugOn)(e), false leaves body unforced.
+ if !w.optionModule(){return nil,false}
  debug,k:=sourceEvaluatorDebug(x,w.module);if !k||debug{return nil,false}
  opt:=sourceoption.None[silver.Exp]()
  var term Term
