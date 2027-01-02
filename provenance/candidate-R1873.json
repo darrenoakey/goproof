@@ -1,0 +1,42 @@
+{
+  "base": "R1872",
+  "patch_sha": "e5893a1aa2e360efff729f536c05e8d1821de81138650526e015389d690d0503",
+  "pins": [
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "0e52954f1b444c11cf505be3b467368a9fc97267b8250500a99cbc72e0959a63",
+      "source_basename": "WorkerVerifier.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_base_verifier_construct.go": "fffac65f8de01e50ca7236fb7bd8b676803332724a8dd5a1192e718fbc25b3a6",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "475eba9bae4e16d241941306ad7557d0743e4315845d2cf44987d785a066b549",
+    "viper/port/silicon/scoped_source_worker_verifier_construct.go": "dcc222dd224cadd24485dfa2244211a4d7d7e5ecf04a9af5d4d60c27e068c456",
+    "viper/port/silicon/verifier_default_main_verifier.go": "8c7c8e1fcd5b40dd25ceb654ae0fbff2ac0ca88595fb0388d3a6eeedb5f0ae7d",
+    "viper/port/silicon/verifier_worker_verifier.go": "16a489db78017bb50b924204d742ef95cbe408f92c835646788060724844223b"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_base_verifier_construct.go": "f46905867b12239a3a310933b2137a122fee0c95be0b56ceb485013cbcccbd45",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "1e96a75bcf79e5c4792dbe23ec2a2e538d452d0060e9eeb9291a40496d9d6e46",
+    "viper/port/silicon/scoped_source_worker_verifier_construct.go": null,
+    "viper/port/silicon/verifier_default_main_verifier.go": "88e648565c2a320036026ee219156a8b345853d4773d897d6973b061f83702fc",
+    "viper/port/silicon/verifier_worker_verifier.go": "c3cb3fd1ee37fe94bb973ba492d717bd7ca723b691076332b03d15b539ca5dff"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected Main worker factory class before original ID/reporter/debug; WorkerVerifier primary then actual global config and reviewed exact BaseVerifier construction, eager List receiver and actual method/cfg modules, direct original Start/Stop List foreach. Concrete Worker owner extension only, actual Formatter/config/module providers, pool/reset/verify/physical/runtime held. Conditional R1872 freeze.",
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+}

@@ -43,6 +43,7 @@ type sourceMainVerifierOwner struct{
  functionWitness *sourceFunctionsSupporterWitness;functions *DefaultFunctionsSupporterT
  predicateWitness *sourcePredicateSupporterWitness;predicate *PredicateSupporterObjT
  orders *sourceMainPreambleOrders
+ workers *sourceMainWorkerWitness
  ready bool
 }
 func sourceMainVerifierConstruct(t *sourceMainVerifierNewToken,config *Config,reporter silver.Reporter,root SymbExLogger[MemberSymbExLogger])(*DefaultMainVerifierImpl,bool){
