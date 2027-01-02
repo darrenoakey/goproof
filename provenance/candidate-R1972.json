@@ -1,0 +1,18 @@
+{
+  "base": "d793b9940477df4b27fbbd54636d8642c4c4c868",
+  "pins": [
+    {
+      "sha256": "f4d19eb8d5053e645bdc1e512c43137cd26c609615ca705b77e250cd99198c37",
+      "source_basename": "Block.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/cfg_block.go": "d199954f83da80a4ae908e4a64015edba9f0d1ba3f44816616ddf8ac9c0ee79f",
+    "source/viper/port/silver/scoped_source_cfg_statement_block.go": "1884a0b92e497b4f7dffebd1dbf1cce586c5e98384eb437903a7021fdaa4b7ef"
+  },
+  "preimages": {
+    "source/viper/port/silver/cfg_block.go": "b4cde8e7f84e0d41fa0f42f6a13eb0ae03649a1fd8ec602cc5879d6f2b60bfcc"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original StatementBlock selected fresh class with actual Block module first/known AtomicInteger(0) owner and incrementAndGet actual witness, explicit/default stmts List and independent None invs/loopId defaults; no raw native counter/collection fallback. Source exact class/atomic physical/concurrency and wider blocks held."
+}

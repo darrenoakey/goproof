@@ -1,0 +1,34 @@
+{
+  "base": "96e6f83860e20b8c46532ba734ccdb42ca86f98e",
+  "pins": [
+    {
+      "sha256": "7e7fcae27c5301e093e91822474894c934f4767a8aa1009f03961159f5f351ff",
+      "source_basename": "CfgGenerator.scala"
+    },
+    {
+      "sha256": "f4d19eb8d5053e645bdc1e512c43137cd26c609615ca705b77e250cd99198c37",
+      "source_basename": "Block.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "1ebe0764f27f665ee80ed8d8166e33048abc4b3071424e6db85f47546d8822bc",
+      "source_basename": "GrowableBuilder.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_cfg_phase2_straightline.go": "d609836872834d5023a9455ca02ad6321def002f7c5efa27907dd0dfdfeb85c6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original straightline CFG Phase2 constructor maps/buffers/stack/current, complete strict ListBuffer.zipWithIndex fresh pairs then independent CheckedIterator; EmptyStmt initial block, WrappedStmt append and finalize actual same ListBuffer.toList, fresh StatementBlock and actual _loops identity key/blocks put, clear, empty tmpEdges strict map and foreach builders/iterators. Lazy cfg/loops, prune/detect/simplify and branches held. Actual Block identity hash/atomic providers unbound."
+}

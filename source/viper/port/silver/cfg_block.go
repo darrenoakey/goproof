@@ -31,11 +31,11 @@ type Block[S, E any] interface {
 	Elements() []rt.Either[S, E]
 }
 
-type BlockObjT struct{ id atomic.Int32 }
+type BlockObjT struct{ id atomic.Int32; sourceCfgBlock *sourceCfgBlockModuleOwner;sourceNativeCfgBlock bool }
 
 var BlockObj = &BlockObjT{}
 
-func (x *BlockObjT) NextId() int { return int(x.id.Add(1)) }
+func (x *BlockObjT) NextId() int { if x.sourceCfgBlock!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG block native id counter held"})};x.sourceNativeCfgBlock=true;return int(x.id.Add(1)) }
 
 // A basic block containing statements.
 //
@@ -46,6 +46,7 @@ func (x *BlockObjT) NextId() int { return int(x.id.Add(1)) }
 // @tparam S The type of the statements.
 // @tparam E The type of the expressions.
 type StatementBlock[S, E any] struct {
+ sourceCfgStatement *sourceCfgStatementBlockOwner[S,E]
 	id       int
 	stmts    []S
 	invs     rt.Option[[]E]
@@ -58,16 +59,18 @@ func newStatementBlock[S, E any](id int, stmts []S, invs rt.Option[[]E], loopId 
 }
 
 func (*StatementBlock[S, E]) Is_Block()                           {}
-func (b *StatementBlock[S, E]) Id() int                           { return b.id }
-func (b *StatementBlock[S, E]) Stmts() []S                        { return b.stmts }
-func (b *StatementBlock[S, E]) Invs() rt.Option[[]E]              { return b.invs }
-func (b *StatementBlock[S, E]) LoopId() rt.Option[rt.Option[int]] { return b.loopId }
+func (b *StatementBlock[S, E]) Id() int                           { if b.sourceCfgStatement!=nil&&!sourceCfgStatementBlockKnown(b){panic(SourceAnnotationInfoUnavailable{Stage:"source CFG block id owner"})};return b.id }
+func (b *StatementBlock[S, E]) Stmts() []S                        { b.requireOrdinaryCfgStatement();return b.stmts }
+func (b *StatementBlock[S, E]) Invs() rt.Option[[]E]              { b.requireOrdinaryCfgStatement();return b.invs }
+func (b *StatementBlock[S, E]) LoopId() rt.Option[rt.Option[int]] { b.requireOrdinaryCfgStatement();return b.loopId }
 func (b *StatementBlock[S, E]) Elements() []rt.Either[S, E] {
+ b.requireOrdinaryCfgStatement();
 	return b.elements.Get(func() []rt.Either[S, E] {
 		return rt.Map1(b.stmts, rt.Left[S, E])
 	})
 }
 func (b *StatementBlock[S, E]) String() string {
+ if b.sourceCfgStatement!=nil&&!sourceCfgStatementBlockKnown(b){panic(SourceAnnotationInfoUnavailable{Stage:"source CFG block string owner"})}
 	return fmt.Sprintf("StatementBlock(%d)", b.id)
 }
 

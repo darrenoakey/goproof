@@ -71,6 +71,7 @@ type Cfg[S, E any] interface {
 }
 
 type CfgBase[S, E any] struct {
+ sourceCfgHeld bool
 	rt.SelfHolder
 	// The map mapping blocks to the set of its ingoing edges.
 	inEdgesMap rt.Map[int, []Edge[S, E]]
@@ -80,6 +81,7 @@ type CfgBase[S, E any] struct {
 
 // InitCfg is the trait body; InitSelf must have been called and the edges set.
 func (b *CfgBase[S, E]) InitCfg() {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	edges := b.this().Edges()
 	b.inEdgesMap = rt.GroupBy(edges, func(e Edge[S, E]) int { return e.Target().Id() })
 	b.outEdgesMap = rt.GroupBy(edges, func(e Edge[S, E]) int { return e.Source().Id() })
@@ -89,15 +91,19 @@ func (b *CfgBase[S, E]) this() Cfg[S, E] { return b.Self().(Cfg[S, E]) }
 
 func (*CfgBase[S, E]) Is_Cfg() {}
 func (b *CfgBase[S, E]) InEdges(block Block[S, E]) []Edge[S, E] {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	return b.inEdgesMap.GetOrElse(block.Id(), func() []Edge[S, E] { return nil })
 }
 func (b *CfgBase[S, E]) OutEdges(block Block[S, E]) []Edge[S, E] {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	return b.outEdgesMap.GetOrElse(block.Id(), func() []Edge[S, E] { return nil })
 }
 func (b *CfgBase[S, E]) Predecessors(block Block[S, E]) []Block[S, E] {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	return rt.Map1(b.this().InEdges(block), Edge[S, E].Source)
 }
 func (b *CfgBase[S, E]) Successors(block Block[S, E]) []Block[S, E] {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	return rt.Map1(b.this().OutEdges(block), Edge[S, E].Target)
 }
 
@@ -151,6 +157,7 @@ func Cfg_Map[C Cfg[S2, E2], S2, E2, S, E any](self Cfg[S, E], factory C, stmtMap
 }
 
 func (b *CfgBase[S, E]) ToDot() string {
+ if b.sourceCfgHeld{panic(SourceAnnotationInfoUnavailable{Stage:"source CFG raw base operation held"})}
 	self := b.this()
 	// escapes special characters
 	escape := func(str string) string {

@@ -1,0 +1,25 @@
+{
+  "approved_commits": [
+    "d793b9940477df4b27fbbd54636d8642c4c4c868",
+    "65fcb3442f207669e59d052b4df3e6d6829714e1",
+    "96e6f83860e20b8c46532ba734ccdb42ca86f98e",
+    "07a6f15f73d7522c023e38af629e3da6cff5eafe",
+    "fe93090bb4af036553597acf1f09d712722c6234",
+    "18bf845772ce305cac6f4e9f5d66a564df0525cb",
+    "35c89394ee5b6d609b3a86cbe1dd375da77ea737",
+    "0b9eabd9362d221255eee7e71f97b7fc0d48579d",
+    "ced427c6e9581b62e4bdcb51f6800678aa609708",
+    "6a6f7b40193a26b14cae33495a4aad092102cffc"
+  ],
+  "git_source_cohort_patch_sha256": "5823f4ed873d5606017e2d954d9bf7e73d78e105b776ccfb6f19ac6f5eb377c7",
+  "note": "Candidate provenance copied byte-for-byte; scoped peer review resolves R1978 omitted defaults through R1980 correction; no private transient files.",
+  "pending_exact_commit": "6a6f7b40193a26b14cae33495a4aad092102cffc",
+  "prior_reviewed_commit": "400cf311cb19f11154d0a4d144f4a27c53383fe0",
+  "prior_reviewed_source_tree": "7c6c2ea78b9d6a5af6b13acd52e46f54100679ad",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R1971\u2013R1980 selected source including corrected Array.range and DFS omitted default occurrences",
+  "source_only": true,
+  "source_tree_expected": "bbbfde2879b02c5640606052e0fb0ee65383a45a",
+  "tracked_source_files": 2552,
+  "tracked_source_manifest_sha256": "b9929ae7946e01192ed497c170867bb2fa76be1740186539a5b7266431386303"
+}

@@ -20,6 +20,7 @@ type (
 
 // A silver control flow graph.
 type SilverCfg struct {
+ sourceCfg *sourceSilverCfgOwner
 	CfgBase[Stmt, Exp]
 	blocks     []SilverBlock
 	edges      []SilverEdge
@@ -37,10 +38,10 @@ func NewSilverCfg(blocks []SilverBlock, edges []SilverEdge, entry SilverBlock, e
 	return x
 }
 
-func (x *SilverCfg) Blocks() []SilverBlock        { return x.blocks }
-func (x *SilverCfg) Edges() []SilverEdge          { return x.edges }
-func (x *SilverCfg) Entry() SilverBlock           { return x.entry }
-func (x *SilverCfg) Exit() rt.Option[SilverBlock] { return x.exit }
+func (x *SilverCfg) Blocks() []SilverBlock        { x.requireOrdinarySourceCfg();return x.blocks }
+func (x *SilverCfg) Edges() []SilverEdge          { x.requireOrdinarySourceCfg();return x.edges }
+func (x *SilverCfg) Entry() SilverBlock           { x.requireOrdinarySourceCfg();return x.entry }
+func (x *SilverCfg) Exit() rt.Option[SilverBlock] { x.requireOrdinarySourceCfg();return x.exit }
 
 // Computes all local variables that are written to in the loop with the
 // given basic block as loop head.
@@ -48,6 +49,7 @@ func (x *SilverCfg) Exit() rt.Option[SilverBlock] { return x.exit }
 // @param loop The basic block at the head of the loop.
 // @return The list of written variables.
 func (x *SilverCfg) WrittenVars(loop *SilverLoopHeadBlock) []*LocalVar {
+ x.requireOrdinarySourceCfg()
 	if cached, ok := x.cache_.Lookup(loop); ok {
 		return cached
 	}
@@ -96,6 +98,7 @@ func (x *SilverCfg) WrittenVars(loop *SilverLoopHeadBlock) []*LocalVar {
 }
 
 func (x *SilverCfg) Copy(blocks []SilverBlock, edges []SilverEdge, entry SilverBlock, exit rt.Option[SilverBlock]) Cfg[Stmt, Exp] {
+ x.requireOrdinarySourceCfg()
 	return SilverCfgObj.Apply(blocks, edges, entry, exit)
 }
 
@@ -163,6 +166,7 @@ func (x *SilverCfg) findJoinPoint(queueInit []SilverBlock,
 //
 // @return Mapping from all branch points to join points.
 func (x *SilverCfg) JoinPoints() rt.Map[SilverBlock, SilverBlock] {
+ x.requireOrdinarySourceCfg()
 	return x.joinPoints.Get(func() rt.Map[SilverBlock, SilverBlock] {
 		jp, map_ := x.findJoinPoint([]SilverBlock{x.entry}, nil, nil, x.Successors)
 

@@ -1,0 +1,41 @@
+{
+  "base": "ced427c6e9581b62e4bdcb51f6800678aa609708",
+  "pins": [
+    {
+      "sha256": "8bf405796e76272e6977f9cd53947e4df6549c093f8778e945575ee9dcee00aa",
+      "source_basename": "Dominators.scala"
+    },
+    {
+      "sha256": "aee61420f498b7b1dbd6675b27632f102efef24fbfd9bfe9dd89b598036d8121",
+      "source_basename": "LoopDetector.scala"
+    },
+    {
+      "sha256": "5381787a9ebfc79ad727421332ac3e40f4f51113e880fad77fde18cb40ed9819",
+      "source_basename": "Array.scala"
+    },
+    {
+      "sha256": "8d23d1d350984582402d475eae8fa715011b7cdf11bca9fdfaaccf04ac66b551",
+      "source_basename": "Range.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_cfg_single_dominators.go": "3ade08cfd68c6914e965d49ad82e303d43c722aa0c579dc6c19a704a5a98ccf3"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_cfg_single_dominators.go": "077b7618caa92a50ad52fdf08b9a1a31bb372c96832fdbda61fc1bc43a68fe89"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R1978 correction: independent actual Array.range omitted default step getter on each captured module occurrence, then Range.count; independent Dominators and Reducible actual dfs omitted index default after cfg.entry and before body; selected original 1 and 0 respectively. Physical witnesses remain unbound."
+}

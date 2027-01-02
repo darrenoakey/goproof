@@ -1,0 +1,38 @@
+{
+  "base": "18bf845772ce305cac6f4e9f5d66a564df0525cb",
+  "pins": [
+    {
+      "sha256": "e04bd470e9e364f732bd7aa9c96a2d1ea9b9f66a14c53e13bd268f6c02c9447f",
+      "source_basename": "CfgSimplifier.scala"
+    },
+    {
+      "sha256": "aee61420f498b7b1dbd6675b27632f102efef24fbfd9bfe9dd89b598036d8121",
+      "source_basename": "LoopDetector.scala"
+    },
+    {
+      "sha256": "15d56b2c7a77aa48f1c0b49cd226e8cc908bac5d1ef3672a3cfe13bcfe80fe4d",
+      "source_basename": "Queue.scala"
+    },
+    {
+      "sha256": "7fe44f578019ee3449c41acc1a3f3e8760f0976c46a9e680a7b5ba86317234b2",
+      "source_basename": "LinkedHashSet.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_cfg_single_block_simplify.go": "9dbe11a43f96a13551be9e0fa1aa705c8570da51b17f909c8f334d8db2f26516"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original one-block/no-edge prune, simplify, augment independently allocate actual empty queue/linked sets and relevant visited/heads containers, actual enqueue/add then selected dequeue/outEdges miss where original, Option.filter retains same Some for prune/simplify only, independent toList and cfg.copy fresh owner. Actual identity hash and empty edge law witnesses mandatory, wider traversals and natural-loop dominator phase held."
+}
