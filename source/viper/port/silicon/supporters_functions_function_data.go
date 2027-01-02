@@ -329,7 +329,7 @@ type FunctionData struct {
 	optBody                                  rt.Lazy[any]
 	definitionalAxiomWithInfo                rt.Lazy[any]
 	definitionalAxiom                        rt.Lazy[rt.Option[Term]]
-	bodyPreconditionPropagationAxiomWithInfo rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
+	bodyPreconditionPropagationAxiomWithInfo rt.Lazy[any]
 	bodyPreconditionPropagationAxiom         rt.Lazy[[]Term]
 	postPreconditionPropagationAxiomWithInfo rt.Lazy[any]
 	postPreconditionPropagationAxiom         rt.Lazy[[]Term]
@@ -789,7 +789,7 @@ func (x *FunctionData) DefinitionalAxiom() rt.Option[Term] { x.requireOrdinaryFu
 }
 
 func (x *FunctionData) BodyPreconditionPropagationAxiomWithInfo() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] { x.requireOrdinaryFunctionData();
-	return x.bodyPreconditionPropagationAxiomWithInfo.Get(func() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] {
+	return x.bodyPreconditionPropagationAxiomWithInfo.Get(func() any {
 		pre := x.preconditionFunctionApplication
 		var bodyPreconditions []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]
 		if _, ok := x.programFunction.Body().Unpack(); ok {
@@ -800,7 +800,7 @@ func (x *FunctionData) BodyPreconditionPropagationAxiomWithInfo() []rt.Tuple2[Te
 			}
 		}
 		return bodyPreconditions
-	})
+	}).([]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo])
 }
 
 func (x *FunctionData) BodyPreconditionPropagationAxiom() []Term { x.requireOrdinaryFunctionData();

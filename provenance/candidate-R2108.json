@@ -1,0 +1,38 @@
+{
+  "base": "4783a385b5d7c01009fdbbf5a62346d39762c7d0",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    },
+    {
+      "sha256": "c95f7f0fec687bfdc2b59e9261016c3ba42d3f07b24a1008e33c907889bfe570",
+      "source_basename": "FunctionPreconditionTransformer.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_body_propagation.go": "6d99e9f16c73357ba171351b2f0ad1abc5f03b67c82db9706fb7a577280515c9",
+    "source/viper/port/silicon/supporters_functions_function_data.go": "1d837a3b1fe91bf2b155f53fd0cb48a3b275aabc292e3cbae377449695c755a9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "47be66ef6fd433620ce39cce6ac5b1fad2b030aff213b4d72f3e376e86467709"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected bodyPreconditionPropagationAxiomWithInfo same retained Lazy: pre then body guard and optBody.map, actual Implies(receiver) / FunctionPreconditionTransformer, default encoding adapt receiver before actual Forall(args,body,Seq(Trigger(functionApplication))), bodyAnalysisInfo and retained tuple/Some, Option.toSeq selected List. Native compatibility guard; no external effects."
+}
