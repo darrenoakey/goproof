@@ -1,0 +1,23 @@
+{
+  "base": "04f3832e41999890ca411b11dc0a9489691d30a9",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "d6b1f1de33de0d0f81b6bc48010e5a94485444535e7716ffb252025a1e7b5644",
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "120392f9c9d902d217b72cf8351269f470201463ec74f09579ed8d5d101c5ff2"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "7d15db67f445d6763c7f57fb091afe07d55e8950309d470310cff35c1d841bb9",
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "948dc01bfc44b716525bd031320cece5257e48dea6c6010a581dd008031331d0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Corrections R1991 inherited actual SymbolicExecutionRulesBase Executor native guard before debugOn/failure/init, reciprocal marked base rejection; R1993 original follows fresh pair retains actual edges List plus jp before Seq extractor, not an emptiness projection. No runtime."
+}

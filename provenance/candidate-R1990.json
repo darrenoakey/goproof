@@ -1,0 +1,22 @@
+{
+  "base": "1d758a8973cee2c32dccfb9ca700bcd0b25e3757",
+  "pins": [
+    {
+      "sha256": "fd27f976cf68f575b31d3f76ff061dd8c52be561f0145046212a4502ba1b0c3e",
+      "source_basename": "Edge.scala"
+    },
+    {
+      "sha256": "50e9ea663ef47528131dd78b9e0efb8a4131d04dcbb1cb80421825fb34dd43ed",
+      "source_basename": "Enumeration.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/cfg_edge.go": "56e4d66fbefd33208a70beed69e8a0697dcd8ecbfdddbe0819da513e5f85b944",
+    "source/viper/port/silver/scoped_source_cfg_kind.go": "132b9890d064ea1a556c03f5d4562de7efbb9b7d4e09e74ad54841b9cf57186e"
+  },
+  "preimages": {
+    "source/viper/port/silver/cfg_edge.go": "33b53a6bbfdd118dce2c8b5bf43ebe166d9e48de22bbf7f187045493d7a6dfa8"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual cfg.Kind source module named Value constructor Normal/In/Out/Unknown original order/name and Enumeration vmap update/bounds; independent first/later owner and native prior-access latch. Selected Normal export source, preexisting raw compatibility pointer not independent source authority; runtime held."
+}

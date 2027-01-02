@@ -1,0 +1,27 @@
+{
+  "base": "98b16234290a2a4b7e348b99dd709ed77dadec42",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "b64ca527bb7c21e0e00c4f6aa348e5060a8cd8a3dd335c860ef39826ca642a8a",
+      "source_basename": "Cfg.scala"
+    },
+    {
+      "sha256": "f4d19eb8d5053e645bdc1e512c43137cd26c609615ca705b77e250cd99198c37",
+      "source_basename": "Block.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "948dc01bfc44b716525bd031320cece5257e48dea6c6010a581dd008031331d0",
+    "source/viper/port/silver/scoped_source_cfg_exec_selected.go": "7afcf0f5e514a22de87302d44c6656cd4e969e9f6cf4e4a91161f131122e9496"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Executor graph entry then actual cfg.Kind.Normal/None/nextPathId, false block messages, actual StatementBlock extractor and empty execs then magicWand actual outEdges from retained methodCfg, independent mode/all id and empty edge headOption, original Seq() pattern Q, independent second block messages false. Actual positive statements/edges/physical/class/runtime held."
+}

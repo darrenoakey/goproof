@@ -17,6 +17,8 @@ type KindValue = *rt.EnumValue
 // normal edge, an edge that enters a loop, or an edge that leaves a loop.
 type KindT struct {
 	rt.Enumeration
+ sourceKind *sourceCfgKindOwner
+ sourceNativeKind bool
 	normal, in, out, unknown KindValue
 }
 
@@ -24,17 +26,17 @@ var Kind = newKindT()
 
 func newKindT() *KindT {
 	x := &KindT{}
-	x.normal = x.NewValue("normal")
-	x.in = x.NewValue("in")
-	x.out = x.NewValue("out")
-	x.unknown = x.NewValue("unknown")
+	x.normal = x.Enumeration.NewValue("normal")
+	x.in = x.Enumeration.NewValue("in")
+	x.out = x.Enumeration.NewValue("out")
+	x.unknown = x.Enumeration.NewValue("unknown")
 	return x
 }
 
-func (x *KindT) Normal() KindValue  { return x.normal }
-func (x *KindT) In() KindValue      { return x.in }
-func (x *KindT) Out() KindValue     { return x.out }
-func (x *KindT) Unknown() KindValue { return x.unknown }
+func (x *KindT) Normal() KindValue  { x.requireOrdinaryCfgKind();return x.normal }
+func (x *KindT) In() KindValue      { x.requireOrdinaryCfgKind();return x.in }
+func (x *KindT) Out() KindValue     { x.requireOrdinaryCfgKind();return x.out }
+func (x *KindT) Unknown() KindValue { x.requireOrdinaryCfgKind();return x.unknown }
 
 // An edge of a control flow graph.
 //

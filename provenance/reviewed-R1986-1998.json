@@ -1,0 +1,28 @@
+{
+  "approved_commits": [
+    "f6c343056f14992f312bda184b13a40e0bf206ed",
+    "e6acf33a76ccbcd26cba1b7734381f0ff0722775",
+    "fdec6801e51f6b63c0b4d8599b0ff0387ee9b786",
+    "1d758a8973cee2c32dccfb9ca700bcd0b25e3757",
+    "e1776eeca5ad61150ee7d808214136a2f95f0a72",
+    "1dfe7097c1dbc23c50fe09ef0df191b7e4c43e28",
+    "98b16234290a2a4b7e348b99dd709ed77dadec42",
+    "04f3832e41999890ca411b11dc0a9489691d30a9",
+    "85bdf73d25aa2ae68b95a468d02965391dae2b38",
+    "83e29b0ca929b4d41223a45d3760f8c859d66aa7",
+    "a0fa834053ac8d9ccbb442272560d83e8be1f501",
+    "c03596c34842fa0d7b2b8d3ea1d7d217022e5b29",
+    "367a847679f38088b20b3ce9d6ec642c2ed7e890"
+  ],
+  "git_source_cohort_patch_sha256": "e608836e556a3c58d01360636482870299d13c1376f74b33d359ad2ac48f9b75",
+  "note": "Candidate provenance copied byte-for-byte; no private transient files; R1992/94/96 corrective source images included.",
+  "pending_exact_commit": "367a847679f38088b20b3ce9d6ec642c2ed7e890",
+  "prior_reviewed_commit": "1ff1cca48825481bd71eff8be74a593f854bcdd5",
+  "prior_reviewed_source_tree": "0bfd8c35f0db25d1b1edf88a2099093b97c44b19",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R1986\u2013R1998 actual selected nested Method source and exclusive Worker task binding",
+  "source_only": true,
+  "source_tree_expected": "ad8590be29648406c37e327de3804986922cd53e",
+  "tracked_source_files": 2570,
+  "tracked_source_manifest_sha256": "543ef637cee3d294756568880f57f8361fffa2938678eab658ce4516755c6a5c"
+}

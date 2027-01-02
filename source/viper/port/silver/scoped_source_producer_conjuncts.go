@@ -4,6 +4,7 @@
 package silver
 import "gobra-direct/viper/deps/sourcewriterlist"
 func ScopedSourceProducerWhenInhaling(e Exp)(Exp,bool){return sourcePermissionView(e,true)}
+func ScopedSourceConsumerWhenExhaling(e Exp)(Exp,bool){return sourcePermissionView(e,false)}
 func sourceProducerConjuncts(e Exp)(sourcewriterlist.List[Exp],bool){
  var no sourcewriterlist.List[Exp]
  if !sourcePermissionNodeProductAdmitted(e){return no,false}

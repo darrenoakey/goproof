@@ -15,9 +15,10 @@ type sourceMainMethodTaskWitness struct{
  // receiver and pattern; no Go regex substitution.
  matches func(string,string)(bool,bool)
  verify func(*DefaultMethodSupporterT,*State,*silver.Method)(sourcewriterlist.List[VerificationResult],bool)
+ selected func(*DefaultMethodSupporterT)(*sourceMethodVerifyCompositionWitness,bool)
 }
 func(w *sourceMainMethodTaskWitness)known(m *DefaultMainVerifierImpl,p *silver.Program)bool{
- return w!=nil&&w.self==w&&w.main==m&&w.members.known(m,p)&&w.state.known(m)&&w.pool!=nil&&w.pool.self==w.pool&&w.pool.pool!=nil&&w.pool.pool.sourcePool!=nil&&w.pool.pool.sourcePool.main==m&&w.include!=nil&&w.exclude!=nil&&w.matches!=nil&&w.verify!=nil
+ return w!=nil&&w.self==w&&w.main==m&&w.members.known(m,p)&&w.state.known(m)&&w.pool!=nil&&w.pool.self==w.pool&&w.pool.pool!=nil&&w.pool.pool.sourcePool!=nil&&w.pool.pool.sourcePool.main==m&&w.include!=nil&&w.exclude!=nil&&w.matches!=nil&&((w.verify!=nil&&w.selected==nil)||(w.verify==nil&&w.selected!=nil))
 }
 func sourceMainExcludeMethod(m *DefaultMainVerifierImpl,method *silver.Method,w *sourceMainMethodTaskWitness)(bool,bool){
  if !silver.ScopedSourceSiliconInitialStateMemberKnown(method){return false,false}
@@ -46,7 +47,8 @@ func sourceMainMethodTaskResults(p *sourceMainVerifiedMemberPhases,cfgs sourcewr
   return sourceWorkerPoolQueue(manager,func(worker *WorkerVerifierImpl)(sourcewriterlist.List[VerificationResult],bool){
    start,k:=w.members.currentMillis();if !k{return no,false}
    supporter,k:=worker.MethodSupporter().(*DefaultMethodSupporterT);if !k||!sourceMethodSupporterKnown(supporter)||supporter.verifier!=worker{return no,false}
-   raw,k:=w.verify(supporter,state,method);if !k{return no,false}
+   var raw sourcewriterlist.List[VerificationResult]
+   if w.selected!=nil{actual,k:=w.selected(supporter);if !k{return no,false};raw,k=sourceMethodVerifySelected(supporter,state,method,actual);if !k{return no,false}}else{raw,k=w.verify(supporter,state,method);if !k{return no,false}}
    results,k:=sourcewriterlist.FlatMapListIteratorQualified(raw,sourceSiliconExtractAllVerificationResults);if !k{return no,false}
    end,k:=w.members.currentMillis();if !k{return no,false}
    return sourceMainReportMember(m,method,"method",end-start,results,w.members)

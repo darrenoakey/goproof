@@ -1,0 +1,32 @@
+{
+  "base": "fdec6801e51f6b63c0b4d8599b0ff0387ee9b786",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "2d9154ea7366d4a54a6e7372fd0c841cd3c6efe02ec9a0b0954a07acd725a67f",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "910b0ebc4f9cfd7ef914ebb5d323e1096117af7dad34d3d4f5ff70dab49a4013",
+    "source/viper/port/silver/scoped_source_producer_conjuncts.go": "d1daea80331a4219a16b20237862b5abaad3248b51017be86338fb26d1a7814e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "2a7b2e3387984e6e89fcf134a2791787e0095fa7a7f9dcc0fcab97119befd4b7",
+    "source/viper/port/silver/scoped_source_producer_conjuncts.go": "dcfb122c00d7c51862f205eb02178d13c188b2c19938d9f0a16481ab5e100f24"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Worker Consumer.consumes actual whenExhaling and full strict List maps/buffers, consumeTlcs false empty branch invokes same state and heap/None, original fresh State.copy explicit h and partiallyConsumedHeap ordinals then Option.map(None) no callback and final Q. Nonempty/returnSnap/physical/runtime held."
+}

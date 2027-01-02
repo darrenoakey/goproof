@@ -1,0 +1,34 @@
+{
+  "base": "85bdf73d25aa2ae68b95a468d02965391dae2b38",
+  "pins": [
+    {
+      "sha256": "e89c7aeb14e0f81f7d6155a80d9c67ca3b575f2dcb95fa58eb68eb736cc65c75",
+      "source_basename": "WellformednessCheckRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_data_record.go": "d18af81634565286ac9d67db8391cc9d6ab84e21fa36f50122716fc2b303d907",
+    "source/viper/port/silicon/logger_records_data_wellformedness_check_record.go": "ebe082537c39ec68701dd043088c1c659788a1f954cf8683726cc8d356d20e73",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "b21f47845124b6f522abda9db7a14bb370cdce18d8abed039f2800ae05d94337",
+    "source/viper/port/silicon/scoped_source_method_wellformedness_record.go": "86d49482bb05423e4848ee95833833c67e7f5caecd4eca2c0d99ada73de431e3"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_data_record.go": "ef27101064b2026193a074fe15382c2a6dc3ad651228a4bd2f836c0af15166ae",
+    "source/viper/port/silicon/logger_records_data_wellformedness_check_record.go": "3535b56c618465fc7febfeb3bf18fd722cd78466036da2c52aa586ce8ce4aeaf",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "e6bed236c0ec371da8cb1ed8d226482c830cd0967f067e2aa19975ffad83fbdf"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Method WellformednessCheckRecord source inherited id=-1 and untouched Lazies, retained source List conditions and original State, actual path stack assumptions same retained ordered owner. Native constructor/raw/inherited guards. Later symbolic log actual open/close scope/physical and runtime held."
+}

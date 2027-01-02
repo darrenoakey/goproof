@@ -17,6 +17,7 @@ import (
 // WellformednessCheckRecord is a data record for a wellformedness check.
 type WellformednessCheckRecord struct {
 	dataRecordBase
+ sourceWellformedness *sourceMethodWellformednessRecordOwner
 	value      silver.Node
 	conditions rt.Option[[]silver.Exp]
 	state      *State
@@ -25,6 +26,7 @@ type WellformednessCheckRecord struct {
 
 // NewWellformednessCheckRecord constructs a WellformednessCheckRecord.
 func NewWellformednessCheckRecord(v rt.Option[[]silver.Exp], s *State, p PathConditionStack) *WellformednessCheckRecord {
+ if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected WellformednessCheckRecord native constructor held"})}
 	x := &WellformednessCheckRecord{conditions: copyWellformednessConditions(v), state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -34,10 +36,10 @@ func NewWellformednessCheckRecord(v rt.Option[[]silver.Exp], s *State, p PathCon
 }
 
 func (*WellformednessCheckRecord) Is_DataRecord()                    {}
-func (x *WellformednessCheckRecord) Value() silver.Node              { return x.value }
-func (x *WellformednessCheckRecord) Conditions() rt.Option[[]silver.Exp] { return copyWellformednessConditions(x.conditions) }
-func (x *WellformednessCheckRecord) State() *State                   { return x.state }
-func (x *WellformednessCheckRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *WellformednessCheckRecord) Value() silver.Node              { x.requireOrdinaryWellformedness(); return x.value }
+func (x *WellformednessCheckRecord) Conditions() rt.Option[[]silver.Exp] { x.requireOrdinaryWellformedness(); return copyWellformednessConditions(x.conditions) }
+func (x *WellformednessCheckRecord) State() *State                   { x.requireOrdinaryWellformedness(); return x.state }
+func (x *WellformednessCheckRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryWellformedness(); return x.pcs }
 func (*WellformednessCheckRecord) ToTypeString() string              { return "WellformednessCheck" }
 
 func copyWellformednessConditions(v rt.Option[[]silver.Exp])rt.Option[[]silver.Exp]{

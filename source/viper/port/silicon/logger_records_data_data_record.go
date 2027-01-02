@@ -37,12 +37,12 @@ type dataRecordBase struct {
 func (*dataRecordBase) Is_DataRecord() {}
 
 // String is the lazy override of SymbolicRecord.toString.
-func (b *dataRecordBase) String()string{
+func (b *dataRecordBase) String()string{ b.symbolicRecordBase.requireOrdinaryWellformednessRecord();
  return b.toString.Get(func()string{return b.symbolicRecordBase.String()})
 }
 
 // ToSimpleString is the lazy default of DataRecord: if (value != null) value.toString() else "null".
-func (b *dataRecordBase) ToSimpleString() string {
+func (b *dataRecordBase) ToSimpleString() string { b.symbolicRecordBase.requireOrdinaryWellformednessRecord();
 	return b.toSimpleString.Get(func() string {
 		if v := b.Self().(DataRecord).Value(); v != nil {
 			return v.String()
@@ -52,7 +52,7 @@ func (b *dataRecordBase) ToSimpleString() string {
 }
 
 // GetData is the getData override of DataRecord.
-func (b *dataRecordBase) GetData(config *LogConfig) *RecordData {
+func (b *dataRecordBase) GetData(config *LogConfig) *RecordData { b.symbolicRecordBase.requireOrdinaryWellformednessRecord();
 	self := b.Self().(DataRecord)
 	data := b.symbolicRecordBase.GetData(config)
 	if v := self.Value(); v != nil {

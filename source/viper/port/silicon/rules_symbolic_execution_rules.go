@@ -36,6 +36,7 @@ type SymbolicExecutionRulesBase struct {
 
 // InitSymbolicExecutionRules initialises the trait base of SymbolicExecutionRules.
 func (b *SymbolicExecutionRulesBase) InitSymbolicExecutionRules() {
+ b.requireOrdinaryInheritedExecutor()
  if actual,k:=b.Self().(*MaskHeapSupporterT);k&&actual.sourceMask!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected maskHeapSupporter inherited native init held"})}
 	b.debugOn = rt.Lazy[bool]{}
 }
@@ -43,7 +44,7 @@ func (b *SymbolicExecutionRulesBase) InitSymbolicExecutionRules() {
 func (*SymbolicExecutionRulesBase) Is_SymbolicExecutionRules() {}
 
 // DebugOn is the lazy val debugOn = Verifier.config.enableDebugging().
-func (b *SymbolicExecutionRulesBase) DebugOn() bool { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) DebugOn() bool { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	return b.debugOn.Get(func() bool { return VerifierObj.Config().EnableDebugging().Apply() })
 }
 
@@ -51,14 +52,14 @@ func (b *SymbolicExecutionRulesBase) DebugOn() bool { if actual,k:=b.Self().(*Ma
  * Records that `failedAssert` could not be proven. Only the final attempt (see [[State.isLastRetry]]) records the
  * failure: a failure in an earlier attempt may still be resolved by a subsequent retry and is thus not final.
  */
-func (b *SymbolicExecutionRulesBase) RecordFailedAssertion(s *State, v Verifier, failedAssert Term, e rt.Option[silver.Exp], finalExp rt.Option[silver.Exp], analysisInfos AnalysisInfos) { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) RecordFailedAssertion(s *State, v Verifier, failedAssert Term, e rt.Option[silver.Exp], finalExp rt.Option[silver.Exp], analysisInfos AnalysisInfos) { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	if s.RetryLevel() == 0 {
 		v.Decider().HandleFailedAssertion(failedAssert, e, finalExp, analysisInfos, v.ReportFurtherErrors())
 	}
 }
 
 /** Records a failure for which no specific assertion is available, such as missing permissions, by using `false`. */
-func (b *SymbolicExecutionRulesBase) RecordFailedFalseAssertion(s *State, v Verifier, analysisInfos AnalysisInfos) { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) RecordFailedFalseAssertion(s *State, v Verifier, analysisInfos AnalysisInfos) { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	falseExp := rt.None[silver.Exp]()
 	if b.DebugOn() {
 		falseExp = rt.Some[silver.Exp](silver.NewFalseLit(silver.NoPosition, silver.NoInfo, silver.NoTrafos))
@@ -66,7 +67,7 @@ func (b *SymbolicExecutionRulesBase) RecordFailedFalseAssertion(s *State, v Veri
 	b.Self().(SymbolicExecutionRules).RecordFailedAssertion(s, v, FalseObj, falseExp, falseExp, analysisInfos)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertDescription string, generateNewModel bool) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertDescription string, generateNewModel bool) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	var debugExp rt.Option[DebugExp] = rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance4(failedAssertDescription))
@@ -74,7 +75,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure(ve silver.VerificationError, 
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, failedAssert, debugExp, generateNewModel)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure2(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertDescription string) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure2(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertDescription string) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	var debugExp rt.Option[DebugExp] = rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance4(failedAssertDescription))
@@ -82,7 +83,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure2(ve silver.VerificationError,
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, failedAssert, debugExp, false)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure3(ve silver.VerificationError, v Verifier, s *State, missingTermDescription string) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure3(ve silver.VerificationError, v Verifier, s *State, missingTermDescription string) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	debugExp := rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance4(
@@ -91,7 +92,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure3(ve silver.VerificationError,
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, FalseObj, debugExp, false)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure4(ve silver.VerificationError, v Verifier, s *State, missingTermDescription string, generateNewModel bool) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure4(ve silver.VerificationError, v Verifier, s *State, missingTermDescription string, generateNewModel bool) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	debugExp := rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance4(
@@ -100,7 +101,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure4(ve silver.VerificationError,
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, FalseObj, debugExp, generateNewModel)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure5(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertExp rt.Option[silver.Exp]) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure5(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertExp rt.Option[silver.Exp]) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	debugExp := rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance8(failedAssertExp, failedAssertExp))
@@ -108,7 +109,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure5(ve silver.VerificationError,
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, failedAssert, debugExp, false)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure6(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, generateNewModel bool, failedAssertExp rt.Option[silver.Exp]) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure6(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, generateNewModel bool, failedAssertExp rt.Option[silver.Exp]) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	debugExp := rt.None[DebugExp]()
 	if b.DebugOn() {
 		debugExp = rt.Some[DebugExp](DebugExpObj.CreateInstance8(failedAssertExp, failedAssertExp))
@@ -116,7 +117,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure6(ve silver.VerificationError,
 	return b.Self().(SymbolicExecutionRules).CreateFailure7(ve, v, s, failedAssert, debugExp, generateNewModel)
 }
 
-func (b *SymbolicExecutionRulesBase) CreateFailure7(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertExp rt.Option[DebugExp], generateNewModel bool) *Failure { if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
+func (b *SymbolicExecutionRulesBase) CreateFailure7(ve silver.VerificationError, v Verifier, s *State, failedAssert Term, failedAssertExp rt.Option[DebugExp], generateNewModel bool) *Failure { b.requireOrdinaryInheritedExecutor();if actual,k:=b.Self().(*MaskHeapSupporterT);k{actual.requireOrdinarySourceMask()};
 	if s.RetryLevel() == 0 && !ve.IsExpected() {
 		if VerifierObj.Config().GenerateBlockMessages().Apply() {
 			if memberOpt := s.CurrentMember(); memberOpt.IsDefined() {
@@ -210,4 +211,13 @@ func (b *SymbolicExecutionRulesBase) CreateFailure7(ve silver.VerificationError,
 	}
 
 	return NewFailure(res, v.ReportFurtherErrors())
+}
+
+// Inherited native operations must latch the same actual Executor owner
+// before any lazy or failure operation, including prior native access.
+func(b *SymbolicExecutionRulesBase)requireOrdinaryInheritedExecutor(){
+ if x,k:=b.Self().(*ExecutorT);k{
+  if x.sourceExecutor!=nil&&b!=&x.SymbolicExecutionRulesBase{panic(silver.SourceAnnotationInfoUnavailable{Stage:"copied selected Executor symbolic base held"})}
+  x.requireOrdinarySourceExecutor()
+ }
 }

@@ -1,0 +1,22 @@
+{
+  "base": "f6c343056f14992f312bda184b13a40e0bf206ed",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_producer_produces.go": "bc2b1b99d6d96743a5d6874d32c7e35116b429f947fa439692e9541b3a1e4808"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Producer.produces actual selected WorkerVerifier counterpart, same two ListBuffer factories/strict List foreach and whenInhaling/topLevelConjuncts then Seq.fill and append, independent retained SnapshotSupporter adaptation and allPves result; original empty produceTlcs Q, positive rules/physical/runtime held."
+}
