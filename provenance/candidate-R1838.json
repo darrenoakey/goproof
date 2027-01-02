@@ -1,6 +1,7 @@
 {
   "base": "R1837",
   "patch_sha": "8ac630415f4567545d85eb6f28b44a663f09b1080b6c0d249c579c51d4318bc8",
+  "paths": 2407,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -29,10 +30,12 @@
     "viper/port/silicon/scoped_source_expression_translation_selected.go": null,
     "viper/port/silver/scoped_source_silicon_translation_eq_cmp.go": null
   },
+  "receipt_sha256": "45948d81f5d922f50fc3b08ed880482559e9eb7d8e4e77a93ea9b6f34d394221",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original ExpressionTranslator actual curried recursive selected method, bound to same DefaultDomainsTranslator owner with exclusive selected source vs prior external full effect. Fresh eta f before original match; leaf, EqCmp two-App equality and DomainFuncApp retained List. EqCmp captures original fields then Equals receiver before ordered recursive operands; selected root/child unknown technical stop. No qualification of other cases/quantifier/physical/runtime. Conditional exact earlier selected leaf/domain/equality freezes.",
-  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2"
+  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2",
+  "whole_source_sha256": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
 }
