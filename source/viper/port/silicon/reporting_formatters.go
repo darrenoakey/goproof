@@ -29,14 +29,14 @@ type StateFormatter interface {
 }
 
 // DefaultStateFormatter is the default StateFormatter.
-type DefaultStateFormatter struct{ _ byte }
+type DefaultStateFormatter struct{ _ byte; sourceFormatter *DefaultStateFormatter }
 
 // NewDefaultStateFormatter constructs a DefaultStateFormatter.
 func NewDefaultStateFormatter() *DefaultStateFormatter { return &DefaultStateFormatter{} }
 
 func (*DefaultStateFormatter) Is_StateFormatter() {}
 
-func (d *DefaultStateFormatter) Format(s *State, pcs RecordedPathConditions) string {
+func (d *DefaultStateFormatter) Format(s *State, pcs RecordedPathConditions) string { d.requireOrdinarySourceFormatter();
 	gStr := d.Format2(s.G())
 	hStr := d.Format3(s.H())
 	oldHeapsStr := d.Format4(s.OldHeaps())
@@ -51,25 +51,25 @@ func (d *DefaultStateFormatter) Format(s *State, pcs RecordedPathConditions) str
 	return fmt.Sprintf("Store: %s,\nHeap: %s,\nOHs: %s,\nPCs: %s)", gStr, hStr, oldHeapsStr, pcsStr)
 }
 
-func (*DefaultStateFormatter) Format2(g Store) string {
+func (d *DefaultStateFormatter) Format2(g Store) string { d.requireOrdinarySourceFormatter();
 	// Map.mkString renders each entry as "key -> value"
 	return rt.MkString(rt.Map1(g.Values().Entries(), func(e rt.Tuple2[silver.AbstractLocalVar, rt.Tuple2[Term, rt.Option[silver.Exp]]]) string {
 		return fmt.Sprintf("%s -> %s", rt.Str(e.F1), rt.Str(e.F2))
 	}), "(", ", ", ")")
 }
 
-func (*DefaultStateFormatter) Format3(h Heap) string {
+func (d *DefaultStateFormatter) Format3(h Heap) string { d.requireOrdinarySourceFormatter();
 	return rt.MkString(h.Values(), "(", ", ", ")")
 }
 
-func (d *DefaultStateFormatter) Format4(oldHeaps rt.Map[string, Heap]) string {
+func (d *DefaultStateFormatter) Format4(oldHeaps rt.Map[string, Heap]) string { d.requireOrdinarySourceFormatter();
 	return rt.MkString(rt.Map1(oldHeaps.Entries(), func(e rt.Tuple2[string, Heap]) string {
 		return fmt.Sprintf("%s: %s", e.F1, d.Format3(e.F2))
 	}), "(", ",\n", ")")
 }
 
 // Format5 is the path-condition formatter. Attention: The current implementation hides non-null and combine terms!
-func (*DefaultStateFormatter) Format5(pcs RecordedPathConditions) string {
+func (d *DefaultStateFormatter) Format5(pcs RecordedPathConditions) string { d.requireOrdinarySourceFormatter();
 	return rt.MkString(rt.FilterNot(pcs.Assumptions().ToSeq(), reportingIsHiddenPathCondition), "(", ", ", ")")
 }
 
@@ -93,7 +93,7 @@ func reportingIsHiddenPathCondition(c Term) bool {
 }
 
 // ToJson is the JSON rendering of a state for the SymbExLogger.
-func (d *DefaultStateFormatter) ToJson(s *State, pcs rt.Set[Term]) string {
+func (d *DefaultStateFormatter) ToJson(s *State, pcs rt.Set[Term]) string { d.requireOrdinarySourceFormatter();
 	gStr := d.toJson(s.G())
 	hStr := d.toJson2(s.H())
 	oldStr := "[]"
@@ -104,7 +104,7 @@ func (d *DefaultStateFormatter) ToJson(s *State, pcs rt.Set[Term]) string {
 	return fmt.Sprintf(`{"store":%s,"heap":%s,"oldHeap":%s,"pcs":%s}`, gStr, hStr, oldStr, pcsStr)
 }
 
-func (*DefaultStateFormatter) toJson(g Store) string {
+func (d *DefaultStateFormatter) toJson(g Store) string { d.requireOrdinarySourceFormatter();
 	values := g.TermValues()
 	if values.IsEmpty() {
 		return "[]"
@@ -114,7 +114,7 @@ func (*DefaultStateFormatter) toJson(g Store) string {
 	}), "[", ",", "]")
 }
 
-func (*DefaultStateFormatter) toJson2(h Heap) string {
+func (d *DefaultStateFormatter) toJson2(h Heap) string { d.requireOrdinarySourceFormatter();
 	values := h.Values()
 	if len(values) == 0 {
 		return "[]"
@@ -122,7 +122,7 @@ func (*DefaultStateFormatter) toJson2(h Heap) string {
 	return rt.MkString(values, "[\"", "\",\"", "\"]")
 }
 
-func (*DefaultStateFormatter) toJson3(pcs rt.Set[Term]) string {
+func (d *DefaultStateFormatter) toJson3(pcs rt.Set[Term]) string { d.requireOrdinarySourceFormatter();
 	// Attention: Hides non-null and combine terms.
 	filteredPcs := rt.FilterNot(pcs.ToSeq(), reportingIsHiddenPathCondition)
 	if len(filteredPcs) == 0 {

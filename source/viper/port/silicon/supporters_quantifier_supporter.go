@@ -28,16 +28,19 @@ type QuantifierSupporter interface {
 
 // DefaultQuantifierSupporter is class DefaultQuantifierSupporter(triggerGenerator).
 type DefaultQuantifierSupporter struct {
+ sourceSupporter *DefaultQuantifierSupporter
 	triggerGenerator *TriggerGenerator
 }
 
 func NewDefaultQuantifierSupporter(triggerGenerator *TriggerGenerator) *DefaultQuantifierSupporter {
+ if triggerGenerator!=nil&&triggerGenerator.sourceGenerator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected TriggerGenerator native quantifier constructor held"})}
 	return &DefaultQuantifierSupporter{triggerGenerator: triggerGenerator}
 }
 
 func (*DefaultQuantifierSupporter) Is_QuantifierSupporter() {}
 
 func (x *DefaultQuantifierSupporter) AutoTrigger(q *Quantification) *Quantification {
+ if x.sourceSupporter!=nil{if sourceDefaultQuantifierSupporterKnown(x)&&sourceQuantificationKnown(q)&&!q.sourceQuantification.members.triggers.IsEmpty(){return q};panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QuantifierSupporter.autoTrigger held"})}
 	if len(q.Triggers()) != 0 {
 		/* Triggers were given explicitly */
 		return q
@@ -83,7 +86,7 @@ func (x *DefaultQuantifierSupporter) AutoTrigger(q *Quantification) *Quantificat
 //    triggersAndVars
 //  }
 
-func (x *DefaultQuantifierSupporter) MakeTriggersHeapIndependent(q *Quantification, fresh func(string, Sort, rt.Option[silver.PType]) *Var) []*Quantification {
+func (x *DefaultQuantifierSupporter) MakeTriggersHeapIndependent(q *Quantification, fresh func(string, Sort, rt.Option[silver.PType]) *Var) []*Quantification { if x.sourceSupporter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QuantifierSupporter native method held"})};
 	var computeHeapDeps func(t Term) []Term
 	var replaceHeapDeps func(t Term, m rt.Map[Term, *Var]) Term
 	// computeHeapDeps: def computeHeapDeps(t: Term): Seq[Term]
@@ -154,7 +157,7 @@ func (x *DefaultQuantifierSupporter) MakeTriggersHeapIndependent(q *Quantificati
 	return result
 }
 
-func (x *DefaultQuantifierSupporter) DetectQuantificationProblems(quantification *Quantification) []string {
+func (x *DefaultQuantifierSupporter) DetectQuantificationProblems(quantification *Quantification) []string { if x.sourceSupporter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QuantifierSupporter native method held"})};
 	var problems []string
 	addProblem := func(s string) { problems = rt.Prepend(s, problems) }
 

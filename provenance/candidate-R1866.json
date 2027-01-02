@@ -1,0 +1,36 @@
+{
+  "base": "R1865",
+  "patch_sha": "73f390df0b98dbb34025da1e2e902b7dda7a968921e6aa40e170de6fb7770bb1",
+  "pins": [
+    {
+      "sha256": "9e36d22d297b95cf7acc097d1d1d0f5e50a2da8d8784ee45b34b7a6cf5996125",
+      "source_basename": "Formatters.scala"
+    },
+    {
+      "sha256": "9a879f7cc9d11efcb3bfca0bd02928c9f413a5eac8008fa18da986e8ddc99616",
+      "source_basename": "ChunkFactory.scala"
+    },
+    {
+      "sha256": "b351aa8b207a0b003d31fe6ecf87f7f31ded920cdd2518c443c31b0f03e22e08",
+      "source_basename": "QuantifierSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/reporting_formatters.go": "907b6b0bfdebdba9b82cfaf987ca8f6480ed3bc29c8449d9a31c145c1053bba5",
+    "viper/port/silicon/scoped_source_base_verifier_components.go": "f19aca7d03cba6f0d9eaf6cc7eac1e1f39a14e29cd18446c8873844a4d53d1fa",
+    "viper/port/silicon/state_chunks_chunk_factory.go": "89052954d5a53ca59d3e73188066b08c732b83b139b732930bc5f4f28ca2bb6a",
+    "viper/port/silicon/supporters_quantifier_supporter.go": "01e5eaa861751c381d92691c54d52c1d3053ca67f5880f727e126c1036e7a614"
+  },
+  "preimages": {
+    "viper/port/silicon/reporting_formatters.go": "6300219f9999532ea2e110d66bca870e0b348e39512f1e2756d1c9ab528510be",
+    "viper/port/silicon/scoped_source_base_verifier_components.go": null,
+    "viper/port/silicon/state_chunks_chunk_factory.go": "45c725b53e2d0a9c920cb2b804da4c5fee9ce1dfb36215de195faaee83304787",
+    "viper/port/silicon/supporters_quantifier_supporter.go": "c4a8ddb28a85199c3437af724d5d912adfdd89f2d46a0d24982c76c91cd0687e"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected actual stateless StateFormatter and ChunkFactory concrete constructors, DefaultQuantifierSupporter retaining exact TriggerGenerator and nonempty-trigger identity branch. Class demand belongs actual BaseVerifier caller; marked native other methods held, no physical/runtime.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
