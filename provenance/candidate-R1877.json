@@ -1,6 +1,7 @@
 {
   "base": "R1876",
   "patch_sha": "472f6916bb69f7bddae3bbde5a5df27d6402b03446ab10f236e84a1bbb67369e",
+  "paths": 2453,
   "pins": [
     {
       "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
@@ -21,10 +22,12 @@
     "viper/port/silicon/scoped_source_verification_pool_stop.go": null,
     "viper/port/silicon/verifier_verification_pool_manager.go": "9bee589275b8a91bc69d0045f6a476c989a6f1040a157cc32a285520c4d91bf1"
   },
+  "receipt_sha256": "b87561bad025540b0a361098cfa5d4e81db77b93f57d5f6e4e28799f5e877c93",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original pool teardown worker foreach each actual attempt then shutdown/await(10,SECONDS)/close independently, actual thrown Exception classifier and first retained failure, interrupted thread restoration/warn or actual rethrow witness. Technical false never converted into original Exception, repeat stop/physical providers/runtime held. Pending rebase on R1874 candidate; exact frozen rebase required.",
-  "whole_sha": "8e0b85e3e9a8bef7a5f50dec376ffc3ea43c54f35863394af481d4543dcdb709"
+  "whole_sha": "8e0b85e3e9a8bef7a5f50dec376ffc3ea43c54f35863394af481d4543dcdb709",
+  "whole_source_sha256": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
 }
