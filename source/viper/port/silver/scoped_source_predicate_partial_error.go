@@ -14,7 +14,7 @@ func ScopedSourcePredicatePartialKnown(v PartialVerificationError)bool{
  o:=x.sourcePredicatePartial
  return o.self==x&&o.base==&x.PartialVerificationErrorBase&&o.predicate!=nil&&ScopedSourceSiliconInitialStateMemberKnown(o.predicate)&&o.apply!=nil&&x.f==nil
 }
-func(b *PartialVerificationErrorBase)requireOrdinaryPredicatePartial(){if b.sourcePredicatePartial!=nil||b.sourceAssertPartial!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source partial verification application/format held"})}}
+func(b *PartialVerificationErrorBase)requireOrdinaryPredicatePartial(){if b.sourcePredicatePartial!=nil||b.sourceAssertPartial!=nil||b.sourceFunctionPartial!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source partial verification application/format held"})}}
 func ScopedSourceNewPredicateNotWellformedPartial(predicate *Predicate,errorsModule,partialModule,anonymousClass func()bool,apply func(*Predicate,ErrorReason)(VerificationError,bool))(PartialVerificationError,bool){
  if predicate==nil||!ScopedSourceSiliconInitialStateMemberKnown(predicate)||errorsModule==nil||partialModule==nil||anonymousClass==nil||apply==nil||!errorsModule()||!partialModule(){return nil,false}
  // Actual closure captures offendingNode after the partial companion
