@@ -1,6 +1,7 @@
 {
   "base": "R1758",
   "patch_sha": "fdaf0fb65b1fdda0eab341cef3453884f76740270cb0e38678c92a5e125f431e",
+  "paths": 2329,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_luggage.go": null
   },
+  "receipt_sha256": "a93c1d77bfc57fcc64ad1225216f812b8d6463c3fb7b20dcc9780ff5a07f7393",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected coordinate luggage values.forall threshold then independent contains, absent update or retained old left/repeated per-key mutable lookup plus by-name zero and signed map transform, source Map.concat then assignment, separate contains/assert and ntcs.addOne. Wider boxed identity and physical/runtime held. Conditional R1758 freeze.",
-  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0",
+  "whole_source_sha256": "c3413552f5af6c96de9b3bb8f608f7d9aa3c4a144ea576281ed4c909311e90c6"
 }
