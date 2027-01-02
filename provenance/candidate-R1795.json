@@ -1,0 +1,56 @@
+{
+  "base": "R1794",
+  "patch_sha": "35bd36319c7f97c63f76af720003023c34388dbef997bedbb6a4b577de5a8b56",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "542d840bd8d9773059ea70199890c9d555ff468de76b65116d4fd17fb71ec322",
+      "source_basename": "Builder.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/init_last.go": "8d7ad75f50dc21f6fa280502d9765a3f931bff7f60a17f8679f40ebf0ad25484",
+    "viper/port/deps/sourcewritervec/init_last_fitting.go": "c2b278674f32c38bbb9d99189b620da1e59ad86557eea160a11b32cedfa9b728"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/init_last.go": null,
+    "viper/port/deps/sourcewritervec/init_last_fitting.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected positive List.init generic strict dropRight builder then sizeHint unknown, independent lead iterator/drop SliceIterator lazy skip and second iterator, loop append before lead.next, original List.last scout; fitted Vector1.init canonical Vector0 or fresh copyInit and last. Physical backing/error/larger/runtime held, requires corrected actual List iterator.",
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+}
