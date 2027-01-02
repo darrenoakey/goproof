@@ -1,0 +1,17 @@
+{
+  "base": "92d4da940dec337ba84ea6b9298ced96d9bca9e9",
+  "pins": [
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_predicate_verify_abstract.go": "3b379f98266a4d67db015cb6edc32eb7d08869ef3a111a69ed76fa52982e5577"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_predicate_verify_abstract.go": "76fc8e77371e527365a69c69c7d8f421669864af19c34fbd6a9d0bc464ed72b4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Exact R1963 corrective Go quoted literal escaping for original logger deferred string containing two leading LF and trailing LF. No behavior change, no build."
+}

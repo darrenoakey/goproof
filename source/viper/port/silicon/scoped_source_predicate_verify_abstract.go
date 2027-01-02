@@ -41,10 +41,7 @@ func sourcePredicateVerifyAbstract(x *PredicateSupporterObjT,sInit *State,predic
  var no sourcewriterlist.List[VerificationResult]
  if !w.known(x)||!sourceInitialStateKnown(sInit){return no,false}
  // Original logger receiver before independent by-name interpolation.
- logger,k:=w.logger(x);if !k||logger==nil||!w.debug(logger,func()(string,bool){return "
-
----------- PREDICATE "+predicate.Name()+"----------
-",true}){return no,false}
+ logger,k:=w.logger(x);if !k||logger==nil||!w.debug(logger,func()(string,bool){return "\n\n---------- PREDICATE "+predicate.Name()+"----------\n",true}){return no,false}
  m:=x.verifier.(*DefaultMainVerifierImpl)
  d,k:=m.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return no,false}
  prover,k:=d.Prover().(*Z3ProverStdIOImpl);if !k||prover!=d.sourceDecider.prover{return no,false}
