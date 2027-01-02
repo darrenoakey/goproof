@@ -1,0 +1,18 @@
+{
+  "base": "657ac1270bebec3e5d373457860b1d01349e08e3",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_z3_prover_fresh.go": "f5942208801eebd9e7d0d85ba5a63c54106faa984a52c0f51108cbc9508f2c66"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual ProverStdIO.fresh: same retained identifier factory fresh, Fun and FunctionDecl companion constructors, actual convert declaration then emit (not declare), same returned Fun. Selected source List and actual bound no-debug provider witnesses, no physical invocation or native fallback."
+}
