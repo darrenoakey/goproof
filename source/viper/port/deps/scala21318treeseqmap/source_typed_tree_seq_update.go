@@ -24,7 +24,7 @@ func(m SourceTypedTreeSeqMap[K,V])Updated(key K,value V)(SourceTypedTreeSeqMap[K
  ong,mng,ord,k:=m.fields();if !k{return no,false}
  binding,found,k:=mng.Get(key);if !k{return no,false}
  opt:=sourceoption.None[*sourceTypedValueBinding[V]]();if found{if binding==nil{return no,false};opt=sourceoption.Some(binding)}
- if ord==-1&&opt.IsEmpty(){return no,false}
+ if ord==-1&&!opt.IsDefined(){return no,false}
  if opt.IsDefined(){
   o:=opt.Get().ordinal
   ong,k=typedInclude(ong,o,key);if !k{return no,false}
