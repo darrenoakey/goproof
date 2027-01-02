@@ -1,6 +1,7 @@
 {
   "base": "R1882",
   "patch_sha": "ac760ee9fe8ae510c46ccfa80d656de128008a7d2a85ca24752b20e0691f422a",
+  "paths": 2459,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_fvf_analyze_fields.go": null
   },
+  "receipt_sha256": "9836ec3904f404f23dd400387d1e417ff6f4b7dc43955bfef29c2b69f63dbd71",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original FieldValueFunctionsContributor analyze actual full Program.visit through approved R1882 callback, capture mutable field-set receiver before deferred direct field or complete source family map; actual ordered immutable concat and map builder; per-field FVF companion before converter/type then independent name and actual eager Identifier companion. Exact logical owner retained; actual witness/key laws externally qualified, later preamble block generation and broader physical/runtime held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "564a85f2c03d836b58f28c8a8e735e5dd4d7efe0f0e948050324528380d6712f"
 }
