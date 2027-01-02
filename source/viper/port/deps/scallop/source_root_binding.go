@@ -19,7 +19,7 @@
 // Scallop source-only typed root binding for actual translated caller.
 // It cannot wrap native options/configs or standalone converter prefixes.
 package scallop
-import("gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/sourcewriterlist")
+import("gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/scalachamp")
 type SourceScallopOption[A any]=sourceScallopOption[A]
 type SourceScallopConverter[A any]=sourceScallopConverter[A]
 type SourceScallopConcreteEffects=sourceScallopConcreteEffects
@@ -41,13 +41,17 @@ type SourceScallopRoot struct{
  self *SourceScallopRoot
  config *sourceScallopConfig
  module func()(*sourceScallopConverter[bool],*sourceScallopConverter[string],bool)
+ directConfigIntModule func()(*sourceScallopConverter[int32],bool)
+ directConfigStringPropsModule func()(*sourceScallopConverter[scalachamp.Map[string,string]],bool)
 }
 func NewSourceScallopRoot[F,P,U,R any](args sourcewriterlist.List[string],effects SourceScallopConcreteEffects,module func()(*SourceScallopPackageConverters[F,P,U,R],bool))(*SourceScallopRoot,bool){
  if module==nil{return nil,false}
  // Concrete root construction includes original base + final body.
  c,known:=newSourceScallopConcreteConfig(args,sourcewriterlist.Nil[string](),effects);if !known{return nil,false}
  // Package object first demand remains inside original implicit converter getter.
- r:=&SourceScallopRoot{config:c,module:func()(*sourceScallopConverter[bool],*sourceScallopConverter[string],bool){p,known:=module();if !known||p==nil{return nil,nil,false};return p.selectedFlagString()}};r.self=r;return r,true
+ r:=&SourceScallopRoot{config:c,module:func()(*sourceScallopConverter[bool],*sourceScallopConverter[string],bool){p,known:=module();if !known||p==nil{return nil,nil,false};return p.selectedFlagString()}};r.directConfigIntModule=func()(*sourceScallopConverter[int32],bool){p,known:=module();if !known||p==nil{return nil,false};return p.sourceDirectConfigIntConverter()}
+ r.directConfigStringPropsModule=func()(*sourceScallopConverter[scalachamp.Map[string,string]],bool){p,known:=module();if !known||p==nil{return nil,false};return p.sourceDirectConfigStringPropsConverter()}
+ r.self=r;return r,true
 }
 func(r *SourceScallopRoot)Known()bool{return r!=nil&&r.self==r&&r.config.known()&&r.module!=nil}
 func(r *SourceScallopRoot)BoolConverter()(*SourceScallopConverter[bool],bool){if !r.Known(){return nil,false};flag,_,known:=r.module();return flag,known}
