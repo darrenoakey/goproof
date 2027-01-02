@@ -21,6 +21,7 @@ type Property struct {
 }
 
 func NewProperty(expression PropertyExpression[Boolean], name string, description string) *Property {
+ sourcePropertyNativeExpression(expression)
 	rt.Require(!strings.Contains(name, " "), func() string {
 		return "Property names may not contain whitespace characters."
 	})

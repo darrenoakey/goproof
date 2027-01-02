@@ -71,6 +71,7 @@ type IfThenElse[K IteUsableKind] struct {
 }
 
 func NewIfThenElse[K IteUsableKind](condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K]) *IfThenElse[K] {
+ sourcePropertyNativeExpression(condition);sourcePropertyNativeExpression(thenDo);sourcePropertyNativeExpression(otherwise)
 	return &IfThenElse[K]{condition, thenDo, otherwise}
 }
 func (*IfThenElse[K]) Is_PropertyExpression()                   {}
@@ -117,6 +118,7 @@ type ForEach struct {
 }
 
 func NewForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean]) *ForEach {
+ for _,chunk:=range chunkVariables{sourcePropertyNativeExpression(chunk)};sourcePropertyNativeExpression(body)
 	rt.Require(len(chunkVariables) != 0, func() string { return "Cannot quantify over no variable." })
 	rt.Require(distinctChunkVariables(chunkVariables) == len(chunkVariables), func() string {
 		return "Cannot quantify over non-distinct variables."
@@ -185,6 +187,7 @@ type GreaterThanEquals struct {
 }
 
 func NewGreaterThanEquals(left PropertyExpression[Permission], right PropertyExpression[Permission]) *GreaterThanEquals {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &GreaterThanEquals{left, right}
 }
 func (*GreaterThanEquals) Is_PropertyExpression()                  {}
@@ -201,6 +204,7 @@ type LessThan struct {
 }
 
 func NewLessThan(left PropertyExpression[Permission], right PropertyExpression[Permission]) *LessThan {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &LessThan{left, right}
 }
 func (*LessThan) Is_PropertyExpression()                  {}
@@ -217,6 +221,7 @@ type LessThanEquals struct {
 }
 
 func NewLessThanEquals(left PropertyExpression[Permission], right PropertyExpression[Permission]) *LessThanEquals {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &LessThanEquals{left, right}
 }
 func (*LessThanEquals) Is_PropertyExpression()                  {}
@@ -267,6 +272,7 @@ type PropertyOr struct {
 }
 
 func NewPropertyOr(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyOr {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &PropertyOr{left, right}
 }
 func (*PropertyOr) Is_PropertyExpression()               {}
@@ -283,6 +289,7 @@ type PropertyImplies struct {
 }
 
 func NewPropertyImplies(left PropertyExpression[Boolean], right PropertyExpression[Boolean]) *PropertyImplies {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &PropertyImplies{left, right}
 }
 func (*PropertyImplies) Is_PropertyExpression()               {}
@@ -317,6 +324,7 @@ type PropertyMinus struct {
 }
 
 func NewPropertyMinus(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyMinus {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &PropertyMinus{left, right}
 }
 func (*PropertyMinus) Is_PropertyExpression()                  {}
@@ -333,6 +341,7 @@ type PropertyTimes struct {
 }
 
 func NewPropertyTimes(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyTimes {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &PropertyTimes{left, right}
 }
 func (*PropertyTimes) Is_PropertyExpression()                  {}
@@ -349,6 +358,7 @@ type PropertyDiv struct {
 }
 
 func NewPropertyDiv(left PropertyExpression[Permission], right PropertyExpression[Permission]) *PropertyDiv {
+ sourcePropertyNativeExpression(left);sourcePropertyNativeExpression(right)
 	return &PropertyDiv{left, right}
 }
 func (*PropertyDiv) Is_PropertyExpression()                  {}

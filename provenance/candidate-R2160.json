@@ -1,0 +1,23 @@
+{
+  "base": "33d7cf7bb613087edc0fecc0c3ecd12e49ac41d7",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "949036a1982c2a9d30efec8cf485e73c22a71e3f986ed9049b7741b3c5a60205",
+      "source_basename": "Property.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property.go": "24e5cc7f33de4b9e323bc8844fc2771b520e059bebb36749ab911a667ea17449",
+    "source/viper/port/silicon/resources_property_expressions.go": "d6e3fec40b482d6aea8c2b1563e4595f1cf9993a9b142c49e3ac7eb1a29f10ea"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property.go": "17acc39807d3559372d9cad5c510989a11ea1a1e74eb00c3de1d18ce59a69420",
+    "source/viper/port/silicon/resources_property_expressions.go": "57fa46a5677e7dd2f5442450e1924a05fe18c8c98f42ce9efcaa11569dc83455"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct marked selected input isolation on adjacent ordinary PropertyExpression constructors and Property: stop raw mixed ownership before ordinary construction/require, including ForEach chunk variables/body. Existing unmarked paths unchanged."
+}
