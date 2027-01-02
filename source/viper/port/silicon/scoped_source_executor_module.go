@@ -14,6 +14,7 @@ type sourceExecutorModuleWitness struct{
 type sourceExecutorModuleOwner struct{
  self *ExecutorT;w *sourceExecutorModuleWitness
  atomic any;expected int32
+ debugKnown,debug bool
  complete *scalachamp.SourceDistinctSet[int32]
 }
 func sourceExecutorModuleKnown(x *ExecutorT,w *sourceExecutorModuleWitness)bool{

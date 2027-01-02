@@ -18,7 +18,7 @@ func(w *sourceConsumerEvalAssertWitness)known(x *ConsumerT,v *WorkerVerifierImpl
  return w!=nil&&w.self==w&&sourceConsumerModuleKnown(x,w.module)&&w.evaluator!=nil&&w.assert!=nil&&w.try.known(v)&&w.states.known()&&w.origin!=nil&&w.magicWandModule!=nil&&w.flowModule!=nil&&w.optionModule!=nil&&w.quantificationProbe!=nil
 }
 func sourceConsumerEvalAndAssert(x *ConsumerT,s *State,e silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceConsumerEvalAssertWitness)(VerificationResult,bool){
- if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanExpressionKnown(e)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
+ if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanContractKnown(e)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Original independent magicWandSupporter.getEvalHeap then fresh
  // State.copy(h,reserveHeaps=Nil,exhaleExt=false).
  if !w.magicWandModule(){return nil,false}

@@ -32,7 +32,7 @@ func sourceWorkerConsumeHeapCopy(s *State,h *ListBackedHeap,w *sourceMethodNeste
  return sourceMethodNestedCopy(s,old,h,102,w)
 }
 func sourceWorkerConsumeBooleanTlc(x *ConsumerT,s *State,h *ListBackedHeap,a silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
- if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceStateHeapKnown(h)||!sourceMethodBooleanExpressionKnown(a)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness)||q==nil{return nil,false}
+ if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||!sourceStateHeapKnown(h)||!sourceMethodBooleanContractKnown(a)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness)||q==nil{return nil,false}
  // Original wrappedConsumeTlc fresh copy h, actual executionFlow
  // receiver before tryOrFail2 then h0 and fresh s0.copy(h=s.h).
  initial,k:=sourceWorkerConsumeHeapCopy(s,h,w.states);if !k||!w.flowModule(){return nil,false}

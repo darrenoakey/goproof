@@ -1,0 +1,33 @@
+{
+  "base": "1338964eb481d366fea73c2b48150ab68776bc4c",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "84ec985bb540e9703a2f01fe13dfd7d5999152c863b68308ae8c6f1e5b226842",
+      "source_basename": "Tuple2.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "ac964b1ccfc02e2bb83848c5ab7fb207b6bf11d56ceefd13c20b0f50ee3a69b9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "301a23d572c3aa541ac72253bf767df1bb2965a72c4787b2b78ddbbc0dfef7b2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected multiple Boolean Consumer consumeTlcs false returnSnap; head/pve then independent tail.isEmpty, wrapped callback and recursive tails, fresh snapshot Tuple2 and selected None/None continuation. Original Some and unexpected error, effects/runtime held."
+}

@@ -39,9 +39,27 @@ func sourceWorkerConsumesSelected(consumer *ConsumerT,s *State,as silver.SourceD
   return q(n,snap,v1)
  }
  if tlcs.IsEmpty(){if !pves.IsEmpty(){return nil,false};return finish(s,heap,sourceoption.None[Term](),v)}
- // Original consumeTlcs head a and pves.head then tail.isEmpty.
- if positive==nil||consumer==nil||pves.IsEmpty(){return nil,false}
- a,pve:=sourcewriterlist.Head(tlcs),sourcewriterlist.Head(pves)
- if !sourcewriterlist.DropOne(tlcs).IsEmpty(){return nil,false}
- return sourceWorkerConsumeBooleanTlc(consumer,s,heap,a,pve,v,analysis,finish,positive)
+ if positive==nil||consumer==nil{return nil,false}
+ return sourceWorkerConsumeBooleanTlcs(consumer,s,heap,tlcs,pves,v,analysis,finish,positive)
+}
+// Original consumeTlcs126–155 false returnSnap selected actual retained
+// List receivers. Recursion enters only inside the wrapped continuation;
+// both subsequent tail demands and the fresh snapshot tuple occur there.
+type sourceConsumedSnapshotPair struct{first,second sourceoption.Option[Term]}
+func sourceWorkerConsumeBooleanTlcs(x *ConsumerT,s *State,h *ListBackedHeap,tlcs sourcewriterlist.List[silver.Exp],pves sourcewriterlist.List[silver.PartialVerificationError],v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*ListBackedHeap,sourceoption.Option[Term],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerConsumeBooleanWitness)(VerificationResult,bool){
+ if !tlcs.Known()||!pves.Known()||q==nil{return nil,false}
+ if tlcs.IsEmpty(){return q(s,h,sourceoption.None[Term](),v)}
+ if pves.IsEmpty(){return nil,false}
+ a:=sourcewriterlist.Head(tlcs)
+ pve:=sourcewriterlist.Head(pves)
+ if sourcewriterlist.DropOne(tlcs).IsEmpty(){return sourceWorkerConsumeBooleanTlc(x,s,h,a,pve,v,infos,q,w)}
+ return sourceWorkerConsumeBooleanTlc(x,s,h,a,pve,v,infos,func(s1 *State,h1 *ListBackedHeap,snap1 sourceoption.Option[Term],v1 *WorkerVerifierImpl)(VerificationResult,bool){
+  return sourceWorkerConsumeBooleanTlcs(x,s1,h1,sourcewriterlist.DropOne(tlcs),sourcewriterlist.DropOne(pves),v1,infos,func(s2 *State,h2 *ListBackedHeap,snap2 sourceoption.Option[Term],v2 *WorkerVerifierImpl)(VerificationResult,bool){
+   paired:=&sourceConsumedSnapshotPair{snap1,snap2}
+   // Original match (None,None) if !returnSnap. All Some and
+   // unexpected snapshot error branches remain outside selected scope.
+   if !paired.first.Known()||!paired.second.Known()||!paired.first.IsEmpty()||!paired.second.IsEmpty(){return nil,false}
+   return q(s2,h2,sourceoption.None[Term](),v2)
+  },w)
+ },w)
 }

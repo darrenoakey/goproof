@@ -1,0 +1,38 @@
+{
+  "base": "91fbb1861aec785289911dcaf0d1c2b1ed457821",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "83816f0b4e8aa41686c1354780bc2059a333dd221adbb4bcd765d1dbc9980ec0",
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "451e274993ab604d509fce2542e16174f25f6afa746b10654fe71acfae11179c",
+    "source/viper/port/silicon/scoped_source_evaluator_store_get.go": "8cf3f53964bd0ea6140105af9a0f4bd5a6caad24d6d2e44747db4dd248e90b17",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "1c19418bd46ea51329298ed5242a83c106f86583931a9f10d14cb701baca59af"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "2fd259a47bff04804b6436485758f661f0f359e8572ef8ada06dc6794a348dd6",
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "6ed890afd81f69d99fc0564f85e4045a47580e9836f7f983384222daba9f7ad4",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "e843960bb597f2d585fb448235225af395fe5e0665056697e12a5424b5ea9d6f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected ordinary LocalVar original evaluator leaf after LocalVarWithVersion mismatch, same source record/log/state wrapper, actual s.g(x) retained typed TreeSeqMap apply/_1 then independent s.g.getExp map.get.flatMap exact retained inner Option. Boolean branch remains. Wider Result/Int/version/physical/runtime held."
+}

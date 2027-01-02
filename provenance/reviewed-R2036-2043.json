@@ -1,0 +1,23 @@
+{
+  "approved_commits": [
+    "1338964eb481d366fea73c2b48150ab68776bc4c",
+    "4623e8ea920ee56e420a43064c555366d289ff87",
+    "3fc245a10fa64b6289d82b60a83c798ba967926c",
+    "ef22c5cb9c617327357b346011934f9f46da1f82",
+    "1cc11f6fa7562003470baf5a020dddedbd8665ed",
+    "42e3dc54d251b94d89df90e6486094b0d6c34cee",
+    "a844b65e0587f2fbf80adc4d128605cf0dfa2190",
+    "61abb4ff00d7329a55b4739e2f31925e6c813e90"
+  ],
+  "git_source_cohort_patch_sha256": "b6506103f64ec4b986846a6f4e81190b090828c27c4618c8a929af451901fd8e",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved.",
+  "pending_exact_commit": "61abb4ff00d7329a55b4739e2f31925e6c813e90",
+  "prior_reviewed_commit": "acf63088c51301c4aa9a7963a8d3ca854e070e64",
+  "prior_reviewed_source_tree": "cd61a736a349caa160698613107d6ad33e8cb917",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2036\u2013R2043 selected actual LocalVar evaluator, recursive consume, worker LocalVarAssign, actual Boolean variable contracts and non-known decider assertion source",
+  "source_only": true,
+  "source_tree_expected": "e41e158592bb5063d1235ac77fcff3d20d4bfbbf",
+  "tracked_source_files": 2600,
+  "tracked_source_manifest_sha256": "94b75a3050c51cdfe7048c6cf216a18e59c54190c8eb27b8044996fb8c8a69c4"
+}
