@@ -24,14 +24,20 @@ func(w *sourceSiliconVerifyPrefixEffects)known(x *Silicon)bool{
 func sourceSiliconVerifyPrefix(x *Silicon,p *silver.Program,w *sourceSiliconVerifyPrefixEffects)(sourceoption.Option[string],silver.VerificationResult,bool){
  var noFile sourceoption.Option[string];var noResult silver.VerificationResult
  if !w.known(x){return noFile,noResult,false};if _,k:=silver.ScopedSourceProgramFieldsOf(p);!k{return noFile,noResult,false}
- switch x.lifetimeState{
- case Started:
- case Running:
-  x.startTime=0;x.elapsedMillis=0
-  if !w.resetVerifier(x.verifier){return noFile,noResult,false}
- default:return noFile,noResult,false // original sys.error held for other lifetime states
+ if x.sourceDirect!=nil{
+  if !sourceDirectSiliconVerifyEnter(x,w.resetVerifier){return noFile,noResult,false}
+ }else{
+  // Prior selected native-owner route remains unchanged. The direct
+  // source owner must never match or publish these ordinary globals.
+  switch x.lifetimeState{
+  case Started:
+  case Running:
+   x.startTime=0;x.elapsedMillis=0
+   if !w.resetVerifier(x.verifier){return noFile,noResult,false}
+  default:return noFile,noResult,false
+  }
+  x.lifetimeState=Running
  }
- x.lifetimeState=Running
  // Original logger receiver, then interpolated name and fresh date format
  // construction before currentTimeMillis and actual date formatting.
  logger,k:=w.run.logger(x);if !k||logger==nil{return noFile,noResult,false}
@@ -41,7 +47,12 @@ func sourceSiliconVerifyPrefix(x *Silicon,p *silver.Program,w *sourceSiliconVeri
  // ignoreFile default false, repeat config/file only on Some path.
  file,k:=w.file(x.config_);if !k{return noFile,noResult,false}
  var input sourceoption.Option[string]
- if file!=SiliconObj.DummyInputFilename(){
+ var dummy string
+ if x.sourceDirect!=nil{
+  var known bool
+  dummy,known=sourceDirectSiliconVerifyDummyFilename(x);if !known{return noFile,noResult,false}
+ }else{dummy=SiliconObj.DummyInputFilename()}
+ if file!=dummy{
   ignore,k:=w.ignoreFile(x.config_);if !k||!ignore.Known(){return noFile,noResult,false}
   ignored:=false;if ignore.IsDefined(){ignored=ignore.Get()}
   if !ignored{again,k:=w.file(x.config_);if !k{return noFile,noResult,false};input=sourceoption.Some(again)}else{input=sourceoption.None[string]()}
