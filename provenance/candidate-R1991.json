@@ -1,0 +1,18 @@
+{
+  "base": "e1776eeca5ad61150ee7d808214136a2f95f0a72",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_executor.go": "e77a8dd10c3e341130e17580ca64a3531ac24749aef4ea6eb3bb48f55c848048",
+    "source/viper/port/silicon/scoped_source_executor_module.go": "e893592c8fb878e3442541ddb76a2b061512d127bd7e16fd4d9230424746b6ca"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_executor.go": "c93f402951258ed03b93486e7135955c3bb93c4c4cd572127c040a985a2d9814"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original executor singleton eager AtomicInteger(0) then mutable.HashSet[Int]() independent receiver/empty varargs, retained logical owner; actual nextPathId atomic increment witness with sequential expected signed Int. Native entry latch/marked guard, actual physical module/AtomicInteger/HashSet backing/concurrent path/runtime held."
+}

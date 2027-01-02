@@ -36,6 +36,8 @@ type ExecutionRules interface {
 
 type ExecutorT struct {
 	SymbolicExecutionRulesBase
+ sourceExecutor *sourceExecutorModuleOwner
+ sourceNativeExecutor bool
 	pathIdGenerator atomic.Int32
 	// pathCompleteMutex is the monitor of pathComplete (pathComplete.synchronized).
 	pathCompleteMutex sync.Mutex
@@ -80,7 +82,7 @@ func executorSetMinus(a, b *InsertionOrderedSet[*Var]) *InsertionOrderedSet[*Var
 	return a
 }
 
-func (x *ExecutorT) NextPathId() int {
+func (x *ExecutorT) NextPathId() int { x.requireOrdinarySourceExecutor();
 	return int(x.pathIdGenerator.Add(1))
 }
 
@@ -127,7 +129,7 @@ func (x *ExecutorT) follow(s *State, edge silver.SilverEdge, v Verifier, joinPoi
 	}
 }
 
-func (x *ExecutorT) HandleOutEdge(s *State, edge silver.SilverEdge, v Verifier) *State {
+func (x *ExecutorT) HandleOutEdge(s *State, edge silver.SilverEdge, v Verifier) *State { x.requireOrdinarySourceExecutor();
 	debugOn := x.DebugOn()
 	if edge.Kind() == silver.Kind.Out() && !v.Decider().IsPathMarkedInfeasible() {
 		analysisInfos := v.Decider().DefaultAnalysisInfos()
@@ -294,7 +296,7 @@ func (x *ExecutorT) follows(s *State,
 
 // Exec is exec(s, graph: SilverCfg, v)(Q).
 func (x *ExecutorT) Exec(s *State, graph *silver.SilverCfg, v Verifier,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { x.requireOrdinarySourceExecutor();
 
 	return x.Exec3(s, graph.Entry(), silver.Kind.Normal(), v, rt.None[silver.SilverBlock](), x.NextPathId(), Q)
 }
@@ -304,7 +306,7 @@ type executorPhaseData = rt.Tuple4[*State, RecordedPathConditions, rt.Set[*Funct
 
 // Exec3 is exec(s, block, incomingEdgeKind, v, joinPoint, pathId)(Q).
 func (x *ExecutorT) Exec3(s *State, block silver.SilverBlock, incomingEdgeKind silver.KindValue, v Verifier, joinPoint rt.Option[silver.SilverBlock], pathId int,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { x.requireOrdinarySourceExecutor();
 
 	blockLabel := rt.None[string]()
 	methodName := rt.None[string]()
@@ -525,7 +527,7 @@ func (x *ExecutorT) execLoopHead(s *State, sLocal *State, block *silver.SilverLo
 }
 
 func (x *ExecutorT) Execs(s *State, stmts []silver.Stmt, v Verifier,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { x.requireOrdinarySourceExecutor();
 
 	if len(stmts) > 0 {
 		return x.Exec2(s, stmts[0], v, func(s1 *State, v1 Verifier) VerificationResult {
@@ -537,7 +539,7 @@ func (x *ExecutorT) Execs(s *State, stmts []silver.Stmt, v Verifier,
 
 // Exec2 is exec(s, stmt: ast.Stmt, v)(Q).
 func (x *ExecutorT) Exec2(s *State, stmt silver.Stmt, v Verifier,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { x.requireOrdinarySourceExecutor();
 
 	sepIdentifier := v.SymbExLog().OpenScope(NewExecuteRecord(stmt, s, v.Decider().Pcs()))
 	analysisInfos := v.Decider().AnalysisHooks().EnterNode(v.Decider().DefaultAnalysisInfos(), stmt.Info(), stmt)
@@ -574,7 +576,7 @@ func (x *ExecutorT) callArgumentBindings(tArgs []Term, eArgsWithDAInfo []silver.
 
 // Exec2_ is exec2(state, stmt, v, analysisInfos)(continuation).
 func (x *ExecutorT) Exec2_(state *State, stmt silver.Stmt, v Verifier, analysisInfos AnalysisInfos,
-	continuation func(*State, Verifier) VerificationResult) VerificationResult {
+	continuation func(*State, Verifier) VerificationResult) VerificationResult { x.requireOrdinarySourceExecutor();
 
 	debugOn := x.DebugOn()
 	s := state.Copy(func(c *StateFields) { c.h = MagicWandSupporter.GetExecutionHeap(state) })
@@ -1183,11 +1185,11 @@ func (x *ExecutorT) ssaifyRhs(rhs Term, rhsExp silver.Exp, rhsExpNew rt.Option[s
 
 const hack407_method_name_prefix = "___silicon_hack407_havoc_all_"
 
-func (x *ExecutorT) Hack407_havoc_all_resources_method_name(id string) string {
+func (x *ExecutorT) Hack407_havoc_all_resources_method_name(id string) string { x.requireOrdinarySourceExecutor();
 	return hack407_method_name_prefix + id
 }
 
-func (x *ExecutorT) Hack407_havoc_all_resources_method_call(id string) *silver.MethodCall {
+func (x *ExecutorT) Hack407_havoc_all_resources_method_call(id string) *silver.MethodCall { x.requireOrdinarySourceExecutor();
 	return silver.NewMethodCall(
 		x.Hack407_havoc_all_resources_method_name(id),
 		nil,
