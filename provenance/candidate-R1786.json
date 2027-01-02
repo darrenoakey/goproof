@@ -1,6 +1,7 @@
 {
   "base": "R1785",
   "patch_sha": "7cd8626e07a1faf8bd6a225dfef0fc09b0a406cff7880d2923be2b521eb403c2",
+  "paths": 2355,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_silver_members.go": null
   },
+  "receipt_sha256": "ce952e6c81a801381dad9e4a1ceb76a8f8ed90c95d104d5394b21b186f0b6292",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor actual retained Domain.functions/axioms getter and concrete List/Vector prefix1 foreach order, actual DomainFunc interpretation.isEmpty and DomainType.isConcrete, cross-package selected source exports. Larger/wider/physical/runtime held.",
-  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8",
+  "whole_source_sha256": "829bf7a78e30e53a281baa7121cecdf5c129c80e98095162718fc5a4ce6d3267"
 }
