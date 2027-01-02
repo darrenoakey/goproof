@@ -52,6 +52,9 @@ func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSe
     if !w.known(x)||x.sourceSMT.termRender!=w||!sourceBuiltinAxiomTermKeyKnown(t){return nil,false}
     // Selected actual terms implement no HasVarRepr.
     switch a:=t.(type){
+    case *UnitObjT:
+        // Original IntLiteral type mismatch then actual stable Unit.
+        same,k:=w.precedingLiteral("Unit",t);if !k||!same||!sourceSnapshotUnitKnown(a){return nil,false};return sourceSMTDocText("$Snap.unit")
     case *TrueObjT,*FalseObjT:return sourceSMTRenderSelectedBoolean(t,w)
     case *Var:
         id,k:=sourceSMTRenderIdentifier(x,a.Id(),true);if !k{return nil,false};return sourceSMTDocText(id)

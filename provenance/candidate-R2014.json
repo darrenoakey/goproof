@@ -1,0 +1,25 @@
+{
+  "base": "78cd54dc44d9aaa5d8ef937143057cd88cdf36d7",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "9ba46ee46bb55d695152496623ed313e905d9c993b7ddaf012902c653c70d14d",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "5c6fcb9bad0e2d68ef2bead3b1019e702d0f8ec6a11fb0aa4c7a5a56b948cad9",
+    "source/viper/port/silicon/scoped_source_term_key_quantification.go": "cb3d935fb91c60da1bcdc153e87e7d4cd14e1a42508441219cf69eceded38c7f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "d1c640361fde70dbe5620e7c3aac88f7d6ba156bc03df37580fb747077853773",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "ea7ea7f8ddebbd66f7867848a43a5b6a8303f97fa21f1df1eb039fc8b323b231",
+    "source/viper/port/silicon/scoped_source_term_key_quantification.go": "f36ccd0225aa612fc8c9f804f5f6c2261dc1187c449324e5127b2d8cfae5458f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual Unit case object selected original source key hash/reference equality; distinct case object vs CF receives actual config before mismatch; SMT render original IntLiteral mismatch then mandatory actual stable Unit occurrence and exact $Snap.unit doc. Further Var/Unit Equals and runtime held."
+}
