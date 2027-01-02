@@ -61,7 +61,7 @@ func sourceMainCreateInitialState(m *DefaultMainVerifierImpl,member silver.Membe
  joins,k:=sourceMainInitialJoin(m,member,w);if !k{return nil,false}
  // Original methodPermCache fresh mutable.HashMap even when unsafe optimization false.
  if !w.cacheModule()||!w.cacheEmptyVarargs(){return nil,false}
- cache,k:=scalachamp.NewSourceMutableLookupMap[string,*sourceBuiltinOrderedSet[silver.Location]](w.cacheKeys);if !k||cache==nil||cache.Size()!=0{return nil,false}
+ cache,k:=scalachamp.NewSourceMutableLookupMap[string,*sourceBuiltinOrderedSet[silver.Location]](w.cacheKeys);if !k||cache==nil{return nil,false}
  config,k:=w.verifierConfig();if !k||config==nil{return nil,false}
  unsafe,k:=w.unsafeWildcardOptimization(config);if !k||unsafe{return nil,false}
  locations,k:=sourceBuiltinOrderedEmpty(w.permLocations);if !k{return nil,false}
