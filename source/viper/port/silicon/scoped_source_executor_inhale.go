@@ -16,15 +16,25 @@ type sourceExecutorInhaleWitness struct{
  fresh func(Decider,Sort,sourceoption.Option[silver.PType])(*Var,bool)
  producer *sourceWorkerProducesWitness
  positive *sourceWorkerProduceBooleanWitness
+ infeasible *sourceInfeasiblePathWitness
+ analyzeInfeasiblePaths func(*Config)(bool,bool)
+ successModule func()bool
 }
 func(w *sourceExecutorInhaleWitness)known(x *ExecutorT,v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&sourceExecutorModuleKnown(x,w.executor)&&w.config!=nil&&w.debug!=nil&&w.statementKnown!=nil&&w.extractor!=nil&&w.failedModule!=nil&&w.failed!=nil&&w.utilsModule!=nil&&w.optionModule!=nil&&w.fresh!=nil&&w.producer.known(v)&&w.positive!=nil}
 func sourceExecutorInhale(x *ExecutorT,s *State,stmt *silver.Inhale,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorInhaleWitness)(VerificationResult,bool){
  if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||stmt==nil||stmt.Self()!=stmt||!w.statementKnown(stmt)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  if !w.extractor(stmt){return nil,false};a:=stmt.Exp()
- // Original prior FalseLit guarded branch held. TrueLit Q has
- // no debug/fresh snapshot or producer module demand.
  if !sourceMethodBooleanContractKnown(a){return nil,false}
- switch a.(type){case *silver.FalseLit:return nil,false;case *silver.TrueLit:return q(s,v)}
+ switch a.(type){
+ case *silver.FalseLit:
+  // Original guard actual InfeasiblePath module and current config
+  // through skipInfeasiblePaths; selected true returns fresh Success
+  // directly, does not invoke the enclosing execution Q.
+  inf,k:=sourceInfeasiblePathModule(w.infeasible);if !k{return nil,false}
+  skip,k:=sourceInfeasibleSkipPaths(inf,v,w.infeasible,w.config,w.analyzeInfeasiblePaths);if !k||!skip||w.successModule==nil||!w.successModule(){return nil,false}
+  return sourceNewSiliconSuccess()
+ case *silver.TrueLit:return q(s,v)
+ }
  debug,k:=sourceExecutorDebugKnown(x,v,w.executor,w.config,w.debug);if !k||debug{return nil,false}
  // Original producer receiver before s0,freshSnap actual utils,
  // a and independent InhaleFailed companion/partial error.

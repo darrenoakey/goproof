@@ -26,3 +26,11 @@ func sourceInfeasibleCanSkipFalse(x *InfeasiblePathT,v *WorkerVerifierImpl,hasAs
  skip,k:=sourcePathStackMarkedInfeasible(pcs);if !k||skip{return false,false};_=hasAssumptions
  return false,true
 }
+
+// Original skipInfeasiblePaths = !exploreInfeasiblePaths, actual
+// Verifier.config.analyzeInfeasiblePaths. No inferred PCS state.
+func sourceInfeasibleSkipPaths(x *InfeasiblePathT,v *WorkerVerifierImpl,w *sourceInfeasiblePathWitness,config func()(*Config,bool),analyze func(*Config)(bool,bool))(bool,bool){
+ if !sourceInfeasiblePathKnown(x,w)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||config==nil||analyze==nil{return false,false}
+ c,k:=config();if !k||c==nil||c!=v.sourceBase.config{return false,false}
+ enabled,k:=analyze(c);return !enabled,k
+}
