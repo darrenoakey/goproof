@@ -1,6 +1,7 @@
 {
   "base": "R1827",
   "patch_sha": "66dee2b4bff116853346a175e6db340eb5b388f9e455743527090a31b06d1739",
+  "paths": 2396,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -29,10 +30,12 @@
     "viper/port/silicon/scoped_source_fun_decl_factories.go": "0718db87527ca132f468fb1ad764d50f31f8feb6d760707c0200eabcb935f138",
     "viper/port/silicon/state_terms.go": "383ff91500ee56f32d9248c41ce16082b6ca326b3d8fbd553e8dc924b0b9270d"
   },
+  "receipt_sha256": "a840f68d1ca7ee2b2037af8a9566acff4b25d2643074b8b68ce9b58becd175af",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected And.apply(Iterable List) full flatMap singleton non-And then actual filterNot(True) and distinct, independent Seq() then Seq(t) extraction and contained False branch. Same original module pool source and actual case objects; positive nonsimplified And/nested/varargs/physical/runtime held. Requires R1827.",
-  "whole_sha": "32aa0fdd80a0b09b5be1e6b7917080d716ce981085f8820974cd32fb7e709546"
+  "whole_sha": "32aa0fdd80a0b09b5be1e6b7917080d716ce981085f8820974cd32fb7e709546",
+  "whole_source_sha256": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
 }
