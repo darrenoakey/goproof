@@ -1,0 +1,30 @@
+{
+  "base": "b6b25cd062ad578ced422d5e7696cf1915d409ee",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
+      "source_basename": "VerificationPoolManager.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_method_tasks.go": "48219ed850c7a896d0328467b11a005b27227cab242733ef479c5fd2273240bc",
+    "source/viper/port/silicon/scoped_source_main_verify_member_phases.go": "72f9aea1f29eb68034ac8330242c99c8370bc0eb77916047cfa1ef859f2a4fbb"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_verify_member_phases.go": "1f6ac16ea5adbf50a3598f40516fb2168cfd529504d10d126e0eb966dbcc1d1f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original method task branch complete filterNot (actual String.matches mandatory) before independent strict map initial State.copy/queue, actual worker deferred verification+all previous results/report/scope, separate empty CFG List concat then actual Future.get flatMap. Actual worker method body/regex/thread and solver providers remain unbound; exceptions/positive CFG held."
+}
