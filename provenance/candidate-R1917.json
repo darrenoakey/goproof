@@ -1,0 +1,22 @@
+{
+  "base": "edd7f0183e1ec3e332a67c9fdf72374cd8c3301b",
+  "pins": [
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scalachamp/source_map_removed_bitmap.go": "219791d812ae167faaddad3cc209a085bb1d576c06ed94ddc01e2573ee17ef97"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual persistent HashMap bitmap removal stored-first key law, singleton escalation/inline/persistent update cached metadata, compact Map0\u20134 query-first remove. Collision and physical backing held."
+}
