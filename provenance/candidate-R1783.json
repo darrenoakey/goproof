@@ -1,0 +1,26 @@
+{
+  "base": "R1782",
+  "patch_sha": "bf28c190aa731c435893f92beaff21b3f7dc78d38b9194323db2fbcb49b78b31",
+  "pins": [
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_program_cache.go": "5a449692b0484222e4afdef285499388e6d481275f457e6f28e5f3c91c34a900"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_program_cache.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor companion first module eager actual ConcurrentHashMap source owner and retained exact subsequent authority; original lastModified URL protocol/file class/URI/file, then cache receiver/key conversion/actual compute callback retained unchanged pair or parse and fresh pair. Actual concurrent map implementation/managed String and runtime held; conditional R1782.",
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+}
