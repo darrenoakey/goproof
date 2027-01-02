@@ -1,0 +1,34 @@
+{
+  "base": "R1842",
+  "patch_sha": "af05436429163bee014623c2f774151f082e475381c2d6d304b5b796a47e24ee",
+  "pins": [
+    {
+      "sha256": "46ec554c98ce7f0b081c9989d128a7e422432fb1c0b25b52e07baa3772f7fd5c",
+      "source_basename": "CliOptions.scala"
+    },
+    {
+      "sha256": "2c6c32f8b4483786bafb8d6a44e4c1f4489fce9360ba77e8ce5366bb3f86a2c3",
+      "source_basename": "DefaultConverters.scala"
+    },
+    {
+      "sha256": "af19dac60f9d5d9b56406c023bb9bc17847a5f5bf211f6195139a5ac3f0f49ab",
+      "source_basename": "LazyMap.scala"
+    },
+    {
+      "sha256": "0c5bc6a68302b6b4cfa096de46d9ac40d497636c96320d097afce6d0842b07ac",
+      "source_basename": "ScallopConfBase.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scallop/source_silicon_direct_config_props.go": "cefc8e7e0a4badbaadd18dfd1d6bcb9aec4165137dd21c764e9579e535e1b41e"
+  },
+  "preimages": {
+    "viper/port/deps/scallop/source_silicon_direct_config_props.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently reviewed disk donor64003b6d3050c251470e2c29af1a78b67302427f treefbdbb5d7cfd98ed0d4bcc1dac9984d5e9eb0c396 relative717b1d7e. Original Scallop4.0.4 selected PropertyOption descriptor/LazyMap and deferred typed get, retained actual root/module/verified builder, physical/actual config caller/parser/runtime held. R1842 exact previous delimiter correction required.",
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+}
