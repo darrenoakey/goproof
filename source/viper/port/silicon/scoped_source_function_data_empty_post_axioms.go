@@ -11,9 +11,9 @@ func sourceFunctionDataPhaseOneKnown(x *FunctionData)bool{
  p:=a.firstAdvance
  return p!=nil&&p.self==p&&p.owner==x.FunctionRecorderHandlerBase.sourceRecorderHandler&&p.owner!=nil&&p.owner.base==&x.FunctionRecorderHandlerBase&&p.owner.mergeStarted&&p.symbolsStarted&&p.symbolsComplete&&sourceActualRecorderKnown(p.recorder)&&p.recorder.sourceActualRecorder.data.data==x&&a.limitedWithInfo!=nil&&a.triggerWithInfo!=nil&&a.limitedWithInfo.term==a.limited&&a.triggerWithInfo.term==a.trigger&&sourceQuantificationKnown(a.limited)&&sourceQuantificationKnown(a.trigger)
 }
-func sourceFunctionDataEmptyPostAxiom(x *FunctionData,propagation bool,seqModule func()bool)(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair],bool){
+func sourceFunctionDataEmptyPostAxiom(x *FunctionData,propagation bool,seqModule,seqVarargs func()bool)(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair],bool){
  var no sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair]
- if !sourceFunctionDataPhaseOneKnown(x)||seqModule==nil{return no,false}
+ if !sourceFunctionDataPhaseOneKnown(x)||seqModule==nil||seqVarargs==nil{return no,false}
  init:=func()(any,bool){
   // Original postAxiomWithInfo asserts phase == 1; propagation
   // independently captures preconditionFunctionApplication first.
@@ -21,7 +21,7 @@ func sourceFunctionDataEmptyPostAxiom(x *FunctionData,propagation bool,seqModule
   posts,k:=silver.ScopedSourceSiliconFunctionContractList(x.programFunction,true)
   if !k||!posts.IsEmpty(){return nil,false}
   // Original selected Seq.empty / Seq() actual companion occurrence.
-  if !seqModule(){return nil,false};return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true
+  if !seqModule(){return nil,false};if propagation&&!seqVarargs(){return nil,false};return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true
  }
  admit:=func(v any)bool{l,k:=v.(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair]);return k&&l.Known()&&l.IsEmpty()}
  cell:=&x.postAxiomWithInfo;if propagation{cell=&x.postPreconditionPropagationAxiomWithInfo}

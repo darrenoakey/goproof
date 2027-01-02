@@ -1,0 +1,41 @@
+{
+  "base": "4c0af8564770c1d6c9e84070fe62f123042a3992",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_axiom_emit.go": "9066c058e47fca73f9d5f88fd3becdefea74a8e2942f48c49bb8758929580e11",
+    "source/viper/port/silicon/scoped_source_function_data_empty_post_axioms.go": "69b01554dfb38e13d9404b67cf2e173390d618be437bf38977186527c3e51a85",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "1efce6309a4cf201a5735fc91b67c5bf793be3c9610e089ebbeb3bab8da797cb"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_axiom_emit.go": "02ac734c37a3a3dcd34eaa90c07677a0ea02cd42477a4bbcee8b02e3aa04b343",
+    "source/viper/port/silicon/scoped_source_function_data_empty_post_axioms.go": "5ab951d46b40c79937079193b18e28339d7c73b9aa8b08f90c127032ea15444e",
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "c1f39c28b8c043ad650e7978c9cbac0998ac14b9918f53d6b2354eefbc8d03be"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Exact R1941/42 correction: actual positive Vector1 append1IfSpace sizeCompare, size==1 then head/copyAppend not generic foreach; propagation Seq() independent varargs factory witness after Seq module vs direct Seq.empty. Caller witness retained. No physical/runtime."
+}

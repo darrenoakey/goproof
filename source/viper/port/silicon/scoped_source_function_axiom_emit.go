@@ -45,9 +45,11 @@ func sourceFunctionEmitAxiomOne(x *DefaultFunctionsSupporterT,pair *sourceFuncti
   a,k:=args.At(0);if !k{return false}
   o.emitted,k=sourcewritervec.BuildFrom(before,[]*sourceFunctionsSupporterAxiomPair{a});return k
  }
- // Positive fitting Vector tiny Iterable suffix invokes foreach;
- // append each exact original pair occurrence.
- result:=before
- if !sourcearrayseq.ForeachSourceIterator(args,func(t *sourceFunctionsSupporterAxiomPair)bool{next,k:=sourcewritervec.AppendOne(result,t);if !k{return false};result=next;return true}){return false}
+ // Actual Vector1.appendedAll0 first tries append1IfSpace.
+ // Actual Iterable suffix sizeCompare(WIDTH-len), then singleton size
+ // and head, copied append with no generic foreach fallback.
+ if args.Len()>32-before.Len()||args.Len()!=1{return false}
+ value,k:=args.At(0);if !k{return false}
+ result,k:=sourcewritervec.AppendOne(before,value);if !k{return false}
  o.emitted=result;return true
 }
