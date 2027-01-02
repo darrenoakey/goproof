@@ -11,9 +11,10 @@ type sourceDomainsTranslatorEffects struct{
     self *sourceDomainsTranslatorEffects
     class func()bool
     translateFactory func(*DefaultDomainsTranslator,func(silver.Type)(Sort,bool))(func(silver.Exp)(Term,bool),bool)
+    selected *sourceSelectedExpressionTranslatorEffects
     quantification *sourceQuantificationEffects
 }
-func(w *sourceDomainsTranslatorEffects)known()bool{return w!=nil&&w.self==w&&w.class!=nil&&w.translateFactory!=nil&&w.quantification.known()}
+func(w *sourceDomainsTranslatorEffects)known()bool{return w!=nil&&w.self==w&&w.class!=nil&&(w.translateFactory!=nil)!=(w.selected!=nil)&&((w.selected==nil)||w.selected.known())&&w.quantification.known()}
 type sourceDomainsTranslatorOwner struct{self *DefaultDomainsTranslator;base *ExpressionTranslatorBase;effects *sourceDomainsTranslatorEffects}
 func sourceDomainsTranslatorKnown(x *DefaultDomainsTranslator)bool{return x!=nil&&x.Self()==x&&x.sourceHeapTranslator==nil&&x.sourceDomainsTranslator!=nil&&x.sourceDomainsTranslator.self==x&&x.sourceDomainsTranslator.base==&x.ExpressionTranslatorBase&&x.sourceDomainsTranslator.effects.known()}
 func sourceNewDomainsTranslator(w *sourceDomainsTranslatorEffects)(*DefaultDomainsTranslator,bool){
@@ -30,7 +31,9 @@ func sourceDomainsTranslateAxiom(x *DefaultDomainsTranslator,ax silver.DomainAxi
     // Original isBuiltin assignment before actual translate(toSort)
     // function receiver, then independent ax.exp before application.
     x.isBuiltin=builtin
-    fn,k:=w.translateFactory(x,toSort);if !k||fn==nil{return nil,false}
+    var fn func(silver.Exp)(Term,bool);var k bool
+    if w.selected!=nil{fn,k=sourceSelectedExpressionTranslateFactory(x,toSort,w.selected)}else{fn,k=w.translateFactory(x,toSort)}
+    if !k||fn==nil{return nil,false}
     term,k:=fn(ax.Exp());if !k{return nil,false}
     if q,ok:=term.(*Quantification);ok{
         if !sourceQuantificationKnown(q){return nil,false}
