@@ -11,7 +11,14 @@ func sourceFrontendConfigValue(b *SilFrontendBase)(*sourceSilFrontendConfig,bool
  // Original null before configureVerifier assigns. Native config
  // cannot establish a source value.
  if c==nil{return nil,true}
- v,ok:=b.ver_.(*AstProvidingVerifier);if !ok||v==nil{return nil,false}
- actual,known:=v.sourceConfigValue();if !known||actual!=c{return nil,false}
+ switch v:=b.ver_.(type){
+ case *AstProvidingVerifier:
+  if v==nil{return nil,false}
+  actual,known:=v.sourceConfigValue();if !known||actual!=c{return nil,false}
+ case interface{ScopedSourceSilFrontendConfigValue()(*ScopedSourceSiliconFrontendBaseConfig,bool)}:
+  if b.sourceAPIPhaseSelf==nil||b.Self()!=b.sourceAPIPhaseSelf{return nil,false}
+  actual,known:=v.ScopedSourceSilFrontendConfigValue();if !known||actual!=c{return nil,false}
+ default:return nil,false
+ }
  return c,true
 }

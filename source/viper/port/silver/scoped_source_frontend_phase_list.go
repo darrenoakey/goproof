@@ -18,7 +18,13 @@ func(b *DefaultPhasesBase)sourceFrontendPhases()(sourcewriterlist.List[*Phase],b
  v:=b.sourceDefaultPhases
  if !v.Known(){return v,b.sourceDefaultPhaseSelf!=nil,false}
  if b.Self()!=b.sourceDefaultPhaseSelf{return v,true,false}
- return v,true,sourceProgramListMatches(v,[]*Phase{b.parsingPhase,b.semanticAnalysisPhase,b.translationPhase,b.consistencyCheckPhase,b.verificationPhase})
+ if !sourceProgramListMatches(v,[]*Phase{b.parsingPhase,b.semanticAnalysisPhase,b.translationPhase,b.consistencyCheckPhase,b.verificationPhase}){return v,true,false}
+ if b.sourceAPIPhaseSelf!=nil{
+  api:=b.sourceAPIPhaseOverride
+  if b.Self()!=b.sourceAPIPhaseSelf||!api.Known(){return api,true,false}
+  return api,true,sourceProgramListMatches(api,[]*Phase{b.consistencyCheckPhase,b.verificationPhase})
+ }
+ return v,true,true
 }
 func(x *ViperAstProvider)sourceFrontendPhases()(sourcewriterlist.List[*Phase],bool,bool){
  v:=x.sourcePhaseOverride

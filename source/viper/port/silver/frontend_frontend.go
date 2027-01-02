@@ -185,6 +185,9 @@ type DefaultPhasesBase struct {
 	verificationPhase     *Phase
     sourceDefaultPhases sourcewriterlist.List[*Phase]
     sourceDefaultPhaseSelf DefaultPhases
+    sourceAPIPhaseOverride sourcewriterlist.List[*Phase]
+    sourceAPIPhaseSelf DefaultPhases
+    sourceAPIDummyInputFilename string
 }
 
 func (*DefaultPhasesBase) Is_DefaultPhases() {}
@@ -193,6 +196,7 @@ func (*DefaultPhasesBase) Is_Frontend()      {}
 // InitDefaultPhases creates the phase values, in source order, once the outer object is self-bound.
 func (b *DefaultPhasesBase) InitDefaultPhases() {
     b.sourceDefaultPhases=sourcewriterlist.List[*Phase]{};b.sourceDefaultPhaseSelf=nil
+    b.sourceAPIPhaseOverride=sourcewriterlist.List[*Phase]{};b.sourceAPIPhaseSelf=nil;b.sourceAPIDummyInputFilename=""
 	// The methods are looked up on every run, so that a subclass that re-initialises
 	// Self() after this base constructor still gets its overrides called.
 	self := func() DefaultPhases { return b.Self().(DefaultPhases) }
