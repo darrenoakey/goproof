@@ -1,6 +1,7 @@
 {
   "base": "R1850",
   "patch_sha": "74750b9323bcd0b55cc211077f3af92e47729ae02821476e41a2607352ac3c9c",
+  "paths": 2423,
   "pins": [
     {
       "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
@@ -31,10 +32,12 @@
     "viper/port/silicon/scoped_source_smt_distinct_render.go": null,
     "viper/port/silicon/scoped_source_smt_term_render.go": "c0d0530532461befd53e5d1c5e2abbcc21af75769ed70c8466eec12d9c1309e3"
   },
+  "receipt_sha256": "a3133598cc4b6a1cb5db464a8c371bf3cf4302c867135bab28305d26b21ec0aa",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Distinct SMT rendering actual extractor then text before full Set.toSeq source List iteration, independent id map then actual Seq conversion/ssep/space/parens. Selected actual Distinct retained term owner, conditional R1849 exact freeze. No backend invocation/runtime.",
-  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85",
+  "whole_source_sha256": "8fdf80347c59635f7d3ddf89fba4290f437fc1af4cccc8e1523dd0fb7504097e"
 }
