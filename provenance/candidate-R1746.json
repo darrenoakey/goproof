@@ -1,0 +1,42 @@
+{
+  "base": "R1745",
+  "patch_sha": "1a3a6a6542da9495213d52feb31603cfd60fa4297c5ca42c576c23f787abbf03",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_shallow_exact.go": "926dd4d0d71750f4308203fa8b3ad1a07a99b25c4748a23c8fbfb9cf0cedc8af"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_shallow_exact.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected Node.shallowCollect fresh one-root List and PF.lift Option.fold, immediate Some singleton without child demand, else actual retained List/fitting Vector children flatMap using exact iterators and builder. Original outer singleton List.flatMap preserved, legacy private families/physical/runtime held.",
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+}
