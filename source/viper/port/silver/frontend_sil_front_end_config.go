@@ -17,6 +17,7 @@ import (
 	"unicode"
 
 	"gobra-direct/viper/rt"
+    "gobra-direct/viper/deps/scallop"
 )
 
 // SilFrontendConfig is the configuration of a Viper front-end (upstream: abstract class
@@ -61,6 +62,8 @@ type SilFrontendConfig interface {
 
 // ScallopOption is org.rogach.scallop.ScallopOption[T].
 type ScallopOption[T any] struct {
+    source *scallop.SourceScallopOption[T]
+    sourceInt *scallop.SourceScallopOption[int32]
 	v        T
 	ok       bool
 	name     string
@@ -86,10 +89,14 @@ func (o ScallopOption[T]) checkParsed() {
 }
 
 // Name is ScallopOption.name.
-func (o ScallopOption[T]) Name() string { return o.name }
+func (o ScallopOption[T]) Name() string {
+    if o.source!=nil || o.sourceInt!=nil { return o.sourceName() }
+    return o.name
+}
 
 // Apply is ScallopOption.apply(): the value, failing when the option was not supplied.
 func (o ScallopOption[T]) Apply() T {
+    if o.source!=nil || o.sourceInt!=nil { return o.sourceApply() }
 	o.checkParsed()
 	if !o.ok {
 		panic(rt.NewNoSuchElementException("None.get"))
@@ -99,6 +106,7 @@ func (o ScallopOption[T]) Apply() T {
 
 // ToOption is ScallopOption.toOption: Option[T].
 func (o ScallopOption[T]) ToOption() rt.Option[T] {
+    o.requireOrdinaryOptionProjection()
 	o.checkParsed()
 	if o.ok {
 		return rt.Some(o.v)
@@ -108,6 +116,7 @@ func (o ScallopOption[T]) ToOption() rt.Option[T] {
 
 // GetOrElse is ScallopOption.getOrElse.
 func (o ScallopOption[T]) GetOrElse(f func() T) T {
+    o.requireOrdinaryOptionProjection()
 	o.checkParsed()
 	if o.ok {
 		return o.v
@@ -117,12 +126,14 @@ func (o ScallopOption[T]) GetOrElse(f func() T) T {
 
 // IsDefined is ScallopOption.isDefined.
 func (o ScallopOption[T]) IsDefined() bool {
+    if o.source!=nil || o.sourceInt!=nil { return o.sourceIsDefined() }
 	o.checkParsed()
 	return o.ok
 }
 
 // IsSupplied is ScallopOption.isSupplied: the value was given explicitly and is not the default.
 func (o ScallopOption[T]) IsSupplied() bool {
+    if o.source!=nil || o.sourceInt!=nil { return o.sourceIsSupplied() }
 	o.checkParsed()
 	return o.supplied
 }
