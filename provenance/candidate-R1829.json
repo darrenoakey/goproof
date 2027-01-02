@@ -1,0 +1,32 @@
+{
+  "base": "R1828",
+  "patch_sha": "5308649b7d124c96edb851542d26d37ad1304748a09926ab6d03ac416c87422f",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_term_subterms.go": "c1e22e73ee4f6b85c4216be1653fc53a352e00e802b8be7218c2c5bd0d4a2107",
+    "viper/port/silicon/state_terms.go": "7122f90c9102dae36dca7e3b47f2e58df0adb91133fbb4066939afc4cbd66419"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_term_subterms.go": null,
+    "viper/port/silicon/state_terms.go": "52ba7547110cb41a927f982a90bd801335563b9696131aebb5f053e3775594c7"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual retained original Term.subterms same Lazy owner, original Utils module then selected Symbol/Literal Nil, binary ordered fresh List, App retained args; no prior native cached value certified. Requires R1827, other terms/physical/runtime held.",
+  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
+}
