@@ -1,0 +1,44 @@
+{
+  "base": "6d6243f15d100f8533b3398d5aaf660c56ed3c82",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "509afa5fa0e8cbbab31db6c878e621cdd07fb1c1acbfadde5d179a0ac01bfa14",
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "7b01799ee22cf607c3b9d5da3875742204607a8a072e8a3d539429b0a341c244",
+    "source/viper/port/silicon/scoped_source_evaluator_eq_cmp.go": "dac40988777e68dfaeec845aea8e73186e640ec77236aab4794f4705960326c3",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "c41d241ebe6ee78ec865dfdf66321c36e489175b156ecc0ec92eb8dbadaa78c2",
+    "source/viper/port/silver/scoped_source_silicon_translation_eq_cmp.go": "4a38cda6ed83632b51ee21f9c2429666f252139ba2a35fa8763a6989a34772c9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_evaluate_record.go": "83816f0b4e8aa41686c1354780bc2059a333dd221adbb4bcd765d1dbc9980ec0",
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "451e274993ab604d509fce2542e16174f25f6afa746b10654fe71acfae11179c",
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "bcdd9cb238f8cdefbd431e3e7ac32618fd80875daad827c55816a9aba5cf83ea",
+    "source/viper/port/silver/scoped_source_silicon_translation_eq_cmp.go": "d01155d923630ee189b6888f48a3e131ff5395a74b4d16e46d27aadd59f5d52d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected EqCmp of ordinary LocalVar operands with actual atomic Var results. Actual original eval3 nonleaf deferred debug/same state formatter/oldHeaps.get retained lhs key None/actual no-log comment, heap copy, actual case extractor/Equals receiver captured before independent recursive evals, actual original Option.when debug false, outer State.restore and close. Other terms/positive debug/physical/runtime held."
+}
