@@ -44,11 +44,11 @@ func(w *sourceZ3StartEffects)known(o *sourceZ3ProverOwner)bool{
 type sourceZ3RunOwner struct{
     self *sourceZ3RunOwner;prover *sourceZ3ProverOwner;effects *sourceZ3StartEffects
     scope,timeout,label int32;path,process,input,output,hook any
-    complete bool
+    complete,stopped,restartAdmitted bool
     operations *sourceZ3OperationEffects
 }
 func(source *sourceZ3RunOwner)known()bool{
-    return source!=nil&&source.self==source&&source.prover!=nil&&source.prover.run==source&&source.effects.known(source.prover)&&source.complete&&
+    return source!=nil&&source.self==source&&source.prover!=nil&&source.prover.run==source&&source.effects.known(source.prover)&&source.complete&&!source.stopped&&
         source.effects.physicalKnown("Path",source.path)&&source.effects.physicalKnown("Process",source.process)&&source.effects.physicalKnown("BufferedReader",source.input)&&
         source.effects.physicalKnown("PrintWriter",source.output)&&source.effects.physicalKnown("Thread",source.hook)
 }
@@ -61,8 +61,13 @@ func sourceZ3StartWithArgs(x *Z3ProverStdIOImpl,args sourceoption.Option[string]
     if !sourceZ3ProverKnown(x)||!w.known(x.sourceStdIO)||!args.Known(){return false};o:=x.sourceStdIO
     // Original hook guard; selected first start only. Partial and
     // duplicate starts cannot certify a complete source process.
-    if o.run!=nil{return false}
-    run:=&sourceZ3RunOwner{prover:o,effects:w,scope:0,timeout:-1};run.self=run;o.run=run
+    var old *sourceZ3RunOwner
+    if o.run!=nil{if !o.run.stopped||!o.run.restartAdmitted||o.run.hook!=nil{return false};old=o.run}
+    run:=&sourceZ3RunOwner{prover:o,effects:w,scope:0,timeout:-1}
+    // Original restart retains prior closed fields until independently
+    // overwritten; proverLabelId is not reset by start.
+    if old!=nil{run.path,run.process,run.input,run.output,run.label=old.path,old.process,old.input,old.output,old.label}
+    run.self=run;o.run=run
     log,k:=w.outputProverLog();if !k||log{return false} // selected original null logfile
     executable,k:=w.z3Exe();if !k{return false}
     run.path,k=w.pathsGet(executable);if !k||!w.physicalKnown("Path",run.path){return false}
@@ -82,7 +87,8 @@ func sourceZ3StartWithArgs(x *Z3ProverStdIOImpl,args sourceoption.Option[string]
     run.hook,k=w.newThread(func()bool{
         // Original hook body remains deferred. Independently actual
         // process field demand before isAlive and then destroyForcibly.
-        process:=run.process;alive,k:=w.processAlive(process);if !k{return false};if !alive{return true};return w.destroyForcibly(run.process)
+        // Actual hook closes over outer ProverStdIO mutable process field.
+        active:=run.prover.run;if active==nil{return false};process:=active.process;alive,k:=w.processAlive(process);if !k{return false};if !alive{return true};active=run.prover.run;if active==nil{return false};return w.destroyForcibly(active.process)
     });if !k||!w.physicalKnown("Thread",run.hook){return false}
     runtime,k:=w.runtime();if !k||!w.physicalKnown("Runtime",runtime)||!w.addShutdownHook(runtime,run.hook){return false}
     run.complete=true;return run.known()

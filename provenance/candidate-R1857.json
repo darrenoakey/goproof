@@ -1,0 +1,24 @@
+{
+  "base": "R1856",
+  "patch_sha": "b000cfa993fccebde4d15fd10ad6bb4e6adc91543b5550654c9ae6277484b770",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_z3_prover_start.go": "b012038fc35125e5923f2d01b1c0da91545b2389fd127d1d03ef92f60f25bce5",
+    "viper/port/silicon/scoped_source_z3_prover_stop.go": "0ca81f1a37fe53bdb99b30e8923125b2801583771ec956063ecc1ea363a58dbd"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_z3_prover_start.go": "113d980634930d8b6f0bfc380aa6bdb770fface1692d12f9d783682fbcecbd16",
+    "viper/port/silicon/scoped_source_z3_prover_stop.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original ProverStdIO selected started/no-log normal synchronized stop: actual output flush before process destroy and waitFor(10,TimeUnit.SECONDS) result ignored, close reader then writer, Runtime.removeShutdownHook result ignored then hook null, three independent Seq resets. Original stop/start reset and retained process/reader/writer fields until overwritten, label counter not reset. Actual monitor/IO/Runtime witnesses unbound, no runtime. Conditional exact R1856 freeze.",
+  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
+}
