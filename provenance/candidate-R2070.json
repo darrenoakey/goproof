@@ -1,0 +1,21 @@
+{
+  "base": "9b7b47442c8cf1eeae7ca9d7ae1bb5c24ef7299e",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "ad5f4571bf839354e55347ad6526d85f9a7f862cdc6e4565d6df6a5f09d0dbc1"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "374f0dba54087cd0eb2f3ff9c718b3dac33baab7e88525381cd941ca7377957b"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original retry alternative State.copy explicit retrying ordinal19, retryLevel46, mce48, mceQP49, callback restore 19,48,49 and original generated remaining defaults. Same source copy owner, retained args copy and recomputed derived fields. Prior selected copies unchanged. Actual retry caller/physical/runtime held."
+}
