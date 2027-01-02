@@ -1,0 +1,38 @@
+{
+  "base": "08b3439e82d6a78f666c1b8285371d206974487b",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "308c75ce4e6a9db41899fcc0f970d4bf603f454ab09e058b0f58ba3e00600e68",
+      "source_basename": "AnnotationSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "19e0483894d4bc37dcce3332f33a8f29257e70f29d59f5b7e9604c02697d5594",
+      "source_basename": "CommentRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_retry_after_failure.go": "271b9173008d3759aeabec47411af8a784cf11bb59296914ced83d12e482b976",
+    "source/viper/port/silicon/scoped_source_worker_try_or_fail.go": "7f14cf667512ee934eeb084f477a4d86542f41e2b2a27feff4b74cf5c87ae35d"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_worker_try_or_fail.go": "dafd698f0d6f8f0b00a0d1c3fc9ade8f3e19c6468ae1fac5e06ba65cc53c0886"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original fatal first action retry actual PCS popUntilMark selected empty layers then concrete Minimal state consolidation, Retry record/log, independent source temporary exhale/QP modes actual original annotation/config and stable modes, retry copy then action, close and restore original modes before actual Q. Default/other consolidation, positive removed assumptions, physical/runtime held."
+}
