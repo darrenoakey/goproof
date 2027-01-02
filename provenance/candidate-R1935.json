@@ -1,0 +1,18 @@
+{
+  "base": "c2cff58e9ffb4f4f7af9bcda27c3dddc2f191f7c",
+  "pins": [
+    {
+      "sha256": "caf958717cd3413d4dbb7b188e3b73debcdcb76a004ca41c43b3aaa75ba0fe4e",
+      "source_basename": "FunctionRecorder.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_actual_recorder_projections.go": "b474bff43801194eb61f14514213170bc1f61de1544d6a1d194e7d5c504403d5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original independent ActualFunctionRecorder.locToSnap and fappToSnap exprToSnap concrete empty TreeSeqMap.map fresh result owners, callback uninvoked; positive recordings and phase advance held."
+}
