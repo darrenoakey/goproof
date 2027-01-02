@@ -64,6 +64,9 @@ func sourceTermKeyHash(t Term,w *sourceTermKeyEffects)(uint32,bool){
             args,k:=sourcewriterlist.Hash(m.args,func(t Term)(uint32,bool){return sourceTermKeyHash(t,w)});if !k{return 0,false}
             return scalavalue.ScalaCaseClassValueHash("Tuple2",a,args)
         })
+    case *And:
+        if !sourceAndKnown(x){return 0,false}
+        return sourceCFKeyHash(&x.CondFlyweight,x,"And",w,func()(uint32,bool){return sourcewriterlist.Hash(x.sourceAnd.members.terms,func(t Term)(uint32,bool){return sourceTermKeyHash(t,w)})})
     case *Implies:
         if !sourceImpliesKnown(x){return 0,false};m:=x.sourceImplies.members
         return sourceCFKeyHash(&x.CondFlyweight,x,"Implies",w,func()(uint32,bool){return sourceTermKeyBinaryHash(m.left,m.right,w)})
@@ -106,6 +109,9 @@ func sourceTermKeyEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
         y,k:=b.(*App);if !k{return false,false};m,n:=x.sourceApp.members,y.sourceApp.members
         same,k:=sourceTermKeyApplicableEqual(m.applicable,n.applicable,w);if !k||!same{return same,k}
         return sourcewriterlist.Equal(m.args,n.args,func(a,b Term)(bool,bool){return sourceTermKeyEqual(a,b,w)})
+    case *And:
+        y,k:=b.(*And);if !k{return false,false}
+        return sourcewriterlist.Equal(x.sourceAnd.members.terms,y.sourceAnd.members.terms,func(a,b Term)(bool,bool){return sourceTermKeyEqual(a,b,w)})
     case *Implies:
         y,k:=b.(*Implies);if !k{return false,false};m,n:=x.sourceImplies.members,y.sourceImplies.members
         return sourceTermKeyBinaryEqual(m.left,m.right,n.left,n.right,w)

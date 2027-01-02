@@ -1,0 +1,32 @@
+{
+  "base": "04bb0a6041a78f3dc8bbe7348d424c67b67014ef",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_and_list_simplify.go": "f23647ec8611ec2473a078b091f9bda01d488c446a2fed3d861085f311ba658d",
+    "source/viper/port/silicon/scoped_source_and_term_list.go": "3c1b35cc176742673a0bc779c055b07d485cfae40c59349ca896854938e1a6cb",
+    "source/viper/port/silicon/scoped_source_app_term.go": "31304e0a541cb8521bb8519c889235df6ebd6e77e559d6ca2831a4f3e74333be",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "0684cb8bfdcc0e0594b6d0c0ee8442aa46294743f8ff369c6508c83eca091bb4",
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "f4d2afd8b937609f345bed010d2ce5a24d611addf40c494003ca41f85265d30c",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "810f0b5968b03687e9b0adeb1bbebd2ac8d2fd9a94bf42e96f62d7a54b66d097",
+    "source/viper/port/silicon/state_terms.go": "1f78108b6c93599ee46b40be16dd387feeebe2d5fda44c744488377a290910ea"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_and_list_simplify.go": "73e90b83962d570f6c4f6b0d5cb7b23e2fd0f2fc3f0d291be8ed474ccdbddb6a",
+    "source/viper/port/silicon/scoped_source_app_term.go": "b04d7a87d2088fc9e12ac41179e53e6d9132d03d865a51dfab861eb713b21f2f",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "e90fd1d5f1a3a1030649b47f493a2e040844fc1666b894af7601cf11d19b6cff",
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "a040d9e0472042f11e59f5b628048879ed4b9cccd66dbba60df509bd3c268502",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "704516cc191ad30d52388dae8395571cba42568cb2b6a42fee52645f47c8b1c2",
+    "source/viper/port/silicon/state_terms.go": "6f932b30dc17c319a79b7c3844e3e8325aa24960153b1e5beb9e726fbf2cc297"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original nonsimplified selected And retained List: actual nested And extractor module/Some, same strict flatMap/filter/distinct and stable Seq/False branches, false flyweight and eager Bool then original assert/retained Seq equality owner. Source CF key/hash, same String Lazy, subterms, native raw guards. ArraySeq positive constructor/render held separately."
+}
