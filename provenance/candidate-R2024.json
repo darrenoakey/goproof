@@ -1,0 +1,24 @@
+{
+  "base": "f8843d892bc729fc4c338c5dc56ae34cfc9353a8",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_producer.go": "88e7ba14cb7479a3804aad466daa44debaeff7c6b5826f97da736cd0b6b98f3b",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "ad864fe52bb6f2db8d263fe505fc3db50b2ca5a5238daf33c51005d4222f86db",
+    "source/viper/port/silicon/scoped_source_producer_module.go": "fb286a462b9dd78094e6f6817af36c56b8f1b95940054b5f3de7262da40b44fa"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_producer.go": "27498a461ce4cabab67e7525185a407f13a3f991e1a40f718d02bf5643e95039",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "27a3d82da00d34d37f89e67a50a62b747af31cfb062829530ce1eb353869328d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original producer singleton inherited same debugOn Lazy; retained module first/later witness, current Config and option only on first debug demand, original stateless constructor; prior native/inherited entry latch. Physical/runtime held."
+}
