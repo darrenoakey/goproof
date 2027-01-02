@@ -1,0 +1,29 @@
+{
+  "base": "1cc11f6fa7562003470baf5a020dddedbd8665ed",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "7ba95508e89294b6e936516acf3512193f8c73b979eeb27902e4ddfc6fb11e1b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "d784bb68159d9a1ac35dda56cf10f65c41a09ff5f2963e310fbc544a2cf2706b"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected PCS/Decider non-global predicate admits source concrete Bool Var with existing qualified primary sort owner; previously exact Var topLevelConjuncts, hash/equality and SMT renderer used unchanged. Enables R2040 retained Store Bool Var assumption/knownTrue. Other sorts/physical/runtime held."
+}

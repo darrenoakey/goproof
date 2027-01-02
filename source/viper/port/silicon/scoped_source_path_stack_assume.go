@@ -14,7 +14,7 @@ type sourcePathAssumeWitness struct{
 }
 func(w *sourcePathAssumeWitness)known(p *LayeredPathConditionStack)bool{return w!=nil&&w.self==w&&sourcePathStackKnown(p)&&w.stack==p.sourceStack.w&&w.conjuncts!=nil&&w.pathConditionsModule!=nil&&w.configOwner!=nil&&w.config!=nil&&w.dependencyEnabled!=nil}
 func sourcePathNonGlobalTermKnown(t Term)bool{
- switch x:=t.(type){case *BuiltinEquals:return sourceBuiltinEqualsKnown(x);case *TrueObjT:return sourceBooleanLiteralKnown(x);case *FalseObjT:return sourceBooleanLiteralKnown(x)};return false
+ switch x:=t.(type){case *BuiltinEquals:return sourceBuiltinEqualsKnown(x);case *Var:return sourceVarKnown(x)&&x.sourceVar.members.sort==Bool&&sourceAtomicSortKnown(Bool);case *TrueObjT:return sourceBooleanLiteralKnown(x);case *FalseObjT:return sourceBooleanLiteralKnown(x)};return false
 }
 func sourcePathLayerAddAssumption(l *PathConditionStackLayer,t Term,node sourceoption.Option[int32],w *sourcePathAssumeWitness)bool{
  if !sourcePathLayerKnown(l)||!sourcePathNonGlobalTermKnown(t)||!node.Known()||!node.IsEmpty(){return false}
