@@ -1,0 +1,27 @@
+{
+  "base": "493f4de9046d6447a7ea23873dc2d7ee632b2295",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_check_smoke.go": "f1cb5ad58e27b81e8658ca4d94137564dc44290f7df2f4953679c5b9a6e4da35"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original stock Z3 check setTimeout/check-sat/readLine/selected stable result singleton and independent Unsat/onUnsat, original Decider checkSmoke independent selected timeout current config, actual prover then independent Unsat, true marks original retained top source PCS layer. Physical solver/class providers/errors/runtime held."
+}
