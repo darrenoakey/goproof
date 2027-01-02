@@ -4,12 +4,12 @@ package silicon
 import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourceoption";"gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourcewritervec")
 type sourcePathLayerWitness struct{
  self *sourcePathLayerWitness
- class func()bool
+ class,stackEmpty func()bool
  terms *sourceBuiltinOrderedWitness[Term]
  debug *sourceBuiltinOrderedWitness[DebugExp]
  decls *sourceBuiltinOrderedWitness[Decl]
 }
-func(w *sourcePathLayerWitness)known()bool{return w!=nil&&w.self==w&&w.class!=nil&&w.terms.known()&&w.debug.known()&&w.decls.known()}
+func(w *sourcePathLayerWitness)known()bool{return w!=nil&&w.self==w&&w.class!=nil&&w.stackEmpty!=nil&&w.terms.known()&&w.debug.known()&&w.decls.known()}
 type sourcePathBranchExp struct{exp silver.Exp;old sourceoption.Option[silver.Exp]}
 type sourcePathAssumptionNode struct{assumption Term;nodeID sourceoption.Option[int32]}
 type sourcePathLayerOwner struct{
@@ -47,7 +47,7 @@ func sourceNewPathConditionLayer(w *sourcePathLayerWitness)(*PathConditionStackL
  o.branchNodeID=sourceoption.None[int32]()
  o.globalNodes=sourcewritervec.EmptySourceVector[*sourcePathAssumptionNode]()
  o.nonGlobalNodes=sourcewritervec.EmptySourceVector[*sourcePathAssumptionNode]()
- o.debugStack=sourcewriterlist.Nil[*sourceBuiltinOrderedSet[DebugExp]]()
+ if !w.stackEmpty(){return nil,false};o.debugStack=sourcewriterlist.Nil[*sourceBuiltinOrderedSet[DebugExp]]()
  o.inheritedDebug,k=sourceBuiltinOrderedEmpty(w.debug);if !k{return nil,false}
  x.sourceLayer=o
  return x,sourcePathLayerKnown(x)

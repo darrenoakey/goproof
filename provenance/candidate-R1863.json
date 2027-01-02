@@ -1,6 +1,6 @@
 {
   "base": "R1862",
-  "patch_sha": "52c8d2db1e69e718fd63395e263df60aef4d474c65608794158fc01a0d3adbeb",
+  "patch_sha": "e4640c533f8383c98d4c22d54441ae49a31e5b5e6554907674658d1f2ddbfe0c",
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -16,17 +16,15 @@
     }
   ],
   "postimages": {
-    "viper/port/silicon/decider_path_conditions.go": "21105ab33b082af9c5da5eb4a91b658c4613bffe999fcd40e0e4f6eb1c177c29",
-    "viper/port/silicon/scoped_source_path_condition_layer.go": "677613449635faee873576671d227d36a0115283d8b540296a2b5535ededf8a6"
+    "viper/port/silicon/scoped_source_path_condition_layer.go": "808310523b730ab5b9192b8c06a4827f25d19d06c3d2e90a356ce65f7bc328d7"
   },
   "preimages": {
-    "viper/port/silicon/decider_path_conditions.go": "eb934a042dd1b64e606d2203e82a7b59609265cafa4abbc6c4315b02ada3dcac",
-    "viper/port/silicon/scoped_source_path_condition_layer.go": null
+    "viper/port/silicon/scoped_source_path_condition_layer.go": "677613449635faee873576671d227d36a0115283d8b540296a2b5535ededf8a6"
   },
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
   "review_status": "unreviewed exact source-only candidate; not approved or integrated",
-  "scope": "Original PathConditionStackLayer actual ordered constructor, independent None/empty ordered sets/Vector/Stack and inherited debug owner. Exact marked native guard and selected typed owner retained; further mutations, physical authority and actual caller/runtime held.",
+  "scope": "Original PathConditionStackLayer actual ordered constructor, independent None/empty ordered sets/Vector/Stack and inherited debug owner. Exact marked native guard and selected typed owner retained; further mutations, physical authority and actual caller/runtime held. Correction-only delta for pending source branch, full exact candidate in retained reviewed staging.",
   "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
 }
