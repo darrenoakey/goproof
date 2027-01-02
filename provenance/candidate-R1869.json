@@ -1,0 +1,44 @@
+{
+  "base": "R1868",
+  "patch_sha": "c26c95fce12cbadcf405e87d97fc4c843f62d5197f842ebe00635e41bf43ef62",
+  "pins": [
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "316101fdbade7abcd0539da7bf5ee117f2f740c1101280342e479ed761e2ea69",
+      "source_basename": "PredicateSnapGenerator.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scala21318treeseqmap/source_value_empty_literal.go": "8673a1d1308e5cf5c40a72a002dbcd2253a436f110a24eee3ec55a57992dfb04",
+    "viper/port/silicon/scoped_source_predicate_snap_setup.go": "8f8e30c1173a24a06f9f5897320158e1c834b27278691ea69c9ea7aa7e624bc9"
+  },
+  "preimages": {
+    "viper/port/deps/scala21318treeseqmap/source_value_empty_literal.go": null,
+    "viper/port/silicon/scoped_source_predicate_snap_setup.go": "b915b8c328e0b14143123989aee15bd227611921a6f46492b5acfdb87664a836"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Correct original PredicateSnapGenerator two independent Map() literal factory calls, distinct fresh TreeSeqMap Builder/MapBuilderImpl small Map0 owner instead of canonical Map.empty; original reset independent Map.empty retained. Mandatory actual module/physical empty varargs and iterator witnesses, broader caller/runtime held.",
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+}

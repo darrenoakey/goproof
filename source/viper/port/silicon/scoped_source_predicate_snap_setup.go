@@ -8,19 +8,26 @@ type sourcePredicateSnapOwner struct{
  self *PredicateSnapGenerator
  converter SymbolConverter;supporter SnapshotSupporter
  snapMap,formalVarMap scala21318treeseqmap.SourceValueTreeSeqMap
+ maps *sourcePredicateSnapMapWitness
 }
 func(x *PredicateSnapGenerator)requireOrdinarySnapOwner(){if x.sourceSnap!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source PredicateSnapGenerator ordinary map/lifecycle entry held"})}}
-func sourceNewPredicateSnapGenerator(converter SymbolConverter,supporter SnapshotSupporter)(*PredicateSnapGenerator,bool){
- if converter==nil||supporter==nil{return nil,false}
+type sourcePredicateSnapMapWitness struct{
+ self *sourcePredicateSnapMapWitness
+ module,emptyVarargs,canonicalEmpty func()bool
+ emptyIterator func()(bool,bool)
+}
+func(w *sourcePredicateSnapMapWitness)known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.emptyVarargs!=nil&&w.canonicalEmpty!=nil&&w.emptyIterator!=nil}
+func sourceNewPredicateSnapGenerator(converter SymbolConverter,supporter SnapshotSupporter,w *sourcePredicateSnapMapWitness)(*PredicateSnapGenerator,bool){
+ if converter==nil||supporter==nil||!w.known(){return nil,false}
  x:=&PredicateSnapGenerator{symbolConverter:converter,snapshotSupporter:supporter};x.InitSelf(x)
  // Original independent eager Map() factory demands in field order.
- snap:=scala21318treeseqmap.EmptySourceValueTreeSeqMap()
- formals:=scala21318treeseqmap.EmptySourceValueTreeSeqMap()
- x.sourceSnap=&sourcePredicateSnapOwner{x,converter,supporter,snap,formals};return x,true
+ snap,k:=scala21318treeseqmap.NewSourceValueTreeSeqEmptyLiteral(w.module,w.emptyVarargs,w.emptyIterator);if !k{return nil,false}
+ formals,k:=scala21318treeseqmap.NewSourceValueTreeSeqEmptyLiteral(w.module,w.emptyVarargs,w.emptyIterator);if !k{return nil,false}
+ x.sourceSnap=&sourcePredicateSnapOwner{x,converter,supporter,snap,formals,w};return x,true
 }
 func sourcePredicateSnapFields(x *PredicateSnapGenerator)(*sourcePredicateSnapOwner,bool){
  if x==nil||x.Self()!=x||x.sourceSnap==nil{return nil,false};o:=x.sourceSnap
- return o,o.self==x&&o.converter==x.symbolConverter&&o.supporter==x.snapshotSupporter&&o.snapMap.Known()&&o.formalVarMap.Known()
+ return o,o.self==x&&o.converter==x.symbolConverter&&o.supporter==x.snapshotSupporter&&o.snapMap.Known()&&o.formalVarMap.Known()&&o.maps.known()
 }
 type sourcePredicateSnapSortPair struct{sort Sort;pure bool}
 type sourcePredicateSnapEffects struct{
@@ -82,6 +89,6 @@ func sourcePredicateSnapGet(x *PredicateSnapGenerator,predicate *silver.Predicat
 }
 func sourcePredicateSnapReset(x *PredicateSnapGenerator)bool{
  owner,k:=sourcePredicateSnapFields(x);if !k{return false}
- owner.snapMap=scala21318treeseqmap.EmptySourceValueTreeSeqMap()
- owner.formalVarMap=scala21318treeseqmap.EmptySourceValueTreeSeqMap();return true
+ if !owner.maps.module()||!owner.maps.canonicalEmpty(){return false};owner.snapMap=scala21318treeseqmap.EmptySourceValueTreeSeqMap()
+ if !owner.maps.module()||!owner.maps.canonicalEmpty(){return false};owner.formalVarMap=scala21318treeseqmap.EmptySourceValueTreeSeqMap();return true
 }
