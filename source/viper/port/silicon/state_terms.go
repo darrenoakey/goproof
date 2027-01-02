@@ -2863,6 +2863,7 @@ func distinctTerms(ts []Term) []Term { return rt.Distinct(ts) }
 
 // And: class And private[terms](val ts: Seq[Term]) extends BooleanTerm with ConditionalFlyweight[Seq[Term], And]
 type And struct {
+ sourceAnd *sourceAndOwner
 	CondFlyweight
 	TermBase
 	ts []Term
@@ -2882,11 +2883,12 @@ func NewAnd(ts []Term) *And {
 
 func (*And) Is_Term()        {}
 func (*And) Is_BooleanTerm() {}
-func (*And) Sort() Sort      { return Bool }
-func (x *And) Ts() []Term    { return x.ts }
+func (x *And) Sort() Sort {if x.sourceAnd!=nil{x.requireSourceAnd();return x.sourceAnd.sort};return Bool}
+func (x *And) Ts() []Term {if x.sourceAnd!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source And raw Seq held"})};return x.ts}
 
 // String: override lazy val toString = ts.mkString(" && ")
 func (x *And) String() string {
+ if x.sourceAnd!=nil{s,k:=sourceAndString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source And String held"})};return s}
 	return x.toString.Get(func() string {
 		return joinTerms(x.ts, " && ")
 	})

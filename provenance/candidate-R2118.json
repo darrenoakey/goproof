@@ -1,0 +1,22 @@
+{
+  "base": "f1415d42e7c7b683c3e6453ff8741b09e533c022",
+  "pins": [
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_smt_and_render.go": "d3b8f505086cb28d295a0069403cb29805e62f347ed0074e91ca8f7774a2122a",
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "c9d2d59aab671aa59ab9fe7abc0e895d13b2cf3c2963f7e923f6a630ce9cc773"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "8a7ccd898871b8a22d9841771b8b102e810ecd45c796553e36069df9a6226c41"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected SMT And extractor actual witness, expanded retained List to renderNAryOp: text/indent/line, complete mapped docs before actual immutable Seq module, separate ssep line, concat/group/nest/parens. No native fallback or physical render claim."
+}

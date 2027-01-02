@@ -15,16 +15,16 @@ type sourceFunctionBodyLocallyWitness struct{
  factories *sourceSelectedFactoryWitness
  keys *sourceEqualsEffects
  config func()(*Config,bool)
- locallyModule,astBigAndReceiver,optionModule func()bool
+ locallyModule,astBigAndReceiver,optionModule,definitionDefault func()bool
  errorsModule,partialModule,anonymousClass func()bool
  partialApply func(*silver.Function,silver.ErrorReason)(silver.VerificationError,bool)
 }
 func(w *sourceFunctionBodyLocallyWitness)known(o *sourceFunctionBodyPrefix,v *DefaultMainVerifierImpl)bool{
- return w!=nil&&w.self==w&&o.known()&&w.prefix==o.w&&w.local.known(v)&&w.and.known()&&w.bigAnd.known()&&w.branch!=nil&&w.eval!=nil&&w.consume!=nil&&w.factories.known()&&w.keys.known()&&w.keys.keys.factories==w.factories&&w.and.authority.terms==w.keys.keys&&w.eval.bools==w.keys.bools&&w.config!=nil&&w.locallyModule!=nil&&w.astBigAndReceiver!=nil&&w.optionModule!=nil&&w.errorsModule!=nil&&w.partialModule!=nil&&w.anonymousClass!=nil&&w.partialApply!=nil
+ return w!=nil&&w.self==w&&o.known()&&w.prefix==o.w&&w.local.known(v)&&w.and.known()&&w.bigAnd.known()&&w.branch!=nil&&w.eval!=nil&&w.consume!=nil&&w.factories.known()&&w.keys.known()&&w.keys.keys.factories==w.factories&&w.and.authority.terms==w.keys.keys&&w.eval.bools==w.keys.bools&&w.config!=nil&&w.locallyModule!=nil&&w.astBigAndReceiver!=nil&&w.optionModule!=nil&&w.definitionDefault!=nil&&w.errorsModule!=nil&&w.partialModule!=nil&&w.anonymousClass!=nil&&w.partialApply!=nil
 }
 func sourceFunctionBodyDebug(w *sourceFunctionBodyLocallyWitness)(bool,bool){x,k:=sourceEvaluatorModule(w.eval.module);if !k{return false,false};return sourceEvaluatorDebug(x,w.eval.module)}
 func sourceFunctionBodyLocalBlock(o *sourceFunctionBodyPrefix,phase *sourcePhase1DataOwner,s *State,v *DefaultMainVerifierImpl,w *sourceFunctionBodyLocallyWitness)(VerificationResult,bool){
- if !w.known(o,v)||phase==nil||!sourceSpecificationStateKnown(s)||phase.sPre!=s||!phase.bcsPre.IsEmpty()||!phase.bcsPreExp.IsEmpty()||!phase.pcsPre.IsEmpty(){return nil,false}
+ if !w.known(o,v)||phase==nil||!sourceSpecificationStateKnown(s)||phase.sPre!=s||!phase.bcsPre.IsEmpty()||!phase.bcsPreExp.IsEmpty(){return nil,false}
  // Original terms.And receiver before complete labelled branch List.map.
  if !sourceSelectedFactoryModule(AndObj,w.factories){return nil,false}
  bcs,k:=sourcewriterlist.MapQualified(phase.bcsPre,func(*sourcePathAssumptionNode)(Term,bool){return nil,false});if !k{return nil,false}
@@ -37,9 +37,14 @@ func sourceFunctionBodyLocalBlock(o *sourceFunctionBodyPrefix,phase *sourcePhase
  if !sourceDeciderSetBranchSelected(d,labelled,pair,o.pre,w.branch){return nil,false}
  // Independent labelled PCS strict List.map, then actual decider
  // before Option.when(debugOn) and explicit enforceAssumption=false.
- pcs,k:=sourcewriterlist.MapQualified(phase.pcsPre,func(*sourcePathAssumptionNode)(Term,bool){return nil,false});if !k{return nil,false}
+ pcs,k:=sourcewriterlist.MapQualified(phase.pcsPre,func(pair *sourcePathAssumptionNode)(Term,bool){
+  if pair==nil{return nil,false}
+  d,k:=v.Decider().(*DefaultDeciderT);if !k||d!=v.sourceBase.decider{return nil,false}
+  h,k:=sourceDefaultDeciderAnalysisHooks(d,w.eval.hooks);if !k{return nil,false}
+  return sourceNoAnalysisWithLabel(h,pair.assumption,pair.nodeID,w.eval.hooks)
+ });if !k{return nil,false}
  d,k=sourceFunctionVerifyDecider(o.supporter);if !k||d!=v.sourceBase.decider||!w.optionModule(){return nil,false}
- debug,k=sourceFunctionBodyDebug(w);if !k||debug||!sourceDeciderAssumeEmptyList(d,pcs,sourceoption.None[DebugExp](),o.pre,w.branch.assume){return nil,false}
+ debug,k=sourceFunctionBodyDebug(w);if !k||debug||!sourceDeciderAssumeList(d,pcs,sourceoption.None[DebugExp](),o.pre,w.branch,w.definitionDefault){return nil,false}
  // Original actual v.decider.prover receiver before independent Config
  // and retained saturation timeout afterContract.
  d,k=v.Decider().(*DefaultDeciderT);if !k||d!=v.sourceBase.decider{return nil,false}

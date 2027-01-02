@@ -1,0 +1,28 @@
+{
+  "base": "08364e986ff01dcf15706649c91bbb6c9acb835d",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "64395ef229043f291ea1a372d1f64137d87da91ec48690c972764f9631281eda",
+      "source_basename": "AnalysisHooks.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_list.go": "c4785c157d8c68b3a342d5064a9665ce511d910650b7d5ee9f59f17424f817f9",
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "5d19a810bd9c4672095a991a682e726a81afa274632f24539ecf4a9130029579",
+    "source/viper/port/silicon/scoped_source_no_analysis_hooks.go": "2a8422a0634ab08a1da3e328be65bc9f271c9c8ba7bbe154f748efaf03b4ea3e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "2e7dfdb80b262215444da0d3355b2d8257fbac2ca3716c584a2e86feb2a4d193",
+    "source/viper/port/silicon/scoped_source_no_analysis_hooks.go": "edd7ebd7ea3a74651ea6973c6b31983b5a09ac189b47341c6536a04f26501389"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Decider Iterable assume actual List.filterNot then nonempty/debug false, original IOS builder/iterator, omitted isDefinition=false accessor, actual current config short-circuit to existing common after-gate mutation. Existing old route preserves selected PCS guard. Original NoAnalysisHooks.withLabel retained same term/None selected. Broader labels/debug/physical held."
+}

@@ -1,7 +1,7 @@
 // This Source Code Form is subject to Mozilla Public License, v. 2.0.
 // AnalysisHooks.scala original no-op singleton and enterNode identity.
 package silicon
-import "gobra-direct/viper/silver"
+import("gobra-direct/viper/silver";"gobra-direct/viper/deps/sourceoption")
 type sourceNoAnalysisHooksWitness struct{
  self *sourceNoAnalysisHooksWitness
  module func(*NoAnalysisHooksT)(first,known bool)
@@ -30,4 +30,10 @@ func(b *AnalysisHooksBase)requireOrdinaryNoAnalysisHooks(){
   if x.sourceNoAnalysis!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected NoAnalysisHooks native entry held"})}
   x.sourceNativeNoAnalysis=true
  }
+}
+
+// Original AnalysisHooks.withLabel default returns term unchanged.
+func sourceNoAnalysisWithLabel(x *NoAnalysisHooksT,t Term,id sourceoption.Option[int32],w *sourceNoAnalysisHooksWitness)(Term,bool){
+ if !sourceNoAnalysisHooksKnown(x,w)||!sourcePathNonGlobalTermKnown(t)||!id.Known()||!id.IsEmpty(){return nil,false}
+ return t,true
 }

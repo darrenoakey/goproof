@@ -1,0 +1,20 @@
+{
+  "approved_commits": [
+    "08364e986ff01dcf15706649c91bbb6c9acb835d",
+    "336f0fb4e04d5510bf3093c4582bbbcae4bab1de",
+    "04bb0a6041a78f3dc8bbe7348d424c67b67014ef",
+    "f1415d42e7c7b683c3e6453ff8741b09e533c022",
+    "7ea16b3848523e4dd5149553102fd8064a71f056"
+  ],
+  "git_source_cohort_patch_sha256": "acbf7005c4a5ff858f3e2a8de661dd2b260071d57e91851b0549df30ef558760",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved. Actual compiler/provider witnesses remain unbound.",
+  "pending_exact_commit": "7ea16b3848523e4dd5149553102fd8064a71f056",
+  "prior_reviewed_commit": "3f5c26c3bc336a670058b6612f5d0349b834120c",
+  "prior_reviewed_source_tree": "f3b0a68aba67ad2d5f20f630d01a2932c3b4bce2",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2114\u2013R2118 original selected Main positive single Boolean Producer, actual List assumption/Noop labels and function precondition replay, selected retained List And term/CF/SMT rendering",
+  "source_only": true,
+  "source_tree_expected": "73c2ef3e89a90b9f95ce7981d529e03b39badf43",
+  "tracked_source_files": 2651,
+  "tracked_source_manifest_sha256": "d1dcd9f284900431e614294d931c940432660077facc31bfe82fbcaf763e5bb7"
+}
