@@ -1,0 +1,44 @@
+{
+  "base": "9be702e671fc0d0616618a98963a103fe4a865cf",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "caf958717cd3413d4dbb7b188e3b73debcdcb76a004ca41c43b3aaa75ba0fe4e",
+      "source_basename": "FunctionRecorder.scala"
+    },
+    {
+      "sha256": "19e0483894d4bc37dcce3332f33a8f29257e70f29d59f5b7e9604c02697d5594",
+      "source_basename": "CommentRecord.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_default_consolidator_qvars.go": "3008417fc20dc547492843614ac4b612b31d015c94d3b2479ca814a82115cc5c",
+    "source/viper/port/silicon/scoped_source_default_consolidator_round.go": "a16ae142a5fd10a58ffead3630f3b2f267ceba181eecab812f6cfc2a3cdeba81"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original State.functionRecorderQuantifiedVariables: Noop None/Seq.empty and actual Left recorder Some strict zip with two iterators before actual packaging append and strict first projection. Original Default reachable first empty per-heap do-while round: independent Nil/Vector0, Round0 log, actual qvars then same marked empty singleMerge, snapEqs empty actual foreach and independent assignment/close/increment. Original property processing, outer fold/State completion, physical/runtime held."
+}
