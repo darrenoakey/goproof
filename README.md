@@ -280,3 +280,5 @@ Reviewed source checkpoint R1844: 2414 original paths, whole SHA256 0352a5d392f5
 Reviewed source checkpoint R1845: 2416 original paths, whole SHA256 0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb.
 
 **Checkpoint count clarification:** The historical “original paths” counts above describe the full retained source-tree files at each source-only checkpoint, including translated helper files. They are not counts of completely translated upstream production Scala files, and no end-to-end compile, execution, or parity gate is claimed.
+
+Reviewed source checkpoint R1846: 2417 retained source-tree paths (not original production-file count), whole SHA256 244e8b4090982140aab5ece3f72eb3c0bf5bf1631fc7c30346d068e69cccf1d9.
