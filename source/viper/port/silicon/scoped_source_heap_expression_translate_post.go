@@ -16,7 +16,7 @@ func sourceHeapTranslatePostcondition(x *HeapAccessReplacingExpressionTranslator
  return sourcewriterlist.MapQualified(posts,func(exp silver.Exp)(Term,bool){
   toSort,k:=w.eta(o.converter);if !k||toSort==nil{return nil,false}
   inhaling,k:=silver.ScopedSourceProducerWhenInhaling(exp);if !k||!sourceFunctionPostTranslateKnown(inhaling){return nil,false}
-  return sourceHeapTranslatePostSelected(x,inhaling,toSort,data,w)
+  return sourceHeapTranslateSelectedExpr(x,inhaling,toSort,data,w,true)
  })
 }
 
@@ -27,8 +27,9 @@ func sourceFunctionPostTranslateKnown(e silver.Exp)bool{
 // Original virtual protected translate: fixed retained Result and
 // AbstractLocalVar branches precede super.translate. The inherited
 // recursive f dispatches back to this original concrete override.
-func sourceHeapTranslatePostSelected(x *HeapAccessReplacingExpressionTranslator,e silver.Exp,toSort func(silver.Type)(Sort,bool),data *FunctionData,w *sourceHeapTranslateBodyWitness)(Term,bool){
- if !w.known(x)||x.sourceHeapTranslator.data!=data||!sourceFunctionDataPhaseOneKnown(data)||!sourceFunctionPostTranslateKnown(e)||toSort==nil{return nil,false}
+func sourceHeapTranslateSelectedExpr(x *HeapAccessReplacingExpressionTranslator,e silver.Exp,toSort func(silver.Type)(Sort,bool),data *FunctionData,w *sourceHeapTranslateBodyWitness,post bool)(Term,bool){
+ if !w.known(x)||x.sourceHeapTranslator.data!=data||toSort==nil{return nil,false}
+ if post{if !sourceFunctionDataPhaseOneKnown(data)||!sourceFunctionPostTranslateKnown(e){return nil,false}}else if !sourceFunctionDataPhaseTwoKnown(data)||!sourceFunctionBodyExpressionKnown(e){return nil,false}
  if _,isResult:=e.(*silver.Result);isResult{v:=data.sourceFunctionPrefix.formalResult;return v,sourceVarKnown(v)}
  if local,isLocal:=e.(*silver.LocalVar);isLocal{
   entry,k:=data.sourceFunctionPrefix.formalArgs.Get(local);if !k||entry.IsEmpty(){return nil,false};v:=entry.Get();return v,sourceVarKnown(v)
@@ -37,7 +38,7 @@ func sourceHeapTranslatePostSelected(x *HeapAccessReplacingExpressionTranslator,
  lower,k:=w.eta(x.sourceHeapTranslator.converter);if !k||lower==nil{return nil,false}
  // Original ExpressionTranslator val f = translate(toSort) _; virtual
  // dispatch through same retained converter function argument.
- f:=func(child silver.Exp)(Term,bool){return sourceHeapTranslatePostSelected(x,child,lower,data,w)}
+ f:=func(child silver.Exp)(Term,bool){return sourceHeapTranslateSelectedExpr(x,child,lower,data,w,post)}
  if cmp,isEq:=e.(*silver.EqCmp);isEq{
   if !w.equals.known()||w.equals.bools!=w.leaf.bools||w.eqExtractor==nil||!w.eqExtractor(cmp){return nil,false}
   l,r,k:=silver.ScopedSourceSiliconEqCmpFields(cmp);if !k{return nil,false}

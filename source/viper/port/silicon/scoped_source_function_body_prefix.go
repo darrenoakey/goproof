@@ -23,7 +23,7 @@ type sourceFunctionBodyPrefix struct{
  recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder]
  pre,post,bodyInfo *NoopAnalysisInfosT
 }
-func(o *sourceFunctionBodyPrefix)known()bool{return o!=nil&&o.self==o&&o.w.known(o.supporter)&&o.function!=nil&&sourceFunctionDataPhaseOneKnown(o.data)&&o.data.programFunction==o.function&&o.posts.Known()&&sourcewriterlist.Forall(o.posts,sourceFunctionContractKnown)&&sourceEvaluatorSimpleExpressionKnown(o.body)&&o.postError!=nil&&o.recorders.Known()&&sourceNoopAnalysisKnown(o.pre,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.post,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.bodyInfo,o.w.analysis.noop)}
+func(o *sourceFunctionBodyPrefix)known()bool{return o!=nil&&o.self==o&&o.w.known(o.supporter)&&o.function!=nil&&sourceFunctionDataPhaseOneKnown(o.data)&&o.data.programFunction==o.function&&o.posts.Known()&&sourcewriterlist.Forall(o.posts,sourceFunctionContractKnown)&&sourceFunctionBodyExpressionKnown(o.body)&&o.postError!=nil&&o.recorders.Known()&&sourceNoopAnalysisKnown(o.pre,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.post,o.w.analysis.noop)&&sourceNoopAnalysisKnown(o.bodyInfo,o.w.analysis.noop)}
 func sourceFunctionVerifyPhaseOneData(x *DefaultFunctionsSupporterT,f *silver.Function,w *sourceFunctionVerifyWitness)(*FunctionData,bool){
  if !w.known(x){return nil,false}
  // Same original retained functionData receiver and actual independent
@@ -41,7 +41,7 @@ func sourceFunctionBodyBeforeFold(x *DefaultFunctionsSupporterT,f *silver.Functi
  data,k:=sourceFunctionVerifyPhaseOneData(x,f,w.wrapper);if !k{return nil,false}
  posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k||!sourcewriterlist.Forall(posts,sourceFunctionContractKnown){return nil,false}
  bodyOpt,k:=silver.ScopedSourceSiliconFunctionBody(f);if !k||bodyOpt.IsEmpty(){return nil,false}
- body:=bodyOpt.Get();if !sourceEvaluatorSimpleExpressionKnown(body){return nil,false}
+ body:=bodyOpt.Get();if !sourceFunctionBodyExpressionKnown(body){return nil,false}
  // Original deferred postcondition closure, not error construction.
  errorFactory,k:=w.postError(f);if !k||errorFactory==nil||!w.vectorModule(){return nil,false}
  recorders:=sourcewritervec.EmptySourceVector[FunctionRecorder]()

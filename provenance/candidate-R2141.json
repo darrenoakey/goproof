@@ -1,0 +1,53 @@
+{
+  "base": "332016cd439095d9cb6931be4b82540bab02439f",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "7103a039b6e0b419f26365696ed40dc9c8af73911cd36dacb024df9edefa849a",
+      "source_basename": "HeapAccessReplacingExpressionTranslator.scala"
+    },
+    {
+      "sha256": "88f280a4d0152fbcf49fa9897b9d42bfa0ebbacf3b21871d5f214ef4845c1e37",
+      "source_basename": "ExpressionTranslator.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "4c7884d8f1e3cbad6878a3067c1eb92d1b804fabfd595e8076161108af5cece2",
+      "source_basename": "Functions.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "9a7cc4b345967258aa74bf2aa91d006300047401aca1b6d986749739ad997d3b",
+    "source/viper/port/silicon/scoped_source_function_body_analysis.go": "31d0b86b16261699d6d267d057930beef8df78cae7f88babf0cbedcf63680a3e",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "6d115361bc78d0a094463e98bc3d2181bd449692749ac4ec76bd23b9a0bfaba3",
+    "source/viper/port/silicon/scoped_source_function_eval_simple.go": "fa7548d7d81d1e74b025a371ed8cdb32d4904d00ed6fd86a70eb107e042d3793",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "14e6a5b8fb976bb1caaffe247d4d2345dd8a32076f06414ae091d4c710f8c0ff",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "dbd6bd5d70c02f45e0ce1b3c3f5b17033ceaae4391e841e225aa76f941dd096f",
+    "source/viper/port/silver/scoped_source_recursive_calls_simple.go": "a7817ab2d2d8c0d1a0016c1eb89f2fe71ef31dd49928f94a48f84b4f8d589881"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "dd951717db0438595037cbd8c3872c7061a0ac3a26de23e9bfa934682ce05beb",
+    "source/viper/port/silicon/scoped_source_function_body_analysis.go": "3169ed3d9144feb7226cdf6da1b9bc4038a329035b054ea43e0502a3b650bf2a",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "859d1ff972819e71167764da6bf88d9fbc57233c85a7b4ab6499118e819deae3",
+    "source/viper/port/silicon/scoped_source_function_eval_simple.go": "20616f562e8ca1772e4c62f63eab9e525bc5898cf37605a99a22a2966919c536",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_body.go": "b5fe8a4fd776236fca516c7a06ac9f9b500ecd20494078751491d28b24767196",
+    "source/viper/port/silicon/scoped_source_heap_expression_translate_post.go": "2b1bcd34801fd9af642f27c2609800eec505a2f756761bad2c3b75cc36b187af",
+    "source/viper/port/silver/scoped_source_recursive_calls_simple.go": "f38b2282ac2cee36e9ad1db02593bcacc8952b02fb14abc7905509c83fed2277"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main body EqCmp two ordinary LocalVars: body analysis/prefix, actual Main recursive evaluator, phase2 same virtual concrete translator before super eta, direct BuiltinEquals formal/app Bool result vs retained nested Bool equality without original Var/Var simplifier, original recursiveCalls shallow traversal over EqCmp and actual children. Result stays post-only; wider body/provider/compiler Option.toSeq/runtime held."
+}

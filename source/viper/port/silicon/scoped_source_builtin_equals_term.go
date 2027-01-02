@@ -61,7 +61,7 @@ func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
   // same atomic source formal/literal. No extra original sort calls.
   if b,k:=right.(*Var);k{return sourceVarKnown(b)&&sourceAtomicSortKnown(a.sourceApp.sort)&&a.sourceApp.sort==b.sourceVar.members.sort}
   if a.sourceApp.sort==Bool&&sourceAtomicSortKnown(Bool){
-   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b)}
+   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b);case *BuiltinEquals:return sourceBuiltinEqualsKnown(b)}
   }
   return false
  }
@@ -71,7 +71,7 @@ func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
   // and selected actual literal; unlike Equals there is no sort match.
   // Scope qualification only, no original extra sort accessor.
   if sourceVarKnown(a)&&a.sourceVar.members.sort==Bool&&sourceAtomicSortKnown(Bool){
-   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b)}
+   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b);case *BuiltinEquals:return sourceBuiltinEqualsKnown(b)}
   }
   b,k:=right.(*UnitObjT);return k&&sourceVarKnown(a)&&sourceSnapshotUnitKnown(b)
  }

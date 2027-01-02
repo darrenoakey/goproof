@@ -67,3 +67,10 @@ func sourceFunctionEvalLeafKnown(e silver.Exp)bool{
  if sourceEvaluatorSimpleExpressionKnown(e){return true}
  x,k:=e.(*silver.Result);return k&&silver.ScopedSourceFunctionResultKnown(x)
 }
+
+// Actual selected ordinary function body: local/literal and EqCmp of
+// two ordinary LocalVars. Result references remain postcondition-only.
+func sourceFunctionBodyExpressionKnown(e silver.Exp)bool{
+ if sourceEvaluatorSimpleExpressionKnown(e){return true}
+ q,k:=e.(*silver.EqCmp);return k&&silver.ScopedSourceSiliconLocalEqCmpKnown(q)
+}

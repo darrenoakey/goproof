@@ -16,7 +16,7 @@ type sourceFunctionBodyAnalysisWitness struct{
 }
 func(w *sourceFunctionBodyAnalysisWitness)known(x *DefaultFunctionsSupporterT)bool{return w!=nil&&w.self==w&&w.supporter==x&&sourceFunctionsSupporterKnown(x)&&w.noop.known()&&w.strings!=nil&&w.origin!=nil&&w.evalJoin!=nil&&w.hooks!=nil&&w.expInfo!=nil&&w.simpleJoin!=nil}
 func sourceFunctionBodyAnalysis(x *DefaultFunctionsSupporterT,body silver.Exp,w *sourceFunctionBodyAnalysisWitness)(*NoopAnalysisInfosT,*NoopAnalysisInfosT,*NoopAnalysisInfosT,bool){
- if !w.known(x)||!sourceEvaluatorSimpleExpressionKnown(body){return nil,nil,nil,false}
+ if !w.known(x)||!sourceFunctionBodyExpressionKnown(body){return nil,nil,nil,false}
  // Original defaultAnalysisInfos receiver before explicit named
  // precondition source info and independent OriginType.Internal.
  d,k:=sourceFunctionVerifyDecider(x);if !k{return nil,nil,nil,false}
