@@ -1,0 +1,22 @@
+{
+  "base": "2b69a89f242700bcd98248e0148dad0f20eb9e4a",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_default_function_definitional.go": "8812f44851630f7c86edbc874ee2f30aef4ca6d211032ca28ad2d7dbaefd19b1",
+    "source/viper/port/silicon/scoped_source_quantification_term.go": "2a1ecaeb19a7153ff040b2f52bd028e7d01c4dd2bf65044059693e73906b2577"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_quantification_term.go": "ec0b1443a3b706eddb2cb06ec80a34f3dbc808119c1324921f292ff560720e51"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original default definitionalAxiom with selected empty predicateTriggers List, actual complete map, independent Seq receiver and Trigger(functionApplication), Seq.apply actual varargs, retained concat, actual Forall Seq[Trigger] overload independent defaultName/Quantification/Forall with same trigger List. No physical effects."
+}
