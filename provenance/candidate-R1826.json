@@ -1,6 +1,7 @@
 {
   "base": "R1825",
   "patch_sha": "c6f2cf754d6a6dc22557af9de891cc2aa6a742e1909cf97fa32ad2af349a2784",
+  "paths": 2394,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -33,10 +34,12 @@
     "viper/port/deps/scallop/source_silicon_direct_config_saturation.go": null,
     "viper/port/silicon/scoped_source_direct_frontend_config_converters.go": null
   },
+  "receipt_sha256": "7d9d9feb3b20d2665705c65dcbaa0ab5e51835bcdc85df38cfd72327b32ec18c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Exact independent approved disk donor 2beb56f20050cca9b0378d03ff1682a44bc565fe tree02b0340f0970c370449a80fe5f7480772d6d97a3 relative approved phase donor85167527. Three new exact selected original Config converter prefix paths, same prior SMT converter/Scallop root/saturation/source List lower bytes and R1816 method aliases retained. Original eager selected SMT/assertion/exhale/saturation constructor order, actual enum/class/physical parser and Config owner/dispatch/runtime held.",
-  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
+  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345",
+  "whole_source_sha256": "5b57e3a0e96964867f895597a3ff764d7d76e09f4a402a7d6d1446bae8ee6367"
 }
