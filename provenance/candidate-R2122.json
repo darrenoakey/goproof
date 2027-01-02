@@ -1,0 +1,19 @@
+{
+  "base": "ad4d1afac87a59de2d9644afbc8adc2d875a1125",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_consumer_selected.go": "e7d1a371fef464da6051084f33afe22ac10f55e051a85c144cc491d713ffef9e"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main consumes single ordinary Boolean postcondition: two ListBuffer factories, original whenExhaling/topLevelConjuncts and complete Seq.fill before independent addAll, retained results and actual heap, empty None or original head/pve/tail single wrapper and final copy/None.map/Q. Positive axiom lifecycle and multiple/resource/failure held."
+}
