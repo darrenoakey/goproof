@@ -374,16 +374,18 @@ func (*False) ProductElements() []any     { return nil }
 type PermissionLiteral struct {
 	numerator   *big.Int
 	denominator *big.Int
+ sourcePermissionLiteral *sourcePropertyPermissionLiteralOwner
 }
 
 func NewPermissionLiteral(numerator *big.Int, denominator *big.Int) *PermissionLiteral {
-	return &PermissionLiteral{numerator, denominator}
+	return &PermissionLiteral{numerator:numerator,denominator:denominator}
 }
 func (*PermissionLiteral) Is_PropertyExpression()  {}
-func (x *PermissionLiteral) Numerator() *big.Int   { return x.numerator }
-func (x *PermissionLiteral) Denominator() *big.Int { return x.denominator }
-func (*PermissionLiteral) ProductPrefix() string   { return "PermissionLiteral" }
+func (x *PermissionLiteral) Numerator() *big.Int {sourcePropertyPermissionLiteralNative(x);return x.numerator}
+func (x *PermissionLiteral) Denominator() *big.Int {sourcePropertyPermissionLiteralNative(x);return x.denominator}
+func (x *PermissionLiteral) ProductPrefix() string {sourcePropertyPermissionLiteralNative(x);return "PermissionLiteral"}
 func (x *PermissionLiteral) ProductElements() []any {
+ sourcePropertyPermissionLiteralNative(x)
 	return []any{x.numerator, x.denominator}
 }
 

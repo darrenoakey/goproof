@@ -1,0 +1,26 @@
+{
+  "base": "e41cd4a92953788e136b1d0710277ee374bfe8a4",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    },
+    {
+      "sha256": "9db7c70e4f696e1946fb9925300f5c6856232a6912d77178e89c3cb71c745624",
+      "source_basename": "BigInt.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "f9c6330f59c781f77dbf927cfbc6add559bf179b119b80e6b76d694fa1881b53",
+    "source/viper/port/silicon/scoped_source_property_permission_literal.go": "6df8ce8d9ea46c2ce7fe8f8059f727d51ae17ac524fbb3b77e3aa6e6488346df"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "1947f18412b0229075d7228f2e8993bd10a6aac43dc38238e92b7eff9aa8d7e9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected PermissionLiteral(0,1)/(1,1) actual case companion before two independent implicit cached BigInt Int conversions then actual class; distinct fresh case owner retaining source BigInt references, native raw projections held. Delayed property composition/physical/compiler provider/runtime held."
+}
