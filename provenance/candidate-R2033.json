@@ -1,0 +1,30 @@
+{
+  "base": "03b777c37e5cd33f4af53fd4c5830f7123b3f46b",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "04576bb588b7ed95812d17cb3940fe77e56bb33f03925ea3e39939a289a42fe1",
+      "source_basename": "ConsumeRecord.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_consumer_boolean.go": "cebffa4a3ca98812d92875873adfee88dba80b6063f11fdfbc19d307a5cce07c",
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "301a23d572c3aa541ac72253bf767df1bb2965a72c4787b2b78ddbbc0dfef7b2"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_worker_consumer_consumes.go": "cb8bc87c5578a1b866aacc79fba60991dbcef2677c83b2d34097b40404599335"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected one Boolean Consumer.consumes original full prep and single consumeTlcs head/tail, wrapped h copy\u2192tryOrFail2\u2192h0/s1 copy\u2192record/open/NoAnalysisHooks\u2192feasible false\u2192three independent by-name logger calls\u2192actual evalAndAssert\u2192close/Q; outer original fresh State.copy h/partiallyConsumed then None.map/Q. Prior empty branch same. Wider/failure/physical/runtime held."
+}
