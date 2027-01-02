@@ -45,6 +45,7 @@ type sourceZ3RunOwner struct{
     self *sourceZ3RunOwner;prover *sourceZ3ProverOwner;effects *sourceZ3StartEffects
     scope,timeout,label int32;path,process,input,output,hook any
     complete bool
+    operations *sourceZ3OperationEffects
 }
 func(source *sourceZ3RunOwner)known()bool{
     return source!=nil&&source.self==source&&source.prover!=nil&&source.prover.run==source&&source.effects.known(source.prover)&&source.complete&&
