@@ -1,0 +1,30 @@
+{
+  "base": "fd57512e02bd41d9e0e61c54b78ea453eb89b154",
+  "pins": [
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "179ed33238dce298febae0836d6ea07560179da4be156c8b28da3a40e39a70c7",
+      "source_basename": "HeapSupporter.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "aacb2617fb64e8e2ed5a4e99ede2c6907696ba971bbf22d121750822fadb396e",
+    "source/viper/port/silicon/scoped_source_predicate_verify_state.go": "7a60938102281ba17c46e0b2bcabccfb7206677ec3925f5b0bf0e32019473d01"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "c9b8e06811d15478de5b3d980003bf029ca7fec1106a7783c0a24b1dd1f82c52"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected predicate State.copy four explicit arguments: Store from actual argVars Iterable\u2192toMap, independent nonmask heap and actual omitted true default, OldHeaps fresh Map(), same retained Noop recorder, 46 defaults and actual derived fields/debug false. Separate reciprocal source state marker prevents initial admission. Positive mask/debug held."
+}
