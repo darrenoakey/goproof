@@ -1,0 +1,62 @@
+{
+  "base": "R1869",
+  "patch_sha": "e4c272554932ab4aeb46276f559aa9df35096dfea0cd361bc695088755b706ed",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "e69ad2beb4b4a3c6ee62b0a8c2d3d2eb9e359fccfe9e86e7707700d73c38961a",
+      "source_basename": "MaskHeapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "cc633757add42b99d7b7fde616aa79851cdbe96950fd23e26cae014c720ac4d1",
+      "source_basename": "PredicateAndWandSnapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcearrayseq/source_strict_builder.go": "21809c03c8d3f53310f2c13f2ae4ad18778ee2fe7f2aa7261b59c1a4b4031698",
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": "b7d1a04d55d0440ad988120446a14faa86e3c743359dfb9064cb356adf8db90b",
+    "viper/port/silicon/supporters_qps_field_value_functions_contributor.go": "4c30c7a552386cdcffe9b054bc38711783fadd6397bc777ed48cd115499b96fb",
+    "viper/port/silicon/supporters_qps_mask_heap_functions_contributor.go": "ceb42dfe2bd3371ca9b65f53451d9011852bf0e01dbf7826798a5f2ff5dc95f0",
+    "viper/port/silicon/supporters_qps_predicate_and_wand_snap_functions_contributor.go": "b06b6d5a7a7d157f37a0c3304f0379d746fa120c8f33b7e9790a1d8651c35114"
+  },
+  "preimages": {
+    "viper/port/deps/sourcearrayseq/source_strict_builder.go": "c55cc5b3e3d41242e2eeb232fd4e2538317cec28d222b0f12e7f41dae57570c4",
+    "viper/port/silicon/scoped_source_qp_preamble_initial.go": null,
+    "viper/port/silicon/supporters_qps_field_value_functions_contributor.go": "9dfd10bb2c63f4ad2ce987298df163b8af51f7aeed97a8d3a56afed851bf3c30",
+    "viper/port/silicon/supporters_qps_mask_heap_functions_contributor.go": "df60815cc1e9943f5f11e6467c9191c76d7d44320c84140c49953ff138b48bc6",
+    "viper/port/silicon/supporters_qps_predicate_and_wand_snap_functions_contributor.go": "f7b6a290aefeee33fbc9cba9870635b965d0d69d1511d9768ea6c80bdec0d478"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original three selected quantified preamble contributor constructor eager sets then two Seq.empty, independent eager extractPreambleLines from actual positive single-varargs and strict flatten then independent flatMap. Source reset fields same order and does not recompute eager vals. Marked native methods held, actual Main constructor/positive analysis/physical/runtime held.",
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+}

@@ -44,6 +44,7 @@ type PredicateSnapFunctionsContributor[SO, SY, AX any] interface {
  */
 // DefaultPredicateAndWandSnapFunctionsContributor is the class of the same name.
 type DefaultPredicateAndWandSnapFunctionsContributor struct {
+ sourceQP *sourceQPPreambleOwner
 	rt.SelfHolder
 	preambleReader           PreambleReader[string, string]
 	termConverter            TermConverter[string, string, string]
@@ -65,6 +66,7 @@ func NewDefaultPredicateAndWandSnapFunctionsContributor(preambleReader PreambleR
 	termConverter TermConverter[string, string, string],
 	predicateSnapGenerator *PredicateSnapGenerator,
 	config *Config) *DefaultPredicateAndWandSnapFunctionsContributor {
+ if r,k:=preambleReader.(*SMTLib2PreambleReader);k&&r.sourcePreamble!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected preamble reader native contributor held"})};if c,k:=termConverter.(*TermToSMTLib2Converter);k&&c.sourceSMT!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected term converter native contributor held"})};if predicateSnapGenerator!=nil&&predicateSnapGenerator.sourceSnap!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected PredicateSnapGenerator native contributor held"})}
 	x := &DefaultPredicateAndWandSnapFunctionsContributor{
 		preambleReader:         preambleReader,
 		termConverter:          termConverter,
@@ -89,6 +91,7 @@ func (*DefaultPredicateAndWandSnapFunctionsContributor) Is_PredicateSnapFunction
 /* Lifetime */
 
 func (x *DefaultPredicateAndWandSnapFunctionsContributor) Reset() {
+ if x.sourceQP!=nil{if !sourceQPPreambleReset(x,x.sourceQP){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble reset held"})};return}
 	x.collectedPredicates = InsertionOrderedSetObj_Empty[*silver.Predicate]()
 	x.collectedWandIdentifiers = rt.EmptySet[*MagicWandIdentifier]()
 	x.collectedSorts = InsertionOrderedSetObj_Empty[Sort]()
@@ -101,7 +104,7 @@ func (x *DefaultPredicateAndWandSnapFunctionsContributor) Start() {}
 
 /* Functionality */
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) Analyze(program *silver.Program) {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) Analyze(program *silver.Program) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	// TODO: Use next snippet instead?
 	//   collectedPredicates =
 	//     ast.utility.QuantifiedPermissions.quantifiedPredicates(program, program).toSet
@@ -159,7 +162,7 @@ func addTriggerPredicateAccesses(triggers []*silver.Trigger, program *silver.Pro
 	}
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) extractPreambleLines(from ...[]pawPreambleBlock) []string {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) extractPreambleLines(from ...[]pawPreambleBlock) []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	var out []string
 	for _, blocks := range from {
 		for _, b := range blocks {
@@ -169,7 +172,7 @@ func (x *DefaultPredicateAndWandSnapFunctionsContributor) extractPreambleLines(f
 	return out
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]pawPreambleBlock) {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]pawPreambleBlock) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, blocks := range from {
 		for _, b := range blocks {
 			comment := b.F1
@@ -180,7 +183,7 @@ func (x *DefaultPredicateAndWandSnapFunctionsContributor) emitPreambleLines(sink
 	}
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateFunctionDecls() []pawPreambleBlock {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateFunctionDecls() []pawPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	snapsTemplateFile := "/predicate_snap_functions_declarations.smt2"
 
 	var predicatesPreamble []pawPreambleBlock
@@ -213,7 +216,7 @@ func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateFunctionDecls(
 	return rt.Distinct(rt.Concat(predicatesPreamble, wandsPreamble))
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateAxioms() []pawPreambleBlock {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateAxioms() []pawPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	templateFile := "/predicate_snap_functions_axioms.smt2"
 	if x.config.DisableISCTriggers().Apply() {
 		templateFile = "/predicate_snap_functions_axioms_no_triggers.smt2"
@@ -249,29 +252,29 @@ func (x *DefaultPredicateAndWandSnapFunctionsContributor) GenerateAxioms() []paw
 	return rt.Distinct(rt.Concat(predicatesPreamble, wandsPreamble))
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) SortsAfterAnalysis() []Sort {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) SortsAfterAnalysis() []Sort { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.collectedSorts.Iterator()
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, s := range x.SortsAfterAnalysis() {
 		sink.Declare(SortDeclObj.Apply(s))
 	}
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) SymbolsAfterAnalysis() []string {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) SymbolsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.symbolsAfterAnalysis
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedFunctionDecls)
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) AxiomsAfterAnalysis() []string {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) AxiomsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.axiomsAfterAnalysis
 }
 
-func (x *DefaultPredicateAndWandSnapFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) {
+func (x *DefaultPredicateAndWandSnapFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedAxioms)
 }
 

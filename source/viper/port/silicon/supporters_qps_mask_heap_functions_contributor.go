@@ -18,6 +18,7 @@ import (
 // MaskHeapFunctionsContributor is class MaskHeapFunctionsContributor(preambleReader, symbolConverter,
 // termConverter, config) extends PreambleContributor[Sort, String, String].
 type MaskHeapFunctionsContributor struct {
+ sourceQP *sourceQPPreambleOwner
 	rt.SelfHolder
 	preambleReader         PreambleReader[string, string]
 	symbolConverter        SymbolConverter
@@ -41,6 +42,7 @@ func NewMaskHeapFunctionsContributor(preambleReader PreambleReader[string, strin
 	symbolConverter SymbolConverter,
 	termConverter TermConverter[string, string, string],
 	config *Config) *MaskHeapFunctionsContributor {
+ if r,k:=preambleReader.(*SMTLib2PreambleReader);k&&r.sourcePreamble!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected preamble reader native contributor held"})};if c,k:=termConverter.(*TermToSMTLib2Converter);k&&c.sourceSMT!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected term converter native contributor held"})};if c,k:=symbolConverter.(*DefaultSymbolConverterImpl);k&&c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected symbol converter native contributor held"})}
 	x := &MaskHeapFunctionsContributor{
 		preambleReader:  preambleReader,
 		symbolConverter: symbolConverter,
@@ -65,6 +67,7 @@ func (*MaskHeapFunctionsContributor) Is_PreambleContributor() {}
 /* Lifetime */
 
 func (x *MaskHeapFunctionsContributor) Reset() {
+ if x.sourceQP!=nil{if !sourceQPPreambleReset(x,x.sourceQP){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble reset held"})};return}
 	x.collectedFields = InsertionOrderedSetObj_Empty[*silver.Field]()
 	x.collectedPredicates = InsertionOrderedSetObj_Empty[*silver.Predicate]()
 	x.collectedSorts = InsertionOrderedSetObj_Empty[HeapSort]()
@@ -79,7 +82,7 @@ func (x *MaskHeapFunctionsContributor) Start() {}
 
 /* Functionality */
 
-func (x *MaskHeapFunctionsContributor) Analyze(program *silver.Program) {
+func (x *MaskHeapFunctionsContributor) Analyze(program *silver.Program) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	if VerifierObj.Config().MaskHeapMode().Apply() {
 		for _, f := range program.Fields() {
 			x.collectedFields = x.collectedFields.Incl(f)
@@ -108,7 +111,7 @@ func (x *MaskHeapFunctionsContributor) Analyze(program *silver.Program) {
 	}
 }
 
-func (x *MaskHeapFunctionsContributor) extractPreambleLines(from ...[]mhPreambleBlock) []string {
+func (x *MaskHeapFunctionsContributor) extractPreambleLines(from ...[]mhPreambleBlock) []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	out := []string{}
 	for _, blocks := range from {
 		for _, b := range blocks {
@@ -118,7 +121,7 @@ func (x *MaskHeapFunctionsContributor) extractPreambleLines(from ...[]mhPreamble
 	return out
 }
 
-func (x *MaskHeapFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]mhPreambleBlock) {
+func (x *MaskHeapFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]mhPreambleBlock) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, blocks := range from {
 		for _, b := range blocks {
 			comment := b.F1
@@ -129,7 +132,7 @@ func (x *MaskHeapFunctionsContributor) emitPreambleLines(sink ProverLike, from .
 	}
 }
 
-func (x *MaskHeapFunctionsContributor) GenerateFunctionDecls() []mhPreambleBlock {
+func (x *MaskHeapFunctionsContributor) GenerateFunctionDecls() []mhPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	// maps
 	mapsFile := "/maps_functions.smt2"
 	var mapsResults []mhPreambleBlock
@@ -247,7 +250,7 @@ func (x *MaskHeapFunctionsContributor) GenerateFunctionDecls() []mhPreambleBlock
 	return result
 }
 
-func (x *MaskHeapFunctionsContributor) GenerateAxioms() []mhPreambleBlock {
+func (x *MaskHeapFunctionsContributor) GenerateAxioms() []mhPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	// maps
 	mapsFile := "/maps_axioms.smt2"
 	var mapsResults []mhPreambleBlock
@@ -364,29 +367,29 @@ func (x *MaskHeapFunctionsContributor) GenerateAxioms() []mhPreambleBlock {
 	return result
 }
 
-func (x *MaskHeapFunctionsContributor) SortsAfterAnalysis() []Sort {
+func (x *MaskHeapFunctionsContributor) SortsAfterAnalysis() []Sort { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return insertionOrderedSetPlusPlus(InsertionOrderedSetObj_Apply4(rt.Up[Sort](x.collectedSorts.Iterator())), x.predicateSorts).Iterator()
 }
 
-func (x *MaskHeapFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) {
+func (x *MaskHeapFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, s := range x.SortsAfterAnalysis() {
 		sink.Declare(SortDeclObj.Apply(s))
 	}
 }
 
-func (x *MaskHeapFunctionsContributor) SymbolsAfterAnalysis() []string {
+func (x *MaskHeapFunctionsContributor) SymbolsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.symbolsAfterAnalysis
 }
 
-func (x *MaskHeapFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) {
+func (x *MaskHeapFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedFunctionDecls)
 }
 
-func (x *MaskHeapFunctionsContributor) AxiomsAfterAnalysis() []string {
+func (x *MaskHeapFunctionsContributor) AxiomsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.axiomsAfterAnalysis
 }
 
-func (x *MaskHeapFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) {
+func (x *MaskHeapFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedAxioms)
 }
 
