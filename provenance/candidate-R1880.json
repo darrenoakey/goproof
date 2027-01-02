@@ -1,6 +1,7 @@
 {
   "base": "R1879",
   "patch_sha": "67841fbc856ebbdc2c78bd6e5fb603d1b659fb9fd75a04ea22547b2a0de011e7",
+  "paths": 2456,
   "pins": [
     {
       "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
@@ -43,10 +44,12 @@
     "viper/port/silicon/verifier_default_main_verifier.go": "31ca5d1f57b24177f5e318caf2bfb840a88db7cfc6eec1b7fe5c4a0329546a70",
     "viper/port/silicon/verifier_verification_pool_manager.go": "30142ccdba29a22c76e0df8bd4fa449ea0f45c6c9c704678c3613bcf2dcec927"
   },
+  "receipt_sha256": "78212f9c976db3a1ae64ae0cd78e356c7fd8fa12efdeea60efb50f8472bc94d0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected Main/Pool nested original lazy AllProvers/PooledVerifiers modules with inherited ProverLike debug false and Seq() eager fields. Original actual main decider/prover then independent pooled getter, actual retained Vector worker foreach and complete setOption map/head, nested by-name comment and source typed direct IO. Raw native aggregate collections/debug/other physical/runtime held; conditional R1874+R1879 exact freezes and rebase.",
-  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
+  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669",
+  "whole_source_sha256": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785"
 }
