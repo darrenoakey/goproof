@@ -1,0 +1,26 @@
+{
+  "base": "R1853",
+  "patch_sha": "2d708d6b9ac7a6fab3960fbc9987030084907beaf9435b755d067c4c29c0bccd",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "cb82e6f79de34e09e62e9be3dfd8c8e180319fce76d34f7769f8689d4920fd24",
+      "source_basename": "Float.java"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_timeout_options.go": "44241c515f3b7efb17f5167296f01507cae14d38254685c11b404cba26df264e"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_timeout_options.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently reviewed disk source cohort7c5eae9728b066131c74cc909c9fd041d742cafb tree0d70f966d06af45f5a0b5713c38db8aa9b005d83 parent6d848ed, verified exact root and prior options/converters. Actual thirteen contiguous timeout through temp directory Config options and default weight, retained typed converter source; actual path/prover effects, complete selected owner/parser/runtime held. Conditional R1853 exact freeze.",
+  "whole_sha": "1139943ccfd008942952fd9540eb70a71a934fdbff4dcc7b6a7e8050cf275b85"
+}
