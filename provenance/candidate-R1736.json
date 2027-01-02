@@ -1,0 +1,50 @@
+{
+  "base": "R1735",
+  "patch_sha": "9daa63884f45c95a24e30e7fc613a7a89f1c615e89307feb6f372f3e0082c204",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "6bc2f371f1599ae02a56c5c54891d9ac9032fef61c33e045eb24305e5be9dbaa",
+      "source_basename": "ArrayBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_direct_phase.go": "08096112069c09013f1bd771def3113561e689e94ac8234412cd69bd42e73687"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_direct_phase.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected unpublished findNecessaryTypeInstances direct phase: grouped map before ordered two mutable HashSets, ArrayBuffer and immutable Set builder; actual preorder repeated PF guard, conditional first Type downClosure or fresh DFA Tuple3, append actual DFA, deferred original function lookup and domain then independent partial map/companion and closure. Original builder result remains deferred until gtis phase. Mandatory exact tuple law prerequisite, wider owner/physical/runtime held.",
+  "whole_sha": "a475a1c68bdd3222a75f49cac486fbfcb3099737bad0c95ef6adb39165df6795"
+}
