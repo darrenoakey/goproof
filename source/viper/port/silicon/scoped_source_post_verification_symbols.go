@@ -40,19 +40,28 @@ func sourcePostVerificationSymbolList(mapping scala21318treeseqmap.SourceValueTr
  last,k:=sourcewriterlist.MapQualified(macros,func(d Decl)(*sourcePredicateSupporterSymbolEither,bool){return &sourcePredicateSupporterSymbolEither{right:d},true});if !k{return no,false}
  return sourcewriterlist.Concat(first,last),true
 }
-func sourcePostVerificationDeclareSymbols(mapping scala21318treeseqmap.SourceValueTreeSeqMap,function bool,sink *sourceAggregateOwner,w *sourcePostVerificationSymbolsWitness)bool{
+func sourcePostVerificationDeclareSymbols(supporter any,sink *sourceAggregateOwner,w *sourcePostVerificationSymbolsWitness)bool{
  if sink==nil||!sourceAggregateBaseKnown(sink,sink.base)||!w.known(sink.main){return false}
+ var mapping scala21318treeseqmap.SourceValueTreeSeqMap;function:=false
+ switch actual:=supporter.(type){
+ case *DefaultFunctionsSupporterT:if actual!=sink.main.sourceMain.functions||!sourceFunctionsSupporterKnown(actual){return false};mapping=actual.sourceFunctionsSupporter.functionData;function=true
+ case *PredicateSupporterObjT:if actual!=sink.main.sourceMain.predicate||!sourcePredicateSupporterKnown(actual){return false};mapping=actual.sourcePredicateSupporter.predicateData
+ default:return false
+ }
  items,k:=sourcePostVerificationSymbolList(mapping,function,w);if !k{return false}
  if !sourcewriterlist.Forall(items,func(e *sourcePredicateSupporterSymbolEither)bool{if e==nil{return false};if e.left{return sourceAggregateComment(sink,func()(string,bool){return e.comment,true})};return e.right!=nil&&sourceAggregateDeclare(sink,e.right)}){return false}
  if !function{return true}
  // Original independent freshVars Vector foreach, actual ConstDecl
  // module before variable and FunctionDecl factory.
- vars:=sink.main.sourceMain.functions.sourceFunctionsSupporter.freshVars
- it,k:=sourcewritervec.NewSourceFittingVectorIterator(vars);if !k{return false}
- for{more,k:=it.HasNext();if !k{return false};if !more{return true};v,k:=it.Next();if !k||!w.constModule()||!sourceVarKnown(v)||!sourceSelectedFactoryModule(FunctionDeclObj,w.factories){return false};d,k:=sourceFunctionDeclApply(FunctionDeclObj,v,w.factories);if !k||!sourceAggregateDeclare(sink,d){return false}}
+ vars:=supporter.(*DefaultFunctionsSupporterT).sourceFunctionsSupporter.freshVars
+ // Actual Vector.foreach vectorSliceCount/foreachRec, selected
+ // fitting Vector1 direct array traversal, Vector0 no slices.
+ if !vars.Known()||vars.Len()>32{return false}
+ for i:=0;i<vars.Len();i++{v:=vars.At(i);if !w.constModule()||!sourceVarKnown(v)||!sourceSelectedFactoryModule(FunctionDeclObj,w.factories){return false};d,k:=sourceFunctionDeclApply(FunctionDeclObj,v,w.factories);if !k||!sourceAggregateDeclare(sink,d){return false}}
+ return true
 }
 func sourcePostVerificationEmitFunctionAxioms(x *DefaultFunctionsSupporterT,sink *sourceAggregateOwner,w *sourcePostVerificationSymbolsWitness)bool{
- if !sourceFunctionsSupporterKnown(x)||sink==nil||!sourceAggregateBaseKnown(sink,sink.base)||!w.known(sink.main){return false}
+ if !sourceFunctionsSupporterKnown(x)||sink==nil||!sourceAggregateBaseKnown(sink,sink.base)||x!=sink.main.sourceMain.functions||!w.known(sink.main){return false}
  // Original sink receiver then IOS module, independent actual
  // emittedFunctionAxioms getter (Vector.map) before IOS.from.
  if !w.terms.module(){return false}

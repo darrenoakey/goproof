@@ -1,0 +1,32 @@
+{
+  "base": "3ea2a2898678e4227822f5834f93b3cbe606f5aa",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_pooled_post_preamble.go": "353188c03fe564290e9f8388cbeb0ac7d4937d6bbf8c28a3338fbf361c872a8d",
+    "source/viper/port/silicon/scoped_source_main_verify_member_phases.go": "a1147d0447dfb7ca6e955dd93fb641379a66bdd97f674b09a692869b4dc7f330",
+    "source/viper/port/silicon/scoped_source_post_verification_symbols.go": "600755437f98694d783d5ad76866cb3494cc95487fb6238edc82079adc2f953b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_verify_member_phases.go": "de24ee955260e01ec92f4dfe0427ae51143405f4da576129066c611339a78ea9",
+    "source/viper/port/silicon/scoped_source_post_verification_symbols.go": "676e977e2159bc75467d4b72a12ccab3a71832265114017fa9d2aea30428a376"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original complete pooled post-verification preamble: each independent pooled receiver, separate concrete supporter before receiver argument, actual no-op sorts/predicate axioms, selected concrete symbols and function current axiom emits, comments. Correct fitting Vector.foreach direct retained array and same supporter identity. Method futures and full result/physical runtime held."
+}
