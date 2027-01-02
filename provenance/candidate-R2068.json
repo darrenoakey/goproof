@@ -1,0 +1,25 @@
+{
+  "base": "c59b69f45fe398483321a63253638e39dd131e6a",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "787460b28fe1c1ff6ead57014365ea9341b59b68e189272b6437c19b99bf75ae"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_path_condition_pop.go": "01d4002760ac23fb8d5c979c5e73ea626a0bcee309ddd32146270d0b03dc693a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original popUntilMark actual contains assertion then same selected empty-assumption popLayersAndRemoveMark; does not touch scopeMarks. Existing popScope now delegates unchanged exact body. Positive ordered removal/error/physical/runtime held."
+}
