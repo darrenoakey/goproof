@@ -10,13 +10,16 @@ type sourceCfgDominatorsWitness struct{
  arrayModule func()bool
  classTag func(string)bool
  arrayAlloc func(string,int32)bool
+ arrayRangeDefaultStep func()(int32,bool)
+ dominatorsDFSDefaultIndex func()(int32,bool)
+ reducibleDFSDefaultIndex func()(int32,bool)
  rangeCount func()bool
  rangeUntil func(int32,int32)bool
  rangeBy func(int32)bool
  vectorBuilder func()bool
  immutableMapModule func()bool
 }
-func(w *sourceCfgDominatorsWitness)known(x *SilverCfg)bool{return w!=nil&&w.self==w&&w.traversal.known(x)&&w.class!=nil&&w.arrayModule!=nil&&w.classTag!=nil&&w.arrayAlloc!=nil&&w.rangeCount!=nil&&w.rangeUntil!=nil&&w.rangeBy!=nil&&w.vectorBuilder!=nil&&w.immutableMapModule!=nil}
+func(w *sourceCfgDominatorsWitness)known(x *SilverCfg)bool{return w!=nil&&w.self==w&&w.traversal.known(x)&&w.class!=nil&&w.arrayModule!=nil&&w.classTag!=nil&&w.arrayAlloc!=nil&&w.arrayRangeDefaultStep!=nil&&w.dominatorsDFSDefaultIndex!=nil&&w.reducibleDFSDefaultIndex!=nil&&w.rangeCount!=nil&&w.rangeUntil!=nil&&w.rangeBy!=nil&&w.vectorBuilder!=nil&&w.immutableMapModule!=nil}
 type sourceCfgSingleDominators struct{
  self *sourceCfgSingleDominators;cfg *SilverCfg
  indices *scalachamp.SourceMutableLookupMap[SilverBlock,int32]
@@ -25,7 +28,7 @@ type sourceCfgSingleDominators struct{
 func sourceCfgSingleIntRange(w *sourceCfgDominatorsWitness)([]int32,bool){
  // Original Array.range(0,1,1) uses Range.count before fresh Int
  // array; selected single loop assignment at n=0, i=0.
- if !w.arrayModule()||!w.rangeCount()||!w.arrayAlloc("Int",1){return nil,false}
+ if !w.arrayModule(){return nil,false};step,k:=w.arrayRangeDefaultStep();if !k||step!=1||!w.rangeCount()||!w.arrayAlloc("Int",1){return nil,false}
  a:=make([]int32,1);a[0]=0
  return a,true
 }
@@ -49,7 +52,8 @@ func sourceCfgSingleDominatorsNew(x *SilverCfg,w *sourceCfgDominatorsWitness)(*s
  // Original dfs(entry,default0): indices.put, blocks/semidom writes,
  // successors getter (outEdges then empty List.map), foldLeft(empty).
  entry:=x.sourceCfg.entry
- if _,k=indices.Put(entry,0);!k{return nil,false};blocks[0]=entry;sdom[0]=0
+ index,k:=w.dominatorsDFSDefaultIndex();if !k||index!=0{return nil,false}
+ if _,k=indices.Put(entry,index);!k{return nil,false};blocks[0]=entry;sdom[0]=0
  out,k:=sourceCfgEmptyOutEdges(x,entry,t.cfg,t.seqEmpty);if !k||!out.IsEmpty(){return nil,false}
  successors:=sourcewriterlist.Nil[SilverBlock]();if !successors.IsEmpty(){return nil,false}
  // Original both Range loops selected zero iterations:
@@ -78,7 +82,7 @@ func sourceCfgSingleReducible(x *SilverCfg,d *sourceCfgSingleDominators,w *sourc
  keys,k:=sourceCfgBlockKeys(t.cfg.phase2);if !k||!t.module("mutable.Map")||!t.emptyVarargs("mutable.Map"){return false,false}
  indices,k:=scalachamp.NewSourceMutableLookupMap[SilverBlock,int32](keys);if !k{return false,false}
  low,k:=sourceCfgSingleIntRange(w);if !k{return false,false}
- entry:=x.sourceCfg.entry;if _,k=indices.Put(entry,0);!k{return false,false}
+ entry:=x.sourceCfg.entry;index,k:=w.reducibleDFSDefaultIndex();if !k||index!=0{return false,false};if _,k=indices.Put(entry,index);!k{return false,false}
  out,k:=sourceCfgEmptyOutEdges(x,entry,t.cfg,t.seqEmpty);if !k||!out.IsEmpty(){return false,false}
  // Original edges.foldLeft(empty) returns fresh initial Tuple3;
  // independent final fresh Tuple2 and _2 projection.
