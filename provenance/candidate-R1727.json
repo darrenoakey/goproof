@@ -1,6 +1,6 @@
 {
   "base": "R1726",
-  "patch_sha": "1ef95c34522a7738e4c6689cf8788dbf59986c7d955900f01f935d359b41f1b7",
+  "patch_sha": "f699c13a3106dc5392a2173f6878da1c7b459f2ae1d3b872757aa8898596d53d",
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -27,12 +27,16 @@
       "source_basename": "Set.scala"
     },
     {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
       "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
       "source_basename": "Growable.scala"
     }
   ],
   "postimages": {
-    "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": "572c40442c58fa6ce582ba00cddea20916496b9070aea4eb200bc2022904d109"
+    "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": "6f1da1eddf98081c2badcee17bc8b435ada2638776f20593c48b46c746e52228"
   },
   "preimages": {
     "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": null

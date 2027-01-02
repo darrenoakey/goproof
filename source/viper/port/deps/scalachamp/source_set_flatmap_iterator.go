@@ -41,6 +41,28 @@ func FlatMapSetIterator[A,B any](src Set[A],ops *Ops[B],f func(A)(Set[B],bool))(
     }
     return b.Result(),true
 }
+// Selected original Iterator.ConcatIterator with one by-name suffix.
+// Underlying plain Set iterators cannot be nested ConcatIterators.
+type sourceSetConcatIteratorCell[A any]struct{suffix Set[A];tail *sourceSetConcatIteratorCell[A]}
+type sourceSetConcatIterator[A any]struct{
+    current *SourceSetIterator[A]
+    tail,last *sourceSetConcatIteratorCell[A]
+    checked bool
+}
+func(i *sourceSetConcatIterator[A])hasNext()(bool,bool){
+    if i.checked{return true,true};if i.current==nil{return false,true}
+    more,k:=i.current.HasNext();if !k{return false,false};if more{i.checked=true;return true,true}
+    for{
+        if i.tail==nil{i.current=nil;i.last=nil;return false,true}
+        // Original headIterator demand BEFORE tail/last advancement.
+        i.current,k=NewSourceSetIterator(i.tail.suffix);if !k{return false,false}
+        if i.last==i.tail{i.last=i.last.tail};i.tail=i.tail.tail
+        more,k=i.current.HasNext();if !k{return false,false};if more{i.checked=true;return true,true}
+    }
+}
+func(i *sourceSetConcatIterator[A])next()(A,bool){
+    var no A;more,k:=i.hasNext();if !k||!more{return no,false};i.checked=false;return i.current.Next()
+}
 func CompactSetConcatIterator[A any](left,right Set[A])(Set[A],bool){
     var no Set[A]
     if !left.Valid()||!right.Valid()||left.ops!=right.ops||left.hashed{return no,false}
@@ -51,8 +73,10 @@ func CompactSetConcatIterator[A any](left,right Set[A])(Set[A],bool){
         // original order, no concrete Set.from reuse shortcut.
         if right.Len()==0{return left,true}
         b,k:=NewBuilder(left.ops,SetFactory);if !k{return no,false}
-        it,k:=NewSourceSetIterator(right);if !k{return no,false}
-        for{more,k:=it.HasNext();if !k{return no,false};if !more{break};v,k:=it.Next();if !k||!b.Add(v){return no,false}}
+        prefix,k:=NewSourceSetIterator(left);if !k{return no,false}
+        cell:=&sourceSetConcatIteratorCell[A]{suffix:right}
+        it:=&sourceSetConcatIterator[A]{current:prefix,tail:cell,last:cell}
+        for{more,k:=it.hasNext();if !k{return no,false};if !more{break};v,k:=it.next();if !k||!b.Add(v){return no,false}}
         return b.Result(),true
     }
     // StrictOptimizedSetOps.concat stores receiver then opens suffix
