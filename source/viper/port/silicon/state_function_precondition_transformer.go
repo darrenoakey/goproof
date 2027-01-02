@@ -32,12 +32,13 @@ import (
 // For &&, ||, and ==>, the transformation takes into account short-circuit semantics:
 // If A && B is well-defined, that means that A is well-defined, and if A is true, then B is well-defined as well.
 // Thus, the transformation of A && B is tr(A) && (A ==> tr(B)).
-type FunctionPreconditionTransformerT struct{ _ byte }
+type FunctionPreconditionTransformerT struct{ _ byte;sourcePrecondition *sourceFunctionPreconditionEffects;sourceNativeAccess bool }
 
 var FunctionPreconditionTransformer = &FunctionPreconditionTransformerT{}
 
 // Transform: def transform(t: Term, p: ast.Program): Term
-func (*FunctionPreconditionTransformerT) Transform(t Term, p *silver.Program) Term {
+func (x *FunctionPreconditionTransformerT) Transform(t Term, p *silver.Program) Term {
+    if x.sourcePrecondition!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source FunctionPreconditionTransformer native entry held"})};x.sourceNativeAccess=true;sourceTermNativeGuard(t)
 	switch x := t.(type) {
 	case Literal:
 		return TrueObj
