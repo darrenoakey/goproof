@@ -104,6 +104,7 @@ type PathConditionStack interface {
 
 // PathConditionStackLayer is the private class PathConditionStackLayer of Scala.
 type PathConditionStackLayer struct {
+ sourceLayer *sourcePathLayerOwner
 	branchCondition                      rt.Option[Term]
 	branchConditionExp                   rt.Option[rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]]
 	isPathMarkedInfeasible               bool
@@ -158,71 +159,71 @@ func NewPathConditionStackLayer() *PathConditionStackLayer {
 	}
 }
 
-func (l *PathConditionStackLayer) BranchCondition() rt.Option[Term] { return l.branchCondition }
+func (l *PathConditionStackLayer) BranchCondition() rt.Option[Term] { l.requireOrdinarySourcePathLayer(); return l.branchCondition }
 
-func (l *PathConditionStackLayer) BranchConditionExp() rt.Option[rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]] {
+func (l *PathConditionStackLayer) BranchConditionExp() rt.Option[rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]] { l.requireOrdinarySourcePathLayer();
 	return l.branchConditionExp
 }
 
-func (l *PathConditionStackLayer) GlobalAssumptions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) GlobalAssumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return l.globalAssumptions
 }
 
-func (l *PathConditionStackLayer) GlobalDefiningAssumptions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) GlobalDefiningAssumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return l.globalDefiningAssumptions
 }
 
-func (l *PathConditionStackLayer) NonGlobalDefiningAssumptions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) NonGlobalDefiningAssumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return l.nonGlobalDefiningAssumptions
 }
 
-func (l *PathConditionStackLayer) NonGlobalAssumptions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) NonGlobalAssumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return l.nonGlobalAssumptions
 }
 
-func (l *PathConditionStackLayer) GlobalAssumptionDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) GlobalAssumptionDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.globalAssumptionDebugExps
 }
 
-func (l *PathConditionStackLayer) GlobalDefiningAssumptionDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) GlobalDefiningAssumptionDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.globalDefiningAssumptionDebugExps
 }
 
-func (l *PathConditionStackLayer) NonGlobalDefiningAssumptionDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) NonGlobalDefiningAssumptionDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.nonGlobalDefiningAssumptionDebugExps
 }
 
 /* Only the debug expressions that have been finalised in this layer; see openDebugExps for the
  * (not yet finished) contents of debugExpStack. */
-func (l *PathConditionStackLayer) NonGlobalAssumptionDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) NonGlobalAssumptionDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.nonGlobalAssumptionDebugExps
 }
 
 // DebugExpStack is the public var debugExpStack.
-func (l *PathConditionStackLayer) DebugExpStack() []*InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) DebugExpStack() []*InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.debugExpStack
 }
 
-func (l *PathConditionStackLayer) SetDebugExpStack(v []*InsertionOrderedSet[DebugExp]) {
+func (l *PathConditionStackLayer) SetDebugExpStack(v []*InsertionOrderedSet[DebugExp]) { l.requireOrdinarySourcePathLayer();
 	l.debugExpStack = v
 }
 
 // InheritedDebugExps is the public var inheritedDebugExps.
-func (l *PathConditionStackLayer) InheritedDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) InheritedDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return l.inheritedDebugExps
 }
 
-func (l *PathConditionStackLayer) SetInheritedDebugExps(v *InsertionOrderedSet[DebugExp]) {
+func (l *PathConditionStackLayer) SetInheritedDebugExps(v *InsertionOrderedSet[DebugExp]) { l.requireOrdinarySourcePathLayer();
 	l.inheritedDebugExps = v
 }
 
-func (l *PathConditionStackLayer) Declarations() *InsertionOrderedSet[Decl] { return l.declarations }
+func (l *PathConditionStackLayer) Declarations() *InsertionOrderedSet[Decl] { l.requireOrdinarySourcePathLayer(); return l.declarations }
 
-func (l *PathConditionStackLayer) AnalysisLabels() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) AnalysisLabels() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return l.analysisLabels
 }
 
-func (l *PathConditionStackLayer) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] {
+func (l *PathConditionStackLayer) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { l.requireOrdinarySourcePathLayer();
 	if pathConditionsRecordsNodeIds() {
 		out := []rt.Tuple2[Term, rt.Option[int]]{}
 		out = append(out, l.globalAssumptionsWithNodeIds...)
@@ -239,36 +240,36 @@ func (l *PathConditionStackLayer) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.
 	return out
 }
 
-func (l *PathConditionStackLayer) BranchConditionWithNodeId() rt.Option[rt.Tuple2[Term, rt.Option[int]]] {
+func (l *PathConditionStackLayer) BranchConditionWithNodeId() rt.Option[rt.Tuple2[Term, rt.Option[int]]] { l.requireOrdinarySourcePathLayer();
 	if !l.branchCondition.IsDefined() {
 		return rt.None[rt.Tuple2[Term, rt.Option[int]]]()
 	}
 	return rt.Some(rt.T2(l.branchCondition.Get(), l.branchConditionNodeId))
 }
 
-func (l *PathConditionStackLayer) IsPathMarkedInfeasible() bool { return l.isPathMarkedInfeasible }
+func (l *PathConditionStackLayer) IsPathMarkedInfeasible() bool { l.requireOrdinarySourcePathLayer(); return l.isPathMarkedInfeasible }
 
-func (l *PathConditionStackLayer) MarkPathInfeasible(infeasible bool) {
+func (l *PathConditionStackLayer) MarkPathInfeasible(infeasible bool) { l.requireOrdinarySourcePathLayer();
 	l.isPathMarkedInfeasible = infeasible
 }
 
-func (l *PathConditionStackLayer) InfeasibilityNodeId() rt.Option[int] {
+func (l *PathConditionStackLayer) InfeasibilityNodeId() rt.Option[int] { l.requireOrdinarySourcePathLayer();
 	return l.infeasibilityNodeId
 }
 
-func (l *PathConditionStackLayer) SetInfeasibilityNodeId(id rt.Option[int]) {
+func (l *PathConditionStackLayer) SetInfeasibilityNodeId(id rt.Option[int]) { l.requireOrdinarySourcePathLayer();
 	l.infeasibilityNodeId = id
 }
 
-func (l *PathConditionStackLayer) Assumptions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) Assumptions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	return insertionOrderedSetPlusPlus(l.GlobalAssumptions(), l.NonGlobalAssumptions())
 }
 
-func (l *PathConditionStackLayer) AssumptionDebugExps() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) AssumptionDebugExps() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	return insertionOrderedSetPlusPlus(l.GlobalAssumptionDebugExps(), l.NonGlobalAssumptionDebugExps())
 }
 
-func (l *PathConditionStackLayer) PathConditions() *InsertionOrderedSet[Term] {
+func (l *PathConditionStackLayer) PathConditions() *InsertionOrderedSet[Term] { l.requireOrdinarySourcePathLayer();
 	out := l.Assumptions()
 	if l.branchCondition.IsDefined() {
 		out = out.Incl(l.branchCondition.Get())
@@ -279,7 +280,7 @@ func (l *PathConditionStackLayer) PathConditions() *InsertionOrderedSet[Term] {
 // OpenDebugExps returns the open (unfinished) debug expressions added in this layer that are still open
 // in the layer stillOpenIn (usually the top-most layer). Expressions that have since been finished in a
 // higher layer are reported there, as children of the finished expression.
-func (l *PathConditionStackLayer) OpenDebugExps(stillOpenIn *InsertionOrderedSet[DebugExp]) *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) OpenDebugExps(stillOpenIn *InsertionOrderedSet[DebugExp]) *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	if len(l.debugExpStack) == 0 {
 		return InsertionOrderedSetObj_Empty[DebugExp]()
 	}
@@ -292,7 +293,7 @@ func (l *PathConditionStackLayer) OpenDebugExps(stillOpenIn *InsertionOrderedSet
 	return InsertionOrderedSetObj_Apply4[DebugExp](out)
 }
 
-func (l *PathConditionStackLayer) DefinitionsOnly() *PathConditionStackLayer {
+func (l *PathConditionStackLayer) DefinitionsOnly() *PathConditionStackLayer { l.requireOrdinarySourcePathLayer();
 	result := NewPathConditionStackLayer()
 	result.globalAssumptions = l.globalDefiningAssumptions
 	result.globalDefiningAssumptions = l.globalDefiningAssumptions
@@ -310,7 +311,7 @@ func (l *PathConditionStackLayer) DefinitionsOnly() *PathConditionStackLayer {
 }
 
 // SetBranchCondition is the setter branchCondition_= of the Scala class.
-func (l *PathConditionStackLayer) SetBranchCondition(condition Term) {
+func (l *PathConditionStackLayer) SetBranchCondition(condition Term) { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!l.branchCondition.IsDefined(), func() string {
 		return fmt.Sprintf("Branch condition is already set (to %s), won't override (with %s).",
 			rt.Str(l.branchCondition.Get()), rt.Str(condition))
@@ -320,7 +321,7 @@ func (l *PathConditionStackLayer) SetBranchCondition(condition Term) {
 }
 
 // SetBranchConditionExp is the setter branchConditionExp_= of the Scala class.
-func (l *PathConditionStackLayer) SetBranchConditionExp(condition rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]) {
+func (l *PathConditionStackLayer) SetBranchConditionExp(condition rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]) { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!l.branchConditionExp.IsDefined(), func() string {
 		return fmt.Sprintf("Branch condition is already set (to %s), won't override (with %s).",
 			rt.Str(l.branchConditionExp.Get()), rt.Str(condition))
@@ -329,7 +330,7 @@ func (l *PathConditionStackLayer) SetBranchConditionExp(condition rt.Tuple2[silv
 	l.branchConditionExp = rt.Some(condition)
 }
 
-func (l *PathConditionStackLayer) Add(assumption Term, nodeId rt.Option[int]) {
+func (l *PathConditionStackLayer) Add(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!isAnd(assumption), func() string {
 		return "Unexpectedly found a conjunction (should have been split): " + rt.Str(assumption)
 	})
@@ -354,13 +355,13 @@ func pathConditionsRecordsNodeIds() bool {
 }
 
 /* Branch conditions are assumed unsplit, right after being set, so the first matching assumption is theirs. */
-func (l *PathConditionStackLayer) RecordBranchConditionNodeId(assumption Term, nodeId rt.Option[int]) {
+func (l *PathConditionStackLayer) RecordBranchConditionNodeId(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathLayer();
 	if nodeId.IsDefined() && !l.branchConditionNodeId.IsDefined() && l.branchCondition.IsDefined() && rt.Equal(l.branchCondition.Get(), assumption) {
 		l.branchConditionNodeId = nodeId
 	}
 }
 
-func (l *PathConditionStackLayer) AddAnalysisLabel(assumption Term, nodeId rt.Option[int]) {
+func (l *PathConditionStackLayer) AddAnalysisLabel(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!isAnd(assumption), func() string {
 		return "Unexpectedly found a conjunction (should have been split): " + rt.Str(assumption)
 	})
@@ -372,25 +373,25 @@ func (l *PathConditionStackLayer) AddAnalysisLabel(assumption Term, nodeId rt.Op
 	}
 }
 
-func (l *PathConditionStackLayer) AddNonGlobalDebugExp(debugExp DebugExp) {
+func (l *PathConditionStackLayer) AddNonGlobalDebugExp(debugExp DebugExp) { l.requireOrdinarySourcePathLayer();
 	l.nonGlobalAssumptionDebugExps = l.nonGlobalAssumptionDebugExps.Incl(debugExp)
 }
 
-func (l *PathConditionStackLayer) AddGlobalDebugExp(debugExp DebugExp) {
+func (l *PathConditionStackLayer) AddGlobalDebugExp(debugExp DebugExp) { l.requireOrdinarySourcePathLayer();
 	l.globalAssumptionDebugExps = l.globalAssumptionDebugExps.Incl(debugExp)
 }
 
-func (l *PathConditionStackLayer) StartDebugSubExp() {
+func (l *PathConditionStackLayer) StartDebugSubExp() { l.requireOrdinarySourcePathLayer();
 	l.debugExpStack = rt.Prepend(InsertionOrderedSetObj_Empty[DebugExp](), l.debugExpStack)
 }
 
-func (l *PathConditionStackLayer) popDebugSubExp() *InsertionOrderedSet[DebugExp] {
+func (l *PathConditionStackLayer) popDebugSubExp() *InsertionOrderedSet[DebugExp] { l.requireOrdinarySourcePathLayer();
 	res := l.debugExpStack[0]
 	l.debugExpStack = l.debugExpStack[1:]
 	return res
 }
 
-func (l *PathConditionStackLayer) FinishDebugSubExp(description string) {
+func (l *PathConditionStackLayer) FinishDebugSubExp(description string) { l.requireOrdinarySourcePathLayer();
 	children := l.popDebugSubExp()
 	if children.Size() > 0 {
 		debugExp := DebugExpObj.CreateInstance3(description, children)
@@ -398,7 +399,7 @@ func (l *PathConditionStackLayer) FinishDebugSubExp(description string) {
 	}
 }
 
-func (l *PathConditionStackLayer) AddDebugExp(e DebugExp) {
+func (l *PathConditionStackLayer) AddDebugExp(e DebugExp) { l.requireOrdinarySourcePathLayer();
 	if e.IsGlobal() {
 		l.AddGlobalDebugExp(e)
 	} else {
@@ -412,7 +413,7 @@ func (l *PathConditionStackLayer) AddDebugExp(e DebugExp) {
 	}
 }
 
-func (l *PathConditionStackLayer) AddDefinition(assumption Term, nodeId rt.Option[int]) {
+func (l *PathConditionStackLayer) AddDefinition(assumption Term, nodeId rt.Option[int]) { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!isAnd(assumption), func() string {
 		return "Unexpectedly found a conjunction (should have been split): " + rt.Str(assumption)
 	})
@@ -432,11 +433,11 @@ func (l *PathConditionStackLayer) AddDefinition(assumption Term, nodeId rt.Optio
 	}
 }
 
-func (l *PathConditionStackLayer) Add2(declaration Decl) {
+func (l *PathConditionStackLayer) Add2(declaration Decl) { l.requireOrdinarySourcePathLayer();
 	l.declarations = l.declarations.Incl(declaration)
 }
 
-func (l *PathConditionStackLayer) Contains(pathCondition Term) bool {
+func (l *PathConditionStackLayer) Contains(pathCondition Term) bool { l.requireOrdinarySourcePathLayer();
 	rt.Assert(!isAnd(pathCondition), func() string {
 		return "Unexpectedly found a conjunction (should have been split): " + rt.Str(pathCondition)
 	})
@@ -450,7 +451,7 @@ func (l *PathConditionStackLayer) Contains(pathCondition Term) bool {
 
 // Clone is the Scala clone(): the original and its clone must not share any mutable data, so every
 // mutable field is set on the new layer by its own assignment. Immutable values are shared.
-func (l *PathConditionStackLayer) Clone() *PathConditionStackLayer {
+func (l *PathConditionStackLayer) Clone() *PathConditionStackLayer { l.requireOrdinarySourcePathLayer();
 	c := NewPathConditionStackLayer()
 	c.branchCondition = l.branchCondition
 	c.branchConditionExp = l.branchConditionExp
@@ -526,6 +527,7 @@ func LayeredPathConditionStackLike_Assumptions(layers []*PathConditionStackLayer
 /* The non-global debug expressions of each layer, including the still-open sub-expressions that were
  * added in that layer. */
 func LayeredPathConditionStackLike_NonGlobalDebugExps(layers []*PathConditionStackLayer) []*InsertionOrderedSet[DebugExp] {
+ if len(layers)>0 { layers[0].requireOrdinarySourcePathLayer() }
 	stillOpen := InsertionOrderedSetObj_Empty[DebugExp]()
 	if len(layers) > 0 && len(layers[0].debugExpStack) > 0 {
 		stillOpen = InsertionOrderedSetObj_Apply4[DebugExp](insertionOrderedSetFlatten(layers[0].debugExpStack))
