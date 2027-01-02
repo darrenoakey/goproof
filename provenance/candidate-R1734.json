@@ -1,6 +1,7 @@
 {
   "base": "R1733",
   "patch_sha": "c7f3e82cafa2dd24d4cace44189d2185fe54f2faae47e49a5ab48ac16eb82106",
+  "paths": 2302,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_axiom_grouping.go": null
   },
+  "receipt_sha256": "b9615cb1294fe73adf93804e8c3c74b832ef6f0bfdc01707707d95b992309f9e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected findNecessaryTypeInstances first domainFunctionAxiomMap: complete nested domains/axioms original retained List/fitting Vector flatMap and source deepCollect fresh DomainFuncApp/axiom pair, then actual List.groupBy(Funcname) retained mutable/immutable lower. Logical String key law only, actual reference identity held. Wider products/physical/runtime and caller continuation held.",
-  "whole_sha": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf"
+  "whole_sha": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf",
+  "whole_source_sha256": "a475a1c68bdd3222a75f49cac486fbfcb3099737bad0c95ef6adb39165df6795"
 }
