@@ -1,6 +1,7 @@
 {
   "base": "R1740",
   "patch_sha": "52eda595770ee225256c4d8f852dcbb40b3f207b48ac6382cfd4e8ee58d2ae21",
+  "paths": 2309,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -49,10 +50,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_gtis.go": null
   },
+  "receipt_sha256": "4a7bc700e53a1381f8bb3b11c4e465dc15ae2d63136f3c2c0dd76d61c3f7f4de",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected DomainInstances gtis complete original ArrayBuffer flatMap, per DFA group lookup then complete List.flatMap of independent domains/typVars and retained source map lookups, actual unification/default, fresh DomainType and singleton/empty Set, separate List.toSet. Independent ArrayBuffer downClosureGround flatMap and Set.from, only then original direct builder result and union with gtis. Requires reviewed actual ArrayBuffer/Set iterator and concat donors; broader coordinate phase/physical/runtime held.",
-  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01"
+  "whole_sha": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01",
+  "whole_source_sha256": "03eaa0697098261ce78b74ba044b2e586c93adcc5c4281aac8444d9c59b18899"
 }
