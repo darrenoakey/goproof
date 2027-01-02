@@ -113,6 +113,8 @@ func (x *UnitT) ProductElements() []any { if x.sourceAtomic!=nil{panic(silver.So
 // UnitObjT: case object Unit extends SnapshotTerm with Literal (terms.Unit; sorts.Unit is the sort above)
 type UnitObjT struct {
 	TermBase
+ sourceUnit *sourceSnapshotUnitOwner
+ sourceNativeUnit bool
 	_ byte
 }
 
@@ -128,10 +130,10 @@ func (*UnitObjT) Is_Node()               {}
 func (*UnitObjT) Is_Term()               {}
 func (*UnitObjT) Is_SnapshotTerm()       {}
 func (*UnitObjT) Is_Literal()            {}
-func (*UnitObjT) Sort() Sort             { return Snap }
-func (*UnitObjT) String() string         { return "_" }
+func (x *UnitObjT) Sort() Sort {if x.sourceUnit!=nil{if !sourceSnapshotUnitKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source snapshot Unit owner held"})};return x.sourceUnit.sort};x.sourceNativeUnit=true;return Snap}
+func (x *UnitObjT) String() string {if x.sourceUnit!=nil{s,k:=sourceSnapshotUnitString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source snapshot Unit String held"})};return s};x.sourceNativeUnit=true;return "_"}
 func (*UnitObjT) ProductPrefix() string  { return "Unit" }
-func (*UnitObjT) ProductElements() []any { return nil }
+func (x *UnitObjT) ProductElements() []any {x.requireOrdinarySourceUnit();return nil}
 
 // HeapSort: case class HeapSort(valueSort: Sort) extends Sort
 // (extended-class form: HeapSort interface, HeapSortBase state, HeapSortImpl embeds HeapSortBase.)

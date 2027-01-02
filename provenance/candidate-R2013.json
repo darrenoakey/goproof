@@ -1,0 +1,22 @@
+{
+  "base": "8570b4519eff70cb4ee741c27b8eab82f5cd6acf",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "f3e867a49b334e2141ff22dab8b025fee0c7d3057d74e56f585405e5cc65f237",
+    "source/viper/port/silicon/scoped_source_snapshot_unit.go": "c6502e29f37c405d81b6337bdc18a2a68635156ec8711157329e11fac540f5c1",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "085b1088c5b767cd4a326c95bd16c12bc117a46233f2782810fc3b17ccc18d51",
+    "source/viper/port/silicon/state_terms.go": "b50ac36d9fe7acfa50e6bc263b506126bac96a08f0a99e095fa0e4920c7da0e4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "9f39bb4559450b994c107f6aa8ad4d23f679c2d168579b689e0c0e62be92175f",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "6fb90fb06d9604821e5934cbdb26ce0e27e826753d4059ebf3d76e44fb11fa9d",
+    "source/viper/port/silicon/state_terms.go": "9ab18674507142f8a16761a56dc9688f98d3b1405e1561b9cf112ff572357a0d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original terms.Unit case object (distinct sorts.Unit), actual first module then inherited SnapshotTerm stable Snap, retained source String Lazy underscore and zero-field case object hash, selected key/String qualification, marked native/raw prior access guard. Physical/module/snapshot equality/render/runtime held."
+}
