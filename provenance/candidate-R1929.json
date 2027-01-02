@@ -1,0 +1,35 @@
+{
+  "base": "8cdfdd54ac46b094a23a78f98226bb2319b74e06",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "dec30a95eb988fa4088437430b8b69b391b2736673e95225f37c1eabe6e8ece9",
+      "source_basename": "Seq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/decider_path_conditions.go": "2183ef0a022d0da52d0d61e15cce1c71c3d4be1f33cd63a6298b78c86a5ff168",
+    "source/viper/port/silicon/scoped_source_recorded_path_conditions.go": "3ff38a1869be7f53a6657e28dec7defefd9907b5a5a29fa6c7004a6aa89b83a0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/decider_path_conditions.go": "c9f7d264688c1924444e7875a5e9e5680e18173a4703b7a2d7d346d61a58ee13",
+    "source/viper/port/silicon/scoped_source_recorded_path_conditions.go": null
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual RecordedPathConditions after mark lookup/take fresh class and eager List/ordered fields, selected no-debug assumption and empty conditionalized input branch with actual module and vector operations. Lazy node-id fields and broader positive assumptions held."
+}
