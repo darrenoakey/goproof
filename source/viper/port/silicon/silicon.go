@@ -121,6 +121,7 @@ func (x *SiliconObjT) FromPartialCommandLineArguments(args []string, reporter si
 // Silicon: class Silicon(val reporter: Reporter, private var debugInfo: Seq[(String, Any)] = Nil)
 // extends SilVerifier with LazyLogging
 type Silicon struct {
+    sourceDirect *sourceDirectSiliconVerifierOwner
 	reporter  silver.Reporter
 	debugInfo []rt.Tuple2[string, any]
 	logger    rt.Lazy[*logging.Logger]
@@ -171,13 +172,14 @@ func (x *Silicon) Name() string                      { return x.name }
 func (x *Silicon) Version() string                   { return x.version }
 func (x *Silicon) BuildVersion() string              { return x.buildVersion }
 func (x *Silicon) Copyright() string                 { return x.copyright }
-func (x *Silicon) Dependencies() []silver.Dependency { return x.dependencies }
+func (x *Silicon) Dependencies() []silver.Dependency { x.requireOrdinarySiliconProjection(); return x.dependencies }
 
 // Signature is inherited from the trait Verifier.
 func (x *Silicon) Signature() string { return silver.Verifier_Signature(x) }
 
 // Logger is the protected lazy val logger of LazyLogging.
 func (x *Silicon) Logger() *logging.Logger {
+    x.requireOrdinarySiliconProjection()
 	return x.logger.Get(func() *logging.Logger { return logging.GetLogger("viper.silicon.Silicon") })
 }
 
@@ -188,7 +190,7 @@ func (x *Silicon) Config() *Config { return x.config_ }
 func (x *Silicon) SymbExLog() SymbExLogger[MemberSymbExLogger] { return x.symbExLog_ }
 
 // SetSymbExLog: final def symbExLog_=(log: SymbExLogger[_ <: MemberSymbExLogger])
-func (x *Silicon) SetSymbExLog(log SymbExLogger[MemberSymbExLogger]) { x.symbExLog_ = log }
+func (x *Silicon) SetSymbExLog(log SymbExLogger[MemberSymbExLogger]) { x.requireOrdinarySiliconProjection(); x.symbExLog_ = log }
 
 // LifetimeState: private sealed trait LifetimeState
 type LifetimeState interface{ Is_LifetimeState() }
@@ -217,6 +219,7 @@ var (
 
 // ParseCommandLine: def parseCommandLine(args: Seq[String]): Unit
 func (x *Silicon) ParseCommandLine(args []string) {
+    x.requireOrdinarySiliconProjection()
 	rt.Assert(rt.Same(x.lifetimeState, Instantiated), func() string { return "Silicon can only be configured once" })
 	x.lifetimeState = Configured
 
@@ -227,7 +230,7 @@ func (x *Silicon) ParseCommandLine(args []string) {
 }
 
 // DebugInfo: def debugInfo(debugInfo: Seq[(String, Any)]): Unit
-func (x *Silicon) DebugInfo(debugInfo []rt.Tuple2[string, any]) { x.debugInfo = debugInfo }
+func (x *Silicon) DebugInfo(debugInfo []rt.Tuple2[string, any]) { x.requireOrdinarySiliconProjection(); x.debugInfo = debugInfo }
 
 // Start: def start(): Unit
 //
@@ -235,6 +238,7 @@ func (x *Silicon) DebugInfo(debugInfo []rt.Tuple2[string, any]) { x.debugInfo = 
 // Can throw a org.rogach.scallop.exceptions.ScallopResult if command-line
 // parsing failed, or if --help or --version were supplied.
 func (x *Silicon) Start() {
+    x.requireOrdinarySiliconProjection()
 	rt.Assert(rt.Same(x.lifetimeState, Configured), func() string {
 		return "Silicon must be configured before it can be initialized, and it can only be initialized once"
 	})
@@ -253,6 +257,7 @@ func (x *Silicon) Start() {
 
 // reset: private def reset(): Unit
 func (x *Silicon) reset() {
+    x.requireOrdinarySiliconProjection()
 	rt.Assert(rt.Same(x.lifetimeState, Started) || rt.Same(x.lifetimeState, Running), func() string {
 		return "Silicon must be started before it can be reset"
 	})
@@ -265,6 +270,7 @@ func (x *Silicon) reset() {
 
 // Stop: def stop(): Unit
 func (x *Silicon) Stop() {
+    x.requireOrdinarySiliconProjection()
 	if x.verifier != nil {
 		x.verifier.Stop()
 	}
@@ -281,6 +287,7 @@ func (x *Silicon) Stop() {
 // @param program The program to be verified.
 // @return The verification result.
 func (x *Silicon) Verify(program *silver.Program) silver.VerificationResult {
+    x.requireOrdinarySiliconProjection()
 	return x.Verify2(program, []*silver.SilverCfg{})
 }
 
@@ -349,6 +356,7 @@ func siliconIsException(e error) bool {
 
 // Verify2: def verify(program: ast.Program, cfgs: Seq[SilverCfg]): SilVerificationResult
 func (x *Silicon) Verify2(program *silver.Program, cfgs []*silver.SilverCfg) silver.VerificationResult {
+    x.requireOrdinarySiliconProjection()
     if observed:=x.scopedTerminal;observed!=nil{
         if observed.nativeVerifyEntered{observed.ambiguous=true}
         observed.nativeVerifyEntered=true
