@@ -1,6 +1,7 @@
 {
   "base": "R1872",
   "patch_sha": "e5893a1aa2e360efff729f536c05e8d1821de81138650526e015389d690d0503",
+  "paths": 2448,
   "pins": [
     {
       "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
@@ -33,10 +34,12 @@
     "viper/port/silicon/verifier_default_main_verifier.go": "88e648565c2a320036026ee219156a8b345853d4773d897d6973b061f83702fc",
     "viper/port/silicon/verifier_worker_verifier.go": "c3cb3fd1ee37fe94bb973ba492d717bd7ca723b691076332b03d15b539ca5dff"
   },
+  "receipt_sha256": "cf92526d8a0efe4aa39d8997ce4df5f308d05ab8050cde4cbb7445ef78c9057f",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected Main worker factory class before original ID/reporter/debug; WorkerVerifier primary then actual global config and reviewed exact BaseVerifier construction, eager List receiver and actual method/cfg modules, direct original Start/Stop List foreach. Concrete Worker owner extension only, actual Formatter/config/module providers, pool/reset/verify/physical/runtime held. Conditional R1872 freeze.",
-  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997",
+  "whole_source_sha256": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
 }
