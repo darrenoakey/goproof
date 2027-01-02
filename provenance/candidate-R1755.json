@@ -1,0 +1,34 @@
+{
+  "base": "R1754",
+  "patch_sha": "b93b38e46f937e398c4a0febf3f5dd982f9203229171ff4d97056d6b9e640107",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_depth_recursive.go": "c038ba68cdf3eaeec4e77ac9c70569ff66a40c6f39568e880d917438cd25382c"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_depth_recursive.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected getFTVDepths full dispatcher: actual DomainType complete Map.flatMap concrete receiver, independent recursive map increment; Collection element; MapType independent actual branch; TypeVar singleton map with pair and BuiltIn empty. Conditional R1754 freeze; broader types/physical/runtime held.",
+  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f"
+}
