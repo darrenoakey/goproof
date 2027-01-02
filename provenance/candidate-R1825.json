@@ -1,6 +1,7 @@
 {
   "base": "R1824",
   "patch_sha": "4d2b3a45372726f839f272da99d5e06a7a7fa4f97424832f49348485bb3d33f9",
+  "paths": 2391,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_dependency_enable_annotation.go": null,
     "viper/port/silver/scoped_source_dependency_enable_annotation.go": null
   },
+  "receipt_sha256": "6478e0baf43d9eff570c3d4b447f4a46561ae7daa993bb53a5c7dd3f01ec47a2",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected DependencyAnalyzer full Info.getAllInfos ClassTag recursion/concat, complete filter then independent Map1 apply/map and headOption, repeated Option.get and actual retained source first vector value, original StringParsers ASCII equalsIgnoreCase true then false. External module/ClassTag witness and wider Info/value/Unicode/physical/runtime held.",
-  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
+  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345",
+  "whole_source_sha256": "7d9f7302ee26c8b3f9b1de8bd341186b1e2a9c6dd7d93159d863f56d50e6e509"
 }
