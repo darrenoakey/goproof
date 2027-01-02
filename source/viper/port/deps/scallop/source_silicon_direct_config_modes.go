@@ -15,6 +15,7 @@ import (
     "unicode/utf8"
 
     "gobra-direct/viper/deps/sourceoption"
+    "gobra-direct/viper/deps/sourcewriterlist"
 )
 
 // The actual selected caller supplies the original enum singleton getters.
@@ -24,11 +25,11 @@ func SourceSiliconAssertionModeConverter[A any](pushPop, softConstraints func()(
     return newSourceScallopConverter[A](sourceScallopManyArgType,func(s sourceScallopCallList)(*sourceScallopParseResult[A],bool){
         if !s.Known() { return nil,false }
         if s.IsEmpty() { return sourceScallopRight(sourceoption.None[A]()),true }
-        call:=s.Head()
+        call:=sourcewriterlist.Head(s)
         if !call.known() { return nil,false }
         if !call.args.IsEmpty() {
-            text:=call.args.Head()
-            if call.args.DropOne().IsEmpty() && s.DropOne().IsEmpty() {
+            text:=sourcewriterlist.Head(call.args)
+            if sourcewriterlist.DropOne(call.args).IsEmpty() && sourcewriterlist.DropOne(s).IsEmpty() {
                 if !utf8.ValidString(text) { return nil,false }
                 var get func()(A,bool)
                 switch text {
@@ -53,11 +54,11 @@ func SourceSiliconExhaleModeConverter[A any](greedy, moreComplete, moreCompleteO
     return newSourceScallopConverter[A](sourceScallopManyArgType,func(s sourceScallopCallList)(*sourceScallopParseResult[A],bool){
         if !s.Known() { return nil,false }
         if s.IsEmpty() { return sourceScallopRight(sourceoption.None[A]()),true }
-        call:=s.Head()
+        call:=sourcewriterlist.Head(s)
         if !call.known() { return nil,false }
         if !call.args.IsEmpty() {
-            text:=call.args.Head()
-            if call.args.DropOne().IsEmpty() && s.DropOne().IsEmpty() {
+            text:=sourcewriterlist.Head(call.args)
+            if sourcewriterlist.DropOne(call.args).IsEmpty() && sourcewriterlist.DropOne(s).IsEmpty() {
                 if !utf8.ValidString(text) { return nil,false }
                 var get func()(A,bool)
                 switch text {

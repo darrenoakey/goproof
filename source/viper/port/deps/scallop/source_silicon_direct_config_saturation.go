@@ -17,6 +17,7 @@ import (
     "unicode/utf8"
 
     "gobra-direct/viper/deps/sourceoption"
+    "gobra-direct/viper/deps/sourcewriterlist"
 )
 
 // Java String.trim for represented valid UTF-8: trim UTF-16 code units
@@ -47,11 +48,11 @@ func SourceSiliconSaturationWeightsConverter[A any](construct func([5]float32)(A
     return newSourceScallopConverter[A](sourceScallopManyArgType,func(s sourceScallopCallList)(*sourceScallopParseResult[A],bool){
         if !s.Known() { return nil,false }
         if s.IsEmpty() { return sourceScallopRight(sourceoption.None[A]()),true }
-        call:=s.Head()
+        call:=sourcewriterlist.Head(s)
         if !call.known() { return nil,false }
         if call.args.IsEmpty() { return sourceScallopLeft[A]("unexpected arguments"),true }
-        raw:=call.args.Head()
-        if !call.args.DropOne().IsEmpty() || !s.DropOne().IsEmpty() {
+        raw:=sourcewriterlist.Head(call.args)
+        if !sourcewriterlist.DropOne(call.args).IsEmpty() || !sourcewriterlist.DropOne(s).IsEmpty() {
             return sourceScallopLeft[A]("unexpected arguments"),true
         }
         if !utf8.ValidString(raw) { return nil,false }
