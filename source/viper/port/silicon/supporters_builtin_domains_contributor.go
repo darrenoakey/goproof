@@ -60,7 +60,7 @@ type BuiltinDomainsContributor interface {
 type BuiltinDomainsContributorBase struct {
 	rt.SelfHolder
     sourceBuiltin *sourceBuiltinDomainOwner
-	sourceUrl          rt.Lazy[*url.URL]
+	sourceUrl          rt.Lazy[any]
 	symbolConverter    rt.Lazy[*BuiltinDomainAwareSymbolConverter]
 	collectedSorts     *InsertionOrderedSet[Sort]
 	collectedFunctions *InsertionOrderedSet[*DomainFun]
@@ -86,13 +86,13 @@ func (b *BuiltinDomainsContributorBase) Is_BuiltinDomainsContributor() {}
 // SourceUrl is the lazy val sourceUrl: URL.
 func (b *BuiltinDomainsContributorBase) SourceUrl() *url.URL {
     b.requireOrdinaryBuiltinDomains()
-	return b.sourceUrl.Get(func() *url.URL {
+	return b.sourceUrl.Get(func() any {
 		s := b.self()
 		if fp, ok := s.UserProvidedSourceFilepath().Unpack(); ok {
 			return &url.URL{Scheme: "file", Path: builtinDomainsContributorAbsolutePath(fp)}
 		}
 		return builtinDomainsContributorResource(s.DefaultSourceResource())
-	})
+	}).(*url.URL)
 }
 
 // SymbolConverter is a protected lazy val.

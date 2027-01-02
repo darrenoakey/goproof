@@ -1,0 +1,28 @@
+{
+  "base": "R1778",
+  "patch_sha": "f576c620d8068480c0145ce90c6f3ac675233953d049eabdf464420510c5f541",
+  "pins": [
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_source_url.go": "72799cd2701929228824c64f8c32f4fdb6c3e4085a005803c91883099fc67af8",
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "3c11537625aee025589802b0d77d1457e9f8c28ab5971bbdd53211907e123c36"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_source_url.go": null,
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "1e656c0303875e10b47b6626ea1196508431568d4ebb666422daf2cef4ec85af"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original same sourceUrl Lazy Option.map actual File class/new then toURI/toURL, or by-name getClass before defaultResource and getResource, reciprocal qualified URL owner. Native field ordinary route preserved; Exact rebased R1778 actual marked guard retained. Actual external effects and runtime held.",
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+}
