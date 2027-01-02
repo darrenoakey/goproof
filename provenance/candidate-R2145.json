@@ -1,0 +1,38 @@
+{
+  "base": "4651829f48b2719dc8fa107a61d0205f6559c205",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "962bdc8a9a2e0f76539c5df4452be1522528b734db0c307575dc135cb4dd71b7",
+      "source_basename": "SingleMergeRecord.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_single_merge_record.go": "496a8fbfba38b49fdb604ac80414fff485879d0526ea042a34a0ff9a2ab61d96",
+    "source/viper/port/silicon/scoped_source_default_consolidator_single_merge.go": "befe5a2f78aef59f1f8545bd51cc773f8ced6a81ef2342301898b05403bb05dc"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_single_merge_record.go": "a257b9880dfbb0c589806943f36aeedd1b655bbdd7c97aa5388a88a4a3020a40"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Default singleMerge selected empty newChunks/dest concrete List/Vector: actual SingleMergeRecord constructor and retained assumptions, mandatory class/log open, independent Seq() and IOS() then fresh Tuple4, actual empty fold iterator, independent logger close and same result. Marked native ctor/raw guards; record formatting, positive chunk fold/outer consolidation/physical/runtime held."
+}

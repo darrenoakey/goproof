@@ -17,6 +17,7 @@ import (
 
 // SingleMergeRecord is a data record for a single merge.
 type SingleMergeRecord struct {
+ sourceEmptyMerge *sourceEmptySingleMergeRecordOwner
 	dataRecordBase
 	destChunks  rt.Option[[]Chunk]
 	newChunks   rt.Option[[]Chunk]
@@ -29,6 +30,7 @@ type SingleMergeRecord struct {
 
 // NewSingleMergeRecord constructs a SingleMergeRecord.
 func NewSingleMergeRecord(destChunks rt.Option[[]Chunk], newChunks rt.Option[[]Chunk], p PathConditionStack) *SingleMergeRecord {
+ if stack,k:=p.(*LayeredPathConditionStack);k&&stack!=nil&&stack.sourceStack!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SingleMergeRecord native constructor held"})}
 	x := &SingleMergeRecord{destChunks: copyMergeChunks(destChunks), newChunks: copyMergeChunks(newChunks)}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -38,11 +40,11 @@ func NewSingleMergeRecord(destChunks rt.Option[[]Chunk], newChunks rt.Option[[]C
 }
 
 func (*SingleMergeRecord) Is_DataRecord()                    {}
-func (x *SingleMergeRecord) DestChunks() rt.Option[[]Chunk] { return copyMergeChunks(x.destChunks) }
-func (x *SingleMergeRecord) NewChunks() rt.Option[[]Chunk] { return copyMergeChunks(x.newChunks) }
-func (x *SingleMergeRecord) Value() silver.Node              { return x.value }
-func (x *SingleMergeRecord) State() *State                   { return x.state }
-func (x *SingleMergeRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *SingleMergeRecord) DestChunks() rt.Option[[]Chunk] { x.requireOrdinaryEmptySingleMerge();return copyMergeChunks(x.destChunks) }
+func (x *SingleMergeRecord) NewChunks() rt.Option[[]Chunk] { x.requireOrdinaryEmptySingleMerge();return copyMergeChunks(x.newChunks) }
+func (x *SingleMergeRecord) Value() silver.Node              { x.requireOrdinaryEmptySingleMerge();return x.value }
+func (x *SingleMergeRecord) State() *State                   { x.requireOrdinaryEmptySingleMerge();return x.state }
+func (x *SingleMergeRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryEmptySingleMerge();return x.pcs }
 func (*SingleMergeRecord) ToTypeString() string              { return "single merge" }
 
 func copyMergeChunks(chunks rt.Option[[]Chunk])rt.Option[[]Chunk] {
@@ -50,7 +52,7 @@ func copyMergeChunks(chunks rt.Option[[]Chunk])rt.Option[[]Chunk] {
  return rt.None[[]Chunk]()
 }
 
-func (x *SingleMergeRecord) ToSimpleString() string {
+func (x *SingleMergeRecord) ToSimpleString() string { x.requireOrdinaryEmptySingleMerge();
 	return x.toSimpleStr.Get(func() string {
 		dst, dstPresent := x.destChunks.Unpack()
   src, srcPresent := x.newChunks.Unpack()
@@ -61,7 +63,7 @@ func (x *SingleMergeRecord) ToSimpleString() string {
 	})
 }
 
-func (x *SingleMergeRecord) String() string {
+func (x *SingleMergeRecord) String() string { x.requireOrdinaryEmptySingleMerge();
 	return x.toStringLzy.Get(func() string {
 		dst, dstPresent := x.destChunks.Unpack()
   src, srcPresent := x.newChunks.Unpack()
