@@ -1,0 +1,36 @@
+{
+  "base": "R1844",
+  "patch_sha": "8a30a3501c8a69b9d3afd01b81d3ecab0b0c810f79bc0f2e01338218a04dd764",
+  "pins": [
+    {
+      "sha256": "eb9fb69ac8d82f666e52c8b3fbbfe877534defd7c01010630b1726642c01fefc",
+      "source_basename": "PrettyPrinter.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_term_to_smt_lib2_converter.go": "5e17605f42c521248de00d3e963ef804b42f48e60c3c0ff52be24aaace41bd73",
+    "viper/port/silicon/scoped_source_smt_term_converter_owner.go": "902f7ec51c642ba077cc8b9d04f29bee7efb995803c929ef6a5868dd935abcbd",
+    "viper/port/silicon/scoped_source_smt_term_render.go": "20059ec1ddbf89a66cc04edbee21a88a681b64317f87d79bf400b36e7a05e3e6",
+    "viper/port/silver/scoped_source_pretty_term_export.go": "47b371f77c25ac53643c5837a0976400ae6ea96440f7ca5d89013eb3b2a39018"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_term_to_smt_lib2_converter.go": "dff21c74490f910800c90c9cc13b555fa636a7bc6612f357f92593cf35a4e320",
+    "viper/port/silicon/scoped_source_smt_term_converter_owner.go": "620f6b1e6225a815bed09b16a29dee1245896418e3bb6eb3edb9dba114c29084",
+    "viper/port/silicon/scoped_source_smt_term_render.go": null,
+    "viper/port/silver/scoped_source_pretty_term_export.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original actual selected TermToSMTLib2Converter.convert term and render Var/App/BuiltinEquals/CustomEquals/True/False using retained source Pretty primitives and actual argument list/map, sanitize preceding callbacks, original group/nest/line/width. Selected Bool requires preceding stable module occurrence witness. Ordinary Convert/Render3 reject marked terms, actual solver transport/config/other terms/backend runtime held.",
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+}
