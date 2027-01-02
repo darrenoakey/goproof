@@ -1,0 +1,54 @@
+{
+  "base": "R1888",
+  "patch_sha": "2c98873f7bd66ced22b58c238becc6d0f4d78006dd2b1ef951b1abe4485b6033",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_quantified_wand_collect.go": "79bb77f4ce986dd553e9600b5ed8cfb6b33c6fa22a75fb391f8b95ac287c934e"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_quantified_wand_collect.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original QuantifiedPermissions.quantifiedMagicWands inherited Node Iterable.collect through actual full Queue iterator, selected QP or complete trigger flatMap and collect, complete List then actual Set of retained Seq and independent flatten using actual source iterators/builders. Actual source MagicWand.structure callback remains unbound and positive structure identity/physical/runtime held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
