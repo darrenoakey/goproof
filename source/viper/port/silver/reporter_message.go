@@ -226,6 +226,7 @@ func (m *OverallFailureMessage) ProductElements() []any {
 
 // EntitySuccessMessage is the case class EntitySuccessMessage(verifier, concerning, verificationTime, cached = false).
 type EntitySuccessMessage struct {
+ sourceEntityResult *sourceEntityResultOwner
 	verifier         string
 	concerning       Entity
 	verificationTime Time
@@ -234,28 +235,29 @@ type EntitySuccessMessage struct {
 }
 
 func NewEntitySuccessMessage(verifier string, concerning Entity, verificationTime Time, cached bool) *EntitySuccessMessage {
-	return &EntitySuccessMessage{verifier, concerning, verificationTime, cached, Success}
+	return &EntitySuccessMessage{verifier:verifier, concerning:concerning, verificationTime:verificationTime, cached:cached, result:Success}
 }
 
 func (*EntitySuccessMessage) Is_Message()                   {}
 func (*EntitySuccessMessage) Is_VerificationResultMessage() {}
 func (*EntitySuccessMessage) Name() string                  { return "verification_result" }
-func (m *EntitySuccessMessage) Verifier() string            { return m.verifier }
-func (m *EntitySuccessMessage) Concerning() Entity          { return m.concerning }
-func (m *EntitySuccessMessage) VerificationTime() Time      { return m.verificationTime }
-func (m *EntitySuccessMessage) Cached() bool                { return m.cached }
-func (m *EntitySuccessMessage) Result() VerificationResult  { return m.result }
-func (m *EntitySuccessMessage) String() string {
+func (m *EntitySuccessMessage) Verifier() string            { m.requireSourceEntityResult(); return m.verifier }
+func (m *EntitySuccessMessage) Concerning() Entity          { m.requireSourceEntityResult(); return m.concerning }
+func (m *EntitySuccessMessage) VerificationTime() Time      { m.requireSourceEntityResult(); return m.verificationTime }
+func (m *EntitySuccessMessage) Cached() bool                { m.requireSourceEntityResult(); return m.cached }
+func (m *EntitySuccessMessage) Result() VerificationResult  { m.requireSourceEntityResult(); return m.result }
+func (m *EntitySuccessMessage) String() string { m.requireOrdinaryEntityResult();
 	return fmt.Sprintf("entity_success_message(verifier=%s, concerning=%s, time=%d, cached=%t)",
 		m.verifier, ReporterPkg.Print(m.concerning), m.verificationTime, m.cached)
 }
 func (*EntitySuccessMessage) ProductPrefix() string { return "EntitySuccessMessage" }
-func (m *EntitySuccessMessage) ProductElements() []any {
+func (m *EntitySuccessMessage) ProductElements() []any { m.requireOrdinaryEntityResult();
 	return []any{m.verifier, m.concerning, m.verificationTime, m.cached}
 }
 
 // EntityFailureMessage is the case class EntityFailureMessage(verifier, concerning, verificationTime, result, cached = false).
 type EntityFailureMessage struct {
+ sourceEntityResult *sourceEntityResultOwner
 	verifier         string
 	concerning       Entity
 	verificationTime Time
@@ -264,23 +266,23 @@ type EntityFailureMessage struct {
 }
 
 func NewEntityFailureMessage(verifier string, concerning Entity, verificationTime Time, result *Failure, cached bool) *EntityFailureMessage {
-	return &EntityFailureMessage{verifier, concerning, verificationTime, result, cached}
+	return &EntityFailureMessage{verifier:verifier, concerning:concerning, verificationTime:verificationTime, result:result, cached:cached}
 }
 
 func (*EntityFailureMessage) Is_Message()                   {}
 func (*EntityFailureMessage) Is_VerificationResultMessage() {}
 func (*EntityFailureMessage) Name() string                  { return "verification_result" }
-func (m *EntityFailureMessage) Verifier() string            { return m.verifier }
-func (m *EntityFailureMessage) Concerning() Entity          { return m.concerning }
-func (m *EntityFailureMessage) VerificationTime() Time      { return m.verificationTime }
-func (m *EntityFailureMessage) Result() VerificationResult  { return m.result }
-func (m *EntityFailureMessage) Cached() bool                { return m.cached }
-func (m *EntityFailureMessage) String() string {
+func (m *EntityFailureMessage) Verifier() string            { m.requireSourceEntityResult(); return m.verifier }
+func (m *EntityFailureMessage) Concerning() Entity          { m.requireSourceEntityResult(); return m.concerning }
+func (m *EntityFailureMessage) VerificationTime() Time      { m.requireSourceEntityResult(); return m.verificationTime }
+func (m *EntityFailureMessage) Result() VerificationResult  { m.requireSourceEntityResult(); return m.result }
+func (m *EntityFailureMessage) Cached() bool                { m.requireSourceEntityResult(); return m.cached }
+func (m *EntityFailureMessage) String() string { m.requireOrdinaryEntityResult();
 	return fmt.Sprintf("entity_failure_message(verifier=%s, concerning=%s, time=%d, result=%s, cached=%t)",
 		m.verifier, ReporterPkg.Print(m.concerning), m.verificationTime, m.result.String(), m.cached)
 }
 func (*EntityFailureMessage) ProductPrefix() string { return "EntityFailureMessage" }
-func (m *EntityFailureMessage) ProductElements() []any {
+func (m *EntityFailureMessage) ProductElements() []any { m.requireOrdinaryEntityResult();
 	return []any{m.verifier, m.concerning, m.verificationTime, m.result, m.cached}
 }
 
