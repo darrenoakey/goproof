@@ -17,8 +17,8 @@ func(w *sourceMainVerifyFinishWitness)known(m *DefaultMainVerifierImpl)bool{retu
 type sourceMainVerificationFuture struct{} // no value admitted in empty task branch
 func sourceMainFinishEmptyTasks(p *sourceMainVerifiedMemberPhases,cfgs sourcewriterlist.List[*silver.SilverCfg],input sourceoption.Option[string],w *sourceMainVerifyFinishWitness)(sourcewriterlist.List[VerificationResult],bool){
  var no sourcewriterlist.List[VerificationResult]
- if p==nil||p.self!=p||p.main==nil||!p.pooledComplete||p.finishStarted||!w.known(p.main)||!cfgs.Known()||!input.Known(){return no,false}
- m:=p.main;p.finishStarted=true
+ if p==nil||p.self!=p||p.main==nil||!p.pooledComplete||p.finishStarted||p.methodTasksStarted||!w.known(p.main)||!cfgs.Known()||!input.Known(){return no,false}
+ p.methodTasksStarted=true
  f,k:=silver.ScopedSourceProgramFieldsOf(p.preamble.program);if !k||!f.Methods.IsEmpty(){return no,false}
  // Original empty concrete List.filterNot then strict map. No
  // excludeMethod or verification-task closure body invoked.
@@ -31,6 +31,13 @@ func sourceMainFinishEmptyTasks(p *sourceMainVerifiedMemberPhases,cfgs sourcewri
  if !verificationTaskFutures.IsEmpty(){return no,false}
  // Original List.flatMap(_.get()) no actual Future access.
  methodResults:=sourcewriterlist.Nil[VerificationResult]()
+ p.methodTasksComplete=true
+ return sourceMainFinishMethodResults(p,methodResults,input,w)
+}
+func sourceMainFinishMethodResults(p *sourceMainVerifiedMemberPhases,methodResults sourcewriterlist.List[VerificationResult],input sourceoption.Option[string],w *sourceMainVerifyFinishWitness)(sourcewriterlist.List[VerificationResult],bool){
+ var no sourcewriterlist.List[VerificationResult]
+ if p==nil||p.self!=p||p.main==nil||!p.pooledComplete||!p.methodTasksComplete||p.finishStarted||!w.known(p.main)||!methodResults.Known()||!input.Known(){return no,false}
+ m:=p.main;p.finishStarted=true
  // Original first independent config.ideModeAdvanced, selected
  // false holds actual execution trace/report branch.
  cfg:=m.sourceMain.config
