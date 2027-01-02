@@ -1,6 +1,7 @@
 {
   "base": "R1801",
   "patch_sha": "41628ee8a7d488f26332f70351ea61c9095f28d86aaddd383af82090b2f90e30",
+  "paths": 2370,
   "pins": [
     {
       "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/compact_set_value_law.go": null
   },
+  "receipt_sha256": "6165ca9387ad4090557cdcd3a3f0b82c4383fde946e7429f87a9d25d0145535d",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected compact positive Set1/2 value hash original MurmurHash unordered iterator, canEqual/size/subsetOf direct forall contains law after caller reference identity qualification. Wider sets and physical/runtime held.",
-  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb",
+  "whole_source_sha256": "0e98bb05ab03b5bbc44e35e87e7a8ac201560337f089d1e83a107d3a92893b69"
 }
