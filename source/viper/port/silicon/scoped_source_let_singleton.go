@@ -8,7 +8,7 @@ type sourceLetOwner struct{self *Let;members *sourceLetMembers;sort Sort;key *Va
 func sourceLetKnown(x *Let)bool{
  if x==nil||x.Self()!=x||x.sourceLet==nil{return false};o:=x.sourceLet
  if o.self!=x||o.members==nil||x.CondFlyweight.self!=x||x.CondFlyweight.equalityDefiningMembers!=o.members||o.members.body!=x.body||x.body==x||!sourceSelectedTermKnown(x.body)||o.sort!=x.sort||!sourceSortKnown(o.sort)||x.bindings.Len()!=0||!sourceVarKnown(o.key)||!sourceSelectedTermKnown(o.value){return false}
- n,k:=o.members.bindings.Size();return k&&n==1
+ key,value,k:=o.members.bindings.SingletonRetained(func(a,b *Var)bool{return a==b});return k&&key==o.key&&value==o.value
 }
 func(x *Let)requireSourceLet(){if !sourceLetKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"invalid source Let"})}}
 func(o *LetObjT)requireOrdinaryLetFactory(){sourceSelectedFactoryNativeGuard(o.sourceModule);o.sourceNativeLet=true}
@@ -19,13 +19,13 @@ func sourceLetApply(module *LetObjT,bindings scala21318treeseqmap.SourceTypedTre
  input:=&sourceLetMembers{bindings,body};n,k:=input.bindings.Size();if !k{return nil,false};if n==0{return input.body,true};if n!=1{return nil,false}
  fly,k:=w.useFlyweight();if !k||fly{return nil,false}
  // Technical reciprocal singleton view; no fabricated identity.
- it,k:=bindings.Iterator();if !k{return nil,false};pair,k:=it.Next();if !k||!sourceVarKnown(pair.Key)||!sourceSelectedTermKnown(pair.Value){return nil,false}
+ key,value,k:=bindings.SingletonRetained(func(a,b *Var)bool{return a==b});if !k||!sourceVarKnown(key)||!sourceSelectedTermKnown(value){return nil,false}
  x:=&Let{body:input.body};x.InitSelf(x)
  // Original constructor assertion bindings.nonEmpty before body.sort,
  // then independent fresh equality tuple.
  if !assertPredef()||n==0{return nil,false};x.sort=x.body.Sort();if !sourceSortKnown(x.sort){return nil,false}
  members:=&sourceLetMembers{input.bindings,input.body};x.initCF(x,members)
- x.sourceLet=&sourceLetOwner{self:x,members:members,sort:x.sort,key:pair.Key,value:pair.Value}
+ x.sourceLet=&sourceLetOwner{self:x,members:members,sort:x.sort,key:key,value:value}
  return x,sourceLetKnown(x)
 }
 func sourceLetHash(x *Let,w *sourceTermKeyEffects)(uint32,bool){
