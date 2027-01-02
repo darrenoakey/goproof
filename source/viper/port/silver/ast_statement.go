@@ -665,6 +665,7 @@ func (*Goto) ConstructFrom(args []any) any {
 // scopes.
 type LocalVarDeclStmt struct {
 	StmtBase
+ sourceCfgDecl *sourceCfgDeclStmtOwner
 	decl *LocalVarDecl
 }
 
@@ -673,9 +674,10 @@ func NewLocalVarDeclStmt(decl *LocalVarDecl, pos Position, info Info, errT Error
 	x.InitSelf(x)
 	return x
 }
-func (x *LocalVarDeclStmt) Decl() *LocalVarDecl { return x.decl }
+func (x *LocalVarDeclStmt) Decl() *LocalVarDecl { if x.sourceCfgDecl!=nil&&!sourceCfgDeclStmtKnown(x){panic(SourceAnnotationInfoUnavailable{Stage:"source Cfg LocalVarDeclStmt owner"})};return x.decl }
 func (*LocalVarDeclStmt) ProductPrefix() string { return "LocalVarDeclStmt" }
 func (x *LocalVarDeclStmt) ProductElements() []any {
+ if x.sourceCfgDecl!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source Cfg LocalVarDeclStmt raw product held"})}
 	return []any{x.decl}
 }
 func (*LocalVarDeclStmt) ConstructFrom(args []any) any {
