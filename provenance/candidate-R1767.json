@@ -1,6 +1,7 @@
 {
   "base": "R1766",
   "patch_sha": "e928740eded7a384404c0bd902d8966426a803b473ad228a6caccc88d6938f4d",
+  "paths": 2336,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_down1.go": "27f231aa8a24e9cf69c3d3d9a5dfe353248c3c65ae49d4e5fb251288d1cdea33"
   },
+  "receipt_sha256": "7b7f97471bbe273fc912bf7eba45355587dbc144a06b166ce6da1028650c2254",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Technical canonical source Type key-law callback authority for independently allocated collectGroundTypes and Program groundTypeInstances sets; same stateless callbacks, no claimed original object identity or callback demand. Needed for exact subsetOf law qualification. Runtime held.",
-  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2",
+  "whole_source_sha256": "ed7c9d7f89e0e693e03df43e2763ff2e1e071ecfbb1e112c6f1841652441eaef"
 }
