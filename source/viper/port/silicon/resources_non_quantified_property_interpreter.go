@@ -69,7 +69,7 @@ func NewNonQuantifiedPropertyInterpreter(heap []Chunk, verifier Verifier) *NonQu
 
 func (*NonQuantifiedPropertyInterpreter) Is_PropertyInterpreter() {}
 
-func (n *NonQuantifiedPropertyInterpreter) NonQuantifiedChunks() []GeneralChunk {
+func (n *NonQuantifiedPropertyInterpreter) NonQuantifiedChunks() []GeneralChunk { n.requireOrdinaryPropertyInterpreter();
 	return n.nonQuantifiedChunks
 }
 
@@ -80,20 +80,20 @@ func (n *NonQuantifiedPropertyInterpreter) NonQuantifiedChunks() []GeneralChunk 
  * @param property a property with an expression potentially containing <code>This()</code>
  * @return the corresponding term
  */
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForChunk(chunk NonQuantifiedChunk, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForChunk(chunk NonQuantifiedChunk, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	info := NewInfo(rt.MapOf(rt.T2[ChunkPlaceholder, GeneralChunk](NewThis(), chunk.(GeneralChunk))), chunk.ResourceID())
 	return PropertyInterpreter_BuildPathCondition[Kind](n, property.Expression(), info)
 }
 
 // TODO: remove once singleton quantified chunks are not used anymore
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForChunk2(chunk QuantifiedBasicChunk, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForChunk2(chunk QuantifiedBasicChunk, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	rt.Require(chunk.SingletonArguments().IsDefined(), nil)
 	info := NewInfo(rt.MapOf(rt.T2[ChunkPlaceholder, GeneralChunk](NewThis(), chunk.(GeneralChunk))), chunk.ResourceID())
 	return PropertyInterpreter_BuildPathCondition[Kind](n, property.Expression(), info)
 }
 
 // TODO: remove once singleton quantified chunks are not used anymore
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForChunk(chunk QuantifiedBasicChunk, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForChunk(chunk QuantifiedBasicChunk, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	return rt.Map1(properties, func(p *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
 		return n.BuildPathConditionForChunk2(chunk, p)
 	})
@@ -107,23 +107,23 @@ func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForChunk(chunk Qua
  * @param property an expression <b>not</b> containing <code>This()</code>
  * @return the corresponding term
  */
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForResource(resourceID ResourceID, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionForResource(resourceID ResourceID, property *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	return PropertyInterpreter_BuildPathCondition[Kind](n, property.Expression(), NewInfo(rt.EmptyMap[ChunkPlaceholder, GeneralChunk](), resourceID))
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForChunk2(chunk NonQuantifiedChunk, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForChunk2(chunk NonQuantifiedChunk, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	return rt.Map1(properties, func(p *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
 		return n.BuildPathConditionForChunk(chunk, p)
 	})
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForResource(resourceID ResourceID, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPathConditionsForResource(resourceID ResourceID, properties []*Property) []rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	return rt.Map1(properties, func(p *Property) rt.Tuple2[Term, rt.Option[silver.Exp]] {
 		return n.BuildPathConditionForResource(resourceID, p)
 	})
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildPermissionAccess(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildPermissionAccess(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	in := rt.As[*Info](info)
 	ch := in.Pm().Apply(chunkPlaceholder)
 	switch c := ch.(type) {
@@ -145,7 +145,7 @@ func (n *NonQuantifiedPropertyInterpreter) BuildPermissionAccess(chunkPlaceholde
 	panic(rt.NewMatchError(ch))
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildValueAccess(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildValueAccess(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	in := rt.As[*Info](info)
 	ch := in.Pm().Apply(chunkPlaceholder)
 	switch c := ch.(type) {
@@ -168,7 +168,7 @@ func (n *NonQuantifiedPropertyInterpreter) BuildValueAccess(chunkPlaceholder Chu
 	panic(rt.NewMatchError(ch))
 }
 
-func (n *NonQuantifiedPropertyInterpreter) ExtractArguments(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[[]Term, rt.Option[[]silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) ExtractArguments(chunkPlaceholder ChunkPlaceholder, info any) rt.Tuple2[[]Term, rt.Option[[]silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	in := rt.As[*Info](info)
 	ch := in.Pm().Apply(chunkPlaceholder)
 	switch c := ch.(type) {
@@ -185,7 +185,7 @@ func (n *NonQuantifiedPropertyInterpreter) ExtractArguments(chunkPlaceholder Chu
 	panic(rt.NewMatchError(ch))
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildCheck(condition PropertyExpression[Boolean], thenDo PropertyExpression[IteUsableKind], otherwise PropertyExpression[IteUsableKind], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildCheck(condition PropertyExpression[Boolean], thenDo PropertyExpression[IteUsableKind], otherwise PropertyExpression[IteUsableKind], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	conditionTerm := PropertyInterpreter_BuildPathCondition[Kind](n, condition, info).F1
 	analysisInfos := n.verifier.Decider().DefaultAnalysisInfos().WithInfo(
 		silver.NewStringDependencyAnalysisSourceInfo(fmt.Sprintf("property interpreter: %s", rt.Str(conditionTerm)), silver.NoPosition),
@@ -199,7 +199,7 @@ func (n *NonQuantifiedPropertyInterpreter) BuildCheck(condition PropertyExpressi
 	return PropertyInterpreter_BuildPathCondition[IteUsableKind](n, otherwise, info)
 }
 
-func (n *NonQuantifiedPropertyInterpreter) BuildForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (n *NonQuantifiedPropertyInterpreter) BuildForEach(chunkVariables []*ChunkVariable, body PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { n.requireOrdinaryPropertyInterpreter();
 	in := rt.As[*Info](info)
 	if _, ok := in.Pm().Lookup(NewThis()); ok {
 		panic(rt.NewRuntimeException("Property expressions may not contain any ForEach clauses."))

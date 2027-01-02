@@ -1,0 +1,32 @@
+{
+  "base": "466dde8f68c053ac1e286019268c2542c6870158",
+  "pins": [
+    {
+      "sha256": "16c27f1466c00b1cb92c376698ec5b476f47dcfcd8f7617406ee6fb7445c8361",
+      "source_basename": "PropertyInterpreter.scala"
+    },
+    {
+      "sha256": "70a9729435821c07341d36605e7eff95f816090af371bb54fdb31b6d918c5764",
+      "source_basename": "NonQuantifiedPropertyInterpreter.scala"
+    },
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_non_quantified_property_interpreter.go": "3085f8c5f1eff0ecf1afb71adf2545f8bb625318693277d2f4a7164ccad7d341",
+    "source/viper/port/silicon/resources_property_interpreter.go": "9fd1341ac302dbed9badb8bb888ffed0e8872907e3ab89a9519528f8cb590782",
+    "source/viper/port/silicon/scoped_source_non_quantified_property_interpreter.go": "636de40b83f3544ccb6953a210714f4e98fbaae90cb7c7f8583189b173bb5c21"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_non_quantified_property_interpreter.go": "a4f65895143337636719ac7755d4257c1ed94de539099ad63452b03187f4e305",
+    "source/viper/port/silicon/resources_property_interpreter.go": "8105aa56df2cca1c5e68c3c029e2fb3d2090d0c2d9c33617e0b525d771628870"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original reachable Default per-heap NonQuantifiedPropertyInterpreter actual class before mergedChunks/v; inherited PropertyInterpreter five independently eager source AST literals then actual global Config.enableDebugging; concrete empty List.flatMap selected Nil no callback. Reciprocal retained heap/verifier owner and native concrete/base/generic guards. Original delayed property/resource processing and physical/provider/runtime held."
+}

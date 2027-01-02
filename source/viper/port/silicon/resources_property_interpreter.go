@@ -44,6 +44,7 @@ type PropertyInterpreter interface {
 
 // PropertyInterpreterBase holds the state and the concrete members of the abstract class PropertyInterpreter.
 type PropertyInterpreterBase struct {
+ sourcePropertyInterpreter *sourceEmptyPropertyInterpreterOwner
 	rt.SelfHolder
 	trueLit  silver.Exp
 	falseLit silver.Exp
@@ -54,7 +55,7 @@ type PropertyInterpreterBase struct {
 }
 
 // InitPropertyInterpreter computes the eager vals of PropertyInterpreter.
-func (b *PropertyInterpreterBase) InitPropertyInterpreter() {
+func (b *PropertyInterpreterBase) InitPropertyInterpreter() { b.requireOrdinaryPropertyInterpreter();
 	b.trueLit = silver.NewTrueLit(silver.NoPosition, silver.NoInfo, silver.NoTrafos)
 	b.falseLit = silver.NewFalseLit(silver.NoPosition, silver.NoInfo, silver.NoTrafos)
 	b.nullLit = silver.NewNullLit(silver.NoPosition, silver.NoInfo, silver.NoTrafos)
@@ -63,16 +64,16 @@ func (b *PropertyInterpreterBase) InitPropertyInterpreter() {
 	b.withExp = VerifierObj.Config().EnableDebugging().Apply()
 }
 
-func (b *PropertyInterpreterBase) TrueLit() silver.Exp  { return b.trueLit }
-func (b *PropertyInterpreterBase) FalseLit() silver.Exp { return b.falseLit }
-func (b *PropertyInterpreterBase) NullLit() silver.Exp  { return b.nullLit }
-func (b *PropertyInterpreterBase) NoPerm() silver.Exp   { return b.noPerm }
-func (b *PropertyInterpreterBase) FullPerm() silver.Exp { return b.fullPerm }
-func (b *PropertyInterpreterBase) WithExp() bool        { return b.withExp }
+func (b *PropertyInterpreterBase) TrueLit() silver.Exp  { b.requireOrdinaryPropertyInterpreter(); return b.trueLit }
+func (b *PropertyInterpreterBase) FalseLit() silver.Exp { b.requireOrdinaryPropertyInterpreter(); return b.falseLit }
+func (b *PropertyInterpreterBase) NullLit() silver.Exp  { b.requireOrdinaryPropertyInterpreter(); return b.nullLit }
+func (b *PropertyInterpreterBase) NoPerm() silver.Exp   { b.requireOrdinaryPropertyInterpreter(); return b.noPerm }
+func (b *PropertyInterpreterBase) FullPerm() silver.Exp { b.requireOrdinaryPropertyInterpreter(); return b.fullPerm }
+func (b *PropertyInterpreterBase) WithExp() bool        { b.requireOrdinaryPropertyInterpreter(); return b.withExp }
 
 // PropertyInterpreter_BuildPathCondition is the generic Scala member
 // buildPathCondition[K <: Kind].
-func PropertyInterpreter_BuildPathCondition[K Kind](self PropertyInterpreter, expression PropertyExpression[K], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func PropertyInterpreter_BuildPathCondition[K Kind](self PropertyInterpreter, expression PropertyExpression[K], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { sourcePropertyInterpreterNativeGuard(self);
 	switch e := expression.(type) {
 	// Literals
 	case *True:
@@ -212,7 +213,7 @@ Assures that if the left-hand side is known to be false without a prover check,
 
 	the right-hand side is not evaluated.
 */
-func (b *PropertyInterpreterBase) BuildAnd(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (b *PropertyInterpreterBase) BuildAnd(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { b.requireOrdinaryPropertyInterpreter();
 	self := b.Self().(PropertyInterpreter)
 	leftCond := PropertyInterpreter_BuildPathCondition[Kind](self, left, info)
 	if _, ok := leftCond.F1.(*FalseObjT); ok {
@@ -230,7 +231,7 @@ Assures that if the left-hand side is known to be true without a prover check,
 
 	the right-hand side is not evaluated.
 */
-func (b *PropertyInterpreterBase) BuildOr(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (b *PropertyInterpreterBase) BuildOr(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { b.requireOrdinaryPropertyInterpreter();
 	self := b.Self().(PropertyInterpreter)
 	leftCond := PropertyInterpreter_BuildPathCondition[Kind](self, left, info)
 	if _, ok := leftCond.F1.(*TrueObjT); ok {
@@ -248,7 +249,7 @@ Assures that if the left-hand side is known to be false without a prover check,
 
 	the right-hand side is not evaluated.
 */
-func (b *PropertyInterpreterBase) BuildImplies(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (b *PropertyInterpreterBase) BuildImplies(left PropertyExpression[Boolean], right PropertyExpression[Boolean], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { b.requireOrdinaryPropertyInterpreter();
 	self := b.Self().(PropertyInterpreter)
 	leftCond := PropertyInterpreter_BuildPathCondition[Kind](self, left, info)
 	if _, ok := leftCond.F1.(*FalseObjT); ok {
@@ -262,7 +263,7 @@ func (b *PropertyInterpreterBase) BuildImplies(left PropertyExpression[Boolean],
 }
 
 // PropertyInterpreter_BuildEquals is the generic Scala member buildEquals[K <: EquatableKind].
-func PropertyInterpreter_BuildEquals[K EquatableKind](self PropertyInterpreter, left PropertyExpression[K], right PropertyExpression[K], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func PropertyInterpreter_BuildEquals[K EquatableKind](self PropertyInterpreter, left PropertyExpression[K], right PropertyExpression[K], info any) rt.Tuple2[Term, rt.Option[silver.Exp]] { sourcePropertyInterpreterNativeGuard(self);
 	if _, ok := left.(*Null); ok {
 		if _, ok := right.(*Null); ok {
 			return rt.T2[Term, rt.Option[silver.Exp]](TrueObj, whenWithExp(self, func() silver.Exp { return self.TrueLit() }))
@@ -317,7 +318,7 @@ func PropertyInterpreter_BuildEquals[K EquatableKind](self PropertyInterpreter, 
 	}))
 }
 
-func (b *PropertyInterpreterBase) BuildPermissionLiteral(numerator *big.Int, denominator *big.Int) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func (b *PropertyInterpreterBase) BuildPermissionLiteral(numerator *big.Int, denominator *big.Int) rt.Tuple2[Term, rt.Option[silver.Exp]] { b.requireOrdinaryPropertyInterpreter();
 	self := b.Self().(PropertyInterpreter)
 	rt.Require(denominator.Cmp(big.NewInt(0)) != 0, func() string { return "Denominator of permission literal must not be 0" })
 	n, d := numerator, denominator
@@ -339,13 +340,13 @@ func (b *PropertyInterpreterBase) BuildPermissionLiteral(numerator *big.Int, den
 
 // PropertyInterpreter_BuildBinary is the first Scala overload of buildBinary,
 // whose builder takes a pair; it wraps builder and delegates to the second overload.
-func PropertyInterpreter_BuildBinary[K Kind](self PropertyInterpreter, builder func(rt.Tuple2[Term, Term]) Term, builderExp func(silver.Exp, silver.Exp) silver.Exp, left PropertyExpression[K], right PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func PropertyInterpreter_BuildBinary[K Kind](self PropertyInterpreter, builder func(rt.Tuple2[Term, Term]) Term, builderExp func(silver.Exp, silver.Exp) silver.Exp, left PropertyExpression[K], right PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] { sourcePropertyInterpreterNativeGuard(self);
 	wrapper := func(t0 Term, t1 Term) Term { return builder(rt.T2[Term, Term](t0, t1)) }
 	return PropertyInterpreter_BuildBinary2[K](self, wrapper, builderExp, left, right, pm)
 }
 
 // PropertyInterpreter_BuildBinary2 is the second Scala overload of buildBinary.
-func PropertyInterpreter_BuildBinary2[K Kind](self PropertyInterpreter, builder func(Term, Term) Term, builderExp func(silver.Exp, silver.Exp) silver.Exp, left PropertyExpression[K], right PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func PropertyInterpreter_BuildBinary2[K Kind](self PropertyInterpreter, builder func(Term, Term) Term, builderExp func(silver.Exp, silver.Exp) silver.Exp, left PropertyExpression[K], right PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] { sourcePropertyInterpreterNativeGuard(self);
 	leftTerm := PropertyInterpreter_BuildPathCondition[K](self, left, pm)
 	rightTerm := PropertyInterpreter_BuildPathCondition[K](self, right, pm)
 	return rt.T2[Term, rt.Option[silver.Exp]](
@@ -354,7 +355,7 @@ func PropertyInterpreter_BuildBinary2[K Kind](self PropertyInterpreter, builder 
 }
 
 // PropertyInterpreter_BuildIfThenElse is the generic Scala member buildIfThenElse[K <: IteUsableKind].
-func PropertyInterpreter_BuildIfThenElse[K IteUsableKind](self PropertyInterpreter, condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] {
+func PropertyInterpreter_BuildIfThenElse[K IteUsableKind](self PropertyInterpreter, condition PropertyExpression[Boolean], thenDo PropertyExpression[K], otherwise PropertyExpression[K], pm any) rt.Tuple2[Term, rt.Option[silver.Exp]] { sourcePropertyInterpreterNativeGuard(self);
 	conditionTerm := PropertyInterpreter_BuildPathCondition[Kind](self, condition, pm)
 	thenDoTerm := PropertyInterpreter_BuildPathCondition[K](self, thenDo, pm)
 	otherwiseTerm := PropertyInterpreter_BuildPathCondition[K](self, otherwise, pm)
