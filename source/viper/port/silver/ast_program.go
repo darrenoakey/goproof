@@ -68,7 +68,7 @@ type Program struct {
 	checkPredicateAccessesAreValid          rt.Lazy[[]*ConsistencyError]
 	checkDomainFunctionApplicationsAreValid rt.Lazy[[]*ConsistencyError]
 	checkIdentifiers                        rt.Lazy[[]*ConsistencyError]
-	groundTypeInstances                     rt.Lazy[rt.Set[Type]]
+	groundTypeInstances                     rt.Lazy[any]
 	members                                 []Member
 	dependencyHashMap                       rt.Lazy[rt.Map[*Method, string]]
 }
@@ -2689,9 +2689,10 @@ func (*NotOpT) ProductElements() []any { return nil }
 
 // GroundTypeInstances: lazy val groundTypeInstances = DomainInstances.findNecessaryTypeInstances(this)
 func (x *Program) GroundTypeInstances() rt.Set[Type] {
-	return x.groundTypeInstances.Get(func() rt.Set[Type] {
+    if ScopedSourceProgramMarked(x){panic(SourceAnnotationInfoUnavailable{Stage:"source Program groundTypeInstances actual source getter required"})}
+	return x.groundTypeInstances.Get(func() any {
 		return DomainInstances.FindNecessaryTypeInstances(x, 1)
-	})
+	}).(rt.Set[Type])
 }
 
 // Members: val members: Seq[Member with Serializable] = domains ++ fields ++ functions ++

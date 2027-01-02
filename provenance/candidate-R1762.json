@@ -1,0 +1,34 @@
+{
+  "base": "R1761",
+  "patch_sha": "9e08d22e4f729154c1ed56f81d3065a966711d87f8d97ccc8d8c233f1b62fff3",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/ast_program.go": "540acd0e1ce46399e5187658a65fa6062a38a2a5a451fd1a8734919a667e1eef",
+    "viper/port/silver/ast_utility_domain_instances.go": "22ddba7fdafd9e6038c7292071955a69c30af5b5202f0a68adf9e6b6f6332380",
+    "viper/port/silver/scoped_source_program_ground_type_instances.go": "fc022effeb8a808d817e7a30bbe37a7ce76278277c00a34c2895559c7a4b87c5"
+  },
+  "preimages": {
+    "viper/port/silver/ast_program.go": "e348651f0d45dceee89c94a125ca9d9be73c7a718497f376661d9a9c9eba3e68",
+    "viper/port/silver/ast_utility_domain_instances.go": "a326bf6255cb10fce0e3ec68d5c1d5de3ae434dc446f4a11971c21c84c859116",
+    "viper/port/silver/scoped_source_program_ground_type_instances.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Program groundTypeInstances same Lazy cell, actual DomainInstances module/default accessor and completed selected source method, reciprocal program and exact witness retained. Marked native getters and method refused. Conditional R1761 freeze; physical module and runtime held.",
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+}

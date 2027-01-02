@@ -156,6 +156,7 @@ func domainInstancesTryUnifys(ts1 []Type, ts2 []Type, s rt.Map[*TypeVar, Type]) 
 }
 
 func (o *DomainInstancesT) FindNecessaryTypeInstances(p *Program, tcThreshold int) rt.Set[Type] {
+    if ScopedSourceProgramMarked(p){panic(SourceAnnotationInfoUnavailable{Stage:"source DomainInstances native entry held"})}
 	type appInAxiom = rt.Tuple2[*DomainFuncApp, DomainAxiom]
 	domainFunctionAxiomMap := rt.GroupBy(
 		rt.FlatMap(p.Domains(), func(d *Domain) []appInAxiom {
