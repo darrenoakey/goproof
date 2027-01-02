@@ -1,6 +1,7 @@
 {
   "base": "R1848",
   "patch_sha": "24a09fead6d7c2eb250fd53c8698204de3e5fa8dc6d33a6beeac059fd9b3bc91",
+  "paths": 2421,
   "pins": [
     {
       "sha256": "fa8922a0fbfd37c1b5f274216ca1264f8478cf3334ba1b3efd6a04031c3d07c4",
@@ -41,10 +42,12 @@
     "viper/port/silicon/scoped_source_var_constructor.go": "760361007539d0004040c161ef1104addefd15612fbbc66e6a2e45a6347233ae",
     "viper/port/silicon/state_terms.go": "f4a9be8eaebfecf6c690e58072cc8f56ff899d017f00109ba751d3242786ef31"
   },
+  "receipt_sha256": "aeafa45359f76addefe182453a7a69d901e09102e3f869d40f1881ef525d0274",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Distinct factory actual retained ordinary Set[DomainFun], size<2 stable True else config false, fresh actual BooleanTerm Bool then size assertion/equality primary Set owner, same String Lazy logical inner Set mkString then interpolation. Qualified CF hash/equality actual retained Set hash/root law and exact source authority, marked native constructors/factory/unapply/raw fields held. Conditional R1848 exact freeze. Runtime/physical/prover held.",
-  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb",
+  "whole_source_sha256": "824d331464d41c8e210918a5bd2e9c492f699fe46526e1e59483b7b606739b40"
 }
