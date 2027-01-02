@@ -1,0 +1,22 @@
+{
+  "base": "c03596c34842fa0d7b2b8d3ea1d7d217022e5b29",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_method_tasks.go": "91eca6f3e57ceaa86ed41d4ca70b1947b3885500e2a243766c087a892eb6ec34",
+    "source/viper/port/silicon/scoped_source_method_verify_selected.go": "a4669f8320935fccd880dcbbefe663b473b86ed7fda3045ea8e455f62c15a3e8"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_method_tasks.go": "48219ed850c7a896d0328467b11a005b27227cab242733ef479c5fd2273240bc"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected concrete Worker MethodSupporter verify composition of original retained prefix, Store, State.copy, pre-execution and nested execution, exact exclusive selected branch vs existing externally supplied verify in Main deferred worker task. Same worker and witness linkage only; positive contracts/body, provider/runtime held."
+}
