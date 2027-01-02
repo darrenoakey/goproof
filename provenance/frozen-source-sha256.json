@@ -1451,6 +1451,7 @@
   "viper/port/silicon/scoped_source_trigger_generator_init.go": "310b9b68b1ce6cafef8042a9c3ac4d834cc2986a8d26af47d8f2e15d3c2cd375",
   "viper/port/silicon/scoped_source_trigger_term.go": "fb6a40886933eeb4df8e6cdd949ebe7726fed887c234dfd5bf8162399bcb43b2",
   "viper/port/silicon/scoped_source_trigger_transform_apps.go": "9529b9d08edaf3eee867dea6d4d135a58fafb42d482fd847e771c7c9bb20d0fc",
+  "viper/port/silicon/scoped_source_user_domain_analyze_prepare.go": "ada8ebc138e7d7d3f8c9e6261e2f360b007fa1e4ece2c27d7ae300295dc1e6fb",
   "viper/port/silicon/scoped_source_var_constructor.go": "524a5292a810d0dffe811fdb305050a542abf5149ef3c9a8b815aa39d870a0ec",
   "viper/port/silicon/scoped_source_var_factory.go": "6e1ce8068ee9c92345bd3c4057f6df4fbc3454aabb8f4e237550a48fae402028",
   "viper/port/silicon/scoped_source_var_triemap_prefix.go": "ed7c5116407bec5eaf0a5e3dddf00850814627f422fc05580d8c4e548c75dc49",

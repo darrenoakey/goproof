@@ -1,6 +1,7 @@
 {
   "base": "R1818",
   "patch_sha": "62972582000a1fc0a1e91e865da7f7d894ded2fb9c0a2172c6d1c740ecb4de9b",
+  "paths": 2384,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_user_domain_analyze_prepare.go": null
   },
+  "receipt_sha256": "c5731caad4b6391cc360e3384b5121ef0f2ca8b54f85abb84bbc55f09916c05b",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected user DefaultDomains analyze necessary actual ground collect DomainType then complete strict program.domains map source names and package TreeSeqMap from completed List, original necessary concrete Set.map domain lookup actual source occurrence then filtered instantiate. Conditional R1815/18, real module/key identity/physical/runtime held.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
 }
