@@ -6,11 +6,13 @@ type sourceMethodNestedStateWitness struct{
  self *sourceMethodNestedStateWitness
  defaults func(*State,int)bool
  class func()bool
+ arrowPredef func()bool
  preLabel func()(scala21318treeseqmap.SourceTreeSeqKey,bool)
+ arrowAssoc func(scala21318treeseqmap.SourceTreeSeqKey)bool
  heapDefault func(*DefaultHeapSupporterT)(bool,bool)
  producerDebug func(*WorkerVerifierImpl)(bool,bool)
 }
-func(w *sourceMethodNestedStateWitness)known()bool{return w!=nil&&w.self==w&&w.defaults!=nil&&w.class!=nil&&w.preLabel!=nil&&w.heapDefault!=nil&&w.producerDebug!=nil}
+func(w *sourceMethodNestedStateWitness)known()bool{return w!=nil&&w.self==w&&w.defaults!=nil&&w.class!=nil&&w.arrowPredef!=nil&&w.preLabel!=nil&&w.arrowAssoc!=nil&&w.heapDefault!=nil&&w.producerDebug!=nil}
 type sourceMethodNestedStateOwner struct{
  self,prior *State;w *sourceMethodNestedStateWitness
  kind int;old scala21318treeseqmap.SourceValueTreeSeqMap;heap *ListBackedHeap
@@ -51,9 +53,12 @@ func sourceMethodPreHeapCopy(s *State,v *WorkerVerifierImpl,w *sourceMethodNeste
  // Original oldHeaps receiver before ArrowAssoc PRE label and
  // independent h argument; actual witnessed String key retained.
  old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||!old.Known(){return nil,false}
+ if !w.arrowPredef(){return nil,false}
  label,k:=w.preLabel();if !k||!scala21318treeseqmap.SourceTreeSeqKeyMatches(label,"old"){return nil,false}
- pair,k:=scala21318treeseqmap.NewSourceValueTreeSeqPair(label,o.heap);if !k||pair==nil{return nil,false}
- updated,k:=old.Updated(label,o.heap);if !k{return nil,false}
+ if !w.arrowAssoc(label){return nil,false}
+ heap:=o.heap
+ pair,k:=scala21318treeseqmap.NewSourceValueTreeSeqPair(label,heap);if !k||pair==nil{return nil,false}
+ updated,k:=old.Updated(label,heap);if !k{return nil,false}
  n,k:=sourceMethodNestedCopy(s,updated,o.heap,8,w);if !k{return nil,false}
  debug,k:=w.producerDebug(v);if !k||debug{return nil,false}
  return n,true

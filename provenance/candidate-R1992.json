@@ -1,0 +1,33 @@
+{
+  "base": "1dfe7097c1dbc23c50fe09ef0df191b7e4c43e28",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "179ed33238dce298febae0836d6ea07560179da4be156c8b28da3a40e39a70c7",
+      "source_basename": "HeapSupporter.scala"
+    },
+    {
+      "sha256": "49d3f95f6ab0b152c0cfacf72c9bc48995905bff82af1e25e95b1c0871ea0fe0",
+      "source_basename": "Predef.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "6f0a2a090e20327b7729ecd79d6a8390059ce93c38292921051db2b0611440ae"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "2d9154ea7366d4a54a6e7372fd0c841cd3c6efe02ec9a0b0954a07acd725a67f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R1988 actual original implicit Predef.ArrowAssoc receiver before PRE_STATE_LABEL argument, actual conversion after retained key before independent heap operand; then fresh pair using captured heap and original updated. Physical compiler value-class lowering unbound; selected source order retained."
+}
