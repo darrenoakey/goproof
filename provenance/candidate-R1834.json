@@ -1,0 +1,26 @@
+{
+  "base": "R1833",
+  "patch_sha": "cbf2bcdc5cdb8ed549188ec66d430b555d343eabefa0aa684693c91fc7a89f36",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_equals_term.go": "c4c217afc45849e4d8d84fbb53bbbebca26defd71c49d0f0adf105c5a8fc7de0"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_equals_term.go": "245af7cf58a58e8589d10e53a0b2c37e066e62678fa5282eff0166bfb866f234"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Correct original BinaryOp string interpolation on marked BuiltinEquals same existing Lazy: evaluate actual p0, op, p1 occurrences before formatting left and right. Same reviewed CustomEquals chronology; no other source change, no physical/runtime.",
+  "whole_sha": "d6a4e42392ba3d89fe57df00bca1592de937a0e5b88ecd39fcc9999318bdaa00"
+}
