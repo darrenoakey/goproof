@@ -458,6 +458,7 @@ type PartialVerificationError interface {
 type PartialVerificationErrorBase struct {
 	rt.SelfHolder
  sourcePredicatePartial *sourcePredicatePartialOwner
+ sourceAssertPartial *sourceAssertPartialOwner
 	toString rt.Lazy[string]
 }
 

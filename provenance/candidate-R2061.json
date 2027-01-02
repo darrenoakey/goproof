@@ -1,0 +1,20 @@
+{
+  "base": "b41a42d1477bab12d2b2b7753430230ac07a06ad",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_assert_failed_partial.go": "92f4e2a8a8f6e8a8b22f08a0965eaca446ab92822923ccae60c9ddaaa682faaa",
+    "source/viper/port/silver/scoped_source_predicate_partial_error.go": "5ee684f3c859de5ab8949e54641478606486548338f8411d6cc6a7eeffbacc9a",
+    "source/viper/port/silver/verifier_verification_error.go": "66f17e35c1d8623d00c6a017b20afea5d0a15d15aa54b527b1c2e56ff5e798a7"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_predicate_partial_error.go": "40fe0a35a37c079640156e7fce58f33e7872e1cf8f691b29c8b90d4b269b2cd1",
+    "source/viper/port/silver/verifier_verification_error.go": "5a56df6b63db185a2becdfac149c95ebb77371a59a8e5a41dec680ca0adab8a3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual original AssertFailed partial closure captures original statement after outer module and actual PartialVerificationError companion/anonymous class, no eager reason; later original f(reason) actual AssertFailed companion/default cached false/class, exact marked existing AssertFailed and AssertionFalse owners. Native raw F/DueTo/format guard extended. Actual callers/physical/runtime held."
+}
