@@ -1,0 +1,32 @@
+{
+  "base": "R1831",
+  "patch_sha": "9662232aed1f1ebe7c9c8aa3af74415f40866ba21d4747409e7628a96c28e235",
+  "pins": [
+    {
+      "sha256": "2c6c32f8b4483786bafb8d6a44e4c1f4489fce9360ba77e8ce5366bb3f86a2c3",
+      "source_basename": "DefaultConverters.scala"
+    },
+    {
+      "sha256": "0c5bc6a68302b6b4cfa096de46d9ac40d497636c96320d097afce6d0842b07ac",
+      "source_basename": "ScallopConfBase.scala"
+    },
+    {
+      "sha256": "83dfa7b97b4b7b44e21589e09495b7834e102d8fb85e0e352c2c9fb8286b349a",
+      "source_basename": "package.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scallop/source_root_binding.go": "f3b8cc3b313d63f2cae30573b928da601eaad9d4391f5e68a14508c51fdafda2",
+    "viper/port/deps/scallop/source_silicon_direct_config_root.go": "40983f193592a0f6764ab5b486c0847aebe6edc8be03b27b96d286d7d46e94ef"
+  },
+  "preimages": {
+    "viper/port/deps/scallop/source_root_binding.go": "c1b5b323c0a6a119edb327609c78925bb4881d5e22d415ab2ea3f2c75d7bf98f",
+    "viper/port/deps/scallop/source_silicon_direct_config_root.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently reviewed disk donor 702b602d4dc5f86540767b15e5eb58293ce1b906 tree19684e820ac16d6577b30189c931aac1e270b464 relative fa8cb61b. Scallop 4.0.4 actual retained root module implicit int32 and StringProps converter getter identities, no eager demand, fresh converter or premature config publication. Complete props descriptor and physical/parser/runtime held. Conditional R1830 frozen independent option prefix.",
+  "whole_sha": "32aa0fdd80a0b09b5be1e6b7917080d716ce981085f8820974cd32fb7e709546"
+}
