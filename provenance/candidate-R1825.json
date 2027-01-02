@@ -1,0 +1,48 @@
+{
+  "base": "R1824",
+  "patch_sha": "4d2b3a45372726f839f272da99d5e06a7a7fa4f97424832f49348485bb3d33f9",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "aa9a534588cdb788fb97cbfb394607a339e0af0c41f9cf2c98513a3682998782",
+      "source_basename": "DependencyAnalysisInfo.scala"
+    },
+    {
+      "sha256": "f8aedc4c16dab8751fa23612da56127625ed3f05bc49d067ae131e6a727a7439",
+      "source_basename": "DependencyAnalyzer.scala"
+    },
+    {
+      "sha256": "e3eaded1b29d8fa44ec7c7525352401b68f5b7df9d2530fa85f221d59e0d2396",
+      "source_basename": "StringOps.scala"
+    },
+    {
+      "sha256": "12bcf6740350a55ef5c4b1654eda6f423b44c3f2a64d98549c16930a3f22ce79",
+      "source_basename": "StringParsers.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_dependency_enable_annotation.go": "107235d907ad230133f1cef9ff93f4ed5226e18ec9229215e342988b415ddba3",
+    "viper/port/silver/scoped_source_dependency_enable_annotation.go": "3a52146d75d89c241b9b9266619114557459432f48ba92349ebdee392e86190d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_dependency_enable_annotation.go": null,
+    "viper/port/silver/scoped_source_dependency_enable_annotation.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected DependencyAnalyzer full Info.getAllInfos ClassTag recursion/concat, complete filter then independent Map1 apply/map and headOption, repeated Option.get and actual retained source first vector value, original StringParsers ASCII equalsIgnoreCase true then false. External module/ClassTag witness and wider Info/value/Unicode/physical/runtime held.",
+  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
+}
