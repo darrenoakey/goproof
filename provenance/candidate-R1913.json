@@ -1,0 +1,14 @@
+{
+  "base": "62d76dffd8523009173e657fcb0c33aed30223a2",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_concat_map.go": "7954773c5da150244ea60428ce51d85ccef019f4bf161609d21755655dc635c2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original typed TreeSeqMap.concat suffix actual binding iterator, initial ordinal increment, same independent prior source update and result, no projected List."
+}
