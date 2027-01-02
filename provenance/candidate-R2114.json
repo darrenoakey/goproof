@@ -1,0 +1,30 @@
+{
+  "base": "6466199f35b33ad07eba3b90bba829e6bd371067",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "7c280a4f6f4f4aefed883857a304848e2acb4eb4d5b0159dfc4c5c091932f27e",
+      "source_basename": "ProduceRecord.scala"
+    },
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_producer_simple.go": "38549d3bbb5f77eee621955f493589ddae6a9dca38de84dec7703bd47dd663ca",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "7749db0f5f82b7a220387767793165976a868693cafc6776f8d31b6f34fd89d0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "c33eea73624f45270347b8b714ce0bef23daec2146155f0d616222cd78f55229"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main single ordinary Boolean Producer, actual repeated skip test and logger/ProduceRecord, original empty snapshot constraint followed by independent assume and evaluator, actual result assumption and scope close/Q. Shared ProduceRecord accepts same marked Function State. Positive multiple/resource/physical providers held."
+}
