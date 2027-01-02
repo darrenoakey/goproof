@@ -24,6 +24,7 @@ type FunctionVerificationUnit[SO, SY, AX any] interface {
 
 // Phase1Data is the private case class Phase1Data(sPre, bcsPre, bcsPreExp, pcsPre, pcsPreExp).
 type Phase1Data struct {
+ sourcePhase1 *sourcePhase1DataOwner
 	sPre      *State
 	bcsPre    []rt.Tuple2[Term, rt.Option[int]]
 	bcsPreExp []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]]
@@ -33,19 +34,20 @@ type Phase1Data struct {
 
 func NewPhase1Data(sPre *State, bcsPre []rt.Tuple2[Term, rt.Option[int]], bcsPreExp []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]],
 	pcsPre []rt.Tuple2[Term, rt.Option[int]], pcsPreExp rt.Option[*InsertionOrderedSet[DebugExp]]) *Phase1Data {
+ if sPre!=nil&&sPre.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Phase1Data native constructor held"})}
 	return &Phase1Data{sPre: sPre, bcsPre: bcsPre, bcsPreExp: bcsPreExp, pcsPre: pcsPre, pcsPreExp: pcsPreExp}
 }
 
 func (*Phase1Data) ProductPrefix() string { return "Phase1Data" }
-func (p *Phase1Data) ProductElements() []any {
+func (p *Phase1Data) ProductElements() []any { p.requireOrdinaryPhase1Data();
 	return []any{p.sPre, p.bcsPre, p.bcsPreExp, p.pcsPre, p.pcsPreExp}
 }
 
-func (p *Phase1Data) SPre() *State                                              { return p.sPre }
-func (p *Phase1Data) BcsPre() []rt.Tuple2[Term, rt.Option[int]]                 { return p.bcsPre }
-func (p *Phase1Data) BcsPreExp() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] { return p.bcsPreExp }
-func (p *Phase1Data) PcsPre() []rt.Tuple2[Term, rt.Option[int]]                 { return p.pcsPre }
-func (p *Phase1Data) PcsPreExp() rt.Option[*InsertionOrderedSet[DebugExp]]      { return p.pcsPreExp }
+func (p *Phase1Data) SPre() *State                                              { p.requireOrdinaryPhase1Data(); return p.sPre }
+func (p *Phase1Data) BcsPre() []rt.Tuple2[Term, rt.Option[int]]                 { p.requireOrdinaryPhase1Data(); return p.bcsPre }
+func (p *Phase1Data) BcsPreExp() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] { p.requireOrdinaryPhase1Data(); return p.bcsPreExp }
+func (p *Phase1Data) PcsPre() []rt.Tuple2[Term, rt.Option[int]]                 { p.requireOrdinaryPhase1Data(); return p.pcsPre }
+func (p *Phase1Data) PcsPreExp() rt.Option[*InsertionOrderedSet[DebugExp]]      { p.requireOrdinaryPhase1Data(); return p.pcsPreExp }
 
 // DefaultFunctionVerificationUnitProvider is trait DefaultFunctionVerificationUnitProvider extends VerifierComponent.
 type DefaultFunctionVerificationUnitProvider interface {
