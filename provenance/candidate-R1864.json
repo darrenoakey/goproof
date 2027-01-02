@@ -1,6 +1,7 @@
 {
   "base": "R1863",
   "patch_sha": "4a618b170c5ef6fbca65f10b0903d39a7b27482897662dce24b7b78e9b0da46a",
+  "paths": 2438,
   "pins": [
     {
       "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
@@ -27,10 +28,12 @@
     "viper/port/silicon/decider_path_conditions.go": "21105ab33b082af9c5da5eb4a91b658c4613bffe999fcd40e0e4f6eb1c177c29",
     "viper/port/silicon/scoped_source_path_condition_stack.go": null
   },
+  "receipt_sha256": "b3cc94f35d690c4d1dae2028ef097ab028344c1b4c98659075bc103f45ddb34c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual original selected LayeredPathConditionStack constructor through initial pushScope/pushLayer, empty layers avoids config, mark Counter and actual TreeSeqMap.updated, actual layer construction and inherited debug empty, distinct scope marks Cons. Source typed owner with native path held; further mutations/physical/runtime held. Requires R1862 V2 and R1863 exact freeze and overlap rebase.",
-  "whole_sha": "e7bb64ad7ca9f61c7b3d57717b8023a36c1707012392f5a123e8e2eed3cc9ced"
+  "whole_sha": "e7bb64ad7ca9f61c7b3d57717b8023a36c1707012392f5a123e8e2eed3cc9ced",
+  "whole_source_sha256": "36249f73551519e66cb8c319066f7719dddaeff74b03e2cc76854e40a04281c4"
 }
