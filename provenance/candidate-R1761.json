@@ -1,6 +1,7 @@
 {
   "base": "R1760",
   "patch_sha": "1d7af4b2a87801b04387650a0faa15ca5c263b1ca81c099900ca57a2f6ed83a0",
+  "paths": 2331,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_result.go": null
   },
+  "receipt_sha256": "1a796014320959da684419d6a6f21761c3c591e46c31e584bd8436a9fafdb2c0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected DomainInstances final done.map via actual mutable HashSet strict builder and iterator then independent immutable Set.from, integrated selected full findNecessaryTypeInstances source chain. Conditional R1760 exact freeze. Publication Program lazy/other families/physical/runtime held.",
-  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0",
+  "whole_source_sha256": "236bbd95b6324d6133fbfc62333ca980dc7df50f6508f2c32ae34abb2b300cd2"
 }
