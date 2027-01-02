@@ -1,0 +1,38 @@
+{
+  "base": "R1777",
+  "patch_sha": "59cccc360da902dbec1fff0438be0a120148a86a5b04b8050105731ff3b3203d",
+  "pins": [
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "6ec6120d2f254a50055f45ac580482340fea63f5eb873b6871347b408d8500ce",
+      "source_basename": "DefaultMapsContributor.scala"
+    },
+    {
+      "sha256": "c0f68412c2ebc103481b4ad53290bc8d0d743570f569e038ea748cce94896b7d",
+      "source_basename": "DefaultMultisetsContributor.scala"
+    },
+    {
+      "sha256": "033f0ff383065984c5c0999931401afbb007e523b76ecc9d4d5dc4b911cf1c64",
+      "source_basename": "DefaultSequencesContributor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_new.go": "4e3897fcd7f7d678d8f0a98e010ad3d40f615759a87cba8189933ea99fee9ee9"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_new.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected four concrete builtin new expressions actual class-demand token before caller args, retained translator/config parameters, inherited base then complete concrete ctor, exposed only reciprocal complete selected owner. Conditional R1776/77, external class/caller/physical/runtime held.",
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+}
