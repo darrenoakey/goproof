@@ -1,0 +1,40 @@
+{
+  "base": "R1730",
+  "patch_sha": "acafc83d41c35742d160dc613381a9d01cb56fdf07e9f9d87513dd2e9c4462e9",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewritervec/fitting_builder.go": "ce0f6ad92894ab34235ee562b21810dba46460ea5425e8673ab71baa27b24cc6",
+    "viper/port/silver/scoped_source_fitting_vector_flatmap.go": "9839b944f3e84ef7a11bfab2d53e9195af16671cd637ddfd59ed9fca15ad20ab"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewritervec/fitting_builder.go": null,
+    "viper/port/silver/scoped_source_fitting_vector_flatmap.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual fitting VectorBuilder new width32, addOne, addAll Vector0/Vector1 initFrom or addArr1, result Vector0/new fitting Vector1. Actual strict Vector collect and flatMap constructor before source iterator and each callback complete addAll actual List iterator or Vector slice. Larger physical backing/exception/actual consuming caller/runtime held.",
+  "whole_sha": "db1e80701f5d00976f4bcd1741893c1d0486ed300940b88e95c2e700ef990adf"
+}
