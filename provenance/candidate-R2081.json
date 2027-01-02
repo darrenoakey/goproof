@@ -1,0 +1,23 @@
+{
+  "base": "dee65faa0b630eb0e1cd279e578adf3839151b8b",
+  "pins": [
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_snapshot_create_pair.go": "792a5c99d2f2a38d775d8ffdc171c1f8bcd7ad6f1f14ac3e70d9337b907de3e4"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual selected DefaultSnapshotSupporter.createSnapshotPair non-Unit Snap, original sf(Snap,v), independent Unit guard, First/Second/Combine then Equals, fresh Tuple3 and actual decider/Option.when Config debug false, source assume, fresh term pair and independent actual utils.toSf closures and fresh function pair. Unit throw/catch/positive debug/physical/runtime held."
+}
