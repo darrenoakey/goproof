@@ -1,0 +1,27 @@
+{
+  "base": "4214c7fe046e60a7df8b73ec53484a2f086b97e1",
+  "pins": [
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_producer_big_and.go": "8e123cbb6ef07b3b4305b59c13d8a65a95d374fe2befbacfe2bf1b2878883910"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected BigAnd retained List omitted actual identity/emptyPos and mapReduceLeft receiver, eagerly fresh unused TrueLit unit before isEmpty, full strict List.map identity then actual reduceLeft iterator and original And case-class companion/metadata/default for each positive pair. Caller ast receiver before tail retained next, physical/runtime held."
+}
