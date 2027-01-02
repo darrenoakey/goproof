@@ -1,6 +1,7 @@
 {
   "base": "R1737",
   "patch_sha": "fd8c5ccb4bdeed7f612bb757923bb30e2689e365aa5d88856e4cde4ed80be853",
+  "paths": 2306,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_unification.go": null
   },
+  "receipt_sha256": "2c47d70329cfe84ce215198e68a78199621c0d7852bd1a5687a284c67f855b96",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected DomainInstances local type unification initial concrete assert/pair, TypeVar contains/lookup or update, generic type name then independent arguments, fallback structural equality. Complete strict zip before sequence Option iteration; fresh complete substitution Map with deferred actual Program.defaultType only on misses. Requires exact strict source zip; broader type/physical/runtime held.",
-  "whole_sha": "c147f9d082c87adb56d35ac9c1c635481e0df5c39456210324a1011377991877"
+  "whole_sha": "c147f9d082c87adb56d35ac9c1c635481e0df5c39456210324a1011377991877",
+  "whole_source_sha256": "ebc906aa8eae6a65368e1555b3aed1d340fb676954d173449b669fbe5e6acb01"
 }
