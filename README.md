@@ -142,3 +142,5 @@ Reviewed source checkpoint R1775: 2344 original paths, whole SHA256 a12cbb2ba8a0
 Reviewed source checkpoint R1776: 2345 original paths, whole SHA256 446610d3fc1831ac5eff768426640065cf184adb8a15db508d34986a912d5650.
 
 Reviewed source checkpoint R1777: 2346 original paths, whole SHA256 0960dda2d0741187f18456e0a5da49f641d90077efec889a9b99a0a2327e763c.
+
+Reviewed source checkpoint R1778: 2347 original paths, whole SHA256 e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f.

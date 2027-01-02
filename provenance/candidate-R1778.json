@@ -1,6 +1,7 @@
 {
   "base": "R1777",
   "patch_sha": "59cccc360da902dbec1fff0438be0a120148a86a5b04b8050105731ff3b3203d",
+  "paths": 2347,
   "pins": [
     {
       "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_new.go": null
   },
+  "receipt_sha256": "5e239eef79b3e9e129ca374de008a421b465c2bf30b2a41df3bbc954c4c8e6cb",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected four concrete builtin new expressions actual class-demand token before caller args, retained translator/config parameters, inherited base then complete concrete ctor, exposed only reciprocal complete selected owner. Conditional R1776/77, external class/caller/physical/runtime held.",
-  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f",
+  "whole_source_sha256": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
 }

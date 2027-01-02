@@ -1327,6 +1327,7 @@
   "viper/port/silicon/scoped_source_builtin_concrete_owner.go": "c636e9338b5b55293bfb97ec9661d653b4d295681b0bd1a25c387e0de98c0b35",
   "viper/port/silicon/scoped_source_builtin_equals_term.go": "245af7cf58a58e8589d10e53a0b2c37e066e62678fa5282eff0166bfb866f234",
   "viper/port/silicon/scoped_source_builtin_ground_collect.go": "492be0f2cd35860c2c67aaeac44f2f0e555c07d3bf011bb1b3ef6bea8fb02bd1",
+  "viper/port/silicon/scoped_source_builtin_new.go": "4e3897fcd7f7d678d8f0a98e010ad3d40f615759a87cba8189933ea99fee9ee9",
   "viper/port/silicon/scoped_source_builtin_ordered_set.go": "94be66620b0fb2062128cd8ab3fdfc4f6b4bd23124293850b23adf968fa635db",
   "viper/port/silicon/scoped_source_composite_sort.go": "f31079a1d5ead31ed61b4f9447ff00960a5d26dddf59626746a2446516157d8a",
   "viper/port/silicon/scoped_source_config_flyweight.go": "ab6c17304be8a88f9d1d5ce8c4812f9580efc05f4296272c5728ef5b5627853c",
