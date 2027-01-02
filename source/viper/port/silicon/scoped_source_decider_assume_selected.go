@@ -63,7 +63,11 @@ func sourceDeciderAssumeWithoutSmoke(d *DefaultDeciderT,terms *sourceBuiltinOrde
  // fresh nodeIds/proverAssume closures; selected actual path false.
  b,k:=sourceDeciderAssumeBase(d);if !k||w.path.configOwner!=b.config{return false}
  p,k:=d.Pcs().(*LayeredPathConditionStack);if !k{return false}
- skip,k:=sourcePathStackMarkedInfeasible(p);if !k||skip||!w.recordClass(){return false}
+ skip,k:=sourcePathStackMarkedInfeasible(p);if !k||skip{return false}
+ return sourceDeciderAssumeAfterGate(d,terms,w)
+}
+func sourceDeciderAssumeAfterGate(d *DefaultDeciderT,terms *sourceBuiltinOrderedSet[Term],w *sourceDeciderAssumeWitness)bool{
+ if !w.known(d)||!terms.known()||!w.recordClass(){return false}
  rec,k:=sourceNewDeciderAssumeRecord(terms);if !k{return false}
  log,k:=sourceDeciderAssumeLog(d,w);if !k{return false}
  id,k:=w.open(log,rec);if !k{return false}
