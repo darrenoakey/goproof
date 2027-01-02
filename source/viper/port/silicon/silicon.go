@@ -635,6 +635,9 @@ type SiliconFrontendAPI struct {
 	SiliconFrontendBase
 	silver.ViperFrontendAPIMixin
     scopedTerminal *scopedNativeSiliconTerminal
+
+	// Original ViperFrontendAPI override val phases: capture once after the base constructor.
+	apiPhases []*silver.Phase
 }
 
 func NewSiliconFrontendAPI(reporter silver.Reporter) *SiliconFrontendAPI {
@@ -642,10 +645,13 @@ func NewSiliconFrontendAPI(reporter silver.Reporter) *SiliconFrontendAPI {
 	x.InitSelf(x)
 	logger := siliconFrontendDefaultLogger().Get()
 	x.InitSiliconFrontend(x, reporter, func() *logging.Logger { return logger })
+	x.apiPhases = silver.ViperFrontendAPI_Phases(x)
 	return x
 }
 
-func (x *SiliconFrontendAPI) Phases() []*silver.Phase  { return silver.ViperFrontendAPI_Phases(x) }
+func (x *SiliconFrontendAPI) Phases() []*silver.Phase {
+	return append([]*silver.Phase(nil), x.apiPhases...)
+}
 func (x *SiliconFrontendAPI) Initialize(args []string) {
     if observed:=x.scopedTerminal;observed!=nil{
         if observed.initializeEntered{observed.ambiguous=true}

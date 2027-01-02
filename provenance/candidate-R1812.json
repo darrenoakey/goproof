@@ -1,0 +1,30 @@
+{
+  "base": "R1811",
+  "patch_sha": "d870859f9f5b08dc6c91aa24a7a09361f1ce3def1fcfb334669ce88a0def1c1d",
+  "pins": [
+    {
+      "sha256": "ad5604c8628c5e8d52aa272276a9eadadc60e0909fc00a339e217cf7abcf9e8d",
+      "source_basename": "Silicon.scala"
+    },
+    {
+      "sha256": "58c7d28172f77664101244757b10a4e500823497e78772ca5404cc0e19884ad1",
+      "source_basename": "ViperFrontendAPI.scala"
+    },
+    {
+      "sha256": "ad1e7116245f6034b6f3927e4757a7a3cdbcec0dd2e7653ff68aafdc8abdc9ed",
+      "source_basename": "Silicon.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/silicon.go": "7d43ce737becda234fc3c2e41ebef910e6df08c505211c70e0380aff3988783a"
+  },
+  "preimages": {
+    "viper/port/silicon/silicon.go": "4d3e0d212225717481e6e5c02c8d1ea72d00b63458dab07af40e1e1c984770d3"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Independent peer-approved exact donor Git commit 85167527669c3954363d2f79a2e3f5f5ee1dc166 tree300ef22b49abb0bfb5cfec2af848c7fce8d31a30, same original native API constructor base then stable ViperFrontendAPI phases val, same phase pointers and defensive native slice; prior native observer unchanged. Not selected source dispatch/config/physical/runtime qualification.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}
