@@ -19,19 +19,23 @@ import (
 type Info struct {
 	pm         rt.Map[ChunkPlaceholder, GeneralChunk]
 	resourceID ResourceID
+ sourcePropertyInfo *sourcePropertyInfoOwner
 }
 
 func NewInfo(pm rt.Map[ChunkPlaceholder, GeneralChunk], resourceID ResourceID) *Info {
+ sourcePropertyInfoNativeID(resourceID)
 	return &Info{pm: pm, resourceID: resourceID}
 }
 
-func (x *Info) Pm() rt.Map[ChunkPlaceholder, GeneralChunk] { return x.pm }
-func (x *Info) ResourceID() ResourceID                     { return x.resourceID }
+func (x *Info) Pm() rt.Map[ChunkPlaceholder, GeneralChunk] {sourcePropertyInfoNative(x);return x.pm}
+func (x *Info) ResourceID() ResourceID {sourcePropertyInfoNative(x);return x.resourceID}
 func (x *Info) AddMapping(cp ChunkPlaceholder, ch GeneralChunk) *Info {
+ sourcePropertyInfoNative(x);sourcePropertyChunkNative(cp)
 	return NewInfo(x.pm.Updated(cp, ch), x.resourceID)
 }
-func (*Info) ProductPrefix() string { return "Info" }
+func (x *Info) ProductPrefix() string {sourcePropertyInfoNative(x);return "Info"}
 func (x *Info) ProductElements() []any {
+ sourcePropertyInfoNative(x)
 	return []any{x.pm, x.resourceID}
 }
 

@@ -1,0 +1,26 @@
+{
+  "base": "e9b8b064b46af74b30d6d7d01a066d9d89c26ae4",
+  "pins": [
+    {
+      "sha256": "70a9729435821c07341d36605e7eff95f816090af371bb54fdb31b6d918c5764",
+      "source_basename": "NonQuantifiedPropertyInterpreter.scala"
+    },
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_non_quantified_property_interpreter.go": "71271fe10b4fdb9d178397020a51f49ed5375725a5feb49b87ccb068bd161e60",
+    "source/viper/port/silicon/scoped_source_property_interpreter_info.go": "2b51a3cf719a119d5191a2476c4c0ba039fceb73305708a35bb72fc521f7eb3f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_non_quantified_property_interpreter.go": "3085f8c5f1eff0ecf1afb71adf2545f8bb625318693277d2f4a7164ccad7d341"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual per-interpreter nested Info companion before Map.empty and independent ResourceID then fresh case; retained typed canonical TreeSeqMap empty source owner with selected This/ChunkVariable key law; native raw map/product and marked ResourceID/addMapping input held. Positive mapping/interpretation/physical providers/runtime held."
+}
