@@ -1,0 +1,56 @@
+{
+  "base": "R1746",
+  "patch_sha": "b3257285d0ed65b3c5bd0d6aaf41f90283b85501ee3699547075cb2b08f84fa2",
+  "pins": [
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_set_concat_ordinary.go": "c4edc8f945b97ed48f809d8eb1f31056980794933bbac8249df16f6bf4e260ff",
+    "viper/port/silver/scoped_source_domain_set_iterables.go": "d43ee6963ed4037ec2f7de48512b6699c4492bed3b8de9cce0273f607c1fe398"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_set_concat_ordinary.go": null,
+    "viper/port/silver/scoped_source_domain_set_iterables.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected positive immutable Set concat ordinary List/Vector suffix (no Set-special optimization), fitting Vector flatMap Set addAll actual iterators, List actual existing flatMap Set, actual Map.values View.FlatMap cached nested iterator before List.from. Wider empty-left ordinary suffix, larger Vector/physical/runtime held.",
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+}
