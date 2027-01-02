@@ -1,6 +1,7 @@
 {
   "base": "R1751",
   "patch_sha": "eee7206244b45dce4d5d59ff192a621efd71d1074b0a782199ada058b56d7286",
+  "paths": 2322,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -39,10 +40,12 @@
     "viper/port/deps/scalachamp/source_hashmap_builder_addall.go": null,
     "viper/port/silver/scoped_source_domain_depth_hashed_flatmap.go": null
   },
+  "receipt_sha256": "534fe99d6b5f623c66ac3c2c67aea3d2dfeefd49e05cce30993e01ea76d38900",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected strict HashMap.flatMap actual builder and original outer iterator, each inner HashMap cached raw hash cursor or compact Map.foreachEntry actual iterator, then next outer. Physical mutation/aliased backing and wider/runtime held.",
-  "whole_sha": "9f688149628ebd4aaf5a604090e799c8723472ff76f7cca519ce2018e75985d5"
+  "whole_sha": "9f688149628ebd4aaf5a604090e799c8723472ff76f7cca519ce2018e75985d5",
+  "whole_source_sha256": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f"
 }
