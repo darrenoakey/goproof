@@ -12,6 +12,7 @@ import (
 	"sort"
 
 	"gobra-direct/viper/rt"
+ "gobra-direct/viper/silver"
 )
 
 // Heap: trait Heap
@@ -27,6 +28,7 @@ type Heap interface {
 
 // Heap_EqualChunks: default implementation of Heap.equalChunks.
 func Heap_EqualChunks(self Heap, other Heap) bool {
+    if x,k:=self.(*ListBackedHeap);k&&x!=nil&&x.sourceHeap!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Heap equality held"})};if x,k:=other.(*ListBackedHeap);k&&x!=nil&&x.sourceHeap!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Heap equality held"})}
 	chunkOrd := func(c Chunk) string { return rt.Str(c) }
 	this := append([]Chunk{}, self.Values()...)
 	that := append([]Chunk{}, other.Values()...)
@@ -51,24 +53,27 @@ type HeapFactory interface {
 }
 
 // HeapObjT: object Heap extends HeapFactory[ListBackedHeap]
-type HeapObjT struct{ _ byte }
+type HeapObjT struct{ _ byte;sourceStateEmpty *sourceStateEmptyOwnersWitness;sourceNativeAccess bool }
 
 var HeapObj = &HeapObjT{}
 
 func (*HeapObjT) Is_HeapFactory() {}
 
 // Apply: def apply() = new ListBackedHeap(Vector.empty)
-func (*HeapObjT) Apply() Heap {
+func (o *HeapObjT) Apply() Heap {
+    o.requireOrdinaryStateHeapModule()
 	return NewListBackedHeap([]Chunk{})
 }
 
 // Apply2: def apply(chunks: Iterable[Chunk]) = new ListBackedHeap(chunks.toVector)
-func (*HeapObjT) Apply2(chunks []Chunk) Heap {
+func (o *HeapObjT) Apply2(chunks []Chunk) Heap {
+    o.requireOrdinaryStateHeapModule()
 	return NewListBackedHeap(chunks)
 }
 
 // ListBackedHeap: final class ListBackedHeap private[state] (chunks: Vector[Chunk]) extends Heap
 type ListBackedHeap struct {
+ sourceHeap *sourceStateHeapOwner
 	chunks []Chunk
 }
 
@@ -79,24 +84,28 @@ func NewListBackedHeap(chunks []Chunk) *ListBackedHeap {
 func (*ListBackedHeap) Is_Heap() {}
 
 // Values: def values = chunks
-func (x *ListBackedHeap) Values() []Chunk { return x.chunks }
+func (x *ListBackedHeap) Values() []Chunk {x.requireOrdinaryStateHeap();return x.chunks}
 
 // Plus: def +(ch: Chunk) = new ListBackedHeap(chunks :+ ch)
 func (x *ListBackedHeap) Plus(ch Chunk) Heap {
+    x.requireOrdinaryStateHeap()
 	return NewListBackedHeap(append(append([]Chunk{}, x.chunks...), ch))
 }
 
 // Plus2: def +(h: Heap) = new ListBackedHeap(chunks ++ h.values)
 func (x *ListBackedHeap) Plus2(h Heap) Heap {
+    x.requireOrdinaryStateHeap()
+    if o,k:=h.(*ListBackedHeap);k&&o!=nil{o.requireOrdinaryStateHeap()}
 	return NewListBackedHeap(append(append([]Chunk{}, x.chunks...), h.Values()...))
 }
 
 // Minus: def -(ch: Chunk)
 func (x *ListBackedHeap) Minus(ch Chunk) Heap {
+    x.requireOrdinaryStateHeap()
 	prefix, suffix := rt.Span(x.chunks, func(c Chunk) bool { return !rt.Equal(c, ch) })
 
 	return NewListBackedHeap(rt.Concat(prefix, rt.Tail(suffix)))
 }
 
 // EqualChunks: def equalChunks(other: Heap): Boolean
-func (x *ListBackedHeap) EqualChunks(other Heap) bool { return Heap_EqualChunks(x, other) }
+func (x *ListBackedHeap) EqualChunks(other Heap) bool {x.requireOrdinaryStateHeap();return Heap_EqualChunks(x, other)}
