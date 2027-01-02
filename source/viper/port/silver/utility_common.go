@@ -152,6 +152,7 @@ func OptionOps_MapOrElse[A, B any](self *OptionOps[A], f func(A) B, default_ fun
 
 // Common_Rational is a rational number over BigInt, normalised by the gcd of numerator and denominator.
 type Common_Rational struct {
+ sourceRational *sourceRationalOwner
 	n, d        *big.Int
 	g           *big.Int
 	numerator   *big.Int
@@ -168,10 +169,12 @@ func NewCommon_Rational(n, d *big.Int) *Common_Rational {
 	return r
 }
 
-func (r *Common_Rational) Numerator() *big.Int   { return r.numerator }
-func (r *Common_Rational) Denominator() *big.Int { return r.denominator }
+func (r *Common_Rational) Numerator() *big.Int   {r.requireOrdinarySourceRational(); return r.numerator }
+func (r *Common_Rational) Denominator() *big.Int {r.requireOrdinarySourceRational(); return r.denominator }
 
 func (r *Common_Rational) Plus(that *Common_Rational) *Common_Rational {
+    r.requireOrdinarySourceRational()
+    if that!=nil{that.requireOrdinarySourceRational()}
 	newNum := new(big.Int).Add(
 		new(big.Int).Mul(r.numerator, that.denominator),
 		new(big.Int).Mul(that.numerator, r.denominator))
@@ -180,37 +183,49 @@ func (r *Common_Rational) Plus(that *Common_Rational) *Common_Rational {
 }
 
 func (r *Common_Rational) Minus(that *Common_Rational) *Common_Rational {
+    r.requireOrdinarySourceRational()
+    if that!=nil{that.requireOrdinarySourceRational()}
 	return r.Plus(that.Unary_Minus())
 }
 
 func (r *Common_Rational) Unary_Minus() *Common_Rational {
+    r.requireOrdinarySourceRational()
 	return NewCommon_Rational(new(big.Int).Neg(r.numerator), r.denominator)
 }
 
 func (r *Common_Rational) Abs() *Common_Rational {
+    r.requireOrdinarySourceRational()
 	return NewCommon_Rational(new(big.Int).Abs(r.numerator), r.denominator)
 }
 
 func (r *Common_Rational) Signum() *Common_Rational {
+    r.requireOrdinarySourceRational()
 	return NewCommon_Rational(big.NewInt(int64(r.numerator.Sign())), big.NewInt(1))
 }
 
 func (r *Common_Rational) Times(that *Common_Rational) *Common_Rational {
+    r.requireOrdinarySourceRational()
+    if that!=nil{that.requireOrdinarySourceRational()}
 	return NewCommon_Rational(
 		new(big.Int).Mul(r.numerator, that.numerator),
 		new(big.Int).Mul(r.denominator, that.denominator))
 }
 
 func (r *Common_Rational) Div(that *Common_Rational) *Common_Rational {
+    r.requireOrdinarySourceRational()
+    if that!=nil{that.requireOrdinarySourceRational()}
 	return r.Times(that.Inverse())
 }
 
 func (r *Common_Rational) Inverse() *Common_Rational {
+    r.requireOrdinarySourceRational()
 	return NewCommon_Rational(r.denominator, r.numerator)
 }
 
 // Compare is the compare method (Ordered[Rational]).
 func (r *Common_Rational) Compare(that *Common_Rational) int {
+    r.requireOrdinarySourceRational()
+    if that!=nil{that.requireOrdinarySourceRational()}
 	return new(big.Int).Sub(
 		new(big.Int).Mul(r.numerator, that.denominator),
 		new(big.Int).Mul(that.numerator, r.denominator)).Sign()
@@ -224,15 +239,19 @@ func (r *Common_Rational) Le(that *Common_Rational) bool       { return r.Compar
 func (r *Common_Rational) Ge(that *Common_Rational) bool       { return r.Compare(that) >= 0 }
 
 func (r *Common_Rational) Equals(obj any) bool {
+    r.requireOrdinarySourceRational()
 	that, ok := obj.(*Common_Rational)
+	if ok&&that!=nil{that.requireOrdinarySourceRational()}
 	return ok && r.numerator.Cmp(that.numerator) == 0 && r.denominator.Cmp(that.denominator) == 0
 }
 
 func (r *Common_Rational) HashCode() int32 {
+    r.requireOrdinarySourceRational()
 	return Common.GenerateHashCode(r.n, r.d)
 }
 
 func (r *Common_Rational) String() string {
+    r.requireOrdinarySourceRational()
 	return r.str.Get(func() string {
 		return fmt.Sprintf("%s/%s", r.numerator.String(), r.denominator.String())
 	})
@@ -257,5 +276,6 @@ func (*Common_RationalObjT) Apply(numer, denom *big.Int) *Common_Rational {
 }
 
 func (*Common_RationalObjT) Unapply(r *Common_Rational) rt.Option[rt.Tuple2[*big.Int, *big.Int]] {
+ r.requireOrdinarySourceRational()
 	return rt.Some(rt.T2(r.numerator, r.denominator))
 }

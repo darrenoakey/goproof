@@ -1,0 +1,28 @@
+{
+  "base": "R1896",
+  "patch_sha": "0911df3a7ffcc1d79e647d9926d1c61c914e3a6afc754de99bed9c8bab37774e",
+  "pins": [
+    {
+      "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
+      "source_basename": "Common.scala"
+    },
+    {
+      "sha256": "9db7c70e4f696e1946fb9925300f5c6856232a6912d77178e89c3cb71c745624",
+      "source_basename": "BigInt.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_rational_zero_one.go": "32ab4573d8754883371ea079049232622312ed312fe3e8c57bab66f900f18cd2",
+    "viper/port/silver/utility_common.go": "2dd23da68d03b040f520c330f02615509a456dc5cb5d6a7987cbe6cebd2e6336"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_rational_zero_one.go": null,
+    "viper/port/silver/utility_common.go": "faac437e5f5ea04f0288891985c6aa51ae9e4c02fc4fedf3ed69cbbf8e1f553a"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Common.Rational actual source module zero and one ordered independent cached Scala BigInt implicit constructors and fresh Rational with selected 0/1 gcd, quotient, signum/implicit multiply/abs/div normalization, same retained source BigInt values and String Lazy. Source module witness separate from incompatible preallocated ordinary Go compatibility singleton; physical module publication and all wider arithmetic/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}
