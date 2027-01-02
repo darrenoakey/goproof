@@ -1,0 +1,38 @@
+{
+  "base": "53038f43485854f4f8a5309e9a93ef6263b313ba",
+  "pins": [
+    {
+      "sha256": "949036a1982c2a9d30efec8cf485e73c22a71e3f986ed9049b7741b3c5a60205",
+      "source_basename": "Property.scala"
+    },
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property.go": "7125fe7db19d391428276b5953439699859769a695b59805b1508cd1465d27c4",
+    "source/viper/port/silicon/scoped_source_delayed_properties.go": "f47c5628f63637500f25b029e12be3016262bca4cceb57603af292ef4c4ae3ff"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property.go": "24e5cc7f33de4b9e323bc8844fc2771b520e059bebb36749ab911a667ea17449"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual ResourceDescriptions delayedProperties Predicate/Field both upper modes/MagicWand; complete original valNeqImpliesLocNeq and permUpperBoundDiseq nested case/argument/Seq/Property chronology, exact names/descriptions, successful require with mandatory String.contains source witness. Fresh retained case owner, no native raw getter. Actual interpretation and physical/provider/runtime held."
+}

@@ -18,6 +18,7 @@ type Property struct {
 	expression  PropertyExpression[Boolean]
 	name        string
 	description string
+ sourceProperty *sourceDelayedPropertyOwner
 }
 
 func NewProperty(expression PropertyExpression[Boolean], name string, description string) *Property {
@@ -25,15 +26,16 @@ func NewProperty(expression PropertyExpression[Boolean], name string, descriptio
 	rt.Require(!strings.Contains(name, " "), func() string {
 		return "Property names may not contain whitespace characters."
 	})
-	return &Property{expression, name, description}
+	return &Property{expression:expression,name:name,description:description}
 }
 
-func (p *Property) Expression() PropertyExpression[Boolean] { return p.expression }
-func (p *Property) Name() string                            { return p.name }
-func (p *Property) Description() string                     { return p.description }
+func (p *Property) Expression() PropertyExpression[Boolean] { sourceDelayedPropertyNative(p);return p.expression }
+func (p *Property) Name() string                            { sourceDelayedPropertyNative(p);return p.name }
+func (p *Property) Description() string                     { sourceDelayedPropertyNative(p);return p.description }
 
-func (p *Property) ProductPrefix() string { return "Property" }
+func (p *Property) ProductPrefix() string {sourceDelayedPropertyNative(p);return "Property"}
 func (p *Property) ProductElements() []any {
+ sourceDelayedPropertyNative(p)
 	return []any{p.expression, p.name, p.description}
 }
-func (p *Property) String() string { return p.name }
+func (p *Property) String() string {sourceDelayedPropertyNative(p);return p.name}
