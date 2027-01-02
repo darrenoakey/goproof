@@ -2037,7 +2037,7 @@
   "viper/port/silver/scoped_source_pure_function_fields.go": "c2603b592a516176aeeac19edbd949882364daf25897aff526bd6b92dfa128f9",
   "viper/port/silver/scoped_source_quantified_dependencies.go": "63fc950c4cc9cb249847bbc58a42193bb43b89b189bac6693898eda95c4ecdce",
   "viper/port/silver/scoped_source_quantified_field_set.go": "5038551b9fdc1b42a3b3f6098fb3e09f39dd689e0ed0d881fac559cd228da183",
-  "viper/port/silver/scoped_source_quantified_fields.go": "18064b0f0191b0f200bd0f05bf41a7f17d14310d5591b46c4aeafc55ae21bdb7",
+  "viper/port/silver/scoped_source_quantified_fields.go": "d99c49f2ca2911f70cb6e4f241c8b80b0ef77d254601bf5784be5d5cf1618570",
   "viper/port/silver/scoped_source_quantified_permission_basic.go": "94139e9ee92dc45af8d1a39deb98d8e6f295f9dbdeea7c2a27cfad141dd8bcf1",
   "viper/port/silver/scoped_source_quantified_permission_let.go": "c6e4d15084db62c6b43c4c9e77801aacd295165d09f8b9e6221d394007205892",
   "viper/port/silver/scoped_source_quantified_permission_nested.go": "0a540baf2363166aae41a08eb123b5e24e7549adf16e88326abe9d6a8c5fcbd9",

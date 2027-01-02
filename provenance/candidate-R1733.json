@@ -1,6 +1,7 @@
 {
   "base": "R1732",
   "patch_sha": "5eb021f511a30c1c90b2b11225ca67b73642ebf514a2be53e3b49caeebe809b1",
+  "paths": 2301,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_quantified_fields.go": "18064b0f0191b0f200bd0f05bf41a7f17d14310d5591b46c4aeafc55ae21bdb7"
   },
+  "receipt_sha256": "f12000e9a469fe3c4c2407fe142fe1ff05802f68ad446867b08d1ff5783f81a9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Corrected prior held Vector trigger fallback: actual selected List mixed inner iterator or fitting VectorBuilder flatMap, independent source collect then actual selected result iterator LinkedHashSet addAll, direct QP branch unchanged. Requires exact reviewed List mixed inner lower. Larger Vector/legacy source trigger/physical/runtime held.",
-  "whole_sha": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf"
+  "whole_sha": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf",
+  "whole_source_sha256": "e928eb22b73e6b22ee71f4b13e3e036832c0ba32143c5478b06d014cc44360d5"
 }
