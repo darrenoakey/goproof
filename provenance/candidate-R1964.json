@@ -1,0 +1,23 @@
+{
+  "base": "156dd06debf2c3762fbe49f645fea3b39f4f434d",
+  "pins": [
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_member_verification.go": "228f6135ee45ab225289f119cc7ddee9736c28ae3cb08b7ec053390ccf16801a",
+    "source/viper/port/silicon/scoped_source_post_verification_symbols.go": "a538797ee91cf732c70d6db7cc1b49436e89c719a6dd82d90b12ae3b1374d6f9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_member_verification.go": "4e4a5d12a86df383dfbf6b8bc73be1ef42af3a32ed67879a34f34a6d9abbce88",
+    "source/viper/port/silicon/scoped_source_post_verification_symbols.go": "600755437f98694d783d5ad76866cb3494cc95487fb6238edc82079adc2f953b"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original concrete Main selected actual abstract PredicateSupporter.verify instead of mandatory unbound callback, exclusive retained owner, no fallback. Actual positive predicate map post-verification values.flatMap reads completed Noop retained freshSymbols owner rather than empty outer map shortcut; wider positive predicate body recording held."
+}
