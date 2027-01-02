@@ -35,21 +35,23 @@ type AnalysisHooks interface {
 // AnalysisHooksBase holds the default (do nothing) implementations of the trait AnalysisHooks.
 type AnalysisHooksBase struct{ rt.SelfHolder }
 
-func (*AnalysisHooksBase) BeginMember(member silver.Member) {}
-func (*AnalysisHooksBase) EndMember()                       {}
-func (b *AnalysisHooksBase) EnterNode(analysisInfos AnalysisInfos, info silver.Info, node silver.Node) AnalysisInfos {
+func (b *AnalysisHooksBase) BeginMember(member silver.Member) {b.requireOrdinaryNoAnalysisHooks()}
+func (b *AnalysisHooksBase) EndMember() {b.requireOrdinaryNoAnalysisHooks()}
+func (b *AnalysisHooksBase) EnterNode(analysisInfos AnalysisInfos, info silver.Info, node silver.Node) AnalysisInfos { b.requireOrdinaryNoAnalysisHooks();
 	return analysisInfos
 }
-func (*AnalysisHooksBase) WithLabel(term Term, sourceNodeId rt.Option[int]) Term {
+func (b *AnalysisHooksBase) WithLabel(term Term, sourceNodeId rt.Option[int]) Term { b.requireOrdinaryNoAnalysisHooks();
 	return term
 }
-func (*AnalysisHooksBase) AddCustomDependencies(sourceExps []silver.Exp, targetExps []silver.Exp) {}
-func (*AnalysisHooksBase) RecordAssumption(assumption Term, analysisInfos AnalysisInfos, description rt.Option[string]) {
+func (b *AnalysisHooksBase) AddCustomDependencies(sourceExps []silver.Exp, targetExps []silver.Exp) {b.requireOrdinaryNoAnalysisHooks()}
+func (b *AnalysisHooksBase) RecordAssumption(assumption Term, analysisInfos AnalysisInfos, description rt.Option[string]) { b.requireOrdinaryNoAnalysisHooks();
 }
 
 // NoAnalysisHooksT is the object NoAnalysisHooks, which extends AnalysisHooks without overriding anything.
 type NoAnalysisHooksT struct {
 	AnalysisHooksBase
+ sourceNoAnalysis *sourceNoAnalysisHooksOwner
+ sourceNativeNoAnalysis bool
 	_ byte
 }
 
