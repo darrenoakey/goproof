@@ -1,6 +1,7 @@
 {
   "base": "R1744",
   "patch_sha": "9d859043992c21d97c5554c15e9e4a2e0ff3159c4c1d6dbbe93246f95a715ab8",
+  "paths": 2313,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -49,10 +50,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_worklist.go": null
   },
+  "receipt_sha256": "61ce2bd0faf85dc0986b19f404f6234174193c323d5becd406e8d599269b213e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected unpublished DomainInstances coordinate worklist initialization original ordered domainTypes/Queue/done/luggage, recursive bottom-up first done.add and independent Queue.contains stored-first logical indexed view checks before/after ordered child foreach then enqueue. Original direct Set foreach\u2192coordinate\u2192enqueue\u2192luggage contains and selected retained TypeVar map zeros. Main while/physical/runtime held; conditional R1744 key law.",
-  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2",
+  "whole_source_sha256": "b43b3e15b1ce75a4bc0ca54e3e254776f5e87ac2e35baa093219922336a2806d"
 }
