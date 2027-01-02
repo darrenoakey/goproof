@@ -1,6 +1,7 @@
 {
   "base": "R1776",
   "patch_sha": "063a9d3c2ce3b934d1f57afd9818f7e1c95efc4940e720a80ca81a5be02e0284",
+  "paths": 2346,
   "pins": [
     {
       "sha256": "6ec6120d2f254a50055f45ac580482340fea63f5eb873b6871347b408d8500ce",
@@ -33,10 +34,12 @@
     "viper/port/silicon/supporters_default_sequences_contributor.go": "1644422a7d29b7219c1eef8596fa366068b79fb20630046388a30dab40ea2d4e",
     "viper/port/silicon/supporters_default_sets_contributor.go": "e9d51d9b7a0469b238f59bc39308dc116954bb05baa2e18b7f39f4fb7ff3283c"
   },
+  "receipt_sha256": "2268661c06c62a6bc89a4a79392003958225e2fe4f65962e03810501ff803026",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original concrete builtin contributor eager ClassTag after base, three selected source lazy defaults untouched then actual config toOption and sourceName; Map filepath def remains deferred, old-source resource original same Lazy. Native marked subclass entry guards. Actual callbacks/constructor caller/runtime held.",
-  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f",
+  "whole_source_sha256": "0960dda2d0741187f18456e0a5da49f641d90077efec889a9b99a0a2327e763c"
 }
