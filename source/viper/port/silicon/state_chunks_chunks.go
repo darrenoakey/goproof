@@ -704,6 +704,7 @@ type MagicWandIdentifier struct {
 }
 
 func NewMagicWandIdentifier(ghostFreeWand *silver.MagicWand, hashCode int) *MagicWandIdentifier {
+    if MagicWandIdentifierObj.sourceWandModule!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source MagicWandIdentifier native constructor held"})};MagicWandIdentifierObj.sourceNativeAccess=true
 	return &MagicWandIdentifier{ghostFreeWand: ghostFreeWand, hashCode: hashCode}
 }
 

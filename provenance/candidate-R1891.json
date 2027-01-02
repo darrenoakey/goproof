@@ -1,6 +1,6 @@
 {
-  "base": "R1890",
-  "patch_sha": "9cad9a70ee0652d02b7f83cae0109b1ce02287397c5604bc6b67eebeb3934e9f",
+  "base": "R1879 source base (supersedes R1891 V1 pending)",
+  "patch_sha": "b2c98efe2c99513c667f1fda91b1815232f5af09a8934130151e56068a155e56",
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -17,7 +17,7 @@
   ],
   "postimages": {
     "viper/port/silicon/scoped_source_magicwand_identifier.go": "4c35cd12a069bcde0af284c4034290afa252c6f6d2e3d04694b2506e6f68f39a",
-    "viper/port/silicon/state_chunks_chunks.go": "cfaa739cf3f8ee553a4b78ef1a9fc8575bce09bad30f0070ae1213e11fd20f86"
+    "viper/port/silicon/state_chunks_chunks.go": "56e60c80e26cf57c2f404fa4c8f2dbf4cff0ba3618a8eeb968d4c416c77a3e0e"
   },
   "preimages": {
     "viper/port/silicon/scoped_source_magicwand_identifier.go": null,
@@ -26,7 +26,7 @@
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "unreviewed corrected source-only candidate; not approved or integrated",
   "scope": "Original MagicWandIdentifier overloaded companion actual structure then independent Program lazy/indexOf, generated case-class apply module and fresh primary/curried hash owner, actual signed override eq/hash and retained source String Lazy. Marked native factory/product and mixed equality held; source structure witness/physical/runtime held.",
   "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
 }
