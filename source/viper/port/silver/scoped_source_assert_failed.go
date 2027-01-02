@@ -31,3 +31,15 @@ func sourceAssertFailedKnown(x *AssertFailed)bool{
  o:=x.sourceAssertFailed
  return o.self==x&&o.offending==x.offendingNode&&sourcePureFunctionNodeOwned(o.offending)&&o.reason==x.reason&&sourcePIErrorReasonKnown(o.reason)&&o.cached==x.cached&&sourceVerificationScopeMatches(o.scope,x.Scope())&&sourceProgramListMatches(o.contexts,x.failureContexts)
 }
+
+// Original ErrorMessage.isExpected first actual offendingNode followed
+// by Infoed getter, then actual FailureExpectedInfo ClassTag and
+// retained source getUniqueInfo Option. No unqualified native fallback.
+func ScopedSourceSiliconAssertExpected(x *AssertFailed,classTag func()bool)(bool,bool){
+ if !sourceAssertFailedKnown(x)||classTag==nil{return false,false}
+ offending:=x.OffendingNode()
+ i,k:=offending.(Infoed);if !k{return false,true}
+ info:=i.Info();if !classTag(){return false,false}
+ expected,k:=sourcePluginUniqueInfo[FailureExpectedInfo](info,make(map[*ConsInfo]bool))
+ return expected.IsDefined(),k
+}

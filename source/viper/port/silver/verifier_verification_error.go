@@ -324,6 +324,7 @@ func (*VerificationErrorBase) Is_ErrorMessage()      {}
 
 // IsExpected is ErrorMessage.isExpected.
 func (b *VerificationErrorBase) IsExpected() bool {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native isExpected held"})}
 	return errorMessageIsExpected(b.Self().(ErrorMessage))
 }
 

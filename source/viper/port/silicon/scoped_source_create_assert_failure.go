@@ -11,10 +11,11 @@ type sourceCreateAssertFailureWitness struct{
  numberErrors func(*Config)(int32,bool)
  atomicGet func(any)(int32,bool)
  atomicIncrement func(any)(int32,bool)
+ expectedClassTag func()bool
  seqModule,seqEmptyVarargs,contextModule,contextClass,failureModule func()bool
  seqSingleton func(silver.FailureContext)bool
 }
-func(w *sourceCreateAssertFailureWitness)known(v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&w.worker==v&&v!=nil&&sourceWorkerVerifierKnown(&v.WorkerVerifierBase)&&w.config!=nil&&w.blockMessages!=nil&&w.reportReason!=nil&&w.counterexample!=nil&&w.branchReporting!=nil&&w.debug!=nil&&w.numberErrors!=nil&&w.atomicGet!=nil&&w.atomicIncrement!=nil&&w.seqModule!=nil&&w.seqEmptyVarargs!=nil&&w.contextModule!=nil&&w.contextClass!=nil&&w.failureModule!=nil&&w.seqSingleton!=nil}
+func(w *sourceCreateAssertFailureWitness)known(v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&w.worker==v&&v!=nil&&sourceWorkerVerifierKnown(&v.WorkerVerifierBase)&&w.config!=nil&&w.blockMessages!=nil&&w.reportReason!=nil&&w.counterexample!=nil&&w.branchReporting!=nil&&w.debug!=nil&&w.numberErrors!=nil&&w.atomicGet!=nil&&w.atomicIncrement!=nil&&w.expectedClassTag!=nil&&w.seqModule!=nil&&w.seqEmptyVarargs!=nil&&w.contextModule!=nil&&w.contextClass!=nil&&w.failureModule!=nil&&w.seqSingleton!=nil}
 func sourceCreateAssertFailureConfig(v *WorkerVerifierImpl,w *sourceCreateAssertFailureWitness)(*Config,bool){c,k:=w.config();return c,k&&c!=nil&&c==v.sourceBase.config}
 func sourceWorkerReportFurtherErrors(v *WorkerVerifierImpl,w *sourceCreateAssertFailureWitness)(bool,bool){
  if !w.known(v){return false,false}
@@ -31,9 +32,12 @@ func sourceCreateAssertFailure(v *WorkerVerifierImpl,s *State,ve *silver.AssertF
  if !w.known(v)||!sourceMethodExecutionStateKnown(s)||!silver.ScopedSourceSiliconVerifierErrorKnown(ve)||!sourcePathNonGlobalTermKnown(failedAssert)||!failedExp.Known()||!failedExp.IsEmpty(){return nil,false}
  // Original retryLevel==0 && !ve.isExpected. Only then block messages
  // and actual retained atomic increment, discarded result.
- if s.sourceInitialState.retryLevel==0&&!ve.IsExpected(){
-  c,k:=sourceCreateAssertFailureConfig(v,w);if !k{return nil,false};messages,k:=w.blockMessages(c);if !k||messages{return nil,false}
-  if _,k:=w.atomicIncrement(v.sourceBase.atomic);!k{return nil,false}
+ if s.sourceInitialState.retryLevel==0{
+  expected,k:=silver.ScopedSourceSiliconAssertExpected(ve,w.expectedClassTag);if !k{return nil,false}
+  if !expected{
+   c,k:=sourceCreateAssertFailureConfig(v,w);if !k{return nil,false};messages,k:=w.blockMessages(c);if !k||messages{return nil,false}
+   if _,k:=w.atomicIncrement(v.sourceBase.atomic);!k{return nil,false}
+  }
  }
  // Original var ceTrafo=None; actual AssertFailed cannot match
  // ErrorWrapperWithExampleTransformer; res remains same source owner.
