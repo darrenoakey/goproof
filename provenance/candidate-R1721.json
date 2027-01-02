@@ -1,6 +1,7 @@
 {
   "base": "R1720",
   "patch_sha": "79a3d47703f2ccf5bb41a3a4ddfe4118314e030cf42716393a59f14832667983",
+  "paths": 2291,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -43,10 +44,12 @@
     "viper/port/silicon/scoped_source_insertion_ordered_field_set.go": null,
     "viper/port/silver/scoped_source_quantified_field_set.go": "9302629c9d507a4dd3ec2b6cda7f076da5db3ab5579729ecaf82b0dfa01934db"
   },
+  "receipt_sha256": "51bbf3147c41d3a2c6447737555a2fa722eba787d96444a0551c5ae07ffb3636",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected Silicon InsertionOrderedSet.apply(Iterable[Field]) from reviewed Silver linked set, newBuilder actual VectorMap.empty before independent iterator, contains/updated exact reviewed source VectorMap order and final empty singleton or fresh set. Mandatory erased canonical map/set identity callbacks remain unbound; physical backing/wider caller/runtime held.",
-  "whole_sha": "a5e8b7073e4f1c973dd67e91b9c416421741d4be000206addb3d0532be205a5f"
+  "whole_sha": "a5e8b7073e4f1c973dd67e91b9c416421741d4be000206addb3d0532be205a5f",
+  "whole_source_sha256": "35761ecb9e13623cd13bae3d3f09af851503ad9bd4815928d2ccf207b0acebd6"
 }
