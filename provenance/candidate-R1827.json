@@ -1,6 +1,7 @@
 {
   "base": "R1826",
   "patch_sha": "ee805efcaaab3e4f03b6f88ecc1d45aa5522cb892a7e59ca286fe27e879a3bca",
+  "paths": 2395,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -27,10 +28,12 @@
     "viper/port/silicon/scoped_source_var_constructor.go": "524a5292a810d0dffe811fdb305050a542abf5149ef3c9a8b815aa39d870a0ec",
     "viper/port/silicon/state_terms.go": "f401caea7e51f55bd21ddee334d1c9c7d614cfb75c5b785cd559f08ea93e80ca"
   },
+  "receipt_sha256": "ec331a1f132c80b9c5f246e578c0f640091f43cb9120ea6194533639cafb4c42",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual original selected True/False case objects first/known module authority and eager inherited Bool then concrete value, original same Lazy string and case hash, typed marked native guards. Selected Term key equality distinguishes stable case vs CF config/known nonmatching class; original nested users/callback/physical/runtime held.",
-  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
+  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345",
+  "whole_source_sha256": "32aa0fdd80a0b09b5be1e6b7917080d716ce981085f8820974cd32fb7e709546"
 }
