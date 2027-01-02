@@ -1,0 +1,23 @@
+{
+  "base": "2cad8106666ac48f37b65c37943c8ca9093697df",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "d5d457e8e1c55a6866c7182d341c8b3fefec3b29422edc7dd2a3d9d777150c9c",
+      "source_basename": "Expressions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/ast_expression.go": "43fa84a5b59ef12603b56bd5e3bfc925430c3c9df17f842b0bb5f50ff4d0ba12",
+    "source/viper/port/silver/scoped_source_producer_conjuncts.go": "dcfb122c00d7c51862f205eb02178d13c188b2c19938d9f0a16481ab5e100f24"
+  },
+  "preimages": {
+    "source/viper/port/silver/ast_expression.go": "ee024448c2c8c9b3dc192c123b386bf030f8c6dedb23b49ef5fd6ea3795b2a1b",
+    "source/viper/port/silver/scoped_source_producer_conjuncts.go": null
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected whenInhaling retained source Lazy and topLevelConjuncts And strict left/right source Lists and same expBase Lazy, native projection held. Wider AST/physical/runtime held."
+}

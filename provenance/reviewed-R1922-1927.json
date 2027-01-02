@@ -1,0 +1,21 @@
+{
+  "approved_commits": [
+    "080fb02ea2f590976317283e6be4327cf10b0cc2",
+    "2cad8106666ac48f37b65c37943c8ca9093697df",
+    "73e137114fa8cb1ccb2133d6ee15c14acd67b726",
+    "d9c0cdaf515c621dd9db32810d7e4723b26b3ff2",
+    "06d56599cc443da9b2f6bc1731a684ca1f9ca7a0",
+    "dec2c06c3c79b334fa0f85ebf9a074a0567ee642"
+  ],
+  "git_source_cohort_patch_sha256": "69fe132828a8d91b801976cf1f3e35aeed0c99663692f597c712d7586dec2b7b",
+  "note": "Candidate provenance copied byte-for-byte; pending tags superseded only by scoped review receipt. Historical private-path manifest excluded.",
+  "pending_exact_commit": "dec2c06c3c79b334fa0f85ebf9a074a0567ee642",
+  "prior_reviewed_commit": "630dead32b5a48bd0b81bdabc9525f1b335daeb6",
+  "prior_reviewed_source_tree": "2533592082738f47c380930660c33e2cbc406873",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R1922\u2013R1927 exact persisted source cohort",
+  "source_only": true,
+  "source_tree_expected": "c18cfe7c25004f6610bf7215d5aedf1d81ce565f",
+  "tracked_source_files": 2507,
+  "tracked_source_manifest_sha256": "b526ab8b52b2945938b2208cec9b5d31a31eb0a37ab84b2b37a829b4af380bbe"
+}

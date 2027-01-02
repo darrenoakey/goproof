@@ -59,6 +59,7 @@ type expBase struct {
 	subExps       rt.Lazy[[]Exp]
     sourceParsedSubExps sourcewriterlist.List[Exp]
 	topLevelConjs rt.Lazy[[]Exp]
+ sourceTopLevelConjs sourcewriterlist.List[Exp]
 	toString      rt.Lazy[string]
  sourceTerminationStringKnown bool
  sourceTerminationString string
@@ -114,6 +115,7 @@ func (b *expBase) GetMetadata() []any {
 
 // TopLevelConjuncts: lazy val topLevelConjuncts = Expressions.topLevelConjuncts(this).
 func (b *expBase) TopLevelConjuncts() []Exp {
+ if b.sourceTopLevelConjs.Known(){panic(SourceAnnotationInfoUnavailable{Stage:"source top-level conjuncts native projection held"})}
 	return b.topLevelConjs.Get(func() []Exp { return Expressions.TopLevelConjuncts(b.Self().(Exp)) })
 }
 

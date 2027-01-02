@@ -1,0 +1,22 @@
+{
+  "base": "73e137114fa8cb1ccb2133d6ee15c14acd67b726",
+  "pins": [
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewriterlist/source_listbuffer_owner.go": "f5dcfb8e13cc59dfb628a941fb02c8887f66d9700a21c6cda6d75dcc0533991c"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual explicit ListBuffer append-only owner, addAll List with independent initial/inner iterator hasNext, fresh cons chain and single mutation then linking, first aliased result. Physical fence/next mutation held."
+}

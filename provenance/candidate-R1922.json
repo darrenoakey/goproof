@@ -1,0 +1,19 @@
+{
+  "base": "962d41c6c11553395b075baea68170546fc2b410",
+  "pins": [
+    {
+      "sha256": "aa9a534588cdb788fb97cbfb394607a339e0af0c41f9cf2c98513a3682998782",
+      "source_basename": "DependencyAnalysisInfo.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/dependency_analysis_dependency_analysis_info.go": "13588b970e223d9a58a6c2f34012a29c3122c6fd9ed139c08de96b7d1be00690",
+    "source/viper/port/silver/scoped_source_silicon_eval_stack_join.go": "ebaf66bd593e7fd3c1bc2854bd7fd0b291f3c44b5304650bd30f0fe2c068c2b2"
+  },
+  "preimages": {
+    "source/viper/port/silver/dependency_analysis_dependency_analysis_info.go": "6b48406a7eff929bf4a803eb70f08d94d049a22f312fc7de84700a61fae728af",
+    "source/viper/port/silver/scoped_source_silicon_eval_stack_join.go": null
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual EvalStackDependencyAnalysisJoin selected independent Sink/Up or Source/Down source Enum owners, fresh case class, inherited cached false and comment/raw enum product hold. Wider physical/runtime held."
+}

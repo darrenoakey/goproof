@@ -1,0 +1,18 @@
+{
+  "base": "d9c0cdaf515c621dd9db32810d7e4723b26b3ff2",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_producer_produces.go": "50fcf0635f02fd30e445a164dea8bc7a131a8d68feeb141f0bc4d7e31b764f11"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original produces selected List prefix two independent buffers, inhaling/conjuncts and fill pve callbacks, complete allTlcs before same actual snapshot adaptation and allPves result; actual empty produceTlcs continuation. Nonempty symbolic branch/real PVE authority/physical held."
+}
