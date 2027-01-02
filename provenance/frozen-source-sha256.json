@@ -2260,6 +2260,7 @@
   "viper/port/silver/scoped_source_silicon_magicwand_exists.go": "37abb95ac1be20410be3b82039c9cf21d4ea8aea5ba0f17df04f36b1d9cabbfa",
   "viper/port/silver/scoped_source_silicon_named_type_sort.go": "bf5b333cb383bd8dd8a1a5fb49f79541c69ebc9e4a5a7b776e4ec0c8fca996fc",
   "viper/port/silver/scoped_source_silicon_origin_type_module.go": "7bf15addcbe9df8569fb99e37ea1898236461145364e809e54c7685feb5448cc",
+  "viper/port/silver/scoped_source_silicon_paw_visit.go": "a65e326bf360d6bbcdff853044a8f6ff2f9c762a05dab99b2bb27057414defcd",
   "viper/port/silver/scoped_source_silicon_predicate_snap_visits.go": "cbd84c6f5f7c94cc61b87720854b0531aba7846ebb8ee7749a27852a42fdf22e",
   "viper/port/silver/scoped_source_silicon_qp_triggers.go": "26270e85321f386d5782023fe51574c61b8b04dc4138d8cef6db54644bd4b9d2",
   "viper/port/silver/scoped_source_silicon_quantifier_translation.go": "7b2063f324fde8f0bb9dbe3fe395bd1a24389f0bc2036695f6ab87d287a570e5",

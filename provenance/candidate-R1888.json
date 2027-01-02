@@ -1,6 +1,7 @@
 {
   "base": "R1887",
   "patch_sha": "63b29f91f2bd314526c7133f9e0378e4521cd3c7ec805f501cbf2749acb08fb0",
+  "paths": 2465,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_silicon_paw_visit.go": null
   },
+  "receipt_sha256": "0bed09388c5c9e7812fce9a7df0ee013861f3c3684534d8ca9457b6eee2f2a4c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original PredicateAndWandSnapFunctionsContributor full Program.visit predicate selection: independent QP probe/application and predicate lookup prior captured ordered receiver, fallback Forall/Exists actual strict trigger then deepCollect and independent deferred full loc(program) map. Magic wand identifier and broader physical/runtime held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "108f3498b3d2394312b330a1d1dfb79297f93cf715265a0f6f92193e69b8517c"
 }
