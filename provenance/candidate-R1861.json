@@ -1,0 +1,40 @@
+{
+  "base": "R1860",
+  "patch_sha": "9bf5aaafbdb9104c2a47600b3583536c9ad7abac4441541eea93f3fb77cb05c1",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_decider.go": "14c89a16ed47bb5254059b98c25f3fb21015bdb462c93a1be12e7091d1dd003e",
+    "viper/port/silicon/scoped_source_default_decider.go": "9bf327ada3882d211c02f6ff3db2632998ad9080144002109f7c70ed46c4bbf9"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_decider.go": "c1ac9211b30f1979c0c303f65e18df3f489d9eea982de4d4e78ac0e8d00017c1",
+    "viper/port/silicon/scoped_source_default_decider.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original actual per-provider DefaultDecider module/AbstractDecider eager options/reset/debugger/map owner, actual retained source Z3 factory first stable name and concrete constructor class before ordered provider args, original createProver assignment before start/version then path/name/version report/logger and min comparison warning, max None. Source marker native guard and actual selected public Decider/prover getters. Actual member/path stack lifecycle, CVC5/API/unknown provider/wider debug/physical runtime held. Conditional R1859 exact freeze.",
+  "whole_sha": "2cfd630aab294acf4cf1780a935fe5fbe336d6c469dbe51fd022a6ee868f45a1"
+}
