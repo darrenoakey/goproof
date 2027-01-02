@@ -1,6 +1,7 @@
 {
   "base": "R1804",
   "patch_sha": "f0c08b2385766905a07ecceb83c21f80ac8907e4e2126c3469d9dd414b0d7b0d",
+  "paths": 2373,
   "pins": [
     {
       "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
@@ -41,10 +42,12 @@
     "viper/port/silver/scoped_source_type_product_law.go": "a8614bdb50fd260ae188debe77d6ff1beb366a9eed97079bfb95387f88dcadea",
     "viper/port/silver/scoped_source_vector_domain_type_consumers.go": "84f30d7f7adb9a559542228028e8acba9c1147a10cf870bf70abd8f0c710b1ae"
   },
+  "receipt_sha256": "ee7e84a1ed7da4c1625e1e49abc1e6232f8bb3dcb16d0296ebfe2e9a28d4ae95",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected actual reciprocal Silicon ViperEmbedding ExtensionType source marker bridge, concrete primary hash/equality and original substitute self/isConcrete true through selected original generic collection/domain consumers. Nonmarked/other extensions held; wider source type product/visitors/physical/runtime held.",
-  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb",
+  "whole_source_sha256": "9e58d1c690c3b6054f33b3613bcecbab2c538b698e55914a440259597e9194a0"
 }
