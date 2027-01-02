@@ -56,3 +56,20 @@ func sourceEqualsApplyVars(module *EqualsObjT,e0,e1 *Var,w *sourceEqualsEffects)
  if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
  return sourceBuiltinEqualsApplyVars(BuiltinEqualsObj,e0,e1,w)
 }
+
+// Original Equals selected source Snap Var/projection vs actual
+// Unit or Combine. Stable term pair, actual stable Snap then
+// independent BuiltinEquals companion and original no simplifier.
+func sourceEqualsApplySnapshot(module *EqualsObjT,left,right Term,w *sourceEqualsEffects)(Term,bool){
+ if module!=EqualsObj||!w.known()||!sourceSnapshotProjectionInputKnown(left){return nil,false}
+ switch x:=right.(type){case *UnitObjT:if !sourceSnapshotUnitKnown(x){return nil,false};case *Combine:if !sourceSnapshotCombineKnown(x){return nil,false};default:return nil,false}
+ l,r:=left.Sort(),right.Sort();same,k:=sourceSortEqual(l,r);if !k||!same{return nil,false}
+ pair:=&sourceBuiltinEqualsMembers{left,right}
+ same,k=sourceTermKeyEqual(left,pair.left,w.keys);if !k{return nil,false}
+ if same{same,k=sourceTermKeyEqual(left,pair.right,w.keys);if !k{return nil,false};if same{return sourceBooleanLiteralAccess(true,w.bools)}}
+ // Original not both Literal and neither SortWrapper.
+ sort:=left.Sort();snap,k:=sourceAtomicSort("Snap",w.bools.sorts);if !k{return nil,false}
+ same,k=sourceSortEqual(snap,sort);if !k||!same{return nil,false}
+ if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
+ return sourceBuiltinEqualsApply(BuiltinEqualsObj,left,right,w.keys.factories,w.bools.sorts)
+}

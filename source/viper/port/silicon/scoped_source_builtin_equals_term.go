@@ -50,6 +50,10 @@ func(o *BuiltinEqualsObjT)Unapply(x *BuiltinEquals)rt.Option[rt.Tuple2[Term,Term
 }
 
 func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
+ if sourceSnapshotProjectionInputKnown(left){
+  if unit,k:=right.(*UnitObjT);k{return sourceSnapshotUnitKnown(unit)}
+  if combine,k:=right.(*Combine);k{return sourceSnapshotCombineKnown(combine)}
+ }
  if a,k:=left.(*App);k{b,k:=right.(*App);return k&&sourceAppKnown(a)&&sourceAppKnown(b)}
  if a,k:=left.(*Var);k{
   if b,k:=right.(*Var);k{return sourceVarKnown(a)&&sourceVarKnown(b)}
