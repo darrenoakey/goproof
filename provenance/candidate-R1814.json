@@ -1,6 +1,7 @@
 {
   "base": "R1813",
   "patch_sha": "53e5af3a1381dec08742874b7cea6558b1f9f07c64633a1333b4af3a070549c6",
+  "paths": 2380,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -25,10 +26,12 @@
     "viper/port/silicon/scoped_source_main_preamble_analysis.go": "4d239290a4d42c1c9dfa327a56358d5786bfd6a745a7e257ee9e8948eda6bccc",
     "viper/port/silicon/scoped_source_main_sort_iterable.go": "4bbed55b672207fbfc87caf1226d91dba3e1d3bbebe8a089a0ef476c2ad12e06"
   },
+  "receipt_sha256": "2d109728862be8b8e5ed18f7593c328afe7fb912eaf07a5ba87775de72055ce9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Bind selected actual four concrete builtin receiver analyze/sort/symbol/axiom and retained actual generic ordered sort getters into existing original main preamble region sequence, preserve other prior contributor callbacks and receiver-family wrapper comment order. Requires R1811/13, mandatory actual source contributor/witness/physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "aa35eb9f86dc99fd8940de9f773b431fd4c3712e568dc2f3a7fe6471996a4d6f"
 }
