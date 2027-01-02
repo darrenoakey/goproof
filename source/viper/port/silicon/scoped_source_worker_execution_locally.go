@@ -11,7 +11,7 @@ type sourceWorkerExecutionLocallyWitness struct{
 }
 func(w *sourceWorkerExecutionLocallyWitness)known(v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&w.worker==v&&v!=nil&&sourceWorkerVerifierKnown(&v.WorkerVerifierBase)&&w.scopes!=nil&&w.predefIdentity!=nil&&w.successModule!=nil}
 func sourceWorkerExecutionLocallyWithResult(s *State,v *WorkerVerifierImpl,block func(*State,*WorkerVerifierImpl,func(VerificationResult)(VerificationResult,bool))(VerificationResult,bool),q func(VerificationResult)(VerificationResult,bool),w *sourceWorkerExecutionLocallyWitness)(VerificationResult,bool){
- if !w.known(v)||!sourceMethodVerifyStateKnown(s)||block==nil||q==nil{return nil,false}
+ if !w.known(v)||!sourceMethodExecutionStateKnown(s)||block==nil||q==nil{return nil,false}
  opt:=sourceoption.None[VerificationResult]()
  d,k:=v.Decider().(*DefaultDeciderT);if !k||d!=w.scopes.decider||!sourceDeciderPushScope(d,w.scopes){return nil,false}
  result,k:=block(s,v,func(data VerificationResult)(VerificationResult,bool){

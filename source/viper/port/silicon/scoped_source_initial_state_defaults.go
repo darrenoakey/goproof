@@ -64,6 +64,7 @@ type sourceInitialStateOwner struct{
  predicateVerification *sourcePredicateStateOwner
  queuedMethod *sourceMethodQueuedStateOwner
  methodVerify *sourceMethodVerifyStateOwner
+ methodNested *sourceMethodNestedStateOwner
  possible scala21318treeseqmap.SourceTypedTreeSeqMap[silver.Exp,Term]
  partiallyConsumed sourceoption.Option[Heap]
  scaling PermLiteral;scalingExp sourceoption.Option[silver.Exp]
@@ -78,7 +79,7 @@ func sourceStateArgsKnown(a sourceInitialStateArgs,w *sourceStateDefaultWitness)
 }
 func sourceInitialStateKnown(s *State)bool{
  if s==nil||s.sourceInitialState==nil{return false};o:=s.sourceInitialState
- return o.functionRecorder==nil&&o.predicateVerification==nil&&o.queuedMethod==nil&&o.methodVerify==nil&&sourceMemberStateFieldsKnown(s,o)&&sourceNoopRecorderKnown(o.recorder)
+ return o.functionRecorder==nil&&o.predicateVerification==nil&&o.queuedMethod==nil&&o.methodVerify==nil&&o.methodNested==nil&&sourceMemberStateFieldsKnown(s,o)&&sourceNoopRecorderKnown(o.recorder)
 }
 func sourceMemberStateFieldsKnown(s *State,o *sourceInitialStateOwner)bool{
  return o!=nil&&o.self==s&&o.w.known()&&sourceStateArgsKnown(o.args,o.w)&&sourceStateStoreKnown(o.store)&&sourceStateHeapKnown(o.heap)&&sourcePermissionLiteralKnown(o.scaling)&&sourceSnapshotCacheKnown(o.cache)&&o.possible.Known()&&o.currentBlock.Known()&&o.temporaryHeapRecord.Known()&&o.visited.Known()&&o.invariantContexts.Known()&&o.reserveHeaps.Known()&&o.arps.known()&&o.quantified.Known()&&o.packaging.Known()&&o.partiallyConsumed.Known()&&o.scalingExp.Known()&&o.reserveCfgs.Known()&&o.qpTag.Known()

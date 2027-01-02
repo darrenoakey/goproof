@@ -1,0 +1,70 @@
+// This Source Code Form is subject to Mozilla Public License, v. 2.0.
+// MethodSupporter.scala109–120 selected oldHeaps and empty heap copy.
+package silicon
+import("gobra-direct/viper/silver";"gobra-direct/viper/deps/scala21318treeseqmap")
+type sourceMethodNestedStateWitness struct{
+ self *sourceMethodNestedStateWitness
+ defaults func(*State,int)bool
+ class func()bool
+ preLabel func()(scala21318treeseqmap.SourceTreeSeqKey,bool)
+ heapDefault func(*DefaultHeapSupporterT)(bool,bool)
+ producerDebug func(*WorkerVerifierImpl)(bool,bool)
+}
+func(w *sourceMethodNestedStateWitness)known()bool{return w!=nil&&w.self==w&&w.defaults!=nil&&w.class!=nil&&w.preLabel!=nil&&w.heapDefault!=nil&&w.producerDebug!=nil}
+type sourceMethodNestedStateOwner struct{
+ self,prior *State;w *sourceMethodNestedStateWitness
+ kind int;old scala21318treeseqmap.SourceValueTreeSeqMap;heap *ListBackedHeap
+}
+func sourceMethodExecutionStateKnown(s *State)bool{
+ if sourceMethodVerifyStateKnown(s){return true}
+ if s==nil||s.sourceInitialState==nil{return false}
+ o:=s.sourceInitialState;r:=o.methodNested
+ if r==nil||r.self!=s||r.prior==nil||r.prior==s||!r.w.known()||!sourceMemberStateFieldsKnown(s,o)||o.methodVerify!=nil||o.queuedMethod!=nil||!o.methodVerification||!o.mayUpper||!sourceNoopRecorderKnown(o.recorder)||!silver.ScopedSourceCfgKnown(o.methodCfg)||r.heap!=o.heap{return false}
+ old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||old!=r.old||!old.Known(){return false}
+ switch r.kind{case 8:return sourceMethodVerifyStateKnown(r.prior);case 2:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&r.prior.sourceInitialState.methodNested.kind==8&&sourceMethodExecutionStateKnown(r.prior)}
+ return false
+}
+func sourceMethodNestedCopy(s *State,old scala21318treeseqmap.SourceValueTreeSeqMap,h *ListBackedHeap,ordinal int,w *sourceMethodNestedStateWitness)(*State,bool){
+ if !sourceMethodExecutionStateKnown(s)||!w.known()||!old.Known()||!sourceStateHeapKnown(h)||(ordinal!=8&&ordinal!=2){return nil,false}
+ for i:=1;i<=50;i++{if i==ordinal{continue};if !w.defaults(s,i){return nil,false}}
+ if !w.class(){return nil,false}
+ prior:=s.sourceInitialState;next:=&State{}
+ o:=&sourceInitialStateOwner{
+  self:next,w:prior.w,args:prior.args,store:prior.store,heap:h,oldHeaps:old,debugOldHeaps:prior.debugOldHeaps,
+  ssCache:prior.ssCache,pmCache:prior.pmCache,currentBlock:prior.currentBlock,temporaryHeapRecord:prior.temporaryHeapRecord,
+  parallelize:prior.parallelize,recordVisited:prior.recordVisited,retrying:prior.retrying,underJoin:prior.underJoin,
+  conserving:prior.conserving,recordPossible:prior.recordPossible,triggerExp:prior.triggerExp,isEvalInOld:prior.isEvalInOld,
+  exhaleExt:prior.exhaleExt,isInPackage:prior.isInPackage,assertReadOnly:prior.assertReadOnly,smDomainNeeded:prior.smDomainNeeded,
+  visited:prior.visited,methodCfg:prior.methodCfg,invariantContexts:prior.invariantContexts,reserveHeaps:prior.reserveHeaps,
+  arps:prior.arps,quantified:prior.quantified,packaging:prior.packaging,recorder:prior.recorder,
+  possible:prior.possible,partiallyConsumed:prior.partiallyConsumed,scaling:prior.scaling,scalingExp:prior.scalingExp,
+  reserveCfgs:prior.reserveCfgs,cache:prior.cache,qpTag:prior.qpTag,retryLevel:prior.retryLevel,
+ }
+ _,o.methodVerification=o.args.member.Get().(*silver.Method);if _,fn:=o.args.member.Get().(*silver.Function);fn{return nil,false}
+ o.mayUpper=true;o.lastRetry=o.retryLevel==0;o.recordingHeaps=o.temporaryHeapRecord.IsDefined()
+ o.methodNested=&sourceMethodNestedStateOwner{self:next,prior:s,w:w,kind:ordinal,old:old,heap:h};next.sourceInitialState=o
+ return next,sourceMethodExecutionStateKnown(next)
+}
+func sourceMethodPreHeapCopy(s *State,v *WorkerVerifierImpl,w *sourceMethodNestedStateWitness)(*State,bool){
+ if !sourceMethodVerifyStateKnown(s)||!w.known()||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase){return nil,false}
+ o:=s.sourceInitialState
+ // Original oldHeaps receiver before ArrowAssoc PRE label and
+ // independent h argument; actual witnessed String key retained.
+ old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||!old.Known(){return nil,false}
+ label,k:=w.preLabel();if !k||!scala21318treeseqmap.SourceTreeSeqKeyMatches(label,"old"){return nil,false}
+ pair,k:=scala21318treeseqmap.NewSourceValueTreeSeqPair(label,o.heap);if !k||pair==nil{return nil,false}
+ updated,k:=old.Updated(label,o.heap);if !k{return nil,false}
+ n,k:=sourceMethodNestedCopy(s,updated,o.heap,8,w);if !k{return nil,false}
+ debug,k:=w.producerDebug(v);if !k||debug{return nil,false}
+ return n,true
+}
+func sourceMethodPostWellformedHeapCopy(s *State,v *WorkerVerifierImpl,w *sourceMethodNestedStateWitness)(*State,bool){
+ if !sourceMethodExecutionStateKnown(s)||s.sourceInitialState.methodNested==nil||s.sourceInitialState.methodNested.kind!=8||!w.known()||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase){return nil,false}
+ o:=s.sourceInitialState
+ hs,k:=v.HeapSupporter().(*DefaultHeapSupporterT);if !k||hs!=v.sourceBase.heap||hs!=DefaultHeapSupporter{return nil,false}
+ if _,k:=silver.ScopedSourceProgramFieldsOf(o.args.program);!k{return nil,false}
+ def,k:=w.heapDefault(hs);if !k||!def{return nil,false}
+ h,k:=sourceStateHeapEmpty(o.w.storeHeap);if !k{return nil,false}
+ old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k{return nil,false}
+ return sourceMethodNestedCopy(s,old,h,2,w)
+}

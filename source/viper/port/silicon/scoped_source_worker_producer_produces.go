@@ -23,7 +23,7 @@ type sourceWorkerProducerPrepared struct{
  analysis *NoopAnalysisInfosT
 }
 func sourceWorkerProducerPrepare(s *State,sf *sourceWorkerProducerSnapshotFunction,as sourcewriterlist.List[silver.Exp],pvef func(silver.Exp)(silver.PartialVerificationError,bool),v *WorkerVerifierImpl,analysis *NoopAnalysisInfosT,w *sourceWorkerProducesWitness)(*sourceWorkerProducerPrepared,bool){
- if !w.known(v)||!sourceMethodVerifyStateKnown(s)||!sf.known()||!as.Known()||pvef==nil||analysis==nil||analysis.sourceNoop==nil||!sourceNoopAnalysisKnown(analysis,analysis.sourceNoop.witness){return nil,false}
+ if !w.known(v)||!sourceMethodExecutionStateKnown(s)||!sf.known()||!as.Known()||pvef==nil||analysis==nil||analysis.sourceNoop==nil||!sourceNoopAnalysisKnown(analysis,analysis.sourceNoop.witness){return nil,false}
  allTlcs,k:=sourceProducerNewListBuffer[silver.Exp](w.listBufferModule,w.listBufferVarargs);if !k{return nil,false}
  allPves,k:=sourceProducerNewListBuffer[silver.PartialVerificationError](w.listBufferModule,w.listBufferVarargs);if !k{return nil,false}
  // Original full strict retained List.foreach; two actual mutable
@@ -44,7 +44,7 @@ func sourceWorkerProducerPrepare(s *State,sf *sourceWorkerProducerSnapshotFuncti
  r:=&sourceWorkerProducerPrepared{s:s,v:v,w:w,sf:adapted,as:tlcs,pves:pves,analysis:analysis};r.self=r;return r,true
 }
 func sourceWorkerProducerTlcsEmpty(r *sourceWorkerProducerPrepared,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool))(VerificationResult,bool){
- if r==nil||r.self!=r||!r.w.known(r.v)||!sourceMethodVerifyStateKnown(r.s)||!r.sf.known()||!r.as.Known()||!r.pves.Known()||q==nil{return nil,false}
+ if r==nil||r.self!=r||!r.w.known(r.v)||!sourceMethodExecutionStateKnown(r.s)||!r.sf.known()||!r.as.Known()||!r.pves.Known()||q==nil{return nil,false}
  if !r.as.IsEmpty()||!r.pves.IsEmpty(){return nil,false}
  return q(r.s,r.v)
 }

@@ -1,0 +1,34 @@
+{
+  "base": "e6acf33a76ccbcd26cba1b7734381f0ff0722775",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "179ed33238dce298febae0836d6ea07560179da4be156c8b28da3a40e39a70c7",
+      "source_basename": "HeapSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "40afd105513c5ec6ddae334a32fe69af360271001cd9a2eb0ec1c1ce3879ad45",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "2a7b2e3387984e6e89fcf134a2791787e0095fa7a7f9dcc0fcab97119befd4b7",
+    "source/viper/port/silicon/scoped_source_worker_execution_locally.go": "eb4280d767660510cc3a9693fbe46b40e15e944dfbdefe52b849310e8a8a6e38",
+    "source/viper/port/silicon/scoped_source_worker_producer_produces.go": "c41532925557c1f7224a79fc105753218d228b164b75bbf67f802ec21ee6d625"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_initial_state_defaults.go": "c294e87402f74704d759abddd691a20b2bec30182147ea0ca86f22d3453adaa8",
+    "source/viper/port/silicon/scoped_source_worker_execution_locally.go": "bbbc380701872c319dcace1a2bd64d441ef3a92622bbf7d665b65c800e5054fa",
+    "source/viper/port/silicon/scoped_source_worker_producer_produces.go": "bc2b1b99d6d96743a5d6874d32c7e35116b429f947fa439692e9541b3a1e4808"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original method after produce: retained oldHeaps before actual PRE_STATE_LABEL source key/heap/ArrowAssoc pair, immutable updated then 49 original copy defaults and false debug. Independent locally post wellformedness actual fresh heap and 49 defaults. Distinct selected state owners and guarded Worker locally/produce admission. Physical witnesses/positive debug/body/runtime held."
+}
