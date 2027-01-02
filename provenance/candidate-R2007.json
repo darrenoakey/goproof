@@ -1,0 +1,32 @@
+{
+  "base": "e7939d0061530f24b8f9c362305233d7db9f8e25",
+  "pins": [
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_infeasible_path.go": "ae1b1b8518bdbdbbeca9aa6efdd17b4f85ee03d84444fed55cfb2690d0d389af",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "bad77dc5c0ebc60408d4b4e53c6a41e3b0b355d7ed44468dfb53a879f19ac1c5",
+    "source/viper/port/silicon/scoped_source_infeasible_path_selected.go": "f58a832cee40fa8118c3754f2af14478f240be18f2fcf9304c4df5c72a8af4a4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_infeasible_path.go": "2019301c1f58dd827887909d94e0c615c992743d6435de66378de42fc1184272",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "d6b1f1de33de0d0f81b6bc48010e5a94485444535e7716ffb252025a1e7b5644"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original InfeasiblePath actual stateless object inherited lazy untouched, original v.decider then PCS layers.exists marked state short circuit, false selected canPathBeSkipped does not force either by-name argument or handle effect. Native/inherited prior latch, true branch/physical/runtime held."
+}

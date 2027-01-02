@@ -256,7 +256,7 @@ func (b *AbstractDeciderBase) SetDebugVariableTypes(v rt.Map[string, silver.PTyp
 
 func (b *AbstractDeciderBase) DefaultAnalysisInfos() AnalysisInfos { b.requireOrdinarySourceDecider(); return NoopAnalysisInfos }
 
-func (b *AbstractDeciderBase) AnalysisHooks() AnalysisHooks { b.requireOrdinarySourceDecider(); return NoAnalysisHooks }
+func (b *AbstractDeciderBase) AnalysisHooks() AnalysisHooks { b.requireOrdinarySourceDecider(); NoAnalysisHooks.AnalysisHooksBase.requireOrdinaryNoAnalysisHooks(); return NoAnalysisHooks }
 
 func (b *AbstractDeciderBase) IsDependencyAnalysisEnabledForMember() bool { b.requireOrdinarySourceDecider(); return false }
 

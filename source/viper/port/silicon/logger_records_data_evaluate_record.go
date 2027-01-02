@@ -15,6 +15,7 @@ import (
 // EvaluateRecord is a data record for an evaluation.
 type EvaluateRecord struct {
 	dataRecordBase
+ sourceEvaluate *sourceMethodEvaluateRecordOwner
 	value silver.Exp
 	state *State
 	pcs   *InsertionOrderedSet[Term]
@@ -22,6 +23,7 @@ type EvaluateRecord struct {
 
 // NewEvaluateRecord constructs an EvaluateRecord.
 func NewEvaluateRecord(v silver.Exp, s *State, p PathConditionStack) *EvaluateRecord {
+ if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected EvaluateRecord native constructor held"})}
 	x := &EvaluateRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -31,8 +33,8 @@ func NewEvaluateRecord(v silver.Exp, s *State, p PathConditionStack) *EvaluateRe
 }
 
 func (*EvaluateRecord) Is_DataRecord()                    {}
-func (x *EvaluateRecord) Value() silver.Node { return x.value }
-func (x *EvaluateRecord) ExpValue() silver.Exp { return x.value }
-func (x *EvaluateRecord) State() *State                   { return x.state }
-func (x *EvaluateRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *EvaluateRecord) Value() silver.Node { x.requireOrdinaryEvaluateRecord(); return x.value }
+func (x *EvaluateRecord) ExpValue() silver.Exp { x.requireOrdinaryEvaluateRecord(); return x.value }
+func (x *EvaluateRecord) State() *State                   { x.requireOrdinaryEvaluateRecord(); return x.state }
+func (x *EvaluateRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryEvaluateRecord(); return x.pcs }
 func (*EvaluateRecord) ToTypeString() string              { return "evaluate" }

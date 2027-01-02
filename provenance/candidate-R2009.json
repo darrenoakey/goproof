@@ -1,0 +1,24 @@
+{
+  "base": "a040f7f3136ad45b2765ca13fa2911c5ec64275d",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_evaluator.go": "fca20dcbeccc710723b6c75214e4f5470a36541b47f3ab6ec53174c52b5d0a99",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "27a3d82da00d34d37f89e67a50a62b747af31cfb062829530ce1eb353869328d",
+    "source/viper/port/silicon/scoped_source_evaluator_module.go": "00d8f6a15f92f132e13c98d2e226209726e80b53d1d19e0c8d3a7e25427e0866"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_evaluator.go": "7584b64a82380b0ccd37b3f903ccaecd7f27b7913b50a8d95acabaec557b0d85",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "bad77dc5c0ebc60408d4b4e53c6a41e3b0b355d7ed44468dfb53a879f19ac1c5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original evaluator singleton inherited debugOn Lazy untouched, actual first/later module authority and same selected lazy current Config getter/option on first force; native selected and inherited prior accesses latch, ordinary constructor zero lazy unchanged. Actual class/config physical/runtime held."
+}

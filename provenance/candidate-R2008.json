@@ -1,0 +1,26 @@
+{
+  "base": "936f637f9173158cb8d040d00bede97943cf073c",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_evaluator_state_copy.go": "879c1112a5664847e244df1bf2f4c1fcad91d30a781a896c24b6bd0ebae6c682",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "ef524032ee5995c728c59d83dd75c7dbe7fb8538ce0444228852f7994ffc5d13"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "29e71bce92e3c1e7ac824cbe72e32777789e81428ea935972ee074a25452f696"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected nonextended evaluator state enter/leave copy h,reserveHeaps,exhaleExt ordinals2,30,32 with 47 omitted primary defaults each, actual same canonical empty reserve/false and retained original heap, selected recordPossibleTriggers false and restoration, positive alternatives held. PreHeap method accepts actual resulting derived state, no runtime."
+}

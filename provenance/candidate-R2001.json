@@ -1,0 +1,30 @@
+{
+  "base": "28069120b8eef6a1ae1cf667235f9df4aec31d41",
+  "pins": [
+    {
+      "sha256": "64395ef229043f291ea1a372d1f64137d87da91ec48690c972764f9631281eda",
+      "source_basename": "AnalysisHooks.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/dependency_analysis_analysis_hooks.go": "9bc959b7ff3334e654dd67270f04485f1171de83e1bf713cd42c1ad8573c6a7c",
+    "source/viper/port/silicon/scoped_source_no_analysis_hooks.go": "edd7ebd7ea3a74651ea6973c6b31983b5a09ac189b47341c6536a04f26501389"
+  },
+  "preimages": {
+    "source/viper/port/silicon/dependency_analysis_analysis_hooks.go": "11afe5a3bce489426608839da7fc2a4aca08662445ae16b3885b01c6bb519b80"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual NoAnalysisHooks singleton inherited stateless trait, DefaultDecider direct module getter, enterNode identity ignores actual arguments; independent source module authority/reciprocal owner and native prior access latch. No dependency analysis effects/runtime."
+}

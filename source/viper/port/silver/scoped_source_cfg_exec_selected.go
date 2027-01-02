@@ -7,3 +7,5 @@ func ScopedSourceCfgExecEmptyOutEdges(x *SilverCfg,b SilverBlock,seqEmpty func()
  if !sourceSilverCfgKnown(x){return sourcewriterlist.List[SilverEdge]{},false}
  return sourceCfgEmptyOutEdges(x,b,x.sourceCfg.w,seqEmpty)
 }
+
+func ScopedSourceCfgLocalDeclStmtKnown(x *LocalVarDeclStmt)bool{return sourceCfgDeclStmtKnown(x)}

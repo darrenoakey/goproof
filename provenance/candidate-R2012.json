@@ -1,0 +1,37 @@
+{
+  "base": "fdb3d6efeeb3e22671acdbfe76a7e4b1a37817fb",
+  "pins": [
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "4e4b810a5e41dc7c75ef8b0a6ed49d309b30a538aef3055abcac1aec680dd811",
+      "source_basename": "EvaluateRecord.scala"
+    },
+    {
+      "sha256": "64395ef229043f291ea1a372d1f64137d87da91ec48690c972764f9631281eda",
+      "source_basename": "AnalysisHooks.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "6ed890afd81f69d99fc0564f85e4045a47580e9836f7f983384222daba9f7ad4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_evaluator_boolean.go": "fb26aeb5e815e3796d5bcc4f7200d4f3eed2a38e70db3f82b4c28a449dd96ee0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2011 corrective original Option.when receiver module before independent evaluator debug lazy, false None/body unforced; no other change or runtime."
+}

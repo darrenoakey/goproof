@@ -51,6 +51,8 @@ type EvaluationRules interface {
 // EvaluatorT is the object evaluator.
 type EvaluatorT struct {
 	SymbolicExecutionRulesBase
+ sourceEvaluator *sourceEvaluatorModuleOwner
+ sourceNativeEvaluator bool
 }
 
 var Evaluator = newEvaluator()
@@ -58,14 +60,13 @@ var Evaluator = newEvaluator()
 func newEvaluator() *EvaluatorT {
 	ev := &EvaluatorT{}
 	ev.InitSelf(ev)
-	ev.InitSymbolicExecutionRules()
 	return ev
 }
 
 func (*EvaluatorT) Is_EvaluationRules() {}
 
 func (ev *EvaluatorT) Evals(s *State, es []silver.Exp, pvef func(silver.Exp) silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, []Term, rt.Option[[]silver.Exp], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, []Term, rt.Option[[]silver.Exp], Verifier) VerificationResult) VerificationResult { ev.requireOrdinarySourceEvaluator();
 
 	return ev.evals2(s, es, []Term{}, pvef, v, analysisInfos, Q)
 }
@@ -85,7 +86,7 @@ func (ev *EvaluatorT) evals2(s *State, es []silver.Exp, ts []Term, pvef func(sil
 
 /** Wrapper Method for eval, for logging. See Executor.scala for explanation of analogue. **/
 func (ev *EvaluatorT) Eval(s *State, e silver.Exp, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult { ev.requireOrdinarySourceEvaluator();
 
 	sepIdentifier := v.SymbExLog().OpenScope(NewEvaluateRecord(e, s, v.Decider().Pcs()))
 	analysisInfos1 := v.Decider().AnalysisHooks().EnterNode(analysisInfos, e.Info(), e)
@@ -97,7 +98,7 @@ func (ev *EvaluatorT) Eval(s *State, e silver.Exp, pve silver.PartialVerificatio
 }
 
 func (ev *EvaluatorT) Eval3(s *State, e silver.Exp, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult { ev.requireOrdinarySourceEvaluator();
 
 	/* For debugging only */
 	switch e.(type) {
@@ -150,7 +151,7 @@ func (ev *EvaluatorT) Eval3(s *State, e silver.Exp, pve silver.PartialVerificati
 }
 
 func (ev *EvaluatorT) Eval2(s *State, e silver.Exp, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Term, rt.Option[silver.Exp], Verifier) VerificationResult) VerificationResult { ev.requireOrdinarySourceEvaluator();
 
 	debugOn := ev.DebugOn()
 	eOpt := optionWhenExp(debugOn, func() silver.Exp { return e })

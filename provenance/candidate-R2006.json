@@ -1,0 +1,21 @@
+{
+  "base": "9e1692d2599ff4e36fe94df50f3a0735bfe6256a",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "cb6982a331de801740ca8779b8de636117a1af24bb78e0102ae7bd2360e9025f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "120392f9c9d902d217b72cf8351269f470201463ec74f09579ed8d5d101c5ff2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original execs recursive source positive selected generated LocalVarDeclStmt actual List head then execute, deferred tail only inside Q, same actual worker and updated State into follows and original no-edge continuation. Empty unchanged; unsupported positive alternatives held. No runtime."
+}

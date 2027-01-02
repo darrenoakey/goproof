@@ -1,0 +1,38 @@
+{
+  "base": "074db7f3d89d25ff6ec9b13d5ae1e6483edc8fa1",
+  "pins": [
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    },
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_execute_record.go": "cbf3189a30d3ebda577dd9edc0b11a63ea089544010e076b09f18bc9063dd8cd",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "fa5369233bcce01d6dc450c39fc31216a133a6f3e93aea589246c88afb01cbcc",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "5088497c4688c4d71a9c90ba9056d1b7fa06f79281fa78b5a5a8df32e0d5fbb3",
+    "source/viper/port/silver/scoped_source_cfg_exec_selected.go": "0155a1b789205aa48aeaf999f62c0a31fc8bf798f8e0655f027b151d485dd75a"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_execute_record.go": "d33a265719434429dd64047aea66a3cd2666a62f6e5c85cfb326eb7285132b4c",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "94e9249f16857f5e6073237de38ef0002446c73ea28ee7323855253ab0bf11f0",
+    "source/viper/port/silver/scoped_source_cfg_exec_selected.go": "7afcf0f5e514a22de87302d44c6656cd4e969e9f6cf4e4a91161f131122e9496"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected positive generated LocalVarDeclStmt ExecuteRecord actual inherited SymbolicRecord id/Lazy untouched, retained original statement and State then current PCS assumptions same owner, source nominal owner and raw/inherited native guards; actual logger/class/runtime held."
+}

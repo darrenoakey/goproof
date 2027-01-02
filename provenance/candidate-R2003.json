@@ -1,0 +1,34 @@
+{
+  "base": "1b1004239e9e51cc0c8fd421ff481514d96f7f55",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "502d753ad51a018925620a6eb344057d5f6351e93d1dc78b88317527fc9965be",
+      "source_basename": "MagicWandSupporter.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_store.go": "4bf0159c97a19ec74d21505b73a613b5bf3df2c53fb87118da397186bf2c695d",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "29e71bce92e3c1e7ac824cbe72e32777789e81428ea935972ee074a25452f696"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "6f0a2a090e20327b7729ecd79d6a8390059ce93c38292921051db2b0611440ae"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original positive Executor non-extended getExecutionHeap same h and fresh State.copy(h), local declaration actual decl.localVar and decider.fresh destructure, captured Store before ArrowAssoc and fresh inner/outer tuples, MapBackedStore class before typed persistent update then fresh State.copy(g). Retained original 49 defaults and derived state markers. Physical/log/positive wider rules/runtime held."
+}
