@@ -1,0 +1,40 @@
+{
+  "base": "R1859",
+  "patch_sha": "71298c6a41ff1833b1e69ce51500345fe5fd8d61b7ead142956e22aa35bd8fd1",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "cc0fe12054bf628ba1632c18ffc5baa996ac9f37761121d32a88d0e957218b1e",
+      "source_basename": "SMTLib2PreambleReader.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_complete_preamble.go": "2a1dfb80ea31013943a164ded8eea0eb21a7e2bc0f12bce6e580ca29fbb8f8b2",
+    "viper/port/silicon/scoped_source_main_z3_preamble_binding.go": "52718671b47862ef610b1d4101efcc9d87f159d4589d05e21d7b5c4e1798bc4f"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_complete_preamble.go": "c8977f62127705379114b672264289ccd62db911984847082618cff251b693b4",
+    "viper/port/silicon/scoped_source_main_z3_preamble_binding.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original main verifier static preamble and analyzed user/builtin contributor selected actual concrete stock Z3 receiver bindings: actual source retained module metadata, emit/emitSettings, no-log by-name comment, declare/assume/saturate via same qualified source run. Existing independent pooled/other provider callbacks preserved, original ordered receiver sequence untouched. Complete actual verifier/physical/pooled effects/runtime held. Conditional R1859 exact freeze.",
+  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
+}

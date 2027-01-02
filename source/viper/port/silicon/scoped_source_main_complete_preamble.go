@@ -6,6 +6,7 @@ type sourceMainCompletePreambleEffects struct{
  self *sourceMainCompletePreambleEffects;verifier DefaultMainVerifier
  prefix *sourceMainVerifierPrefixEffects
  analysis *sourceMainPreambleAnalysisEffects
+ z3Binding *sourceMainZ3PreambleBinding
  saturation *sourceConfigSaturationWitness
  saturate func(ProverLike,sourceoption.Option[*ProverStateSaturationTimeout])bool
 }
