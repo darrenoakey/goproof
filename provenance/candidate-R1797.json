@@ -1,6 +1,7 @@
 {
   "base": "R1796",
   "patch_sha": "e185a00916eeb4e804404270742fe017a71aaa5d5fa56b45575cf7699c8e7f81",
+  "paths": 2365,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_collect_sorts.go": null
   },
+  "receipt_sha256": "13ff267472caba1cb9b03f0c5f5c6b1718b552b08c127ecfe360712c3b237b0d",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected collectSorts independent all-concrete ordered assertion then full actual foreach repeated converter source Lazy and virtual toSort, collectedSorts original immutable incl/assignment. Actual witness must bind reviewed source sort key law, wider/errors/physical/runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "8555c864428bf81e8b8b14843ccceddc3eb32beac43ecfc4f90a9e512acce3bc"
 }
