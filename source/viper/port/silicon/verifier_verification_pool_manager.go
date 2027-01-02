@@ -48,6 +48,7 @@ type VerificationPoolManager interface {
 
 // VerificationPoolManagerBase holds the state and behaviour of class VerificationPoolManager.
 type VerificationPoolManagerBase struct {
+ sourcePool *sourceVerificationPoolOwner
 	rt.SelfHolder
 	mainVerifier MainVerifier
 
@@ -67,26 +68,26 @@ type VerificationPoolManagerBase struct {
 }
 
 // InitVerificationPoolManager is the constructor body. InitSelf has to be called before.
-func (b *VerificationPoolManagerBase) InitVerificationPoolManager(mainVerifier MainVerifier) {
+func (b *VerificationPoolManagerBase) InitVerificationPoolManager(mainVerifier MainVerifier) { b.requireOrdinarySourcePool();
 	b.mainVerifier = mainVerifier
 	b.numberOfWorkers = VerifierObj.Config().NumberOfParallelVerifiers().Apply()
 }
 
 func (*VerificationPoolManagerBase) Is_VerificationPoolManager() {}
 
-func (b *VerificationPoolManagerBase) WorkerVerifiers() []WorkerVerifier     { return b.workerVerifiers }
-func (b *VerificationPoolManagerBase) SetWorkerVerifiers(v []WorkerVerifier) { b.workerVerifiers = v }
-func (b *VerificationPoolManagerBase) ThreadPool() *forkJoinPool             { return b.threadPool }
-func (b *VerificationPoolManagerBase) SetThreadPool(v *forkJoinPool)         { b.threadPool = v }
-func (b *VerificationPoolManagerBase) WorkerVerifierPool() pool.ObjectPool[WorkerVerifier] {
+func (b *VerificationPoolManagerBase) WorkerVerifiers() []WorkerVerifier     { b.requireOrdinarySourcePool(); return b.workerVerifiers }
+func (b *VerificationPoolManagerBase) SetWorkerVerifiers(v []WorkerVerifier) { b.requireOrdinarySourcePool(); b.workerVerifiers = v }
+func (b *VerificationPoolManagerBase) ThreadPool() *forkJoinPool             { b.requireOrdinarySourcePool(); return b.threadPool }
+func (b *VerificationPoolManagerBase) SetThreadPool(v *forkJoinPool)         { b.requireOrdinarySourcePool(); b.threadPool = v }
+func (b *VerificationPoolManagerBase) WorkerVerifierPool() pool.ObjectPool[WorkerVerifier] { b.requireOrdinarySourcePool();
 	return b.workerVerifierPool
 }
-func (b *VerificationPoolManagerBase) SetWorkerVerifierPool(v pool.ObjectPool[WorkerVerifier]) {
+func (b *VerificationPoolManagerBase) SetWorkerVerifierPool(v pool.ObjectPool[WorkerVerifier]) { b.requireOrdinarySourcePool();
 	b.workerVerifierPool = v
 }
 
 // foreachWorker is `workerVerifiers foreach (...)`, which fails if the pool has not been set up yet.
-func (b *VerificationPoolManagerBase) foreachWorker(f func(WorkerVerifier)) {
+func (b *VerificationPoolManagerBase) foreachWorker(f func(WorkerVerifier)) { b.requireOrdinarySourcePool();
 	if b.workerVerifiers == nil {
 		panic(&rt.RuntimeException{Throwable: rt.NewThrowable("java.lang.NullPointerException", "workerVerifiers is null")})
 	}
@@ -95,12 +96,12 @@ func (b *VerificationPoolManagerBase) foreachWorker(f func(WorkerVerifier)) {
 	}
 }
 
-func (b *VerificationPoolManagerBase) PooledVerifiers() DefaultPooledVerifiers {
+func (b *VerificationPoolManagerBase) PooledVerifiers() DefaultPooledVerifiers { b.requireOrdinarySourcePool();
 	return b.PooledVerifiers_()
 }
 
 // PooledVerifiers_ is the nested object _pooledVerifiers.
-func (b *VerificationPoolManagerBase) PooledVerifiers_() *_pooledVerifiersT {
+func (b *VerificationPoolManagerBase) PooledVerifiers_() *_pooledVerifiersT { b.requireOrdinarySourcePool();
 	return b.pooledVerifiers_.Get(func() *_pooledVerifiersT {
 		x := &_pooledVerifiersT{}
 		x.InitSelf(x)
@@ -181,7 +182,7 @@ func (p *DefaultPooledVerifiersBase) SetOption(name string, value string) string
 
 /* Verifier pool management */
 
-func (b *VerificationPoolManagerBase) setupWorkerPool() {
+func (b *VerificationPoolManagerBase) setupWorkerPool() { b.requireOrdinarySourcePool();
 	b.workerVerifiers = []WorkerVerifier{}
 
 	poolConfig := pool.NewGenericObjectPoolConfig()
@@ -202,11 +203,11 @@ func (b *VerificationPoolManagerBase) setupWorkerPool() {
 	b.threadPool = newForkJoinPool(poolConfig.GetMaxTotal(), NewWorkerBorrowingForkJoinThreadFactory(b))
 }
 
-func (b *VerificationPoolManagerBase) resetWorkerPool() {
+func (b *VerificationPoolManagerBase) resetWorkerPool() { b.requireOrdinarySourcePool();
 	b.foreachWorker(func(w WorkerVerifier) { w.Reset() })
 }
 
-func (b *VerificationPoolManagerBase) teardownWorkerPool() {
+func (b *VerificationPoolManagerBase) teardownWorkerPool() { b.requireOrdinarySourcePool();
     observed:=b.scopedTerminal
     awaitTerminated:=false
     if observed!=nil{observed.poolStopCompleted=false}
@@ -283,7 +284,7 @@ func (f *WorkerVerifierPoolableObjectFactoryT) Wrap(arg WorkerVerifier) *pool.Po
 
 /* Verification task management */
 
-func (b *VerificationPoolManagerBase) QueueVerificationTask(task func(WorkerVerifier) []VerificationResult) concurrencyFuture[[]VerificationResult] {
+func (b *VerificationPoolManagerBase) QueueVerificationTask(task func(WorkerVerifier) []VerificationResult) concurrencyFuture[[]VerificationResult] { b.requireOrdinarySourcePool();
 	thread := currentForkJoinWorkerThread()
 	if _, ok := thread.(*WorkerBorrowingForkJoinWorkerThread); ok {
 		return NewWorkerAwareForkJoinTask(task).fork()
@@ -293,15 +294,15 @@ func (b *VerificationPoolManagerBase) QueueVerificationTask(task func(WorkerVeri
 
 /* Lifetime */
 
-func (b *VerificationPoolManagerBase) Start() {
+func (b *VerificationPoolManagerBase) Start() { if b.sourcePool!=nil{if b.sourcePool.base!=b||b.Self()!=b.sourcePool.self||!sourceVerificationPoolStart(b.sourcePool.self){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected VerificationPoolManager start held"})};return};b.requireOrdinarySourcePool();
 	b.setupWorkerPool()
 }
 
-func (b *VerificationPoolManagerBase) Reset() {
+func (b *VerificationPoolManagerBase) Reset() { b.requireOrdinarySourcePool();
 	b.resetWorkerPool()
 }
 
-func (b *VerificationPoolManagerBase) Stop() {
+func (b *VerificationPoolManagerBase) Stop() { b.requireOrdinarySourcePool();
 	b.teardownWorkerPool()
 }
 
@@ -367,6 +368,7 @@ type DefaultVerificationPoolManager struct {
 }
 
 func NewDefaultVerificationPoolManager(mainVerifier MainVerifier) *DefaultVerificationPoolManager {
+ if m,k:=mainVerifier.(*DefaultMainVerifierImpl);k&&m.sourceMain!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected main native pool constructor held"})}
 	x := &DefaultVerificationPoolManager{}
 	x.InitSelf(x)
 	x.InitVerificationPoolManager(mainVerifier)
@@ -374,6 +376,7 @@ func NewDefaultVerificationPoolManager(mainVerifier MainVerifier) *DefaultVerifi
 }
 
 func (x *DefaultVerificationPoolManager) CreateWorker() WorkerVerifier {
+ if x.sourcePool!=nil{if !sourceVerificationPoolKnown(x)||!x.sourcePool.adding||x.sourcePool.started||x.sourcePool.pending!=nil||!x.sourcePool.workers.Known()||x.sourcePool.workers.Len()>=int(x.sourcePool.count){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected pool worker factory authority held"})};return x.sourcePool.main.CreateWorkerVerifier()}
 	return x.mainVerifier.CreateWorkerVerifier()
 }
 

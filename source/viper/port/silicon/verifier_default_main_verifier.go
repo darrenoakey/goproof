@@ -304,13 +304,13 @@ func (b *DefaultMainVerifierBase) MagicWandSnapFunctionsContributor() *MagicWand
 	return b.magicWandSnapFunctionsContributor
 }
 
-func (b *DefaultMainVerifierBase) VerificationPoolManager_() VerificationPoolManager { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) VerificationPoolManager_() VerificationPoolManager { if b.sourceMain!=nil{x,k:=sourceMainVerificationPool(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MainVerifier pool Lazy held"})};return x};b.requireOrdinarySourceMain();
 	return b.verificationPoolManager_.Get(func() VerificationPoolManager {
 		return NewDefaultVerificationPoolManager(b.self())
 	})
 }
 
-func (b *DefaultMainVerifierBase) VerificationPoolManager() VerificationPoolManager { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) VerificationPoolManager() VerificationPoolManager { if b.sourceMain!=nil{return b.self().VerificationPoolManager_()};b.requireOrdinarySourceMain();
 	return b.self().VerificationPoolManager_()
 }
 
