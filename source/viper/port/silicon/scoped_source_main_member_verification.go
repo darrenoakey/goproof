@@ -10,6 +10,7 @@ type sourceMainMemberVerificationEffects struct{
  initial *sourceMainInitialStateEffects
  currentMillis func()(int64,bool)
  verifyFunction func(*DefaultFunctionsSupporterT,*State,*silver.Function)(sourcewriterlist.List[VerificationResult],bool)
+ selectedFunction *sourceFunctionVerifyWitness
  verifyPredicate func(*PredicateSupporterObjT,*State,*silver.Predicate)(sourcewriterlist.List[VerificationResult],bool)
  resultModule func()(*silver.ScopedSourceEntityResultDemand,bool)
  report func(silver.Reporter,silver.VerificationResultMessage)bool
@@ -19,7 +20,7 @@ type sourceMainMemberVerificationEffects struct{
  resultString func(silver.VerificationResult)(string,bool)
 }
 func(w *sourceMainMemberVerificationEffects)known(m *DefaultMainVerifierImpl,p *silver.Program)bool{
- return w!=nil&&w.self==w&&w.main==m&&w.initial.known(m,p)&&w.currentMillis!=nil&&w.verifyFunction!=nil&&w.verifyPredicate!=nil&&w.resultModule!=nil&&w.report!=nil&&w.logger!=nil&&w.debug!=nil&&w.millisReadable!=nil&&w.resultString!=nil
+ return w!=nil&&w.self==w&&w.main==m&&w.initial.known(m,p)&&w.currentMillis!=nil&&((w.verifyFunction!=nil&&w.selectedFunction==nil)||(w.verifyFunction==nil&&w.selectedFunction!=nil&&w.selectedFunction.supporter==m.sourceMain.functions&&w.selectedFunction.selected!=nil&&w.selectedFunction.known(m.sourceMain.functions)))&&w.verifyPredicate!=nil&&w.resultModule!=nil&&w.report!=nil&&w.logger!=nil&&w.debug!=nil&&w.millisReadable!=nil&&w.resultString!=nil
 }
 // Exact concrete Main (not dependency-analysis-aware subclass) original
 // verifyMember invokes the supplied function, passing unchanged v/member.
@@ -56,7 +57,7 @@ func sourceMainVerifyFunctions(m *DefaultMainVerifierImpl,p *silver.Program,data
   results,k:=sourceMainVerifyMemberSelected(m,f,func(v *DefaultMainVerifierImpl,member *silver.Function)(sourcewriterlist.List[VerificationResult],bool){
    receiver,k:=v.FunctionsSupporter().(*DefaultFunctionsSupporterT);if !k||receiver!=v.sourceMain.functions{return no,false}
    initial,k:=sourceMainCreateInitialState(m,member,p,data,w.initial);if !k{return no,false}
-   raw,k:=w.verifyFunction(receiver,initial,member);if !k{return no,false}
+   var raw sourcewriterlist.List[VerificationResult];if w.selectedFunction!=nil{raw,k=sourceFunctionVerifySelected(receiver,initial,member,w.selectedFunction)}else{raw,k=w.verifyFunction(receiver,initial,member)};if !k{return no,false}
    return sourcewriterlist.FlatMapListIteratorQualified(raw,sourceSiliconExtractAllVerificationResults)
   });if !k{return no,false}
   end,k:=w.currentMillis();if !k{return no,false}

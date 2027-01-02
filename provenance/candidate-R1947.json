@@ -1,0 +1,22 @@
+{
+  "base": "c628da5748623dcae8a47c36ddaba76bc90c817e",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_verifier_construct.go": "bf3b5de5e5fee5e59e0ab904a3d4269dd6e4b9490fd9975d78f43c288db4a7b4",
+    "source/viper/port/silicon/scoped_source_main_verify_member_phases.go": "de24ee955260e01ec92f4dfe0427ae51143405f4da576129066c611339a78ea9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_verifier_construct.go": "1299a585dc9e492bb6630b110b5be7d7ef9704c8f996d4df322c7d4acd874121"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual concrete Main complete original preamble then independent full function and predicate result lists, then actual direct decider/prover stop. Technical one-shot source owner admission; later pooled preamble/method workers/report/result and actual physical effects held. No completed verify result."
+}

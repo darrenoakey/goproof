@@ -854,21 +854,22 @@ func (m *QuantifierChosenTriggersMessage) ProductElements() []any {
 }
 
 // VerificationTerminationMessage is the case class VerificationTerminationMessage().
-type VerificationTerminationMessage struct{}
+type VerificationTerminationMessage struct{sourceTermination *sourceVerificationTerminationOwner}
 
 func NewVerificationTerminationMessage() *VerificationTerminationMessage {
 	return &VerificationTerminationMessage{}
 }
 
 func (*VerificationTerminationMessage) Is_Message()  {}
-func (*VerificationTerminationMessage) Name() string { return "verification_termination_message" }
-func (*VerificationTerminationMessage) String() string {
+func (m *VerificationTerminationMessage) Name() string { if m.sourceTermination!=nil{if !ScopedSourceVerificationTerminationKnown(m){panic(SourceAnnotationInfoUnavailable{Stage:"source termination message name"})};return m.sourceTermination.name};return "verification_termination_message" }
+func (m *VerificationTerminationMessage) String() string {
+ if m.sourceTermination!=nil{if !ScopedSourceVerificationTerminationKnown(m){panic(SourceAnnotationInfoUnavailable{Stage:"source termination message string"})};return m.sourceTermination.text}
 	return "verification_termination_message"
 }
 func (*VerificationTerminationMessage) ProductPrefix() string {
 	return "VerificationTerminationMessage"
 }
-func (*VerificationTerminationMessage) ProductElements() []any { return nil }
+func (m *VerificationTerminationMessage) ProductElements() []any { if m.sourceTermination!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source termination message raw product held"})};return nil }
 
 // BenchmarkingMessage is the case class BenchmarkingMessage(category, payload).
 type BenchmarkingMessage struct {

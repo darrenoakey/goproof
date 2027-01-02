@@ -35,6 +35,7 @@ func sourceMainVerifierNewDemand(w *sourceMainVerifierNewEffects)(*sourceMainVer
  t:=&sourceMainVerifierNewToken{w:w};t.self=t;return t,true
 }
 type sourceMainVerifierOwner struct{
+ verificationStarted bool
  self *DefaultMainVerifierImpl;base *DefaultMainVerifierBase;w *sourceMainVerifierNewEffects
  config *Config;reporter silver.Reporter;root SymbExLogger[MemberSymbExLogger];debug bool
  counter *Counter;reader *SMTLib2PreambleReader

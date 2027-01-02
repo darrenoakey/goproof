@@ -1,0 +1,23 @@
+{
+  "base": "4f64bf228afbaff5a721d05872c83469ec878845",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_verify_wrapper.go": "a148da42043939a58f7799170600b5629f2635c8117709cffb0f2aee2513c0f4",
+    "source/viper/port/silicon/scoped_source_main_member_verification.go": "4e4a5d12a86df383dfbf6b8bc73be1ef42af3a32ed67879a34f34a6d9abbce88"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_verify_wrapper.go": "a65b3bf6b966a5526ff262c6a924121d62d926ef04b8c59b7f3c87124f2828ae",
+    "source/viper/port/silicon/scoped_source_main_member_verification.go": "87fc1239f904ca993c4365a5819e011f52e97908e69f04bf65282071f3450dab"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Main concrete function verification receiver routes same source-owned wrapper and abstract handle first-phase path in place of previously mandatory external callbacks, exclusive reciprocal selection with no fallback on unknown. Existing independently authorized callback alternative remains for unselected owner. No physical effects or activation."
+}

@@ -1,0 +1,18 @@
+{
+  "base": "45ff967c34eba3deb75c9867d27ed3079fa7956c",
+  "pins": [
+    {
+      "sha256": "511de6dcb3453e89b2e7bd0fc1fca2884514f1c9940eda05f94be5877125c287",
+      "source_basename": "Message.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/reporter_message.go": "42525a7b7eda9b4105df5a6b3f1513f470dea16f95495d6e8387f864f0fab02a",
+    "source/viper/port/silver/scoped_source_verification_termination_message.go": "e96dd1ad68c7c48513abeeeb574c38b4fc90db59754021f799c80f9c18f9d592"
+  },
+  "preimages": {
+    "source/viper/port/silver/reporter_message.go": "5d285da588791135ea2dfe49318853079a7ecdea6a5333172b629d33379cc53f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original VerificationTerminationMessage fresh zero-field case class selected actual module/class witness, eager independent toString then name, reciprocal marked public text/name and held raw product. Ordinary native constructors unchanged. Reporter effects held."
+}

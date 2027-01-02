@@ -10,10 +10,10 @@ type sourceFunctionDataAxiomTailEffects struct{
     quantification *sourceQuantificationEffects
     vectorModule func()bool
 }
-type sourceFunctionDataAxiomPair struct{
-    term *Quantification
-    info *DependencyAnalysisAxiomInfo
-}
+// Original Tuple2[Term,DependencyAnalysisAxiomInfo] is covariant in
+// its first argument; the concrete pair remains the same object when
+// included in the supporter emitted sequence. No replacement pair.
+type sourceFunctionDataAxiomPair = sourceFunctionsSupporterAxiomPair
 type sourceFunctionDataEagerAxioms struct{
     self *sourceFunctionDataEagerAxioms;prefix *sourceFunctionDataPrefix
     effects *sourceFunctionDataAxiomTailEffects
@@ -21,6 +21,7 @@ type sourceFunctionDataEagerAxioms struct{
     limited,trigger *Quantification
     verificationFailures sourcewritervec.SourceWriterEffectVector[FatalResult]
     phase int32
+    firstAdvance *sourceRecorderHandlerMergePending
 }
 func(w *sourceFunctionDataAxiomTailEffects)known(o *sourceFunctionDataPrefix)bool{
     return w!=nil&&w.self==w&&w.quantification.known()&&w.quantification.module.factories==o.effects.versions.factories&&w.quantification.sorts==o.effects.symbol.modules&&w.vectorModule!=nil
@@ -52,7 +53,7 @@ func sourceFunctionDataBuildAxiomsTail(o *sourceFunctionDataPrefix,w *sourceFunc
     l,k:=sourceForallApply(f,args,eq,t,q);if !k{return nil,false}
     li,k:=sourceAnalysisAxiomInfoApply(m.axiom,func()(*NoopAnalysisInfosT,bool){return sourceFunctionDataNamedInfo(o,m,"Limited Axiom",false)},func()(string,bool){return sourceFunctionDataAxiomMember(o)});if !k{return nil,false}
     a.limitedWithInfo=&sourceFunctionDataAxiomPair{l,li}
-    a.limited=a.limitedWithInfo.term
+    a.limited,k=a.limitedWithInfo.term.(*Quantification);if !k{return nil,false}
     // Original independent triggerAxiomWithInfo Tuple2, exact
     // stateless trigger application then limited-function trigger.
     f,k=sourceForallModule(q.forall);if !k{return nil,false};args=o.arguments.arguments;body:=o.applications.trigger
@@ -60,7 +61,7 @@ func sourceFunctionDataBuildAxiomsTail(o *sourceFunctionDataPrefix,w *sourceFunc
     t,k=sourceTriggerApplyTerm(o.applications.limited,q.transform.trigger);if !k{return nil,false}
     r,k:=sourceForallApply(f,args,body,t,q);if !k{return nil,false}
     ri,k:=sourceAnalysisAxiomInfoApply(m.axiom,func()(*NoopAnalysisInfosT,bool){return sourceFunctionDataNamedInfo(o,m,"Trigger Axiom",true)},func()(string,bool){return sourceFunctionDataAxiomMember(o)});if !k{return nil,false}
-    a.triggerWithInfo=&sourceFunctionDataAxiomPair{r,ri};a.trigger=a.triggerWithInfo.term
+    a.triggerWithInfo=&sourceFunctionDataAxiomPair{r,ri};a.trigger,k=a.triggerWithInfo.term.(*Quantification);if !k{return nil,false}
     // Last two eager class-body fields. Later original Lazy fields stay
     // untouched and phase/mutation consumers are separately held.
     if !w.vectorModule(){return nil,false}

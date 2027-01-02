@@ -1,0 +1,34 @@
+{
+  "base": "424053a0bc3507b09913707659428cfec8988c7c",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_value_flatmap.go": "61cfc7cba942278620a7c2e5ec13590ef04a2f8a2f4d5322c502130e151fb2dc"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual TreeSeqMap.values generic Iterable/View.FlatMap knownSize0 early or positive original source values iterator and cached flatMap nextCur/current semantics; actual inner iterator callback and List.from complete result. Selected logical owner/iteration only, physical backing held."
+}

@@ -1,0 +1,34 @@
+{
+  "base": "d3fcd0ce041b0f8824af50b01db9bdbd3b0d1c93",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_handle_abstract.go": "c1f39c28b8c043ad650e7978c9cbac0998ac14b9918f53d6b2354eefbc8d03be"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original handleFunction actual data/State.copy, full selected first-phase spec result, fatal append or selected abstract nonfatal eager and empty axiom emission, eta prover declaration receiver, repeated same Lazy post demand, retained Vector concat empty and original body None. Positive body phase2/physical provider unbound. No source dispatch activation."
+}

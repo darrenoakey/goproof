@@ -323,7 +323,7 @@ type FunctionData struct {
 	translatedPres                           rt.Lazy[[]Term]
 	translatedPosts                          rt.Lazy[[]Term]
 	translatedPostsWithInfo                  rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
-	postAxiomWithInfo                        rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
+	postAxiomWithInfo                        rt.Lazy[any]
 	postAxiom                                rt.Lazy[[]Term]
 	predicateTriggers                        rt.Lazy[rt.Map[string, *App]]
 	optBody                                  rt.Lazy[rt.Option[Term]]
@@ -331,7 +331,7 @@ type FunctionData struct {
 	definitionalAxiom                        rt.Lazy[rt.Option[Term]]
 	bodyPreconditionPropagationAxiomWithInfo rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
 	bodyPreconditionPropagationAxiom         rt.Lazy[[]Term]
-	postPreconditionPropagationAxiomWithInfo rt.Lazy[[]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]]
+	postPreconditionPropagationAxiomWithInfo rt.Lazy[any]
 	postPreconditionPropagationAxiom         rt.Lazy[[]Term]
 }
 
@@ -649,7 +649,7 @@ func (x *FunctionData) TranslatedPostsWithInfo() []rt.Tuple2[Term, *DependencyAn
 }
 
 func (x *FunctionData) PostAxiomWithInfo() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] { x.requireOrdinaryFunctionData();
-	return x.postAxiomWithInfo.Get(func() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] {
+	return x.postAxiomWithInfo.Get(func() any {
 		rt.Assert(x.phase == 1, func() string {
 			return fmt.Sprintf("Postcondition axiom must be generated in phase 1, current phase is %d", x.phase)
 		})
@@ -675,7 +675,7 @@ func (x *FunctionData) PostAxiomWithInfo() []rt.Tuple2[Term, *DependencyAnalysis
 			return []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]{rt.T2(x.functionEncoding.AdaptAxiom(axiom, x), NewDependencyAnalysisAxiomInfo(x.defaultAnalysisInfo, x.programFunction.Name()))}
 		}
 		return []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]{}
-	})
+	}).([]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo])
 }
 
 func (x *FunctionData) PostAxiom() []Term { x.requireOrdinaryFunctionData();
@@ -810,7 +810,7 @@ func (x *FunctionData) BodyPreconditionPropagationAxiom() []Term { x.requireOrdi
 }
 
 func (x *FunctionData) PostPreconditionPropagationAxiomWithInfo() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] { x.requireOrdinaryFunctionData();
-	return x.postPreconditionPropagationAxiomWithInfo.Get(func() []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo] {
+	return x.postPreconditionPropagationAxiomWithInfo.Get(func() any {
 		pre := x.preconditionFunctionApplication
 		if len(x.programFunction.Posts()) != 0 {
 			bodyBindings := rt.MapOf(rt.T2[*Var, Term](x.formalResult, x.limitedFunctionApplication))
@@ -826,7 +826,7 @@ func (x *FunctionData) PostPreconditionPropagationAxiomWithInfo() []rt.Tuple2[Te
 			return out
 		}
 		return []rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]{}
-	})
+	}).([]rt.Tuple2[Term, *DependencyAnalysisAxiomInfo])
 }
 
 func (x *FunctionData) PostPreconditionPropagationAxiom() []Term { x.requireOrdinaryFunctionData();

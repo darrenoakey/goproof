@@ -456,6 +456,7 @@ type PartialVerificationError interface {
 // PartialVerificationErrorBase holds the default members of the trait.
 type PartialVerificationErrorBase struct {
 	rt.SelfHolder
+ sourcePredicatePartial *sourcePredicatePartialOwner
 	toString rt.Lazy[string]
 }
 
@@ -463,6 +464,7 @@ func (*PartialVerificationErrorBase) Is_PartialVerificationError() {}
 
 // DueTo is PartialVerificationError.dueTo(reason).
 func (b *PartialVerificationErrorBase) DueTo(reason ErrorReason) VerificationError {
+ b.requireOrdinaryPredicatePartial()
 	return b.Self().(PartialVerificationError).F()(reason)
 }
 
@@ -470,6 +472,7 @@ func (b *PartialVerificationErrorBase) DueTo(reason ErrorReason) VerificationErr
 // node attached to the eventually-supplied error reason (note: not currently to other parameters, nor to the node
 // attached to the error itself)
 func (b *PartialVerificationErrorBase) WithReasonNodeTransformed(t func(ErrorNode) ErrorNode) PartialVerificationError {
+ b.requireOrdinaryPredicatePartial()
 	f := b.Self().(PartialVerificationError).F()
 	return PartialVerificationErrorObj.Apply(func(r ErrorReason) VerificationError {
 		return f(rt.As[ErrorReason](r.WithNode(t(r.OffendingNode()))))
@@ -478,6 +481,7 @@ func (b *PartialVerificationErrorBase) WithReasonNodeTransformed(t func(ErrorNod
 
 // String is the lazy val toString = f(DummyReason).readableMessage(true, true) of PartialVerificationError.
 func (b *PartialVerificationErrorBase) String() string {
+ b.requireOrdinaryPredicatePartial()
 	return b.toString.Get(func() string {
 		return b.Self().(PartialVerificationError).F()(DummyReason).ReadableMessage2(true, true)
 	})
@@ -489,7 +493,7 @@ type partialVerificationErrorImpl struct {
 	f func(ErrorReason) VerificationError
 }
 
-func (x *partialVerificationErrorImpl) F() func(ErrorReason) VerificationError { return x.f }
+func (x *partialVerificationErrorImpl) F() func(ErrorReason) VerificationError { x.requireOrdinaryPredicatePartial();return x.f }
 
 // PartialVerificationErrorObjT is the object PartialVerificationError.
 type PartialVerificationErrorObjT struct{ _ byte }
