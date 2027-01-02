@@ -43,9 +43,10 @@ func sourceFunctionSpecBeforeAdvance(x *DefaultFunctionsSupporterT,s *State,f *s
  data,k:=sourceFunctionVerifyData(x,f,w.wrapper);if !k{return nil,false}
  pres,k:=silver.ScopedSourceSiliconFunctionContractList(f,false);if !k{return nil,false}
  posts,k:=silver.ScopedSourceSiliconFunctionContractList(f,true);if !k{return nil,false}
- if posts.Len()>1||pres.Len()>1{return nil,false}
- if !posts.IsEmpty()&&(w.positive==nil||!sourceFunctionContractKnown(sourcewriterlist.Head(posts))){return nil,false}
- if !pres.IsEmpty()&&(w.positive==nil||!sourceFunctionContractKnown(sourcewriterlist.Head(pres))){return nil,false}
+ // Technical qualification of actual retained strict full contracts;
+ // original Producer recursively consumes their flattened conjuncts.
+ if !posts.IsEmpty()&&(w.positive==nil||!sourcewriterlist.Forall(posts,sourceFunctionContractKnown)){return nil,false}
+ if !pres.IsEmpty()&&(w.positive==nil||!sourcewriterlist.Forall(pres,sourceFunctionContractKnown)){return nil,false}
  g,k:=sourceSpecificationStore(data,f,w.store);if !k{return nil,false}
  s0,k:=sourceFunctionSpecificationState(x,s,g,w.state);if !k{return nil,false}
  pre,k:=sourceSpecificationJoin(x,true,w.joins);if !k{return nil,false}

@@ -1,0 +1,55 @@
+{
+  "base": "5ba8ab47be86b4e832a160292b9a85e6e8d5b194",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_axiom_emit_list.go": "3449f0874d0502b1dcc100d6de86c3b4d588f66138fb3f425c75a65dff8014ab",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "859d1ff972819e71167764da6bf88d9fbc57233c85a7b4ab6499118e819deae3",
+    "source/viper/port/silicon/scoped_source_function_post_vector.go": "9a625bc0acf96796b0d4ae52285fb9d593799f5ddbf9d9845b7b9d11823d562c",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "5555869ec566d6bde5f895601f1db725f96d73e0b8db210bcc650236af424b69"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_axiom_emit_list.go": "16b2a06017eed68eb981d49a6c2587983d38cffd800bb6aefc2ad195bdd909df",
+    "source/viper/port/silicon/scoped_source_function_body_prefix.go": "d63ef5638f879250a5f6b9cfdd85d37cb3e85b56bf3bbb010cf442a3b16928b6",
+    "source/viper/port/silicon/scoped_source_function_post_vector.go": "4b0c297b878cc04dc34e8dbce55f950532e9d8d637537c1e6cc8f307efeb42c5",
+    "source/viper/port/silicon/scoped_source_function_spec_verification.go": "4b0730426618c49de9150bde718759d63f96128c9e5dbc98b1665630ae30031a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Main phase1/phase2 retained multiple pre/post contract admission via reviewed recursive producer/consumer. Exact corrected actual positive List varargs Vector.appendedAll unknown knownSize=-1 delegates StrictOptimizedSeqOps.strictOptimizedConcat (not appendedAll0 singleton), fresh Vector builder addAll(actual receiver) then independent List iterator and result; emission preserves complete terms, same fitting post/emitted vector including positive multi propagation. ArraySeq singleton branch unchanged. Wider >32, branching paths, physical providers/runtime held."
+}
