@@ -1,0 +1,32 @@
+{
+  "base": "R1721",
+  "patch_sha": "0e93d751b1dbf4947a7343a3bc6401bec5ee4d84edec71e040b5ad47f635e6f6",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_value_map.go": "9205c475cdb7325c58c83d6a19a6c9b9d8fb4d45f41245104b726707fcfc4069",
+    "viper/port/deps/scala21318treeseqmap/source_value_concat.go": "c8b0ced6b427f3f3ce6e65cf66d6bcc180c006e87fd5a4451e00bd4dfc52e21c"
+  },
+  "preimages": {
+    "viper/port/deps/scala21318treeseqmap/source_typed_value_map.go": "e1f1eb30d15cd9b9206bbaab278ed2d7f947524bccd4bbb7f1223b0d5bde15d7",
+    "viper/port/deps/scala21318treeseqmap/source_value_concat.go": "2ad5f4a0e443c6826781e84c93797f7b28fb861474ffac17cdba007c4fd215ac"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Correction existing source TreeSeqMap concat List suffix iterator after original ordinal increment for erased and typed maps, actual persistent LinearSeqIterator deferred tail and canonical Nil, original binding/ordering/result semantics unchanged. Physical backing and runtime held.",
+  "whole_sha": "35761ecb9e13623cd13bae3d3f09af851503ad9bd4815928d2ccf207b0acebd6"
+}

@@ -53,7 +53,8 @@ type SourceTypedTreeSeqPair[K,V any]struct{Key K;Value V}
 func(m SourceTypedTreeSeqMap[K,V])ConcatPairs(pairs sourcewriterlist.List[*SourceTypedTreeSeqPair[K,V]],equal func(V,V)(bool,bool))(SourceTypedTreeSeqMap[K,V],bool){
  var no SourceTypedTreeSeqMap[K,V];ong,mng,ord,k:=m.fields();if !k||!pairs.Known()||equal==nil{return no,false}
  ord=increment(ord)
- for rest:=pairs;!rest.IsEmpty();rest=rest.DropOne(){ong,mng,ord,k=sourceTypedConcatOne(ong,mng,ord,rest.Head(),equal);if !k{return no,false}}
+ it,k:=sourcewriterlist.NewSourceListIterator(pairs);if !k{return no,false}
+ for{more,k:=it.HasNext();if !k{return no,false};if !more{break};pair,k:=it.Next();if !k{return no,false};ong,mng,ord,k=sourceTypedConcatOne(ong,mng,ord,pair,equal);if !k{return no,false}}
  return sourceTypedConcatResult(m,ong,mng,ord)
 }
 func sourceTypedConcatOne[K,V any](ong *sourceTypedOrder[K],mng scalachamp.Map[K,*sourceTypedValueBinding[V]],ord int32,pair *SourceTypedTreeSeqPair[K,V],equal func(V,V)(bool,bool))(*sourceTypedOrder[K],scalachamp.Map[K,*sourceTypedValueBinding[V]],int32,bool){

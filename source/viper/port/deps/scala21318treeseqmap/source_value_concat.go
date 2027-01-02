@@ -7,8 +7,10 @@ func(m SourceValueTreeSeqMap)Size()(int,bool){_,mapping,_,k:=m.fields();if !k{re
 func(m SourceValueTreeSeqMap)ConcatPairs(items sourcewriterlist.List[*SourceValueTreeSeqPair],equal func(any,any)(bool,bool))(SourceValueTreeSeqMap,bool){
  var no SourceValueTreeSeqMap;ong,mng,ord,k:=m.fields();if !k||!items.Known()||equal==nil{return no,false};ord=increment(ord)
  // Actual suffix iterator; original fresh TreeSeqMap even if suffix empty.
- for rest:=items;!rest.IsEmpty();rest=rest.DropOne(){
-  pair:=rest.Head();if pair==nil||!pair.key.valid()||pair.value==nil{return no,false};key,v2:=pair.key,pair.value
+ it,k:=sourcewriterlist.NewSourceListIterator(items);if !k{return no,false}
+ for{
+  more,k:=it.HasNext();if !k{return no,false};if !more{break}
+  pair,k:=it.Next();if !k||pair==nil||!pair.key.valid()||pair.value==nil{return no,false};key,v2:=pair.key,pair.value
   binding,found,k:=mng.Get(key);if !k{return no,false}
   opt:=sourceoption.None[*sourceValueTreeSeqBinding]();if found{if binding==nil{return no,false};opt=sourceoption.Some(binding)}
   if opt.IsDefined(){
