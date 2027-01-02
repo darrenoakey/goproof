@@ -69,8 +69,15 @@ func newSourceDirectSiliconConfigOptionPrefix(root *scallop.SourceScallopRoot,co
     v.includeMethods,known=sourceDirectSiliconConfigWildcardOption(root,"includeMethods",
         "Include methods in verification (default: '*'). Wildcard characters are '?' and '*'. ",".*")
     if !known { return nil,false }
-    v.excludeMethods,known=sourceDirectSiliconConfigWildcardOption(root,"excludeMethods",
-        "Exclude methods from verification (default: ''). Is applied after the include pattern.","")
+    // Original excludeMethods has the implicit String converter, unlike
+    // includeMethods' explicit wildcard converter.
+    excludeConverter,known:=root.StringConverter()
+    if !known { return nil,false }
+    v.excludeMethods,known=scallop.SourceScallopExplicitOption(root,"excludeMethods",
+        0,"Exclude methods from verification (default: ''). Is applied after the include pattern.",
+        func()(sourceoption.Option[string],bool){return sourceoption.Some(""),true},
+        func(string)(bool,bool){return true,true},
+        false,"arg",false,true,excludeConverter)
     if !known { return nil,false }
     v.reportReasonUnknown,known=sourceDirectSiliconConfigFalseFlag(root,"reportReasonUnknown",
         "For every verification error, include the reason the SMT solver reported unknown.")
