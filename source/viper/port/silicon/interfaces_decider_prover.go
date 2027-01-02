@@ -63,25 +63,25 @@ type ProverLikeBase struct {
 }
 
 // ProverLikeInit computes the eager val debugMode and initialises preambleAssumptions.
-func (b *ProverLikeBase) ProverLikeInit() {
+func (b *ProverLikeBase) ProverLikeInit() { sourceStdIOProverLikeNativeGuard(b);
 	b.debugMode = VerifierObj.Config().EnableDebugging().Apply()
 	b.preambleAssumptions = []*DebugAxiom{}
 }
 
-func (b *ProverLikeBase) DebugMode() bool { return b.debugMode }
+func (b *ProverLikeBase) DebugMode() bool { sourceStdIOProverLikeNativeGuard(b); return b.debugMode }
 
-func (b *ProverLikeBase) PreambleAssumptions() []*DebugAxiom { return b.preambleAssumptions }
+func (b *ProverLikeBase) PreambleAssumptions() []*DebugAxiom { sourceStdIOProverLikeNativeGuard(b); return b.preambleAssumptions }
 
-func (b *ProverLikeBase) SetPreambleAssumptions(v []*DebugAxiom) { b.preambleAssumptions = v }
+func (b *ProverLikeBase) SetPreambleAssumptions(v []*DebugAxiom) { sourceStdIOProverLikeNativeGuard(b); b.preambleAssumptions = v }
 
-func (b *ProverLikeBase) Emit2(contents []string) {
+func (b *ProverLikeBase) Emit2(contents []string) { sourceStdIOProverLikeNativeGuard(b);
 	self := b.Self().(ProverLike)
 	for _, c := range contents {
 		self.Emit(c)
 	}
 }
 
-func (b *ProverLikeBase) AssumeAxioms(terms *InsertionOrderedSet[Term], description string) {
+func (b *ProverLikeBase) AssumeAxioms(terms *InsertionOrderedSet[Term], description string) { sourceStdIOProverLikeNativeGuard(b);
 	self := b.Self().(ProverLike)
 	if self.DebugMode() {
 		self.SetPreambleAssumptions(rt.Append(self.PreambleAssumptions(), NewDebugAxiom(description, terms)))
@@ -92,7 +92,7 @@ func (b *ProverLikeBase) AssumeAxioms(terms *InsertionOrderedSet[Term], descript
 }
 
 // Assumes the given axioms and, if the prover supports an analysis, records them together with their infos.
-func (b *ProverLikeBase) AssumeAxiomsWithAnalysisInfo(axioms *InsertionOrderedSet[rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]], description string) {
+func (b *ProverLikeBase) AssumeAxiomsWithAnalysisInfo(axioms *InsertionOrderedSet[rt.Tuple2[Term, *DependencyAnalysisAxiomInfo]], description string) { sourceStdIOProverLikeNativeGuard(b);
 	self := b.Self().(ProverLike)
 	ts := []Term{}
 	for _, ax := range axioms.Iterator() {
