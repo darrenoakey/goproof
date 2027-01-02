@@ -13,7 +13,7 @@ type sourceDeciderStartWitness struct{
  prover func()(string,bool)
  proverArgs func()(sourceoption.Option[string],bool)
 }
-func(w *sourceDeciderStartWitness)known(x *DefaultDeciderT)bool{return w!=nil&&w.self==w&&w.owner==x&&w.stack.known()&&w.functions.known()&&w.parallelize!=nil&&w.macroNameModule!=nil&&w.macroKeys!=nil&&w.prover!=nil&&w.proverArgs!=nil}
+func(w *sourceDeciderStartWitness)known(x *DefaultDeciderT)bool{return w!=nil&&w.self==w&&w.owner==x&&w.stack.known()&&w.functions.known()&&x.sourceDecider!=nil&&x.sourceDecider.witness.terms.known()&&w.functions.keys==x.sourceDecider.witness.terms.functionDecls&&w.parallelize!=nil&&w.macroNameModule!=nil&&w.macroKeys!=nil&&w.prover!=nil&&w.proverArgs!=nil}
 type sourceDeciderStartOwner struct{
  self *DefaultDeciderT
  witness *sourceDeciderStartWitness
@@ -31,7 +31,11 @@ func(o *sourceDeciderStartOwner)known(x *DefaultDeciderT)bool{
  return o.functions.known()&&o.macros.Known()&&o.names.Valid()&&o.names.Factory()==scalachamp.HashSetFactory
 }
 func sourceDefaultDeciderBindStart(x *DefaultDeciderT,w *sourceDeciderStartWitness)bool{
- if !sourceDefaultDeciderKnown(x)||!w.known(x)||x.sourceDecider.start!=nil||x.sourceDecider.prover!=nil{return false}
+ if !sourceDefaultDeciderKnown(x)||w==nil||w.self!=w||w.owner!=x||w.functions==nil||x.sourceDecider.start!=nil||x.sourceDecider.prover!=nil{return false}
+ // Technical actual key-law binding before original start's empty set.
+ authority:=x.sourceDecider.witness.terms
+ if w.functions.keys==nil{if !sourceBuiltinInstallKeyLaw(w.functions,authority.functionDecls,sourceFunctionDeclKeyKnown){return false}}
+ if !w.known(x){return false}
  x.sourceDecider.start=&sourceDeciderStartOwner{self:x,witness:w};return true
 }
 func sourceDefaultDeciderStart(x *DefaultDeciderT)bool{
