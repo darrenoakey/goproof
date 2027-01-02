@@ -34,7 +34,7 @@ func sourceWorkerTryOrFailWithResult[R any](s *State,v *WorkerVerifierImpl,actio
  if _,k:=sourceSiliconResultFields(result);!k{return nil,false}
  // Original short-circuit successful action / independent isFatal.
  // Consolidation and retry alternative explicitly not admitted here.
- if localSuccess{return result,true};if _,fatal:=result.(FatalResult);!fatal{return result,true};_=mark
+ if localSuccess{return result,true};if !result.IsFatal(){return result,true};_=mark
  return nil,false
 }
 func sourceWorkerTryOrFail0(s *State,v *WorkerVerifierImpl,action func(*State,*WorkerVerifierImpl,func(*State,*WorkerVerifierImpl)(VerificationResult,bool))(VerificationResult,bool),q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerTryOrFailWitness)(VerificationResult,bool){

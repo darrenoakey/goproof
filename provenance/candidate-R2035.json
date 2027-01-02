@@ -1,0 +1,29 @@
+{
+  "base": "e8b7ff0a5151c31ab3980516d1656eaea65faac6",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_try_or_fail.go": "dafd698f0d6f8f0b00a0d1c3fc9ade8f3e19c6468ae1fac5e06ba65cc53c0886"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_worker_try_or_fail.go": "7eaad50f1215ef2d74ef670d6fc6890f5f8a8dc59d4c85a278fa708c61d74de9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2030 corrective actual virtual result.isFatal getter only after localSuccess false; preserves original short-circuit and selected existing result owner. No runtime."
+}
