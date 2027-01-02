@@ -1,0 +1,34 @@
+{
+  "base": "R1874",
+  "patch_sha": "8f5b4d53bfa63d6850dcd3a334752058b25a19ad94159e24fed22854128dbaa7",
+  "pins": [
+    {
+      "sha256": "19102631329e1343bbce4b3a9ae29ed421676110b7d7229b866a6f9fd2983283",
+      "source_basename": "MultiRunRecorder.scala"
+    },
+    {
+      "sha256": "6bc2f371f1599ae02a56c5c54891d9ac9032fef61c33e045eb24305e5be9dbaa",
+      "source_basename": "ArrayBuffer.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/reporting_multi_run_recorder.go": "38922b191ea48c9d3275907381e8613f36b638ba55bbedcf16b6221fa9a61913",
+    "viper/port/silicon/scoped_source_multi_run_recorders.go": "41cf59659ce45c2d42697bffd9767db01634ebd5dfeb09fe0ec8ec3895cf598a",
+    "viper/port/silver/scoped_source_arraybuffer_export.go": "5d678d7cc8c49bdc8ae0d59c122e7d79d0d7c46c427be33a22b7cbea038f6004"
+  },
+  "preimages": {
+    "viper/port/silicon/reporting_multi_run_recorder.go": "9a8ef654397ef846bd7d6ac5e7185e1d5f115715be49faea079196dc329bd450",
+    "viper/port/silicon/scoped_source_multi_run_recorders.go": null,
+    "viper/port/silver/scoped_source_arraybuffer_export.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original MultiRunRecorders first/known singleton source HashMap.empty then actual ArrayBuffer.empty and canonical None, selected original source assignment, independent start assertions and empty valuesIterator/ArrayBuffer foreach reset or stop clear both. Reuses reviewed concrete source ArrayBuffer lower. Positive recorder reflection/File/physical/runtime held.",
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+}
