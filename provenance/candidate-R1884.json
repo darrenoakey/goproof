@@ -1,6 +1,7 @@
 {
   "base": "R1883",
   "patch_sha": "8229b9a7b32852f3e7de99e930cfaef63eba0cb0f088f36035fd874f8a1172ad",
+  "paths": 2460,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -35,10 +36,12 @@
     "viper/port/silicon/scoped_source_fvf_generate_blocks.go": null,
     "viper/port/silicon/scoped_source_qp_preamble_initial.go": "b7d1a04d55d0440ad988120446a14faa86e3c743359dfb9064cb356adf8db90b"
   },
+  "receipt_sha256": "e59d649feff1a7fa2b5303fab52dd1e46b4734b05fc25a188818e9a053df72b4",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original FieldValueFunctionsContributor actual ordered generateFunctionDecls then generateAxioms, separate original config guard and per-field complete sort/name/TreeSeqMap substitutions/raw then sanitized converter, actual parametric preamble reader and fresh Tuple2 with retained List lines; actual ordered key law. Original initial Seq fields and permanent eager extraction vals unchanged; selected actual physical witness/emit/main caller/runtime held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "e56aa619fc0540ea2384a1abe896cbd3a6f76fdaeb19b378a67eb5564367683d"
 }
