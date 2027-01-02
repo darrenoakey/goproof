@@ -1,6 +1,7 @@
 {
   "base": "R1764",
   "patch_sha": "a848e19b5ba7044a736f18679e39f4dd6324ad120c6442d77800be7b570c1608",
+  "paths": 2335,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_instance_driver.go": null
   },
+  "receipt_sha256": "ece5558a3809ae0492b335851c645447d5d7c5ef0e1c84966b451b5d43f2aafa",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected DomainInstances substitute actual Innermost strategy: original separate probe/application and source contexts, return changed identity stops recursion, otherwise actual selected cached primary slots and strict source collection map, repeated structural equality then direct changed constructor. Recursive explicit substitutes each fresh strategy. Wider unadmitted products/physical/runtime held; conditional R1763/64 freeze.",
-  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2",
+  "whole_source_sha256": "0f3efd9090be2823782118af33131f8532baad8177920cbb38a817907a57f0a0"
 }
