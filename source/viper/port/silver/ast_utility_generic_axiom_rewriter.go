@@ -67,16 +67,17 @@ type GenericAxiomRewriter[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T any] interf
 	Rewrite(quantification Q, triggerSets []*TriggerSet[E]) rt.Option[Q]
 }
 
-type GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T any] struct{ rt.SelfHolder }
+type GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T any] struct{ rt.SelfHolder;sourceInitial *sourceGenericAxiomRewriterInitial }
 
-func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) this() GenericAxiomRewriter[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T] {
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) this() GenericAxiomRewriter[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T] { b.requireOrdinarySourceAxiomRewriter();
 	return b.Self().(GenericAxiomRewriter[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T])
 }
 
 func (*GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) Is_GenericAxiomRewriter() {
 }
 
-func (*GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) TriggerSet(exps []E) *TriggerSet[E] {
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) TriggerSet(exps []E) *TriggerSet[E] {
+ b.requireOrdinarySourceAxiomRewriter()
 	return NewTriggerSet(exps)
 }
 
@@ -86,7 +87,7 @@ func genericAxiomRewriterItems(xs any) []any {
 	return items
 }
 
-func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) ExtractInvalidTermsInTriggerSets(triggers []*TriggerSet[E]) [][]E {
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) ExtractInvalidTermsInTriggerSets(triggers []*TriggerSet[E]) [][]E { b.requireOrdinarySourceAxiomRewriter();
 	/* Note that we use shallow collect here. As a consequence, for a trigger
 	 * 'f(x + (N - 1))', the returned invalid terms will be 'x + (N - 1)' only,
 	 * and not both 'x + (N - 1)' and 'N - 1'.
@@ -107,7 +108,7 @@ func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) E
 	})
 }
 
-func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) PartitionInvalidTerms(invalidTerms rt.Set[E], qvars []V) rt.Tuple3[[]E, []E, rt.Map[V, rt.Set[E]]] {
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) PartitionInvalidTerms(invalidTerms rt.Set[E], qvars []V) rt.Tuple3[[]E, []E, rt.Map[V, rt.Set[E]]] { b.requireOrdinarySourceAxiomRewriter();
 	self := b.this()
 	type acc = rt.Tuple3[[]E, []E, rt.Map[V, rt.Set[E]]]
 
@@ -145,7 +146,7 @@ func genericAxiomRewriterFlatSize[K, X any](m rt.Map[K, rt.Set[X]]) int {
 	return rt.FoldLeft(m.Values(), 0, func(n int, s rt.Set[X]) int { return n + s.Len() })
 }
 
-func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) Solve(qvarsToInvalidTerms rt.Map[V, rt.Set[E]]) rt.Tuple2[rt.Map[V, rt.Set[rt.Tuple3[E, V, E]]], rt.Map[V, rt.Set[E]]] { // [XXX] Node instead of Exp?
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) Solve(qvarsToInvalidTerms rt.Map[V, rt.Set[E]]) rt.Tuple2[rt.Map[V, rt.Set[rt.Tuple3[E, V, E]]], rt.Map[V, rt.Set[E]]] { b.requireOrdinarySourceAxiomRewriter(); // [XXX] Node instead of Exp?
 	self := b.this()
 
 	solved := rt.EmptyMap[V, rt.Set[rt.Tuple3[E, V, E]]]() // [XXX] Node instead of Exp?
@@ -182,7 +183,7 @@ func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) S
 	return rt.T2(solved, unsolved)
 }
 
-func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) Rewrite(quantification Q, triggerSets []*TriggerSet[E]) rt.Option[Q] {
+func (b *GenericAxiomRewriterBase[Typ, E, V, Q, TEq, TAnd, TImplies, P, M, T]) Rewrite(quantification Q, triggerSets []*TriggerSet[E]) rt.Option[Q] { b.requireOrdinarySourceAxiomRewriter();
 	self := b.this()
 
 	/* Step 1: Extract the set of invalid terms that occur in triggers, and

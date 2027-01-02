@@ -263,26 +263,28 @@ func (g *TriggerGenerator) GetArgs(term Term) []Term { g.requireOrdinarySourceTr
 //
 //	extends GenericAxiomRewriter[Sort, Term, Var, Quantification, Equals, And, Implies, Plus, Minus, Trigger]
 type AxiomRewriter struct {
+ sourceRewriter *sourceAxiomRewriterOwner
 	silver.GenericAxiomRewriterBase[Sort, Term, *Var, *Quantification, Equals, *And, *Implies, *Plus, *Minus, *Trigger]
 	counter          *Counter
 	triggerGenerator silver.GenericTriggerGenerator[Term, Sort, Term, *Var, *Quantification]
 }
 
 func NewAxiomRewriter(counter *Counter, triggerGenerator silver.GenericTriggerGenerator[Term, Sort, Term, *Var, *Quantification]) *AxiomRewriter {
+ if counter!=nil&&counter.sourceCounter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Counter native AxiomRewriter constructor held"})};if g,k:=triggerGenerator.(*TriggerGenerator);k&&g.sourceGenerator!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected TriggerGenerator native AxiomRewriter constructor held"})}
 	x := &AxiomRewriter{counter: counter, triggerGenerator: triggerGenerator}
 	x.InitSelf(x)
 	return x
 }
 
-func (r *AxiomRewriter) Counter() *Counter { return r.counter }
-func (r *AxiomRewriter) TriggerGenerator() silver.GenericTriggerGenerator[Term, Sort, Term, *Var, *Quantification] {
+func (r *AxiomRewriter) Counter() *Counter { r.requireOrdinarySourceAxiomRewriter(); return r.counter }
+func (r *AxiomRewriter) TriggerGenerator() silver.GenericTriggerGenerator[Term, Sort, Term, *Var, *Quantification] { r.requireOrdinarySourceAxiomRewriter();
 	return r.triggerGenerator
 }
 
 // Rewrite2: def rewrite(quantification: Quantification): Option[Quantification]
 //
 //	= rewrite(quantification, quantification.triggers.map(trigger => TriggerSet(trigger.p)))
-func (r *AxiomRewriter) Rewrite2(quantification *Quantification) rt.Option[*Quantification] {
+func (r *AxiomRewriter) Rewrite2(quantification *Quantification) rt.Option[*Quantification] { r.requireOrdinarySourceAxiomRewriter();
 	triggerSets := make([]*silver.TriggerSet[Term], 0, len(quantification.Triggers()))
 	for _, trigger := range quantification.Triggers() {
 		triggerSets = append(triggerSets, silver.NewTriggerSet(trigger.P()))
@@ -294,9 +296,9 @@ func (r *AxiomRewriter) Rewrite2(quantification *Quantification) rt.Option[*Quan
  * Abstract members - type arguments
  */
 
-func (*AxiomRewriter) Exp_type(exp Term) Sort { return exp.Sort() }
+func (r *AxiomRewriter) Exp_type(exp Term) Sort { r.requireOrdinarySourceAxiomRewriter(); return exp.Sort() }
 
-func (*AxiomRewriter) Exp_shallowCollect(node Term, f rt.PF[Term, any]) []any {
+func (r *AxiomRewriter) Exp_shallowCollect(node Term, f rt.PF[Term, any]) []any { r.requireOrdinarySourceAxiomRewriter();
 	out := Term_ShallowCollect(node, f)
 	res := make([]any, 0, len(out))
 	for _, o := range out {
@@ -305,24 +307,24 @@ func (*AxiomRewriter) Exp_shallowCollect(node Term, f rt.PF[Term, any]) []any {
 	return res
 }
 
-func (*AxiomRewriter) Exp_contains(node Term, other Term) bool { return node.Contains(other) }
-func (*AxiomRewriter) Exp_replace(node Term, original Term, replacement Term) Term {
+func (r *AxiomRewriter) Exp_contains(node Term, other Term) bool { r.requireOrdinarySourceAxiomRewriter(); return node.Contains(other) }
+func (r *AxiomRewriter) Exp_replace(node Term, original Term, replacement Term) Term { r.requireOrdinarySourceAxiomRewriter();
 	return node.Replace(original, replacement)
 }
 
-func (*AxiomRewriter) Eq(e1 Term, e2 Term) Term { return EqualsObj.Apply(e1, e2) }
-func (*AxiomRewriter) And(es []Term) Term       { return AndObj.Apply2(es) }
-func (*AxiomRewriter) Implies(e1 Term, e2 Term) Term {
+func (r *AxiomRewriter) Eq(e1 Term, e2 Term) Term { r.requireOrdinarySourceAxiomRewriter(); return EqualsObj.Apply(e1, e2) }
+func (r *AxiomRewriter) And(es []Term) Term       { r.requireOrdinarySourceAxiomRewriter(); return AndObj.Apply2(es) }
+func (r *AxiomRewriter) Implies(e1 Term, e2 Term) Term { r.requireOrdinarySourceAxiomRewriter();
 	return ImpliesObj.Apply(rt.Tuple2[Term, Term]{F1: e1, F2: e2})
 }
 
-func (*AxiomRewriter) Var_id(v *Var) string { return v.Id().Name() }
+func (r *AxiomRewriter) Var_id(v *Var) string { r.requireOrdinarySourceAxiomRewriter(); return v.Id().Name() }
 
-func (*AxiomRewriter) Quantification_triggers(q *Quantification) []*Trigger { return q.Triggers() }
-func (*AxiomRewriter) Quantification_vars(q *Quantification) []*Var         { return q.Vars() }
-func (*AxiomRewriter) Quantification_body(q *Quantification) Term           { return q.Body() }
+func (r *AxiomRewriter) Quantification_triggers(q *Quantification) []*Trigger { r.requireOrdinarySourceAxiomRewriter(); return q.Triggers() }
+func (r *AxiomRewriter) Quantification_vars(q *Quantification) []*Var         { r.requireOrdinarySourceAxiomRewriter(); return q.Vars() }
+func (r *AxiomRewriter) Quantification_body(q *Quantification) Term           { r.requireOrdinarySourceAxiomRewriter(); return q.Body() }
 
-func (r *AxiomRewriter) Quantification_copy(q *Quantification, vars []*Var, body Term, triggers []*Trigger) *Quantification {
+func (r *AxiomRewriter) Quantification_copy(q *Quantification, vars []*Var, body Term, triggers []*Trigger) *Quantification { r.requireOrdinarySourceAxiomRewriter();
 	return q.Copy(func(c *QuantificationFields) {
 		c.vars = vars
 		c.body = body
@@ -330,11 +332,11 @@ func (r *AxiomRewriter) Quantification_copy(q *Quantification, vars []*Var, body
 	})
 }
 
-func (*AxiomRewriter) Trigger_exps(t *Trigger) []Term { return t.P() }
-func (*AxiomRewriter) Trigger(exps []Term) *Trigger   { return NewTrigger(exps) }
+func (r *AxiomRewriter) Trigger_exps(t *Trigger) []Term { r.requireOrdinarySourceAxiomRewriter(); return t.P() }
+func (r *AxiomRewriter) Trigger(exps []Term) *Trigger   { r.requireOrdinarySourceAxiomRewriter(); return NewTrigger(exps) }
 
 /* True iff the given node is not allowed in triggers */
-func (r *AxiomRewriter) IsForbiddenInTrigger(e Term) bool {
+func (r *AxiomRewriter) IsForbiddenInTrigger(e Term) bool { r.requireOrdinarySourceAxiomRewriter();
 	return r.triggerGenerator.IsForbiddenInTrigger(e)
 }
 
@@ -342,12 +344,12 @@ func (r *AxiomRewriter) IsForbiddenInTrigger(e Term) bool {
  * Abstract members - dependencies
  */
 
-func (*AxiomRewriter) Solver() silver.GenericArithmeticSolver[Sort, Term, *Var, *Plus, *Minus] {
+func (r *AxiomRewriter) Solver() silver.GenericArithmeticSolver[Sort, Term, *Var, *Plus, *Minus] { r.requireOrdinarySourceAxiomRewriter();
 	return SimpleArithmeticSolver
 }
 
 // Fresh: protected def fresh(name: String, typ: Type): Var = Var(Identifier(s"$name@rw${counter.next()}"), typ, false)
-func (r *AxiomRewriter) Fresh(name string, typ Sort) *Var {
+func (r *AxiomRewriter) Fresh(name string, typ Sort) *Var { r.requireOrdinarySourceAxiomRewriter();
 	return VarObj.Apply(rt.Tuple3[Identifier, Sort, bool]{
 		F1: IdentifierObj.Apply(fmt.Sprintf("%s@rw%d", name, r.counter.Next())),
 		F2: typ,
@@ -359,7 +361,7 @@ func (r *AxiomRewriter) Fresh(name string, typ Sort) *Var {
 func (*AxiomRewriter) Log(message string) {}
 
 // Log2: protected def log(key: String, item: Any): Unit = log(key, item :: Nil)
-func (r *AxiomRewriter) Log2(key string, item any) {
+func (r *AxiomRewriter) Log2(key string, item any) { r.requireOrdinarySourceAxiomRewriter();
 	r.Log3(key, []any{item})
 }
 
