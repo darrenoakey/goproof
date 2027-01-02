@@ -376,7 +376,7 @@ func NewDefaultVerificationPoolManager(mainVerifier MainVerifier) *DefaultVerifi
 }
 
 func (x *DefaultVerificationPoolManager) CreateWorker() WorkerVerifier {
- if x.sourcePool!=nil{if !sourceVerificationPoolKnown(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected pool worker owner held"})};return x.sourcePool.main.CreateWorkerVerifier()}
+ if x.sourcePool!=nil{if !sourceVerificationPoolKnown(x)||!x.sourcePool.adding||x.sourcePool.started||x.sourcePool.pending!=nil||!x.sourcePool.workers.Known()||x.sourcePool.workers.Len()>=int(x.sourcePool.count){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected pool worker factory authority held"})};return x.sourcePool.main.CreateWorkerVerifier()}
 	return x.mainVerifier.CreateWorkerVerifier()
 }
 
