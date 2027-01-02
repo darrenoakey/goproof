@@ -1,0 +1,46 @@
+{
+  "base": "R1764",
+  "patch_sha": "a848e19b5ba7044a736f18679e39f4dd6324ad120c6442d77800be7b570c1608",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "85f45cf9cec9b6d964c394e987e89c2fae4d3cd3c18a8dcd61b472bad5d245c3",
+      "source_basename": "Rewritable.scala"
+    },
+    {
+      "sha256": "57374e2be12f2ba8b66a8328071b90c5b512a4034f79987033386ec5934721f3",
+      "source_basename": "Strategy.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_instance_driver.go": "69ced3dd949fb61791693a17527720c15d90e7ca66aaf4a130b47eb127c6ee48"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_instance_driver.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected DomainInstances substitute actual Innermost strategy: original separate probe/application and source contexts, return changed identity stops recursion, otherwise actual selected cached primary slots and strict source collection map, repeated structural equality then direct changed constructor. Recursive explicit substitutes each fresh strategy. Wider unadmitted products/physical/runtime held; conditional R1763/64 freeze.",
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+}
