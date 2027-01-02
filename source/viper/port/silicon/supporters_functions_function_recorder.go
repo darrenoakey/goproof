@@ -554,7 +554,7 @@ func (x *ActualFunctionRecorder) String() string {
 }
 
 // NoopFunctionRecorderT is case object NoopFunctionRecorder extends FunctionRecorder.
-type NoopFunctionRecorderT struct{ _ byte }
+type NoopFunctionRecorderT struct{ _ byte;sourceNoop *sourceNoopRecorderOwner;sourceNativeAccess bool }
 
 var NoopFunctionRecorder = &NoopFunctionRecorderT{}
 
@@ -562,80 +562,94 @@ func (*NoopFunctionRecorderT) Is_FunctionRecorder() {}
 func (*NoopFunctionRecorderT) Is_Mergeable()        {}
 
 func (*NoopFunctionRecorderT) ProductPrefix() string  { return "NoopFunctionRecorder" }
-func (*NoopFunctionRecorderT) ProductElements() []any { return []any{} }
+func (x *NoopFunctionRecorderT) ProductElements() []any { x.requireOrdinaryNoopRecorder();return []any{} }
 
-func (*NoopFunctionRecorderT) Arguments() rt.Option[[]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]] {
+func (x *NoopFunctionRecorderT) Arguments() rt.Option[[]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]] {
+    x.requireOrdinaryNoopRecorder()
 	return rt.None[[]rt.Tuple2[*Var, rt.Option[silver.AbstractLocalVar]]]()
 }
-func (*NoopFunctionRecorderT) FappToSnaps() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+func (x *NoopFunctionRecorderT) FappToSnaps() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+    x.requireOrdinaryNoopRecorder()
 	return rt.EmptyMap[rt.Tuple2[*silver.FuncApp, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]()
 }
-func (*NoopFunctionRecorderT) FappToSnap() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], Term] {
+func (x *NoopFunctionRecorderT) FappToSnap() rt.Map[rt.Tuple2[*silver.FuncApp, []ExpContext], Term] {
+    x.requireOrdinaryNoopRecorder()
 	return rt.EmptyMap[rt.Tuple2[*silver.FuncApp, []ExpContext], Term]()
 }
-func (*NoopFunctionRecorderT) LocToSnaps() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+func (x *NoopFunctionRecorderT) LocToSnaps() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]] {
+    x.requireOrdinaryNoopRecorder()
 	return rt.EmptyMap[rt.Tuple2[silver.LocationAccess, []ExpContext], *InsertionOrderedSet[rt.Tuple2[[]Term, Term]]]()
 }
-func (*NoopFunctionRecorderT) LocToSnap() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], Term] {
+func (x *NoopFunctionRecorderT) LocToSnap() rt.Map[rt.Tuple2[silver.LocationAccess, []ExpContext], Term] {
+    x.requireOrdinaryNoopRecorder()
 	return rt.EmptyMap[rt.Tuple2[silver.LocationAccess, []ExpContext], Term]()
 }
-func (*NoopFunctionRecorderT) FreshFvfsAndDomains() *InsertionOrderedSet[*SnapshotMapDefinition] {
+func (x *NoopFunctionRecorderT) FreshFvfsAndDomains() *InsertionOrderedSet[*SnapshotMapDefinition] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[*SnapshotMapDefinition]()
 }
-func (*NoopFunctionRecorderT) FreshPermMaps() *InsertionOrderedSet[*PermMapDefinition] {
+func (x *NoopFunctionRecorderT) FreshPermMaps() *InsertionOrderedSet[*PermMapDefinition] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[*PermMapDefinition]()
 }
-func (*NoopFunctionRecorderT) FreshFieldInvs() *InsertionOrderedSet[*InverseFunctions] {
+func (x *NoopFunctionRecorderT) FreshFieldInvs() *InsertionOrderedSet[*InverseFunctions] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[*InverseFunctions]()
 }
-func (*NoopFunctionRecorderT) FreshConstrainedVars() *InsertionOrderedSet[rt.Tuple2[*Var, Term]] {
+func (x *NoopFunctionRecorderT) FreshConstrainedVars() *InsertionOrderedSet[rt.Tuple2[*Var, Term]] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[rt.Tuple2[*Var, Term]]()
 }
-func (*NoopFunctionRecorderT) FreshConstraints() *InsertionOrderedSet[Term] {
+func (x *NoopFunctionRecorderT) FreshConstraints() *InsertionOrderedSet[Term] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[Term]()
 }
-func (*NoopFunctionRecorderT) FreshSnapshots() *InsertionOrderedSet[Function] {
+func (x *NoopFunctionRecorderT) FreshSnapshots() *InsertionOrderedSet[Function] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[Function]()
 }
-func (*NoopFunctionRecorderT) FreshPathSymbols() *InsertionOrderedSet[Function] {
+func (x *NoopFunctionRecorderT) FreshPathSymbols() *InsertionOrderedSet[Function] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[Function]()
 }
-func (*NoopFunctionRecorderT) FreshMacros() *InsertionOrderedSet[*MacroDecl] {
+func (x *NoopFunctionRecorderT) FreshMacros() *InsertionOrderedSet[*MacroDecl] {
+    x.requireOrdinaryNoopRecorder()
 	return InsertionOrderedSetObj_Empty[*MacroDecl]()
 }
-func (*NoopFunctionRecorderT) Depth() int { return 0 }
+func (x *NoopFunctionRecorderT) Depth() int { x.requireNoopRecorderIdentity();return 0 }
 
 func (x *NoopFunctionRecorderT) Merge(other FunctionRecorder) FunctionRecorder {
+    x.requireNoopRecorderIdentity();if x.sourceNoop!=nil{if other!=x{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source NoopFunctionRecorder merge assertion held"})};return x}
 	rt.Assert(rt.Equal(other, x), nil)
 	return x
 }
 
-func (x *NoopFunctionRecorderT) RecordSnapshot(loc silver.LocationAccess, guards []Term, snap Term) FunctionRecorder {
+func (x *NoopFunctionRecorderT) RecordSnapshot(loc silver.LocationAccess, guards []Term, snap Term) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) RecordFvfAndDomain(fvfDef *SnapshotMapDefinition) FunctionRecorder {
+func (x *NoopFunctionRecorderT) RecordFvfAndDomain(fvfDef *SnapshotMapDefinition) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) RecordPermMap(pmDef *PermMapDefinition) FunctionRecorder { return x }
-func (x *NoopFunctionRecorderT) RecordFieldInv(inv *InverseFunctions) FunctionRecorder {
+func (x *NoopFunctionRecorderT) RecordPermMap(pmDef *PermMapDefinition) FunctionRecorder { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) RecordFieldInv(inv *InverseFunctions) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) RecordSnapshot2(fapp *silver.FuncApp, guards []Term, snap Term) FunctionRecorder {
+func (x *NoopFunctionRecorderT) RecordSnapshot2(fapp *silver.FuncApp, guards []Term, snap Term) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) RecordConstrainedVar(arp *Var, constraint Term) FunctionRecorder {
+func (x *NoopFunctionRecorderT) RecordConstrainedVar(arp *Var, constraint Term) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
 func (x *NoopFunctionRecorderT) RecordConstraint(constraint Term) FunctionRecorder  { return x }
-func (x *NoopFunctionRecorderT) RecordFreshSnapshot(snap Function) FunctionRecorder { return x }
+func (x *NoopFunctionRecorderT) RecordFreshSnapshot(snap Function) FunctionRecorder { x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); return x }
 func (x *NoopFunctionRecorderT) RecordPathSymbol(symbol Function) FunctionRecorder  { return x }
 func (x *NoopFunctionRecorderT) RecordFreshMacro(decl *MacroDecl) FunctionRecorder  { return x }
 func (x *NoopFunctionRecorderT) ChangeDepthBy(delta int) FunctionRecorder           { return x }
 func (x *NoopFunctionRecorderT) EnterLet(l *silver.Let) FunctionRecorder            { return x }
 func (x *NoopFunctionRecorderT) LeaveLet(l *silver.Let) FunctionRecorder            { return x }
-func (x *NoopFunctionRecorderT) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder {
+func (x *NoopFunctionRecorderT) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) LeaveQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder {
+func (x *NoopFunctionRecorderT) LeaveQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }

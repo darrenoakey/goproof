@@ -1,0 +1,46 @@
+{
+  "base": "R1895",
+  "patch_sha": "361974ccb70006b85b9f299fd52ac5add1614b6af87397389dc0c61375df25f9",
+  "pins": [
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "a08074438afcedb58ccdf47f853ba34e738af4dc0dd42cfc06f60b9024246971",
+      "source_basename": "SnapshotMapCache.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "caf958717cd3413d4dbb7b188e3b73debcdcb76a004ca41c43b3aaa75ba0fe4e",
+      "source_basename": "FunctionRecorder.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_state_noop_recorder_cache.go": "33ed3cb54109b2d9e6d3ca525eaaf6d5fb323a8d16353d15c352ad26718614df",
+    "viper/port/silicon/state_snapshot_map_cache.go": "a476d3a6c8cf506f97ee5b7528915152b0ea437815047ce23e7a1fa827ef1e87",
+    "viper/port/silicon/supporters_functions_function_recorder.go": "7f8e9b87ca86d4159859dfdcd9c27b7e66c255e7048db48961aad855b22bfb14"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_state_noop_recorder_cache.go": null,
+    "viper/port/silicon/state_snapshot_map_cache.go": "055d53efe4016399392475b8c3a917ef7fbe4380775178331f3ad6cf637fc3fd",
+    "viper/port/silicon/supporters_functions_function_recorder.go": "8035362383054c3a40ed71cf7f8df37fb2fc9a7778332424b5d5da34d30e5a67"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original State default actual NoopFunctionRecorder singleton 4 eager Map.empty then 8 ordered empty sets and depth0, same erased authority and original no-op methods, first source publication and native markers. Original SnapshotMapCache.empty actual independent companion receiver before HashMap.empty and fresh qualified case owner; wider positive cache/physical/runtime held.",
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+}
