@@ -10,6 +10,7 @@ type sourceMethodNestedExecutionWitness struct{
  producer *sourceWorkerProducesWitness
  positiveProducer *sourceWorkerProduceBooleanWitness
  consumer *sourceWorkerConsumesWitness
+ positiveConsumer *sourceWorkerConsumeBooleanWitness
  executor *sourceExecutorEmptyGraphWitness
  states *sourceMethodNestedStateWitness
  locallyModule,producerModule,consumerModule,utilsModule,wellformedClass func()bool
@@ -27,7 +28,7 @@ type sourceMethodNestedExecutionWitness struct{
  singletonResult func(VerificationResult)bool
 }
 func(w *sourceMethodNestedExecutionWitness)known(v *WorkerVerifierImpl)bool{
- return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&((w.producerModule!=nil&&w.positiveProducer==nil)||(w.producerModule==nil&&w.positiveProducer!=nil&&w.positiveProducer.module!=nil&&w.states.actualProducer==w.positiveProducer.module&&w.pre.state.actualProducer==w.positiveProducer.module))&&w.consumerModule!=nil&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.configDebug!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&((w.positiveProducer==nil&&w.debug!=nil)||(w.positiveProducer!=nil&&w.debug==nil))&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
+ return w!=nil&&w.self==w&&w.pre!=nil&&w.locally.known(v)&&w.producer.known(v)&&w.consumer.known(v)&&w.executor!=nil&&w.states.known()&&w.locallyModule!=nil&&((w.producerModule!=nil&&w.positiveProducer==nil)||(w.producerModule==nil&&w.positiveProducer!=nil&&w.positiveProducer.module!=nil&&w.states.actualProducer==w.positiveProducer.module&&w.pre.state.actualProducer==w.positiveProducer.module))&&((w.consumerModule!=nil&&w.positiveConsumer==nil)||(w.consumerModule==nil&&w.positiveConsumer!=nil&&w.positiveConsumer.module!=nil))&&w.utilsModule!=nil&&w.wellformedClass!=nil&&w.contractError!=nil&&w.config!=nil&&w.configDebug!=nil&&w.fresh!=nil&&w.log!=nil&&w.openScope!=nil&&w.closeScope!=nil&&w.debugLabel!=nil&&((w.positiveProducer==nil&&w.debug!=nil)||(w.positiveProducer!=nil&&w.debug==nil))&&w.closeMember!=nil&&w.seqModule!=nil&&w.singletonResult!=nil
 }
 func sourceMethodNestedLog(v *WorkerVerifierImpl,w *sourceMethodNestedExecutionWitness)(MemberSymbExLogger,bool){
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false}
@@ -90,10 +91,11 @@ func sourceMethodNestedExecution(o *sourceMethodPreExecutionOwner,w *sourceMetho
       // debug guard even when its String is never otherwise used.
       label,k:=w.debugLabel(v4,s4);if !k||!label.Known(){return nil,false}
       current:="finalHeapMissing";if label.IsDefined(){current=label.Get()};_=current
-      debug,k:=sourceMethodProducerDebug(v4,w.states.actualProducer,w.debug);if !k||debug||!w.consumerModule(){return nil,false}
-      return sourceWorkerConsumesEmpty(s4,posts,args.postViolated,v4,o.post,func(_ *State,_ sourceoption.Option[Term],_ *WorkerVerifierImpl)(VerificationResult,bool){
+      debug,k:=sourceMethodProducerDebug(v4,w.states.actualProducer,w.debug);if !k||debug{return nil,false}
+      consumer,k:=sourceMethodConsumerDemand(w);if !k{return nil,false}
+      return sourceWorkerConsumesSelected(consumer,s4,posts,args.postViolated,v4,o.post,func(_ *State,_ sourceoption.Option[Term],_ *WorkerVerifierImpl)(VerificationResult,bool){
        if !w.locally.successModule(){return nil,false};return sourceNewSiliconSuccess()
-      },w.consumer)
+      },w.consumer,w.positiveConsumer)
      },w.executor)
     },w.locally)
    })
@@ -111,4 +113,9 @@ func sourceMethodProducerDemand(w *sourceMethodNestedExecutionWitness)(*Producer
 func sourceMethodProducerTlcs(p *ProducerT,r *sourceWorkerProducerPrepared,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceMethodNestedExecutionWitness)(VerificationResult,bool){
  if w.positiveProducer!=nil{return sourceWorkerProducerTlcsSelected(p,r,q,w.positiveProducer)}
  return sourceWorkerProducerTlcsEmpty(r,q)
+}
+
+func sourceMethodConsumerDemand(w *sourceMethodNestedExecutionWitness)(*ConsumerT,bool){
+ if w.positiveConsumer!=nil{return sourceConsumerModule(w.positiveConsumer.module)}
+ return nil,w.consumerModule!=nil&&w.consumerModule()
 }
