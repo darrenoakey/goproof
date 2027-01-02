@@ -361,7 +361,10 @@ func (b *VerificationErrorBase) FullId() string {
 
 // FailureContexts is the var failureContexts of VerificationError.
 // TODO: make immutable
-func (b *VerificationErrorBase) FailureContexts() []FailureContext { return b.failureContexts }
+func (b *VerificationErrorBase) FailureContexts() []FailureContext {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native contexts getter held"})}
+ return b.failureContexts
+}
 
 // SetFailureContexts sets the var failureContexts.
 func (b *VerificationErrorBase) SetFailureContexts(fcs []FailureContext) {
