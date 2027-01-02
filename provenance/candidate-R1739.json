@@ -1,6 +1,7 @@
 {
   "base": "R1738",
   "patch_sha": "a283762221c39f94919e15fc00b11e297b10eb6e82fd668dcffd4bec07b97b1f",
+  "paths": 2308,
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -39,10 +40,12 @@
     "viper/port/deps/sourcewriterlist/flatmap_set_iterator.go": null,
     "viper/port/silver/scoped_source_arraybuffer_set_flatmap.go": null
   },
+  "receipt_sha256": "712f2547534278d873367130fded5bcec5844cff998df18f55ad89c184bbbbf7",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected List.flatMap and ArrayBuffer strict flatMap complete each actual Set inner iterator before next source occurrence; retained append-only source List/ArrayBuffer builder. Actual Set.from(ArrayBuffer) knownSize0 guard then fresh source builder/checked iterator. Physical backing/wider callers/runtime held.",
-  "whole_sha": "8bdaf2fe261514f183e65ae688a9170afde369e475a93a404dc28127e6f8299d"
+  "whole_sha": "8bdaf2fe261514f183e65ae688a9170afde369e475a93a404dc28127e6f8299d",
+  "whole_source_sha256": "5fced52b84dfb8298465e789410bf91ad8c60969104ac2a219c523e56dd2f55b"
 }
