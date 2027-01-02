@@ -1,6 +1,7 @@
 {
   "base": "R1875",
   "patch_sha": "0270bfbd3d39bf1f0a664873f95956ed8e6ef0a733115c8f3d2bd8de9cb9e736",
+  "paths": 2452,
   "pins": [
     {
       "sha256": "91e011fcaf01f2f49b82bc535244efe9b3277dbb2f1a113a507e9fb451325532",
@@ -29,10 +30,12 @@
     "viper/port/silicon/rules_symbolic_execution_rules.go": "bfc59c0ee36f60eef0cc067f18e01d0e144b21bc8e1e7b585af8149ef3ffa340",
     "viper/port/silicon/scoped_source_mask_heap_module.go": null
   },
+  "receipt_sha256": "14e9a57dd2ddf27bd1f1721a40c210ce4bae68119286842970a8aa569fa39c6e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original maskHeapSupporter actual first/known singleton, inherited/own Lazies untouched, eager true then original HashMap() empty mutable factory; selected Start/Stop no-op and Reset cache clear, source owner exact and native own/inherited methods guarded. Positive mask processing, key/physical source witnesses/runtime held.",
-  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997"
+  "whole_sha": "ef5cc27f8b56074f2c9f71407a66743a3189ec19a8141e0ff7a74d8367707997",
+  "whole_source_sha256": "8e0b85e3e9a8bef7a5f50dec376ffc3ea43c54f35863394af481d4543dcdb709"
 }
