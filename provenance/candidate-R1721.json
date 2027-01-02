@@ -1,0 +1,52 @@
+{
+  "base": "R1720",
+  "patch_sha": "79a3d47703f2ccf5bb41a3a4ddfe4118314e030cf42716393a59f14832667983",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "7fe44f578019ee3449c41acc1a3f3e8760f0976c46a9e680a7b5ba86317234b2",
+      "source_basename": "LinkedHashSet.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "fde8f7e42284ccdcbbea4eb869e1a36c1b845cc0919084d1e959140192c15db6",
+      "source_basename": "VectorMap.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_insertion_ordered_field_set.go": "b87c606c2c0338050eb8894db2e7bf5beffafc3c9faab9ed0f432b2aa7501a2d",
+    "viper/port/silver/scoped_source_quantified_field_set.go": "5038551b9fdc1b42a3b3f6098fb3e09f39dd689e0ed0d881fac559cd228da183"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_insertion_ordered_field_set.go": null,
+    "viper/port/silver/scoped_source_quantified_field_set.go": "9302629c9d507a4dd3ec2b6cda7f076da5db3ab5579729ecaf82b0dfa01934db"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected Silicon InsertionOrderedSet.apply(Iterable[Field]) from reviewed Silver linked set, newBuilder actual VectorMap.empty before independent iterator, contains/updated exact reviewed source VectorMap order and final empty singleton or fresh set. Mandatory erased canonical map/set identity callbacks remain unbound; physical backing/wider caller/runtime held.",
+  "whole_sha": "a5e8b7073e4f1c973dd67e91b9c416421741d4be000206addb3d0532be205a5f"
+}

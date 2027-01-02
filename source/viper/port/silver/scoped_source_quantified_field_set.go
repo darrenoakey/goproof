@@ -97,3 +97,9 @@ func(i *ScopedSourceQuantifiedFieldIterator)Next()(*Field,bool){
     if i==nil||i.self!=i||!i.owner.known()||i.lower==nil{return nil,false};v,k:=i.lower.next();return v,k&&sourcePureFunctionNodeOwned(v)
 }
 func ScopedSourceQuantifiedFieldSetKnown(s *ScopedSourceQuantifiedFieldSet)bool{return s.known()}
+
+// Original retained Field first-list case key law. Same is technical
+// actual reference correspondence, never inferred from structural value.
+func ScopedSourceSiliconQuantifiedFieldHash(f *Field)(uint32,bool){return sourceTriggerFieldKeyHash(f)}
+func ScopedSourceSiliconQuantifiedFieldEqual(a,b *Field)(bool,bool){return sourceTriggerFieldKeyEqual(a,b)}
+func ScopedSourceSiliconQuantifiedFieldKnown(f *Field)bool{return sourcePureFunctionNodeOwned(f)&&f!=nil}
