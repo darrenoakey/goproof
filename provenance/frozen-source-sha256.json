@@ -1009,6 +1009,7 @@
   "viper/port/deps/sourcewriterlist/filter_qualified.go": "ce5a5be7397d2f94d0fb41059827fd43ce3a934a1296650caa78e857a6a80820",
   "viper/port/deps/sourcewriterlist/find.go": "bbaa662a3b4d583d953e966888f2f5aa76c1702f75aa4643824b62e92f074e51",
   "viper/port/deps/sourcewriterlist/flatmap_list_iterator.go": "188a1df0f0fa7cef93b50c798deb6b1cbd249f3635ad7ae70e4af48ec0b64983",
+  "viper/port/deps/sourcewriterlist/flatmap_seq_iterator.go": "048e7f0541787d89289b282921babc98fbc2e06a3209d095a99d773d39d62c49",
   "viper/port/deps/sourcewriterlist/from_iterator.go": "11b1c792e4db4782691798808d1a2ff155e32e3af24a2259792360577dff3a9c",
   "viper/port/deps/sourcewriterlist/group_by.go": "0d889abda6bbdcf3d056470304fbe4892f6f8827cc0e63118f027570f5ea4c29",
   "viper/port/deps/sourcewriterlist/group_map.go": "afa90fab1ec315ce1b0e8a5dcb41b061cc57b7ee75755318b8a6b6420af6469a",

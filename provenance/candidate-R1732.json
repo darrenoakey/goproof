@@ -1,6 +1,7 @@
 {
   "base": "R1731",
   "patch_sha": "8a3122cfae26553735a21bad80580a4045ec3102617907f4d19f81590f043615",
+  "paths": 2301,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -21,10 +22,12 @@
   "preimages": {
     "viper/port/deps/sourcewriterlist/flatmap_seq_iterator.go": null
   },
+  "receipt_sha256": "bcad348d5f9f687622f2db05f28d330b0b4b4d8406b2115b70a97e274e7fe946",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual List.flatMap mixed inner List/fitting Vector receiver actual iterator and complete cons linkage per callback before outer rest.tail; canonical logical zero iterators and wider Vector/physical/runtime held.",
-  "whole_sha": "eb1d342a11f59e69fd563e2087105f1713f56e40f6a517845df2965e21ce057b"
+  "whole_sha": "eb1d342a11f59e69fd563e2087105f1713f56e40f6a517845df2965e21ce057b",
+  "whole_source_sha256": "856c2f6531a0721c340e2344136b4e209f8cfdfac93534120cbf5def9c711886"
 }
