@@ -1,0 +1,43 @@
+{
+  "base": "854e4bf045d9c69ac6c4d2de53be3a172db9e9f8",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "b04d7a87d2088fc9e12ac41179e53e6d9132d03d865a51dfab861eb713b21f2f",
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "dd951717db0438595037cbd8c3872c7061a0ac3a26de23e9bfa934682ce05beb",
+    "source/viper/port/silicon/scoped_source_implies_simplify.go": "d659361bd1e5684916307cd87992dc3ff2cb2c996fb9d05e27f4bfe16d142df3",
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "8a7ccd898871b8a22d9841771b8b102e810ecd45c796553e36069df9a6226c41",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "e90fd1d5f1a3a1030649b47f493a2e040844fc1666b894af7601cf11d19b6cff",
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "a040d9e0472042f11e59f5b628048879ed4b9cccd66dbba60df509bd3c268502",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "704516cc191ad30d52388dae8395571cba42568cb2b6a42fee52645f47c8b1c2",
+    "source/viper/port/silicon/state_terms.go": "6f932b30dc17c319a79b7c3844e3e8325aa24960153b1e5beb9e726fbf2cc297"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_app_term.go": "32c25140769f44c52c5e562fac3a2a7ba3b63d739e82bc87e986a3530c63a91a",
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "895efc78a3676b1ff95337f620b839e85a242a68e89468eaa907994e15be450c",
+    "source/viper/port/silicon/scoped_source_implies_simplify.go": "a950f8f3340335287441e146f2c732ab7cef402a37de2cea21314a7f1f2f2979",
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "57f0e37c4e2f3088f19bc40686faee21e6848d70fc63b83acde44cf40369a656",
+    "source/viper/port/silicon/scoped_source_term_key_apps.go": "b24a97f787a9ddc3022bb6156aa468e326c0f5d22898466592e9726fe2860d5e",
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "c956652085e79b428881981d2e8bd8a94e1c43497992b0b73475a25e93db5d4f",
+    "source/viper/port/silicon/scoped_source_var_constructor.go": "d9d82dd19553ec32262d4f0090d19450aea941b08cf88136fe8aca2a1881dfab",
+    "source/viper/port/silicon/state_terms.go": "025b9eedaa0a65d9fe8ac46db0c4466a812c05c0d9fa9fa7c928791fbcf6bf35"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Selected actual Implies creation for definite nonnested Bool App/equality/literal: original ordered simplification, guard equality, fresh create tuple, false flyweight, BooleanTerm then CF tuple/op; same original String Lazy, CF hash/equality, subterms and SMT binary renderer, marked native guards. Direct definitional BuiltinEquals App/atomic Var or Bool literal selected. Wider nested/positive terms held."
+}
