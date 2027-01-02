@@ -12,6 +12,11 @@ func sourceBuiltinEqualsApply(module *BuiltinEqualsObjT,left,right Term,w *sourc
     // are neither Var nor PermLiteral, so no simplification.
     tuple:=&sourceBuiltinEqualsMembers{left,right}
     if !sourceBuiltinEqualsSelectedOperands(left,right){return nil,false}
+    if _,a:=left.(*Var);a{if _,b:=right.(*Var);b{return nil,false}}
+    return sourceActualBuiltinEqualsFromTuple(tuple,w,sorts)
+}
+func sourceActualBuiltinEqualsFromTuple(tuple *sourceBuiltinEqualsMembers,w *sourceSelectedFactoryWitness,sorts *sourceAtomicSortModuleWitness)(*BuiltinEquals,bool){
+    if tuple==nil||!sourceBuiltinEqualsSelectedOperands(tuple.left,tuple.right){return nil,false}
     fly,k:=w.useFlyweight();if !k||fly{return nil,false}
     x:=&BuiltinEquals{p0:tuple.left,p1:tuple.right};x.InitSelf(x)
     // ConditionalFlyweightBinaryOp original eager pair, independently
@@ -46,6 +51,19 @@ func(o *BuiltinEqualsObjT)Unapply(x *BuiltinEquals)rt.Option[rt.Tuple2[Term,Term
 
 func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
  if a,k:=left.(*App);k{b,k:=right.(*App);return k&&sourceAppKnown(a)&&sourceAppKnown(b)}
- if a,k:=left.(*Var);k{b,k:=right.(*UnitObjT);return k&&sourceVarKnown(a)&&sourceSnapshotUnitKnown(b)}
+ if a,k:=left.(*Var);k{
+  if b,k:=right.(*Var);k{return sourceVarKnown(a)&&sourceVarKnown(b)}
+  b,k:=right.(*UnitObjT);return k&&sourceVarKnown(a)&&sourceSnapshotUnitKnown(b)
+ }
  return false
+}
+
+// Original override actual Var/Var factory branch, independent
+// original v0==v1 after primary Tuple2; equal returns stable True.
+func sourceBuiltinEqualsApplyVars(module *BuiltinEqualsObjT,left,right *Var,w *sourceEqualsEffects)(Term,bool){
+ if !w.known()||!sourceSelectedFactoryKnown(module,w.keys.factories)||!sourceVarKnown(left)||!sourceVarKnown(right){return nil,false}
+ pair:=&sourceBuiltinEqualsMembers{left,right}
+ same,k:=sourceTermKeyEqual(left,right,w.keys);if !k{return nil,false}
+ if same{return sourceBooleanLiteralAccess(true,w.bools)}
+ return sourceActualBuiltinEqualsFromTuple(pair,w.keys.factories,w.bools.sorts)
 }
