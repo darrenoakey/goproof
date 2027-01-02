@@ -1,0 +1,30 @@
+{
+  "base": "e7586890b643addabec2d05500b82f9bbd7819b7",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "32ebf1202191a616e98e7db5677b8ccf5ef56ca5e1c0ee8b7f47302b7bdbe6d4",
+      "source_basename": "FunctionEncoding.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_definitional_axiom.go": "d809fd0592957cd5af711b9ef67113db82cb41ec6ed9d5bf5de3eeada1a85246",
+    "source/viper/port/silicon/supporters_functions_function_data.go": "47be66ef6fd433620ce39cce6ac5b1fad2b030aff213b4d72f3e376e86467709"
+  },
+  "preimages": {
+    "source/viper/port/silicon/supporters_functions_function_data.go": "799fca7776627e1b60b321b2d9f5ad6553e4a0ceec870a3723aae573808955db"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected phase2 definitionalAxiomWithInfo same Lazy, assert and optBody.map, actual pre/nested axioms then outer And/ordered ++ List(Implies(pre, And(BuiltinEquals(...)))), source annotation/ClassTag and actual opaque or empty predicateTriggers, default encoding definitional quantification and adapt, fresh retained pair/Some. Native compatibility guard retained; physical providers unbound."
+}

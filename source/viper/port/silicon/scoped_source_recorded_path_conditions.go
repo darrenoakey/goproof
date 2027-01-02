@@ -74,9 +74,10 @@ func sourceRecordedConditionalized(l sourcewriterlist.List[*PathConditionStackLa
   if !o.global.known()||o.global.elements.size!=0||!o.branch.IsEmpty(){return no,false}
   // Original conditionalTerms receiver then Implies module before
   // And(layer.nonGlobalAssumptions), selected empty ordered iterable.
-  module,k:=sourceImpliesModule(w.and.authority.terms.factories);if !k||!sourceSelectedFactoryModule(AndObj,w.and.authority.terms.factories)||!w.seqFrom(){return no,false}
-  if !o.nonGlobal.known()||o.nonGlobal.elements.size!=0{return no,false}
-  and,k:=sourceAndListApply(AndObj,sourcewriterlist.Nil[Term](),w.and);if !k{return no,false}
+  module,k:=sourceImpliesModule(w.and.authority.terms.factories);if !k||!sourceSelectedFactoryModule(AndObj,w.and.authority.terms.factories){return no,false}
+  if !o.nonGlobal.known(){return no,false}
+  terms,k:=sourceBuiltinOrderedToSeq(o.nonGlobal,w.seqFrom);if !k{return no,false}
+  and,k:=sourceAndListApply(AndObj,terms,w.and);if !k{return no,false}
   imp,k:=sourceImpliesSelected(module,lhs,and,w.and.authority.terms,w.and.bools);if !k{return no,false}
   conditional,k=sourcewritervec.AppendOne(conditional,imp);if !k{return no,false}
  }

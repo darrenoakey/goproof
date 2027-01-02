@@ -1,0 +1,22 @@
+{
+  "approved_commits": [
+    "4783a385b5d7c01009fdbbf5a62346d39762c7d0",
+    "5b016c80d200be41fb71cdb06587f28b74e9200a",
+    "5d1f5026e81bfbf43aa85bdd7afadc45da7b4972",
+    "871c553662f4086ebbbe9bb465b00326304c3fbe",
+    "80733585387c7646f6457a34cde6c1d0a96ab637",
+    "d402b5992100b668747acd3cbf0ee31796c052af",
+    "6466199f35b33ad07eba3b90bba829e6bd371067"
+  ],
+  "git_source_cohort_patch_sha256": "8dd91e6cdad2b9389525ce80893fd4b6296a2fe62a78389424dc60a592341cc4",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved. Actual Option.toSeq compiler binding explicitly remains unbound.",
+  "pending_exact_commit": "6466199f35b33ad07eba3b90bba829e6bd371067",
+  "prior_reviewed_commit": "063b63d3eb591ed619d5ba2518ca7949b4c9c761",
+  "prior_reviewed_source_tree": "b85ad97a09d39ab49b498b0439e599220398fcc0",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2107\u2013R2113 original selected definitional and propagation axioms, Option.toSeq selected source conversion bodies with actual compiler binding required, List emission, positive function handle path, selected recorded path positive non-global assumption nodes",
+  "source_only": true,
+  "source_tree_expected": "f3b0a68aba67ad2d5f20f630d01a2932c3b4bce2",
+  "tracked_source_files": 2647,
+  "tracked_source_manifest_sha256": "6442c7cb906e73504212b7ec783662343f4bf09437a4a3541696f43195402932"
+}
