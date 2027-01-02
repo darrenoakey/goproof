@@ -1,0 +1,14 @@
+{
+  "base": "ba57b9b439e1ac7044a63b1823ac13587e0316ea",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_empty_strict_map.go": "56b42f169eda99a967e26897b5a91cfd86a5590ed2021144fb0e1d5f7afed6a5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original concrete TreeSeqMap.map empty receiver fresh builder/result and actual Zero iterator, no element callback; independent logical result from empty map literal/canonical empty. Required by empty ActualFunctionRecorder exprToSnap; physical held."
+}
