@@ -16,7 +16,7 @@ type sourcePropertyInfoOwner struct{
  pm scala21318treeseqmap.SourceTypedTreeSeqMap[ChunkPlaceholder,GeneralChunk]
 }
 func sourcePropertyInfoNative(x *Info){if x!=nil&&x.sourcePropertyInfo!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected interpreter Info native map held"})}}
-func sourcePropertyInfoNativeID(id ResourceID){field,_,_,k:=sourceResourceIDFields(id);if k&&*field!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ResourceID in native interpreter Info held"})}}
+func sourcePropertyInfoNativeID(id ResourceID){sourceResourceIDNative(id)}
 func sourcePropertyInfoKnown(x *Info,w *sourcePropertyInfoWitness)bool{
  if x==nil||w==nil||!w.known(w.interpreter)||x.sourcePropertyInfo==nil{return false}
  o:=x.sourcePropertyInfo;if o.self!=x||o.w!=w||o.resource!=x.resourceID||!sourceResourceIDKnown(o.resource,w.properties.resources)||!o.pm.Known(){return false}

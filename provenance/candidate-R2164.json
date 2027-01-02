@@ -1,0 +1,17 @@
+{
+  "base": "77733bdd6d77720e66d9dbea0d8ff3441482ae66",
+  "pins": [
+    {
+      "sha256": "70a9729435821c07341d36605e7eff95f816090af371bb54fdb31b6d918c5764",
+      "source_basename": "NonQuantifiedPropertyInterpreter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_property_interpreter_info.go": "fffb20e218b08bd2e7cb5a265a857e061caaf26c2fa7d1bedadbb5296db03bf9"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_property_interpreter_info.go": "2b51a3cf719a119d5191a2476c4c0ba039fceb73305708a35bb72fc521f7eb3f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct native Info prior-use ResourceID latch via identical existing sourceResourceIDNative guard before ordinary constructor; no ordinary result change."
+}
