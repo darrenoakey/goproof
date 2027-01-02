@@ -1,6 +1,7 @@
 {
   "base": "R1717",
   "patch_sha": "f15d230b358f0be52496dc51429cdec4b6fecee043fb51a2e15dd51e1787dd7a",
+  "paths": 2288,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -53,10 +54,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_quantified_dependencies.go": null
   },
+  "receipt_sha256": "e26863a85bb5b6cfefc106005024158868a032f2389b43946039a5e900f48770",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected QuantifiedPermissions collectInDependencies: source mutable HashSet and Queue ring with exact root enqueue and initial complete references, relevant original Method/Function contract only guard else singleton, visited add on every dequeue, independent collect and referenced-member demands then query-first visited contains and append. Selected retained member and contract families only; concrete field/predicate/wand callbacks/physical/runtime held.",
-  "whole_sha": "1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e"
+  "whole_sha": "1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e",
+  "whole_source_sha256": "0f4521602e62c7d75d6996cfde87ad59abbca295d7c54e05c0dd68c3599ce36b"
 }

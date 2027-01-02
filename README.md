@@ -22,3 +22,5 @@ Unresolved source witnesses and technical holds are not a claim of completed
 translation. No execution or publication as a usable release is authorized.
 
 Latest reviewed source checkpoint R1717: 2287 original paths, whole SHA256 1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e.
+
+Reviewed source checkpoint R1718: 2288 original paths, whole SHA256 0f4521602e62c7d75d6996cfde87ad59abbca295d7c54e05c0dd68c3599ce36b.
