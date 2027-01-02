@@ -1,6 +1,7 @@
 {
   "base": "R1721",
   "patch_sha": "0e93d751b1dbf4947a7343a3bc6401bec5ee4d84edec71e040b5ad47f635e6f6",
+  "paths": 2291,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -23,10 +24,12 @@
     "viper/port/deps/scala21318treeseqmap/source_typed_value_map.go": "e1f1eb30d15cd9b9206bbaab278ed2d7f947524bccd4bbb7f1223b0d5bde15d7",
     "viper/port/deps/scala21318treeseqmap/source_value_concat.go": "2ad5f4a0e443c6826781e84c93797f7b28fb861474ffac17cdba007c4fd215ac"
   },
+  "receipt_sha256": "89e264f5aa9d18b8137f3c61f708082d1d909e783eb720e0d8e2acd75de31e15",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Correction existing source TreeSeqMap concat List suffix iterator after original ordinal increment for erased and typed maps, actual persistent LinearSeqIterator deferred tail and canonical Nil, original binding/ordering/result semantics unchanged. Physical backing and runtime held.",
-  "whole_sha": "35761ecb9e13623cd13bae3d3f09af851503ad9bd4815928d2ccf207b0acebd6"
+  "whole_sha": "35761ecb9e13623cd13bae3d3f09af851503ad9bd4815928d2ccf207b0acebd6",
+  "whole_source_sha256": "1414ecd6e7bc34d0812f3510eaa65bdc0d60319de20239b8f854d6e4295bf763"
 }
