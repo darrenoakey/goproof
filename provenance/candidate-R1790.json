@@ -1,0 +1,50 @@
+{
+  "base": "R1789",
+  "patch_sha": "8bca8cdc6050911813901fe4e52e79225841ee436015a2f5b2ba82bf2c50c87d",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "6ef39ef2f5ec845c0fa43492e28810aa47842b25f4bc3dfee068838c0920ea8e",
+      "source_basename": "06-expressions.md"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_translate_axiom.go": "76e2fd9be6045b228e9aed9b1dba51c198924a79c9d8ef2f7a3cb3c7470db99e"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_translate_axiom.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor.translateAxiom selected logical f name first then actual full values.map and repeated converter, independent List.mkString original iterator/string demand, actual selected DefaultDomainsTranslator and stable eta toSort callback, actual term transform callback required. Conditional R1789; physical String/term transform/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
