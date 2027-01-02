@@ -33,6 +33,7 @@ import (
 // The command line is parsed by configParser (below), which knows the options of the parent class as
 // well. The parent's options are then handed to silver.NewSilFrontendConfigBase, which stores them.
 type Config struct {
+ sourceDirect *sourceDirectSiliconConfigOwner
  sourceFlyweight *sourceConfigFlyweightWitness
  sourceSaturation *sourceConfigSaturationWitness
  sourceDependency *sourceConfigDependencyWitness

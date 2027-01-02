@@ -15,7 +15,7 @@ import "gobra-direct/viper/deps/scallop"
 // All these views return the original retained option identity; none
 // accesses or converts an option value or constructs a replacement.
 func(o *sourceDirectSiliconConfigOwner) sourceComplete() bool {
-    if o==nil || o.self!=o || !o.complete || o.base==nil || o.final==nil || o.validations==nil ||
+    if o==nil || o.self!=o || o.native==nil || o.native.sourceDirect!=o || !o.complete || o.base==nil || o.final==nil || o.validations==nil ||
         o.validations.base!=o.base || o.validations.final!=o.final || o.validations.timeout==nil { return false }
     root,known:=o.base.ScopedSiliconSourceRoot()
     return known && root==o.validations.root && root==o.final.root()

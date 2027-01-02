@@ -21,6 +21,8 @@ import (
 
 type sourceDirectSiliconConfigOwner struct {
     self *sourceDirectSiliconConfigOwner
+    native *Config
+    nativeBinding *sourceDirectConfigNativeBindingEffects
     base *silver.ScopedSourceSiliconFrontendBaseConfig
     final *sourceDirectSiliconConfigFinalOptions
     validations *sourceDirectConfigValidationRefs
@@ -58,6 +60,13 @@ func newSourceDirectSiliconConfigOwner[F,P,U,R,L any](
     executorModule func()bool,
     api *sourceDirectZ3APIModuleWitness,
 ) (*sourceDirectSiliconConfigOwner,bool) {
+    // Original single subclass object, allocated before the superclass
+    // constructor. The native carrier retains only the actual source
+    // representation; no ordinary parser or option object is initialized.
+    owner:=&sourceDirectSiliconConfigOwner{}
+    owner.self=owner
+    native:=&Config{sourceDirect:owner}
+    owner.native=native
     base,known:=silver.NewScopedSourceSiliconFrontendBaseConfig(args,effects,module,convertCounterexample,fileEffects)
     if !known { return nil,false }
     root,known:=base.ScopedSiliconSourceRoot()
@@ -87,7 +96,11 @@ func newSourceDirectSiliconConfigOwner[F,P,U,R,L any](
     if !registerSourceDirectConfigValidationPrefix(refs,z3,cvc5,api) { return nil,false }
     if !sourceDirectConfigRegisterMaskValidations(refs,state) { return nil,false }
     if !registerSourceDirectConfigFinalValidations(refs,locale,z3) { return nil,false }
-    owner:=&sourceDirectSiliconConfigOwner{base:base,final:final,validations:refs,z3Module:z3,cvc5Module:cvc5}
-    owner.self=owner
+    owner.base=base
+    owner.final=final
+    owner.validations=refs
+    owner.z3Module=z3
+    owner.cvc5Module=cvc5
+    native.defaultProverSaturationTimeoutWeights=timeout.defaultProverSaturationTimeoutWeights
     return owner,true
 }
