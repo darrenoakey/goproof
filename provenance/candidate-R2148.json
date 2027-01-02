@@ -1,0 +1,44 @@
+{
+  "base": "9241840b0d4abdcc5257be3e130af23b162af9c2",
+  "pins": [
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "19e0483894d4bc37dcce3332f33a8f29257e70f29d59f5b7e9604c02697d5594",
+      "source_basename": "CommentRecord.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    },
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_comment_record.go": "b4f2ded0014da16ea625129d35ed1d393a9f0f57fd56dbdc774214c4c09a032f",
+    "source/viper/port/silicon/scoped_source_comment_record.go": "2e4fe83f58c1a47280e259f7c63e1f9c3a2bba41e0993c8c0153594e4d6f0a40",
+    "source/viper/port/silicon/scoped_source_default_consolidator_prefix.go": "3ab069f89118032333bc6baf42736450ef579838379481ccb75662b5563e8b13"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_comment_record.go": "55b494f52ac23ca817db24e1da115d5625a8a64fce23894c26e88799adc6d41e",
+    "source/viper/port/silicon/scoped_source_comment_record.go": "b8a7bb0edefebbb1494a0e439135c6b45b03c99dfbb947645029bd39bd9e3f00"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original DefaultStateConsolidator reachable prefix: selected actual CommentRecord state consolidation, logger scope, Noop with unique StringDependencyAnalysisSourceInfo/Internal, independent prover comment/saturation beforeIteration, retained prepend initial heap List and actual recorder/Nil tuple. Prefix unpublished until original fold/remaining body. Marked native CommentRecord constructor PCS guard and selected literal comments. Physical/provider and runtime held."
+}

@@ -28,7 +28,8 @@ type CommentRecord struct {
 
 // NewCommentRecord constructs a CommentRecord.
 func NewCommentRecord(str rt.Option[string], s *State, p PathConditionStack) *CommentRecord {
- if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CommentRecord native construction held"})}
+ stack,k:=p.(*LayeredPathConditionStack)
+ if s!=nil&&s.sourceInitialState!=nil||(k&&stack!=nil&&stack.sourceStack!=nil){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CommentRecord native construction held"})}
 	x := &CommentRecord{comment: str, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
