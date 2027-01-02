@@ -59,6 +59,7 @@ type BuiltinDomainsContributor interface {
 // Overridable members are called through Self().
 type BuiltinDomainsContributorBase struct {
 	rt.SelfHolder
+    sourceBuiltin *sourceBuiltinDomainOwner
 	sourceUrl          rt.Lazy[*url.URL]
 	symbolConverter    rt.Lazy[*BuiltinDomainAwareSymbolConverter]
 	collectedSorts     *InsertionOrderedSet[Sort]
@@ -68,6 +69,7 @@ type BuiltinDomainsContributorBase struct {
 
 // InitBuiltinDomainsContributor initialises the state of the base class (constructor body).
 func (b *BuiltinDomainsContributorBase) InitBuiltinDomainsContributor(self any) {
+    b.requireOrdinaryBuiltinDomains()
 	b.InitSelf(self)
 	b.collectedSorts = InsertionOrderedSetObj_Empty[Sort]()
 	b.collectedFunctions = InsertionOrderedSetObj_Empty[*DomainFun]()
@@ -83,6 +85,7 @@ func (b *BuiltinDomainsContributorBase) Is_BuiltinDomainsContributor() {}
 
 // SourceUrl is the lazy val sourceUrl: URL.
 func (b *BuiltinDomainsContributorBase) SourceUrl() *url.URL {
+    b.requireOrdinaryBuiltinDomains()
 	return b.sourceUrl.Get(func() *url.URL {
 		s := b.self()
 		if fp, ok := s.UserProvidedSourceFilepath().Unpack(); ok {
@@ -94,6 +97,7 @@ func (b *BuiltinDomainsContributorBase) SourceUrl() *url.URL {
 
 // SymbolConverter is a protected lazy val.
 func (b *BuiltinDomainsContributorBase) SymbolConverter() *BuiltinDomainAwareSymbolConverter {
+    b.requireOrdinaryBuiltinDomains()
 	return b.symbolConverter.Get(func() *BuiltinDomainAwareSymbolConverter {
 		s := b.self()
 		return NewBuiltinDomainAwareSymbolConverter(s.SourceDomainName(), s.TargetSortFactory)
@@ -103,6 +107,7 @@ func (b *BuiltinDomainsContributorBase) SymbolConverter() *BuiltinDomainAwareSym
 /* Lifetime */
 
 func (b *BuiltinDomainsContributorBase) Reset() {
+    b.requireOrdinaryBuiltinDomains()
 	b.collectedSorts = InsertionOrderedSetObj_Empty[Sort]()
 	b.collectedFunctions = InsertionOrderedSetObj_Empty[*DomainFun]()
 	b.collectedAxioms = InsertionOrderedSetObj_Empty[Term]()
@@ -114,6 +119,7 @@ func (b *BuiltinDomainsContributorBase) Stop()  {}
 /* Functionality */
 
 func (b *BuiltinDomainsContributorBase) Analyze(program *silver.Program) {
+    b.requireOrdinaryBuiltinDomains()
 	s := b.self()
 	builtinDomainTypeInstances := s.ComputeGroundTypeInstances(program)
 
@@ -140,6 +146,7 @@ func (b *BuiltinDomainsContributorBase) Analyze(program *silver.Program) {
 }
 
 func (b *BuiltinDomainsContributorBase) ComputeGroundTypeInstances(program *silver.Program) *InsertionOrderedSet[silver.GenericType] {
+    b.requireOrdinaryBuiltinDomains()
 	s := b.self()
 	out := InsertionOrderedSetObj_Empty[silver.GenericType]()
 	for _, t := range program.GroundTypeInstances().ToSeq() {
@@ -156,6 +163,7 @@ func (b *BuiltinDomainsContributorBase) ComputeGroundTypeInstances(program *silv
 func (b *BuiltinDomainsContributorBase) instantiateWithDomain(sourceProgram *silver.Program,
 	sourceDomain *silver.Domain,
 	sourceDomainTypeInstances *InsertionOrderedSet[*silver.DomainType]) rt.Set[rt.Tuple2[*silver.DomainType, *silver.Domain]] {
+    b.requireOrdinaryBuiltinDomains()
 	s := b.self()
 	out := rt.EmptySet[rt.Tuple2[*silver.DomainType, *silver.Domain]]()
 	for _, domainType := range sourceDomainTypeInstances.Iterator() {
@@ -188,6 +196,7 @@ func (b *BuiltinDomainsContributorBase) TransformSourceDomainInstance(sourceDoma
 }
 
 func (b *BuiltinDomainsContributorBase) CollectSorts(domainTypes []*silver.DomainType) {
+    b.requireOrdinaryBuiltinDomains()
 	s := b.self()
 	rt.Assert(rt.Forall(domainTypes, func(d *silver.DomainType) bool { return d.IsConcrete() }), func() string {
 		return "Expected only concrete domain types"
@@ -200,6 +209,7 @@ func (b *BuiltinDomainsContributorBase) CollectSorts(domainTypes []*silver.Domai
 }
 
 func (b *BuiltinDomainsContributorBase) CollectFunctions(domains rt.Set[rt.Tuple2[*silver.DomainType, *silver.Domain]], program *silver.Program) {
+    b.requireOrdinaryBuiltinDomains()
 	domains.Foreach(func(d rt.Tuple2[*silver.DomainType, *silver.Domain]) {
 		for _, df := range d.F2.Functions() {
 			if df.Interpretation().IsEmpty() {
@@ -210,6 +220,7 @@ func (b *BuiltinDomainsContributorBase) CollectFunctions(domains rt.Set[rt.Tuple
 }
 
 func (b *BuiltinDomainsContributorBase) CollectAxioms(domains rt.Set[rt.Tuple2[*silver.DomainType, *silver.Domain]]) {
+    b.requireOrdinaryBuiltinDomains()
 	domains.Foreach(func(d rt.Tuple2[*silver.DomainType, *silver.Domain]) {
 		for _, ax := range d.F2.Axioms() {
 			b.collectedAxioms = b.collectedAxioms.Incl(b.self().TranslateAxiom(ax, d.F1))
@@ -218,6 +229,7 @@ func (b *BuiltinDomainsContributorBase) CollectAxioms(domains rt.Set[rt.Tuple2[*
 }
 
 func (b *BuiltinDomainsContributorBase) TranslateAxiom(ax silver.DomainAxiom, d *silver.DomainType) Term {
+    b.requireOrdinaryBuiltinDomains()
 	s := b.self()
 	/* Use builtin equality instead of the type-specific one.
 	 * Uses of custom equality functions, i.e. applications of the uninterpreted equality function,
@@ -245,36 +257,43 @@ func (b *BuiltinDomainsContributorBase) TranslateAxiom(ax silver.DomainAxiom, d 
 }
 
 func (b *BuiltinDomainsContributorBase) SortsAfterAnalysis() []Sort {
+    b.requireOrdinaryBuiltinDomains()
 	return b.collectedSorts.Iterator()
 }
 
 func (b *BuiltinDomainsContributorBase) DeclareSortsAfterAnalysis(sink ProverLike) {
+    b.requireOrdinaryBuiltinDomains()
 	for _, s := range b.self().SortsAfterAnalysis() {
 		sink.Declare(SortDeclObj.Apply(s))
 	}
 }
 
 func (b *BuiltinDomainsContributorBase) SymbolsAfterAnalysis() []*DomainFun {
+    b.requireOrdinaryBuiltinDomains()
 	return b.collectedFunctions.Iterator()
 }
 
 func (b *BuiltinDomainsContributorBase) DeclareSymbolsAfterAnalysis(sink ProverLike) {
+    b.requireOrdinaryBuiltinDomains()
 	for _, f := range b.self().SymbolsAfterAnalysis() {
 		sink.Declare(FunctionDeclObj.Apply(f))
 	}
 }
 
 func (b *BuiltinDomainsContributorBase) AxiomsAfterAnalysis() []Term {
+    b.requireOrdinaryBuiltinDomains()
 	return b.collectedAxioms.Iterator()
 }
 
 func (b *BuiltinDomainsContributorBase) EmitAxiomsAfterAnalysis(sink ProverLike) {
+    b.requireOrdinaryBuiltinDomains()
 	sink.AssumeAxioms(b.collectedAxioms, "Axioms from builtin domains contributor")
 }
 
 /* Utility */
 
 func (b *BuiltinDomainsContributorBase) loadProgramFromUrl(u *url.URL) *silver.Program {
+    b.requireOrdinaryBuiltinDomains()
 	return BuiltinDomainsContributorObj.LoadProgramFromUrl(u, VerifierObj.Config().IsDependencyAnalysisEnabled())
 }
 

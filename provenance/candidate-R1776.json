@@ -1,0 +1,28 @@
+{
+  "base": "R1775",
+  "patch_sha": "e40969ded7618203abb583dc44b1b1a68aa50ff7383f7290e09d84ef9eb8d981",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_base_owner.go": "6bbf205c2f7c10f33e120d904caf1009da378a52b3896d95b43e231732956eb1",
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "1e656c0303875e10b47b6626ea1196508431568d4ebb666422daf2cef4ec85af"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_base_owner.go": null,
+    "viper/port/silicon/supporters_builtin_domains_contributor.go": "289e919012eb05370ac2b832ff208af52dadac2badbe2fae7369f302976f344f"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor base same untouched lazy fields and three ordered eager actual InsertionOrderedSet empty/apply() demands, reciprocal selected concrete base owner, independent reset order and native marked entry guards. Canonical erased source identity witness external; conditional R1775 freeze, concrete subclass/caller/runtime held.",
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+}
