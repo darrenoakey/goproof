@@ -1,0 +1,46 @@
+{
+  "base": "R1799",
+  "patch_sha": "d19209371918dbbacd84fd488b3785edc028fc1af0950b4489e6eba21480f605",
+  "pins": [
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_builtin_set_quantified_guard.go": "eccda4287b1c0f6f5c9695dafd98debd2d87b1b0b076b62f862bcaf6ef121805"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_builtin_set_quantified_guard.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original DefaultSetsContributor selected preorder existsDefined probe-only, Forall/Exists complete actual trigger flatten then separate resource exists, generic quantified original purity fallback, short-circuit through actual source visitor. Legacy trigger/larger/unsupported node/physical/runtime held.",
+  "whole_sha": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
+}
