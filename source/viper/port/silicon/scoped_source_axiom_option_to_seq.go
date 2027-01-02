@@ -24,7 +24,7 @@ func sourceAxiomOptionToSeq(o sourceoption.Option[*sourceFunctionsSupporterAxiom
   if !w.optionModule(){return no,false}
   empty:=o.IsEmpty()
   if !w.iterableModule(){return no,false}
-  if empty{return sourceAxiomEmptyIterableSeq(w)}
+  if empty{return sourceAxiomEmptyIterableSeq()}
   v:=o.Get();if !sourceFunctionAxiomPairKnown(v)||!w.iterableSingleClass(){return no,false}
   iterable=&sourceAxiomOptionIterable{value:v}
  }else{
@@ -47,8 +47,9 @@ func sourceAxiomOptionToSeq(o sourceoption.Option[*sourceFunctionsSupporterAxiom
  out:=sourcewriterlist.Cons(value,sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair]())
  if hasNext(){return no,false};return out,true
 }
-func sourceAxiomEmptyIterableSeq(w *sourceAxiomOptionToSeqWitness)(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair],bool){
+func sourceAxiomEmptyIterableSeq()(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair],bool){
  // Original Iterable.empty actual immutable List, toSeq returns same
- // canonical Nil. Actual Seq module is independently demanded.
- return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),w.seqModule()
+ // canonical Nil via actual immutable.Seq.toSeq this.type identity;
+ // no further Seq module demand.
+ return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true
 }

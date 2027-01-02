@@ -1,0 +1,25 @@
+{
+  "base": "d402b5992100b668747acd3cbf0ee31796c052af",
+  "pins": [
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_axiom_option_to_seq.go": "cbe2bae4b852a4334239a67ebf7dbd7ef669390ebfa7c984bd0b10d2f96c0387"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_axiom_option_to_seq.go": "46c14eea9eaa33072fb2d17ae328c6be731d8420deec7673aa233a635ee3150c"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct original direct Option.option2Iterable(None) actual immutable Iterable.empty canonical List Nil then final immutable.Seq.toSeq identity, no Seq module demand. Positive and extension paths unchanged, actual compiler binding still held."
+}
