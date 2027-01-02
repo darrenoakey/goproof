@@ -1692,6 +1692,7 @@
   "viper/port/silver/scoped_source_domain_app_vec1.go": "089c7917269f2a8da956cfa062c69124d6f6efd91b58348efe71d404d13bda87",
   "viper/port/silver/scoped_source_domain_axiom_grouping.go": "999ce77037ecb1e299b9e690d7a1b146a9494b730d24d5d0d03bafa979720ef0",
   "viper/port/silver/scoped_source_domain_call_translate.go": "34a17c980578482955f142638d6beb258b23f3b9755f98220118fb41f3c88b43",
+  "viper/port/silver/scoped_source_domain_collect_types.go": "3f2108da3cedd88390d054cd8f582bbe3a7638c6fbce6b6576f63a305268fa22",
   "viper/port/silver/scoped_source_domain_consumers.go": "4c43e0a95a08fa0698ca0a78968ca42da7f0eccb11e152b93c35e1728ca20da5",
   "viper/port/silver/scoped_source_domain_coordinate_construct.go": "154864e1a39f583c5ca2f52e8c998fe1c1cf25662fef3e958e039eac7ca54c92",
   "viper/port/silver/scoped_source_domain_coordinate_keys.go": "760713dfc368b7c4af8cdf6e2a88eab7d606fdbc9d4d6f99b9f07ab23d3502df",
