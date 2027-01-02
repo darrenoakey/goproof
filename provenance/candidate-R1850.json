@@ -1,0 +1,52 @@
+{
+  "base": "R1849",
+  "patch_sha": "4ab3ba139eee43d63d6eb0691f662aa76a3561a3e4f03109c5d15e1ab7ebc83c",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_main_user_domain_preamble_binding.go": "bd7230bb686cac6608f1b4df97642a44d20c1561581b5860c24b788cc604942f",
+    "viper/port/silicon/scoped_source_user_domain_uniqueness.go": "781418603b21751d2200339519b5fa27467cf95399ea4f1386098935e0213431"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_main_user_domain_preamble_binding.go": "7cd76cf0a2b610cc0126c7c33c4e41d7480067de22ad692633a8680ea5c71989",
+    "viper/port/silicon/scoped_source_user_domain_uniqueness.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original user-domain uniqueness assumptions actual retained uniqueSymbols.map.values Iterable.map Distinct: module before knownSize0 or complete values iterator/List, actual outer InsertionOrderedSet receiver before inner getter then separate newBuilder/List iterator/add/result and inherited false-debug assume each. Binds actual same owner main uniqueness callback; actual backend/physical/runtime held. Conditional R1849 exact freeze.",
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+}
