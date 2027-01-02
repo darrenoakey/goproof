@@ -1,6 +1,7 @@
 {
   "base": "R1797",
   "patch_sha": "43a70cc5321b1bd2538ad792ada2c4a7845e8b04ce5d2152b62ffd6cae0fdc90",
+  "paths": 2366,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_collect_members.go": null
   },
+  "receipt_sha256": "cf6660639a95b85407d7e98abf0bf70fc2ee73ae7337b1f73dced0f79e73ce9c",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected collectFunctions/collectAxioms independent nested ordered source domain/member foreach, interpretation None guard, current collected receiver prior to actual RHS conversion and cast/translation then immutable incl/assignment. Conditional R1790/92/96; actual source key law, expression translation and physical/runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "0fde8545c3aac97a2570af64ec99d898345db00c022eb86f7fadcb8abc2072bb"
 }
