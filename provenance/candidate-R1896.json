@@ -1,6 +1,6 @@
 {
-  "base": "R1895",
-  "patch_sha": "361974ccb70006b85b9f299fd52ac5add1614b6af87397389dc0c61375df25f9",
+  "base": "R1891 source base (supersedes V1 pending)",
+  "patch_sha": "21930b189fe410c0b76543f8e6db81c25bcb4b70b5b90bc1921a26d8f12f64ef",
   "pins": [
     {
       "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
@@ -30,7 +30,7 @@
   "postimages": {
     "viper/port/silicon/scoped_source_state_noop_recorder_cache.go": "33ed3cb54109b2d9e6d3ca525eaaf6d5fb323a8d16353d15c352ad26718614df",
     "viper/port/silicon/state_snapshot_map_cache.go": "a476d3a6c8cf506f97ee5b7528915152b0ea437815047ce23e7a1fa827ef1e87",
-    "viper/port/silicon/supporters_functions_function_recorder.go": "7f8e9b87ca86d4159859dfdcd9c27b7e66c255e7048db48961aad855b22bfb14"
+    "viper/port/silicon/supporters_functions_function_recorder.go": "3ac29fa2ca8c061a0f8a1467a2bfc58e233eecb4a7acbcc4d330c21e69ddb8e2"
   },
   "preimages": {
     "viper/port/silicon/scoped_source_state_noop_recorder_cache.go": null,
@@ -40,7 +40,7 @@
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "unreviewed corrected source-only candidate; not approved or integrated",
   "scope": "Original State default actual NoopFunctionRecorder singleton 4 eager Map.empty then 8 ordered empty sets and depth0, same erased authority and original no-op methods, first source publication and native markers. Original SnapshotMapCache.empty actual independent companion receiver before HashMap.empty and fresh qualified case owner; wider positive cache/physical/runtime held.",
   "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
 }

@@ -3685,6 +3685,7 @@ type FractionPermLiteral struct {
 }
 
 func NewFractionPermLiteral(r *silver.Common_Rational) *FractionPermLiteral {
+ if silver.ScopedSourceRationalMarked(r){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
 	x := &FractionPermLiteral{permLiteralBase: permLiteralBase{literal:r}}
 	x.initCF(x, r)
 	x.InitSelf(x)
@@ -3711,11 +3712,12 @@ var FractionPermLiteralObj = &FractionPermLiteralObjT{newCondFlyweightFactoryBas
 
 // Apply: override def apply(r: Rational) = r match {...}
 func (o *FractionPermLiteralObjT) Apply(r *silver.Common_Rational) Permissions {
+ if silver.ScopedSourceRationalMarked(r){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
 	if r.Numerator().Sign() == 0 {
-		return NoPerm
+ sourceTermNativeGuard(NoPerm);return NoPerm
 	}
 	if r.Numerator().Cmp(r.Denominator()) == 0 {
-		return FullPerm
+ sourceTermNativeGuard(FullPerm);return FullPerm
 	}
 	return cfCreate(o.pool, r, o.ActualCreate)
 }
@@ -3727,6 +3729,7 @@ func (*FractionPermLiteralObjT) ActualCreate(args *silver.Common_Rational) *Frac
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
 func (o *FractionPermLiteralObjT) CreateIfNonExistent(args *silver.Common_Rational) *FractionPermLiteral {
+ if silver.ScopedSourceRationalMarked(args){panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Rational native FractionPermLiteral held"})}
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 

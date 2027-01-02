@@ -640,14 +640,14 @@ func (x *NoopFunctionRecorderT) RecordSnapshot2(fapp *silver.FuncApp, guards []T
 func (x *NoopFunctionRecorderT) RecordConstrainedVar(arp *Var, constraint Term) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
-func (x *NoopFunctionRecorderT) RecordConstraint(constraint Term) FunctionRecorder  { return x }
-func (x *NoopFunctionRecorderT) RecordFreshSnapshot(snap Function) FunctionRecorder { x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); return x }
-func (x *NoopFunctionRecorderT) RecordPathSymbol(symbol Function) FunctionRecorder  { return x }
-func (x *NoopFunctionRecorderT) RecordFreshMacro(decl *MacroDecl) FunctionRecorder  { return x }
-func (x *NoopFunctionRecorderT) ChangeDepthBy(delta int) FunctionRecorder           { return x }
-func (x *NoopFunctionRecorderT) EnterLet(l *silver.Let) FunctionRecorder            { return x }
-func (x *NoopFunctionRecorderT) LeaveLet(l *silver.Let) FunctionRecorder            { return x }
-func (x *NoopFunctionRecorderT) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity(); x.requireNoopRecorderIdentity();
+func (x *NoopFunctionRecorderT) RecordConstraint(constraint Term) FunctionRecorder  { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) RecordFreshSnapshot(snap Function) FunctionRecorder { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) RecordPathSymbol(symbol Function) FunctionRecorder  { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) RecordFreshMacro(decl *MacroDecl) FunctionRecorder  { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) ChangeDepthBy(delta int) FunctionRecorder           { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) EnterLet(l *silver.Let) FunctionRecorder            { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) LeaveLet(l *silver.Let) FunctionRecorder            { x.requireNoopRecorderIdentity(); return x }
+func (x *NoopFunctionRecorderT) EnterQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireNoopRecorderIdentity();
 	return x
 }
 func (x *NoopFunctionRecorderT) LeaveQuantifiedExp(q silver.QuantifiedExp) FunctionRecorder { x.requireNoopRecorderIdentity();
