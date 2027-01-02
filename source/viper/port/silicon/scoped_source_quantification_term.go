@@ -69,14 +69,13 @@ func sourceQuantificationApplyFullSelected(module *QuantificationObjT,q *ForallT
     return sourceActualQuantification(args,w)
 }
 
-// Original case-class copy(name=...) fresh actual constructor, not
-// companion apply/trigger rewrite/flyweight lookup; retained other
-// primary values and original selected eager constructor fields.
+// Original concrete copy(name=...) invokes actual companion full apply
+// with independent retained primary values and selected trigger/factory path.
 func sourceQuantificationCopyName(x *Quantification,name string)(*Quantification,bool){
     if !sourceQuantificationKnown(x){return nil,false}
     o:=x.sourceQuantification;m:=o.members
-    args:=&sourceQuantificationMembers{q:m.q,vars:m.vars,body:m.body,triggers:m.triggers,name:name,isGlobal:m.isGlobal,weight:m.weight}
-    return sourceActualQuantification(args,o.effects)
+    module,k:=sourceQuantificationModule(o.effects.module);if !k{return nil,false}
+    return sourceQuantificationApplyFullSelected(module,m.q,m.vars,m.body,m.triggers,name,m.isGlobal,m.weight,o.effects)
 }
 
 func sourceForallApply(f *ForallT,vars sourcewriterlist.List[*Var],body Term,trigger *Trigger,w *sourceQuantificationEffects)(*Quantification,bool){

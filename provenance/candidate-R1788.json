@@ -1,6 +1,6 @@
 {
   "base": "R1787",
-  "patch_sha": "df8b98113a43beea57e1ebf5aab27fae0e74c541ce514cc841400d687507a8dd",
+  "patch_sha": "ac98bec5f3a78531af03d29cdd646c8afb05baf07607a1109856404dad375cb7",
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -16,7 +16,7 @@
     }
   ],
   "postimages": {
-    "viper/port/silicon/scoped_source_quantification_term.go": "804566362d18f6572b815ca00ad771976131ae1d0001a21f282595fa0b1b5b74"
+    "viper/port/silicon/scoped_source_quantification_term.go": "ec0b1443a3b706eddb2cb06ec80a34f3dbc808119c1324921f292ff560720e51"
   },
   "preimages": {
     "viper/port/silicon/scoped_source_quantification_term.go": "df16827eed2d2069fff68fd271d9d59e9c6c5af1c340b57ddb8dbdf4fd7ed990"
@@ -25,6 +25,6 @@
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
   "review_status": "unreviewed exact source-only candidate; not approved or integrated",
-  "scope": "Original Quantification apply(name,weight) overload retains supplied selected canonical None and forwards false into same original full source branch; existing named overload semantics unchanged. Original direct case-class copy(name) retained source primary fields and actual constructor no apply rewrite/flyweight. Wider global/weight/quantifier runtime held.",
+  "scope": "Original Quantification apply(name,weight) overload retains supplied selected canonical None and forwards false into same original full source branch; existing named overload semantics unchanged. Original concrete copy(name) retained source primary fields and actual companion full apply/trigger rewrite/factory. Wider global/weight/quantifier runtime held.",
   "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
 }
