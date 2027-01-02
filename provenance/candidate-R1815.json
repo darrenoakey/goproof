@@ -1,6 +1,7 @@
 {
   "base": "R1814",
   "patch_sha": "0730dcf663dd7a25098fd6f456b5384d406e066caf8352ad1e0da3a10e993a9d",
+  "paths": 2381,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_user_domain_instantiate.go": null
   },
+  "receipt_sha256": "f5c8d0abf170201e67537bc8c304a1d062f25c6472c8229fdccff3c3c41311e0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected user Domain.instantiate assertion same name then retained typeParameters/typVars Seq, actual filtered getInstanceMembers, fresh Domain with Nil typevars/None interpretation/default NoTrafos and independently original pos/info, actual retained member families. Separate original unique getter and guarded formalArgs.isEmpty. Original constructor/source ground witness and wider physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "fc9dfe97f75458db1f916c5c3e8162b738dbc6e12890ffbc81f5594104f5c8f7"
 }
