@@ -1,6 +1,7 @@
 {
   "base": "R1780",
   "patch_sha": "7dea094e0800d827dc9297e9852757495f1c57ab0c7bb6658f6e321034a0251d",
+  "paths": 2350,
   "pins": [
     {
       "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
@@ -49,10 +50,12 @@
     "viper/port/silicon/state_symbol_converter.go": "b43da313fe40e9dd854fc3d9148be4f102967cf96843d74f624569a2ce20a7c9",
     "viper/port/silicon/supporters_builtin_domains_contributor.go": "3c11537625aee025589802b0d77d1457e9f8c28ab5971bbdd53211907e123c36"
   },
+  "receipt_sha256": "7338018bf67c1714060f5e883998854860051236b9c7ca73eea5188b50b4b12d",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original same symbolConverter Lazy actual class before name/eta closure, retained actual concrete converter source owner, selected matching DomainType values.map actual List/target factory size and head; super selected body virtual recursion. Native marked receiver guards, exact R1780 rebased supporter native guard; actual module/runtime held.",
-  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8",
+  "whole_source_sha256": "7d384138e84652056fd06e734b3f9c1b757422c8def4c171329640a3b8c3d296"
 }
