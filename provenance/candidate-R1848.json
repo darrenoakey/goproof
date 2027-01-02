@@ -1,6 +1,7 @@
 {
   "base": "R1847",
   "patch_sha": "67ba84d8614b24de5ecd9ec6ff4d0f5fcd56c55be043032e9b01f86d8d2e913d",
+  "paths": 2420,
   "pins": [
     {
       "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_set_value_law.go": null
   },
+  "receipt_sha256": "b0471f907d85152bca781416e557c65654b0343ae905772743b0614f840dc492",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original immutable Set/HashSet logical value hash/equality across retained actual ordinary compact and hashed families, actual hashed SetHashIterator next raw hash (not element rehash), actual compact iterator and unordered MurmurHash3 seed/counters, same Hashed root equality helper and mixed original size/subset direct or iterator. External actual reference identity/physical backing held.",
-  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb"
+  "whole_sha": "0308c46901c8bb8b405ee596ac71c625fbb9bb1fbe9626d121012c59180b92eb",
+  "whole_source_sha256": "8518ee3297cde6f94c263feeb7e2903fda0bcc2afba04eeb838512fb24f52dcc"
 }
