@@ -1,0 +1,34 @@
+{
+  "base": "R1820",
+  "patch_sha": "c9b7a90913cf8f7ae489238932901644d226e0446bd8d2a83b7f28cd499cc205",
+  "pins": [
+    {
+      "sha256": "fe842a08e53b75287d7d5ad7edba38d56088de5795a305a9721d1cb129cff844",
+      "source_basename": "MultiMap.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_user_domain_multimap.go": "1b50bb0624c3ad796130a001abce9b9f071cbfe2f86465a7650ece65a2914f15"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_user_domain_multimap.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected immutable MultiMap empty module/nested companion/Map.empty and addBinding original map getOrElse by-name Set.empty, actual Set.+ retaining same logical value on duplicate, fresh key/result pair and Map.updated. Actual key witnesses/AnyVal physical/other operations/runtime held.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
