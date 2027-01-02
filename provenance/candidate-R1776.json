@@ -1,6 +1,7 @@
 {
   "base": "R1775",
   "patch_sha": "e40969ded7618203abb583dc44b1b1a68aa50ff7383f7290e09d84ef9eb8d981",
+  "paths": 2345,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -19,10 +20,12 @@
     "viper/port/silicon/scoped_source_builtin_base_owner.go": null,
     "viper/port/silicon/supporters_builtin_domains_contributor.go": "289e919012eb05370ac2b832ff208af52dadac2badbe2fae7369f302976f344f"
   },
+  "receipt_sha256": "297b8824a3fec92cbc51875b8fbce37c84bc78d9c6b3b2839d0410b9ef825dc2",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor base same untouched lazy fields and three ordered eager actual InsertionOrderedSet empty/apply() demands, reciprocal selected concrete base owner, independent reset order and native marked entry guards. Canonical erased source identity witness external; conditional R1775 freeze, concrete subclass/caller/runtime held.",
-  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f",
+  "whole_source_sha256": "446610d3fc1831ac5eff768426640065cf184adb8a15db508d34986a912d5650"
 }
