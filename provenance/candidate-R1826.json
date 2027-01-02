@@ -1,0 +1,42 @@
+{
+  "base": "R1825",
+  "patch_sha": "c6f2cf754d6a6dc22557af9de891cc2aa6a742e1909cf97fa32ad2af349a2784",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "b653b0d808d3986b1bb71312154dd2f234e2226a0b3ff556c6b8528e7b6d256e",
+      "source_basename": "Pattern.java"
+    },
+    {
+      "sha256": "39a505d6a78a080629e5c86e047ec812942be510b40c097d8dec2b8181ce69e0",
+      "source_basename": "FloatingDecimal.java"
+    },
+    {
+      "sha256": "4689d77ee91265cfeff65dbba856f690a4a741ac98b9664a9055868d9698743b",
+      "source_basename": "String.java"
+    },
+    {
+      "sha256": "e3eaded1b29d8fa44ec7c7525352401b68f5b7df9d2530fa85f221d59e0d2396",
+      "source_basename": "StringOps.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scallop/source_silicon_direct_config_modes.go": "4607da2e1056b978037a96230b25ad00a1f333c8e80937a4094008c02de49665",
+    "viper/port/deps/scallop/source_silicon_direct_config_saturation.go": "60a088f8693855afd36298cd9f45d88bdf004d285482f4fc5df4e0c1bdba1d82",
+    "viper/port/silicon/scoped_source_direct_frontend_config_converters.go": "5f6988181f81c61ec56491054afa09a04f9cdfff78bfa7a701eac291826d270a"
+  },
+  "preimages": {
+    "viper/port/deps/scallop/source_silicon_direct_config_modes.go": null,
+    "viper/port/deps/scallop/source_silicon_direct_config_saturation.go": null,
+    "viper/port/silicon/scoped_source_direct_frontend_config_converters.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independent approved disk donor 2beb56f20050cca9b0378d03ff1682a44bc565fe tree02b0340f0970c370449a80fe5f7480772d6d97a3 relative approved phase donor85167527. Three new exact selected original Config converter prefix paths, same prior SMT converter/Scallop root/saturation/source List lower bytes and R1816 method aliases retained. Original eager selected SMT/assertion/exhale/saturation constructor order, actual enum/class/physical parser and Config owner/dispatch/runtime held.",
+  "whole_sha": "84db124a9b06006cb113af6352a5154101b50295c28281d68c15c124c02ec345"
+}
