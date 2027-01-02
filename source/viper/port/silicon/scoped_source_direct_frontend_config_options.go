@@ -5,7 +5,7 @@
 // Copyright (c) 2011-2019 ETH Zurich.
 //
 // Original selected Silicon f6a8ac73 Config.scala 7d9c58fb:
-// first four actual opt definitions after converter initializers.
+// first seven actual opt definitions after converter initializers.
 // common/src/main/scala/config/package.scala 047e66e1.
 // Dormant constructor prefix; owner, inherited root binding, remaining
 // options and physical CLI effects are not authorized or qualified here.
@@ -25,6 +25,9 @@ type sourceDirectSiliconConfigOptionPrefix struct {
     includeMethods *scallop.SourceScallopOption[string]
     excludeMethods *scallop.SourceScallopOption[string]
     reportReasonUnknown *scallop.SourceScallopOption[bool]
+    recursivePredicateUnfoldings *scallop.SourceScallopOption[int32]
+    disableShortCircuitingEvaluations *scallop.SourceScallopOption[bool]
+    enableSimplifiedUnfolds *scallop.SourceScallopOption[bool]
 }
 
 // Literal original bool opt, with default Some(false), no short, no
@@ -82,5 +85,24 @@ func newSourceDirectSiliconConfigOptionPrefix(root *scallop.SourceScallopRoot,co
     v.reportReasonUnknown,known=sourceDirectSiliconConfigFalseFlag(root,"reportReasonUnknown",
         "For every verification error, include the reason the SMT solver reported unknown.")
     if !known { return nil,false }
+    unfoldingConverter,known:=root.IntConverter()
+    if !known { return nil,false }
+    v.recursivePredicateUnfoldings,known=scallop.SourceScallopExplicitOption(root,"recursivePredicateUnfoldings",0,
+        "Evaluate n unfolding expressions in the body of predicates that (transitively) unfold "+
+        "other instances of themselves (default: 1)",
+        func()(sourceoption.Option[int32],bool){return sourceoption.Some(int32(1)),true},
+        func(int32)(bool,bool){return true,true},
+        false,"arg",false,true,unfoldingConverter)
+    if !known { return nil,false }
+    v.disableShortCircuitingEvaluations,known=sourceDirectSiliconConfigFalseFlag(root,"disableShortCircuitingEvaluations",
+        "Disable short-circuiting evaluation of AND, OR. If disabled, "+
+        "evaluating e.g., i > 0 && f(i), will fail if f's precondition requires i > 0.")
+    if !known { return nil,false }
+    v.enableSimplifiedUnfolds,known=sourceDirectSiliconConfigFalseFlag(root,"enableSimplifiedUnfolds",
+        "Enable an optimization that reuses the results of verifying a predicate to simplify the process "+
+        "of unfolding it (via an unfold statement or an unfolding expression).")
+    if !known { return nil,false }
+    // logLevel's original toUpperCase uses the actual default locale.
+    // That converter and all later options remain unbound.
     return v,true
 }

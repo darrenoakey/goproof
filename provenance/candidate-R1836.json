@@ -1,0 +1,26 @@
+{
+  "base": "R1835",
+  "patch_sha": "77803736e574e4893d9685efa570c580332c2bf79a7179fef12f524699754d37",
+  "pins": [
+    {
+      "sha256": "a88d77d7bf8b1c4c02b5d7925f6f60b4686b63db2c01f83794aa862903b3d82b",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_options.go": "18f261373a42095e5ef5e3abf7765373f427fc1d6a507286e0c2f91a008b7009"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_options.go": "d561d1bf4f4f8dcb55d2ed280afc973665dbec891be3d5584029260ce86aa082"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently approved disk donor 717b1d7e7ca42e424be6ff653fa527ef772075e9 treeb056f13e06db4dbcdab92255a0015ba07f618994 relative 702b602d root getter prefix. Original next three actual Config options, Int32 recursivePredicateUnfoldings Some1 then two flags with retained root and prefix. Complete Config owner/parser/physical/runtime held. R1832 exact frozen preimage.",
+  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2"
+}
