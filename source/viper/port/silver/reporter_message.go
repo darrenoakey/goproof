@@ -235,6 +235,7 @@ type EntitySuccessMessage struct {
 }
 
 func NewEntitySuccessMessage(verifier string, concerning Entity, verificationTime Time, cached bool) *EntitySuccessMessage {
+ sourceEntityResultNativeGuard(concerning,nil)
 	return &EntitySuccessMessage{verifier:verifier, concerning:concerning, verificationTime:verificationTime, cached:cached, result:Success}
 }
 
@@ -266,6 +267,7 @@ type EntityFailureMessage struct {
 }
 
 func NewEntityFailureMessage(verifier string, concerning Entity, verificationTime Time, result *Failure, cached bool) *EntityFailureMessage {
+ sourceEntityResultNativeGuard(concerning,result)
 	return &EntityFailureMessage{verifier:verifier, concerning:concerning, verificationTime:verificationTime, result:result, cached:cached}
 }
 

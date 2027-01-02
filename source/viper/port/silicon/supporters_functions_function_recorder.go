@@ -117,6 +117,7 @@ func NewActualFunctionRecorder(
 	freshMacros *InsertionOrderedSet[*MacroDecl],
 	depth int,
 	context_ []ExpContext) *ActualFunctionRecorder {
+ if data_.IsLeft(){if data:=data_.LeftGet();data!=nil&&data.sourceFunctionPrefix!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source FunctionData native ActualFunctionRecorder constructor held"})}}
 	return &ActualFunctionRecorder{
 		data_:                data_,
 		locToSnaps:           locToSnaps,

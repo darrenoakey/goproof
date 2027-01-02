@@ -16,12 +16,12 @@
   ],
   "postimages": {
     "source/viper/port/silicon/scoped_source_actual_function_recorder.go": "1d4f1f4cdd53051aa52bddc787dfc086c4cc33e135b87a6a17f116f1cc233a6a",
-    "source/viper/port/silicon/supporters_functions_function_recorder.go": "88c1a419d45fcf798bdb6d04d4fbe26e2809740a9608dfe56cc20cc26a2afb37"
+    "source/viper/port/silicon/supporters_functions_function_recorder.go": "81f66e931b43361c679c5b2e55bd7464294fb605cdcfe0edb561c6b612d7f155"
   },
   "preimages": {
     "source/viper/port/silicon/scoped_source_actual_function_recorder.go": null,
     "source/viper/port/silicon/supporters_functions_function_recorder.go": "3ac29fa2ca8c061a0f8a1467a2bfc58e233eecb4a7acbcc4d330c21e69ddb8e2"
   },
-  "review_status": "unreviewed dormant source-only",
+  "review_status": "native authority guard corrected; exact peer review pending",
   "scope": "ActualFunctionRecorder original Left and omitted defaults, independent Map() literals, eight witnessed ordered set literal owners, depth and Seq(), marked raw methods held. Actual physical/positive recording and state copy held."
 }

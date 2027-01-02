@@ -40,3 +40,14 @@ func(m *EntitySuccessMessage)requireSourceEntityResult(){if m.sourceEntityResult
 func(m *EntityFailureMessage)requireSourceEntityResult(){if m.sourceEntityResult!=nil&&!sourceEntityResultKnown(m.sourceEntityResult,m,m.concerning,m.verifier,m.verificationTime,m.result,m.cached){panic(SourceAnnotationInfoUnavailable{Stage:"source EntityFailureMessage invalid owner"})}}
 func(m *EntitySuccessMessage)requireOrdinaryEntityResult(){if m.sourceEntityResult!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source EntitySuccessMessage native product/format held"})}}
 func(m *EntityFailureMessage)requireOrdinaryEntityResult(){if m.sourceEntityResult!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source EntityFailureMessage native product/format held"})}}
+
+// Raw compatibility constructors must not discard an actual source marker.
+func sourceEntityResultNativeGuard(entity Entity,failure *Failure){
+ marked:=failure!=nil&&failure.sourceFailure!=nil
+ switch x:=entity.(type){
+ case *Function:marked=marked||x!=nil&&(x.sourcePureFunction!=nil||x.sourceGlobalFunction!=nil||x.sourceLibraryFunction!=nil||x.sourceParsedFunctionSignature!=nil||x.sourcePIMixedFunction!=nil)
+ case *Predicate:marked=marked||x!=nil&&(x.sourcePredicate!=nil||x.sourceParsedPredicate!=nil)
+ case *Method:marked=marked||x!=nil&&(x.sourceOutlineVectors!=nil||x.sourceDefaultMethod!=nil||x.sourceLibraryMethod!=nil||x.sourceParsedMethod!=nil||x.sourceTerminationMethod!=nil)
+ }
+ if marked{panic(SourceAnnotationInfoUnavailable{Stage:"source entity result native constructor held"})}
+}

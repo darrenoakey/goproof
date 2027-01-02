@@ -11,13 +11,13 @@
     }
   ],
   "postimages": {
-    "source/viper/port/silver/reporter_message.go": "e3311c48af241342659777d6ade40a47d96c117795b3a4944289c8c75d8df021",
-    "source/viper/port/silver/scoped_source_entity_result_message.go": "57c8f29bc1d51ae7cd97fc5266812b14e4bd7e90baa0fff60e3f6010388afdf3"
+    "source/viper/port/silver/reporter_message.go": "5d285da588791135ea2dfe49318853079a7ecdea6a5333172b629d33379cc53f",
+    "source/viper/port/silver/scoped_source_entity_result_message.go": "2b04c9751fbeb39216f4c8becb5e22a0e873019e4e9068f0eaa490b19d3f3ecd"
   },
   "preimages": {
     "source/viper/port/silver/reporter_message.go": "0b48f3c38c017cfdfef52f2a6bcd398ad9eeb62839d604177f5c46a7979c5dde",
     "source/viper/port/silver/scoped_source_entity_result_message.go": null
   },
-  "review_status": "unreviewed dormant source only",
+  "review_status": "native authority guard corrected; exact peer review pending",
   "scope": "Original source result case apply, retained source entity and Failure, selected false cached flags and primary getters; native raw product/format and physical reporter held."
 }
