@@ -1,6 +1,7 @@
 {
   "base": "R1752",
   "patch_sha": "5d731040d87ce531c4366655fe6f9b8ab4d74b559204fe0d07febba41dc42e85",
+  "paths": 2323,
   "pins": [
     {
       "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/deps/scalachamp/source_map_key_union.go": null
   },
+  "receipt_sha256": "871faece369486fde2b51f1cc9a69701a6810d93cc781310c7cbe1a3153077f9",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original two immutable Map.keySet receiver views then SetOps.union generic View.Concat knownSize zero fast path, actual builder then deferred source key iterators, checked Concat next and actual SetBuilder. Physical backing/identity/runtime held.",
-  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f"
+  "whole_sha": "2e549be6f9ccec7f33063d848cc3996374c888b0255fc47112d3b24e0005ed0f",
+  "whole_source_sha256": "f9bbac2ae16843e8832e95045ce5c0765ec816364f929c04867f5ba863b4e472"
 }
