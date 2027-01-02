@@ -17,7 +17,7 @@ type sourceConfigSaturationWitness struct{
  self *sourceConfigSaturationWitness;config *Config
  owner func(*Config)bool
  weights func(*Config)(*scallop.SourceScallopOption[*ProverSaturationTimeoutWeights],bool)
- timeout func(*Config)(*scallop.SourceScallopOption[int],bool)
+ timeout func(*Config)(*scallop.SourceScallopOption[int32],bool)
  timeoutCompanion,mathMaxClass func()bool
  raw *ProverSaturationTimeoutWeights
 }
@@ -30,7 +30,7 @@ func sourceConfigRawSaturationWeights(c *Config,w *sourceConfigSaturationWitness
  return c.rawCombinedSaturationTimeoutWeights_.GetQualified(func()(*ProverSaturationTimeoutWeights,bool){o,k:=w.weights(c);if !k||o==nil{return nil,false};v,k:=o.ToOption();if !k||v.IsEmpty(){return nil,false};raw:=v.Get();if !sourceSaturationWeightsKnown(raw){return nil,false};w.raw=raw;return raw,true},func(v *ProverSaturationTimeoutWeights)bool{return v==w.raw&&sourceSaturationWeightsKnown(v)})
 }
 func sourceConfigSaturationTimeout(c *Config,w *sourceConfigSaturationWitness)(int32,bool){
- if !w.known(c){return 0,false};o,k:=w.timeout(c);if !k||o==nil{return 0,false};v,k:=o.ToOption();if !k||v.IsEmpty(){return 0,false};i:=v.Get();if int(int32(i))!=i{return 0,false};return int32(i),true
+ if !w.known(c){return 0,false};o,k:=w.timeout(c);if !k||o==nil{return 0,false};v,k:=o.ToOption();if !k||v.IsEmpty(){return 0,false};return v.Get(),true
 }
 func sourceConfigScaleSaturation(c *Config,w *sourceConfigSaturationWitness,weight float32,comment string)(sourceoption.Option[*ProverStateSaturationTimeout],bool){
  var no sourceoption.Option[*ProverStateSaturationTimeout]
