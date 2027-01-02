@@ -3,7 +3,7 @@
 // Copyright (c) 2011-2022 ETH Zurich.
 // Original QuantifiedPermissions.scala57–73 quantifiedFields.
 package silver
-import("gobra-direct/viper/deps/sourcewriterlist";"gobra-direct/viper/deps/sourcewritervec")
+import("gobra-direct/viper/deps/sourcewriterlist")
 func sourceQuantifiedFieldsTriggerSeq(q QuantifiedExp)(SourceDomainSeq[*Trigger],bool){
     var no SourceDomainSeq[*Trigger]
     if ScopedSourceLibraryQuantifierMarked(q){o,k:=sourceLibraryQuantifierFields(q);if !k{return no,false};return o.triggers,true}
@@ -14,26 +14,17 @@ func sourceQuantifiedFieldsCollectTriggers(q QuantifiedExp,fields *ScopedSourceQ
     // Original complete triggers.flatMap(_.exps) before independent
     // collect of FieldAccess.field, then the actual linked addAll.
     triggers,k:=sourceQuantifiedFieldsTriggerSeq(q);if !k{return false}
-    var terms SourceDomainSeq[Exp]
-    if triggers.list.Known(){
-        list,k:=sourcewriterlist.FlatMapListIteratorQualified(triggers.list,func(t *Trigger)(sourcewriterlist.List[Exp],bool){
-            v,k:=sourcePrettyTriggerTerms(t);return v.list,k&&v.list.Known()
-        });if !k{return false};terms=SourceDomainSeqList(list)
-    }else{
-        v,k:=sourceChopperSeqFlatMap(triggers,sourcePrettyTriggerTerms);if !k{return false};terms=v
-    }
+    if !triggers.list.Known(){return false}
+    terms,k:=sourcewriterlist.FlatMapListIteratorQualified(triggers.list,func(t *Trigger)(sourcewriterlist.List[Exp],bool){
+        v,k:=sourcePrettyTriggerTerms(t);return v.list,k&&v.list.Known()
+    });if !k{return false}
     apply:=func(e Exp)(*Field,bool,bool){
         if !sourcePureFunctionNodeOwned(e){return nil,false,false}
         x,matched:=e.(*FieldAccess);if !matched{return nil,false,true}
         f,k:=ScopedSourceSiliconSnapshotField(x);return f,true,k
     }
-    if terms.list.Known(){
-        selected,k:=sourcewriterlist.CollectQualified(terms.list,apply);if !k{return false}
-        it,k:=sourcewriterlist.NewSourceListIterator(selected);if !k{return false}
-        for{more,k:=it.HasNext();if !k{return false};if !more{return true};f,k:=it.Next();if !k||!fields.addOne(f){return false}}
-    }
-    selected,k:=sourcewritervec.CollectQualified(terms.vector,apply);if !k{return false}
-    it,k:=sourcewritervec.NewSourceFittingVectorIterator(selected);if !k{return false}
+    selected,k:=sourcewriterlist.CollectQualified(terms,apply);if !k{return false}
+    it,k:=sourcewriterlist.NewSourceListIterator(selected);if !k{return false}
     for{more,k:=it.HasNext();if !k{return false};if !more{return true};f,k:=it.Next();if !k||!fields.addOne(f){return false}}
 }
 func sourceQuantifiedFieldProbe(n Node)(int,bool){
