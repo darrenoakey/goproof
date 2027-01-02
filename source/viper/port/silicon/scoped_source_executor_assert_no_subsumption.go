@@ -18,7 +18,7 @@ func sourceExecutorAssertNoSubsumption(x *ExecutorT,s *State,stmt *silver.Assert
  analysis:=infos
  if tlcs.Len()>1{analysis,k=infos.WithoutSourceInfos().(*NoopAnalysisInfosT);if !k||analysis!=infos||!sourceNoopAnalysisKnown(analysis,infos.sourceNoop.witness){return nil,false}}
  consumer,k:=sourceConsumerModule(root.positive.module);if !k||!root.failedModule(){return nil,false}
- pve,k:=root.failed(stmt);if !k{return nil,false}
+ pve,k:=sourceExecutorAssertPartial(stmt,root);if !k{return nil,false}
  r,k:=sourceWorkerConsumeOneSelected(consumer,s,a,pve,v,analysis,func(_ *State,_ sourceoption.Option[Term],_ *WorkerVerifierImpl)(VerificationResult,bool){
   // Original continuation ignores all consumed arguments and returns
   // independently demanded fresh Success.

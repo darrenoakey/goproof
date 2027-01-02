@@ -1,0 +1,28 @@
+{
+  "base": "816292d50a91a79fec8e1eb18e64196dd4671b91",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "8e71b602c03ad0a9dfcd00af253637d2f9941d36a5e9a626f7a293bfaa2b1982",
+    "source/viper/port/silicon/scoped_source_executor_assert_no_subsumption.go": "d98603ed15df3031b9810b31da79238b1ac309f72600a8037cd59ac9992012a9",
+    "source/viper/port/silicon/scoped_source_executor_assert_partial_binding.go": "d6a507f45f9196b4fb6d75b46427cf61b2b9b00054d1ee565eace92ccd98bb5e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "11ecacf38f371b227d5ac4a013f09714164d552cad2b4bf2c74e9c67b3c81f61",
+    "source/viper/port/silicon/scoped_source_executor_assert_no_subsumption.go": "c52336f8b64f573fe9252aa19c95e8b21ad25cf7e755ad9969ed6217bcd02c2f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected normal and disableSubsumption Assert original outer error companion then source AssertFailed partial closure R2061, exclusive previously supplied callback or new actual same retained witness. Actual Consumer dueTo can use this original closure; false special branch later. Physical/runtime held."
+}
