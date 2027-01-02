@@ -11,6 +11,14 @@ func(w *sourceAndVarargsEffects)known()bool{return w!=nil&&w.self==w&&w.list.kno
 func sourceAndApplyPair(module *AndObjT,left,right Term,w *sourceAndVarargsEffects)(Term,bool){
     if !w.known()||!sourceSelectedFactoryKnown(module,w.list.authority.terms.factories){return nil,false}
     ts,k:=sourcearrayseq.WrapSourceRefPair(left,right,w.wrap);if !k{return nil,false}
+    return sourceAndCreateArraySeq(ts,w)
+}
+func sourceAndApplyOne(module *AndObjT,value Term,wrap func(Term)bool,w *sourceAndVarargsEffects)(Term,bool){
+    if !w.known()||!sourceSelectedFactoryKnown(module,w.list.authority.terms.factories)||wrap==nil{return nil,false}
+    ts,k:=sourcearrayseq.WrapSourceRefOne(value,wrap);if !k{return nil,false}
+    return sourceAndCreateArraySeq(ts,w)
+}
+func sourceAndCreateArraySeq(ts sourcearrayseq.ArraySeq[Term],w *sourceAndVarargsEffects)(Term,bool){
     // Original apply(Term*) calls createAnd directly, not Iterable.toSeq.
     flattened,k:=sourcearrayseq.FlatMapListStrict(ts,w.flatFactory,func(term Term)(sourcewriterlist.List[Term],bool){
         if !sourceBuiltinAxiomTermKeyKnown(term){return sourcewriterlist.List[Term]{},false}
