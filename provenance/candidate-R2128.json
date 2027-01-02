@@ -1,0 +1,22 @@
+{
+  "base": "1227ab2d5330e03176f9156e0e2bec0da91516d5",
+  "pins": [
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_smt_let_render.go": "5e8e71b0d681d977fa1b62bb3d4480df8f7534a4d12a061244da4aec4b9cdbc8",
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "0a01ccde62aa4c20d850fc915641c74c3c8bc1494106de41cec6a18233790495"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_smt_term_render.go": "c9d2d59aab671aa59ab9fe7abc0e895d13b2cf3c2963f7e923f6a630ce9cc773"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected SMT Let extractor, typed singleton bindings.toSeq actual iterator/List then complete strict key/value render map and independent Seq factory/ssep, actual text let prefix then body render and parens. Actual extractor witness mandatory; no native fallback."
+}
