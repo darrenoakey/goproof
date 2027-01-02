@@ -1,0 +1,34 @@
+{
+  "base": "d5d89d63cb0336fe3ea594ea469417c94be83474",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_silicon_failure_context_bridge.go": "a24992fca6c870602997266ad7686fd4fddb567604f65f1fc3aecf7355e64d3d",
+    "source/viper/port/silver/scoped_source_termination_error_transform.go": "01dcceb8ab73c73ab44301624d24185afbc9031540fcf6eb1ce7a9b969619890",
+    "source/viper/port/silver/scoped_source_verification_error_format.go": "c6194de0e0134de14a7a81930a19713a03b6939580f0715481de57fd7f8c0bf1",
+    "source/viper/port/silver/verifier_verification_error.go": "5a56df6b63db185a2becdfac149c95ebb77371a59a8e5a41dec680ca0adab8a3"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_termination_error_transform.go": "49ab0ff511531b33185f884fa7a2a2dd95ad7cd7a0731384902b26dc2f4fda1e",
+    "source/viper/port/silver/scoped_source_verification_error_format.go": "9ad3b395f178bb14ed63b0337049cdf8dceece491e3c480867db2c6604ccf3ae",
+    "source/viper/port/silver/verifier_verification_error.go": "ee46899985e096219d1ea14dfa1c76cd41f2281881486c43c1aa3f405b364ae6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual AssertFailed failureContexts setter retains actual singleton List of exact concrete SiliconFailureContext class; reflective type metadata gate before callback; original selected positive readableMessage complete context map then independent actual logical List addString and separator, original raw native setter blocked. Other context types/positive fields/physical/runtime held."
+}

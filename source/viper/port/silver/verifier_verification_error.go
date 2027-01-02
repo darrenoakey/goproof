@@ -365,6 +365,7 @@ func (b *VerificationErrorBase) FailureContexts() []FailureContext { return b.fa
 
 // SetFailureContexts sets the var failureContexts.
 func (b *VerificationErrorBase) SetFailureContexts(fcs []FailureContext) {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native contexts setter held"})}
 	b.failureContexts = fcs
 }
 
