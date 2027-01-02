@@ -1,0 +1,48 @@
+{
+  "base": "R1892",
+  "patch_sha": "2fd72a88107c833d511795130e27274bddf2f7586ce99230c83825406ecc7ba4",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "cc0fe12054bf628ba1632c18ffc5baa996ac9f37761121d32a88d0e957218b1e",
+      "source_basename": "SMTLib2PreambleReader.scala"
+    },
+    {
+      "sha256": "8e71c221447a52bc6277549392c529cd43ef3b2e1cc1a611f65bcc611bb10286",
+      "source_basename": "Chunks.scala"
+    },
+    {
+      "sha256": "cc633757add42b99d7b7fde616aa79851cdbe96950fd23e26cae014c720ac4d1",
+      "source_basename": "PredicateAndWandSnapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_paw_generate.go": "5b1c0c7e1fe4d75fc3b4b29423c9d429f09a5215b9973bee8a9c4c1a0f2d289a",
+    "viper/port/silver/scoped_source_magicwand_string_export.go": "e92e15c2f5d7d076089ff1d6fb98aed12b8796998988dd9dafc038a7ab656d4d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_paw_generate.go": null,
+    "viper/port/silver/scoped_source_magicwand_string_export.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original PaW independent predicate ordered map and wand immutable Set map, exact 2-entry TreeSeqMap substitutions and actual qualified preamble reads, declarations ghostFreeWand String vs axioms captured id, fresh tuple after original sort String; independent ordered concat and retained generation assignments. Actual inherited Exp.toString source Lazy export, positive source structure/physical/runtime held.",
+  "whole_sha": "9b39a45d2b60762046385f6c13aaa49315f3fca1e847a419ff1da0413f5cf785"
+}
