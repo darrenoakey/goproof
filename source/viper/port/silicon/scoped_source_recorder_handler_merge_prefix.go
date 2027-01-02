@@ -8,6 +8,7 @@ type sourceRecorderHandlerMergePending struct{
  self *sourceRecorderHandlerMergePending
  owner *sourceRecorderHandlerOwner
  recorder *ActualFunctionRecorder
+ noop *NoopFunctionRecorderT
  symbolsStarted,symbolsComplete bool
 }
 func sourceRecorderHandlerMergePrefix(data *FunctionData,recorders sourcewritervec.SourceWriterEffectVector[FunctionRecorder])(*sourceRecorderHandlerMergePending,bool){

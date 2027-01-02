@@ -1,0 +1,36 @@
+{
+  "base": "520ab5986f3bb739b4e4aeb5af27aca1bc13abb0",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "caf958717cd3413d4dbb7b188e3b73debcdcb76a004ca41c43b3aaa75ba0fe4e",
+      "source_basename": "FunctionRecorder.scala"
+    },
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_recorder_handler_merge_prefix.go": "0cf5f4ffd6cd55c24166245d7e842443b777059aca0ebd04f40dba4d5f43c818",
+    "source/viper/port/silicon/scoped_source_recorder_handler_merge_symbols.go": "0f7100b58fbb33c84a1a2478262739867f8947f1762dfc3beda2c7f395c0263d",
+    "source/viper/port/silicon/scoped_source_recorder_handler_noop_merge.go": "f3aa64e4518ce28f35d060f2887d0ba954f935ca0c88ed5244b792dad8a83a44"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_recorder_handler_merge_prefix.go": "141113fcc4e223287af26727729e925f7d3842d7f6fe862f93df92ac297dcbd7",
+    "source/viper/port/silicon/scoped_source_recorder_handler_merge_symbols.go": "5238fdfe520fbf4059dad666ecdabef08143ee6f45a030771deed527d6f7ea30"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected PredicateData.addRecorders singleton List tail/head and empty LinearSeq.foldLeft same Noop, independent existing canonical val maps/sets assigned, then shared original empty symbol operations on same reciprocal predicate and Noop actual owner. No phase mutation or positive merge."
+}
