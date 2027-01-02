@@ -17,6 +17,7 @@ import (
 
 type sourceDirectSiliconConfigLogPropsOptions struct {
     previous *sourceDirectSiliconConfigOptionPrefix
+    localeOwner any
     logLevel *scallop.SourceScallopOption[string]
     logger *scallop.SourceSiliconStringPropertyLazyMap
 }
@@ -29,7 +30,7 @@ func newSourceDirectSiliconConfigLogPropsOptions[L any](previous *sourceDirectSi
     root:=previous.root
     conv,known:=scallop.SourceScallopSingleConverter(locale.sourceLogLevelUppercase)
     if !known { return nil,false }
-    v:=&sourceDirectSiliconConfigLogPropsOptions{previous:previous}
+    v:=&sourceDirectSiliconConfigLogPropsOptions{previous:previous,localeOwner:locale}
     v.logLevel,known=scallop.SourceScallopExplicitOption(root,"logLevel",0,
         "One of the log levels ALL, TRACE, DEBUG, INFO, WARN, ERROR, OFF",
         func()(sourceoption.Option[string],bool){return sourceoption.None[string](),true},
