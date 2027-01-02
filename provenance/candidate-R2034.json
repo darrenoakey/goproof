@@ -1,0 +1,21 @@
+{
+  "base": "ab7d08a670520a62b8bdb0b6023c551256aecdaa",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "119dd6b4ca146bc8ab6e7f3a925e6f767794ca7b70c8222b5f1dd6f01a5b0192"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "5956e5370085edfdf13af9af4d09a27da7130de7f07f658c1abed9077d1e4551"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Method final post consumption actual consumer singleton original occurrence after producer debug guard and before consumes args, selected positive original one Boolean route exclusive from old explicit empty provider. Same retained posts/state/postViolated/Noop and original Success Q. No runtime or wider contract completion claim."
+}

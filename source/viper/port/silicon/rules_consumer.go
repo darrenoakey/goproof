@@ -55,6 +55,8 @@ type ConsumptionRules interface {
 
 type ConsumerT struct {
 	SymbolicExecutionRulesBase
+ sourceConsumer *sourceConsumerModuleOwner
+ sourceNativeConsumer bool
 }
 
 var Consumer = newConsumerT()
@@ -72,7 +74,7 @@ func (*ConsumerT) Is_ConsumptionRules() {}
 
 // Consume is consumer.consume.
 func (cons *ConsumerT) Consume(s *State, a silver.Exp, returnSnap bool, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, rt.Option[Term], Verifier) VerificationResult) VerificationResult { cons.requireOrdinarySourceConsumer();
 
 	aWhenExhaling := a.WhenExhaling()
 	return cons.consumeR(s, s.H(), aWhenExhaling, returnSnap, pve, v, analysisInfos,
@@ -90,7 +92,7 @@ func (cons *ConsumerT) Consume(s *State, a silver.Exp, returnSnap bool, pve silv
 
 // Consumes is consumer.consumes.
 func (cons *ConsumerT) Consumes(s *State, as []silver.Exp, returnSnap bool, pvef func(silver.Exp) silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, rt.Option[Term], Verifier) VerificationResult) VerificationResult { cons.requireOrdinarySourceConsumer();
 
 	var allTlcs []silver.Exp
 	var allPves []silver.PartialVerificationError
@@ -171,7 +173,7 @@ func (cons *ConsumerT) consumeR(s *State, h Heap, a silver.Exp, returnSnap bool,
 //   - Logging, see Executor.scala for an explanation
 //   - Failure-driven state consolidation
 func (cons *ConsumerT) WrappedConsumeTlc(s *State, h Heap, a silver.Exp, returnSnap bool, pve silver.PartialVerificationError, v Verifier, analysisInfos AnalysisInfos,
-	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Heap, rt.Option[Term], Verifier) VerificationResult) VerificationResult { cons.requireOrdinarySourceConsumer();
 
 	// tryOrFail effects the "main" heap s.h, so we temporarily set the consume-heap h to be the
 	// main heap. Note that the main heap is used for evaluating expressions during an ongoing

@@ -1,0 +1,22 @@
+{
+  "base": "bd9c994228a07c0a679ebe6bf1d6fb4696fcea70",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "59ccc968855bb2efc5b69c991190c06d830ea670392b7be628eca6d8fc972cf4",
+      "source_basename": "DeciderAssertRecord.scala"
+    },
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assert_known.go": "e9002562ff3d61a35238a452a97f1bb55632d0b0c5bbc4529ab20948e9eb6424"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Decider.assert first actual current Config assertTimeout.toOption, independent omitted deciderAssert isCheck default, actual record/open/knownTrue selected success fresh (true,None), close before extraction, independently actual discardSMTQuery then Q(true). Original non-known solver assert/failure and physical/runtime held."
+}

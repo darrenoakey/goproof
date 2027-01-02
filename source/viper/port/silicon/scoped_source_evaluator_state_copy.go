@@ -14,6 +14,10 @@ func sourceEvaluatorEnterState(s *State,w *sourceMethodNestedStateWitness)(*Stat
 }
 func sourceEvaluatorLeaveState(s,original *State,w *sourceMethodNestedStateWitness)(*State,bool){
  if !sourceMethodExecutionStateKnown(s)||!sourceMethodExecutionStateKnown(original)||!w.known()||s.sourceInitialState.methodNested==nil||s.sourceInitialState.methodNested.kind!=132||s.sourceInitialState.methodNested.prior!=original{return nil,false}
+ return sourceEvaluatorRestoreHeapState(s,original,w)
+}
+func sourceEvaluatorRestoreHeapState(s,original *State,w *sourceMethodNestedStateWitness)(*State,bool){
+ if !sourceMethodExecutionStateKnown(s)||!sourceMethodExecutionStateKnown(original)||!w.known(){return nil,false}
  // Selected simple expression leaves state otherwise unchanged;
  // original possible-triggers guard false; h/reserve/exhale restored
  // from independent original state with exact empty/false owners.

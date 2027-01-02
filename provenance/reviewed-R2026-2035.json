@@ -1,0 +1,25 @@
+{
+  "approved_commits": [
+    "d5cf10f5dd64de89fd6cac62a98d4b1dc57f7b00",
+    "7ee57dd3ab8c1d6fe758ce1873bf0072da3960b2",
+    "bd9c994228a07c0a679ebe6bf1d6fb4696fcea70",
+    "18896005e30c7338d7d215987e0f4ecb1a37d850",
+    "f4198119b4123fdcfdb2063137ad4c3add232b8a",
+    "c83c0009d8c661e3d3f4a9114a42df471ccb5bbc",
+    "03b777c37e5cd33f4af53fd4c5830f7123b3f46b",
+    "ab7d08a670520a62b8bdb0b6023c551256aecdaa",
+    "e8b7ff0a5151c31ab3980516d1656eaea65faac6",
+    "91fbb1861aec785289911dcaf0d1c2b1ed457821"
+  ],
+  "git_source_cohort_patch_sha256": "f6bfcd8885d08db25f7f09eeb7544f13cbf8190e10c1597bcb2a4910ac96bead",
+  "note": "Candidate provenance copied byte-for-byte; R2035 corrective image included.",
+  "pending_exact_commit": "91fbb1861aec785289911dcaf0d1c2b1ed457821",
+  "prior_reviewed_commit": "73e1aa5e41db1971dac923f1d8807e5e8737c7bd",
+  "prior_reviewed_source_tree": "437f227df7104c25d11b8d365a00c375063f62da",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2026\u2013R2035 actual selected positive Boolean producer/consumer, retry and known-true assert source",
+  "source_only": true,
+  "source_tree_expected": "cd61a736a349caa160698613107d6ad33e8cb917",
+  "tracked_source_files": 2596,
+  "tracked_source_manifest_sha256": "47deb10000acfb5934f7dd294ccf6a5fbe0711b3eb6249ca99215d8aba3a8334"
+}

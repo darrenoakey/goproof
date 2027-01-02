@@ -1,0 +1,41 @@
+{
+  "base": "f4198119b4123fdcfdb2063137ad4c3add232b8a",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "04576bb588b7ed95812d17cb3940fe77e56bb33f03925ea3e39939a289a42fe1",
+      "source_basename": "ConsumeRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "069cf3be3b090d5c54bdd45ebd63108a9a70edce559b6dc5f8e8912e667d7eb6",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "96b2fd2b6dd460e1cee6ad68338a81a1d1fa88e73f753dac22b35fd7f039dcde",
+    "source/viper/port/silicon/rules_consumer.go": "937c566e9cf1ed399c500e5cd392f24d349609f05bbaaa2b3773971b25812582",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "d400a2922718d75e66bf38e784e999f2b4e2d7c6a2b9b8aeafd54d18a47a2cf0",
+    "source/viper/port/silicon/scoped_source_consumer_module.go": "63fe4cf0a142dcbd7bcff7342822983ef409db62e8c9f7a28abfbd18180c2571",
+    "source/viper/port/silicon/scoped_source_method_consume_record.go": "8dbc84d617c40fad904ce369c644c434b2285ad8308c0818a06c7cb7ae3643d5"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_consume_record.go": "005906fa7f9ec1e64fc9cd218d7739c138fed44984356af99543e88eddde7f92",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "88b45ae351947d503f443cea9a104c85d023dc0ac922e62a1a020a7c52bb0b1e",
+    "source/viper/port/silicon/rules_consumer.go": "e76e67b5b514044d332c0b9cad82017acdba96eee7886f755e6f8ae2c86d5fbe",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "ad864fe52bb6f2db8d263fe505fc3db50b2ca5a5238daf33c51005d4222f86db"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original consumer singleton actual inherited same debugOn Lazy first/later source module and current Config/option, prior native/inherited guard; original ConsumeRecord selected actual Boolean expression/State/current PCS and inherited id/Lazy, native marked input/raw/inherited guards. Actual physical/log/runtime held."
+}

@@ -1,0 +1,35 @@
+{
+  "base": "d5cf10f5dd64de89fd6cac62a98d4b1dc57f7b00",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "833ecc592c4703d37fe60096bbd832c01eccf7adf832e56a100634b18d2c7136",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "7171175b6338585372fd390f93c5e5fca43f4baf415119ba1dfba929c21aaaad",
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "5956e5370085edfdf13af9af4d09a27da7130de7f07f658c1abed9077d1e4551",
+    "source/viper/port/silicon/scoped_source_method_verify_state.go": "c4f0d19d7162822d0e8b78b72c08f755c99541ced58da883093135bc0afb6edb"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "7017bab96300b8e486c90177f5b08285264e447eba2b0dc2635ad7557095cea4",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "ef524032ee5995c728c59d83dd75c7dbe7fb8538ce0444228852f7994ffc5d13",
+    "source/viper/port/silicon/scoped_source_method_verify_nested_execution.go": "c69decc396cbac095dad579ec20d917950f36ee1d51629efa60b7ebf6cd71418",
+    "source/viper/port/silicon/scoped_source_method_verify_state.go": "5f020c33cbff665bbde63f61c3906717366592959326f9f55c0a2a6eca3255c3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Method original producer module before each freshSnap/contract preparation, shared actual Producer source debug Lazy at initial state/preHeap/final post debug independent module occurrences; exclusive selected positive source dispatch or prior explicit empty callback. No additional module demand inside produces. Explicit isDefinition comment corrected. Physical/wider consumer/runtime held."
+}

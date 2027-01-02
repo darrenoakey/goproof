@@ -1,0 +1,30 @@
+{
+  "base": "2fac2ee36d8315efd6d892c10aa023388264f2ef",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "0fc9d97ef543242ac6863cb6a374956002f7a33e4171ef349cd8938b5a8fb630",
+      "source_basename": "SnapshotSupporter.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_producer_boolean.go": "c1225acfd60ff8db8f4d899034c2c47c38f7866f28dbf7eadcd1da1e766cb933"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected single positive Boolean Producer Tlcs head whenInhaling, pve and NoAnalysisHooks, initial and repeated feasible false skip, actual ProduceRecord/open then two by-name logs, original regular expression fallback by-name snapshot empty constraint, independent Option.when debug false/actual Decider assume, evaluator actual module and literal eval, second actual assume and nonextended Q/close. Multiple conjunct/other expressions/physical/runtime held."
+}
