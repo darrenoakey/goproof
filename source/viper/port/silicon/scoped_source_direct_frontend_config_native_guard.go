@@ -22,14 +22,19 @@ func(c *Config) requireOrdinaryConfigProjection() {
 
 // Only the reciprocal actual source constructor and all existing retained
 // lazy-field witnesses qualify this native identity. No ordinary fields.
-func(c *Config) sourceDirectBoundOwner()*sourceDirectSiliconConfigOwner {
+func sourceDirectNativeConfigOwner(c *Config)(*sourceDirectSiliconConfigOwner,bool) {
     if c!=nil {
         owner:=c.sourceDirect
         if owner!=nil && owner.native==c && owner.sourceComplete() && owner.nativeBinding!=nil &&
             c.sourceFlyweight.known(c) && c.sourceSaturation.known(c) && c.sourceDependency.known(c) {
-            return owner
+            return owner,true
         }
     }
+    return nil,false
+}
+func(c *Config) sourceDirectBoundOwner()*sourceDirectSiliconConfigOwner {
+    owner,known:=sourceDirectNativeConfigOwner(c)
+    if known { return owner }
     panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config native owner unavailable"})
 }
 
