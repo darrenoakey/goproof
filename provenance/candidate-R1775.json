@@ -1,0 +1,26 @@
+{
+  "base": "R1774",
+  "patch_sha": "acc1c0e21fade56072ca12bcb4a70792658adc646ce67453158b81579dbe09e1",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "fde8f7e42284ccdcbbea4eb869e1a36c1b845cc0919084d1e959140192c15db6",
+      "source_basename": "VectorMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_ordered_set.go": "94be66620b0fb2062128cd8ab3fdfc4f6b4bd23124293850b23adf968fa635db"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_ordered_set.go": "0741c18961468b87ba9a5585301a1381570f29d5fb629e0891e5719ff01f86e6"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original direct InsertionOrderedSet.empty/apply() module/emptySet demand and technical same canonical retained VectorMap source authority, no added VectorMap.empty method demand. Also qualifies builder zero result canonical backing separately. Actual opaque witness and runtime held.",
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+}

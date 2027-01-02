@@ -37,6 +37,7 @@ type sourceBuiltinOrderedWitness[A any]struct{
     self *sourceBuiltinOrderedWitness[A]
     module func()bool
     vectorMapEmpty,emptySet func()(any,bool)
+    emptySetElements func(any)(any,bool)
     same func(any,any)(bool,bool)
     keys *scalachamp.Ops[A]
     keyKnown func(A)bool
@@ -44,10 +45,14 @@ type sourceBuiltinOrderedWitness[A any]struct{
     mapIdentity any
     setOwner *sourceBuiltinOrderedSet[A]
 }
-func(w *sourceBuiltinOrderedWitness[A])known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.vectorMapEmpty!=nil&&w.emptySet!=nil&&w.same!=nil&&w.keys!=nil&&w.keyKnown!=nil}
+func(w *sourceBuiltinOrderedWitness[A])known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.vectorMapEmpty!=nil&&w.emptySet!=nil&&w.emptySetElements!=nil&&w.same!=nil&&w.keys!=nil&&w.keyKnown!=nil}
 func(w *sourceBuiltinOrderedWitness[A])mapEmpty()(*sourceBuiltinVectorMap[A],bool){
     if !w.known(){return nil,false}
     actual,k:=w.vectorMapEmpty();if !k||actual==nil{return nil,false}
+    return w.mapView(actual)
+}
+func(w *sourceBuiltinOrderedWitness[A])mapView(actual any)(*sourceBuiltinVectorMap[A],bool){
+    if !w.known()||actual==nil{return nil,false}
     if w.mapOwner!=nil{same,k:=w.same(w.mapIdentity,actual);return w.mapOwner,k&&same&&w.mapOwner.known()&&w.mapOwner.size==0}
     ops,k:=scalachamp.NewMapOps(w.keys,func(a,b *sourceBuiltinVectorMapValue)(bool,bool){return a==b,a!=nil&&b!=nil});if !k{return nil,false}
     u,k:=scalachamp.EmptyMap(ops,scalachamp.HashMapFactory);if !k{return nil,false}
@@ -68,7 +73,12 @@ func(b *sourceBuiltinOrderedBuilder[A])result()(*sourceBuiltinOrderedSet[A],bool
     if b.elements.size==0{
         token,k:=b.w.emptySet();if !k||token==nil{return nil,false}
         if b.w.setOwner!=nil{same,k:=b.w.same(b.w.setOwner.canonical,token);return b.w.setOwner,k&&same&&b.w.setOwner.known()}
-        s:=&sourceBuiltinOrderedSet[A]{elements:b.elements,canonical:token};s.self=s;b.w.setOwner=s;return s,true
+        // Actual canonical emptySet has its own retained VectorMap
+        // backing. Witness field read is technical, not a second
+        // VectorMap.empty method occurrence.
+        actual,k:=b.w.emptySetElements(token);if !k||actual==nil{return nil,false}
+        m,k:=b.w.mapView(actual);if !k||m!=b.elements{return nil,false}
+        s:=&sourceBuiltinOrderedSet[A]{elements:m,canonical:token};s.self=s;b.w.setOwner=s;return s,true
     }
     s:=&sourceBuiltinOrderedSet[A]{elements:b.elements};s.self=s;return s,true
 }
@@ -96,4 +106,18 @@ func(i *sourceBuiltinOrderedIterator[A])next()(A,bool){
     value,k:=i.m.underlying.ApplyQualified(i.key);if !k||value==nil{return no,false}
     pair:=&sourceBuiltinVectorMapTuple[A]{key:i.key,unit:value.unit}
     if !i.advance(){return no,false};return pair.key,true
+}
+
+
+// Original direct InsertionOrderedSet.empty (also apply() body).
+// Exact module access followed by actual emptySet getter; view
+// authority must come from that singleton's retained elements, not
+// an extra independent VectorMap.empty source method call.
+func sourceBuiltinOrderedEmpty[A any](w *sourceBuiltinOrderedWitness[A])(*sourceBuiltinOrderedSet[A],bool){
+    if !w.known()||!w.module(){return nil,false}
+    token,k:=w.emptySet();if !k||token==nil{return nil,false}
+    if w.setOwner!=nil{same,k:=w.same(w.setOwner.canonical,token);return w.setOwner,k&&same&&w.setOwner.known()}
+    actual,k:=w.emptySetElements(token);if !k||actual==nil{return nil,false}
+    m,k:=w.mapView(actual);if !k{return nil,false}
+    s:=&sourceBuiltinOrderedSet[A]{elements:m,canonical:token};s.self=s;w.setOwner=s;return s,true
 }
