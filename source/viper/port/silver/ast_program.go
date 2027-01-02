@@ -1259,9 +1259,7 @@ func (x *Function) Check() []*ConsistencyError {
 
 // Result is the result variable of this function (without position or info): def result = Result(typ)().
 func (x *Function) Result() *Result {
-    if ScopedSourceLibraryFunctionMarked(x){_ = sourceLibraryFunctionOrPanic(x)}
-    if ScopedSourceGlobalFunctionMarked(x){sourceGlobalFunctionOrPanic(x)}
-    if ScopedSourcePureFunctionMarked(x){_ = scopedSourceFunctionFieldsOrPanic(x)}
+    if ScopedSourceLibraryFunctionMarked(x)||ScopedSourceGlobalFunctionMarked(x)||ScopedSourcePureFunctionMarked(x)||x.sourcePIMixedFunction!=nil{r,k:=sourceFunctionResult(x);if !k{panic(SourceAnnotationInfoUnavailable{Stage:"source Function.result owner"})};return r}
     return NewResult(x.typ, NoPosition, NoInfo, NoTrafos)
 }
 
