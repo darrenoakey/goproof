@@ -1,6 +1,7 @@
 {
   "base": "R1778",
   "patch_sha": "f576c620d8068480c0145ce90c6f3ac675233953d049eabdf464420510c5f541",
+  "paths": 2348,
   "pins": [
     {
       "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
@@ -19,10 +20,12 @@
     "viper/port/silicon/scoped_source_builtin_source_url.go": null,
     "viper/port/silicon/supporters_builtin_domains_contributor.go": "1e656c0303875e10b47b6626ea1196508431568d4ebb666422daf2cef4ec85af"
   },
+  "receipt_sha256": "ef3b59014b4754334de849e1f81bc3ca3f5459f32d34586a9a3d3ab987ecc931",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original same sourceUrl Lazy Option.map actual File class/new then toURI/toURL, or by-name getClass before defaultResource and getResource, reciprocal qualified URL owner. Native field ordinary route preserved; Exact rebased R1778 actual marked guard retained. Actual external effects and runtime held.",
-  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f"
+  "whole_sha": "e6dc803b3e74e09ba5ac10f2cbfc6e096849bf4d33e78581b241a7d8cb61827f",
+  "whole_source_sha256": "f96780e124fe56768b373a6be835504a697be5cccc1e7950b25944d13445f9af"
 }
