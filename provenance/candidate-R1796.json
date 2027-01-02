@@ -1,0 +1,46 @@
+{
+  "base": "R1795",
+  "patch_sha": "10610b9dcf1ee49e53328641c6aa338c64572e5963bc7eca0453c872e55d9976",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "0fbf492f83a172588ca9c00ef4aa6fe6de99d1a1ba7ad27ac6b6aa87c9b190c7",
+      "source_basename": "Identifiers.scala"
+    },
+    {
+      "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
+      "source_basename": "SymbolConverter.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_domain_function.go": "5536fa511fe54fffc929c9ddbb0dd458ddfb78fa6810d07bed5dc855d91fc332"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_domain_function.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected BuiltinDomainAware inherited toFunction full complete formal type map, virtual sort map then result sort, actual interpretation branch, source Seq append/init/last then Program Option/name and identifier module, singleton sort mkString or direct interpretation and actual selected DomainFun/SMTFun factory. Requires R1793\u201395 source freeze; actual module/config/physical String/caller/runtime held.",
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+}
