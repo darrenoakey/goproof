@@ -1,0 +1,38 @@
+{
+  "base": "R1736",
+  "patch_sha": "8662e1ff92b757a35abc9577f750cf5199c342605a9ac5218c17269cab271e8d",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_strict_zip.go": "df8d99391b1498dbff2bbcdede41cefca04320ff3c3940bb0881ee18fa365507"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_strict_zip.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected strictOptimizedZip source receiver builder before both List/fitting Vector iterator opens, short-circuit left then right hasNext, independent left/right next and fresh pair/add. Actual ListBuffer/VectorBuilder results. Canonical logical zero and physical/wider caller/runtime held.",
+  "whole_sha": "795bdb2dcb1b58c3beb25d8bc94f2f1dc9f54d2694fb62cabd3262a9cc8315ea"
+}
