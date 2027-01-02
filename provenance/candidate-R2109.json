@@ -1,0 +1,42 @@
+{
+  "base": "5b016c80d200be41fb71cdb06587f28b74e9200a",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "06d8385ab4cd12e2717d25bb2e9fcfb2f043b92203f8829f184a7efac56d13a1",
+      "source_basename": "Seq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_axiom_option_to_seq.go": "46c14eea9eaa33072fb2d17ae328c6be731d8420deec7673aa233a635ee3150c",
+    "source/viper/port/silicon/scoped_source_function_body_propagation.go": "aea10fa831e603da1c6b042d1cfffd2bc0d78b2c49988aa7460cc4918166c539"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_body_propagation.go": "6d99e9f16c73357ba171351b2f0ad1abc5f03b67c82db9706fb7a577280515c9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct original Option.toSeq implicit conversion: both exact Scala2.13.18 Option.option2Iterable and IterableOnce extension bodies selected independently by mandatory actual compiler binding witness (not contents); module/class/get/Seq.from/List.from/positive Iterator.single order and canonical empty, no physical identity claim. Actual compiler binding remains held."
+}

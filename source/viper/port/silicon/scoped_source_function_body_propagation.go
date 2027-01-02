@@ -7,8 +7,9 @@ type sourceFunctionBodyPropagationWitness struct{
  self *sourceFunctionBodyPropagationWitness
  define *sourceFunctionDefinitionalWitness
  transform *sourceFunctionPreconditionEffects
+ toSeq *sourceAxiomOptionToSeqWitness
 }
-func(w *sourceFunctionBodyPropagationWitness)known(data *FunctionData)bool{return w!=nil&&w.self==w&&w.define.known(data)&&w.transform.known()&&w.transform.quantification==w.define.quantification&&w.transform.and==w.define.and.list}
+func(w *sourceFunctionBodyPropagationWitness)known(data *FunctionData)bool{return w!=nil&&w.self==w&&w.define.known(data)&&w.transform.known()&&w.transform.quantification==w.define.quantification&&w.transform.and==w.define.and.list&&w.toSeq.known()}
 func sourceFunctionDataBodyPropagation(data *FunctionData,w *sourceFunctionBodyPropagationWitness)(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair],bool){
  var no sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair]
  if !w.known(data){return no,false}
@@ -42,10 +43,9 @@ func sourceFunctionDataBodyPropagation(data *FunctionData,w *sourceFunctionBodyP
     bodyPreconditions=sourceoption.Some(pair)
    }
   }
-  // Original Option.toSeq implicit Option.option2Iterable? Scala
-  // Option overrides toList, then original List retained as Seq.
-  if bodyPreconditions.IsEmpty(){return sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair](),true}
-  return sourcewriterlist.Cons(bodyPreconditions.Get(),sourcewriterlist.Nil[*sourceFunctionsSupporterAxiomPair]()),true
+  // Original implicit conversion must be the actual compiler-selected
+  // source route, independently qualified, not Option.toList.
+  return sourceAxiomOptionToSeq(bodyPreconditions,w.toSeq)
  },func(v any)bool{l,k:=v.(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair]);return k&&l.Known()&&sourcewriterlist.Forall(l,sourceFunctionAxiomPairKnown)})
  if !k{return no,false};l,k:=raw.(sourcewriterlist.List[*sourceFunctionsSupporterAxiomPair]);return l,k&&l.Known()
 }
