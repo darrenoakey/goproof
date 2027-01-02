@@ -17,6 +17,7 @@ import (
 // CommentRecord is a data record carrying a comment string.
 type CommentRecord struct {
 	dataRecordBase
+ sourceComment *sourceCommentRecordOwner
 	value        silver.Node
 	state        *State
 	pcs          *InsertionOrderedSet[Term]
@@ -27,6 +28,7 @@ type CommentRecord struct {
 
 // NewCommentRecord constructs a CommentRecord.
 func NewCommentRecord(str rt.Option[string], s *State, p PathConditionStack) *CommentRecord {
+ if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CommentRecord native construction held"})}
 	x := &CommentRecord{comment: str, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -36,13 +38,14 @@ func NewCommentRecord(str rt.Option[string], s *State, p PathConditionStack) *Co
 }
 
 func (*CommentRecord) Is_DataRecord()                    {}
-func (x *CommentRecord) Value() silver.Node              { return x.value }
-func (x *CommentRecord) State() *State                   { return x.state }
-func (x *CommentRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
-func (x *CommentRecord) Comment() rt.Option[string]                 { return x.comment }
+func (x *CommentRecord) Value() silver.Node              { x.requireOrdinarySourceComment(); return x.value }
+func (x *CommentRecord) State() *State                   { x.requireOrdinarySourceComment(); return x.state }
+func (x *CommentRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinarySourceComment(); return x.pcs }
+func (x *CommentRecord) Comment() rt.Option[string]                 { x.requireOrdinarySourceComment(); return x.comment }
 func (*CommentRecord) ToTypeString() string              { return "comment" }
 
 func (x *CommentRecord) ToSimpleString() string {
+ if x.sourceComment!=nil{v,k:=sourceCommentRecordString(x,false);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CommentRecord String held"})};return v}
 	return x.toSimpleStr.Get(func() string {
 		if comment, ok := x.comment.Unpack(); ok {
 			return comment
@@ -52,6 +55,7 @@ func (x *CommentRecord) ToSimpleString() string {
 }
 
 func (x *CommentRecord) String() string {
+ if x.sourceComment!=nil{v,k:=sourceCommentRecordString(x,true);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CommentRecord String held"})};return v}
 	return x.toStringLazy.Get(func() string {
 		if comment, ok := x.comment.Unpack(); ok {
 			return "comment " + comment

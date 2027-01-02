@@ -1,0 +1,30 @@
+{
+  "base": "8ddba98c7fa1b0f0c259f362d134bf6fd4b33626",
+  "pins": [
+    {
+      "sha256": "19e0483894d4bc37dcce3332f33a8f29257e70f29d59f5b7e9604c02697d5594",
+      "source_basename": "CommentRecord.scala"
+    },
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_comment_record.go": "55b494f52ac23ca817db24e1da115d5625a8a64fce23894c26e88799adc6d41e",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "22abb516083328c9c4b72334af5eddc863ad1ed9bb5c624c06952130e7a2b897",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "f31d0d8b7a4273963e01f206b6bd58f71db0941d94aa9e3466b3d0af69df8eb8",
+    "source/viper/port/silicon/scoped_source_comment_record.go": "b8a7bb0edefebbb1494a0e439135c6b45b03c99dfbb947645029bd39bd9e3f00"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_comment_record.go": "3f3f637d9beb28d648603bd8b370151854fb19c1c419e3517ee3225a03d893a9",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "349a2c69a6e9d4e9000772e7a3bec3347756dc253457c949b15fdacebfda183e",
+    "source/viper/port/silicon/rules_symbolic_execution_rules.go": "d400a2922718d75e66bf38e784e999f2b4e2d7c6a2b9b8aeafd54d18a47a2cf0"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Retry CommentRecord selected nonnull String, actual source State and PCS assumptions, independent original Lazy toSimpleString/toString, native marked guards. Minimal consolidator inherited native DebugOn/failure/lazy guard tightened. Actual caller/physical/runtime held."
+}

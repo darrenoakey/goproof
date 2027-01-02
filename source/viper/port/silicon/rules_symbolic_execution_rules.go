@@ -216,6 +216,7 @@ func (b *SymbolicExecutionRulesBase) CreateFailure7(ve silver.VerificationError,
 // Inherited native operations must latch the same actual Executor owner
 // before any lazy or failure operation, including prior native access.
 func(b *SymbolicExecutionRulesBase)requireOrdinaryInheritedExecutor(){
+ if x,k:=b.Self().(*MinimalStateConsolidator);k{x.requireOrdinaryMinimalConsolidator()}
  if x,k:=b.Self().(*ConsumerT);k{x.requireOrdinarySourceConsumer()}
  if x,k:=b.Self().(*ProducerT);k{x.requireOrdinarySourceProducer()}
  if x,k:=b.Self().(*EvaluatorT);k{x.requireOrdinarySourceEvaluator()}
