@@ -1,0 +1,20 @@
+{
+  "base": "78bdd3f25fd834e33e7eee994aa3e3255ba52868",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "9a34fbb1d342a7f7c28a2377d217798d283940db2681bd328bd306953195e8ce",
+    "source/viper/port/silicon/scoped_source_term_convert_identity.go": "f25457127c316a61a262f3e8afddd2d7d3d9c369ac61b89c9a3740c8c116df57",
+    "source/viper/port/silicon/state_terms.go": "41222c7d70861629c4da7888b6cae1c1ff61d408e4a925bf5f8add6662ac11af"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_fun_decl_factories.go": "86634d1aa99fdf657f0aa8f70094e28d27c2c4e8422b2deeb1eb35f31a0d09d6",
+    "source/viper/port/silicon/state_terms.go": "048fef77dc2aa22c29aa66f0fd313075b71197e4539244d4a27847ce5e11503f"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Term.convert actual SortWrapper companion first access and pool; fresh Tuple2 and original same sort guard returns original t before any pool. Native module/constructor marked guards and prior-access latch. Actual different sort wrappers/physical/runtime held."
+}

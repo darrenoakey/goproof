@@ -8626,7 +8626,7 @@ type SortWrapper struct {
 	sort Sort
 }
 
-func NewSortWrapper(t Term, to Sort) *SortWrapper {
+func NewSortWrapper(t Term, to Sort) *SortWrapper { sourceTermNativeGuard(t);if sourceSortMarked(to){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SortWrapper native construction held"})};
 	rt.Assert((rt.Equal(t.Sort(), Snap) || rt.Equal(to, Snap)) && !rt.Equal(t.Sort(), to), func() string {
 		return fmt.Sprintf("Unexpected sort wrapping of %s from %s to %s", rt.Str(t), rt.Str(t.Sort()), rt.Str(to))
 	})
@@ -8650,13 +8650,15 @@ func (x *SortWrapper) String() string {
 
 // SortWrapperObjT: object SortWrapper extends CondFlyweightTermFactory[(Term, Sort), SortWrapper]
 type SortWrapperObjT struct {
+ sourceModule *sourceSelectedFactoryOwner
+ sourceNativeWrapper bool
 	condFlyweightFactoryBase[rt.Tuple2[Term, Sort], *SortWrapper]
 }
 
-var SortWrapperObj = &SortWrapperObjT{newCondFlyweightFactoryBase[rt.Tuple2[Term, Sort], *SortWrapper]()}
+var SortWrapperObj = &SortWrapperObjT{condFlyweightFactoryBase:newCondFlyweightFactoryBase[rt.Tuple2[Term, Sort], *SortWrapper]()}
 
 // Apply: override def apply(v0: (Term, Sort))
-func (o *SortWrapperObjT) Apply(v0 rt.Tuple2[Term, Sort]) Term {
+func (o *SortWrapperObjT) Apply(v0 rt.Tuple2[Term, Sort]) Term { o.requireOrdinarySortWrapperModule();sourceTermNativeGuard(v0.F1);if sourceSortMarked(v0.F2){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SortWrapper native input held"})};
 	t, to := v0.F1, v0.F2
 	if rt.Equal(t.Sort(), to) {
 		return t
@@ -8668,12 +8670,12 @@ func (o *SortWrapperObjT) Apply(v0 rt.Tuple2[Term, Sort]) Term {
 }
 
 // ActualCreate: override def actualCreate(args: (Term, Sort)): SortWrapper
-func (*SortWrapperObjT) ActualCreate(args rt.Tuple2[Term, Sort]) *SortWrapper {
+func (o *SortWrapperObjT) ActualCreate(args rt.Tuple2[Term, Sort]) *SortWrapper { o.requireOrdinarySortWrapperModule();
 	return NewSortWrapper(args.F1, args.F2)
 }
 
 // CreateIfNonExistent: GeneralCondFlyweightFactory.createIfNonExistent(args: T): V
-func (o *SortWrapperObjT) CreateIfNonExistent(args rt.Tuple2[Term, Sort]) *SortWrapper {
+func (o *SortWrapperObjT) CreateIfNonExistent(args rt.Tuple2[Term, Sort]) *SortWrapper { o.requireOrdinarySortWrapperModule();sourceTermNativeGuard(args.F1);if sourceSortMarked(args.F2){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SortWrapper native input held"})};
 	return cfCreate(o.pool, args, o.ActualCreate)
 }
 
