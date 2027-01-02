@@ -2198,6 +2198,7 @@
   "viper/port/silver/scoped_source_quantified_permission_let.go": "c6e4d15084db62c6b43c4c9e77801aacd295165d09f8b9e6221d394007205892",
   "viper/port/silver/scoped_source_quantified_permission_nested.go": "0a540baf2363166aae41a08eb123b5e24e7549adf16e88326abe9d6a8c5fcbd9",
   "viper/port/silver/scoped_source_quantified_permission_outer.go": "0ced7d2d7f24345d8603c6a2dbb4368c864cc41977eec264217d69a2379ece36",
+  "viper/port/silver/scoped_source_quantified_wand_collect.go": "79bb77f4ce986dd553e9600b5ed8cfb6b33c6fa22a75fb391f8b95ac287c934e",
   "viper/port/silver/scoped_source_quantifier_auto_lazy.go": "f11ddae30780a2b2141ff6b273cbec0ebd675a1c9640a3849d7cdab1a00717b5",
   "viper/port/silver/scoped_source_quantifier_auto_producer.go": "82084045bf005f4d21370ac1940b280c099e59494131b18f6fd5082b23776efd",
   "viper/port/silver/scoped_source_quantifier_chosen_report.go": "29dffbdc158f916e2f13de7a60ad7c848d13decdd3b0f688e59a7f3fb8faa004",

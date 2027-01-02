@@ -1,6 +1,7 @@
 {
   "base": "R1888",
   "patch_sha": "2c98873f7bd66ced22b58c238becc6d0f4d78006dd2b1ef951b1abe4485b6033",
+  "paths": 2466,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_quantified_wand_collect.go": null
   },
+  "receipt_sha256": "bb4facc056420022a02a9708eddab17a11b03d67a63001773ed586d1613901c0",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original QuantifiedPermissions.quantifiedMagicWands inherited Node Iterable.collect through actual full Queue iterator, selected QP or complete trigger flatMap and collect, complete List then actual Set of retained Seq and independent flatten using actual source iterators/builders. Actual source MagicWand.structure callback remains unbound and positive structure identity/physical/runtime held.",
-  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6",
+  "whole_source_sha256": "f382ccaa646c66a0829d983cc2a419d77602a102fe98d8b32e91d634acecd031"
 }
