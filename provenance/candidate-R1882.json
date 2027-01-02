@@ -1,0 +1,46 @@
+{
+  "base": "R1881",
+  "patch_sha": "b84b0a375180a8a59fd898e847421aab6c496da8870cf64adad8129d5c076b11",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "106f82f29fd03de45c3c4799e8011256394e24ff88409b8322ca6c5025a2edb4",
+      "source_basename": "Visitor.scala"
+    },
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_silicon_qp_triggers.go": "26270e85321f386d5782023fe51574c61b8b04dc4138d8cef6db54644bd4b9d2"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_silicon_qp_triggers.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original entire Program.visit FieldValueFunctionsContributor selected QP field branch with receiver deferred field demand, fallback Forall/Exists complete trigger flatMap then independent strict per-expression deepCollect on retained family (not prior shallow quantifiedFields), complete FieldAccess map deferred to actual ordered-set caller. Wider visitor products/physical/runtime held.",
+  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
+}
