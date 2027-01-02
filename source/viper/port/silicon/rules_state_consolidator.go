@@ -33,6 +33,7 @@ type StateConsolidationRules interface {
  */
 type MinimalStateConsolidator struct {
 	SymbolicExecutionRulesBase
+ sourceMinimal *sourceMinimalConsolidatorOwner
 }
 
 var _ StateConsolidationRules = &MinimalStateConsolidator{}
@@ -45,22 +46,22 @@ func NewMinimalStateConsolidator() *MinimalStateConsolidator {
 
 func (*MinimalStateConsolidator) Is_StateConsolidationRules() {}
 
-func (mc *MinimalStateConsolidator) Consolidate(s *State, v Verifier) *State           { return s }
-func (mc *MinimalStateConsolidator) ConsolidateOptionally(s *State, v Verifier) *State { return s }
+func (mc *MinimalStateConsolidator) Consolidate(s *State, v Verifier) *State { if mc.sourceMinimal!=nil{if !sourceMinimalConsolidatorKnown(mc){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected Minimal consolidation owner held"})}};return s }
+func (mc *MinimalStateConsolidator) ConsolidateOptionally(s *State, v Verifier) *State { return mc.Consolidate(s,v) }
 
-func (mc *MinimalStateConsolidator) Merge(fr FunctionRecorder, s *State, h Heap, newH Heap, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] {
+func (mc *MinimalStateConsolidator) Merge(fr FunctionRecorder, s *State, h Heap, newH Heap, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] { mc.requireOrdinaryMinimalConsolidator();
 	return rt.T2[FunctionRecorder, Heap](fr, HeapObj.Apply2(rt.Concat(h.Values(), newH.Values())))
 }
 
-func (mc *MinimalStateConsolidator) Merge2(fr FunctionRecorder, s *State, h Heap, ch NonQuantifiedChunk, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] {
+func (mc *MinimalStateConsolidator) Merge2(fr FunctionRecorder, s *State, h Heap, ch NonQuantifiedChunk, v Verifier, analysisInfos AnalysisInfos) rt.Tuple2[FunctionRecorder, Heap] { mc.requireOrdinaryMinimalConsolidator();
 	return rt.T2[FunctionRecorder, Heap](fr, h.Plus(ch))
 }
 
-func (mc *MinimalStateConsolidator) AssumeUpperPermissionBoundForQPFields(s *State, v Verifier, analysisInfos AnalysisInfos) *State {
+func (mc *MinimalStateConsolidator) AssumeUpperPermissionBoundForQPFields(s *State, v Verifier, analysisInfos AnalysisInfos) *State { mc.requireOrdinaryMinimalConsolidator();
 	return s
 }
 
-func (mc *MinimalStateConsolidator) AssumeUpperPermissionBoundForQPFields2(s *State, heaps []Heap, v Verifier, analysisInfos AnalysisInfos) *State {
+func (mc *MinimalStateConsolidator) AssumeUpperPermissionBoundForQPFields2(s *State, heaps []Heap, v Verifier, analysisInfos AnalysisInfos) *State { mc.requireOrdinaryMinimalConsolidator();
 	return s
 }
 
