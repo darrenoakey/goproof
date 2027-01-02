@@ -1,0 +1,46 @@
+{
+  "base": "R1726",
+  "patch_sha": "1ef95c34522a7738e4c6689cf8788dbf59986c7d955900f01f935d359b41f1b7",
+  "pins": [
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "f413afb8d3251f2bb3221cdce2077b46efafc31e17779b44b4852c6548e8ba28",
+      "source_basename": "Iterable.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": "572c40442c58fa6ce582ba00cddea20916496b9070aea4eb200bc2022904d109"
+  },
+  "preimages": {
+    "viper/port/deps/scalachamp/source_set_flatmap_iterator.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual source Set.flatMap strict source builder and iterator; each inner Set addAll uses actual ordinary iterator, or HashSetBuilder(HashSet) retained original hash then payload/update before cursor++. Generic EmptySet view zero guard. Compact receiver concat original generic empty View.Concat or strict receiver incl iterator; physical backing/wider caller/runtime held.",
+  "whole_sha": "3177c4f553e5200490379f70a351ca57481a4e2eba027d8eec1362ece190b0ed"
+}
