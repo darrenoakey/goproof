@@ -35,6 +35,7 @@ type DefaultCfgVerificationUnitProvider interface {
 
 // CfgSupporterT is the object cfgSupporter extends CfgVerificationUnit with StatefulComponent.
 type CfgSupporterT struct {
+ sourceCfg *sourceCfgSupporterOwner
 	rt.SelfHolder
 	verifier Verifier
 	units_   []*silver.SilverCfg
@@ -50,13 +51,13 @@ func (*CfgSupporterT) Is_CfgVerificationUnit() {}
 func (*CfgSupporterT) Is_VerificationUnit()    {}
 func (*CfgSupporterT) Is_StatefulComponent()   {}
 
-func (x *CfgSupporterT) Analyze(program *silver.Program) {
+func (x *CfgSupporterT) Analyze(program *silver.Program) { x.requireOrdinarySourceCfgSupporter();
 	panic(rt.NewNotImplementedError("an implementation is missing"))
 }
 
-func (x *CfgSupporterT) Units() []*silver.SilverCfg { return x.units_ }
+func (x *CfgSupporterT) Units() []*silver.SilverCfg { x.requireOrdinarySourceCfgSupporter(); return x.units_ }
 
-func (x *CfgSupporterT) Verify(sInit *State, cfg *silver.SilverCfg) []VerificationResult {
+func (x *CfgSupporterT) Verify(sInit *State, cfg *silver.SilverCfg) []VerificationResult { x.requireOrdinarySourceCfgSupporter();
 	v := x.verifier
 	v.Logger().Debug("\n\n" + "----------" + " CFG " + "----------" + "\n")
 	// Scala: "%s CFG %s".format("-" * 10, "-" * 10)
@@ -93,6 +94,7 @@ func (x *CfgSupporterT) Verify(sInit *State, cfg *silver.SilverCfg) []Verificati
 func (x *CfgSupporterT) Start() {}
 
 func (x *CfgSupporterT) Reset() {
+ if x.sourceCfg!=nil{if !sourceCfgSupporterReset(x){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected CfgSupporter reset held"})};return}
 	x.units_ = []*silver.SilverCfg{}
 }
 
