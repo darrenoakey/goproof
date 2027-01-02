@@ -8,6 +8,7 @@ type sourceSMTSelectedTermRenderEffects struct{
     precedingLiteral func(string,Term)(matched,known bool)
     seqModule func()bool
     projectionExtractor func(Term)bool
+    andExtractor func(*And)bool
 }
 func(w *sourceSMTSelectedTermRenderEffects)known(x *TermToSMTLib2Converter)bool{
     return w!=nil&&w.self==w&&w.converter==x&&sourceSMTTermConverterKnown(x)&&x.sourceSMT.sortRender!=nil&&
@@ -73,6 +74,7 @@ func sourceSMTRenderSelectedTerm(x *TermToSMTLib2Converter,t Term,w *sourceSMTSe
         return sourceSMTRenderSelectedApp(x,name,args,out,smt,w)
     case *Quantification:return sourceSMTRenderSelectedQuantification(x,a,w)
     case *Distinct:return sourceSMTRenderSelectedDistinct(x,a,w)
+    case *And:return sourceSMTRenderAndList(x,a,w)
     case *Implies:return sourceSMTRenderSelectedBinary(x,"=>",a,w)
     case *BuiltinEquals:return sourceSMTRenderSelectedBinary(x,"=",a,w)
     case *CustomEquals:
