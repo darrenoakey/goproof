@@ -6,10 +6,13 @@ import "gobra-direct/viper/rt"
 type sourceSnapshotCombineWitness struct{self *sourceSnapshotCombineWitness;projection *sourceSnapshotProjectionWitness}
 func(w *sourceSnapshotCombineWitness)known()bool{return w!=nil&&w.self==w&&w.projection.known()}
 type sourceSnapshotCombineOwner struct{self *Combine;w *sourceSnapshotCombineWitness;members *sourceBuiltinEqualsMembers;sort Sort;stringKnown bool}
-func sourceSnapshotCombineInputKnown(t Term)bool{return sourceSnapshotProjectionInputKnown(t)}
+func sourceSnapshotCombineInputKnown(t Term)bool{
+ switch x:=t.(type){case *UnitObjT:return sourceSnapshotUnitKnown(x);case *Combine:return sourceSnapshotCombineKnown(x)}
+ return sourceSnapshotProjectionInputKnown(t)
+}
 func sourceSnapshotCombineKnown(x *Combine)bool{
  if x==nil||x.Self()!=x||x.sourceCombine==nil{return false};o:=x.sourceCombine
- return o.self==x&&o.w.known()&&o.members!=nil&&o.members.left==x.p0&&o.members.right==x.p1&&x.CondFlyweight.self==x&&x.CondFlyweight.equalityDefiningMembers==o.members&&o.sort==Snap&&sourceAtomicSortKnown(o.sort)&&sourceSnapshotCombineInputKnown(x.p0)&&sourceSnapshotCombineInputKnown(x.p1)
+ return o.self==x&&o.w.known()&&o.members!=nil&&o.members.left==x.p0&&o.members.right==x.p1&&x.CondFlyweight.self==x&&x.CondFlyweight.equalityDefiningMembers==o.members&&o.sort==Snap&&sourceAtomicSortKnown(o.sort)&&x.p0!=x&&x.p1!=x&&sourceSnapshotCombineInputKnown(x.p0)&&sourceSnapshotCombineInputKnown(x.p1)
 }
 func sourceSnapshotCombineOp(x *Combine)(string,bool){if !sourceSnapshotCombineKnown(x){return "",false};name,k:=x.sourceCombine.w.projection.simpleName(x);return name,k&&name=="Combine"}
 func sourceSnapshotCombineString(x *Combine)(string,bool){
