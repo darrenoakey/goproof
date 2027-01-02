@@ -1,0 +1,49 @@
+{
+  "base": "d18acf11585c98ce9739ed6744ab0ba2e003ed38",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "253012e74cf3aa96e3020e65c76a93c19d14bb1eed60b967bcba6eccb0eb459c",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "8a21d361fc346d637f39b11209e12e0d82e8e352c5db9f306d2a2241ce4e6054",
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "fc92907dc85df5474a74f782c28515dd046090636ae9bbfa0609f40adee67f7a",
+    "source/viper/port/silicon/scoped_source_term_top_level.go": "24f33285a72c1828998c5b569cf5600745bd5bb294c3cca4efd8966ecad578aa"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "5d19a810bd9c4672095a991a682e726a81afa274632f24539ecf4a9130029579",
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "7ba95508e89294b6e936516acf3512193f8c73b979eeb27902e4ddfc6fb11e1b",
+    "source/viper/port/silicon/scoped_source_term_top_level.go": "3d5dc884d4d6d336db274d1d7bccfc8afbf3bbf7b5423b0a685d920872dc76b1"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original retained List And topLevelConjuncts same subterms Lazy and strict flatMap actual mixed List/Vector nested iterator, original non-And Vector singleton unchanged; PCS add per-layer atomic List/Vector foreach then independent concat iterator; Decider isKnownToBeTrue stable True then existing PCS contains then actual And.ts.forall recursive and original assumption pair admission. No arbitrary terms, no solver change, wider collection/physical/runtime held."
+}

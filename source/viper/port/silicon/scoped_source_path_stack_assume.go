@@ -16,6 +16,12 @@ func(w *sourcePathAssumeWitness)known(p *LayeredPathConditionStack)bool{return w
 func sourcePathNonGlobalTermKnown(t Term)bool{
  switch x:=t.(type){case *BuiltinEquals:return sourceBuiltinEqualsKnown(x);case *Var:return sourceVarKnown(x)&&x.sourceVar.members.sort==Bool&&sourceAtomicSortKnown(Bool);case *TrueObjT:return sourceBooleanLiteralKnown(x);case *FalseObjT:return sourceBooleanLiteralKnown(x)};return false
 }
+// Ordinary non-global conjunction: original layer.add receives
+// only flattened atoms; top-level PCS add may receive the List And.
+func sourcePathAssumptionTermKnown(t Term)bool{
+ if sourcePathNonGlobalTermKnown(t){return true}
+ x,k:=t.(*And);return k&&sourceAndKnown(x)&&sourcewriterlist.Forall(x.sourceAnd.members.terms,sourcePathAssumptionTermKnown)
+}
 func sourcePathLayerAddAssumption(l *PathConditionStackLayer,t Term,node sourceoption.Option[int32],w *sourcePathAssumeWitness)bool{
  if !sourcePathLayerKnown(l)||!sourcePathNonGlobalTermKnown(t)||!node.Known()||!node.IsEmpty(){return false}
  // Original assert !And then PathConditions.isGlobal actual module;
@@ -27,18 +33,21 @@ func sourcePathLayerAddAssumption(l *PathConditionStackLayer,t Term,node sourceo
  cfg,k:=w.config();if !k||cfg!=w.configOwner{return false};enabled,k:=w.dependencyEnabled(cfg);return k&&!enabled
 }
 func sourcePathStackAddAssumption(p *LayeredPathConditionStack,t Term,node sourceoption.Option[int32],w *sourcePathAssumeWitness)bool{
- if !w.known(p)||!sourcePathNonGlobalTermKnown(t)||!node.Known()||!node.IsEmpty(){return false}
+ if !w.known(p)||!sourcePathAssumptionTermKnown(t)||!node.Known()||!node.IsEmpty(){return false}
  tlcs,k:=sourceTermTopLevel(t,w.conjuncts);if !k{return false}
- // Original strict fitting Vector.foreach; each independent layers.head.
+ // Original retained List.foreach or fitting Vector.foreach;
+ // each independent layers.head and atomic add.
  o:=p.sourceStack
- for i:=0;i<tlcs.Len();i++{l:=sourcewriterlist.Head(o.layers);if !sourcePathLayerAddAssumption(l,tlcs.At(i),node,w){return false}}
+ add:=func(atom Term)bool{l:=sourcewriterlist.Head(o.layers);return sourcePathLayerAddAssumption(l,atom,node,w)}
+ if tlcs.list.Known(){if !sourcewriterlist.Forall(tlcs.list,add){return false}}else{for i:=0;i<tlcs.vector.Len();i++{if !add(tlcs.vector.At(i)){return false}}}
  // Original layers.head.recordBranchConditionNodeId; selected None
  // short-circuits before branchCondition access.
  l:=sourcewriterlist.Head(o.layers);if !sourcePathLayerKnown(l)||!node.IsEmpty(){return false}
  // Original allAssumptions ++= tlcs uses retained ordered set coll
- // and actual independent Vector iterator before per-element incl.
+ // and actual independent List/Vector iterator before per-element incl.
  result:=o.allAssumptions
- it,k:=sourcewritervec.NewSourceFittingVectorIterator(tlcs);if !k{return false}
- for{more,k:=it.HasNext();if !k{return false};if !more{break};a,k:=it.Next();if !k{return false};result,k=result.incl(a);if !k{return false}}
+ var hasNext func()(bool,bool);var next func()(Term,bool)
+ if tlcs.list.Known(){it,k:=sourcewriterlist.NewSourceListIterator(tlcs.list);if !k{return false};hasNext,next=it.HasNext,it.Next}else{it,k:=sourcewritervec.NewSourceFittingVectorIterator(tlcs.vector);if !k{return false};hasNext,next=it.HasNext,it.Next}
+ for{more,k:=hasNext();if !k{return false};if !more{break};a,k:=next();if !k{return false};result,k=result.incl(a);if !k{return false}}
  o.allAssumptions=result;return sourcePathStackKnown(p)
 }
