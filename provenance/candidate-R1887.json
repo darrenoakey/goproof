@@ -1,0 +1,38 @@
+{
+  "base": "R1886",
+  "patch_sha": "d43075d7662817279a7e2d6b802f863d12f3b91d310e9a30205902aee4dd83d4",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "e69ad2beb4b4a3c6ee62b0a8c2d3d2eb9e359fccfe9e86e7707700d73c38961a",
+      "source_basename": "MaskHeapFunctionsContributor.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_mask_preamble_false.go": "3b113be23c15fc92f5c2bd8bcbc400cff531b2cc1d6f33ec7a42d41247de4653"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_mask_preamble_false.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected MaskHeapFunctionsContributor false Verifier.config.maskHeapMode path without mutation, original covariant empty ordered Set concat actual right iterator and same erased canonical owner, declare sorts iterator and independent emitPreambleLines varargs/flatten/foreach on retained canonical empty List. True mode and real external config/physical/runtime held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
