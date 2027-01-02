@@ -1,0 +1,52 @@
+{
+  "base": "R1879",
+  "patch_sha": "67841fbc856ebbdc2c78bd6e5fb603d1b659fb9fd75a04ea22547b2a0de011e7",
+  "pins": [
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    },
+    {
+      "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
+      "source_basename": "VerificationPoolManager.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/interfaces_decider_prover.go": "ebc32f3a6f6c7682f4bfb66fe2c457e55d2be0d28c92a2641aa204b21428cecf",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "39ee861df81bb080d427c4120347d756fad8d1b11452487067d020d9b3de6943",
+    "viper/port/silicon/scoped_source_prover_aggregates.go": "7db5bec47224f26d8107f36836d030babd2640b9c5104a83e3f79b053de0f6c4",
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": "b0155a67a241b5083096dadd81aa239b49c4358921d6f6be30715305c88063bb",
+    "viper/port/silicon/verifier_default_main_verifier.go": "bda267590e89304da616d18c709eb8ac0bb3c6580dade1c3e7953460e127467f",
+    "viper/port/silicon/verifier_verification_pool_manager.go": "e79e38e002f6fe034fe850ebf5157a533c5fa23fa9b0f81bd446515251bbc270"
+  },
+  "preimages": {
+    "viper/port/silicon/interfaces_decider_prover.go": "7ec7796b94228e94d7f1e5bf674497047d0899753a4cd3cdd41cedaba19eadd2",
+    "viper/port/silicon/scoped_source_main_verifier_construct.go": "7436c11d185f642706bbb079a25180afeeef12861b48b05aac0388728600ba5a",
+    "viper/port/silicon/scoped_source_prover_aggregates.go": null,
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": "e021c78ed5454d219d0df3f46ea2b8f5ae203490200525e47da58fa4f70ce729",
+    "viper/port/silicon/verifier_default_main_verifier.go": "31ca5d1f57b24177f5e318caf2bfb840a88db7cfc6eec1b7fe5c4a0329546a70",
+    "viper/port/silicon/verifier_verification_pool_manager.go": "30142ccdba29a22c76e0df8bd4fa449ea0f45c6c9c704678c3613bcf2dcec927"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected Main/Pool nested original lazy AllProvers/PooledVerifiers modules with inherited ProverLike debug false and Seq() eager fields. Original actual main decider/prover then independent pooled getter, actual retained Vector worker foreach and complete setOption map/head, nested by-name comment and source typed direct IO. Raw native aggregate collections/debug/other physical/runtime held; conditional R1874+R1879 exact freezes and rebase.",
+  "whole_sha": "fa3cb512d0d0a781d9f1a23810a158039879aae587317bc370e550d34efe4669"
+}

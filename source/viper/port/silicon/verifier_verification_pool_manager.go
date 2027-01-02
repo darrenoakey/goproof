@@ -96,12 +96,12 @@ func (b *VerificationPoolManagerBase) foreachWorker(f func(WorkerVerifier)) { b.
 	}
 }
 
-func (b *VerificationPoolManagerBase) PooledVerifiers() DefaultPooledVerifiers { b.requireOrdinarySourcePool();
+func (b *VerificationPoolManagerBase) PooledVerifiers() DefaultPooledVerifiers { if b.sourcePool!=nil{return b.PooledVerifiers_()};b.requireOrdinarySourcePool();
 	return b.PooledVerifiers_()
 }
 
 // PooledVerifiers_ is the nested object _pooledVerifiers.
-func (b *VerificationPoolManagerBase) PooledVerifiers_() *_pooledVerifiersT { b.requireOrdinarySourcePool();
+func (b *VerificationPoolManagerBase) PooledVerifiers_() *_pooledVerifiersT { if b.sourcePool!=nil{x,k:=sourcePoolPooledVerifiersModule(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected PooledVerifiers module held"})};return x};b.requireOrdinarySourcePool();
 	return b.pooledVerifiers_.Get(func() *_pooledVerifiersT {
 		x := &_pooledVerifiersT{}
 		x.InitSelf(x)
@@ -123,11 +123,13 @@ type DefaultPooledVerifiers interface {
 
 // DefaultPooledVerifiersBase holds the concrete members of the trait DefaultPooledVerifiers.
 type DefaultPooledVerifiersBase struct {
+ sourceAggregate *sourceAggregateOwner
 	ProverLikeBase
 	poolManager *VerificationPoolManagerBase // the enclosing instance
 }
 
 func (p *DefaultPooledVerifiersBase) InitDefaultPooledVerifiers(poolManager *VerificationPoolManagerBase) {
+ if p.sourceAggregate!=nil||poolManager.sourcePool!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected pool native PooledVerifiers ctor held"})}
 	p.poolManager = poolManager
 	p.ProverLikeInit()
 }
@@ -135,44 +137,54 @@ func (p *DefaultPooledVerifiersBase) InitDefaultPooledVerifiers(poolManager *Ver
 func (*DefaultPooledVerifiersBase) Is_DefaultPooledVerifiers() {}
 
 func (p *DefaultPooledVerifiersBase) Emit(content string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateEmit(p.sourceAggregate,content){sourceAggregateUnavailable()};return}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Emit(content) })
 }
 
 func (p *DefaultPooledVerifiersBase) Emit2(contents []string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Emit2(contents) })
 }
 
 func (p *DefaultPooledVerifiersBase) Assume(term Term) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateAssume(p.sourceAggregate,term){sourceAggregateUnavailable()};return}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Assume(term) })
 }
 
 func (p *DefaultPooledVerifiersBase) AssumeAxioms(terms *InsertionOrderedSet[Term], description string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().AssumeAxioms(terms, description) })
 }
 
 func (p *DefaultPooledVerifiersBase) Declare(decl Decl) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if !sourceAggregateDeclare(p.sourceAggregate,decl){sourceAggregateUnavailable()};return}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Declare(decl) })
 }
 
 func (p *DefaultPooledVerifiersBase) Comment(content func() string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if content==nil||!sourceAggregateComment(p.sourceAggregate,func()(string,bool){return content(),true}){sourceAggregateUnavailable()};return}
 	var lazyC rt.Lazy[string]
 	c := func() string { return lazyC.Get(content) }
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Comment(c) })
 }
 
 func (p *DefaultPooledVerifiersBase) Saturate2(data rt.Option[*ProverStateSaturationTimeout]) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Saturate2(data) })
 }
 
 func (p *DefaultPooledVerifiersBase) Saturate(timeout int, comment string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};if int(int32(timeout))!=timeout||!sourceAggregateSaturateDirect(p.sourceAggregate,int32(timeout),comment){sourceAggregateUnavailable()};return}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().Saturate(timeout, comment) })
 }
 
 func (p *DefaultPooledVerifiersBase) EmitSettings(contents []string) {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};sourceAggregateUnavailable()}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) { w.Decider().Prover().EmitSettings(contents) })
 }
 
 func (p *DefaultPooledVerifiersBase) SetOption(name string, value string) string {
+ if p.sourceAggregate!=nil{if !sourceAggregateBaseKnown(p.sourceAggregate,&p.ProverLikeBase){sourceAggregateUnavailable()};old,k:=sourceAggregateSetOption(p.sourceAggregate,name,value);if !k{sourceAggregateUnavailable()};return old.text}
 	previous := []string{}
 	p.poolManager.foreachWorker(func(w WorkerVerifier) {
 		previous = append(previous, w.Decider().Prover().SetOption(name, value))

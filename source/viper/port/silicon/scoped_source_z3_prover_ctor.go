@@ -68,4 +68,4 @@ func sourceZ3ProverKnown(x *Z3ProverStdIOImpl)bool{
     return o.name==m.name&&o.minVersion==m.minVersion&&sourceoption.Same(o.maxVersion,m.maxVersion)&&o.environment==m.environment&&o.staticPreamble==m.staticPreamble
 }
 func(b *ProverStdIOBase)requireOrdinaryStdIO(){if b.sourceStdIO!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Z3 StdIO native/effect entry held"})}}
-func sourceStdIOProverLikeNativeGuard(b *ProverLikeBase){if b!=nil{if x,k:=b.Self().(*Z3ProverStdIOImpl);k&&x!=nil{x.requireOrdinaryStdIO()}}}
+func sourceStdIOProverLikeNativeGuard(b *ProverLikeBase){if b!=nil{if sourceAggregateMarker(b)!=nil{sourceAggregateUnavailable()};if x,k:=b.Self().(*Z3ProverStdIOImpl);k&&x!=nil{x.requireOrdinaryStdIO()}}}
