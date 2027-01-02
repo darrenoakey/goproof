@@ -1550,6 +1550,7 @@ type Term interface {
 // TermBase carries the concrete members of trait Term; the chain root embeds rt.SelfHolder.
 type TermBase struct {
     sourceSubterms *sourceSelectedSubtermsOwner
+    sourceTopLevel *sourceTermTopLevelOwner
 	rt.SelfHolder
 	subterms          rt.Lazy[[]Term]
 	freeVariables     rt.Lazy[*InsertionOrderedSet[*Var]]
