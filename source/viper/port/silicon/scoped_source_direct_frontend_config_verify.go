@@ -110,5 +110,6 @@ func newSourceDirectSiliconConfig[F,P,U,R,L any](
     if !known { return nil,sourceoption.Option[sourceDirectScallopThrowable]{},false }
     thrown,known:=owner.sourceVerify(verifyEffects)
     if !known || thrown.IsDefined() { return nil,thrown,known }
+    owner.complete=true
     return owner,thrown,true
 }

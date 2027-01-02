@@ -22,6 +22,7 @@ type sourceDirectSiliconConfigOwner struct {
     base *silver.ScopedSourceSiliconFrontendBaseConfig
     final *sourceDirectSiliconConfigFinalOptions
     validations *sourceDirectConfigValidationRefs
+    complete bool
 }
 
 // In the qualified source-owner scope, the supplied module/Locale/Runtime
