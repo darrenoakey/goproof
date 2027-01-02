@@ -1,0 +1,62 @@
+{
+  "base": "R1717",
+  "patch_sha": "f15d230b358f0be52496dc51429cdec4b6fecee043fb51a2e15dd51e1787dd7a",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "9b50d008cd5d9d9380b2fc9ae46f0ccb4ec1e15c76c8c616b85d8cba57a55a60",
+      "source_basename": "Nodes.scala"
+    },
+    {
+      "sha256": "91b1d14f02aa3874629c762cda812d0b79d4c8b2dee5960c19704e31daba247a",
+      "source_basename": "QuantifiedPermissions.scala"
+    },
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "d24e06eab831ba6c9d65a8fcd4431e611c63e4dcc2e6374dc9a585075fa8b906",
+      "source_basename": "ArrayDeque.scala"
+    },
+    {
+      "sha256": "15d56b2c7a77aa48f1c0b49cd226e8cc908bac5d1ef3672a3cfe13bcfe80fe4d",
+      "source_basename": "Queue.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "726789ee097794c9b37686409f28cfe24037ef2cde4eac7625b511b6929ae13c",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_quantified_dependencies.go": "63fc950c4cc9cb249847bbc58a42193bb43b89b189bac6693898eda95c4ecdce"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_quantified_dependencies.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected QuantifiedPermissions collectInDependencies: source mutable HashSet and Queue ring with exact root enqueue and initial complete references, relevant original Method/Function contract only guard else singleton, visited add on every dequeue, independent collect and referenced-member demands then query-first visited contains and append. Selected retained member and contract families only; concrete field/predicate/wand callbacks/physical/runtime held.",
+  "whole_sha": "1f9bf6957834433fd4a8f9e2cf593a31e7892ae38c9d138c7a81e5f11739a20e"
+}
