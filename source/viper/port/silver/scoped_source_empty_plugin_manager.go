@@ -14,6 +14,14 @@ type sourceEmptyPluginManagerOwner struct{
  errors sourcewriterlist.List[AbstractError]
 }
 func sourceNewEmptyPluginManager(arg sourceoption.Option[string],_ Reporter,_ *logging.Logger,_ SilFrontendConfig,fp *FastParser)*SilverPluginManager{
+ return sourceNewEmptyPluginManagerCore(arg,fp)
+}
+// Same original None branch ignores the curried source config argument.
+// Retain its actual source type rather than pass a fabricated native nil.
+func sourceNewEmptyPluginManagerForConfig(arg sourceoption.Option[string],_ Reporter,_ *logging.Logger,_ *sourceSilFrontendConfig,fp *FastParser)*SilverPluginManager{
+ return sourceNewEmptyPluginManagerCore(arg,fp)
+}
+func sourceNewEmptyPluginManagerCore(arg sourceoption.Option[string],fp *FastParser)*SilverPluginManager{
  if !arg.Known()||!arg.IsEmpty()||fp==nil||!fp.sourceParserMode{panic(SourceAnnotationInfoUnavailable{Stage:"actual source noPluginsManager None"})}
  plugins:=sourcewriterlist.Nil[SilverPlugin]()
  errors:=sourcewriterlist.Nil[AbstractError]()
