@@ -1,0 +1,30 @@
+{
+  "base": "R1731",
+  "patch_sha": "8a3122cfae26553735a21bad80580a4045ec3102617907f4d19f81590f043615",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_seq_iterator.go": "048e7f0541787d89289b282921babc98fbc2e06a3209d095a99d773d39d62c49"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_seq_iterator.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual List.flatMap mixed inner List/fitting Vector receiver actual iterator and complete cons linkage per callback before outer rest.tail; canonical logical zero iterators and wider Vector/physical/runtime held.",
+  "whole_sha": "eb1d342a11f59e69fd563e2087105f1713f56e40f6a517845df2965e21ce057b"
+}
