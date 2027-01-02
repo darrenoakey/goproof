@@ -1,0 +1,29 @@
+{
+  "approved_commits": [
+    "fefa58d5ee134c78350fe0f2e395400ff8f9937c",
+    "8ceb62bda700adf73c89f7f5a83972ebb7cb4e53",
+    "2851b6aee5fa2ad3500d68e03534a37220aaf88b",
+    "fd57512e02bd41d9e0e61c54b78ea453eb89b154",
+    "520ab5986f3bb739b4e4aeb5af27aca1bc13abb0",
+    "23145808580e00bb2e3f55b32653425fc2e893e0",
+    "156dd06debf2c3762fbe49f645fea3b39f4f434d",
+    "0b1d5c21538b3a191be07263194e851776d6cb56",
+    "1b151ff85afed90158573817e3b9f980c1775903",
+    "b6b25cd062ad578ced422d5e7696cf1915d409ee",
+    "6070b4510a03187812fd3ecb53532f93d5718eb4",
+    "739d81b685f9c57f515560236ffa35668ad09adc",
+    "92d4da940dec337ba84ea6b9298ced96d9bca9e9",
+    "424db005be6412827d05e7821da11de442975119"
+  ],
+  "git_source_cohort_patch_sha256": "7c0ea70b3d31a7587dd7f19de33e8a1e14691a67c875379cba696e5e15f59347",
+  "note": "Candidate provenance copied byte-for-byte; pending tags superseded only by scoped review receipt. Historical private-path manifest excluded.",
+  "pending_exact_commit": "424db005be6412827d05e7821da11de442975119",
+  "prior_reviewed_commit": "4e43a4f2bd53b12502560f0c540437aed80fb543",
+  "prior_reviewed_source_tree": "7d5fb763a7f8a4b345f105a25bf333dd79a5ff97",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R1957\u2013R1970 exact persisted source cohort including R1970 escaping correction",
+  "source_only": true,
+  "source_tree_expected": "7c6c2ea78b9d6a5af6b13acd52e46f54100679ad",
+  "tracked_source_files": 2543,
+  "tracked_source_manifest_sha256": "53a3d2706a920180c62a09896ddb396846af9340d671e7fc89bf846537f85486"
+}

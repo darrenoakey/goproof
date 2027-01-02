@@ -1,0 +1,24 @@
+{
+  "base": "15d01a1d60087570ed6b0c908e3fb376e4ed331e",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_key_authority.go": "5af3075046bca95a8f13617ed83ab37cfac21215b84261ecaf073da2c51567ca",
+    "source/viper/port/silicon/scoped_source_default_decider_start.go": "3c7be425cb58be2c293ac3c5aa18f4e478a4eb3b05cc557c57103e689cd829ac",
+    "source/viper/port/silicon/scoped_source_function_decl_key.go": "81de10ad6538394f0af919c140f86f1979b842746767ab77909c2b100e69c02a"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_key_authority.go": "e2028964463eec1bf98e38ef6ac1129e69ca7be6582ddd1b9cb8676811d14c52",
+    "source/viper/port/silicon/scoped_source_default_decider_start.go": "4987f94c65bf58ad727f5788589d941470602ad36de1c5b30257f50d48dd4e12"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original FunctionDecl ConditionalFlyweight single Function structural member hash/equality, selected actual fresh Var/Fun key law. Canonical source key authority installs actual FunctionDecl ops on decider ordered set witness before original empty source start; no arbitrary native law accepted. Wider physical/class witness and runtime held."
+}

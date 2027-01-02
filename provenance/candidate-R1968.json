@@ -1,0 +1,19 @@
+{
+  "base": "6070b4510a03187812fd3ecb53532f93d5718eb4",
+  "pins": [
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_main_verify_finish_empty_tasks.go": "682acf36e79752a055fc4109aff15fced1d7739063c5897c1fb3d241cc2c1291",
+    "source/viper/port/silicon/scoped_source_main_verify_selected.go": "28aaee95445e0562b5838c21139faf116f8951cc17e32afa2f664e4fa6d705d8"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_main_verify_finish_empty_tasks.go": "6a1b1285fa4c5ad65b6adec2593bb51095445ab81bc121e296c2a9132daec5cb",
+    "source/viper/port/silicon/scoped_source_main_verify_selected.go": "b04c31061908438e7a96f07122f22060ace9b51bcbc3a7f1476e660f95fdc7b3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected concrete Main verify optional real List method-task path then same original final report/result list composition with retained actual method results. Explicit prior empty-task branch unchanged logical result, no fallback on unknown, positive method worker/provider effects and positive CFG still held."
+}

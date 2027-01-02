@@ -19,13 +19,20 @@ func(w *sourcePostVerificationSymbolsWitness)known(m *DefaultMainVerifierImpl)bo
 func sourcePostVerificationSymbolList(mapping scala21318treeseqmap.SourceValueTreeSeqMap,function bool,w *sourcePostVerificationSymbolsWitness)(sourcewriterlist.List[*sourcePredicateSupporterSymbolEither],bool){
  var no sourcewriterlist.List[*sourcePredicateSupporterSymbolEither]
  if !mapping.Known(){return no,false}
- if !function{n,k:=mapping.Size();if !k||n!=0{return no,false}} // predicate positive recording held
  // Original Map.values.flatMap actual callback opens actual ordered
  // declaration owner iterator. Positive map, empty selected sets.
  fresh,k:=scala21318treeseqmap.SourceValueTreeSeqMapValuesFlatMapIterator(mapping,func(raw any)(func()(bool,bool),func()(Decl,bool),bool){
-  d,k:=raw.(*FunctionData);if !function||!k||!sourceFunctionDataPhaseOneKnown(d){return nil,nil,false}
-  o:=d.FunctionRecorderHandlerBase.sourceRecorderHandler
-  known:=d.sourceFunctionPrefix.axioms.firstAdvance.recorder.sourceActualRecorder.w.setKnown
+  var o *sourceRecorderHandlerOwner;var known func(any)bool
+  if function{
+   d,k:=raw.(*FunctionData);if !k||!sourceFunctionDataPhaseOneKnown(d){return nil,nil,false}
+   o=d.FunctionRecorderHandlerBase.sourceRecorderHandler
+   known=d.sourceFunctionPrefix.axioms.firstAdvance.recorder.sourceActualRecorder.w.setKnown
+  }else{
+   d,k:=raw.(*PredicateData);if !k||!sourcePredicateDataVerifiedKnown(d){return nil,nil,false}
+   o=d.FunctionRecorderHandlerBase.sourceRecorderHandler
+   r:=d.sourcePredicateData.verified.noop.sourceNoop
+   known=func(v any)bool{same,k:=r.w.empty.same(r.sets[0],v);return same&&k}
+  }
   set,k:=sourceBuiltinOrderedRetainedEmpty(o.freshSymbolsAcrossAllPhases,w.decls,known);if !k{return nil,nil,false}
   it,k:=set.iterator();if !k{return nil,nil,false};return it.hasNext,it.next,true
  });if !k{return no,false}

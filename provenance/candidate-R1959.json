@@ -1,0 +1,18 @@
+{
+  "base": "8ceb62bda700adf73c89f7f5a83972ebb7cb4e53",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_fresh_local_snapshot.go": "7b3c90b82c9cd00570190ce60780fa714a9d2307d75975361df1730592164551"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected local-variable fresh actual v.name and independently converter/typ/toSort, false debug Option.when, actual decider fresh then original fresh tuple retained. Utils.freshSnap selected stable Snap and original decider/global config false option, actual anonymous fresh. Actual class/OS/solver witnesses unbound."
+}

@@ -12,6 +12,7 @@ type sourceMainMemberVerificationEffects struct{
  verifyFunction func(*DefaultFunctionsSupporterT,*State,*silver.Function)(sourcewriterlist.List[VerificationResult],bool)
  selectedFunction *sourceFunctionVerifyWitness
  verifyPredicate func(*PredicateSupporterObjT,*State,*silver.Predicate)(sourcewriterlist.List[VerificationResult],bool)
+ selectedPredicate *sourcePredicateVerifyAbstractWitness
  resultModule func()(*silver.ScopedSourceEntityResultDemand,bool)
  report func(silver.Reporter,silver.VerificationResultMessage)bool
  logger func(*DefaultMainVerifierImpl)(*logging.Logger,bool)
@@ -20,7 +21,7 @@ type sourceMainMemberVerificationEffects struct{
  resultString func(silver.VerificationResult)(string,bool)
 }
 func(w *sourceMainMemberVerificationEffects)known(m *DefaultMainVerifierImpl,p *silver.Program)bool{
- return w!=nil&&w.self==w&&w.main==m&&w.initial.known(m,p)&&w.currentMillis!=nil&&((w.verifyFunction!=nil&&w.selectedFunction==nil)||(w.verifyFunction==nil&&w.selectedFunction!=nil&&w.selectedFunction.supporter==m.sourceMain.functions&&w.selectedFunction.selected!=nil&&w.selectedFunction.known(m.sourceMain.functions)))&&w.verifyPredicate!=nil&&w.resultModule!=nil&&w.report!=nil&&w.logger!=nil&&w.debug!=nil&&w.millisReadable!=nil&&w.resultString!=nil
+ return w!=nil&&w.self==w&&w.main==m&&w.initial.known(m,p)&&w.currentMillis!=nil&&((w.verifyFunction!=nil&&w.selectedFunction==nil)||(w.verifyFunction==nil&&w.selectedFunction!=nil&&w.selectedFunction.supporter==m.sourceMain.functions&&w.selectedFunction.selected!=nil&&w.selectedFunction.known(m.sourceMain.functions)))&&((w.verifyPredicate!=nil&&w.selectedPredicate==nil)||(w.verifyPredicate==nil&&w.selectedPredicate!=nil&&w.selectedPredicate.known(m.sourceMain.predicate)))&&w.resultModule!=nil&&w.report!=nil&&w.logger!=nil&&w.debug!=nil&&w.millisReadable!=nil&&w.resultString!=nil
 }
 // Exact concrete Main (not dependency-analysis-aware subclass) original
 // verifyMember invokes the supplied function, passing unchanged v/member.
@@ -73,7 +74,7 @@ func sourceMainVerifyPredicates(m *DefaultMainVerifierImpl,p *silver.Program,dat
   results,k:=sourceMainVerifyMemberSelected(m,pred,func(v *DefaultMainVerifierImpl,member *silver.Predicate)(sourcewriterlist.List[VerificationResult],bool){
    receiver,k:=v.PredicateSupporter().(*PredicateSupporterObjT);if !k||receiver!=v.sourceMain.predicate{return no,false}
    initial,k:=sourceMainCreateInitialState(m,member,p,data,w.initial);if !k{return no,false}
-   raw,k:=w.verifyPredicate(receiver,initial,member);if !k{return no,false}
+   var raw sourcewriterlist.List[VerificationResult];if w.selectedPredicate!=nil{raw,k=sourcePredicateVerifyAbstract(receiver,initial,member,w.selectedPredicate)}else{raw,k=w.verifyPredicate(receiver,initial,member)};if !k{return no,false}
    return sourcewriterlist.FlatMapListIteratorQualified(raw,sourceSiliconExtractAllVerificationResults)
   });if !k{return no,false}
   end,k:=w.currentMillis();if !k{return no,false}

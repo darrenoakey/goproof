@@ -1,0 +1,22 @@
+{
+  "base": "fefa58d5ee134c78350fe0f2e395400ff8f9937c",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_default_decider_fresh_var.go": "5d22c6dece4587a78fe52a0a386cb02200acaeb0e60604522a256a119b10bb9e"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected Decider fresh Var explicit Nil and implicit ClassTag then actual ProverStdIO.fresh, actual runtime class branch converts Fun\u2192Var, independent FunctionDecl and actual declaredFreshFunctions ordered incl, final original debugMode false. Anonymous $t overload same body. Actual class/provider/solver effects unbound."
+}

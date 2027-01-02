@@ -1,0 +1,14 @@
+{
+  "base": "0b1d5c21538b3a191be07263194e851776d6cb56",
+  "pins": [
+    {
+      "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
+      "source_basename": "VerificationPoolManager.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_verification_pool_queue.go": "d05ff76ce10aa2362e617674ff21395086540346c57e6410d22d4440a61232a3"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original queueVerificationTask currentThread/type test, selected nonworker submit receiver before fresh WorkerAwareForkJoinTask, actual retained task/future identity; original compute independent currentThread cast/actual pool-owned worker and task callback, Future.get actual mandatory witness. Nested fork, JDK physical task/exception/threads/runtime held."
+}

@@ -1,0 +1,26 @@
+{
+  "base": "2851b6aee5fa2ad3500d68e03534a37220aaf88b",
+  "pins": [
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_predicate_verify_arguments.go": "4d57cf6807f7c9d3a06e139524b6ec7d19f9e63bbc34e82f89f2361f29426ea4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original predicate verification complete selected actual List formals localVar map, independent actual freshSnap, complete argVars map/fresh pairs, global simplified unfolds false and independent retained NoopFunctionRecorder module. Store/state/partial/result still held. Actual provider effects unbound."
+}

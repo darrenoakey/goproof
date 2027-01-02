@@ -27,13 +27,21 @@ func sourceRecorderMapEmpty[A any](token any,src *sourceBuiltinOrderedWitness[A]
  return b.result()
 }
 func sourceRecorderMergeSymbols(p *sourceRecorderHandlerMergePending,additional sourcewriterlist.List[Decl],w *sourceRecorderMergeSymbolWitness)bool{
- if p==nil||p.self!=p||p.owner==nil||p.symbolsStarted||!w.known()||!additional.Known()||!additional.IsEmpty()||!sourceActualRecorderKnown(p.recorder){return false}
+ if p==nil||p.self!=p||p.owner==nil||p.symbolsStarted||!w.known()||!additional.Known()||!additional.IsEmpty(){return false}
  o:=p.owner
- if o.base==nil||o.base.sourceRecorderHandler!=o||!o.mergeStarted||o.self!=p.recorder.sourceActualRecorder.data.data{return false}
- r:=p.recorder.sourceActualRecorder
- same,k:=o.witness.same(o.freshSymbolsAcrossAllPhases,r.sets[0]);if !k||!same{return false}
+ if o.base==nil||o.base.sourceRecorderHandler!=o||!o.mergeStarted{return false}
+ var first any;var known func(any)bool
+ if p.recorder!=nil&&p.noop==nil{
+  if !sourceActualRecorderKnown(p.recorder)||o.self!=p.recorder.sourceActualRecorder.data.data{return false}
+  r:=p.recorder.sourceActualRecorder;first=r.sets[0];known=r.w.setKnown
+ }else if p.noop!=nil&&p.recorder==nil{
+  if !sourceNoopRecorderKnown(p.noop){return false}
+  data,k:=o.self.(*PredicateData);if !k||data==nil||data.sourcePredicateData==nil||data.sourcePredicateData.self!=data||o.base!=&data.FunctionRecorderHandlerBase{return false}
+  r:=p.noop.sourceNoop;first=r.sets[0]
+  known=func(v any)bool{same,k:=r.w.empty.same(first,v);return k&&same}
+ }else{return false}
+ same,k:=o.witness.same(o.freshSymbolsAcrossAllPhases,first);if !k||!same{return false}
  p.symbolsStarted=true
- known:=r.w.setKnown
  // Original left collection occurrence before each independent RHS.
  // Actual canonical source owner is retained on every empty concat.
  left:=func()(*sourceBuiltinOrderedSet[Decl],bool){return sourceBuiltinOrderedRetainedEmpty(o.freshSymbolsAcrossAllPhases,w.decls,known)}
