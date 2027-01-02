@@ -1,6 +1,7 @@
 {
   "base": "R1762",
   "patch_sha": "95bb034be36dbf412412e585e6db3cc4300c3c0d621fd57c58963328018e0a31",
+  "paths": 2333,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_instance_substitute_rule.go": null
   },
+  "receipt_sha256": "6bfa6f4919401439bc3c95b47885cc3032f30995102f6b92501c5cb6928431b8",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DomainInstances substitute PF selected DomainFuncApp captured args/map then source Map.toSeq/map/toMap, independent args map recursive caller, actual fresh func closure and original pos/info/default metadata; LocalVar primary and repeated type recursion; Type direct substitute. Original Innermost driver and runtime held.",
-  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
+  "whole_sha": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0",
+  "whole_source_sha256": "187a53ac4c15758f50390eb8ae8787af904594da16fc1a0330cf815a33a764fc"
 }
