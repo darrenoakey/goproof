@@ -1,6 +1,7 @@
 {
   "base": "R1816",
   "patch_sha": "e30d0c0e5e595d365bdde62b6ca61f541e8b7f8898e2bec164502d7ce78c8c25",
+  "paths": 2382,
   "pins": [
     {
       "sha256": "9b9286a53aadbcc337119a611e2771113c3ec753af2875cfbd0c351a003a61ef",
@@ -13,10 +14,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_domain_function.go": "5536fa511fe54fffc929c9ddbb0dd458ddfb78fa6810d07bed5dc855d91fc332"
   },
+  "receipt_sha256": "3a07230b2b906ccb97c06bef2abc2591cedc8d211e8b5e24d5810f970d8afdac",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Factor exact original shared SymbolConverter DomainFunc toFunction body from reviewed builtin-aware into both actual retained Default and BuiltinAware converter virtual sort receivers. Earlier builtin source fields/module order unchanged; default selected caller/physical/runtime held.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "b341c2d1727e220f9121eceb0207b51af7a3950dd869b2c85500cb34297f130b"
 }

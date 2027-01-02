@@ -1335,7 +1335,7 @@
   "viper/port/silicon/scoped_source_builtin_collect_sorts.go": "fc5956c57fe673313a981cb25dcc22509abde2fd82dd57325c85fe2a5dbdb0b4",
   "viper/port/silicon/scoped_source_builtin_compute_set_ground.go": "6c01fb6aa7d98108995380a0f97bf610126009096fc6efdedb1e7a55f75e07c7",
   "viper/port/silicon/scoped_source_builtin_concrete_owner.go": "c636e9338b5b55293bfb97ec9661d653b4d295681b0bd1a25c387e0de98c0b35",
-  "viper/port/silicon/scoped_source_builtin_domain_function.go": "5536fa511fe54fffc929c9ddbb0dd458ddfb78fa6810d07bed5dc855d91fc332",
+  "viper/port/silicon/scoped_source_builtin_domain_function.go": "d1682db59dbd591e66d6ab052f4ed2c37d7818642e5d7f94fba4bfcfce1dd545",
   "viper/port/silicon/scoped_source_builtin_equals_term.go": "245af7cf58a58e8589d10e53a0b2c37e066e62678fa5282eff0166bfb866f234",
   "viper/port/silicon/scoped_source_builtin_ground_collect.go": "492be0f2cd35860c2c67aaeac44f2f0e555c07d3bf011bb1b3ef6bea8fb02bd1",
   "viper/port/silicon/scoped_source_builtin_key_authority.go": "e2028964463eec1bf98e38ef6ac1129e69ca7be6582ddd1b9cb8676811d14c52",
