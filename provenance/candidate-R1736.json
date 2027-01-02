@@ -1,6 +1,7 @@
 {
   "base": "R1735",
   "patch_sha": "9daa63884f45c95a24e30e7fc613a7a89f1c615e89307feb6f372f3e0082c204",
+  "paths": 2304,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -41,10 +42,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_direct_phase.go": null
   },
+  "receipt_sha256": "4a0e79483c4d46549eb7b998811fad15e37a61f10f9ca3e30f8b2f422ed9171e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected unpublished findNecessaryTypeInstances direct phase: grouped map before ordered two mutable HashSets, ArrayBuffer and immutable Set builder; actual preorder repeated PF guard, conditional first Type downClosure or fresh DFA Tuple3, append actual DFA, deferred original function lookup and domain then independent partial map/companion and closure. Original builder result remains deferred until gtis phase. Mandatory exact tuple law prerequisite, wider owner/physical/runtime held.",
-  "whole_sha": "a475a1c68bdd3222a75f49cac486fbfcb3099737bad0c95ef6adb39165df6795"
+  "whole_sha": "a475a1c68bdd3222a75f49cac486fbfcb3099737bad0c95ef6adb39165df6795",
+  "whole_source_sha256": "c147f9d082c87adb56d35ac9c1c635481e0df5c39456210324a1011377991877"
 }
