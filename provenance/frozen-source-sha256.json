@@ -1374,6 +1374,7 @@
   "viper/port/silicon/scoped_source_direct_frontend_config_log_level.go": "828dfb469ef0aac4040f4deb934fefc653d20d17cb49ce3e2d0b7f5efcdcb8d8",
   "viper/port/silicon/scoped_source_direct_frontend_config_log_props_options.go": "ff8cd2560fba65cb52c01e3ed0f88b846c0597cec2b8337b66bb0d4783fa1c05",
   "viper/port/silicon/scoped_source_direct_frontend_config_options.go": "18f261373a42095e5ef5e3abf7765373f427fc1d6a507286e0c2f91a008b7009",
+  "viper/port/silicon/scoped_source_direct_frontend_config_timeout_options.go": "44241c515f3b7efb17f5167296f01507cae14d38254685c11b404cba26df264e",
   "viper/port/silicon/scoped_source_distinct_term.go": "7ebeb319a8e9425f047f9200f545848091e9ff46715434f829172fee1f7f214e",
   "viper/port/silicon/scoped_source_domain_fun_key.go": "8e1146b79e112a11e2ddda5962533bb865fb85337fadd87fdd9d9dcbebb2880b",
   "viper/port/silicon/scoped_source_domains_translator_wrapper.go": "6bfc6c368470195482da2be0cf5c5f20a10c7cd878dd25f1180e5ef44fcded53",
