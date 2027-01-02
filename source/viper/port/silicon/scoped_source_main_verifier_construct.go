@@ -47,6 +47,7 @@ type sourceMainVerifierOwner struct{
  poolNew *sourceVerificationPoolNewEffects
  lifecycle *sourceMainLifecycleOwner
  aggregate *sourceMainAggregateWitness
+ preamble *sourceMainCompletePreambleEffects
  ready bool
 }
 func sourceMainVerifierConstruct(t *sourceMainVerifierNewToken,config *Config,reporter silver.Reporter,root SymbExLogger[MemberSymbExLogger])(*DefaultMainVerifierImpl,bool){
