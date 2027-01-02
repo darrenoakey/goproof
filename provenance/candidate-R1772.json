@@ -1,6 +1,7 @@
 {
   "base": "R1771",
   "patch_sha": "64879ee12b18f2a84e450e0a3b13a756adec8f7a7d151b3a989b903289311576",
+  "paths": 2341,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_builtin_ordered_set.go": null
   },
+  "receipt_sha256": "044cb6a3474a667404783cf468e0d727b68d9f9515e4c403ddf9fe1f0668c89e",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original generic selected InsertionOrderedSet append-only VectorMap builder/contains/updated, retained actual erased empty authority mandatory, iterator advance/lookup/fresh tuple then next; original typed view and external source key law. Broader physical/module/caller/runtime held.",
-  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23",
+  "whole_source_sha256": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
 }
