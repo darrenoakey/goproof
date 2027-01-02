@@ -1,6 +1,7 @@
 {
   "base": "R1730",
   "patch_sha": "acafc83d41c35742d160dc613381a9d01cb56fdf07e9f9d87513dd2e9c4462e9",
+  "paths": 2300,
   "pins": [
     {
       "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
@@ -31,10 +32,12 @@
     "viper/port/deps/sourcewritervec/fitting_builder.go": null,
     "viper/port/silver/scoped_source_fitting_vector_flatmap.go": null
   },
+  "receipt_sha256": "5a4207eb19b2e1dc01d098d0c89db5f04e7116fe05861ad9f897a8f6511f9596",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual fitting VectorBuilder new width32, addOne, addAll Vector0/Vector1 initFrom or addArr1, result Vector0/new fitting Vector1. Actual strict Vector collect and flatMap constructor before source iterator and each callback complete addAll actual List iterator or Vector slice. Larger physical backing/exception/actual consuming caller/runtime held.",
-  "whole_sha": "db1e80701f5d00976f4bcd1741893c1d0486ed300940b88e95c2e700ef990adf"
+  "whole_sha": "db1e80701f5d00976f4bcd1741893c1d0486ed300940b88e95c2e700ef990adf",
+  "whole_source_sha256": "9cfde2dfdec3e1d3691e31445c43f33aebcbccc7bce7a155d9f7daf44e3967bf"
 }
