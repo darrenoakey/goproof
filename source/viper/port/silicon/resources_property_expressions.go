@@ -423,39 +423,45 @@ func (x *This) ProductElements() []any {sourcePropertyPlaceholderNative(x.source
 
 type ArgumentAccess struct {
 	chunk ChunkPlaceholder
+ sourceAccess *sourcePropertyAccessOwner
 }
 
-func NewArgumentAccess(chunk ChunkPlaceholder) *ArgumentAccess { return &ArgumentAccess{chunk} }
+func NewArgumentAccess(chunk ChunkPlaceholder) *ArgumentAccess { sourcePropertyChunkNative(chunk);return &ArgumentAccess{chunk:chunk} }
 func (*ArgumentAccess) Is_PropertyExpression()                 {}
-func (x *ArgumentAccess) Chunk() ChunkPlaceholder              { return x.chunk }
-func (*ArgumentAccess) ProductPrefix() string                  { return "ArgumentAccess" }
+func (x *ArgumentAccess) Chunk() ChunkPlaceholder { sourcePropertyAccessNative(x.sourceAccess);return x.chunk }
+func (x *ArgumentAccess) ProductPrefix() string { sourcePropertyAccessNative(x.sourceAccess);return "ArgumentAccess" }
 func (x *ArgumentAccess) ProductElements() []any {
+ sourcePropertyAccessNative(x.sourceAccess)
 	return []any{x.chunk}
 }
 
 type PermissionAccess struct {
 	chunk ChunkPlaceholder
+ sourceAccess *sourcePropertyAccessOwner
 }
 
 func NewPermissionAccess(chunk ChunkPlaceholder) *PermissionAccess {
-	return &PermissionAccess{chunk}
+	sourcePropertyChunkNative(chunk);return &PermissionAccess{chunk:chunk}
 }
 func (*PermissionAccess) Is_PropertyExpression()    {}
-func (x *PermissionAccess) Chunk() ChunkPlaceholder { return x.chunk }
-func (*PermissionAccess) ProductPrefix() string     { return "PermissionAccess" }
+func (x *PermissionAccess) Chunk() ChunkPlaceholder { sourcePropertyAccessNative(x.sourceAccess);return x.chunk }
+func (x *PermissionAccess) ProductPrefix() string { sourcePropertyAccessNative(x.sourceAccess);return "PermissionAccess" }
 func (x *PermissionAccess) ProductElements() []any {
+ sourcePropertyAccessNative(x.sourceAccess)
 	return []any{x.chunk}
 }
 
 type ValueAccess struct {
 	chunk ChunkPlaceholder
+ sourceAccess *sourcePropertyAccessOwner
 }
 
-func NewValueAccess(chunk ChunkPlaceholder) *ValueAccess { return &ValueAccess{chunk} }
+func NewValueAccess(chunk ChunkPlaceholder) *ValueAccess { sourcePropertyChunkNative(chunk);return &ValueAccess{chunk:chunk} }
 func (*ValueAccess) Is_PropertyExpression()              {}
-func (x *ValueAccess) Chunk() ChunkPlaceholder           { return x.chunk }
-func (*ValueAccess) ProductPrefix() string               { return "ValueAccess" }
+func (x *ValueAccess) Chunk() ChunkPlaceholder { sourcePropertyAccessNative(x.sourceAccess);return x.chunk }
+func (x *ValueAccess) ProductPrefix() string { sourcePropertyAccessNative(x.sourceAccess);return "ValueAccess" }
 func (x *ValueAccess) ProductElements() []any {
+ sourcePropertyAccessNative(x.sourceAccess)
 	return []any{x.chunk}
 }
 

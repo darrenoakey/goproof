@@ -1,0 +1,22 @@
+{
+  "base": "1d700e3eda5d4d3f003de80df54b68573b677d3d",
+  "pins": [
+    {
+      "sha256": "edd77749814313509edbd10a5a03a4329eb8e3063ef708165f03eeee5a04ea1d",
+      "source_basename": "PropertyExpressions.scala"
+    },
+    {
+      "sha256": "f29450964768c0c1a04fe27cdb9def372b6c69b6391146829b22288028fbd809",
+      "source_basename": "ResourceDescriptions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "1947f18412b0229075d7228f2e8993bd10a6aac43dc38238e92b7eff9aa8d7e9",
+    "source/viper/port/silicon/scoped_source_property_access.go": "7947cb9772389731ce58842d25d34826b14e48df7f8b0180597c69994933690e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_property_expressions.go": "7fbd645490f6595a1aafa4128793fa5153fadc159dd6ec0bed0d6e838547cddd"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected ArgumentAccess, PermissionAccess, ValueAccess companion before independent retained selected ChunkPlaceholder argument then actual fresh case class. Native constructor marked-input and raw products/getters guarded; physical effects and delayed property composition held."
+}
