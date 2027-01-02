@@ -1,0 +1,25 @@
+{
+  "base": "9c725dfde0f86cfa059a4d27919a9557763dee73",
+  "pins": [
+    {
+      "sha256": "dc4f14b4354f4fd9fc47ddf1b00173f06c290ef47f7183a5935a5bda3fd5eade",
+      "source_basename": "DependencyAnalysisSourceInfo.scala"
+    },
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "bca7ff92e816412683db750fb02805f4d88192bd9729b72abbc1d0eb94f7af49",
+      "source_basename": "StringContext.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_silicon_string_dependency_info.go": "468aef76685c50633dd2267f8d30df29cb2c8b645c23b53c61aa49fa2eb02f38"
+  },
+  "preimages": {
+    "source/viper/port/silver/scoped_source_silicon_string_dependency_info.go": "5ca9ab64d02f11db0d97f9f61a66e8657129c4f2b952cbf5217ee406a800a09a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected StringDependencyAnalysisSourceInfo.createUnique for state consolidation names: actual first module AtomicInteger constructor authority strengthened, original position default then independently same apply receiver and actual retained atomic getAndIncrement witness before signed interpolation and case ctor. Explicit actual JDK provider unbound, no simulated atomic or JDK body claim; no native fallback."
+}

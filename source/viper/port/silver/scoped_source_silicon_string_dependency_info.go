@@ -4,18 +4,22 @@
 // Copyright (c) 2011-2026 ETH Zurich.
 package silver
 
-import "gobra-direct/viper/rt"
+import("gobra-direct/viper/rt";"strconv")
 
 // Selected source companion and default-position case-class constructor.
 // Actual companion/class/module witnesses are mandatory. The original private
-// AtomicInteger(0) owner is retained; mutation/VM publication are held.
+// AtomicInteger(0) owner must be retained by actual constructor witness;
+// physical JDK getAndIncrement/VM publication remain unbound.
 type ScopedSourceSiliconStringInfoWitness struct{
     Module func()(first,known bool)
     AtomicIntegerClass func()bool
+    NewAtomicInteger func(int32)(any,bool)
+    AtomicKnown func(any)bool
+    GetAndIncrement func(any)(int32,bool)
     NoPosition func()(Position,bool)
     CaseClass func()bool
 }
-type sourceAnalysisAtomicInteger struct{value int32}
+type sourceAnalysisAtomicInteger struct{actual any;expected int32}
 type sourceAnalysisStringInfoModule struct{
     self *StringDependencyAnalysisSourceInfoObjT
     witness *ScopedSourceSiliconStringInfoWitness
@@ -28,15 +32,16 @@ type sourceAnalysisStringInfoOwner struct{
     module *sourceAnalysisStringInfoModule
 }
 func sourceAnalysisStringInfoModuleKnown(m *sourceAnalysisStringInfoModule)bool{
-    return m!=nil&&m.self==StringDependencyAnalysisSourceInfoObj&&m.self.sourceAnalysisModule==m&&m.witness!=nil&&m.id!=nil&&m.id.value==0
+    return m!=nil&&m.self==StringDependencyAnalysisSourceInfoObj&&m.self.sourceAnalysisModule==m&&m.witness!=nil&&m.id!=nil&&m.id.actual!=nil&&m.witness.AtomicKnown!=nil&&m.witness.AtomicKnown(m.id.actual)
 }
 func scopedSourceSiliconStringInfoModule(w *ScopedSourceSiliconStringInfoWitness)(*sourceAnalysisStringInfoModule,bool){
     if w==nil||w.Module==nil{return nil,false};first,k:=w.Module();if !k{return nil,false}
     o:=StringDependencyAnalysisSourceInfoObj
     if !first{m:=o.sourceAnalysisModule;return m,sourceAnalysisStringInfoModuleKnown(m)&&m.witness==w}
     if o.sourceAnalysisModule!=nil||o.sourceAnalysisNativeAccessed{return nil,false}
-    if w.AtomicIntegerClass==nil||!w.AtomicIntegerClass(){return nil,false}
-    m:=&sourceAnalysisStringInfoModule{self:o,witness:w,id:&sourceAnalysisAtomicInteger{value:0}}
+    if w.AtomicIntegerClass==nil||w.NewAtomicInteger==nil||w.AtomicKnown==nil||!w.AtomicIntegerClass(){return nil,false}
+    actual,k:=w.NewAtomicInteger(0);if !k||actual==nil||!w.AtomicKnown(actual){return nil,false}
+    m:=&sourceAnalysisStringInfoModule{self:o,witness:w,id:&sourceAnalysisAtomicInteger{actual:actual,expected:0}}
     o.sourceAnalysisModule=m
     return m,true
 }
@@ -73,4 +78,23 @@ func(x *StringDependencyAnalysisSourceInfo) GetPositionString()string{
     x.requireAnalysisStringInfo()
     if x.sourceAnalysisString!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source StringDependencyAnalysisSourceInfo position formatter held"})}
     return x.DependencyAnalysisSourceInfoBase.GetPositionString()
+}
+
+// Original StringDependencyAnalysisSourceInfo.createUnique(description,
+// position=NoPosition): companion receiver, original default position,
+// independent same companion apply receiver before s-interpolation and
+// actual retained AtomicInteger.getAndIncrement. The physical JDK
+// operation is an explicit unbound witness, never a native surrogate.
+func ScopedSourceSiliconCreateUniqueStringDependencyInfo(description string,w *ScopedSourceSiliconStringInfoWitness)(*StringDependencyAnalysisSourceInfo,bool){
+ if description!="state consolidation"&&description!="state_consolidation"{return nil,false}
+ m,k:=scopedSourceSiliconStringInfoModule(w);if !k||w.NoPosition==nil{return nil,false}
+ p,k:=w.NoPosition();if !k||p!=NoPosition{return nil,false}
+ again,k:=scopedSourceSiliconStringInfoModule(w);if !k||again!=m||w.GetAndIncrement==nil{return nil,false}
+ n,k:=w.GetAndIncrement(m.id.actual);if !k||n!=m.id.expected{return nil,false}
+ m.id.expected=n+1
+ text:=description+"-"+strconv.FormatInt(int64(n),10)
+ if w.CaseClass==nil||!w.CaseClass(){return nil,false}
+ out:=&StringDependencyAnalysisSourceInfo{description:text,position:p};out.InitSelf(out)
+ out.sourceAnalysisString=&sourceAnalysisStringInfoOwner{out,text,p,m}
+ return out,ScopedSourceSiliconStringDependencyInfoKnown(out)
 }
