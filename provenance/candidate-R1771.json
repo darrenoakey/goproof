@@ -1,0 +1,42 @@
+{
+  "base": "R1770",
+  "patch_sha": "2c2a45d52d33cde99fe2a98f442de43834aedf8570848021455605c8f98bab9f",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_builtin_domain_instantiate.go": "271b5361fa507c114c38b00b06d492e5f0ba0a5beaf796f4aaf4f5ba6f07ecf8"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_builtin_domain_instantiate.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original BuiltinDomainsContributor instantiate callback independent complete source function and axiom substitution/map/distinct without filtering, actual fresh Domain.copy retained defaults and metadata, selected concrete family. Conditional R1769 source substitution helper; transformSourceDomainInstance caller and runtime held.",
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+}
