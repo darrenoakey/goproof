@@ -1,0 +1,34 @@
+{
+  "base": "R1812",
+  "patch_sha": "391dbfcbaebde51263d4677b5bf7005b3e4618d51cfb6ab623207fc96d681e2d",
+  "pins": [
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
+      "source_basename": "DefaultMainVerifier.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_preamble_emit.go": "edb6bdca38e709e673e866d52ef9650a3a23153765a015aba0f64a270e05c592"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_preamble_emit.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected builtin actual sort/function declarations original companion and source ordered foreach, actual retained axiom set inherited ProverLike debug=false then per-term AllProvers decider then pool assumption. Requires R1811, source effect witnesses/positive debug/physical/runtime held.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}
