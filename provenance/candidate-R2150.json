@@ -1,0 +1,26 @@
+{
+  "base": "dfcbb0d7d68f60eb5a0b952ed257c36b263772fe",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "16c27f1466c00b1cb92c376698ec5b476f47dcfcd8f7617406ee6fb7445c8361",
+      "source_basename": "PropertyInterpreter.scala"
+    },
+    {
+      "sha256": "9db7c70e4f696e1946fb9925300f5c6856232a6912d77178e89c3cb71c745624",
+      "source_basename": "BigInt.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/ast_expression.go": "720019a5f43106a129e3b83872404dc2ba07883283cd6ca963a8380edc94e51b",
+    "source/viper/port/silver/scoped_source_property_interpreter_literals.go": "ff3cf9cd8566358bd3dc6ec684236eb713f45956e4eb3a347dd3798b52aaa0c9"
+  },
+  "preimages": {
+    "source/viper/port/silver/ast_expression.go": "43fa84a5b59ef12603b56bd5e3bfc925430c3c9df17f842b0bb5f50ff4d0ba12"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original PropertyInterpreter eager AST literal sequence prerequisite: selected actual module/metadata defaults/case class, True/False/Null constructor and actual independent implicit BigInt conversions for NoPerm/FullPerm superclass arguments with retained cache owners. Native raw marked BigInt getter held; actual module/class/physical providers and interpreter caller not yet bound. No runtime."
+}

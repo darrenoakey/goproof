@@ -1397,14 +1397,15 @@ type AbstractConcretePerm interface {
 }
 
 type abstractConcretePermBase struct {
+ sourcePropertyPerm *sourcePropertyPermOwner
 	permExpBase
 	numerator   *big.Int
 	denominator *big.Int
 }
 
 func (*abstractConcretePermBase) Is_AbstractConcretePerm() {}
-func (b *abstractConcretePermBase) Numerator() *big.Int    { return b.numerator }
-func (b *abstractConcretePermBase) Denominator() *big.Int  { return b.denominator }
+func (b *abstractConcretePermBase) Numerator() *big.Int    { if b.sourcePropertyPerm!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source PropertyInterpreter permission raw BigInt held"})};return b.numerator }
+func (b *abstractConcretePermBase) Denominator() *big.Int  { if b.sourcePropertyPerm!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"source PropertyInterpreter permission raw BigInt held"})};return b.denominator }
 
 // FullPerm is case class FullPerm() extends AbstractConcretePerm(1, 1).
 type FullPerm struct {
