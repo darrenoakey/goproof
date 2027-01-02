@@ -1,6 +1,7 @@
 {
   "base": "R1748",
   "patch_sha": "e73a82c57187cb243f7558b8f40c3bb3abf300d887ebd836ff613fac545e1c16",
+  "paths": 2318,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_depth_map.go": null
   },
+  "receipt_sha256": "04835194c13fe1fb187cae4937e53dff53d9844d736cdd0287a76d04f081b4d6",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original DomainInstances selected signed depth Map.map retaining SmallMap or HashMap actual factory, View.Map.isEmpty before builder only SmallMap, HashMap strictOptimizedMap actual builder before iterator, actual source tuple iterator, callback then fresh pair and addOne. Wider collision/raw/physical/runtime held.",
-  "whole_sha": "e54e42bde1330539d47ed3af8ed5ad2492f3033887f953590c5e90c2f5927d49"
+  "whole_sha": "e54e42bde1330539d47ed3af8ed5ad2492f3033887f953590c5e90c2f5927d49",
+  "whole_source_sha256": "093808b60325093917ff35d2981583e642baa2512a392b19b41b5c9319201d31"
 }
