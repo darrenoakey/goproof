@@ -13,6 +13,7 @@ type sourceRecorderHandlerEmptyWitness struct{
 type sourceRecorderHandlerOwner struct{
  self any;base *FunctionRecorderHandlerBase
  witness *sourceRecorderHandlerEmptyWitness
+ mergeStarted bool
  locToSnap,fappToSnap any
  freshFvfsAndDomains,freshPermMaps,freshFieldInvs,freshConstrainedVars,freshConstraints,freshSnapshots,freshPathSymbols,freshMacros,freshSymbolsAcrossAllPhases any
 }
@@ -32,7 +33,7 @@ func sourceInitFunctionRecorderHandler(b *FunctionRecorderHandlerBase,self any,w
 }
 func sourceRecorderHandlerInitiallyKnown(b *FunctionRecorderHandlerBase,self any)bool{
  if b==nil||self==nil||b.sourceRecorderHandler==nil{return false};o:=b.sourceRecorderHandler
- if o.base!=b||!o.witness.known(){return false};w:=o.witness
+ if o.base!=b||o.mergeStarted||!o.witness.known(){return false};w:=o.witness
  same,k:=w.same(o.self,self);if !k||!same{return false};same,k=w.same(b.Self(),self);if !k||!same{return false}
  same,k=w.same(o.locToSnap,o.fappToSnap);if !k||!same{return false}
  for _,v:=range []any{o.freshPermMaps,o.freshFieldInvs,o.freshConstrainedVars,o.freshConstraints,o.freshSnapshots,o.freshPathSymbols,o.freshMacros,o.freshSymbolsAcrossAllPhases}{same,k:=w.same(o.freshFvfsAndDomains,v);if !k||!same{return false}}

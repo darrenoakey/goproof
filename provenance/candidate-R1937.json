@@ -1,0 +1,32 @@
+{
+  "base": "a1ce8aa9312eb6ce196eead1f1650c3e5fa2fbbb",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "caf958717cd3413d4dbb7b188e3b73debcdcb76a004ca41c43b3aaa75ba0fe4e",
+      "source_basename": "FunctionRecorder.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_actual_function_recorder.go": "9432201cc5585806e5e98f8e8d46b1f5beab9894792e746b36010a2e06bb8946",
+    "source/viper/port/silicon/scoped_source_recorder_handler_merge_prefix.go": "25e2d52d85b5a39962dd1735cf98d0b4960246cf9e59b6b19699f6f255eaf0df",
+    "source/viper/port/silicon/scoped_source_recorder_handler_prefix.go": "54d8073e56de638ee61693e74eefdff8f150c401c0ead60a39490359b252f196"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_actual_function_recorder.go": "1d4f1f4cdd53051aa52bddc787dfc086c4cc33e135b87a6a17f116f1cc233a6a",
+    "source/viper/port/silicon/scoped_source_recorder_handler_prefix.go": "cc66f5922bf121d0082df972f7e2f29841518a5b45aaaaf6a7517ddde23746c4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original addRecorders singleton Vector tail then head and indexed foldLeft zero, independent snapshot map and eight retained ordered set assignments; original recorder Left retains reciprocal data owner after handler state mutation. Explicit pending symbols updates/phase increment; no phase completion."
+}

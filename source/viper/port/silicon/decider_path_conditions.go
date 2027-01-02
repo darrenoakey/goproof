@@ -856,6 +856,7 @@ func LayeredPathConditionStackLike_QuantifiedExp(layers []*PathConditionStackLay
 
 // DefaultRecordedPathConditions is the class viper.silicon.decider.DefaultRecordedPathConditions.
 type DefaultRecordedPathConditions struct {
+ sourceRecorded *sourceRecordedPathOwner
 	from []*PathConditionStackLayer
 
 	branchConditions            []Term
@@ -875,6 +876,7 @@ type DefaultRecordedPathConditions struct {
 }
 
 func NewDefaultRecordedPathConditions(from []*PathConditionStackLayer) *DefaultRecordedPathConditions {
+ for _,l:=range from{if l!=nil&&l.sourceLayer!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source RecordedPathConditions native constructor held"})}}
 	return &DefaultRecordedPathConditions{
 		from:                   from,
 		branchConditions:       LayeredPathConditionStackLike_BranchConditions(from),
@@ -893,61 +895,61 @@ func NewDefaultRecordedPathConditions(from []*PathConditionStackLayer) *DefaultR
 
 func (*DefaultRecordedPathConditions) Is_LayeredPathConditionStackLike() {}
 
-func (d *DefaultRecordedPathConditions) Is_RecordedPathConditions() {}
+func (d *DefaultRecordedPathConditions) Is_RecordedPathConditions() { d.requireOrdinaryRecordedPath();}
 
-func (d *DefaultRecordedPathConditions) BranchConditions() []Term { return d.branchConditions }
+func (d *DefaultRecordedPathConditions) BranchConditions() []Term { d.requireOrdinaryRecordedPath(); return d.branchConditions }
 
-func (d *DefaultRecordedPathConditions) BranchConditionExps() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] {
+func (d *DefaultRecordedPathConditions) BranchConditionExps() []rt.Tuple2[silver.Exp, rt.Option[silver.Exp]] { d.requireOrdinaryRecordedPath();
 	return d.branchConditionExps
 }
 
-func (d *DefaultRecordedPathConditions) Assumptions() *InsertionOrderedSet[Term] {
+func (d *DefaultRecordedPathConditions) Assumptions() *InsertionOrderedSet[Term] { d.requireOrdinaryRecordedPath();
 	return d.assumptions
 }
 
-func (d *DefaultRecordedPathConditions) AssumptionExps() *InsertionOrderedSet[DebugExp] {
+func (d *DefaultRecordedPathConditions) AssumptionExps() *InsertionOrderedSet[DebugExp] { d.requireOrdinaryRecordedPath();
 	return d.assumptionExps
 }
 
-func (d *DefaultRecordedPathConditions) DefiningAssumptions() *InsertionOrderedSet[Term] {
+func (d *DefaultRecordedPathConditions) DefiningAssumptions() *InsertionOrderedSet[Term] { d.requireOrdinaryRecordedPath();
 	return d.definingAssumptions
 }
 
-func (d *DefaultRecordedPathConditions) DefiningAssumptionExps() *InsertionOrderedSet[DebugExp] {
+func (d *DefaultRecordedPathConditions) DefiningAssumptionExps() *InsertionOrderedSet[DebugExp] { d.requireOrdinaryRecordedPath();
 	return d.definingAssumptionExps
 }
 
-func (d *DefaultRecordedPathConditions) Declarations() *InsertionOrderedSet[Decl] {
+func (d *DefaultRecordedPathConditions) Declarations() *InsertionOrderedSet[Decl] { d.requireOrdinaryRecordedPath();
 	return d.declarations
 }
 
-func (d *DefaultRecordedPathConditions) AnalysisLabels() *InsertionOrderedSet[Term] {
+func (d *DefaultRecordedPathConditions) AnalysisLabels() *InsertionOrderedSet[Term] { d.requireOrdinaryRecordedPath();
 	return d.analysisLabels
 }
 
-func (d *DefaultRecordedPathConditions) InfeasibilityNodeId() rt.Option[int] {
+func (d *DefaultRecordedPathConditions) InfeasibilityNodeId() rt.Option[int] { d.requireOrdinaryRecordedPath();
 	return d.infeasibilityNodeId
 }
 
-func (d *DefaultRecordedPathConditions) IsPathMarkedInfeasible() bool {
+func (d *DefaultRecordedPathConditions) IsPathMarkedInfeasible() bool { d.requireOrdinaryRecordedPath();
 	return d.isPathMarkedInfeasible
 }
 
 // AssumptionsWithNodeIds is the lazy val assumptionsWithNodeIds.
-func (d *DefaultRecordedPathConditions) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] {
+func (d *DefaultRecordedPathConditions) AssumptionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { d.requireOrdinaryRecordedPath();
 	return d.assumptionsWithNodeIds.Get(func() []rt.Tuple2[Term, rt.Option[int]] {
 		return LayeredPathConditionStackLike_AssumptionsWithNodeIds(d.from)
 	})
 }
 
 // BranchConditionsWithNodeIds is the lazy val branchConditionsWithNodeIds.
-func (d *DefaultRecordedPathConditions) BranchConditionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] {
+func (d *DefaultRecordedPathConditions) BranchConditionsWithNodeIds() []rt.Tuple2[Term, rt.Option[int]] { d.requireOrdinaryRecordedPath();
 	return d.branchConditionsWithNodeIds.Get(func() []rt.Tuple2[Term, rt.Option[int]] {
 		return LayeredPathConditionStackLike_BranchConditionsWithNodeIds(d.from)
 	})
 }
 
-func (d *DefaultRecordedPathConditions) DefinitionsOnly() RecordedPathConditions {
+func (d *DefaultRecordedPathConditions) DefinitionsOnly() RecordedPathConditions { d.requireOrdinaryRecordedPath();
 	out := make([]*PathConditionStackLayer, len(d.from))
 	for i, l := range d.from {
 		out[i] = l.DefinitionsOnly()
@@ -955,14 +957,14 @@ func (d *DefaultRecordedPathConditions) DefinitionsOnly() RecordedPathConditions
 	return NewDefaultRecordedPathConditions(out)
 }
 
-func (d *DefaultRecordedPathConditions) Contains(assumption Term) bool {
+func (d *DefaultRecordedPathConditions) Contains(assumption Term) bool { d.requireOrdinaryRecordedPath();
 	return LayeredPathConditionStackLike_Contains(d.from, assumption)
 }
 
-func (d *DefaultRecordedPathConditions) Conditionalized() []Term { return d.conditionalized }
+func (d *DefaultRecordedPathConditions) Conditionalized() []Term { d.requireOrdinaryRecordedPath(); return d.conditionalized }
 
 // ConditionalizedExp is the lazy val conditionalizedExp.
-func (d *DefaultRecordedPathConditions) ConditionalizedExp() []DebugExp {
+func (d *DefaultRecordedPathConditions) ConditionalizedExp() []DebugExp { d.requireOrdinaryRecordedPath();
 	return d.conditionalizedExp.Get(func() []DebugExp {
 		return LayeredPathConditionStackLike_ConditionalizedExp(d.from)
 	})
@@ -973,7 +975,7 @@ func (d *DefaultRecordedPathConditions) Quantified(quantifier Quantifier,
 	triggers []*Trigger,
 	name string,
 	isGlobal bool,
-	ignore Term) ([]Term, []*Quantification) {
+	ignore Term) ([]Term, []*Quantification) { d.requireOrdinaryRecordedPath();
 	return LayeredPathConditionStackLike_Quantified(d.from, quantifier, qvars, triggers, name, isGlobal, ignore)
 }
 
@@ -984,7 +986,7 @@ func (d *DefaultRecordedPathConditions) QuantifiedExp(quantifier Quantifier,
 	tTriggers []*Trigger,
 	name string,
 	isGlobal bool,
-	ignore Term) (*InsertionOrderedSet[DebugExp], *InsertionOrderedSet[DebugExp]) {
+	ignore Term) (*InsertionOrderedSet[DebugExp], *InsertionOrderedSet[DebugExp]) { d.requireOrdinaryRecordedPath();
 	return LayeredPathConditionStackLike_QuantifiedExp(d.from, quantifier, qvars, tQvars, triggers, tTriggers, name, isGlobal, ignore)
 }
 

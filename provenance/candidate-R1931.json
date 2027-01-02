@@ -1,0 +1,19 @@
+{
+  "base": "93f675dcc0bfdc17bc50704eaf05f098248c770f",
+  "pins": [
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_phase1_data.go": "679aeca580320971962ab2aae1a10f6d7133e07fdea3af1046b9138061a59639",
+    "source/viper/port/silicon/supporters_functions_function_verification_unit.go": "a56b1e6dfaf3b08618f1be19f93df06939992f175e52217599827ab945aab487"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_phase1_data.go": null,
+    "source/viper/port/silicon/supporters_functions_function_verification_unit.go": "47523b51bdb896c096b0ca6ddf9c7d5d6020bb258cabbd210cb0f7bc0bbacfb8"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Phase1Data primary case source record, exact companion before three retained recorded path getters then Option.when debug false, fresh owner and raw native constructor/projection guards. Wider states/debug/physical held."
+}

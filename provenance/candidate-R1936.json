@@ -1,0 +1,14 @@
+{
+  "base": "9bebcbf78039f746fbe3a1155dd881682173cb69",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_ordered_retained_empty.go": "95a28a82d658c6a7eb22cdd8eb9cd24f7f43d1e29fdd72e48538d581b715a824"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Technical typed view of already qualified retained original canonical InsertionOrderedSet empty owner; same actual token/backing witness, no additional original module or empty getter occurrence. Physical owner provenance remains mandatory."
+}

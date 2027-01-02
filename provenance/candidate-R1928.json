@@ -1,0 +1,22 @@
+{
+  "base": "dec2c06c3c79b334fa0f85ebf9a074a0567ee642",
+  "pins": [
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "154f5016c08f3c10b7fc158bb3a829a03eb843d3be7d873cdf252d6d38950aa6",
+      "source_basename": "Iterator.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewriterlist/source_flatmap_actual_iterable.go": "2129f9ce07917d90c1fbdd97450652459ab835f3c7ab029a0c3672f88922d0e5"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original List.flatMap concrete actual IterableOnce iterator and Option.iterator, canonical empty logical and fresh singleton consumed state. Actual callback before each iterator and full cons chain before outer tail. Physical held."
+}
