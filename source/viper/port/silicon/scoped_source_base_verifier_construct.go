@@ -93,7 +93,11 @@ func sourceBaseVerifierConstruct(b *BaseVerifierBase,self BaseVerifier,config *C
  if !w.listModule(){return false}
  actual:=self.Decider();o.decider,k=actual.(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(o.decider){return false}
  sw,k:=w.deciderStart(o.decider);if !k||!sourceDefaultDeciderBindStart(o.decider,sw){return false}
- o.components=sourcewriterlist.Cons[silver.StatefulComponent](o.decider,sourcewriterlist.Cons[silver.StatefulComponent](o.term,sourcewriterlist.Cons[silver.StatefulComponent](o.ids,sourcewriterlist.Nil[silver.StatefulComponent]())))
+ // Complete independent constructor arguments before the logical
+ // positive varargs List.from cons builder. Physical wrapper held.
+ term:=b.TermConverter();ids,known:=b.IdentifierFactory().(*DefaultIdentifierFactory);if !known||term!=o.term||ids!=o.ids{return false}
+ args:=[3]silver.StatefulComponent{o.decider,term,ids};i:=0
+ o.components,k=sourcewriterlist.FromIteratorQualified(func()(silver.StatefulComponent,bool,bool){if i==len(args){return nil,false,true};v:=args[i];i++;return v,true,true});if !k{return false}
  o.ready=true
  return sourceBaseVerifierKnown(b)
 }
@@ -110,13 +114,15 @@ func(b *BaseVerifierBase)requireOrdinarySourceBase(){if b.sourceBase!=nil{panic(
 func sourceBaseVerifierLifecycle(b *BaseVerifierBase,op string)bool{
  if !sourceBaseVerifierKnown(b){return false};o:=b.sourceBase
  if op=="Start"{b.NoOpStatefulComponentBase.Start()}else if op=="Stop"{b.NoOpStatefulComponentBase.Stop()}else{return false}
- it,k:=sourcewriterlist.NewSourceListIterator(o.components);if !k{return false}
- for{more,k:=it.HasNext();if !k{return false};if !more{return true};component,k:=it.Next();if !k{return false}
+ these:=o.components
+ for !these.IsEmpty(){component:=sourcewriterlist.Head(these)
   switch x:=component.(type){
   case *DefaultDeciderT:if x!=o.decider{return false};if op=="Start"{if !sourceDefaultDeciderStart(x){return false}}else if !sourceDefaultDeciderStop(x){return false}
   case *TermToSMTLib2Converter:if x!=o.term{return false};if op=="Start"{if !sourceSMTConverterStart(x){return false}}else if !sourceSMTConverterStop(x){return false}
   case *DefaultIdentifierFactory:if x!=o.ids||!sourceDefaultIdentifierFactoryKnown(x){return false};if op=="Start"{x.Start()}else{x.Stop()}
   default:return false
   }
+  these=sourcewriterlist.DropOne(these)
  }
+ return true
 }

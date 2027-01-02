@@ -1,6 +1,6 @@
 {
   "base": "R1867",
-  "patch_sha": "066fb4d1ed9351d0fdbeea060cfb0959245cba2d6cba1f0efb6d2087913c8cb0",
+  "patch_sha": "9bdbbb7f4c0bfe1c41de0de127cba22b3b8339ab56d052bc21c60fd0bc6a8635",
   "pins": [
     {
       "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
@@ -24,7 +24,7 @@
     }
   ],
   "postimages": {
-    "viper/port/silicon/scoped_source_base_verifier_construct.go": "2e481ab21b9622ae0be55642bf2e59408d3a191cd6ac80b6481338465fdd989a",
+    "viper/port/silicon/scoped_source_base_verifier_construct.go": "3b97a6e2b80169bde78056dd1446232ab19a71e50442d9cb8954d00161d57baa",
     "viper/port/silicon/verifier_base_verifier.go": "2020ab5ea7df5dcb39a051fddc00d7e67f7181a186033541a95e8c572c4e4ef9",
     "viper/port/silicon/verifier_verifier.go": "47e1ba20b5f7503ea9cf6f8197da3b418c0ea49b366956e74054c5bf37548f23"
   },
