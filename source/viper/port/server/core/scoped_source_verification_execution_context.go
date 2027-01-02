@@ -20,15 +20,21 @@ import (
 // The actual physical effect witnesses must retain the original owners.
 // None is supplied by the ordinary Go verification execution context.
 type ScopedSourceVerificationContextEffects struct {
+    // Technical reciprocal embedding of this base in the actual original
+    // subclass. Neither callback is a Scala constructor effect.
+    BindActualSelf func(any,*ScopedSourceVerificationContext)bool
+    KnownActualSelf func(any,*ScopedSourceVerificationContext)bool
     SomeCompanion func()bool
     ActorSystemCompanion func()bool
     ActorSystem func(string)(any,bool)
+    // Static invocation/class initialization after argument evaluation.
     MathClass func()bool
     DefaultContextCompanion func()bool
     MinNumberOfThreads func()(int32,bool)
     RuntimeClass func()bool
     RuntimeGetRuntime func()(any,bool)
     RuntimeAvailableProcessors func(any)(int32,bool)
+    // Static invocation/class initialization after nThreads and factory.
     ExecutorsClass func()bool
     ThreadFactoryClass func()bool
     AtomicIntegerClass func()bool
@@ -66,7 +72,7 @@ type ScopedSourceVerificationContext struct {
 
 func(c *ScopedSourceVerificationContext) known()bool {
     return c!=nil && c.self==c && c.actualSelf!=nil && c.effects!=nil &&
-        c.threadPoolSize.Known() && c.system.Known()
+        c.threadPoolSize.Known() && c.system.Known() && c.effects.KnownActualSelf!=nil && c.effects.KnownActualSelf(c.actualSelf,c)
 }
 
 // Actual selected base constructor, with the original subclass self.
@@ -74,9 +80,10 @@ func(c *ScopedSourceVerificationContext) known()bool {
 // lazy executor/threads/context are not demanded here.
 func NewScopedSourceVerificationContext(actualSelf any,actorSystemName,threadNamePrefix string,
     threadPoolSize sourceoption.Option[int32],w *ScopedSourceVerificationContextEffects)(*ScopedSourceVerificationContext,bool) {
-    if actualSelf==nil || !threadPoolSize.Known() || w==nil { return nil,false }
+    if actualSelf==nil || !threadPoolSize.Known() || w==nil || w.BindActualSelf==nil || w.KnownActualSelf==nil { return nil,false }
     c:=&ScopedSourceVerificationContext{actualSelf:actualSelf,effects:w,actorSystemName:actorSystemName,threadNamePrefix:threadNamePrefix,threadPoolSize:threadPoolSize}
     c.self=c
+    if !w.BindActualSelf(actualSelf,c) || !w.KnownActualSelf(actualSelf,c) { return nil,false }
     if w.SomeCompanion==nil || !w.SomeCompanion() || w.ActorSystemCompanion==nil || !w.ActorSystemCompanion() || w.ActorSystem==nil { return nil,false }
     system,known:=w.ActorSystem(actorSystemName)
     if !known { return nil,false }
@@ -89,13 +96,13 @@ func(c *ScopedSourceVerificationContext) sourceNThreads()(int32,bool) {
     return c.nThreads.GetQualified(func()(int32,bool) {
         if c.threadPoolSize.IsDefined() { return c.threadPoolSize.Get(),true }
         w:=c.effects
-        if w.MathClass==nil || !w.MathClass() || w.DefaultContextCompanion==nil || !w.DefaultContextCompanion() || w.MinNumberOfThreads==nil { return 0,false }
+        if w.DefaultContextCompanion==nil || !w.DefaultContextCompanion() || w.MinNumberOfThreads==nil { return 0,false }
         minimum,known:=w.MinNumberOfThreads()
         if !known || minimum!=3 || w.RuntimeClass==nil || !w.RuntimeClass() || w.RuntimeGetRuntime==nil { return 0,false }
         runtime,known:=w.RuntimeGetRuntime()
         if !known || w.RuntimeAvailableProcessors==nil { return 0,false }
         count,known:=w.RuntimeAvailableProcessors(runtime)
-        if !known { return 0,false }
+        if !known || w.MathClass==nil || !w.MathClass() { return 0,false }
         if minimum>=count { return minimum,true }
         return count,true
     },func(int32)bool{return c.known()})
@@ -135,11 +142,10 @@ func(c *ScopedSourceVerificationContext) sourceExecutorService()(any,bool) {
     if !c.known() { return nil,false }
     return c.service.GetQualified(func()(any,bool) {
         w:=c.effects
-        if w.ExecutorsClass==nil || !w.ExecutorsClass() { return nil,false }
         n,known:=c.sourceNThreads()
         if !known { return nil,false }
         factory,known:=c.newSourceThreadFactory()
-        if !known || w.NewFixedThreadPool==nil { return nil,false }
+        if !known || w.ExecutorsClass==nil || !w.ExecutorsClass() || w.NewFixedThreadPool==nil { return nil,false }
         return w.NewFixedThreadPool(n,factory)
     },func(v any)bool{return c.known()&&v!=nil})
 }
