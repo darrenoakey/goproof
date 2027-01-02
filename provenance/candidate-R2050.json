@@ -1,0 +1,40 @@
+{
+  "base": "da62a131aff856e51e861452a9ad5be0d825f807",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "21ee4dcc4ec5d6d1d9060d40c5e5537d1243ca02861006e703522148f02eb480",
+      "source_basename": "Statement.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "149b278da0f630a6ce29a259e6f2f6fd9d1458c6e7b39a6c756f30231b7f989f",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "393d6a9c7eef7974a207032787d2e9e9abd7f4d44e1d8544f00d27a22a036c53",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "374f0dba54087cd0eb2f3ff9c718b3dac33baab7e88525381cd941ca7377957b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "a4f9834e2a4f6e2574bc7aab929f3e3426d5793b1caeb3ac576089a45deadad0",
+    "source/viper/port/silicon/scoped_source_method_nested_state.go": "d578e53f33116399a9ac5ef617648f33809d5f9f3479316191d09bb434e121ee"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original normal Assert selected non-False before independent disableSubsumption guard false, final actual extractor/partial error/debug, top-level analysis and actual consumer false-returnSnap, original copy(h, reserveHeaps) 48 omitted defaults and independent final debug/Q. Earlier Exhale binder narrow nil guard. False smoke, disableSubsumption/debug/extended branches/physical/runtime held."
+}

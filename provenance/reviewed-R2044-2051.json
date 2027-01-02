@@ -1,0 +1,23 @@
+{
+  "approved_commits": [
+    "6d6243f15d100f8533b3398d5aaf660c56ed3c82",
+    "3dede793db9334e75b8a1286075f43e8180793ae",
+    "53e830ed96564bf44ffff004fd375bb5c47ecaf2",
+    "65140840d50defe5497ec707617b710a46fc43b9",
+    "150f99fccecbad625cd865b631a729ffa0bab807",
+    "da62a131aff856e51e861452a9ad5be0d825f807",
+    "b5e3cf84623968ce316aa18664cd45f6995e333d",
+    "eb1b765bb541109fb90222b95a7db93416026037"
+  ],
+  "git_source_cohort_patch_sha256": "53629e4294a51844224bdca474bdaaa9e0586a526678be3d580cdcfb1a0830d8",
+  "note": "Candidate provenance copied byte-for-byte; original redacted source provenance preserved, R2050 nil guard included.",
+  "pending_exact_commit": "eb1b765bb541109fb90222b95a7db93416026037",
+  "prior_reviewed_commit": "c484ccc2d4d4a892c5fb3abeaa561478b40b4f24",
+  "prior_reviewed_source_tree": "e41e158592bb5063d1235ac77fcff3d20d4bfbbf",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2044\u2013R2051 actual atomic Var equality, nested EqCmp evaluator and contracts, single expression Consumer, actual selected Exhale and normal Assert Worker execution",
+  "source_only": true,
+  "source_tree_expected": "f44deba57db8d0d0114d605a84895620db28ef97",
+  "tracked_source_files": 2604,
+  "tracked_source_manifest_sha256": "b66ce79949602073fdd85f1cb8d49fb12482fb07b73c1fc5cf0bdcd22cd00abd"
+}

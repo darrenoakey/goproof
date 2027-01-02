@@ -1,0 +1,23 @@
+{
+  "base": "61abb4ff00d7329a55b4739e2f31925e6c813e90",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f39f123ce7c6978b84c40f58ba49809a0b44c43378bbb49e8c63926e8e76216a",
+      "source_basename": "TermToSMTLib2Converter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "093edf534442e984f14f2ae6fa44e9e35ad4419121441a3108dbd3a97895e0d9",
+    "source/viper/port/silicon/scoped_source_equals_apply.go": "d71d1dd4a80a2b718b5a5f5bd9b5ceb4731318c24161f0c27f0e357cd0d45978"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "0cca83a86d17fa76bf1413495f1674682fde0e7197dfa27583a063e73dea0d6a",
+    "source/viper/port/silicon/scoped_source_equals_apply.go": "f0813dcb05f67e65f6f62144536ccd726488b97d28f0c0f366719f7944aa1b7a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected two actual Var Equals atomic sorts, stable pair then independent Snap demand and BuiltinEquals companion/primary Tuple2 and Var equality guard repeated, fresh createIfNonExistent only when distinct. Same original CF eager owner and existing equality/render law. Other sorts/literals/physical/runtime held."
+}

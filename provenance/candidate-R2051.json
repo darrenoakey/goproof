@@ -1,0 +1,29 @@
+{
+  "base": "b5e3cf84623968ce316aa18664cd45f6995e333d",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "e587cc831a6f908c5f90f7f9005e5167b2913ba0ab750b18a0764b927f47eb18",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "f6b194c78a398fa26f76119c17a37de7a79a7c4bd6918e42eff21d3950846f59",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "de200d787669318cdd090682b6ac9543c1c09b33ec51a7bf34a78495ec9ff13d"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "296fafc4c93e4b20b02cbc6ac1dd7d7f5df28eb9da6bd93429b48790a2ec1c9d",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "393d6a9c7eef7974a207032787d2e9e9abd7f4d44e1d8544f00d27a22a036c53",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "d183b64826dc7af8971f17d858298dc34d367956acb8748026541a64c475cb80"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected normal Assert reaches same original Worker exec/exec2 and actual statement recursion, same record/analysis/log/heap/close and original selected implementation. Other branches held."
+}

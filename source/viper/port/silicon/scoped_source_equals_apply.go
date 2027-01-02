@@ -40,3 +40,19 @@ func sourceEqualsApplyVarUnit(module *EqualsObjT,e0 *Var,e1 *UnitObjT,w *sourceE
  if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
  return sourceBuiltinEqualsApply(BuiltinEqualsObj,e0,e1,w.keys.factories,w.bools.sorts)
 }
+
+// Actual selected two Vars with atomic sorts. Original stable term
+// comparisons, then independent sort match including actual Snap.
+func sourceEqualsApplyVars(module *EqualsObjT,e0,e1 *Var,w *sourceEqualsEffects)(Term,bool){
+ if module!=EqualsObj||!w.known()||!sourceVarKnown(e0)||!sourceVarKnown(e1)||!sourceAtomicSortKnown(e0.sourceVar.members.sort)||!sourceAtomicSortKnown(e1.sourceVar.members.sort){return nil,false}
+ s0,s1:=e0.Sort(),e1.Sort();same,k:=sourceSortEqual(s0,s1);if !k||!same{return nil,false}
+ pair:=&sourceBuiltinEqualsMembers{left:e0,right:e1}
+ same,k=sourceTermKeyEqual(e0,pair.left,w.keys);if !k{return nil,false}
+ if same{same,k=sourceTermKeyEqual(e0,pair.right,w.keys);if !k{return nil,false};if same{return sourceBooleanLiteralAccess(true,w.bools)}}
+ sort:=e0.Sort();snap,k:=sourceAtomicSort("Snap",w.bools.sorts);if !k{return nil,false}
+ _,k=sourceSortEqual(snap,sort);if !k{return nil,false}
+ // Var/Var cannot match either SortWrapper. All selected atomic
+ // sorts (including Snap) use the independent BuiltinEquals module.
+ if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
+ return sourceBuiltinEqualsApplyVars(BuiltinEqualsObj,e0,e1,w)
+}

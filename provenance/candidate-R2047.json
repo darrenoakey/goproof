@@ -1,0 +1,23 @@
+{
+  "base": "53e830ed96564bf44ffff004fd375bb5c47ecaf2",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "bb63fb1b80522a128bec962c53e62ed96cac51f8949fd97024e6978d3a1e1ba7",
+      "source_basename": "State.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_consume_one.go": "68f7e490a13dd69372fc81076547b20a2f54d4b7965008bbdb7f744c93bc61a4"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original single-expression consume and consumeR actual whenExhaling then s.h, retained topLevelConjuncts and Seq.fill original by-name constant pve, previously reviewed recursive Boolean consume, outer State.copy and None.map. Actual positive keys/physical/runtime held."
+}

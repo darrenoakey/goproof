@@ -1,0 +1,34 @@
+{
+  "base": "65140840d50defe5497ec707617b710a46fc43b9",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "21ee4dcc4ec5d6d1d9060d40c5e5537d1243ca02861006e703522148f02eb480",
+      "source_basename": "Statement.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_exhale.go": "868130c166ae6d22fa9709d006d2969e11837e6563b68599e340d40fc3419339",
+    "source/viper/port/silicon/scoped_source_executor_local_assign.go": "08931b7da0da907a7e6442617a3c08b304559720d0515b5f11ab34e9bcdc501d"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_assign.go": "12bfd7521f7982ac20c7f525a8c865deac0a6ca0740cb4f0d8a875a060bedd8b"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Exhale body original extractor/error module, same original inherited debug Lazy, topLevelConjuncts size and actual Noop.WithoutSourceInfos when positive, Consumer module single-expression consume false and original final debug/Q. Outer exec decorator bind separate; positive debug/physical/runtime held."
+}

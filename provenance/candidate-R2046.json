@@ -1,0 +1,29 @@
+{
+  "base": "3dede793db9334e75b8a1286075f43e8180793ae",
+  "pins": [
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "3eeaf8b2735027933e6c1e6073df9001311364267cf9ccb1b4e9e0b2097b4507"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_evaluate_record.go": "c41d241ebe6ee78ec865dfdf66321c36e489175b156ecc0ec92eb8dbadaa78c2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original pure default Producer/Consumer clause now admits actual selected EqCmp of concrete local vars; same selected record, actual source nested evaluator and selected equality/PCS/solver, no fallback. Other terms/physical/runtime held."
+}
