@@ -1,6 +1,7 @@
 {
   "base": "R1823",
   "patch_sha": "dfe24f618591eb946afcea0ef344eb09852d523742fc6830ab7c476e81557666",
+  "paths": 2389,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_user_domain_collect_functions.go": null
   },
+  "receipt_sha256": "3f88ae7d395205ea2cb5443ba24ae819dea462677ba58f5d53294621f6b7b178",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected user-domain actual Set forall concrete then independent foreach sort val before incl, nested domain function interpretation None, default actual converter and result cast/collectedFunctions update before unique guard and formalArgs assertion, actual uniqueSymbols receiver prior resultSort and MultiMap.addBinding. Conditional R1821/23, broader annotations/axioms/physical/runtime held.",
-  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d",
+  "whole_source_sha256": "34cd018e53679190053615e0b00b1a422b8f0351a66aec2de7d565a43a61f93b"
 }
