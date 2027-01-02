@@ -1,0 +1,38 @@
+{
+  "base": "R1767",
+  "patch_sha": "6c679fdd5e66ac5dcdaf08ac8769bb5eb6f75f040af9dc0bf26291bbda1fb904",
+  "pins": [
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "754389f4cbc06c14042e112d7b6d2fbc184ab7c61316e97e318ba35992235418",
+      "source_basename": "StrictOptimizedSeqOps.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "148f2c037705ec432a1e43080a1a1c792906f59b8b881fcf8d675a82b8365940",
+      "source_basename": "ListBuffer.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_instance_distinct.go": "2513dc913d42b94a19c952a66d66e26b824f7662f3f0a061eeb73e0eeef5e427"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_instance_distinct.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected List/fitting Vector distinctBy exact builder-before-seen-before-iterator and ordered add, actual previous source filter family. Wider vectors/physical/runtime held.",
+  "whole_sha": "1de98f3aaa07a4d68257eeb31b19981561e41b88483bea6681127e15328ac0c2"
+}
