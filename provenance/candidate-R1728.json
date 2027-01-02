@@ -1,0 +1,46 @@
+{
+  "base": "R1727",
+  "patch_sha": "99d700471202bb7e214c0d17e8ad677e59004ca988ef554d8efcf057414b1e2e",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "248965ec4b3afe1034ee8d376be662dd6e2b4e2e6e6fc651e4dc207dca39eca7",
+      "source_basename": "View.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_down_closure.go": "41784ee613c9c95da627d9cf50e8d517480b5977e7a5a562e43f8b5c1231cc81"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_down_closure.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DomainInstances downClosure and downClosureGround: complete left Set(t)/empty after root-only isConcrete, separate down1Types actual strict Set.flatMap recursively ordinary closure even under ground variant, actual compact concat. Requires exact reviewed source Set iterators; wider unqualified types/cycles/physical/runtime held.",
+  "whole_sha": "80a070cd047fc8ad0710349cfff80b150de2977797f406e49cb68791d84c42c6"
+}
