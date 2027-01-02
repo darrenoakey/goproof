@@ -1,0 +1,27 @@
+{
+  "base": "e357623782ceeccd1708a9dc79958203ca1c29f7",
+  "pins": [
+    {
+      "sha256": "64395ef229043f291ea1a372d1f64137d87da91ec48690c972764f9631281eda",
+      "source_basename": "AnalysisHooks.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/decider_decider.go": "fe372ab0257a1348b123eea0c394ca5838d332f628ed6cab38ae20ac3fda1dc4",
+    "source/viper/port/silicon/logger_records_data_execute_record.go": "dc06642669f1cc40848d3936b961f0eba2abf4f79e077b38324ca961174c27c5"
+  },
+  "preimages": {
+    "source/viper/port/silicon/decider_decider.go": "b38ce88741308580d471959d019aadb93167698da9ee7556b2fc60963c530e21",
+    "source/viper/port/silicon/logger_records_data_execute_record.go": "cbf3189a30d3ebda577dd9edc0b11a63ea089544010e076b09f18bc9063dd8cd"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2001 ordinary Decider.AnalysisHooks actual NoAnalysisHooks singleton getter native prior-access latch before return; R2002 direct native ExecuteRecord selected actual marked declaration even unmarked State guard. Ordinary unmarked path remains unchanged, no runtime."
+}

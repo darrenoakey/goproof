@@ -24,6 +24,7 @@ type ExecuteRecord struct {
 // NewExecuteRecord constructs an ExecuteRecord.
 func NewExecuteRecord(v silver.Stmt, s *State, p PathConditionStack) *ExecuteRecord {
  if s!=nil&&s.sourceInitialState!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ExecuteRecord native constructor held"})}
+ if local,k:=v.(*silver.LocalVarDeclStmt);k&&silver.ScopedSourceCfgLocalDeclStmtKnown(local){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ExecuteRecord native statement held"})}
 	x := &ExecuteRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
