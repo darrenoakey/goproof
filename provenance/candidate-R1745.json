@@ -1,0 +1,58 @@
+{
+  "base": "R1744",
+  "patch_sha": "9d859043992c21d97c5554c15e9e4a2e0ff3159c4c1d6dbbe93246f95a715ab8",
+  "pins": [
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "d24e06eab831ba6c9d65a8fcd4431e611c63e4dcc2e6374dc9a585075fa8b906",
+      "source_basename": "ArrayDeque.scala"
+    },
+    {
+      "sha256": "15d56b2c7a77aa48f1c0b49cd226e8cc908bac5d1ef3672a3cfe13bcfe80fe4d",
+      "source_basename": "Queue.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    },
+    {
+      "sha256": "a62789a57550cb920713ebd5b5ab4293312791802bc38f66b28dd10d0c823cce",
+      "source_basename": "HashMap.scala"
+    },
+    {
+      "sha256": "7538329bdc114d7a378449231b9ddedd9a1365449135097197803af2fa733aea",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "dec30a95eb988fa4088437430b8b69b391b2736673e95225f37c1eabe6e8ece9",
+      "source_basename": "CollectionSeq.scala"
+    },
+    {
+      "sha256": "da317c4cecbdc6e19a964928fc5daa6286a10136fc4db2faac6de6623500f4bb",
+      "source_basename": "IndexedSeq.scala"
+    },
+    {
+      "sha256": "fe14f68e61844a4e38da7edef441ef19c8cb2f03209a4115391255f6e3570260",
+      "source_basename": "IndexedSeqView.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_coordinate_worklist.go": "e8186c59dc3c901688451c573bbe5bdba2fdc5c1165e80953a7e42e2562f861f"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_coordinate_worklist.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected unpublished DomainInstances coordinate worklist initialization original ordered domainTypes/Queue/done/luggage, recursive bottom-up first done.add and independent Queue.contains stored-first logical indexed view checks before/after ordered child foreach then enqueue. Original direct Set foreach\u2192coordinate\u2192enqueue\u2192luggage contains and selected retained TypeVar map zeros. Main while/physical/runtime held; conditional R1744 key law.",
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+}
