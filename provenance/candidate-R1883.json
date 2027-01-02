@@ -1,0 +1,50 @@
+{
+  "base": "R1882",
+  "patch_sha": "ac760ee9fe8ae510c46ccfa80d656de128008a7d2a85ca24752b20e0691f422a",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "0fbf492f83a172588ca9c00ef4aa6fe6de99d1a1ba7ad27ac6b6aa87c9b190c7",
+      "source_basename": "Identifiers.scala"
+    },
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "8e6a696558d1c06b4145f0e6a7030d18c89046dd56ee1be2e901e4273c9e2956",
+      "source_basename": "FieldValueFunctionsContributor.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_fvf_analyze_fields.go": "25381290923335c2f7d055820b8ef58173a5bf0c8ab441cb6059d98320deadbf"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_fvf_analyze_fields.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original FieldValueFunctionsContributor analyze actual full Program.visit through approved R1882 callback, capture mutable field-set receiver before deferred direct field or complete source family map; actual ordered immutable concat and map builder; per-field FVF companion before converter/type then independent name and actual eager Identifier companion. Exact logical owner retained; actual witness/key laws externally qualified, later preamble block generation and broader physical/runtime held.",
+  "whole_sha": "d764b009f5f630a172a93e32e6f0d801b4ebe0cb5f9474d9a2626be5803d76f6"
+}
