@@ -21,12 +21,12 @@ func sourceMethodExecutionStateKnown(s *State)bool{
  o:=s.sourceInitialState;r:=o.methodNested
  if r==nil||r.self!=s||r.prior==nil||r.prior==s||!r.w.known()||!sourceMemberStateFieldsKnown(s,o)||o.methodVerify!=nil||o.queuedMethod!=nil||!o.methodVerification||!o.mayUpper||!sourceNoopRecorderKnown(o.recorder)||!silver.ScopedSourceCfgKnown(o.methodCfg)||r.heap!=o.heap{return false}
  old,k:=o.oldHeaps.(scala21318treeseqmap.SourceValueTreeSeqMap);if !k||old!=r.old||!old.Known(){return false}
- switch r.kind{case 8:return sourceMethodVerifyStateKnown(r.prior);case 2:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&r.prior.sourceInitialState.methodNested.kind==8&&sourceMethodExecutionStateKnown(r.prior)}
+ switch r.kind{case 8:return sourceMethodVerifyStateKnown(r.prior);case 2,26:return r.prior.sourceInitialState!=nil&&r.prior.sourceInitialState.methodNested!=nil&&r.prior.sourceInitialState.methodNested.kind==8&&sourceMethodExecutionStateKnown(r.prior)}
  return false
 }
 func sourceMethodNestedCopy(s *State,old scala21318treeseqmap.SourceValueTreeSeqMap,h *ListBackedHeap,ordinal int,w *sourceMethodNestedStateWitness)(*State,bool){
- if !sourceMethodExecutionStateKnown(s)||!w.known()||!old.Known()||!sourceStateHeapKnown(h)||(ordinal!=8&&ordinal!=2){return nil,false}
- for i:=1;i<=50;i++{if i==ordinal{continue};if !w.defaults(s,i){return nil,false}}
+ if !sourceMethodExecutionStateKnown(s)||!w.known()||!old.Known()||!sourceStateHeapKnown(h)||(ordinal!=8&&ordinal!=2&&ordinal!=26){return nil,false}
+ for i:=1;i<=50;i++{if i==ordinal||ordinal==26&&i==2{continue};if !w.defaults(s,i){return nil,false}}
  if !w.class(){return nil,false}
  prior:=s.sourceInitialState;next:=&State{}
  o:=&sourceInitialStateOwner{
