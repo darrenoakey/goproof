@@ -1,0 +1,46 @@
+{
+  "base": "R1818",
+  "patch_sha": "62972582000a1fc0a1e91e865da7f7d894ded2fb9c0a2172c6d1c740ecb4de9b",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "a356eeaf15a88c7068031fe7dbcf7548704b0842a1379411833deade47ed2a7b",
+      "source_basename": "Domains.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_user_domain_analyze_prepare.go": "ada8ebc138e7d7d3f8c9e6261e2f360b007fa1e4ece2c27d7ae300295dc1e6fb"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_user_domain_analyze_prepare.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected user DefaultDomains analyze necessary actual ground collect DomainType then complete strict program.domains map source names and package TreeSeqMap from completed List, original necessary concrete Set.map domain lookup actual source occurrence then filtered instantiate. Conditional R1815/18, real module/key identity/physical/runtime held.",
+  "whole_sha": "db8ed5b29155033b8e6c51ea61039461aaa3a119fc38eb5243345624e886d90d"
+}
