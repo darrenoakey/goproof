@@ -1,0 +1,35 @@
+{
+  "base": "367a847679f38088b20b3ce9d6ec642c2ed7e890",
+  "pins": [
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    },
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_store.go": "b7eb21c392d0e68f995655f9dc1bf4f6998b9573b36858c906dc92dc4734ca21",
+    "source/viper/port/silver/scoped_source_silicon_method_verify_formals.go": "b67296c12c2ae2aedb8083a8e790f4e2e27565231e6d48d6d98f72373e41a587"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_method_verify_store.go": "96a4f9dd03de56fca3113a7ce995afb835cdcfd464bc0ef722fd0288b38542e4",
+    "source/viper/port/silver/scoped_source_silicon_method_verify_formals.go": "4032adbb34fc67eafb9b4e7a1aaf856aae18ac8517b8e561e313bf4cd228a544"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Method Store same-family fitting Vector selected alternate: one original formalArgs receiver, strict maps for formal/local, retained Vector concat, independent original scopedDecls strict collect/complete maps, actual typed TreeSeqMap concat actual Vector iterator. Existing List route preserved; larger/mixed/physical/runtime held."
+}
