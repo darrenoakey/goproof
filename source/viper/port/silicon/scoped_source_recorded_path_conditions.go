@@ -22,6 +22,7 @@ type sourceRecordedPathOwner struct{
  infeasibleNode sourceoption.Option[int32]
  infeasible bool
  conditionalized sourcewritervec.SourceWriterEffectVector[Term]
+ branchNodes,assumptionNodes sourcewriterlist.List[*sourcePathAssumptionNode]
 }
 func sourceRecordedPathKnown(r *DefaultRecordedPathConditions)bool{
  if r==nil||r.sourceRecorded==nil{return false};o:=r.sourceRecorded
