@@ -1,6 +1,7 @@
 {
   "base": "R1770",
   "patch_sha": "2c2a45d52d33cde99fe2a98f442de43834aedf8570848021455605c8f98bab9f",
+  "paths": 2340,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_domain_instantiate.go": null
   },
+  "receipt_sha256": "065d2e973fc817862271cda09a7becd1c1b59d41e4681377c1019045198ba46a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original BuiltinDomainsContributor instantiate callback independent complete source function and axiom substitution/map/distinct without filtering, actual fresh Domain.copy retained defaults and metadata, selected concrete family. Conditional R1769 source substitution helper; transformSourceDomainInstance caller and runtime held.",
-  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23",
+  "whole_source_sha256": "94859985fb7e14bacf6ae3452996b4a9beb79c9714e0f9106578c132bcf66732"
 }
