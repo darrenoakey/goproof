@@ -21,7 +21,7 @@ type sourceFunctionDataEagerAxioms struct{
     limited,trigger *Quantification
     verificationFailures sourcewritervec.SourceWriterEffectVector[FatalResult]
     phase int32
-    firstAdvance *sourceRecorderHandlerMergePending
+    firstAdvance,secondAdvance *sourceRecorderHandlerMergePending
 }
 func(w *sourceFunctionDataAxiomTailEffects)known(o *sourceFunctionDataPrefix)bool{
     return w!=nil&&w.self==w&&w.quantification.known()&&w.quantification.module.factories==o.effects.versions.factories&&w.quantification.sorts==o.effects.symbol.modules&&w.vectorModule!=nil
