@@ -1,0 +1,34 @@
+{
+  "base": "4623e8ea920ee56e420a43064c555366d289ff87",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "c8a045c2b4a6aef57012d9f5d48d69e55800722799ec3f2a4c237d3a6c593ed0",
+      "source_basename": "Store.scala"
+    },
+    {
+      "sha256": "608c359511f916a14533f2f93fca94732cbd6ca59beda90a8aecbd8beb06f6b1",
+      "source_basename": "Evaluator.scala"
+    },
+    {
+      "sha256": "21ee4dcc4ec5d6d1d9060d40c5e5537d1243ca02861006e703522148f02eb480",
+      "source_basename": "Statement.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_local_assign.go": "12bfd7521f7982ac20c7f525a8c865deac0a6ca0740cb4f0d8a875a060bedd8b",
+    "source/viper/port/silicon/scoped_source_executor_module.go": "8e3fbda964476fab2b88c1d8f652ac1ca80776c75277b30d4e58f4b1aecd6819"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_module.go": "e893592c8fb878e3442541ddb76a2b061512d127bd7e16fd4d9230424746b6ca"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original LocalVarAssign selected source body after actual logging wrapper, qualified concrete assignment/extractor/error callbacks, actual inherited debug Lazy, evaluator simple leaf, ssaifyRhs Var/Literal and dependency=false then fresh tuple and fresh typed Store update/copy. Outer wrapper and other RHS/debug/error/physical/runtime held."
+}
