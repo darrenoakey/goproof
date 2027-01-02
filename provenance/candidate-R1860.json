@@ -1,6 +1,7 @@
 {
   "base": "R1859",
   "patch_sha": "71298c6a41ff1833b1e69ce51500345fe5fd8d61b7ead142956e22aa35bd8fd1",
+  "paths": 2434,
   "pins": [
     {
       "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
@@ -31,10 +32,12 @@
     "viper/port/silicon/scoped_source_main_complete_preamble.go": "c8977f62127705379114b672264289ccd62db911984847082618cff251b693b4",
     "viper/port/silicon/scoped_source_main_z3_preamble_binding.go": null
   },
+  "receipt_sha256": "80491a9d0a1d9d81f73847e7d23f86dd1ee16e3839aae125d51d549269390804",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original main verifier static preamble and analyzed user/builtin contributor selected actual concrete stock Z3 receiver bindings: actual source retained module metadata, emit/emitSettings, no-log by-name comment, declare/assume/saturate via same qualified source run. Existing independent pooled/other provider callbacks preserved, original ordered receiver sequence untouched. Complete actual verifier/physical/pooled effects/runtime held. Conditional R1859 exact freeze.",
-  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
+  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7",
+  "whole_source_sha256": "96eae337c65ab2fed6ae99be74132556b608cfe2f5fa746b0f74c49bd02b0a8c"
 }
