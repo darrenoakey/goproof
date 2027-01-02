@@ -29,7 +29,8 @@ func sourceMainBindUserDomainPreamble(v DefaultMainVerifier,w *sourceMainPreambl
         if x,k:=component.(*DefaultDomainsContributor);k{s,k:=sink.(AllProvers);return k&&x==b.actual&&sourceUserDomainEmitAxioms(x,s,b.emission)}
         return emitAxioms(component,sink)
     }
-    // Separate original emitUniqueness remains explicit actual callback
-    // until distinct term/Map.values source lower is qualified.
+    w.emitUniqueness=func(x *DefaultDomainsContributor,sink ProverLike)bool{
+        s,k:=sink.(AllProvers);return k&&x==b.actual&&sourceUserDomainEmitUniqueness(x,s,b.emission,b.analysis.and.list.bools)
+    }
     w.userBinding=b;return true
 }
