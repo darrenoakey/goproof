@@ -1,0 +1,18 @@
+{
+  "base": "1aa030f70b9d96e1e151993d6b789b0ada2d0373",
+  "pins": [
+    {
+      "sha256": "725d9f787f32467576cd0c6f1a1e39c5c3f9582632e2e3b5a66a1dd7c91c9448",
+      "source_basename": "ExecutionFlowController.scala"
+    },
+    {
+      "sha256": "34995d72b317a36919d2ecf7fd92f0346b0fcf0305a57daf9d397af1befa3f80",
+      "source_basename": "MethodSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_worker_execution_locally.go": "bbbc380701872c319dcace1a2bd64d441ef3a92622bbf7d665b65c800e5054fa"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original locally/locallyWithResult actual Worker scope with selected Method State, retained original closure and Predef.identity, independent current decider push/pop, single callback assert and fresh Some/Success; result class and by-name continuation. Runtime/nonselected states held."
+}
