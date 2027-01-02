@@ -1,6 +1,7 @@
 {
   "base": "R1728",
   "patch_sha": "7c33c8d7cb817e95b6fd9060d3906612918db6099c12f06a7d82356f9815f38b",
+  "paths": 2298,
   "pins": [
     {
       "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
@@ -45,10 +46,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_ground_collect.go": null
   },
+  "receipt_sha256": "58da0daad4431beddd24093468fa58e725d22cb46ad7e288c6f702388a4f5c47",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected DomainInstances.collectGroundTypes original deepCollect and independent guard/application, Type concrete and DomainFuncApp qualified retained Map0/1/N actual values forall and independent repeated domainName/findDomain typVars constructor, complete List then source Set.from iterator. Termination ListMap app, missing exceptions/wider types/physical/runtime held.",
-  "whole_sha": "9a830db284e3d7751a36e986673f93855910fbef01d18606018f76531daa70b1"
+  "whole_sha": "9a830db284e3d7751a36e986673f93855910fbef01d18606018f76531daa70b1",
+  "whole_source_sha256": "db1e80701f5d00976f4bcd1741893c1d0486ed300940b88e95c2e700ef990adf"
 }
