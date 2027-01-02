@@ -1,0 +1,30 @@
+{
+  "base": "R1857",
+  "patch_sha": "0666e1d8ae38b7769769ae52f579c5ec0411d5ae5bcb888b86698f7fa287ede7",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "876bd56f605ec77c28ab54b34a8238f8504f3c8857aae09b1e6310ffb2bf9dac",
+      "source_basename": "CVC5ProverStdIO.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_executable_options.go": "dc53313745a5ad4eec7202ee9b5c216bef4a049ff040fe3f949363abaa305f64"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_direct_frontend_config_executable_options.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Exact independently scoped disk d8cca5836472bb4d04bd715094d2ac6c43082308 tree9c8d4da749b0b96ef4558ee8f5917c2f39e09322 parent7c5eae97 source four next Config executable/log metadata options. Source retained module/root/prior timeout options and List ABI exact. Actual env/path/prover log/owner/parser/dispatch/physical runtime held.",
+  "whole_sha": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935"
+}
