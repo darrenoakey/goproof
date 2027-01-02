@@ -1,0 +1,23 @@
+{
+  "base": "247ed3070ab064acc639c98b63131a0f53b5dc7e",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_branch_selected.go": "b081dbd2a996705c8e0bfcaf031869bfaff29cd0524315dadaa66c7177e712cd"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected actual Decider branch condition setter: config short circuit, two layer head assertions and separate Some source owners, Option.when then original assumption; original empty List Iterable assume filters to Nil with no debug getter. Positive branch expression/debug and native raw held."
+}
