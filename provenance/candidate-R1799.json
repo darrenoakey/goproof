@@ -1,6 +1,7 @@
 {
   "base": "R1798",
   "patch_sha": "b9eba51361e847d1c874c103c668fd3b3fba6ef0ad1c85a6cfae0dfa8bbb19f4",
+  "paths": 2367,
   "pins": [
     {
       "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_domain_fun_key.go": null,
     "viper/port/silicon/scoped_source_other_generic_functions.go": "214845abe6fe5d82cd83dd2b535953a2a57556b47610139fd22932d7744f9cf5"
   },
+  "receipt_sha256": "a4e65cee545c5713a5c4a14603cb9c3dc7d9340b1a2b0732c0ddd3716ca6f19a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected DomainFun false-flyweight structural key and same original hashCode Lazy, actual Common/class-name witnesses before Tuple2/Tuple3/logical source List/Sort hash, source equality reference shortcut then current false config/class and tuple fields. List only, actual class/physical tuple/varargs/string/module and broader runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "a1074fa57f4af4a99d57be6a0d4ca945e88882084c9ef786f6dcc390f2839ba7"
 }
