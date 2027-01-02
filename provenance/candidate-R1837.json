@@ -1,0 +1,28 @@
+{
+  "base": "R1836",
+  "patch_sha": "667762604e0fef77a0c6938aff19c632e1230f17d906ef36f30e555dd97f6172",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "47f933fc4095e77b82f10cde9139aeaa1f04923c6a90a470e1c9d8c33805a0e6",
+      "source_basename": "08-pattern-matching.md"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_equals_apply.go": "5f806c3f1d1184c969704c1d3ebcd40b2af4dfded1a76671c52d76f347afca11",
+    "viper/port/silicon/state_terms.go": "f4a9be8eaebfecf6c690e58072cc8f56ff899d017f00109ba751d3242786ef31"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_equals_apply.go": null,
+    "viper/port/silicon/state_terms.go": "7122f90c9102dae36dca7e3b47f2e58df0adb91133fbb4066939afc4cbd66419"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original Equals.apply actual selected two App operands; sort assertion, actual tuple and both stable pattern equality then source stable Snap access and case branch, CustomEquals collection sort vs BuiltinEquals otherwise; actual module witness external. Both non-Literal and non-SortWrapper known, wider operands/diagnostics/physical/runtime held. Ordinary native marked operands guarded.",
+  "whole_sha": "acbe822f842fdf17604eafd4631ecb722010acb3248fba9b2f4225a8f29fa5b2"
+}
