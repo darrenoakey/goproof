@@ -7,6 +7,7 @@ type sourcePredicateDataOwner struct{
  params sourceoption.Option[sourcewriterlist.List[*Var]]
  argumentSorts sourcewriterlist.List[Sort];argumentVector sourcewritervec.SourceWriterEffectVector[Sort]
  triggerFunction *Fun
+ verified *sourceRecorderHandlerMergePending
 }
 func sourceNewPredicateData(predicate *silver.Predicate,c *DefaultSymbolConverterImpl,triggerSort Sort,recorder *sourceRecorderHandlerEmptyWitness,factory *sourceSymbolSortFactory,ids *sourceIdentifierModuleWitness,functions *sourceSelectedFactoryWitness,modules *sourceAtomicSortModuleWitness)(*PredicateData,bool){
  if predicate==nil||!factory.known(c)||!sourceSortKnown(triggerSort)||!recorder.known()||!ids.known()||!functions.known(){return nil,false}

@@ -1,0 +1,26 @@
+{
+  "base": "23145808580e00bb2e3f55b32653425fc2e893e0",
+  "pins": [
+    {
+      "sha256": "a7cb4ad40e25cdd0c865772088e4d5cf5197c21118ccf6f47998dc8c0a65ae81",
+      "source_basename": "PredicateVerificationUnit.scala"
+    },
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_predicate_data.go": "af248ec03412944de2236ec438a2ac0c35fcb4adfd8e47cb29ccedf102b40873",
+    "source/viper/port/silicon/scoped_source_predicate_verify_abstract.go": "76fc8e77371e527365a69c69c7d8f421669864af19c34fbd6a9d0bc464ed72b4"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_predicate_data.go": "6a92108871c95180777e31dae2c0a58e5a615a788e606ce4c52ef48ea4e612fe"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected abstract Predicate verify wrapper actual logger/comment/open, source argument+State, unapplied partial error and empty branches, repeated body None\u2192fresh Success then short-circuit overall None, three independent map lookup setter/params and actual singleton Noop addRecorders, close/member selected Seq(result). Positive body/simplified/debug/physical effects unbound."
+}
