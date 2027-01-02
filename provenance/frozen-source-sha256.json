@@ -1002,6 +1002,7 @@
   "viper/port/deps/scallop/source_root_verify.go": "0776f5c71223f0d08fb656b605fe0742dfb2a78c31352921dc8ef2d908e26c0b",
   "viper/port/deps/scallop/source_silicon_config_options.go": "1639e6a969c17bf3a5133a0b1b3edd05967522d46524507a3577a9c77f0cf080",
   "viper/port/deps/scallop/source_silicon_direct_config_modes.go": "4607da2e1056b978037a96230b25ad00a1f333c8e80937a4094008c02de49665",
+  "viper/port/deps/scallop/source_silicon_direct_config_props.go": "cefc8e7e0a4badbaadd18dfd1d6bcb9aec4165137dd21c764e9579e535e1b41e",
   "viper/port/deps/scallop/source_silicon_direct_config_root.go": "40983f193592a0f6764ab5b486c0847aebe6edc8be03b27b96d286d7d46e94ef",
   "viper/port/deps/scallop/source_silicon_direct_config_saturation.go": "60a088f8693855afd36298cd9f45d88bdf004d285482f4fc5df4e0c1bdba1d82",
   "viper/port/deps/scallop/source_timeunit_millis.go": "4c5f281157810633327a3e684e4582933abae12721e1c7db132b3d084525e931",

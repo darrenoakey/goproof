@@ -1,6 +1,7 @@
 {
   "base": "R1842",
   "patch_sha": "af05436429163bee014623c2f774151f082e475381c2d6d304b5b796a47e24ee",
+  "paths": 2412,
   "pins": [
     {
       "sha256": "46ec554c98ce7f0b081c9989d128a7e422432fb1c0b25b52e07baa3772f7fd5c",
@@ -25,10 +26,12 @@
   "preimages": {
     "viper/port/deps/scallop/source_silicon_direct_config_props.go": null
   },
+  "receipt_sha256": "eb5bfc95ff484a9071c678ab2314858abe2ac0ef1de8445fb48c999b214f0997",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Exact independently reviewed disk donor64003b6d3050c251470e2c29af1a78b67302427f treefbdbb5d7cfd98ed0d4bcc1dac9984d5e9eb0c396 relative717b1d7e. Original Scallop4.0.4 selected PropertyOption descriptor/LazyMap and deferred typed get, retained actual root/module/verified builder, physical/actual config caller/parser/runtime held. R1842 exact previous delimiter correction required.",
-  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c"
+  "whole_sha": "93c58271dcd856e43468373db81cbb822a66ca22174161844f49ad3dc8d3b47c",
+  "whole_source_sha256": "a86c4c332d69b69aef4843d65901097c552afa206105e115a07bac570b57878b"
 }
