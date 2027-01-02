@@ -1,0 +1,28 @@
+// This Source Code Form is subject to Mozilla Public License, v. 2.0.
+// Original Equals.apply selected App operands.
+package silicon
+type sourceEqualsEffects struct{
+    self *sourceEqualsEffects;module func(*EqualsObjT)bool;keys *sourceTermKeyEffects
+    bools *sourceBooleanLiteralWitness
+}
+func(w *sourceEqualsEffects)known()bool{return w!=nil&&w.self==w&&w.module!=nil&&w.keys.known()&&w.bools.known()}
+func sourceEqualsModule(w *sourceEqualsEffects)(*EqualsObjT,bool){if !w.known()||!w.module(EqualsObj){return nil,false};return EqualsObj,true}
+func sourceEqualsApplyApps(module *EqualsObjT,e0,e1 Term,w *sourceEqualsEffects)(Term,bool){
+    if module==nil||module!=EqualsObj||!w.known(){return nil,false}
+    a,ak:=e0.(*App);b,bk:=e1.(*App);if !ak||!bk||!sourceAppKnown(a)||!sourceAppKnown(b){return nil,false}
+    // Original assertion operands before fresh primary pair match:
+    // first stable e0 then second stable e0, Scala stable pattern left equality.
+    s0,s1:=e0.Sort(),e1.Sort();same,k:=sourceSortEqual(s0,s1);if !k||!same{return nil,false}
+    pair:=&sourceBuiltinEqualsMembers{left:e0,right:e1}
+    same,k=sourceTermKeyEqual(e0,pair.left,w.keys);if !k{return nil,false}
+    if same{same,k=sourceTermKeyEqual(e0,pair.right,w.keys);if !k{return nil,false};if same{return sourceBooleanLiteralAccess(true,w.bools)}}
+    // Both App values cannot match Literal or SortWrapper cases.
+    sort:=e0.Sort();snap,k:=sourceAtomicSort("Snap",w.bools.sorts);if !k{return nil,false}
+    isSnap,k:=sourceSortEqual(snap,sort);if !k{return nil,false}
+    if !isSnap{switch sort.(type){case *Seq,*Set,*Multiset,*Map:
+        if !sourceSelectedFactoryModule(CustomEqualsObj,w.keys.factories){return nil,false}
+        return sourceCustomEqualsApply(CustomEqualsObj,e0,e1,w.keys.factories,w.bools.sorts)
+    }}
+    if !sourceSelectedFactoryModule(BuiltinEqualsObj,w.keys.factories){return nil,false}
+    return sourceBuiltinEqualsApply(BuiltinEqualsObj,e0,e1,w.keys.factories,w.bools.sorts)
+}

@@ -3149,6 +3149,7 @@ var EqualsObj = &EqualsObjT{}
 
 // Apply: def apply(e0: Term, e1: Term)
 func (*EqualsObjT) Apply(e0 Term, e1 Term) Term {
+    sourceTermNativeGuard(e0);sourceTermNativeGuard(e1)
 	rt.Assert(rt.Equal(e0.Sort(), e1.Sort()), func() string {
 		return fmt.Sprintf("Expected both operands to be of the same sort, but found %s (%s) and %s (%s).",
 			rt.Str(e0.Sort()), rt.Str(e0), rt.Str(e1.Sort()), rt.Str(e1))
@@ -3193,6 +3194,7 @@ func (*EqualsObjT) Apply(e0 Term, e1 Term) Term {
 
 // Unapply: def unapply(e: Equals) = Some((e.p0, e.p1))
 func (*EqualsObjT) Unapply(e Equals) rt.Option[rt.Tuple2[Term, Term]] {
+    sourceTermNativeGuard(e)
 	return rt.Some(rt.Tuple2[Term, Term]{F1: e.P0(), F2: e.P1()})
 }
 
