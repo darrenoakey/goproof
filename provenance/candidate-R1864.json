@@ -1,0 +1,36 @@
+{
+  "base": "R1863",
+  "patch_sha": "b486bf2712830487ac1e644267be7697a0e1b8b5881529c74297d55911c5ed36",
+  "pins": [
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "190fa56332ec0fb387621192450d617600188b3c7318a2c51e56fb94bfd7a3fa",
+      "source_basename": "package.scala"
+    },
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_path_conditions.go": "c9f7d264688c1924444e7875a5e9e5680e18173a4703b7a2d7d346d61a58ee13",
+    "viper/port/silicon/scoped_source_path_condition_stack.go": "afc18de14918197a03afd9bf25f431c163a5c7cc31e798905a8e20b2267f9fce"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_path_conditions.go": "21105ab33b082af9c5da5eb4a91b658c4613bffe999fcd40e0e4f6eb1c177c29",
+    "viper/port/silicon/scoped_source_path_condition_stack.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual original selected LayeredPathConditionStack constructor through initial pushScope/pushLayer, empty layers avoids config, mark Counter and actual TreeSeqMap.updated, actual layer construction and inherited debug empty, distinct scope marks Cons. Source typed owner with native path held; further mutations/physical/runtime held. Requires R1862 V2 and R1863 exact freeze and overlap rebase. Pending source rebase only; peer exact approval not claimed.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
