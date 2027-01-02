@@ -32,6 +32,7 @@ type sourceDefaultDeciderOwner struct{
     mapIdentity,debugTypes any;debugger *scalachamp.SourceDistinctSet[Term]
     options *sourceDeciderOptionOwner
     prover *Z3ProverStdIOImpl
+    start *sourceDeciderStartOwner
 }
 func sourceDefaultDeciderBind(b *DefaultDeciderProviderBase,w *sourceDefaultDeciderWitness)bool{
     if !w.known(b)||b.sourceDeciderWitness!=nil||b.deciderReady||b.decider!=nil{return false};b.sourceDeciderWitness=w;return true
@@ -42,6 +43,7 @@ func sourceDefaultDeciderKnown(x *DefaultDeciderT)bool{
        o.self!=x||o.base!=b||b.self_!=x||b.sourceOptionOwner!=o.options||o.options==nil||o.options.owner!=b||o.mapIdentity==nil||o.debugTypes==nil||!o.debugger.Known()||o.debugger.Len()!=0||b.debuggerAssumedTerms!=nil||b.proverOptions.Len()!=0||b.proverResetOptions.Len()!=0||b.debugVariableTypes_.Len()!=0{return false}
     same,k:=w.providerSame(b.verifier,w.provider.self_);if !k||!same{return false}
     same,k=w.mapSame(o.mapIdentity,o.debugTypes);if !k||!same{return false}
+    if o.start==nil{if b.pathConditions!=nil{return false}}else if !o.start.known(x){return false}
     if o.prover==nil{return b.prover_==nil};return b.prover_==o.prover&&sourceZ3ProverKnown(o.prover)
 }
 func sourceDefaultDeciderModule(b *DefaultDeciderProviderBase,w *sourceDefaultDeciderWitness)(*DefaultDeciderT,bool){
