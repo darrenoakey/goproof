@@ -1,0 +1,50 @@
+{
+  "base": "R1734",
+  "patch_sha": "1f8681dadc9703fda73b70c51444ba007a742c9330d5aacdc4b766cd16ab97e4",
+  "pins": [
+    {
+      "sha256": "4f1e0f86e17fe662598a7668e346f72ce9de794b9bb7670acfff72610c12e822",
+      "source_basename": "Expression.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "6bab1d954f71e845217d7063b9316c117f0889baa25b46551760bdb14fca46c8",
+      "source_basename": "Tuple3.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_app_triple_key.go": "0c3411a89e9b91f9ef573962e4777ba419de3775899429807bbd62372e2e4619"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_app_triple_key.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected seenGroundDFAs original fresh (funcname,domainName,typVarMap) Tuple3 key, ordered case hash and equality, actual retained Map0/1/N identity/structural equality and map hash lower. Compact actual direct primary tuple forall and mixed hashed left iterator right lookup direction, both HashMap existing source lower. Wider ListMap/physical/runtime held.",
+  "whole_sha": "e928eb22b73e6b22ee71f4b13e3e036832c0ba32143c5478b06d014cc44360d5"
+}
