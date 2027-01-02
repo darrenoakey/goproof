@@ -6,7 +6,7 @@ package silicon
 import("gobra-direct/viper/deps/scalachamp";"gobra-direct/viper/deps/scalavalue";"gobra-direct/viper/silver")
 type sourceSMTTermConverterOwner struct{
  self *TermToSMTLib2Converter;parentIndent,parentWidth int32;indent,width int32
- sanitizer *SmtlibNameSanitizer;cache *scalachamp.SourceMutableLookupMap[string,string];sortRender *sourceSMTSortRenderEffects;declRender *sourceSMTDeclRenderEffects
+ sanitizer *SmtlibNameSanitizer;cache *scalachamp.SourceMutableLookupMap[string,string];sortRender *sourceSMTSortRenderEffects;declRender *sourceSMTDeclRenderEffects;termRender *sourceSMTSelectedTermRenderEffects
 }
 func sourceNewSMTTermConverter(w *sourceSanitizerEffects)(*TermToSMTLib2Converter,bool){
  if !w.known(){return nil,false}

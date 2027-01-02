@@ -57,7 +57,7 @@ func (x *TermToSMTLib2Converter) Uninitialized() silver.Cont {
 func (x *TermToSMTLib2Converter) NameSanitizer() NameSanitizer { if x.sourceSMT!=nil{x.requireSourceSMT()}; return x.nameSanitizer }
 
 func (x *TermToSMTLib2Converter) Convert(term Term) string {
- x.requireOrdinarySMT()
+ if x.sourceSMT!=nil{v,k:=sourceSMTConvertTerm(x,term);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SMT term render unavailable"})};return v};sourceTermNativeGuard(term)
 	return x.Pretty(x.defaultWidth, x.Render3(term))
 }
 
@@ -196,7 +196,7 @@ func (x *TermToSMTLib2Converter) renderHeapType(s Sort) silver.Cont {
 
 // Render3 renders a term.
 func (x *TermToSMTLib2Converter) Render3(term Term) silver.Cont {
- x.requireOrdinarySMT()
+ x.requireOrdinarySMT();sourceTermNativeGuard(term)
 	if hvr, ok := term.(HasVarRepr); ok && hvr.VarRepr().IsDefined() {
 		return x.Render3(hvr.VarRepr().Get())
 	}
