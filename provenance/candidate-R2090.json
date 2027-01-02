@@ -1,0 +1,21 @@
+{
+  "base": "5a3b4201cd4257292891fe089608b6d5cb4e963d",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "895efc78a3676b1ff95337f620b839e85a242a68e89468eaa907994e15be450c"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_builtin_equals_term.go": "f9de3871c82d33bc248c180bf6020c59002c634c47e1a18d341aab8dbcdf7654"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original direct BuiltinEquals formal result Var Bool and actual True/False case objects selected operand family, original Tuple2 then no Var/Var or PermLiteral match and false flyweight actual constructor. Retain existing source Bool/Var/CF key/render path, no new source sort calls or wider operands."
+}

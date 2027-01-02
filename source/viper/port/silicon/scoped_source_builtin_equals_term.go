@@ -57,6 +57,12 @@ func sourceBuiltinEqualsSelectedOperands(left,right Term)bool{
  if a,k:=left.(*App);k{b,k:=right.(*App);return k&&sourceAppKnown(a)&&sourceAppKnown(b)}
  if a,k:=left.(*Var);k{
   if b,k:=right.(*Var);k{return sourceVarKnown(a)&&sourceVarKnown(b)}
+  // Original direct BuiltinEquals factory for formal Boolean result
+  // and selected actual literal; unlike Equals there is no sort match.
+  // Scope qualification only, no original extra sort accessor.
+  if sourceVarKnown(a)&&a.sourceVar.members.sort==Bool&&sourceAtomicSortKnown(Bool){
+   switch b:=right.(type){case *TrueObjT:return sourceBooleanLiteralKnown(b);case *FalseObjT:return sourceBooleanLiteralKnown(b)}
+  }
   b,k:=right.(*UnitObjT);return k&&sourceVarKnown(a)&&sourceSnapshotUnitKnown(b)
  }
  return false
