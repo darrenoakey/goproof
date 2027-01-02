@@ -46,6 +46,8 @@ func sourceTermKeyApplicableEqual(a,b Applicable,w *sourceTermKeyEffects)(bool,b
 func sourceTermKeyHash(t Term,w *sourceTermKeyEffects)(uint32,bool){
     if !w.known(){return 0,false}
     switch x:=t.(type){
+    case *TrueObjT:return sourceBooleanLiteralHash(x)
+    case *FalseObjT:return sourceBooleanLiteralHash(x)
     case *Var:return sourceTermKeyVarHash(x,w)
     case *IntLiteral:return sourceTermKeyIntHash(x,w)
     case *App:
@@ -75,6 +77,8 @@ func sourceTermKeyBinaryEqual(a,b,c,d Term,w *sourceTermKeyEffects)(bool,bool){
 func sourceTermKeyEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
     if !w.known()||!sourceSelectedTermKnown(a)||!sourceSelectedTermKnown(b){return false,false}
     if a==b{return true,true}
+    if sourceBooleanLiteralKnown(a){return false,true}
+    if sourceBooleanLiteralKnown(b){fly,k:=w.factories.useFlyweight();_ = fly;return false,k}
     same,k:=sourceTermKeyComparableClass(a,b,w);if !k||!same{return same,k}
     switch x:=a.(type){
     case *Var:y,k:=b.(*Var);if !k{return false,false};return sourceTermKeyVarMembersEqual(x,y)
