@@ -1,0 +1,48 @@
+{
+  "base": "R1738",
+  "patch_sha": "a283762221c39f94919e15fc00b11e297b10eb6e82fd668dcffd4bec07b97b1f",
+  "pins": [
+    {
+      "sha256": "2ab0e98fdc69d3b7b4e5ad83c12dcfb18b4f0a2ff8ebfd458e79b4b3d5ef0ef8",
+      "source_basename": "ChampCommon.scala"
+    },
+    {
+      "sha256": "4b324b728e51c9b724f7d09431ff47c21e8aa57f99ca8c7f404ef4a3ccde0d07",
+      "source_basename": "HashSet.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "4b138257cd18a241a0fea3b984d6f7c4fdeee96fdc616936df982376ec9d4ded",
+      "source_basename": "Set.scala"
+    },
+    {
+      "sha256": "3c59b4303323b73433bc8d1d5d80ad42f5fcd17d3c53ae1613c399889720e40a",
+      "source_basename": "Growable.scala"
+    },
+    {
+      "sha256": "6bc2f371f1599ae02a56c5c54891d9ac9032fef61c33e045eb24305e5be9dbaa",
+      "source_basename": "ArrayBuffer.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_set_iterator.go": "1cc5b429c3a0886760b95adf80bee0c6d7a1cb348265966555cc30c6299c4c65",
+    "viper/port/silver/scoped_source_arraybuffer_set_flatmap.go": "cec5343c352c022a4291490a5c2b368e7bfc9228046cf9cbc93b1220ce7aa0bf"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/flatmap_set_iterator.go": null,
+    "viper/port/silver/scoped_source_arraybuffer_set_flatmap.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected List.flatMap and ArrayBuffer strict flatMap complete each actual Set inner iterator before next source occurrence; retained append-only source List/ArrayBuffer builder. Actual Set.from(ArrayBuffer) knownSize0 guard then fresh source builder/checked iterator. Physical backing/wider callers/runtime held.",
+  "whole_sha": "8bdaf2fe261514f183e65ae688a9170afde369e475a93a404dc28127e6f8299d"
+}
