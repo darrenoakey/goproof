@@ -1,0 +1,18 @@
+{
+  "base": "c3488f81509de3b77c6ef6f41c8e4979e5924ad7",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/scoped_source_predicate_partial_error.go": "40fe0a35a37c079640156e7fce58f33e7872e1cf8f691b29c8b90d4b269b2cd1",
+    "source/viper/port/silver/verifier_verification_error.go": "ee46899985e096219d1ea14dfa1c76cd41f2281881486c43c1aa3f405b364ae6"
+  },
+  "preimages": {
+    "source/viper/port/silver/verifier_verification_error.go": "34374522e78c67be51dc0aa7a422de7bdd0c8de04f1a6ab6878be9d4cf3bd1ac"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original PredicateNotWellformed(offendingNode) creates partial companion, deferred ErrorReason closure, fresh anonymous PartialVerificationError with original offending node. Selected unapplied source owner only: actual reason constructor/token and native F/DueTo/String/transform remain held, not evaluated."
+}
