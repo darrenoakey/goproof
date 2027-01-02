@@ -20,6 +20,7 @@ type DeciderAssumeTerms interface { Iterator() []Term }
 // DeciderAssumeRecord is a data record for a decider assume.
 type DeciderAssumeRecord struct {
 	dataRecordBase
+ sourceAssume *sourceDeciderAssumeRecordOwner
 	terms       DeciderAssumeTerms
 	value       silver.Node
 	state       *State
@@ -37,13 +38,13 @@ func NewDeciderAssumeRecord(terms DeciderAssumeTerms) *DeciderAssumeRecord {
 }
 
 func (*DeciderAssumeRecord) Is_DataRecord()                    {}
-func (x *DeciderAssumeRecord) Terms() DeciderAssumeTerms                   { return x.terms }
-func (x *DeciderAssumeRecord) Value() silver.Node              { return x.value }
-func (x *DeciderAssumeRecord) State() *State                   { return x.state }
-func (x *DeciderAssumeRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *DeciderAssumeRecord) Terms() DeciderAssumeTerms                   { x.requireOrdinaryAssumeRecord(); return x.terms }
+func (x *DeciderAssumeRecord) Value() silver.Node              { x.requireOrdinaryAssumeRecord(); return x.value }
+func (x *DeciderAssumeRecord) State() *State                   { x.requireOrdinaryAssumeRecord(); return x.state }
+func (x *DeciderAssumeRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryAssumeRecord(); return x.pcs }
 func (*DeciderAssumeRecord) ToTypeString() string              { return "decider assume" }
 
-func (x *DeciderAssumeRecord) ToSimpleString() string {
+func (x *DeciderAssumeRecord) ToSimpleString() string { x.requireOrdinaryAssumeRecord();
 	return x.toSimpleStr.Get(func() string {
 		if x.terms != nil {
 			return rt.MkString(x.terms.Iterator(), "", " ", "")

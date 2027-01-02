@@ -29,7 +29,9 @@ func sourceDistinctHash(x *Distinct,w *sourceTermKeyEffects)(uint32,bool){
 func sourceDistinctTermEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
     if !w.known()||!sourceBuiltinAxiomTermKeyKnown(a)||!sourceBuiltinAxiomTermKeyKnown(b){return false,false}
     if a==b{return true,true}
+    if _,ok:=a.(*UnitObjT);ok{return false,true}
     if sourceBooleanLiteralKnown(a){return false,true}
+    if _,ok:=b.(*UnitObjT);ok{fly,k:=w.factories.useFlyweight();_=fly;return false,k}
     if sourceBooleanLiteralKnown(b){fly,k:=w.factories.useFlyweight();_ = fly;return false,k}
     same,k:=sourceTermKeyComparableClass(a,b,w);if !k||!same{return same,k}
     x,xk:=a.(*Distinct);y,yk:=b.(*Distinct);if !xk||!yk||x.sourceDistinct.authority!=y.sourceDistinct.authority||x.sourceDistinct.authority.terms!=w{return false,false}

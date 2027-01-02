@@ -1,0 +1,32 @@
+{
+  "base": "42895c1b5e0a1844a0c113885c40107419a21758",
+  "pins": [
+    {
+      "sha256": "7c280a4f6f4f4aefed883857a304848e2acb4eb4d5b0159dfc4c5c091932f27e",
+      "source_basename": "ProduceRecord.scala"
+    },
+    {
+      "sha256": "8a5c89b86a42cdaccbdb774ee3eca06e0bba3ff17cd6d29c38c2b21dbc690428",
+      "source_basename": "DataRecord.scala"
+    },
+    {
+      "sha256": "8d9a80ab6830080477ed7b56d3c555bd23f12df2ebdae968065dbe7f2e5593e6",
+      "source_basename": "SymbolicRecord.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "93849390cca7c3e8278ff2091dc30ed8e33a68ff29d31f106a93185953acb261",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "28cd0f0d92c50d8e390f4417e8ad0e0885011ae2f7e3a6366536dba2de518ac1",
+    "source/viper/port/silicon/scoped_source_method_produce_record.go": "33b2cac42ed389bfc0821039bd4c5c0575a2ce1fbd1dfa932e897e00e0fb8603"
+  },
+  "preimages": {
+    "source/viper/port/silicon/logger_records_data_produce_record.go": "2eb8424c655c5220b4acdeb97000473cbc4ac214769169a0a5928768088fdc4e",
+    "source/viper/port/silicon/logger_records_symbolic_record.go": "c0eb2d3282747f22a38c20ac99d59898d33bca548a0126a330af81f2fa7a2d63"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original ProduceRecord selected Boolean expression actual source primary and original State/current PCS assumptions, inherited id/lazies, native raw and inherited guard, marked source State or Boolean input guard. Actual logger/provider/runtime held."
+}

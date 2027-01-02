@@ -65,6 +65,8 @@ type ProductionRules interface {
 
 type ProducerT struct {
 	SymbolicExecutionRulesBase
+ sourceProducer *sourceProducerModuleOwner
+ sourceNativeProducer bool
 }
 
 var Producer = newProducerT()
@@ -109,7 +111,7 @@ func (p *ProducerT) Produce(s *State,
 	pve silver.PartialVerificationError,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { p.requireOrdinarySourceProducer();
 
 	aWhenInhaling := a.WhenInhaling()
 	return p.produceR(s, v.SnapshotSupporter().AdaptProduceSnapshotFunction(s, sf, aWhenInhaling.TopLevelConjuncts(), v), aWhenInhaling, pve, v, analysisInfos, Q)
@@ -122,7 +124,7 @@ func (p *ProducerT) Produces(s *State,
 	pvef func(silver.Exp) silver.PartialVerificationError,
 	v Verifier,
 	analysisInfos AnalysisInfos,
-	Q func(*State, Verifier) VerificationResult) VerificationResult {
+	Q func(*State, Verifier) VerificationResult) VerificationResult { p.requireOrdinarySourceProducer();
 
 	var allTlcs []silver.Exp
 	var allPves []silver.PartialVerificationError

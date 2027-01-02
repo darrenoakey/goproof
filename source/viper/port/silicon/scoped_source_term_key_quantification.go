@@ -54,7 +54,9 @@ func sourceBuiltinAxiomTermEqual(a,b Term,w *sourceTermKeyEffects)(bool,bool){
     _,ad:=a.(*Distinct);_,bd:=b.(*Distinct);if ad||bd{return sourceDistinctTermEqual(a,b,w)}
     x,xk:=a.(*Quantification);y,yk:=b.(*Quantification)
     if !xk&&!yk{return sourceTermKeyEqual(a,b,w)}
+    if _,ok:=a.(*UnitObjT);ok{return false,true}
     if sourceBooleanLiteralKnown(a){return false,true}
+    if _,ok:=b.(*UnitObjT);ok{fly,k:=w.factories.useFlyweight();_=fly;return false,k}
     if sourceBooleanLiteralKnown(b){fly,k:=w.factories.useFlyweight();_ = fly;return false,k}
     same,k:=sourceTermKeyComparableClass(a,b,w);if !k||!same{return same,k}
     if !xk||!yk{return false,false}

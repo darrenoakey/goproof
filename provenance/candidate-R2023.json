@@ -1,0 +1,23 @@
+{
+  "base": "fb995515ab4f330c9d4037b8566642a4e99d3216",
+  "pins": [
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "7017bab96300b8e486c90177f5b08285264e447eba2b0dc2635ad7557095cea4",
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "d784bb68159d9a1ac35dda56cf10f65c41a09ff5f2963e310fbc544a2cf2706b"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_decider_assume_selected.go": "ff814e2cd1b8cdd19784606066efa445e30d2b0d1e2c8a7d932eb87fd1b3e1f3",
+    "source/viper/port/silicon/scoped_source_path_stack_assume.go": "8cb321e9158b1d671225ca8e7438e6fc4356f014e51b121df510f5f6adb6774a"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2022 exact shared actual term key authority for ordered set and assumption tuples, same actual selected worker Config in path recordsNodeIds; no arbitrary native key law or config substitution. Original central assume explicitly passes isDefinition=false, no omitted default occurrence; no runtime."
+}

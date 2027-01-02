@@ -15,6 +15,7 @@ import (
 // ProduceRecord is a data record for a produce operation.
 type ProduceRecord struct {
 	dataRecordBase
+ sourceProduce *sourceMethodProduceRecordOwner
 	value silver.Exp
 	state *State
 	pcs   *InsertionOrderedSet[Term]
@@ -22,6 +23,7 @@ type ProduceRecord struct {
 
 // NewProduceRecord constructs a ProduceRecord.
 func NewProduceRecord(v silver.Exp, s *State, p PathConditionStack) *ProduceRecord {
+ if s!=nil&&s.sourceInitialState!=nil||sourceMethodBooleanExpressionKnown(v){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected ProduceRecord native constructor held"})}
 	x := &ProduceRecord{value: v, state: s}
 	if p != nil {
 		x.pcs = p.Assumptions()
@@ -31,8 +33,8 @@ func NewProduceRecord(v silver.Exp, s *State, p PathConditionStack) *ProduceReco
 }
 
 func (*ProduceRecord) Is_DataRecord()                    {}
-func (x *ProduceRecord) Value() silver.Node { return x.value }
-func (x *ProduceRecord) ExpValue() silver.Exp { return x.value }
-func (x *ProduceRecord) State() *State                   { return x.state }
-func (x *ProduceRecord) Pcs() *InsertionOrderedSet[Term] { return x.pcs }
+func (x *ProduceRecord) Value() silver.Node { x.requireOrdinaryProduceRecord(); return x.value }
+func (x *ProduceRecord) ExpValue() silver.Exp { x.requireOrdinaryProduceRecord(); return x.value }
+func (x *ProduceRecord) State() *State                   { x.requireOrdinaryProduceRecord(); return x.state }
+func (x *ProduceRecord) Pcs() *InsertionOrderedSet[Term] { x.requireOrdinaryProduceRecord(); return x.pcs }
 func (*ProduceRecord) ToTypeString() string              { return "produce" }

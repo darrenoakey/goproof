@@ -1,0 +1,32 @@
+{
+  "base": "d3c5e90acc9c4e71a8b11a6abdd0ae56a1416d9a",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "35d63b00536188091efacaf20555cfdb9926ccbd51872b789069b61850506e13",
+      "source_basename": "PathConditions.scala"
+    },
+    {
+      "sha256": "5237be978267035d3953af7ccc504fbc62d22a29ab26bd5acf82f224118d6383",
+      "source_basename": "Utils.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "c956652085e79b428881981d2e8bd8a94e1c43497992b0b73475a25e93db5d4f",
+    "source/viper/port/silicon/scoped_source_term_top_level.go": "6bc02f78ad1b63b1deaa07367bc6610b2db41afac85cee1ec3b9c2bcde5609ba",
+    "source/viper/port/silicon/state_terms.go": "8af81a0ef0c401e361d8fdc1c1c046d7b873b04b265758cca857cf0f56d38197"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_term_subterms.go": "c1e22e73ee4f6b85c4216be1653fc53a352e00e802b8be7218c2c5bd0d4a2107",
+    "source/viper/port/silicon/state_terms.go": "b50ac36d9fe7acfa50e6bc263b506126bac96a08f0a99e095fa0e4920c7da0e4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Term.topLevelConjuncts same lazy for selected actual non-And terms Vector(other), actual module/retained singleton varargs before fresh logical Vector1 and reciprocal owner, prior native lazy not certified; Unit actual Literal selected subterms Nil. Physical/runtime held."
+}

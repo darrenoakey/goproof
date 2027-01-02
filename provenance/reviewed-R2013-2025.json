@@ -1,0 +1,28 @@
+{
+  "approved_commits": [
+    "78cd54dc44d9aaa5d8ef937143057cd88cdf36d7",
+    "798b310ce8e6815da7a1be3b350bb0600ebe731f",
+    "523f11e4b6a4cc08e5c7855b5162187f9d6ffe6a",
+    "d3c5e90acc9c4e71a8b11a6abdd0ae56a1416d9a",
+    "b080e3cf3ce755c910ab02afa97152ba4187e587",
+    "94bb8026ad228f8dbd21eb2889db05e1ecb2f1d0",
+    "33502b74f354e76703942670c9a78580b6cb7f09",
+    "f5dcf3e8c1b40f8b75719374756e42287d4a59ca",
+    "8933ab494f3ab7288c07fb707ee25ad762e29705",
+    "fb995515ab4f330c9d4037b8566642a4e99d3216",
+    "f8843d892bc729fc4c338c5dc56ae34cfc9353a8",
+    "42895c1b5e0a1844a0c113885c40107419a21758",
+    "2fac2ee36d8315efd6d892c10aa023388264f2ef"
+  ],
+  "git_source_cohort_patch_sha256": "ed113c7de26e498a989c7f3ee9a62eb47821a193bb5d90f3ca7211f5847559ef",
+  "note": "Candidate provenance copied byte-for-byte; no private transient files; R2018/19/23 corrective images included.",
+  "pending_exact_commit": "2fac2ee36d8315efd6d892c10aa023388264f2ef",
+  "prior_reviewed_commit": "c86cac3f6ace6625fbd1021c179dabac9fbc9b22",
+  "prior_reviewed_source_tree": "991f67ab191fe816006c690c53f18646d3fa9878",
+  "review_status": "independent source peer approved exact pinned source delta, applicable replay/inverse/reapply; no build/runtime/test/activation",
+  "reviewed_scope": "R2013\u2013R2025 actual snapshot Unit/equality/render, top-level term conjuncts, PCS/Decider assume and producer source module/record",
+  "source_only": true,
+  "source_tree_expected": "437f227df7104c25d11b8d365a00c375063f62da",
+  "tracked_source_files": 2588,
+  "tracked_source_manifest_sha256": "b6a43636aeabd9445432a91fcca75f5f6f31c044a306f472d3fdbfb3c9945cf4"
+}

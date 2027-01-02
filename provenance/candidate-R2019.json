@@ -1,0 +1,32 @@
+{
+  "base": "94bb8026ad228f8dbd21eb2889db05e1ecb2f1d0",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "6be8986a7acbcf91175a73994669c6eb1ac5031606ca0b34ce6c5397329a6d5e",
+      "source_basename": "Factory.scala"
+    },
+    {
+      "sha256": "5ea88919db358945cf333158c61f307a4a4c15c8d18ae3f188e60be1303ca793",
+      "source_basename": "ArraySeq.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/sourcewritervec/source_vector_from_ref_array.go": "3d75a90d17cc35a4777170921a5dcb43ef90e7e7a8587351447310219df5f659",
+    "source/viper/port/silicon/scoped_source_term_top_level.go": "3d5dc884d4d6d336db274d1d7bccfc8afbf3bbf7b5423b0a685d920872dc76b1",
+    "source/viper/port/silicon/state_terms.go": "048fef77dc2aa22c29aa66f0fd313075b71197e4539244d4a27847ce5e11503f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_term_top_level.go": "6bc02f78ad1b63b1deaa07367bc6610b2db41afac85cee1ec3b9c2bcde5609ba",
+    "source/viper/port/silicon/state_terms.go": "ab791440faf5b694130ae5999b1514d3796a2556aa7b085004c4a72633fe64b4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2013/18 Unit marked ProductPrefix now reciprocal owner check; R2017 actual Vector(other) factory varargs ref ArraySeq then Vector.from knownSize1, actual elemTag.runtimeClass guard, unsafeArray or new Arr1+copyToArray before new Vector1. Mandatory physical witnesses and logical element projection only, no AppendOne shortcut/runtime."
+}
