@@ -1,0 +1,50 @@
+{
+  "base": "R1737",
+  "patch_sha": "fd8c5ccb4bdeed7f612bb757923bb30e2689e365aa5d88856e4cde4ed80be853",
+  "pins": [
+    {
+      "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
+      "source_basename": "Program.scala"
+    },
+    {
+      "sha256": "e06a17173ef2937d1369841eb607f6b3b31384db258cd0b76b3513f14c356e7b",
+      "source_basename": "Type.scala"
+    },
+    {
+      "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
+      "source_basename": "DomainInstances.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "9d8cc82b0202c807ab8196b4c272cd0febdd0740cf78d090a772236cdf1ce763",
+      "source_basename": "StrictOptimizedIterableOps.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "fd8bb06f4ba5f46347cc800140b358f5455e4aa4704f154b9ae46f4da6266427",
+      "source_basename": "Map.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silver/scoped_source_domain_unification.go": "bfcd46a16cffbfa4352534d3a24411764f1f83bb99da97d8504844990da72e02"
+  },
+  "preimages": {
+    "viper/port/silver/scoped_source_domain_unification.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Actual selected DomainInstances local type unification initial concrete assert/pair, TypeVar contains/lookup or update, generic type name then independent arguments, fallback structural equality. Complete strict zip before sequence Option iteration; fresh complete substitution Map with deferred actual Program.defaultType only on misses. Requires exact strict source zip; broader type/physical/runtime held.",
+  "whole_sha": "c147f9d082c87adb56d35ac9c1c635481e0df5c39456210324a1011377991877"
+}
