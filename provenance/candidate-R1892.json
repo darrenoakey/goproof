@@ -1,6 +1,7 @@
 {
   "base": "R1891",
   "patch_sha": "cdb6702c33abee2fb83ca10db5f54add397b05d775b7cc260095f1d1c072e516",
+  "paths": 2469,
   "pins": [
     {
       "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
@@ -39,10 +40,12 @@
     "viper/port/silicon/scoped_source_paw_analyze.go": null,
     "viper/port/silicon/scoped_source_qp_preamble_initial.go": "5eb0edf13373a94d06c5bcc62aa19016e9475a24d549509a1fcb06c29fcef367"
   },
+  "receipt_sha256": "b4b52ee2b3ba74ce1aec39701531cefe051d1f2d11cd92009d1b60f4a88a0ec5",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original PaW analyze actual whole Program.visit and retained predicate ordered receiver, independent quantifiedMagicWands immutable Set map identifier and same toSet, actual independent predicate sort ordered map and wand sort immutable Set map then ordered concat. Original PSF companion before getter/args and eager Identifier, initial ordered-empty vs analyzed actual Set retained separately. Generation/physical/source structure/runtime held.",
-  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df"
+  "whole_sha": "6aa947814bc4b9c6df1e85d07cf6ee9836797f23d66ef7b40be15e84a483c1df",
+  "whole_source_sha256": "f73157e3ae2be2d9a0959918bf90b7e13328a1ccc58255adda48bf014c3489ca"
 }
