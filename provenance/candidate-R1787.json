@@ -1,0 +1,42 @@
+{
+  "base": "R1786",
+  "patch_sha": "96e08f6549750c4cb4e7750aa986fbe6af2607e2bd9b6631b07443e3579dcc93",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "033f0ff383065984c5c0999931401afbb007e523b76ecc9d4d5dc4b911cf1c64",
+      "source_basename": "DefaultSequencesContributor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    },
+    {
+      "sha256": "84ec985bb540e9703a2f01fe13dfd7d5999152c863b68308ae8c6f1e5b226842",
+      "source_basename": "Tuple2.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "d2ede08c142177cd60db796438b69a432b34947bd918a297e27cb2e74148b2d1"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected non-Set BuiltinDomainsContributor.analyze ground collect and empty early return, actual source URL before cache companion/config, source domain lookup/identity transform; actual ordered map source domain instantiation, complete second ordered map isolated member copy and concrete Seq transform then fresh pair. Original Set override and collectSorts/functions/axioms continuation/runtime held.",
+  "whole_sha": "44d28b09c2ddcb705abdc0fe94b28c5206744a0e8fafb5d2e4a3812da702b9e8"
+}
