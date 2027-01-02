@@ -49,24 +49,150 @@ func(c *Config) ProjectName() string {
 func(c *Config) SetProjectName(value string) { c.requireOrdinaryConfigProjection(); c.SilFrontendConfigBase.SetProjectName(value) }
 func(c *Config) Error() rt.Option[string] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.Error() }
 func(c *Config) SetError(value rt.Option[string]) { c.requireOrdinaryConfigProjection(); c.SilFrontendConfigBase.SetError(value) }
-func(c *Config) ParseOnly() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.ParseOnly() }
-func(c *Config) File() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.File() }
-func(c *Config) Dependencies() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.Dependencies() }
-func(c *Config) NoTiming() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.NoTiming() }
-func(c *Config) Select() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.Select() }
-func(c *Config) IgnoreFile() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.IgnoreFile() }
-func(c *Config) DisableCaching() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.DisableCaching() }
-func(c *Config) IdeModeAdvanced() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.IdeModeAdvanced() }
-func(c *Config) EnableSmokeDetection() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.EnableSmokeDetection() }
-func(c *Config) DisableDefaultPlugins() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.DisableDefaultPlugins() }
-func(c *Config) Plugin() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.Plugin() }
-func(c *Config) Counterexample() silver.ScallopOption[silver.CounterexampleModel] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.Counterexample() }
-func(c *Config) DisableTerminationPlugin() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.DisableTerminationPlugin() }
-func(c *Config) DisableAdtPlugin() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.DisableAdtPlugin() }
-func(c *Config) AssumeInjectivityOnInhale() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.AssumeInjectivityOnInhale() }
-func(c *Config) RespectFunctionPrePermAmounts() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.RespectFunctionPrePermAmounts() }
-func(c *Config) SubmitForEvaluation() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.SubmitForEvaluation() }
-func(c *Config) ReportPartialResults() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.ReportPartialResults() }
+func(c *Config) ParseOnly() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceParseOnly()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.parseOnly unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.ParseOnly()
+}
+func(c *Config) File() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceFile()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.file unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.File()
+}
+func(c *Config) Dependencies() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceDependencies()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.dependencies unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.Dependencies()
+}
+func(c *Config) NoTiming() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceNoTiming()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.noTiming unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.NoTiming()
+}
+func(c *Config) Select() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceSelect()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.selectOption unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.Select()
+}
+func(c *Config) IgnoreFile() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceIgnoreFile()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.ignoreFile unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.IgnoreFile()
+}
+func(c *Config) DisableCaching() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceDisableCaching()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.disableCaching unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.DisableCaching()
+}
+func(c *Config) IdeModeAdvanced() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceIdeModeAdvanced()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.ideModeAdvanced unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.IdeModeAdvanced()
+}
+func(c *Config) EnableSmokeDetection() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceEnableSmokeDetection()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.enableSmokeDetection unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.EnableSmokeDetection()
+}
+func(c *Config) DisableDefaultPlugins() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceDisableDefaultPlugins()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.disableDefaultPlugins unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.DisableDefaultPlugins()
+}
+func(c *Config) Plugin() silver.ScallopOption[string] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourcePlugin()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.plugin unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.Plugin()
+}
+func(c *Config) Counterexample() silver.ScallopOption[silver.CounterexampleModel] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceCounterexample()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.counterexample unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.Counterexample()
+}
+func(c *Config) DisableTerminationPlugin() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceDisableTerminationPlugin()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.disableTerminationPlugin unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.DisableTerminationPlugin()
+}
+func(c *Config) DisableAdtPlugin() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceDisableAdtPlugin()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.disableAdtPlugin unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.DisableAdtPlugin()
+}
+func(c *Config) AssumeInjectivityOnInhale() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceAssumeInjectivityOnInhale()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.assumeInjectivityOnInhale unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.AssumeInjectivityOnInhale()
+}
+func(c *Config) RespectFunctionPrePermAmounts() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceRespectFunctionPrePermAmounts()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.respectFunctionPrePermAmounts unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.RespectFunctionPrePermAmounts()
+}
+func(c *Config) SubmitForEvaluation() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceSubmitForEvaluation()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.submitForEvaluation unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.SubmitForEvaluation()
+}
+func(c *Config) ReportPartialResults() silver.ScallopOption[bool] {
+    if c!=nil && c.sourceDirect!=nil {
+        option,known:=c.sourceDirectBoundOwner().base.ScopedSiliconSourceReportPartialResults()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.reportPartialResults unavailable"}) }
+        return silver.ScopedSourceScallopValueView(option)
+    }
+    return c.SilFrontendConfigBase.ReportPartialResults()
+}
 func(c *Config) ValidateFileOpt(name,path string) rt.Either[string,struct{}] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.ValidateFileOpt(name,path) }
 func(c *Config) ValidateFileOpt2(option silver.ScallopOption[string]) { c.requireOrdinaryConfigProjection(); c.SilFrontendConfigBase.ValidateFileOpt2(option) }
 func(c *Config) ValidateOptFileIgnoreFile() rt.Either[string,struct{}] { c.requireOrdinaryConfigProjection(); return c.SilFrontendConfigBase.ValidateOptFileIgnoreFile() }
