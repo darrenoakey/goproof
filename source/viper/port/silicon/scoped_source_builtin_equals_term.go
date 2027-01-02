@@ -30,8 +30,11 @@ func sourceBuiltinEqualsKnown(x *BuiltinEquals)bool{
 func sourceBuiltinEqualsString(x *BuiltinEquals)(string,bool){
     if !sourceBuiltinEqualsKnown(x){return "",false};o:=x.sourceBuiltinEquals
     return x.toString.GetQualified(func()(string,bool){
-        l,k:=sourceSelectedTermString(x.p0);if !k{return "",false}
-        op:=x.Op();r,k:=sourceSelectedTermString(x.p1);if !k{return "",false}
+        // Original BinaryOp interpolated argument expressions complete
+        // before the StringContext conversion: p0, op, p1.
+        left:=x.p0;op:=x.Op();right:=x.p1
+        l,k:=sourceSelectedTermString(left);if !k{return "",false}
+        r,k:=sourceSelectedTermString(right);if !k{return "",false}
         o.stringKnown=true;return l+" "+op+" "+r,true
     },func(string)bool{return o.stringKnown})
 }
