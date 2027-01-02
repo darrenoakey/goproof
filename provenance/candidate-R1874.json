@@ -1,6 +1,7 @@
 {
   "base": "R1873",
   "patch_sha": "d55bae63a3415928ab95e6c4ed58f0aedb4188013f5b87408b84b373a2ea9247",
+  "paths": 2449,
   "pins": [
     {
       "sha256": "60abddc8cfdea2ea379983317b985aafbdb9095f395cf9e293d27752276fc04b",
@@ -27,10 +28,12 @@
     "viper/port/silicon/verifier_default_main_verifier.go": "8c7c8e1fcd5b40dd25ceb654ae0fbff2ac0ca88595fb0388d3a6eeedb5f0ae7d",
     "viper/port/silicon/verifier_verification_pool_manager.go": "4e1325828eddb3cbe34447332ba7450c472c12c579c65daad6df08af030b6e67"
   },
+  "receipt_sha256": "f93d915af273374bc5616f7cbfb95699d6c6f0b0f5b2087c0587cb6bd6b24e06",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected pool manager new class before actual Main arg/config/number, original same Lazy field, successful first bounded fitting Vector worker setup actual config/factory/addObjects/worker start then ForkJoinPool constructor. Actual worker create/wrap deferred callbacks and retained source owners; native pool/queue/teardown/exception/physical/runtime held. Requires R1873 exact freeze and same-file rebase.",
-  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8"
+  "whole_sha": "01c082161d1598078da758628a17c115b82933b4f72e208ebfedc45b57cbf7c8",
+  "whole_source_sha256": "40f938b841f86a9d12c7e5c427d473f90c3aefee5fea8f2bea36a02f4a412ced"
 }
