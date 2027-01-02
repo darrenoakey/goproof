@@ -1323,6 +1323,7 @@
   "viper/port/silicon/scoped_source_annotation_weight.go": "f68baa38c72b2590c8f239552ad44372932a7f6fc53b40d1ea8912199dedca47",
   "viper/port/silicon/scoped_source_app_term.go": "3febb9ecddaa86b5ad740bc0e32dcd069278d1aba93d429c84a253f3fc34ea62",
   "viper/port/silicon/scoped_source_atomic_sort_owner.go": "0b2651496b5456735b2d15a27b8c2d69e222afb0d6ace87414eae8909c60f154",
+  "viper/port/silicon/scoped_source_builtin_analyze_prepare.go": "d2ede08c142177cd60db796438b69a432b34947bd918a297e27cb2e74148b2d1",
   "viper/port/silicon/scoped_source_builtin_aware_owner.go": "86aea430d7d4cda6b67500e2cb4de01156fb2e9c24785103fb5828d54e463e68",
   "viper/port/silicon/scoped_source_builtin_base_owner.go": "6bbf205c2f7c10f33e120d904caf1009da378a52b3896d95b43e231732956eb1",
   "viper/port/silicon/scoped_source_builtin_concrete_owner.go": "c636e9338b5b55293bfb97ec9661d653b4d295681b0bd1a25c387e0de98c0b35",
