@@ -1,6 +1,7 @@
 {
   "base": "R1871",
   "patch_sha": "cfe18eb621cc84018177c3812a75267340408b7580d495c1c4ad3eb7047a3b59",
+  "paths": 2447,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -29,10 +30,12 @@
     "viper/port/silicon/supporters_cfg_supporter.go": "fc404f85741aa181f2ed10356421f54b58ba839f502b958eed1282175f712962",
     "viper/port/silicon/supporters_method_supporter.go": "1ef282a40df74ee646d0395cf695b28d0c9c98d12a5bce379671481a708d7fe4"
   },
+  "receipt_sha256": "a7b8be5e2ae92d79c6721bda030bf4135f22abbe688c610667efcf2730afa0dd",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original per-Worker selected MethodSupporter/CfgSupporter module first/known actual witnesses, original null units before analyze/reset, Method analyze retains actual Program.methods source List, Cfg reset canonical Seq.empty and no-op original lifecycle. Cfg original unimplemented analyze and symbolic verification raw methods held, worker caller/runtime held.",
-  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
+  "whole_sha": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb",
+  "whole_source_sha256": "3617fcc971fef5b380f6483f960d058c725c4d94194e935f4dc3af78c6cc4dfa"
 }
