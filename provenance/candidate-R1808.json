@@ -1,6 +1,7 @@
 {
   "base": "R1807",
   "patch_sha": "ae865858ae6369089b254f9137f8e32c69770a5c685932c4b13efe14640808f2",
+  "paths": 2375,
   "pins": [
     {
       "sha256": "0d7e9decd79b89ebeefe4cfd58502c14875f1a232ecd19b584094f2ed840e4fa",
@@ -37,10 +38,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_term_key_apps.go": null
   },
+  "receipt_sha256": "c8fc05c1fdeb4ad5a099d9c8972e1649b1bab10e2c430c1395e5762074a8e86a",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected original CF Term key dispatch and App tuple, generic concrete Functions retained List tuple, actual Builtin/CustomEquals ordered pair, original universal reference then config/class and independent equality members. Requires R1807, broader identifiers/Vector/terms/physical/runtime held.",
-  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee",
+  "whole_source_sha256": "78d80d56fff6fa149e1afad96f47a0f50dcc81e91b34626bd627999a36f94587"
 }
