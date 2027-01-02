@@ -1,6 +1,7 @@
 {
   "base": "R1763",
   "patch_sha": "8f9073d8aadb9c51708873ccaf027265484c1718b5f536f64102cfa5158af86e",
+  "paths": 2334,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -29,10 +30,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_instance_changed.go": null
   },
+  "receipt_sha256": "cf3c06ad7a1e050b2d4e5a2bb19ebe1961cff9b61dbcda5a46a0b059f395abf5",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected changed DomainFunc and LocalVarDecl/UnnamedLocalVarDecl primary fields then actual mirror, standard or special DomainMember metadata, direct selected source constructor retains concrete List/Vector. Driver and wider owners/runtime held.",
-  "whole_sha": "aa66154268cabcae1792da48b8c7f57bbc01f88a23fa23acaa52bee8aa6264bb"
+  "whole_sha": "aa66154268cabcae1792da48b8c7f57bbc01f88a23fa23acaa52bee8aa6264bb",
+  "whole_source_sha256": "6ccefffd4c610faf52ab16057e12f8f2d6c88ccac4eb2aad50af7e43ce2a2f87"
 }
