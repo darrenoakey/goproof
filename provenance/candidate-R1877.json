@@ -1,0 +1,30 @@
+{
+  "base": "R1876",
+  "patch_sha": "472f6916bb69f7bddae3bbde5a5df27d6402b03446ab10f236e84a1bbb67369e",
+  "pins": [
+    {
+      "sha256": "1c027180358b7de372c0166d552638cd2d4bbc24032d613bbce56a01b96bce1b",
+      "source_basename": "VerificationPoolManager.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_verification_pool_setup.go": "7112d27d36f2f032a249cbd88306e549bf3df17cbc23dc16d890dcf0ca3fa31b",
+    "viper/port/silicon/scoped_source_verification_pool_stop.go": "a759dedde708e0a7c0861782bddcc240ec6ca4eb18e228d230709b594b6797b4",
+    "viper/port/silicon/verifier_verification_pool_manager.go": "30142ccdba29a22c76e0df8bd4fa449ea0f45c6c9c704678c3613bcf2dcec927"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_verification_pool_setup.go": "da27f88f0acefa9379aa8cb628b9f0a51ab2e70deb1c437ffe27f17aca79138d",
+    "viper/port/silicon/scoped_source_verification_pool_stop.go": null,
+    "viper/port/silicon/verifier_verification_pool_manager.go": "9bee589275b8a91bc69d0045f6a476c989a6f1040a157cc32a285520c4d91bf1"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original pool teardown worker foreach each actual attempt then shutdown/await(10,SECONDS)/close independently, actual thrown Exception classifier and first retained failure, interrupted thread restoration/warn or actual rethrow witness. Technical false never converted into original Exception, repeat stop/physical providers/runtime held. Pending rebase on R1874 candidate; exact frozen rebase required.",
+  "whole_sha": "8e0b85e3e9a8bef7a5f50dec376ffc3ea43c54f35863394af481d4543dcdb709"
+}

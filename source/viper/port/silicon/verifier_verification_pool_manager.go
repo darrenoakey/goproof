@@ -302,7 +302,7 @@ func (b *VerificationPoolManagerBase) Reset() { b.requireOrdinarySourcePool();
 	b.resetWorkerPool()
 }
 
-func (b *VerificationPoolManagerBase) Stop() { b.requireOrdinarySourcePool();
+func (b *VerificationPoolManagerBase) Stop() { if b.sourcePool!=nil{if b.sourcePool.base!=b||b.Self()!=b.sourcePool.self||!sourceVerificationPoolStop(b.sourcePool.self){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected VerificationPoolManager stop held"})};return};b.requireOrdinarySourcePool();
 	b.teardownWorkerPool()
 }
 

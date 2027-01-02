@@ -19,8 +19,9 @@ type sourceVerificationPoolOwner struct{
  count int32
  workers sourcewritervec.SourceWriterEffectVector[*WorkerVerifierImpl]
  config,factory,synchronizedFactory,pool,threadFactory,threadPool any
- started,adding bool
+ started,adding,stopped bool
  pending *WorkerVerifierImpl
+ stop *sourceVerificationPoolStopEffects
 }
 type sourceVerificationPoolStartEffects struct{
  self *sourceVerificationPoolStartEffects
