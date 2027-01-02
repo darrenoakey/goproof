@@ -95,14 +95,19 @@ func sourceBaseVerifierConstruct(b *BaseVerifierBase,self BaseVerifier,config *C
  sw,k:=w.deciderStart(o.decider);if !k||!sourceDefaultDeciderBindStart(o.decider,sw){return false}
  // Complete independent constructor arguments before the logical
  // positive varargs List.from cons builder. Physical wrapper held.
- term:=self.(*DefaultMainVerifierImpl).TermConverter();ids,known:=self.IdentifierFactory().(*DefaultIdentifierFactory);if !known||term!=o.term||ids!=o.ids{return false}
+ term:=self.(interface{TermConverter()*TermToSMTLib2Converter}).TermConverter();ids,known:=self.IdentifierFactory().(*DefaultIdentifierFactory);if !known||term!=o.term||ids!=o.ids{return false}
  args:=[3]silver.StatefulComponent{o.decider,term,ids};i:=0
  o.components,k=sourcewriterlist.FromIteratorQualified(func()(silver.StatefulComponent,bool,bool){if i==len(args){return nil,false,true};v:=args[i];i++;return v,true,true});if !k{return false}
  o.ready=true
  return sourceBaseVerifierKnown(b)
 }
 func sourceBaseVerifierConcreteSelf(b *BaseVerifierBase,self BaseVerifier)bool{
- actual,k:=self.(*DefaultMainVerifierImpl);return k&&actual!=nil&&b!=nil&&&actual.DefaultMainVerifierBase.BaseVerifierBase==b&&b.Self()==self
+ if b==nil||b.Self()!=self{return false}
+ switch actual:=self.(type){
+ case *DefaultMainVerifierImpl:return actual!=nil&&&actual.DefaultMainVerifierBase.BaseVerifierBase==b
+ case *WorkerVerifierImpl:return actual!=nil&&&actual.WorkerVerifierBase.BaseVerifierBase==b
+ }
+ return false
 }
 func(b *BaseVerifierBase)requireSourceBaseConstructionGetter(name string){
  if b.sourceBase==nil{return};o:=b.sourceBase

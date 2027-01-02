@@ -259,7 +259,7 @@ func (b *DefaultMainVerifierBase) PredicateSupporter() PredicateVerificationUnit
 	})
 }
 
-func (b *DefaultMainVerifierBase) NextUniqueVerifierId() string { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) NextUniqueVerifierId() string { if b.sourceMain!=nil{text,k:=sourceMainNextVerifierID(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MainVerifier unique id held"})};return text};b.requireOrdinarySourceMain();
 	return fmt.Sprintf("%02d", b.uniqueIdCounter.Next())
 }
 
@@ -268,7 +268,7 @@ func (b *DefaultMainVerifierBase) OpenSymbExLogger(member silver.Member) { b.req
 	self.SetSymbExLog(self.RootSymbExLogger().OpenMemberScope(member, self.Decider().Pcs()))
 }
 
-func (b *DefaultMainVerifierBase) CreateWorkerVerifier() WorkerVerifier { b.requireOrdinarySourceMain();
+func (b *DefaultMainVerifierBase) CreateWorkerVerifier() WorkerVerifier { if b.sourceMain!=nil{x,k:=sourceMainCreateWorker(b);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected MainVerifier worker constructor held"})};return x};b.requireOrdinarySourceMain();
 	self := b.self()
 	return NewWorkerVerifier(self, self.NextUniqueVerifierId(), self.Reporter(), self.DebugMode())
 }
