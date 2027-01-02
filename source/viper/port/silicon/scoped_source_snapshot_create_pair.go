@@ -21,8 +21,16 @@ func(w *sourceSnapshotCreatePairWitness)known(x *DefaultSnapshotSupporter)bool{
 type sourceSnapshotTermPair struct{first,second Term}
 type sourceSnapshotTermTriple struct{first,second,equality Term}
 type sourceSnapshotFunctionPair struct{first,second *sourceWorkerProducerSnapshotFunction}
-func sourceSnapshotCreateTerms(x *DefaultSnapshotSupporter,s *State,snap Term,a0,a1 silver.Exp,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,w *sourceSnapshotCreatePairWitness)(*sourceSnapshotTermPair,bool){
- if !w.known(x)||!sourceMethodExecutionStateKnown(s)||!sourceSnapshotProjectionInputKnown(snap)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
+func sourceSnapshotCreateTerms(x *DefaultSnapshotSupporter,s *State,snap Term,a0,a1 silver.Exp,v Verifier,infos *NoopAnalysisInfosT,w *sourceSnapshotCreatePairWitness)(*sourceSnapshotTermPair,bool){
+ // Technical exact concrete receiver binding; no added original
+ // getter. Same original private helper is shared by both verifiers.
+ var base *sourceBaseVerifierOwner
+ switch actual:=v.(type){
+ case *WorkerVerifierImpl:if actual==nil||!sourceWorkerVerifierKnown(&actual.WorkerVerifierBase)||!sourceMethodExecutionStateKnown(s){return nil,false};base=actual.sourceBase
+ case *DefaultMainVerifierImpl:if actual==nil||!sourceMainVerifierKnown(&actual.DefaultMainVerifierBase)||!sourceSpecificationStateKnown(s){return nil,false};base=actual.sourceBase
+ default:return nil,false
+ }
+ if !w.known(x)||base.snapshot!=x||!sourceSnapshotProjectionInputKnown(snap)||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Original actual snap==Unit, source stable Unit argument; selected
  // non-Unit normal branch only. Unused original s/a0/a1 unforced.
  unit,k:=sourceSnapshotUnitAccess(w.unit);if !k{return nil,false}
@@ -36,8 +44,8 @@ func sourceSnapshotCreateTerms(x *DefaultSnapshotSupporter,s *State,snap Term,a0
  // actual decider receiver and Option.when(current config debug).
  triple:=&sourceSnapshotTermTriple{first,second,eq}
  first,second,eq=triple.first,triple.second,triple.equality
- d,k:=v.Decider().(*DefaultDeciderT);if !k||!w.assume.known(d)||!w.optionModule(){return nil,false}
- config,k:=w.config();if !k||config==nil||config!=v.sourceBase.config{return nil,false}
+ d,k:=v.Decider().(*DefaultDeciderT);if !k||d!=base.decider||!w.assume.known(d)||!w.optionModule(){return nil,false}
+ config,k:=w.config();if !k||config==nil||config!=base.config{return nil,false}
  debug,k:=w.debug(config);if !k||debug{return nil,false}
  if !sourceDeciderAssumeDebugNone(d,eq,sourceoption.None[DebugExp](),infos,w.assume){return nil,false}
  _,_=a0,a1
@@ -60,4 +68,22 @@ func sourceSnapshotCreatePair(x *DefaultSnapshotSupporter,s *State,sf *sourceWor
  first,k:=sourceSnapshotCreateFunction(pair.first,w);if !k{return nil,false}
  second,k:=sourceSnapshotCreateFunction(pair.second,w);if !k{return nil,false}
  return &sourceSnapshotFunctionPair{first,second},true
+}
+
+type sourceMainSnapshotFunctionPair struct{first,second *sourceProducerSnapshotFunction}
+func sourceMainSnapshotCreateFunction(t Term,w *sourceSnapshotCreatePairWitness)(*sourceProducerSnapshotFunction,bool){
+ // Original toSf fresh closure independently for each returned snap,
+ // actual sort supplied later; verifier argument intentionally unused.
+ if !w.utilsModule()||!sourceSnapshotProjectionKnown(t){return nil,false}
+ f:=&sourceProducerSnapshotFunction{apply:func(sort Sort,_ *DefaultMainVerifierImpl)(Term,bool){return sourceTermConvertIdentity(t,sort,w.projection.factory)}};f.self=f
+ return f,true
+}
+func sourceMainSnapshotCreatePair(x *DefaultSnapshotSupporter,s *State,sf *sourceProducerSnapshotFunction,a0,a1 silver.Exp,v *DefaultMainVerifierImpl,infos *NoopAnalysisInfosT,w *sourceSnapshotCreatePairWitness)(*sourceMainSnapshotFunctionPair,bool){
+ if !w.known(x)||!sf.known(){return nil,false}
+ sort,k:=sourceAtomicSort("Snap",w.projection.sorts);if !k{return nil,false}
+ term,k:=sf.apply(sort,v);if !k{return nil,false}
+ pair,k:=sourceSnapshotCreateTerms(x,s,term,a0,a1,v,infos,w);if !k||pair==nil{return nil,false}
+ first,k:=sourceMainSnapshotCreateFunction(pair.first,w);if !k{return nil,false}
+ second,k:=sourceMainSnapshotCreateFunction(pair.second,w);if !k{return nil,false}
+ return &sourceMainSnapshotFunctionPair{first,second},true
 }

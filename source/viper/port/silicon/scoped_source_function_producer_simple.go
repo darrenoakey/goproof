@@ -10,6 +10,8 @@ type sourceFunctionProduceBooleanWitness struct{
  hooks *sourceNoAnalysisHooksWitness
  infeasible *sourceInfeasiblePathWitness
  empty *sourceSnapshotEmptyConstraintWitness
+ pair *sourceSnapshotCreatePairWitness
+ bigAnd *sourceProducerBigAndWitness
  evaluator *sourceFunctionEvalWitness
  branch *sourceDeciderBranchWitness
  sorts *sourceAtomicSortModuleWitness
@@ -72,8 +74,19 @@ func sourceFunctionProducerTlcsSelected(x *ProducerT,r *sourceProducerPrepared,q
  pve:=sourcewriterlist.Head(r.pves)
  d,k:=r.v.Decider().(*DefaultDeciderT);if !k||d!=r.v.sourceBase.decider{return nil,false}
  hooks,k:=sourceDefaultDeciderAnalysisHooks(d,w.hooks);if !k{return nil,false}
- infos,k:=sourceNoAnalysisEnterNode(hooks,r.analysis,a.Info(),a,w.hooks);if !k||!sourceFunctionProduceSkipFalse(r.v,w)||!sourcewriterlist.DropOne(r.as).IsEmpty(){return nil,false}
- return sourceFunctionProduceBooleanTlc(x,r.s,r.sf,a,pve,r.v,infos,q,w)
+ infos,k:=sourceNoAnalysisEnterNode(hooks,r.analysis,a.Info(),a,w.hooks);if !k||!sourceFunctionProduceSkipFalse(r.v,w){return nil,false}
+ if sourcewriterlist.DropOne(r.as).IsEmpty(){return sourceFunctionProduceBooleanTlc(x,r.s,r.sf,a,pve,r.v,infos,func(s1 *State,v1 *DefaultMainVerifierImpl)(VerificationResult,bool){return q(s1,v1)},w)}
+ // Original snapshotSupporter receiver before s,sf,a and actual
+ // BigAnd receiver before independent as.tail. Only selected normal
+ // createSnapshotPair return; original IllegalArgumentException held.
+ snap,k:=r.v.SnapshotSupporter().(*DefaultSnapshotSupporter);if !k||snap!=r.v.sourceBase.snapshot||!w.pair.known(snap)||w.pair.assume!=w.branch.assume||!w.bigAnd.known()||!w.bigAnd.astModule(){return nil,false}
+ tail,k:=sourceProducerBigAnd(sourcewriterlist.DropOne(r.as),w.bigAnd);if !k{return nil,false}
+ pair,k:=sourceMainSnapshotCreatePair(snap,r.s,r.sf,a,tail,r.v,infos,w.pair);if !k||pair==nil{return nil,false}
+ return sourceFunctionProduceBooleanTlc(x,r.s,pair.first,a,pve,r.v,infos,func(s1 *State,v1 *DefaultMainVerifierImpl)(VerificationResult,bool){
+  // Original independent tails inside Q, original analysisInfos.
+  next:=&sourceProducerPrepared{s:s1,v:v1,w:r.w,sf:pair.second,as:sourcewriterlist.DropOne(r.as),pves:sourcewriterlist.DropOne(r.pves),analysis:r.analysis};next.self=next
+  return sourceFunctionProducerTlcsSelected(x,next,q,w)
+ },w)
 }
 
 // Technical Main contract shape, no actual extractor getter demand.
