@@ -21,7 +21,7 @@ func sourceEvaluatorBooleanLog(v *WorkerVerifierImpl,w *sourceEvaluatorBooleanWi
  l,k:=w.log(v);if !k||l==nil||!v.sourceBase.symbEx.Known()||v.sourceBase.symbEx.IsEmpty(){return nil,false};return l,l==v.sourceBase.symbEx.Get()
 }
 func sourceEvaluatorBoolean(x *EvaluatorT,s *State,e silver.Exp,pve silver.PartialVerificationError,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,Term,sourceoption.Option[silver.Exp],*WorkerVerifierImpl)(VerificationResult,bool),w *sourceEvaluatorBooleanWitness)(VerificationResult,bool){
- if !w.known(x)||!sourceMethodExecutionStateKnown(s)||!sourceMethodBooleanExpressionKnown(e)||!w.pveKnown(pve)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||!sourceNoopAnalysisKnown(infos,w.noop)||q==nil{return nil,false}
+ if !w.known(x)||!sourceMethodExecutionStateKnown(s)||!sourceEvaluatorSimpleExpressionKnown(e)||!w.pveKnown(pve)||v==nil||!sourceWorkerVerifierKnown(&v.WorkerVerifierBase)||!sourceNoopAnalysisKnown(infos,w.noop)||q==nil{return nil,false}
  // Original logger receiver before new class and actual e,s,v.decider.pcs.
  log,k:=sourceEvaluatorBooleanLog(v,w);if !k||!w.recordClass(){return nil,false}
  d,k:=v.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
@@ -42,8 +42,13 @@ func sourceEvaluatorBoolean(x *EvaluatorT,s *State,e silver.Exp,pve silver.Parti
  debug,k:=sourceEvaluatorDebug(x,w.module);if !k||debug{return nil,false}
  opt:=sourceoption.None[silver.Exp]()
  var term Term
- switch e.(type){case *silver.TrueLit:term,k=sourceBooleanLiteralAccess(true,w.bools);case *silver.FalseLit:term,k=sourceBooleanLiteralAccess(false,w.bools);default:return nil,false}
- if !k||!sourceBooleanLiteralKnown(term){return nil,false}
+ switch local:=e.(type){case *silver.TrueLit:term,k=sourceBooleanLiteralAccess(true,w.bools);case *silver.FalseLit:term,k=sourceBooleanLiteralAccess(false,w.bools);case *silver.LocalVar:
+  // Original AbstractLocalVar fallback after LocalVarWithVersion
+  // type mismatch: independent s.g(x) and s.g.getExp(x).
+  term,k=sourceEvaluatorStoreTerm(s1.sourceInitialState.store,local);if !k{return nil,false}
+  opt,k=sourceEvaluatorStoreExp(s1.sourceInitialState.store,local)
+ default:return nil,false}
+ if !k||!sourceSelectedTermKnown(term)||!opt.Known(){return nil,false}
  // eval3 continuation: independent recordPossibleTriggers false then
  // original restoration copy, before eval wrapper closes scope/Q.
  s4,k:=sourceEvaluatorLeaveState(s1,s,w.states);if !k{return nil,false}

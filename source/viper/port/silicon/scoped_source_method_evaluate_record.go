@@ -8,13 +8,17 @@ func sourceMethodBooleanExpressionKnown(e silver.Exp)bool{
  if !silver.ScopedSourceSiliconTranslationLeafKnown(e){return false}
  switch e.(type){case *silver.TrueLit,*silver.FalseLit:return true};return false
 }
+func sourceEvaluatorSimpleExpressionKnown(e silver.Exp)bool{
+ if sourceMethodBooleanExpressionKnown(e){return true}
+ x,k:=e.(*silver.LocalVar);return k&&silver.SourceLocalVarAdmitted(x)&&silver.ScopedSourceSiliconTranslationLeafKnown(e)
+}
 func sourceMethodEvaluateRecordKnown(x *EvaluateRecord)bool{
  if x==nil||x.Self()!=x||x.sourceEvaluate==nil{return false};o:=x.sourceEvaluate
- return o.self==x&&sourceMethodBooleanExpressionKnown(o.exp)&&sourceMethodExecutionStateKnown(o.state)&&o.assumptions.known()&&x.value==o.exp&&x.state==o.state&&x.pcs==nil
+ return o.self==x&&sourceEvaluatorSimpleExpressionKnown(o.exp)&&sourceMethodExecutionStateKnown(o.state)&&o.assumptions.known()&&x.value==o.exp&&x.state==o.state&&x.pcs==nil
 }
 func(x *EvaluateRecord)requireOrdinaryEvaluateRecord(){if x.sourceEvaluate!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected EvaluateRecord raw data held"})}}
 func sourceMethodNewEvaluateRecord(e silver.Exp,s *State,p *LayeredPathConditionStack)(*EvaluateRecord,bool){
- if !sourceMethodBooleanExpressionKnown(e)||!sourceMethodExecutionStateKnown(s)||!sourcePathStackKnown(p){return nil,false}
+ if !sourceEvaluatorSimpleExpressionKnown(e)||!sourceMethodExecutionStateKnown(s)||!sourcePathStackKnown(p){return nil,false}
  x:=&EvaluateRecord{};x.InitSymbolicRecordBase(x)
  x.value=e;x.state=s;a:=p.sourceStack.allAssumptions;if !a.known(){return nil,false}
  x.sourceEvaluate=&sourceMethodEvaluateRecordOwner{self:x,exp:e,state:s,assumptions:a}
