@@ -1633,6 +1633,7 @@
   "viper/port/silver/scoped_source_ast_provider_config.go": "55da3bd9628045567469332543ff4e4bb5cffb97890c0bfa5a9485c31bcc793f",
   "viper/port/silver/scoped_source_backend_func_app.go": "f73ac9317d6eff1bc96b0405d98cc19b9457042e60ea907f118f7ecf74ebd6bd",
   "viper/port/silver/scoped_source_backend_type.go": "0934c3fbd1ba959286e39087b301a0d9266d9018b1a735d270c8aefed4859284",
+  "viper/port/silver/scoped_source_builtin_domain_function_fields.go": "80c6f374ac2f21ce883f224367aa99e9185336aaecff3d6c9808d73aabeac026",
   "viper/port/silver/scoped_source_builtin_domain_instantiate.go": "271b5361fa507c114c38b00b06d492e5f0ba0a5beaf796f4aaf4f5ba6f07ecf8",
   "viper/port/silver/scoped_source_builtin_domain_type.go": "29198de3210345ffad2c3454edc5fec044869d6b049f14b9dd8ee7511bf0db6a",
   "viper/port/silver/scoped_source_builtin_domain_values.go": "f875204308960b66583a01f17780a11a9cc4ff7b1c2123e4dd191af5cf7477e9",

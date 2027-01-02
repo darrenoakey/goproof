@@ -1,6 +1,7 @@
 {
   "base": "R1792",
   "patch_sha": "1de0aac837a623a00ff459d5122ac3c52b839f8d1b28d62d41c7746cbb904571",
+  "paths": 2361,
   "pins": [
     {
       "sha256": "b2a6a34e775b08de44ebb3514b9fa803ff422b268450a21c222d01115125ec62",
@@ -33,8 +34,10 @@
   "preimages": {
     "viper/port/silver/scoped_source_builtin_domain_function_fields.go": null
   },
+  "receipt_sha256": "dc70552f0d4587621c695f410f42b5638d547f728439cf2a93ae194f2b04383d",
   "requires": [],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Selected source Silver DomainFunc concrete formal args first complete type map retaining actual List/fitting Vector, independent retained interpretation and original Program named map Option lookup. SymbolConverter second map/caller and wider physical/runtime held.",
-  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866",
+  "whole_source_sha256": "33e9a68f34a2fed2efffc6f6386633571cd48b17823fb149900f15d8cd93791d"
 }
