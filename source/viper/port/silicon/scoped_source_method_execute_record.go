@@ -21,6 +21,7 @@ func sourceExecutorStatementKnown(stmt silver.Stmt,w *sourceExecutorLocalStateme
  case *silver.LocalVarDeclStmt:return silver.ScopedSourceCfgLocalDeclStmtKnown(s)
  case *silver.LocalVarAssign:a:=w.assignment;return s!=nil&&s.Self()==s&&a!=nil&&a.self==a&&a.assignmentKnown!=nil&&a.assignmentKnown(s)
  case *silver.Exhale:e:=w.exhale;return s!=nil&&s.Self()==s&&e!=nil&&e.self==e&&e.statementKnown!=nil&&e.statementKnown(s)
+ case *silver.Assert:a:=w.assert;return s!=nil&&s.Self()==s&&a!=nil&&a.self==a&&a.statementKnown!=nil&&a.statementKnown(s)
  }
  return false
 }

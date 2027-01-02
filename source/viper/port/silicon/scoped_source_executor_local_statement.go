@@ -9,6 +9,7 @@ type sourceExecutorLocalStatementWitness struct{
  store *sourceExecutorLocalStoreWitness
  assignment *sourceExecutorLocalAssignWitness
  exhale *sourceExecutorExhaleWitness
+ assert *sourceExecutorAssertWitness
  duplicate *sourcePathDuplicateWitness
  hooks *sourceNoAnalysisHooksWitness
  noop *sourceNoopAnalysisWitness
@@ -85,6 +86,9 @@ func sourceExecutorLocalStatement(x *ExecutorT,state *State,stmt silver.Stmt,v *
  case *silver.Exhale:
   if w.exhale==nil||w.exhale.consumer==nil||w.exhale.executor!=w.executor||w.exhale.consumer.state!=w.store.states{return nil,false}
   return sourceExecutorExhale(x,s,stmt,v,analysis,nextQ,w.exhale)
+ case *silver.Assert:
+  if w.assert==nil||w.assert.consumer==nil||w.assert.executor!=w.executor||w.assert.consumer.state!=w.store.states{return nil,false}
+  return sourceExecutorAssert(x,s,stmt,v,analysis,nextQ,w.assert)
  }
  return nil,false
 }

@@ -58,7 +58,7 @@ func sourceExecutorEmptyGraph(x *ExecutorT,s *State,graph *silver.SilverCfg,v *W
 
 // Original execs: actual List.nonEmpty then head, exec Q captures
 // tail only when the previous statement continuation runs. Selected
-// generated local declaration, actual selected assignment and Exhale; others held.
+// generated local declaration, actual selected assignment, Exhale and normal Assert; others held.
 func sourceExecutorSelectedStatements(x *ExecutorT,s *State,stmts sourcewriterlist.List[silver.Stmt],v *WorkerVerifierImpl,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorLocalStatementWitness)(VerificationResult,bool){
  if !stmts.Known()||!sourceMethodExecutionStateKnown(s)||q==nil{return nil,false};if stmts.IsEmpty(){return q(s,v)}
  stmt:=sourcewriterlist.Head(stmts);if !w.known(x)||!sourceExecutorStatementKnown(stmt,w){return nil,false}
