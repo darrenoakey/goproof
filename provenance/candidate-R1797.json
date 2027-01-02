@@ -1,0 +1,30 @@
+{
+  "base": "R1796",
+  "patch_sha": "e185a00916eeb4e804404270742fe017a71aaa5d5fa56b45575cf7699c8e7f81",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "a7fa67c3ca9a97acd6ade48699632586a0d60a120a2a7638f1cbb6b47f6c94d8",
+      "source_basename": "BuiltinDomainsContributor.scala"
+    },
+    {
+      "sha256": "cb317ea0f461a3ab4cb5468bf2dbafccf208b9732c95877ccb74c8470562426b",
+      "source_basename": "IterableOnce.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_collect_sorts.go": "fc5956c57fe673313a981cb25dcc22509abde2fd82dd57325c85fe2a5dbdb0b4"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_collect_sorts.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected collectSorts independent all-concrete ordered assertion then full actual foreach repeated converter source Lazy and virtual toSort, collectedSorts original immutable incl/assignment. Actual witness must bind reviewed source sort key law, wider/errors/physical/runtime held.",
+  "whole_sha": "e6aa2d37d1dc4e87fbf1f706ed32ae1fcfab567acecea3b4e5f16bf56c0c8866"
+}
