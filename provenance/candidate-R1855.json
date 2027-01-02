@@ -1,6 +1,7 @@
 {
   "base": "R1854",
   "patch_sha": "59670f56b678234dbd6f60ce108141f482418507563eb057253f8ebd9e4d7966",
+  "paths": 2429,
   "pins": [
     {
       "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
@@ -23,10 +24,12 @@
     "viper/port/silicon/scoped_source_z3_prover_ctor.go": "fbe161e1c7e1d12430287df50b5f47b0ca0fa3a766b9148f6bcdf72c1a2a24b4",
     "viper/port/silicon/scoped_source_z3_prover_start.go": null
   },
+  "receipt_sha256": "461f4b710dfcaabce8975a671fb90d7b071f5dc9b0deb361b3046e58eb6f0395",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original Z3 ProverStdIO actual selected normal no-log/no-user-args first start, current args getter then hook guard/state, actual Config.z3Exe/Paths, report/logger/File isFile/canExecute, fresh empty array, ProcessBuilder class before independent path/getPath and actual varargs witness, redirect/launch, ordered reader/writer class/stream/constructor calls and deferred shutdown hook registration. Physical owner/effects mandatory unbound, positive log/user args/errors/lifecycle/actual solver runtime held.",
-  "whole_sha": "dcfb7bb2774ca7ed5434afbd59f560e4a72325665732f6ebd22d4a71b94d7f91"
+  "whole_sha": "dcfb7bb2774ca7ed5434afbd59f560e4a72325665732f6ebd22d4a71b94d7f91",
+  "whole_source_sha256": "d52c74f1a9b7afcc0ce8275cecd5994ae237c228f0531ef73c7fdec431d47935"
 }
