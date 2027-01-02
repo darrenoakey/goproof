@@ -1,0 +1,38 @@
+{
+  "base": "R1771",
+  "patch_sha": "64879ee12b18f2a84e450e0a3b13a756adec8f7a7d151b3a989b903289311576",
+  "pins": [
+    {
+      "sha256": "19bd4997c5a00886f532693e6920f3f6cf4d6eff8477c616cc17df5951380c54",
+      "source_basename": "InsertionOrderedSet.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "CollectionMap.scala"
+    },
+    {
+      "sha256": "fde8f7e42284ccdcbbea4eb869e1a36c1b845cc0919084d1e959140192c15db6",
+      "source_basename": "VectorMap.scala"
+    },
+    {
+      "sha256": "de0a0823aedaa9b3566cca5342ba7f9036799e1351ed8cb948bd974694a8edc0",
+      "source_basename": "Vector.scala"
+    },
+    {
+      "sha256": "5548dcf2b44b3bf16c2369250a50287a3ea3e07041193f0ac4ef6aa3e3448828",
+      "source_basename": "HashMap.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_ordered_set.go": "0741c18961468b87ba9a5585301a1381570f29d5fb629e0891e5719ff01f86e6"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_ordered_set.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original generic selected InsertionOrderedSet append-only VectorMap builder/contains/updated, retained actual erased empty authority mandatory, iterator advance/lookup/fresh tuple then next; original typed view and external source key law. Broader physical/module/caller/runtime held.",
+  "whole_sha": "1f697b93491d3f6ad6e9786acc019c552a6ed8ebc6e23b66b5fd6bbf45487f23"
+}
