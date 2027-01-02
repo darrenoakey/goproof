@@ -1,0 +1,44 @@
+{
+  "base": "R1866",
+  "patch_sha": "d6078c9bc915ed81b6f7434d05be54751e35011de30bce4fbbd8046e7d8a24ed",
+  "pins": [
+    {
+      "sha256": "8f9793def7ea75a7b001180056a249bbd267da664fdc60a3049acb228c4fa56c",
+      "source_basename": "GenericArithmeticSolver.scala"
+    },
+    {
+      "sha256": "ec70ad0914207fba37df973a68d80f9bdcb71d21dcb120371fd84f85c5b1fad8",
+      "source_basename": "GenericAxiomRewriter.scala"
+    },
+    {
+      "sha256": "baa333af7cc72c3ba0926d82d288a676a35feb0def1e886a741ed1e226bf82b5",
+      "source_basename": "Triggers.scala"
+    },
+    {
+      "sha256": "b0caeaba52d8bcfb9eb4c273e2cebd9a6579660ec43d9e1438927a8d2e15d9fc",
+      "source_basename": "EtaExpansion.scala"
+    },
+    {
+      "sha256": "c6219fad4591229a1bd2b23a8b8bf0570a811f59b24db33372413edd6a5a6dee",
+      "source_basename": "TreeInfo.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_axiom_rewriter_init.go": "8cb28cf4c8bb972aab5d40c033e8aaee40116b2a95ad5a2d7dce25f40d97d814",
+    "viper/port/silicon/state_triggers.go": "718e09e5f3c88f02c2ba1d6bc033a2128a7c900173c4906146d9ea00cad2d25e",
+    "viper/port/silver/ast_utility_generic_axiom_rewriter.go": "0c051c0f5ef77849c46b84f59173f8ecc1f224d7e83d59a49530907bc805fa59",
+    "viper/port/silver/scoped_source_generic_axiom_rewriter_init.go": "fe4a83afef1ea6f13c66d46b4db2081bfc20a2df538a7e35169aba598a122b73"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_axiom_rewriter_init.go": null,
+    "viper/port/silicon/state_triggers.go": "28a62dadd762974d50f38e621c90bfabeaa9ea738a8e35cea2bb6ddfc3286eb2",
+    "viper/port/silver/ast_utility_generic_axiom_rewriter.go": "5445c85a98176568d9d2f0f26d00b01aee7c5db1712c4e5e26647d5ea3c98875",
+    "viper/port/silver/scoped_source_generic_axiom_rewriter_init.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original GenericAxiomRewriter eager TriggerSet eta actual witness before concrete retained SimpleArithmeticSolver module; actual selected AxiomRewriter counter and TriggerGenerator retained, original native constructor and inherited/own raw methods held. Actual parent class-before-args, algorithm/physical/runtime held.",
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+}
