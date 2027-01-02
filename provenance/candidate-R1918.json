@@ -1,0 +1,22 @@
+{
+  "base": "6e8943ce1a0dfca0c3fa4ba46455e21058c9e08b",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    },
+    {
+      "sha256": "517f082dd78af6b3b581e3f240f8eca60d3295426cecc44bc4fa0604810b02ae",
+      "source_basename": "Map.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_removed.go": "8e49b5282cc999ac84c10391e62cc2f160ac0e8836857c0d5d75f6e42c07e2b2"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original typed TreeSeqMap removed ordinal exclude then underlying map remove and fresh owner; get mapping.get then Option.map; selected successful apply. Physical and missing errors held."
+}
