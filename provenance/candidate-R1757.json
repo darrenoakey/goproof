@@ -1,6 +1,7 @@
 {
   "base": "R1756",
   "patch_sha": "bea86e81d125b5a056de2ee75b29ec4e993e4c04de4185f037b2fc131cb23474",
+  "paths": 2327,
   "pins": [
     {
       "sha256": "d209e855daefdbffb9ef38e5715877f1f0601cee08b9a0a68cc745e4dc6c31cd",
@@ -53,10 +54,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_coordinate_inflation.go": null
   },
+  "receipt_sha256": "4ad252314b0b2bfbad8e75af61790f5fedf6269b4a1c8552543f318424ff9c29",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original selected coordinate inflationMap: actual full DomainType Map.map each recursively complete FTV depths, nonpair Map.map List before independent Seq(0)/concat/max, repeated each tcLuggage apply and inner apply, source pair factory/Map.from; nonDomain empty. Conditional R1755 freeze; broader coordinate/update/runtime held.",
-  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e"
+  "whole_sha": "76161eb6de3e5ad3f13374c31f902b7676a00cc3b6a8c780859acfe592cf1a7e",
+  "whole_source_sha256": "1967359e9240737bad1239c19c710df88637e3ed6b7a353ff9f98068866b34f0"
 }
