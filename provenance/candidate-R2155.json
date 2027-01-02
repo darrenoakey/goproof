@@ -1,0 +1,17 @@
+{
+  "base": "c8bc5c3c289cd6569b6401990469c1ab00650418",
+  "pins": [
+    {
+      "sha256": "ad64002fc609720e884c58f6006f25327fde38eaf0dd8c45c8d802ed242db9e1",
+      "source_basename": "Resources.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/resources_resources.go": "89958c7a2f88f63958329fc5167eddff48564ed4e0c0257d9c475b56f1ade030"
+  },
+  "preimages": {
+    "source/viper/port/silicon/resources_resources.go": "5a1aa3f44b1b6f7193b8bad0c825528eb55514719404f83d5f93041360f74ba9"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct native prior-access and marked-resource guard for FieldID and MagicWandID ProductPrefix/ProductElements, exactly matching PredicateID; ordinary paths unchanged."
+}

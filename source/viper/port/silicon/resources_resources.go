@@ -79,8 +79,8 @@ func newFieldID() *FieldIDT {
 
 func (*FieldIDT) Is_ResourceID()         {}
 func (*FieldIDT) Is_BaseID()             {}
-func (*FieldIDT) ProductPrefix() string  { return "FieldID" }
-func (*FieldIDT) ProductElements() []any { return nil }
+func (x *FieldIDT) ProductPrefix() string { sourceResourceIDNative(x);return "FieldID" }
+func (x *FieldIDT) ProductElements() []any { sourceResourceIDNative(x);return nil }
 
 // MagicWandIDT: case object MagicWandID extends ResourceID
 type MagicWandIDT struct {
@@ -97,5 +97,5 @@ func newMagicWandID() *MagicWandIDT {
 }
 
 func (*MagicWandIDT) Is_ResourceID()         {}
-func (*MagicWandIDT) ProductPrefix() string  { return "MagicWandID" }
-func (*MagicWandIDT) ProductElements() []any { return nil }
+func (x *MagicWandIDT) ProductPrefix() string { sourceResourceIDNative(x);return "MagicWandID" }
+func (x *MagicWandIDT) ProductElements() []any { sourceResourceIDNative(x);return nil }
