@@ -9,6 +9,19 @@ func sourcePathStackPopScope(x *LayeredPathConditionStack)bool{
  // pops a selected nested scope. Actual head before tail assignment.
  if o.scopeMarks.Len()<2{return false}
  mark:=sourcewriterlist.Head(o.scopeMarks);o.scopeMarks=sourcewriterlist.DropOne(o.scopeMarks)
+ return sourcePathStackPopLayersEmpty(x,mark)
+}
+// Original popUntilMark asserts contained mark, does not touch
+// scopeMarks, and delegates same selected popLayersAndRemoveMark.
+func sourcePathStackPopUntilMarkEmpty(x *LayeredPathConditionStack,mark int32,predef func()bool)bool{
+ if !sourcePathStackKnown(x)||predef==nil||!predef(){return false}
+ // Original Predef.assert receiver before markToLength.contains;
+ // true guard leaves deferred message unforced.
+ present,k:=x.sourceStack.markToLength.Contains(mark);if !k||!present{return false}
+ return sourcePathStackPopLayersEmpty(x,mark)
+}
+func sourcePathStackPopLayersEmpty(x *LayeredPathConditionStack,mark int32)bool{
+ if !sourcePathStackKnown(x){return false};o:=x.sourceStack
  target,k:=o.markToLength.Apply(mark);if !k{return false}
  n:=o.layers.Len();if int(int32(n))!=n{return false}
  drop:=int32(n)-target;if drop<=0||target<=0{return false}

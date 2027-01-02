@@ -217,6 +217,7 @@ func (x *Failure) ProductElements() []any {
 }
 
 type SiliconFailureContext struct {
+ sourceContext *sourceSiliconFailureContextOwner
 	branchConditions   []silver.Exp
 	counterExample     rt.Option[silver.Counterexample]
 	reasonUnknown      rt.Option[string]
@@ -236,15 +237,16 @@ func NewSiliconFailureContext(branchConditions []silver.Exp, counterExample rt.O
 
 func (*SiliconFailureContext) Is_FailureContext() {}
 
-func (x *SiliconFailureContext) BranchConditions() []silver.Exp { return x.branchConditions }
+func (x *SiliconFailureContext) BranchConditions() []silver.Exp { x.requireOrdinaryFailureContext(); return x.branchConditions }
 
-func (x *SiliconFailureContext) CounterExample() rt.Option[silver.Counterexample] {
+func (x *SiliconFailureContext) CounterExample() rt.Option[silver.Counterexample] { x.requireOrdinaryFailureContext();
 	return x.counterExample
 }
 
-func (x *SiliconFailureContext) ReasonUnknown() rt.Option[string] { return x.reasonUnknown }
+func (x *SiliconFailureContext) ReasonUnknown() rt.Option[string] { x.requireOrdinaryFailureContext(); return x.reasonUnknown }
 
 func (x *SiliconFailureContext) BranchConditionString() string {
+ if x.sourceContext!=nil{v,k:=sourceSiliconFailureContextString(x,1);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SiliconFailureContext String owner held"})};return v}
 	return x.branchConditionStr.Get(func() string {
 		if len(x.branchConditions) > 0 {
 			bcs := []string{}
@@ -261,6 +263,7 @@ func (x *SiliconFailureContext) BranchConditionString() string {
 }
 
 func (x *SiliconFailureContext) CounterExampleString() string {
+ if x.sourceContext!=nil{v,k:=sourceSiliconFailureContextString(x,2);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SiliconFailureContext String owner held"})};return v}
 	return x.counterExampleStr.Get(func() string {
 		return x.counterExample.Fold(func() string { return "" }, func(ce silver.Counterexample) string {
 			return "\n\t\tcounterexample:\n" + rt.Str(ce)
@@ -269,6 +272,7 @@ func (x *SiliconFailureContext) CounterExampleString() string {
 }
 
 func (x *SiliconFailureContext) ReasonUnknownString() string {
+ if x.sourceContext!=nil{v,k:=sourceSiliconFailureContextString(x,3);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SiliconFailureContext String owner held"})};return v}
 	return x.reasonUnknownStr.Get(func() string {
 		if x.reasonUnknown.IsDefined() {
 			return "\nPotential prover incompleteness: " + x.reasonUnknown.Get()
@@ -279,6 +283,7 @@ func (x *SiliconFailureContext) ReasonUnknownString() string {
 }
 
 func (x *SiliconFailureContext) String() string {
+ if x.sourceContext!=nil{v,k:=sourceSiliconFailureContextString(x,4);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected SiliconFailureContext String owner held"})};return v}
 	return x.toString.Get(func() string {
 		return x.BranchConditionString() + x.CounterExampleString() + x.ReasonUnknownString()
 	})
@@ -286,7 +291,7 @@ func (x *SiliconFailureContext) String() string {
 
 func (*SiliconFailureContext) ProductPrefix() string { return "SiliconFailureContext" }
 
-func (x *SiliconFailureContext) ProductElements() []any {
+func (x *SiliconFailureContext) ProductElements() []any { x.requireOrdinaryFailureContext();
 	return []any{x.branchConditions, x.counterExample, x.reasonUnknown}
 }
 

@@ -1,0 +1,34 @@
+{
+  "base": "7553c670854b175ad97fbddd08cacfc99909693b",
+  "pins": [
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "527930457dc3f513f0993a1c7f0326ea5e9c64d8792e993a506cc005006b033b",
+      "source_basename": "Decider.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    },
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_consumer_assert_failure.go": "946c3ff411766fb1590698871b8f734fa57ef6134b75b248aedc6e91e21c6b33",
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "9cee8a366fefdc80d5b81e720bff87736d12c00310f5703a404b05da768a0282"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_consumer_eval_assert.go": "cbdc6262495cc5d7d8c4059bc318a896d33d8debe83da8a79c5c54d7b6e600db"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected evalAndAssert false actual AssertFailed partial dueTo fresh reason, inherited debug Option for createFailure and independent recordFailedAssertion, retry0 actual decider/reportFurther, failed assumption and stable False smoke default, independent final reportFurther and actual Failure.combine by-name QS; retry alternative still held, other partials/positive debug/physical/runtime held."
+}

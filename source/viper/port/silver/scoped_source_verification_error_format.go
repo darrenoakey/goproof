@@ -3,6 +3,7 @@
 // Copyright (c) 2011-2022 ETH Zurich.
 // Original VerificationError.scala155–174,234–254,621–625,665–670.
 package silver
+import("strings";"gobra-direct/viper/deps/sourcewriterlist")
 func sourceVerificationReasonReadable(r ErrorReason)(string,bool){
  switch x:=r.(type){
  case *FeatureUnsupported:return sourceSiliconUnsupportedReadable(x)
@@ -32,8 +33,19 @@ func sourceVerificationReadable2(e AbstractVerificationError,withID,withPosition
 }
 func sourceVerificationReadable(e AbstractVerificationError)(string,bool){
  msg,k:=sourceVerificationReadable2(e,false,true);if !k{return "",false}
- contexts,k:=sourceVerificationContexts(e);if !k||!contexts.IsEmpty(){return "",false}
- return msg,true
+ contexts,k:=sourceVerificationContexts(e);if !k{return "",false}
+ if contexts.IsEmpty(){return msg,true}
+ if _,k:=e.(*AssertFailed);!k{return "",false}
+ // Original independent contexts getter, strict List.map String before
+ // actual inner mkString separator iterator and final concatenation.
+ contexts,k=sourceVerificationContexts(e);if !k||!sourceSiliconFailureContextsKnown(contexts){return "",false}
+ text,k:=sourcewriterlist.MapQualified(contexts,func(c FailureContext)(string,bool){if !sourceSiliconEmptyFailureContextKnown(c){return "",false};return c.String(),true});if !k{return "",false}
+ var builder strings.Builder
+ it,k:=sourcewriterlist.NewSourceListIterator(text);if !k{return "",false}
+ more,k:=it.HasNext();if !k||!more{return "",false}
+ first,k:=it.Next();if !k{return "",false};builder.WriteString(first)
+ for{more,k=it.HasNext();if !k{return "",false};if !more{break};builder.WriteString("\n");v,k:=it.Next();if !k{return "",false};builder.WriteString(v)}
+ return msg+"\n"+builder.String(),true
 }
 func sourceVerificationErrorString(e AbstractVerificationError)(string,bool){
  s,k:=sourceVerificationReadable2(e,true,true);if !k{return "",false}

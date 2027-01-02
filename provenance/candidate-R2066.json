@@ -1,0 +1,32 @@
+{
+  "base": "fdbe3a3283fb31d984b3602d1d9f8c738231e14a",
+  "pins": [
+    {
+      "sha256": "1de6a429fe76e36cd0a2d32da94a2d4c736e82bfef1ada2113ae1179d030b29b",
+      "source_basename": "BaseVerifier.scala"
+    },
+    {
+      "sha256": "d3638dc33196510ab25b196409c1b869b0dfe491993024f841cd1c97df28b1eb",
+      "source_basename": "StateConsolidator.scala"
+    },
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "308c75ce4e6a9db41899fcc0f970d4bf603f454ab09e058b0f58ba3e00600e68",
+      "source_basename": "AnnotationSupporter.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "b8052be6d4460ec01aef7902145068b0bd35b4390c6ce9a416c4c231590862c1",
+    "source/viper/port/silicon/scoped_source_base_verifier_construct.go": "8431a4ea4496a9d247693cd496696f61537397c221868846b8ba7efbd3adffaa",
+    "source/viper/port/silicon/scoped_source_minimal_consolidator.go": "853eb3f37eafd7df0abecb8a760b5f05ced5576b7d281e611a69aad2f079a0b0"
+  },
+  "preimages": {
+    "source/viper/port/silicon/rules_state_consolidator.go": "2a6caf5775ebc040c905a9e7cb32eb35e093bf65651977588fcfb14521070a18",
+    "source/viper/port/silicon/scoped_source_base_verifier_construct.go": "fffac65f8de01e50ca7236fb7bd8b676803332724a8dd5a1192e718fbc25b3a6"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original actual BaseVerifier stateConsolidator selected Minimal via retained member annotation or actual config, independent mask guard then stable Minimal equality and original same lazy owner/class. Minimal original consolidate identity, raw unqualified merge operations held. Other default/consolidation modes/physical/runtime held."
+}

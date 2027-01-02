@@ -1,0 +1,27 @@
+{
+  "base": "808209c5eefcc3519a52f34f12f2c2a69d81fb4f",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "839f9b24721a64375c2f41e0f858746a992303c76312b8347202823ca3556a1c",
+      "source_basename": "InfeasiblePath.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_inhale.go": "76ace1eec9595d2cc21cdd22de6bed8f40d7f19ccaa84cfb7e56938e2535665d",
+    "source/viper/port/silicon/scoped_source_infeasible_path_selected.go": "f90f63d754848e7bb87bdc22a7c31cb796980883f42e01a08ff157bb12fef394"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_inhale.go": "255bb0fc8324d7906d6e80184df27a5be9fc795a59e68c757bac53b7bd23d211",
+    "source/viper/port/silicon/scoped_source_infeasible_path_selected.go": "f58a832cee40fa8118c3754f2af14478f240be18f2fcf9304c4df5c72a8af4a4"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Inhale FalseLit guard actual InfeasiblePath then independent Config.analyzeInfeasiblePaths false => skip true and independent Success companion/fresh result with enclosing Q unforced. Explore true branch/physical/runtime held."
+}

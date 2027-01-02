@@ -1,0 +1,17 @@
+{
+  "base": "e7c44006376ec6646a59fb6c458106a5f787cf3e",
+  "pins": [
+    {
+      "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
+      "source_basename": "TreeSeqMap.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_value_map.go": "0868231171b84e25734f58bdbef23d1d7ec12e7b80c776cf98ac444bf17faf3b"
+  },
+  "preimages": {
+    "source/viper/port/deps/scala21318treeseqmap/source_typed_value_map.go": "9205c475cdb7325c58c83d6a19a6c9b9d8fb4d45f41245104b726707fcfc4069"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual typed TreeSeqMap.contains same original mapping.contains; required by R2068 mark assertion. No Option construction or other source change."
+}

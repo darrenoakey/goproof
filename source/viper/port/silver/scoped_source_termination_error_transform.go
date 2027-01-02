@@ -123,7 +123,10 @@ func sourceVerificationContexts(e AbstractVerificationError)(sourcewriterlist.Li
  return no,false
 }
 func sourceVerificationSetContexts(e AbstractVerificationError,contexts sourcewriterlist.List[FailureContext])bool{
- if !contexts.Known()||!contexts.IsEmpty(){return false} // selected actual empty context List only
+ if !contexts.Known(){return false}
+ if !contexts.IsEmpty(){
+  x,k:=e.(*AssertFailed);return k&&ScopedSourceSiliconSetAssertFailureContexts(x,contexts)
+ } // selected other errors actual empty only
  switch x:=e.(type){
  case *Internal:if !sourceSiliconInternalKnown(x){return false};x.failureContexts=contexts.Values();x.sourceSiliconInternal.contexts=contexts;return sourceSiliconInternalKnown(x)
  case *RefuteFailed:

@@ -1,0 +1,17 @@
+{
+  "base": "656dd2fdfa37ec9a1114235a64c3e2a28ca6d64e",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silver/verifier_verification_error.go": "27d0136476ef776b697805ca6bfe1f4b25649d45598732ae4345ce057e5cb6df"
+  },
+  "preimages": {
+    "source/viper/port/silver/verifier_verification_error.go": "66f17e35c1d8623d00c6a017b20afea5d0a15d15aa54b527b1c2e56ff5e798a7"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Correct R2060 prevent raw mutable slice from marked AssertFailed FailureContexts getter. Existing selected qualified source formatting/transform use retained List, known owner direct internal field; ordinary/nonselected error getters unchanged."
+}

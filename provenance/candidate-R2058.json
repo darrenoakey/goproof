@@ -1,0 +1,30 @@
+{
+  "base": "3108b401a92bf119dcb9b3366ec874c1453ecba0",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "a70053a2bfddf75b6b7a01ab1c4333a681af76df40631578b18f8de8f991f3eb",
+      "source_basename": "Consumer.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    },
+    {
+      "sha256": "3011840a7d172483bf24987191eb328d3d8730a21d3ff6097e10337e5cc0deba",
+      "source_basename": "DependencyAnalysisInfos.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "11ecacf38f371b227d5ac4a013f09714164d552cad2b4bf2c74e9c67b3c81f61",
+    "source/viper/port/silicon/scoped_source_executor_assert_no_subsumption.go": "c52336f8b64f573fe9252aa19c95e8b21ad25cf7e755ad9969ed6217bcd02c2f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_assert.go": "5f0712dd13242928a75b482553a84ffc82df2f2d0354239b0ac2a8aab867a371"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original Assert disableSubsumption=true guarded branch: retained extractor a, topLevel size/Noop, actual Consumer with partial AssertFailed, continuation fresh Success independent of consumed state, original result.combine by-name captured Q(original s,v) and actual default false. Positive solver failure/wider/physical/runtime held."
+}

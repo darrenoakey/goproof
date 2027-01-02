@@ -8,6 +8,7 @@ type sourceWorkerTryOrFailWitness struct{
  worker *WorkerVerifierImpl
  mark *sourcePathStackMarkWitness
  state *sourceMethodNestedStateWitness
+ retry *sourceWorkerRetryWitness
 }
 func(w *sourceWorkerTryOrFailWitness)known(v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&w.worker==v&&v!=nil&&sourceWorkerVerifierKnown(&v.WorkerVerifierBase)&&w.mark!=nil&&w.state.known()}
 func sourceWorkerRetryCopy(s *State,retry int32,kind int,w *sourceMethodNestedStateWitness)(*State,bool){
@@ -33,9 +34,9 @@ func sourceWorkerTryOrFailWithResult[R any](s *State,v *WorkerVerifierImpl,actio
  });if !k{return nil,false}
  if _,k:=sourceSiliconResultFields(result);!k{return nil,false}
  // Original short-circuit successful action / independent isFatal.
- // Consolidation and retry alternative explicitly not admitted here.
- if localSuccess{return result,true};if !result.IsFatal(){return result,true};_=mark
- return nil,false
+ // Original selected retry alternative with concrete Minimal owner.
+ if localSuccess{return result,true};if !result.IsFatal(){return result,true}
+ return sourceWorkerRetryAfterFailure(s,v,mark,action,q,w,w.retry)
 }
 func sourceWorkerTryOrFail0(s *State,v *WorkerVerifierImpl,action func(*State,*WorkerVerifierImpl,func(*State,*WorkerVerifierImpl)(VerificationResult,bool))(VerificationResult,bool),q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceWorkerTryOrFailWitness)(VerificationResult,bool){
  if action==nil||q==nil{return nil,false}

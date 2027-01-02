@@ -41,6 +41,7 @@ type sourceBaseVerifierOwner struct{
  ids *DefaultIdentifierFactory;chunk *DefaultChunkFactory;trigger *TriggerGenerator
  axiom *AxiomRewriter;quantifier *DefaultQuantifierSupporter;snapshot *DefaultSnapshotSupporter
  decider *DefaultDeciderT
+ minimal *sourceMinimalConsolidatorOwner
  components sourcewriterlist.List[silver.StatefulComponent]
  ready bool
 }

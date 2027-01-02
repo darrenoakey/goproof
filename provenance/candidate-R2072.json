@@ -1,0 +1,29 @@
+{
+  "base": "fadd0294d5c0adaff175f60224c49a3fdb2a4ec7",
+  "pins": [
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    },
+    {
+      "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
+      "source_basename": "Ast.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_create_assert_failure.go": "6d66ae1252146b970f52f0eb9e7cbf67dbe3f820098bf1e2a7d0490e0c50cab2",
+    "source/viper/port/silver/scoped_source_assert_failed.go": "73d49eb048d6899e025fa8aadc64620f7e0744af5d0f600d7e7201cb1c5e16ec",
+    "source/viper/port/silver/verifier_verification_error.go": "7ad8488ff2571b3243bdda437b1c5d5420e3988795fb1a87421ee185b1cebd36"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_create_assert_failure.go": "4da3f2cc8c7ecf25f6f99fa1f3de197c7f71489e19d3037f93f685b2cc704efe",
+    "source/viper/port/silver/scoped_source_assert_failed.go": "c0508eff9762fee23ed22454e1ba7115f8984c5e92b6036119406e9ed2325626",
+    "source/viper/port/silver/verifier_verification_error.go": "27d0136476ef776b697805ca6bfe1f4b25649d45598732ae4345ce057e5cb6df"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "R2062 correction original isExpected qualified actual offendingNode Infoed/Info getter then FailureExpectedInfo ClassTag and retained source getUniqueInfo, only retryLevel0. Native marked AssertFailed isExpected held. All original failure chronology unchanged."
+}

@@ -1,0 +1,22 @@
+{
+  "base": "9596b9911d48c21de3d17f5bc1a0e7307255f67a",
+  "pins": [
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    },
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/interfaces_verification.go": "6daf11fab3671aaaf81feee47c6332b59beb92f73e21a3952fe677072f8c7fdf",
+    "source/viper/port/silicon/scoped_source_failure_context_empty.go": "49f212c79f86191648b6c919c4fc6316e905638c0fd4126e308cc06f33c37ca3"
+  },
+  "preimages": {
+    "source/viper/port/silicon/interfaces_verification.go": "ad733e3623c70b334ee1ed2f150c97829b7320953fab44847b2c7f94eb7534cb"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected SiliconFailureContext primary retained empty List and None options; original independent branch/counter/reason String Lazies empty selected, toString original ordered independent demands, native raw guard. Actual companion/class caller and positive context/physical/runtime held."
+}

@@ -14,21 +14,27 @@ type sourceExecutorAssertWitness struct{
  extractor func(*silver.Assert,int)bool
  failedModule func()bool
  failed func(*silver.Assert)(silver.PartialVerificationError,bool)
+ partial *sourceExecutorAssertPartialWitness
  consumer *sourceWorkerConsumesWitness
  positive *sourceWorkerConsumeBooleanWitness
+ falseSmoke *sourceExecutorAssertFalseWitness
+ noSubsumption *sourceExecutorNoSubsumptionWitness
 }
-func(w *sourceExecutorAssertWitness)known(x *ExecutorT,v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&sourceExecutorModuleKnown(x,w.executor)&&w.config!=nil&&w.debug!=nil&&w.disableSubsumption!=nil&&w.statementKnown!=nil&&w.extractor!=nil&&w.failedModule!=nil&&w.failed!=nil&&w.consumer.known(v)&&w.positive!=nil}
+func(w *sourceExecutorAssertWitness)known(x *ExecutorT,v *WorkerVerifierImpl)bool{return w!=nil&&w.self==w&&sourceExecutorModuleKnown(x,w.executor)&&w.config!=nil&&w.debug!=nil&&w.disableSubsumption!=nil&&w.statementKnown!=nil&&w.extractor!=nil&&w.failedModule!=nil&&((w.failed!=nil&&w.partial==nil)||(w.failed==nil&&w.partial.known(w)))&&w.consumer.known(v)&&w.positive!=nil}
 func sourceExecutorAssert(x *ExecutorT,s *State,stmt *silver.Assert,v *WorkerVerifierImpl,infos *NoopAnalysisInfosT,q func(*State,*WorkerVerifierImpl)(VerificationResult,bool),w *sourceExecutorAssertWitness)(VerificationResult,bool){
  if !w.known(x,v)||!sourceMethodExecutionStateKnown(s)||stmt==nil||stmt.Self()!=stmt||!w.statementKnown(stmt)||q==nil||infos==nil||infos.sourceNoop==nil||!sourceNoopAnalysisKnown(infos,infos.sourceNoop.witness){return nil,false}
  // Original prior case Assert(FalseLit) probe, selected nonmatch.
- if !w.extractor(stmt,1){return nil,false};if _,k:=stmt.Exp().(*silver.FalseLit);k{return nil,false}
+ if !w.extractor(stmt,1){return nil,false};if _,k:=stmt.Exp().(*silver.FalseLit);k{
+  if s.sourceInitialState.isInPackage{return nil,false}
+  return sourceExecutorAssertFalse(x,s,v,infos,q,w,w.falseSmoke)
+ }
  // Original prior guarded Assert extractor and actual Config getter.
- if !w.extractor(stmt,2){return nil,false};_=stmt.Exp()
+ if !w.extractor(stmt,2){return nil,false};guardedExp:=stmt.Exp()
  c,k:=w.config();if !k||c==nil||c!=v.sourceBase.config{return nil,false}
- disabled,k:=w.disableSubsumption(c);if !k||disabled{return nil,false}
+ disabled,k:=w.disableSubsumption(c);if !k{return nil,false};if disabled{return sourceExecutorAssertNoSubsumption(x,s,stmt,guardedExp,v,infos,q,w,w.noSubsumption)}
  // Actual final Assert branch and fresh partial verification error.
  if !w.extractor(stmt,3){return nil,false};a:=stmt.Exp()
- if !w.failedModule(){return nil,false};pve,k:=w.failed(stmt);if !k{return nil,false}
+ if !w.failedModule(){return nil,false};pve,k:=sourceExecutorAssertPartial(stmt,w);if !k{return nil,false}
  debug,k:=sourceExecutorDebugKnown(x,v,w.executor,w.config,w.debug);if !k||debug{return nil,false}
  tlcs,k:=silver.ScopedSourceProducerTopLevelConjuncts(a);if !k{return nil,false}
  analysis:=infos

@@ -324,6 +324,7 @@ func (*VerificationErrorBase) Is_ErrorMessage()      {}
 
 // IsExpected is ErrorMessage.isExpected.
 func (b *VerificationErrorBase) IsExpected() bool {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native isExpected held"})}
 	return errorMessageIsExpected(b.Self().(ErrorMessage))
 }
 
@@ -361,10 +362,14 @@ func (b *VerificationErrorBase) FullId() string {
 
 // FailureContexts is the var failureContexts of VerificationError.
 // TODO: make immutable
-func (b *VerificationErrorBase) FailureContexts() []FailureContext { return b.failureContexts }
+func (b *VerificationErrorBase) FailureContexts() []FailureContext {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native contexts getter held"})}
+ return b.failureContexts
+}
 
 // SetFailureContexts sets the var failureContexts.
 func (b *VerificationErrorBase) SetFailureContexts(fcs []FailureContext) {
+ if x,k:=b.Self().(*AssertFailed);k&&x.sourceAssertFailed!=nil{panic(SourceAnnotationInfoUnavailable{Stage:"selected AssertFailed native contexts setter held"})}
 	b.failureContexts = fcs
 }
 
@@ -457,6 +462,7 @@ type PartialVerificationError interface {
 type PartialVerificationErrorBase struct {
 	rt.SelfHolder
  sourcePredicatePartial *sourcePredicatePartialOwner
+ sourceAssertPartial *sourceAssertPartialOwner
 	toString rt.Lazy[string]
 }
 

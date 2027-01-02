@@ -1,0 +1,31 @@
+{
+  "base": "cac6acd55d2ca08ce23212e0011e949fb6a5f7d2",
+  "pins": [
+    {
+      "sha256": "4b43339537f3f5e4e07ab4e0f9de1a4b9d80a6cef64a3fc934b9a83ed5f30d51",
+      "source_basename": "Executor.scala"
+    },
+    {
+      "sha256": "ff1fd5b0e286d8ceca11b39bfe3f5156e0eb3a85abb1a22905abfcfcd3dc0eac",
+      "source_basename": "ExecuteRecord.scala"
+    },
+    {
+      "sha256": "00ef5dc4dfd7bc8d61cabe1a71dc32584f1ca61cad8074f5ef74815ce650c7c4",
+      "source_basename": "Producer.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "8eb5d0fe47976d1599de2b7dae684b7f5cdd0a52671d72131bc73cbf40fe21d8",
+    "source/viper/port/silicon/scoped_source_executor_inhale.go": "255bb0fc8324d7906d6e80184df27a5be9fc795a59e68c757bac53b7bd23d211",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "2c086cb750f1812804d67003eff11418849b9a0ed20d5c4b7485ef8ba138468e",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "5916083368ee3ab4c6df3f038b645a31dcc78f1072ec807a79213f0dc3a3161f"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_executor_empty_graph.go": "e587cc831a6f908c5f90f7f9005e5167b2913ba0ab750b18a0764b927f47eb18",
+    "source/viper/port/silicon/scoped_source_executor_inhale.go": "6b675873b40aa5f6b96eac2c77df6187764455f354383886e2e3e9ff6d0adf3c",
+    "source/viper/port/silicon/scoped_source_executor_local_statement.go": "f6b194c78a398fa26f76119c17a37de7a79a7c4bd6918e42eff21d3950846f59",
+    "source/viper/port/silicon/scoped_source_method_execute_record.go": "de200d787669318cdd090682b6ac9543c1c09b33ec51a7bf34a78495ec9ff13d"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Actual selected Inhale reaches same original Worker exec/exec2 and actual statement recursion, same record/analysis/log/heap/close and selected original Inhale body, actual reciprocal Decider qualification before saturation. Other branches held."
+}
