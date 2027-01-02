@@ -1,0 +1,26 @@
+{
+  "base": "R1815",
+  "patch_sha": "49597aff86bd2f74ce87a29ca3b64be591ba2391019b6bd93bc07f1a2aa2cd3e",
+  "pins": [
+    {
+      "sha256": "2ae15a32c61d2db928dd3b4e578782750e9df9bc2cd23129354ee9745b520ebb",
+      "source_basename": "LinearSeq.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/deps/sourcewriterlist/receiver_accessors.go": "5afc082459a5f283f4042333a70784b7b8af71d59479a9cad85e8db22361bf9a"
+  },
+  "preimages": {
+    "viper/port/deps/sourcewriterlist/receiver_accessors.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Narrow actual source ABI correction: retained List receiver Head/DropOne spellings alias existing qualified package lower, same cell and logical behavior. Original List.head/tail and selected drop(1) source operations, empty tail exception held unchanged. No new collection state/runtime.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}
