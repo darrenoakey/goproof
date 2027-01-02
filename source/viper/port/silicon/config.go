@@ -152,7 +152,7 @@ func NewConfig(args []string) *Config {
 }
 
 // verify is ScallopConf.verify(): it parses the arguments, computes all option values and runs the validations.
-func (c *Config) verify() {
+func (c *Config) verify() { c.requireOrdinaryConfigProjection();
 	rt.TryCatch(func() struct{} {
 		c.verified = true
 		helpRequested := c.parser.isHelpRequested()
@@ -187,6 +187,14 @@ func (c *Config) verify() {
 // AssertVerified is ScallopConf.assertVerified(): it checks that this Conf object is verified.
 // If it is not, it throws an exception.
 func (c *Config) AssertVerified() {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        root,known:=owner.base.ScopedSiliconSourceRoot()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.assertVerified owner unavailable"}) }
+        verified,known:=root.SourceScallopRootVerified()
+        if !known || !verified { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.assertVerified exception held"}) }
+        return
+    }
 	if !c.verified {
 		panic(newConfigScallopException("IncompleteBuildException", "It seems you tried to get option value before you constructed all options (maybe you forgot to call .verify method?). Please, move all extraction of values to after 'verify' method in ScallopConf."))
 	}
@@ -194,12 +202,18 @@ func (c *Config) AssertVerified() {
 
 // Exit is SilFrontendConfig.exit: _printHelp || parseOnly.toOption.getOrElse(_exit).
 func (c *Config) Exit() bool {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceExit()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.Exit unavailable"}) }
+        return value
+    }
 	return c.printHelp_ || c.ParseOnly().ToOption().GetOrElse(func() bool { return c.exit_ })
 }
 
 // OnError is SilFrontendConfig.onError, with the match on the scallop exceptions that the parent's Go
 // counterpart leaves open. `case Version` cannot occur, since neither class defines a version string.
-func (c *Config) OnError(e error) {
+func (c *Config) OnError(e error) { c.requireOrdinaryConfigProjection();
 	c.exit_ = true
 
 	switch x := e.(type) {
@@ -336,7 +350,7 @@ func (*Config) saturationTimeoutWeightsConverter() configValueConverter[*ProverS
 // defineOptions performs the opt[..](..) and props[..](..) calls of the class body, in source order.
 // The two lazy options (simplifyOnConsume, maskHeapMode) come last, in this order: Scala
 // defines them when the validations first refer to them.
-func (c *Config) defineOptions() {
+func (c *Config) defineOptions() { c.requireOrdinaryConfigProjection();
 	p := c.parser
 
 	configOpt(p, &c.disableSubsumption, "disableSubsumption",
@@ -704,189 +718,190 @@ func (c *Config) defineOptions() {
 }
 
 // DisableSubsumption is val disableSubsumption, option --disableSubsumption.
-func (c *Config) DisableSubsumption() silver.ScallopOption[bool] { return c.disableSubsumption }
+func (c *Config) DisableSubsumption() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableSubsumption }
 
 // IncludeMethods is val includeMethods, option --includeMethods.
-func (c *Config) IncludeMethods() silver.ScallopOption[string] { return c.includeMethods }
+func (c *Config) IncludeMethods() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.includeMethods }
 
 // ExcludeMethods is val excludeMethods, option --excludeMethods.
-func (c *Config) ExcludeMethods() silver.ScallopOption[string] { return c.excludeMethods }
+func (c *Config) ExcludeMethods() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.excludeMethods }
 
 // ReportReasonUnknown is val reportReasonUnknown, option --reportReasonUnknown.
-func (c *Config) ReportReasonUnknown() silver.ScallopOption[bool] { return c.reportReasonUnknown }
+func (c *Config) ReportReasonUnknown() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.reportReasonUnknown }
 
 // RecursivePredicateUnfoldings is val recursivePredicateUnfoldings, option --recursivePredicateUnfoldings.
-func (c *Config) RecursivePredicateUnfoldings() silver.ScallopOption[int] { return c.recursivePredicateUnfoldings }
+func (c *Config) RecursivePredicateUnfoldings() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.recursivePredicateUnfoldings }
 
 // DisableShortCircuitingEvaluations is val disableShortCircuitingEvaluations, option --disableShortCircuitingEvaluations.
-func (c *Config) DisableShortCircuitingEvaluations() silver.ScallopOption[bool] { return c.disableShortCircuitingEvaluations }
+func (c *Config) DisableShortCircuitingEvaluations() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableShortCircuitingEvaluations }
 
 // EnableSimplifiedUnfolds is val enableSimplifiedUnfolds, option --enableSimplifiedUnfolds.
-func (c *Config) EnableSimplifiedUnfolds() silver.ScallopOption[bool] { return c.enableSimplifiedUnfolds }
+func (c *Config) EnableSimplifiedUnfolds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableSimplifiedUnfolds }
 
 // LogLevel is val logLevel, option --logLevel.
-func (c *Config) LogLevel() silver.ScallopOption[string] { return c.logLevel }
+func (c *Config) LogLevel() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.logLevel }
 
 // Logger is val logger, option -L.
-func (c *Config) Logger() rt.Map[string, string] { return c.logger }
+func (c *Config) Logger() rt.Map[string, string] { c.requireOrdinaryConfigProjection(); return c.logger }
 
 // Timeout is val timeout, option --timeout.
-func (c *Config) Timeout() silver.ScallopOption[int] { return c.timeout }
+func (c *Config) Timeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.timeout }
 
 // AssertTimeout is val assertTimeout, option --assertTimeout.
-func (c *Config) AssertTimeout() silver.ScallopOption[int] { return c.assertTimeout }
+func (c *Config) AssertTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.assertTimeout }
 
 // CheckTimeout is val checkTimeout, option --checkTimeout.
-func (c *Config) CheckTimeout() silver.ScallopOption[int] { return c.checkTimeout }
+func (c *Config) CheckTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.checkTimeout }
 
 // DisableNL is val disableNL, option --disableNL.
-func (c *Config) DisableNL() silver.ScallopOption[bool] { return c.disableNL }
+func (c *Config) DisableNL() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableNL }
 
 // PushTimeout is val pushTimeout, option --pushTimeout.
-func (c *Config) PushTimeout() silver.ScallopOption[int] { return c.pushTimeout }
+func (c *Config) PushTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.pushTimeout }
 
 // ProverEnableTimeBounds is val proverEnableTimeBounds, option --proverEnableTimeBounds.
-func (c *Config) ProverEnableTimeBounds() silver.ScallopOption[bool] { return c.proverEnableTimeBounds }
+func (c *Config) ProverEnableTimeBounds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.proverEnableTimeBounds }
 
 // Z3ResourcesPerMillisecond is val z3ResourcesPerMillisecond, option --z3ResourcesPerMillisecond.
-func (c *Config) Z3ResourcesPerMillisecond() silver.ScallopOption[int] { return c.z3ResourcesPerMillisecond }
+func (c *Config) Z3ResourcesPerMillisecond() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.z3ResourcesPerMillisecond }
 
 // Cvc5ResourcesPerMillisecond is val cvc5ResourcesPerMillisecond, option --cvc5ResourcesPerMillisecond.
-func (c *Config) Cvc5ResourcesPerMillisecond() silver.ScallopOption[int] { return c.cvc5ResourcesPerMillisecond }
+func (c *Config) Cvc5ResourcesPerMillisecond() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.cvc5ResourcesPerMillisecond }
 
 // ProverRandomizeSeeds is val proverRandomizeSeeds, option --proverRandomizeSeeds.
-func (c *Config) ProverRandomizeSeeds() silver.ScallopOption[bool] { return c.proverRandomizeSeeds }
+func (c *Config) ProverRandomizeSeeds() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.proverRandomizeSeeds }
 
 // TempDirectory is val tempDirectory, option --tempDirectory.
-func (c *Config) TempDirectory() silver.ScallopOption[string] { return c.tempDirectory }
+func (c *Config) TempDirectory() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.tempDirectory }
 
 // EnableTempDirectory is val enableTempDirectory, option --enableTempDirectory.
-func (c *Config) EnableTempDirectory() silver.ScallopOption[bool] { return c.enableTempDirectory }
+func (c *Config) EnableTempDirectory() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableTempDirectory }
 
 // ProverConfigArgs is val proverConfigArgs, option --proverConfigArgs.
-func (c *Config) ProverConfigArgs() silver.ScallopOption[rt.Map[string, string]] { return c.proverConfigArgs }
+func (c *Config) ProverConfigArgs() silver.ScallopOption[rt.Map[string, string]] { c.requireOrdinaryConfigProjection(); return c.proverConfigArgs }
 
 // AssertionMode is val assertionMode, option --assertionMode.
-func (c *Config) AssertionMode() silver.ScallopOption[AssertionMode] { return c.assertionMode }
+func (c *Config) AssertionMode() silver.ScallopOption[AssertionMode] { c.requireOrdinaryConfigProjection(); return c.assertionMode }
 
 // SplitTimeout is val splitTimeout, option --qpSplitTimeout.
-func (c *Config) SplitTimeout() silver.ScallopOption[int] { return c.splitTimeout }
+func (c *Config) SplitTimeout() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.splitTimeout }
 
 // DisableValueMapCaching is val disableValueMapCaching, option --disableValueMapCaching.
-func (c *Config) DisableValueMapCaching() silver.ScallopOption[bool] { return c.disableValueMapCaching }
+func (c *Config) DisableValueMapCaching() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableValueMapCaching }
 
 // DisableISCTriggers is val disableISCTriggers, option --disableISCTriggers.
-func (c *Config) DisableISCTriggers() silver.ScallopOption[bool] { return c.disableISCTriggers }
+func (c *Config) DisableISCTriggers() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableISCTriggers }
 
 // DisableChunkOrderHeuristics is val disableChunkOrderHeuristics, option --disableChunkOrderHeuristics.
-func (c *Config) DisableChunkOrderHeuristics() silver.ScallopOption[bool] { return c.disableChunkOrderHeuristics }
+func (c *Config) DisableChunkOrderHeuristics() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableChunkOrderHeuristics }
 
 // EnablePredicateTriggersOnInhale is val enablePredicateTriggersOnInhale, option --enablePredicateTriggersOnInhale.
-func (c *Config) EnablePredicateTriggersOnInhale() silver.ScallopOption[bool] { return c.enablePredicateTriggersOnInhale }
+func (c *Config) EnablePredicateTriggersOnInhale() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enablePredicateTriggersOnInhale }
 
 // DisableCaches is val disableCaches, option --disableCaches.
-func (c *Config) DisableCaches() silver.ScallopOption[bool] { return c.disableCaches }
+func (c *Config) DisableCaches() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableCaches }
 
 // DisableFunctionUnfoldTrigger is val disableFunctionUnfoldTrigger, option --disableFunctionUnfoldTrigger.
-func (c *Config) DisableFunctionUnfoldTrigger() silver.ScallopOption[bool] { return c.disableFunctionUnfoldTrigger }
+func (c *Config) DisableFunctionUnfoldTrigger() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableFunctionUnfoldTrigger }
 
 // MoreCompleteExhale is val moreCompleteExhale, option --enableMoreCompleteExhale.
-func (c *Config) MoreCompleteExhale() silver.ScallopOption[bool] { return c.moreCompleteExhale }
+func (c *Config) MoreCompleteExhale() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.moreCompleteExhale }
 
 // MaskHeapMode is val maskHeapMode, option --maskHeapMode.
-func (c *Config) MaskHeapMode() silver.ScallopOption[bool] { return c.maskHeapMode }
+func (c *Config) MaskHeapMode() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.maskHeapMode }
 
 // SimplifyOnConsume is val simplifyOnConsume, option --simplifyOnConsume.
-func (c *Config) SimplifyOnConsume() silver.ScallopOption[bool] { return c.simplifyOnConsume }
+func (c *Config) SimplifyOnConsume() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.simplifyOnConsume }
 
 // MoreJoins is val moreJoins, option --moreJoins.
-func (c *Config) MoreJoins() silver.ScallopOption[*rt.EnumValue] { return c.moreJoins }
+func (c *Config) MoreJoins() silver.ScallopOption[*rt.EnumValue] { c.requireOrdinaryConfigProjection(); return c.moreJoins }
 
 // ExhaleModeOption is val exhaleModeOption, option --exhaleMode.
-func (c *Config) ExhaleModeOption() silver.ScallopOption[ExhaleMode] { return c.exhaleModeOption }
+func (c *Config) ExhaleModeOption() silver.ScallopOption[ExhaleMode] { c.requireOrdinaryConfigProjection(); return c.exhaleModeOption }
 
 // ExhaleModeOptionQP is val exhaleModeOptionQP, option --exhaleModeQP.
-func (c *Config) ExhaleModeOptionQP() silver.ScallopOption[ExhaleMode] { return c.exhaleModeOptionQP }
+func (c *Config) ExhaleModeOptionQP() silver.ScallopOption[ExhaleMode] { c.requireOrdinaryConfigProjection(); return c.exhaleModeOptionQP }
 
 // UnsafeWildcardOptimization is val unsafeWildcardOptimization, option --unsafeWildcardOptimization.
-func (c *Config) UnsafeWildcardOptimization() silver.ScallopOption[bool] { return c.unsafeWildcardOptimization }
+func (c *Config) UnsafeWildcardOptimization() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.unsafeWildcardOptimization }
 
 // NumberOfErrorsToReport is val numberOfErrorsToReport, option --numberOfErrorsToReport.
-func (c *Config) NumberOfErrorsToReport() silver.ScallopOption[int] { return c.numberOfErrorsToReport }
+func (c *Config) NumberOfErrorsToReport() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.numberOfErrorsToReport }
 
 // StateConsolidationMode is val stateConsolidationMode, option --stateConsolidationMode.
-func (c *Config) StateConsolidationMode() silver.ScallopOption[*rt.EnumValue] { return c.stateConsolidationMode }
+func (c *Config) StateConsolidationMode() silver.ScallopOption[*rt.EnumValue] { c.requireOrdinaryConfigProjection(); return c.stateConsolidationMode }
 
 // NumberOfParallelVerifiers is val numberOfParallelVerifiers, option --numberOfParallelVerifiers.
-func (c *Config) NumberOfParallelVerifiers() silver.ScallopOption[int] { return c.numberOfParallelVerifiers }
+func (c *Config) NumberOfParallelVerifiers() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.numberOfParallelVerifiers }
 
 // ParallelizeBranches is val parallelizeBranches, option --parallelizeBranches.
-func (c *Config) ParallelizeBranches() silver.ScallopOption[bool] { return c.parallelizeBranches }
+func (c *Config) ParallelizeBranches() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.parallelizeBranches }
 
 // GenerateBlockMessages is val generateBlockMessages, option --generateBlockMessages.
-func (c *Config) GenerateBlockMessages() silver.ScallopOption[bool] { return c.generateBlockMessages }
+func (c *Config) GenerateBlockMessages() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.generateBlockMessages }
 
 // PrintTranslatedProgram is val printTranslatedProgram, option --printTranslatedProgram.
-func (c *Config) PrintTranslatedProgram() silver.ScallopOption[bool] { return c.printTranslatedProgram }
+func (c *Config) PrintTranslatedProgram() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.printTranslatedProgram }
 
 // PrintMethodCFGs is val printMethodCFGs, option --printMethodCFGs.
-func (c *Config) PrintMethodCFGs() silver.ScallopOption[bool] { return c.printMethodCFGs }
+func (c *Config) PrintMethodCFGs() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.printMethodCFGs }
 
 // LogConfig is val logConfig, option --logConfig.
-func (c *Config) LogConfig() silver.ScallopOption[string] { return c.logConfig }
+func (c *Config) LogConfig() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.logConfig }
 
 // ReportStateAfter is val reportStateAfter, option --reportStateAfter.
-func (c *Config) ReportStateAfter() silver.ScallopOption[int] { return c.reportStateAfter }
+func (c *Config) ReportStateAfter() silver.ScallopOption[int] { c.requireOrdinaryConfigProjection(); return c.reportStateAfter }
 
 // DisableCatchingExceptions is val disableCatchingExceptions, option --disableCatchingExceptions.
-func (c *Config) DisableCatchingExceptions() silver.ScallopOption[bool] { return c.disableCatchingExceptions }
+func (c *Config) DisableCatchingExceptions() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableCatchingExceptions }
 
 // EnableBranchconditionReporting is val enableBranchconditionReporting, option --enableBranchconditionReporting.
-func (c *Config) EnableBranchconditionReporting() silver.ScallopOption[bool] { return c.enableBranchconditionReporting }
+func (c *Config) EnableBranchconditionReporting() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableBranchconditionReporting }
 
 // SetAxiomatizationFile is val setAxiomatizationFile, option --setAxiomatizationFile.
-func (c *Config) SetAxiomatizationFile() silver.ScallopOption[string] { return c.setAxiomatizationFile }
+func (c *Config) SetAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.setAxiomatizationFile }
 
 // MultisetAxiomatizationFile is val multisetAxiomatizationFile, option --multisetAxiomatizationFile.
-func (c *Config) MultisetAxiomatizationFile() silver.ScallopOption[string] { return c.multisetAxiomatizationFile }
+func (c *Config) MultisetAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.multisetAxiomatizationFile }
 
 // SequenceAxiomatizationFile is val sequenceAxiomatizationFile, option --sequenceAxiomatizationFile.
-func (c *Config) SequenceAxiomatizationFile() silver.ScallopOption[string] { return c.sequenceAxiomatizationFile }
+func (c *Config) SequenceAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.sequenceAxiomatizationFile }
 
 // MapAxiomatizationFile is val mapAxiomatizationFile, option --mapAxiomatizationFile.
-func (c *Config) MapAxiomatizationFile() silver.ScallopOption[string] { return c.mapAxiomatizationFile }
+func (c *Config) MapAxiomatizationFile() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.mapAxiomatizationFile }
 
 // UseOldAxiomatization is val useOldAxiomatization, option --useOldAxiomatization.
-func (c *Config) UseOldAxiomatization() silver.ScallopOption[bool] { return c.useOldAxiomatization }
+func (c *Config) UseOldAxiomatization() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.useOldAxiomatization }
 
 // DisableHavocHack407 is val disableHavocHack407, option --disableHavocHack407.
-func (c *Config) DisableHavocHack407() silver.ScallopOption[bool] { return c.disableHavocHack407 }
+func (c *Config) DisableHavocHack407() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.disableHavocHack407 }
 
 // ConditionalizePermissions is val conditionalizePermissions, option --conditionalizePermissions.
-func (c *Config) ConditionalizePermissions() silver.ScallopOption[bool] { return c.conditionalizePermissions }
+func (c *Config) ConditionalizePermissions() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.conditionalizePermissions }
 
 // AlternativeFunctionVerificationOrder is val alternativeFunctionVerificationOrder, option --alternativeFunctionVerificationOrder.
-func (c *Config) AlternativeFunctionVerificationOrder() silver.ScallopOption[bool] { return c.alternativeFunctionVerificationOrder }
+func (c *Config) AlternativeFunctionVerificationOrder() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.alternativeFunctionVerificationOrder }
 
 // Prover is val prover, option --prover.
-func (c *Config) Prover() silver.ScallopOption[string] { return c.prover }
+func (c *Config) Prover() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.prover }
 
 // EnableDebugging is val enableDebugging, option --enableDebugging.
-func (c *Config) EnableDebugging() silver.ScallopOption[bool] { return c.enableDebugging }
+func (c *Config) EnableDebugging() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableDebugging }
 
 // EnableUnsatCores is val enableUnsatCores, option --enableUnsatCores.
-func (c *Config) EnableUnsatCores() silver.ScallopOption[bool] { return c.enableUnsatCores }
+func (c *Config) EnableUnsatCores() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableUnsatCores }
 
 // DependencyAnalysis is val dependencyAnalysis, option --dependencyAnalysis.
-func (c *Config) DependencyAnalysis() silver.ScallopOption[string] { return c.dependencyAnalysis }
+func (c *Config) DependencyAnalysis() silver.ScallopOption[string] { c.requireOrdinaryConfigProjection(); return c.dependencyAnalysis }
 
 // EnableDependencyAnalysisDebugging is val enableDependencyAnalysisDebugging, option --enableDependencyAnalysisDebugging.
-func (c *Config) EnableDependencyAnalysisDebugging() silver.ScallopOption[bool] { return c.enableDependencyAnalysisDebugging }
+func (c *Config) EnableDependencyAnalysisDebugging() silver.ScallopOption[bool] { c.requireOrdinaryConfigProjection(); return c.enableDependencyAnalysisDebugging }
 
 /* Derived configuration values */
 
 // rawCombinedSaturationTimeoutWeights: private lazy val rawCombinedSaturationTimeoutWeights
 func (c *Config) rawCombinedSaturationTimeoutWeights() *ProverSaturationTimeoutWeights {
+    if c!=nil && c.sourceDirect!=nil { c.sourceDirectBoundOwner() }
  if c.sourceSaturation!=nil{v,k:=sourceConfigRawSaturationWeights(c,c.sourceSaturation);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config raw saturation weights unavailable"})};return v}
 	return c.rawCombinedSaturationTimeoutWeights_.Get(func() *ProverSaturationTimeoutWeights {
 		return c.rawProverSaturationTimeoutWeights.Apply()
@@ -898,6 +913,7 @@ func (c *Config) rawCombinedSaturationTimeoutWeights() *ProverSaturationTimeoutW
 // ATTENTION: Don't access the effective weights before the configuration objects has been
 // properly initialised, i.e. before `this.verify` has been invoked.
 func (c *Config) ProverSaturationTimeouts() *ProverSaturationTimeoutsT {
+    if c!=nil && c.sourceDirect!=nil { c.sourceDirectBoundOwner() }
  if c.sourceSaturation!=nil{v,k:=sourceConfigSaturationModule(c,c.sourceSaturation);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config saturation module unavailable"})};return v}
 	return c.proverSaturationTimeouts.Get(func() *ProverSaturationTimeoutsT { return newProverSaturationTimeoutsT(c) })
 }
@@ -906,13 +922,19 @@ func (c *Config) ProverSaturationTimeouts() *ProverSaturationTimeoutsT {
 //
 // silver.ScallopOption.IsSupplied also holds for defaulted options, so the parser is asked instead.
 func (c *Config) OutputProverLog() bool {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceOutputProverLog()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.OutputProverLog unavailable"}) }
+        return value
+    }
 	return c.outputProverLog.Get(func() bool {
 		return c.parser.isSupplied("enableTempDirectory") || c.parser.isSupplied("proverLogFile")
 	})
 }
 
 // Z3Exe: lazy val z3Exe: String
-func (c *Config) Z3Exe() string {
+func (c *Config) Z3Exe() string { c.requireOrdinaryConfigProjection();
 	return c.z3Exe.Get(func() string {
 		isWindows := runtime.GOOS == "windows"
 
@@ -941,7 +963,7 @@ func (c *Config) Z3Exe() string {
 }
 
 // Cvc5Exe: lazy val cvc5Exe: String
-func (c *Config) Cvc5Exe() string {
+func (c *Config) Cvc5Exe() string { c.requireOrdinaryConfigProjection();
 	return c.cvc5Exe.Get(func() string {
 		isWindows := runtime.GOOS == "windows"
 
@@ -958,13 +980,19 @@ func (c *Config) Cvc5Exe() string {
 }
 
 // DefaultRawProverLogFile: val defaultRawProverLogFile = "logfile"
-func (*Config) DefaultRawProverLogFile() string { return "logfile" }
+func (c *Config) DefaultRawProverLogFile() string {
+    if c!=nil && c.sourceDirect!=nil { return c.sourceDirectBoundOwner().validations.executable.defaultRawProverLogFile }
+    return "logfile"
+}
 
 // ProverLogFileExtension: val proverLogFileExtension = "smt2"
-func (*Config) ProverLogFileExtension() string { return "smt2" }
+func (c *Config) ProverLogFileExtension() string {
+    if c!=nil && c.sourceDirect!=nil { return c.sourceDirectBoundOwner().validations.executable.proverLogFileExtension }
+    return "smt2"
+}
 
 // GetProverLogfile: def getProverLogfile(suffix: String = "", rawLogFile: ConfigValue[String]): Path
-func (c *Config) GetProverLogfile(suffix string, rawLogFile ConfigValue[string]) *rt.Path {
+func (c *Config) GetProverLogfile(suffix string, rawLogFile ConfigValue[string]) *rt.Path { c.requireOrdinaryConfigProjection();
 	switch x := rawLogFile.(type) {
 	case *UserValue[string]:
 		logfile := x.Value()
@@ -984,19 +1012,19 @@ func (c *Config) GetProverLogfile(suffix string, rawLogFile ConfigValue[string])
 }
 
 // ProverLogFile: def proverLogFile(suffix: String = ""): Path
-func (c *Config) ProverLogFile(suffix string) *rt.Path {
+func (c *Config) ProverLogFile(suffix string) *rt.Path { c.requireOrdinaryConfigProjection();
 	return c.GetProverLogfile(suffix, c.rawProverLogFile.Apply())
 }
 
 // ProverArgs: lazy val proverArgs: Option[String]
-func (c *Config) ProverArgs() rt.Option[string] {
+func (c *Config) ProverArgs() rt.Option[string] { c.requireOrdinaryConfigProjection();
 	return c.proverArgs.Get(func() rt.Option[string] { return c.rawProverArgs.ToOption() })
 }
 
 var configProverTimeoutArg = regexp.MustCompile(`-t:(\d+)`)
 
 // ProverTimeout: lazy val proverTimeout: Int
-func (c *Config) ProverTimeout() int {
+func (c *Config) ProverTimeout() int { c.requireOrdinaryConfigProjection();
 	return c.proverTimeout.Get(func() int {
 		for _, e := range c.ProverConfigArgs().Apply().Entries() {
 			k, v := e.F1, e.F2
@@ -1015,12 +1043,13 @@ func (c *Config) ProverTimeout() int {
 
 // UseFlyweight: lazy val useFlyweight: Boolean
 func (c *Config) UseFlyweight() bool {
+    if c!=nil && c.sourceDirect!=nil { c.sourceDirectBoundOwner() }
  if c.sourceFlyweight!=nil{v,k:=sourceConfigUseFlyweight(c,c.sourceFlyweight);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.useFlyweight unavailable"})};return v}
 	return c.useFlyweight.Get(func() bool { return c.Prover().Apply() == "Z3-API" })
 }
 
 // MapCache: def mapCache[A](opt: Option[A]): Option[A]
-func (c *Config) MapCache[A any](opt rt.Option[A]) rt.Option[A] {
+func (c *Config) MapCache[A any](opt rt.Option[A]) rt.Option[A] { c.requireOrdinaryConfigProjection();
 	if opt.IsDefined() && c.DisableCaches().Apply() {
 		return rt.None[A]()
 	}
@@ -1029,6 +1058,12 @@ func (c *Config) MapCache[A any](opt rt.Option[A]) rt.Option[A] {
 
 // ExhaleMode: lazy val exhaleMode: ExhaleMode
 func (c *Config) ExhaleMode() ExhaleMode {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceExhaleMode()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.ExhaleMode unavailable"}) }
+        return value
+    }
 	return c.exhaleMode.Get(func() ExhaleMode {
 		if c.exhaleModeOption.IsDefined() {
 			return c.exhaleModeOption.Apply()
@@ -1041,6 +1076,12 @@ func (c *Config) ExhaleMode() ExhaleMode {
 
 // ExhaleModeQP: lazy val exhaleModeQP: ExhaleMode
 func (c *Config) ExhaleModeQP() ExhaleMode {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceExhaleModeQP()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.ExhaleModeQP unavailable"}) }
+        return value
+    }
 	return c.exhaleModeQP.Get(func() ExhaleMode {
 		if c.exhaleModeOptionQP.IsDefined() {
 			return c.exhaleModeOptionQP.Apply()
@@ -1054,12 +1095,19 @@ func (c *Config) ExhaleModeQP() ExhaleMode {
 // Whether the dependency analysis is enabled overall. See Decider#isDependencyAnalysisEnabledForMember for the
 // per-member flag.
 func (c *Config) IsDependencyAnalysisEnabled() bool {
+    if c!=nil && c.sourceDirect!=nil { c.sourceDirectBoundOwner() }
  if c.sourceDependency!=nil{v,k:=sourceConfigDependencyEnabled(c,c.sourceDependency);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config dependency flag unavailable"})};return v}
 	return c.isDependencyAnalysisEnabled.Get(func() bool { return c.dependencyAnalysis.IsDefined() })
 }
 
 // DependencyAnalysisOptions: lazy val dependencyAnalysisOptions: DependencyAnalysisOptions
 func (c *Config) DependencyAnalysisOptions() *DependencyAnalysisOptions {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceDependencyAnalysisOptions(owner.nativeBinding.dependencyOptionsCompanion)
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.dependencyAnalysisOptions unavailable"}) }
+        return value
+    }
 	return c.dependencyAnalysisOptions.Get(func() *DependencyAnalysisOptions {
 		return NewDependencyAnalysisOptions(c.enableDependencyAnalysisDebugging.Apply())
 	})
@@ -1070,6 +1118,12 @@ func (c *Config) DependencyAnalysisOptions() *DependencyAnalysisOptions {
 // If true, verification always steps through all paths; even if provably infeasible. Might have a huge performance penalty!
 // Note: analyzeInfeasiblePaths might be used independent of the dependency analysis but this has not been tested yet.
 func (c *Config) AnalyzeInfeasiblePaths() bool {
+    if c!=nil && c.sourceDirect!=nil {
+        owner:=c.sourceDirectBoundOwner()
+        value,known:=owner.sourceAnalyzeInfeasiblePaths()
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source Config.AnalyzeInfeasiblePaths unavailable"}) }
+        return value
+    }
 	return c.analyzeInfeasiblePaths.Get(func() bool {
 		return c.dependencyAnalysis.IsDefined() && !c.disableInfeasiblePaths.Apply()
 	})
@@ -1078,12 +1132,12 @@ func (c *Config) AnalyzeInfeasiblePaths() bool {
 /* Option validation (trailing file argument is validated by parent class) */
 
 // addValidation registers a validation; they run in registration order and the first failure is reported.
-func (c *Config) addValidation(fn func() rt.Either[string, struct{}]) {
+func (c *Config) addValidation(fn func() rt.Either[string, struct{ c.requireOrdinaryConfigProjection();}]) {
 	c.validations = append(c.validations, fn)
 }
 
 // validateFileOpt is the parent's protected def validateFileOpt(option: ScallopOption[String]): Unit.
-func (c *Config) validateFileOpt(name string, option *silver.ScallopOption[string]) {
+func (c *Config) validateFileOpt(name string, option *silver.ScallopOption[string]) { c.requireOrdinaryConfigProjection();
 	c.addValidation(func() rt.Either[string, struct{}] {
 		if filepath, ok := option.ToOption().Unpack(); ok {
 			return c.ValidateFileOpt(name, filepath)
@@ -1102,7 +1156,7 @@ func configInvalid(format string, args ...any) rt.Either[string, struct{}] {
 }
 
 // defineValidations performs the validateOpt, validate and validateFileOpt calls, in source order.
-func (c *Config) defineValidations() {
+func (c *Config) defineValidations() { c.requireOrdinaryConfigProjection();
 	type result = rt.Either[string, struct{}]
 
 	// validateOpt(file, ignoreFile) of the parent class

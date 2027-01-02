@@ -18,3 +18,8 @@ func(c *sourceSilFrontendConfig) ScopedSiliconSourceError()(sourceoption.Option[
     if !c.known() || c.projectName!="Silicon" { return sourceoption.Option[string]{},false }
     return c.error,true
 }
+
+func(c *sourceSilFrontendConfig) ScopedSiliconSourceProjectName()(string,bool) {
+    if !c.known() || c.projectName!="Silicon" { return "",false }
+    return c.projectName,true
+}

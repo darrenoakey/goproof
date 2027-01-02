@@ -15,11 +15,11 @@ import "gobra-direct/viper/deps/scallop"
 // saturation source lazy fields. These are not demanded during binding.
 type sourceDirectConfigNativeBindingEffects struct {
     self *sourceDirectConfigNativeBindingEffects
-    timeoutCompanion,mathMaxClass func()bool
+    timeoutCompanion,mathMaxClass,dependencyOptionsCompanion func()bool
 }
-func newSourceDirectConfigNativeBindingEffects(timeoutCompanion,mathMaxClass func()bool)(*sourceDirectConfigNativeBindingEffects,bool) {
-    if timeoutCompanion==nil || mathMaxClass==nil { return nil,false }
-    w:=&sourceDirectConfigNativeBindingEffects{timeoutCompanion:timeoutCompanion,mathMaxClass:mathMaxClass}
+func newSourceDirectConfigNativeBindingEffects(timeoutCompanion,mathMaxClass,dependencyOptionsCompanion func()bool)(*sourceDirectConfigNativeBindingEffects,bool) {
+    if timeoutCompanion==nil || mathMaxClass==nil || dependencyOptionsCompanion==nil { return nil,false }
+    w:=&sourceDirectConfigNativeBindingEffects{timeoutCompanion:timeoutCompanion,mathMaxClass:mathMaxClass,dependencyOptionsCompanion:dependencyOptionsCompanion}
     w.self=w
     return w,true
 }
@@ -30,7 +30,7 @@ func newSourceDirectConfigNativeBindingEffects(timeoutCompanion,mathMaxClass fun
 // qualified source lazy field consumers to that reciprocal owner.
 // No ordinary getter or native identity is returned here.
 func(o *sourceDirectSiliconConfigOwner) sourceBindExistingNativeLazyFields(w *sourceDirectConfigNativeBindingEffects) bool {
-    if !o.sourceComplete() || w==nil || w.self!=w || w.timeoutCompanion==nil || w.mathMaxClass==nil { return false }
+    if !o.sourceComplete() || w==nil || w.self!=w || w.timeoutCompanion==nil || w.mathMaxClass==nil || w.dependencyOptionsCompanion==nil { return false }
     c:=o.native
     if c==nil || c.sourceDirect!=o || c.parser!=nil || c.SilFrontendConfigBase!=nil { return false }
     if o.nativeBinding!=nil {
