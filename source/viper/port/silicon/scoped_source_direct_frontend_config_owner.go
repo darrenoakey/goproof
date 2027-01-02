@@ -13,6 +13,8 @@ package silicon
 
 import (
     "gobra-direct/viper/deps/scallop"
+    "gobra-direct/viper/deps/sourceoption"
+    "gobra-direct/viper/rt"
     "gobra-direct/viper/deps/sourcewriterlist"
     "gobra-direct/viper/silver"
 )
@@ -23,6 +25,9 @@ type sourceDirectSiliconConfigOwner struct {
     final *sourceDirectSiliconConfigFinalOptions
     validations *sourceDirectConfigValidationRefs
     complete bool
+    outputProverLog rt.Lazy[bool]
+    outputProverLogKnown bool
+    proverArgs rt.Lazy[sourceoption.Option[string]]
 }
 
 // In the qualified source-owner scope, the supplied module/Locale/Runtime
