@@ -18,10 +18,11 @@ type sourceDirectSiliconConfigConverterPrefix struct {
     smtlibOptions *scallop.SourceScallopConverter[*scala21318treeseqmap.ConfigTreeSeqMap]
     assertionMode *scallop.SourceScallopConverter[AssertionMode]
     exhaleMode *scallop.SourceScallopConverter[ExhaleMode]
+    saturationTimeoutWeights *scallop.SourceScallopConverter[*ProverSaturationTimeoutWeights]
 }
 
 // Call only at the original subclass prefix, after the original superclass
-// has returned. No saturation converter or later option is constructed here.
+// has returned. No later option is constructed here.
 // The owning Config constructor and physical effects remain unbound.
 func newSourceDirectSiliconConfigConverterPrefix() (*sourceDirectSiliconConfigConverterPrefix,bool) {
     v:=&sourceDirectSiliconConfigConverterPrefix{}
@@ -51,6 +52,14 @@ func newSourceDirectSiliconConfigConverterPrefix() (*sourceDirectSiliconConfigCo
         func()(ExhaleMode,bool){
             if ExhaleModeObj==nil || MoreCompleteOnDemand==nil || ExhaleModeObj.MoreCompleteOnDemand!=MoreCompleteOnDemand { return nil,false }
             return ExhaleModeObj.MoreCompleteOnDemand,true
+        },
+    )
+    if !known { return nil,false }
+    v.saturationTimeoutWeights,known=scallop.SourceSiliconSaturationWeightsConverter[*ProverSaturationTimeoutWeights](
+        func(w [5]float32)(*ProverSaturationTimeoutWeights,bool){
+            value,known:=sourceNewSaturationWeights(w[0],w[1],w[2],w[3],w[4])
+            if !known || !sourceSaturationWeightsKnown(value) { return nil,false }
+            return value,true
         },
     )
     if !known { return nil,false }
