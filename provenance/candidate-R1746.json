@@ -1,6 +1,7 @@
 {
   "base": "R1745",
   "patch_sha": "1a3a6a6542da9495213d52feb31603cfd60fa4297c5ca42c576c23f787abbf03",
+  "paths": 2314,
   "pins": [
     {
       "sha256": "e956b0b37ce47d556a55943c8858374532017e215a9015eb778ea637ad737d13",
@@ -33,10 +34,12 @@
   "preimages": {
     "viper/port/silver/scoped_source_domain_shallow_exact.go": null
   },
+  "receipt_sha256": "f3adf2715d892c44078de1116cb870eb2da2afe6f4f3bfc07d96af0bd822461f",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected Node.shallowCollect fresh one-root List and PF.lift Option.fold, immediate Some singleton without child demand, else actual retained List/fitting Vector children flatMap using exact iterators and builder. Original outer singleton List.flatMap preserved, legacy private families/physical/runtime held.",
-  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2"
+  "whole_sha": "b2296be5bef3227e8a3dad554712dc01facaae9397f8f853e628330cf453e9f2",
+  "whole_source_sha256": "e54e42bde1330539d47ed3af8ed5ad2492f3033887f953590c5e90c2f5927d49"
 }
