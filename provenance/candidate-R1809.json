@@ -1,0 +1,46 @@
+{
+  "base": "R1808",
+  "patch_sha": "e0e542712469fc03e62fb8c27b5bb62bf9c349ceadcd2a40bfabdffc223986a7",
+  "pins": [
+    {
+      "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
+      "source_basename": "Terms.scala"
+    },
+    {
+      "sha256": "baa333af7cc72c3ba0926d82d288a676a35feb0def1e886a741ed1e226bf82b5",
+      "source_basename": "Triggers.scala"
+    },
+    {
+      "sha256": "bd2415775b2ab128d87682ccfdf017565e2fb69ae9787e1ae28b42ded00651ff",
+      "source_basename": "Option.scala"
+    },
+    {
+      "sha256": "b8a117e51116ba80020a10154f7e1e38378df6dbca7d6f6aa310bfb07c0f4fd9",
+      "source_basename": "MurmurHash3.scala"
+    },
+    {
+      "sha256": "bde0188e902fffc82dcc7d69b475715125af5ab76e7d8b2a620d0cbeac3a6f10",
+      "source_basename": "SyntheticMethods.scala"
+    },
+    {
+      "sha256": "5e08dc27eed1b04b32b395fa6118580caae6996cd0bcd2b31d54033a59df0545",
+      "source_basename": "Tuple7.scala"
+    },
+    {
+      "sha256": "4a626d39ad1befd9be5510f041fdeb8991fe7001b5c848718a3783e58fceeab4",
+      "source_basename": "List.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_term_key_quantification.go": "103529dec2ea365cba897f18b870c5d03edeb47c4179d9693c9f495b9fc999a4"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_term_key_quantification.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original selected actual Trigger unary structural List hash/equality right-class then left, Quantification same source CF Lazy Tuple7 first-list including retained Forall/false/None, selected axiom Term value law actual current config/class and structural field equality. Requires R1807/08; broader nested/positive weights/Exists/physical/runtime held.",
+  "whole_sha": "0764f546b77923d1482550e5562864172ebffa7c09706d29ac82fab2a088b3ee"
+}
