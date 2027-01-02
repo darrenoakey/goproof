@@ -1894,13 +1894,16 @@ var BooleanLiteralObj = &BooleanLiteralObjT{}
 // Apply: def apply(b: Boolean): BooleanLiteral = if (b) True else False
 func (*BooleanLiteralObjT) Apply(b bool) BooleanLiteral {
 	if b {
+        sourceTermNativeGuard(TrueObj)
 		return TrueObj
 	}
+    sourceTermNativeGuard(FalseObj)
 	return FalseObj
 }
 
 // TrueObjT: case object True extends BooleanLiteral
 type TrueObjT struct {
+    sourceBoolean *sourceBooleanLiteralOwner
 	TermBase
 	_ byte
 }
@@ -1917,14 +1920,15 @@ func (*TrueObjT) Is_Node()               {}
 func (*TrueObjT) Is_BooleanTerm()        {}
 func (*TrueObjT) Is_Literal()            {}
 func (*TrueObjT) Is_BooleanLiteral()     {}
-func (*TrueObjT) Sort() Sort             { return Bool }
-func (*TrueObjT) Value() bool            { return true }
-func (*TrueObjT) String() string         { return "True" }
+func (x *TrueObjT) Sort() Sort {if x.sourceBoolean!=nil{x.requireSourceBooleanLiteral();return x.sourceBoolean.sort};return Bool}
+func (x *TrueObjT) Value() bool {if x.sourceBoolean!=nil{x.requireSourceBooleanLiteral()};return true}
+func (x *TrueObjT) String() string {if x.sourceBoolean!=nil{v,k:=sourceBooleanLiteralString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"actual source BooleanLiteral String"})};return v};return "True"}
 func (*TrueObjT) ProductPrefix() string  { return "True" }
-func (*TrueObjT) ProductElements() []any { return nil }
+func (x *TrueObjT) ProductElements() []any {if x.sourceBoolean!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BooleanLiteral native product held"})};return nil}
 
 // FalseObjT: case object False extends BooleanLiteral
 type FalseObjT struct {
+    sourceBoolean *sourceBooleanLiteralOwner
 	TermBase
 	_ byte
 }
@@ -1941,11 +1945,11 @@ func (*FalseObjT) Is_Node()               {}
 func (*FalseObjT) Is_BooleanTerm()        {}
 func (*FalseObjT) Is_Literal()            {}
 func (*FalseObjT) Is_BooleanLiteral()     {}
-func (*FalseObjT) Sort() Sort             { return Bool }
-func (*FalseObjT) Value() bool            { return false }
-func (*FalseObjT) String() string         { return "False" }
+func (x *FalseObjT) Sort() Sort {if x.sourceBoolean!=nil{x.requireSourceBooleanLiteral();return x.sourceBoolean.sort};return Bool}
+func (x *FalseObjT) Value() bool {if x.sourceBoolean!=nil{x.requireSourceBooleanLiteral()};return false}
+func (x *FalseObjT) String() string {if x.sourceBoolean!=nil{v,k:=sourceBooleanLiteralString(x);if !k{panic(silver.SourceAnnotationInfoUnavailable{Stage:"actual source BooleanLiteral String"})};return v};return "False"}
 func (*FalseObjT) ProductPrefix() string  { return "False" }
-func (*FalseObjT) ProductElements() []any { return nil }
+func (x *FalseObjT) ProductElements() []any {if x.sourceBoolean!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"source BooleanLiteral native product held"})};return nil}
 
 /*
  * Quantifiers
