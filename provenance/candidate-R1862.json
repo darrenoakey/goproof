@@ -1,6 +1,7 @@
 {
   "base": "R1861",
   "patch_sha": "1dd38c7d098a43290e9548b57a862a6cc2cd6a0a4647ca796496afe60215e25d",
+  "paths": 2436,
   "pins": [
     {
       "sha256": "1e3d22e1915a9c9bfc51affb0c381b7ea8318186cb2b3c7b074297fa4ef70239",
@@ -17,10 +18,12 @@
   "preimages": {
     "viper/port/deps/scala21318treeseqmap/source_typed_tree_seq_update.go": null
   },
+  "receipt_sha256": "c5f527f931c2ea8904b76e313d74d3b8caefb906e6f5a91419d650b68f0965a7",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original TreeSeqMap.updated insertion order selected: actual mapping.get fresh Option, existing ordinal include before original independent mapping.updated fresh tuple; missing increment then append before mapping update, fresh owner. Ordinal restart, mutation order, physical backing and actual caller/runtime held.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "4d5c2bdec82d650b06eff8c03c16d13dbdc7e47178ecdda16e9d215133968434"
 }
