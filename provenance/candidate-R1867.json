@@ -1,6 +1,7 @@
 {
   "base": "R1866",
   "patch_sha": "d6078c9bc915ed81b6f7434d05be54751e35011de30bce4fbbd8046e7d8a24ed",
+  "paths": 2442,
   "pins": [
     {
       "sha256": "8f9793def7ea75a7b001180056a249bbd267da664fdc60a3049acb228c4fa56c",
@@ -35,10 +36,12 @@
     "viper/port/silver/ast_utility_generic_axiom_rewriter.go": "5445c85a98176568d9d2f0f26d00b01aee7c5db1712c4e5e26647d5ea3c98875",
     "viper/port/silver/scoped_source_generic_axiom_rewriter_init.go": null
   },
+  "receipt_sha256": "cc0c1dd30910a88a69c2cb54c504f0a686ae74939c14d55cc9f1b4fddda9d12f",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Original GenericAxiomRewriter eager TriggerSet eta actual witness before concrete retained SimpleArithmeticSolver module; actual selected AxiomRewriter counter and TriggerGenerator retained, original native constructor and inherited/own raw methods held. Actual parent class-before-args, algorithm/physical/runtime held.",
-  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e"
+  "whole_sha": "915aa9c8f01ad0101602c2f77dd30a252d9b7cf1740fb0ac4818a305d347e01e",
+  "whole_source_sha256": "89913080d1ec09c3b433e183fee7674bc768e7880fe9f6a2e75a1d1fb4eb31eb"
 }
