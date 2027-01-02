@@ -39,7 +39,7 @@ func sourceExecutorInhale(x *ExecutorT,s *State,stmt *silver.Inhale,v *WorkerVer
  return sourceWorkerProduceOneSelected(producer,s,sf,a,pve,v,infos,func(s1 *State,v1 *WorkerVerifierImpl)(VerificationResult,bool){
   // Original v1.decider.prover before Config saturation module and
   // afterInhale option (fourth retained field).
-  d,k:=v1.Decider().(*DefaultDeciderT);if !k{return nil,false}
+  d,k:=v1.Decider().(*DefaultDeciderT);if !k||!sourceDefaultDeciderKnown(d){return nil,false}
   prover,k:=d.Prover().(*Z3ProverStdIOImpl);if !k||prover!=d.sourceDecider.prover{return nil,false}
   c,k:=w.config();if !k||c==nil||c!=v1.sourceBase.config||c.sourceSaturation==nil{return nil,false}
   timeouts,k:=sourceConfigSaturationModule(c,c.sourceSaturation);if !k||!sourceConfigSaturationModuleKnown(timeouts,c,c.sourceSaturation)||!sourceZ3BoundSaturate(prover,timeouts.sourceTimeouts.values[3]){return nil,false}
