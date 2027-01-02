@@ -156,7 +156,7 @@ func (b *ProverStdIOBase) readLineFromInput() string { b.requireOrdinaryStdIO();
 	return line
 }
 
-func (b *ProverStdIOBase) Version() *Version { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Version() *Version { if b.sourceStdIO!=nil{v,k:=sourceZ3BoundVersion(b.sourceStdIOSelectedSelf());if !k{b.sourceStdIOUnavailable()};return v};b.requireOrdinaryStdIO();
 	versionPattern := regexp.MustCompile(`^\(?\s*:version\s+"(.*?)(?:\s*-.*?)?"\)?$`)
 	line := ""
 
@@ -171,7 +171,7 @@ func (b *ProverStdIOBase) Version() *Version { b.requireOrdinaryStdIO();
 	panic(NewProverInteractionFailed(b.uniqueId, "Unexpected output of prover while getting version: "+line))
 }
 
-func (b *ProverStdIOBase) Start() { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Start() { if b.sourceStdIO!=nil{if !sourceZ3StartBound(b.sourceStdIOSelectedSelf()){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.Start2(VerifierObj.Config().ProverArgs())
 }
@@ -261,7 +261,7 @@ func (b *ProverStdIOBase) CreateProverInstance(userArgsString rt.Option[string])
 	return cmd
 }
 
-func (b *ProverStdIOBase) Reset() { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Reset() { if b.sourceStdIO!=nil{if !sourceZ3StopBound(b.sourceStdIOSelectedSelf())||!sourceZ3StartBound(b.sourceStdIOSelectedSelf()){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	self.Stop()
 	self.Start()
@@ -271,7 +271,7 @@ func (b *ProverStdIOBase) Reset() { b.requireOrdinaryStdIO();
  * It therefore makes sense to first kill the prover process because then the channel is closed from
  * the other side first, resulting in the close() method to terminate.
  */
-func (b *ProverStdIOBase) Stop() { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Stop() { if b.sourceStdIO!=nil{if !sourceZ3StopBound(b.sourceStdIOSelectedSelf()){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	b.lock.Lock()
 	defer b.lock.Unlock()
 	if b.logfileWriter != nil {
@@ -332,7 +332,7 @@ func (b *ProverStdIOBase) Pop(n int) { b.requireOrdinaryStdIO();
 	b.ReadSuccess()
 }
 
-func (b *ProverStdIOBase) Emit(content string) { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Emit(content string) { if b.sourceStdIO!=nil{w,k:=sourceZ3BoundOperations(b.sourceStdIOSelectedSelf());if !k||!sourceZ3ProverEmit(b.sourceStdIOSelectedSelf(),content,w){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	if self.DebugMode() {
 		b.allEmits = rt.Append(b.allEmits, content)
@@ -356,7 +356,7 @@ func (b *ProverStdIOBase) SetOption(name string, value string) string { b.requir
 
 //  private val quantificationLogger = bookkeeper.logfiles("quantification-problems")
 
-func (b *ProverStdIOBase) Assume(term Term) { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Assume(term Term) { if b.sourceStdIO!=nil{w,k:=sourceZ3BoundOperations(b.sourceStdIOSelectedSelf());if !k||!sourceZ3ProverAssume(b.sourceStdIOSelectedSelf(),term,w){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	//    /* Detect certain simple problems with quantifiers.
 	//     * Note that the current checks don't take in account whether or not a
 	//     * quantification occurs in positive or negative position.
@@ -592,7 +592,7 @@ func (b *ProverStdIOBase) Statistics() rt.Map[string, string] { b.requireOrdinar
 	return rt.MapOf(es...)
 }
 
-func (b *ProverStdIOBase) Comment(str func() string) { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Comment(str func() string) { if b.sourceStdIO!=nil{if _,k:=sourceZ3BoundOperations(b.sourceStdIOSelectedSelf());!k{b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	if b.logfileWriter != nil {
 		sanitisedStr := strings.ReplaceAll(strings.ReplaceAll(str(), "\r", ""), "\n", "\n; ")
 
@@ -611,7 +611,7 @@ func (b *ProverStdIOBase) Fresh(name string, argSorts []Sort, resultSort Sort) F
 	return fun
 }
 
-func (b *ProverStdIOBase) Declare(decl Decl) { b.requireOrdinaryStdIO();
+func (b *ProverStdIOBase) Declare(decl Decl) { if b.sourceStdIO!=nil{w,k:=sourceZ3BoundOperations(b.sourceStdIOSelectedSelf());if !k||!sourceZ3ProverDeclare(b.sourceStdIOSelectedSelf(),decl,w){b.sourceStdIOUnavailable()};return};b.requireOrdinaryStdIO();
 	self := b.Self().(ProverStdIO)
 	str := b.termConverter.Convert3(decl)
 	if self.DebugMode() {

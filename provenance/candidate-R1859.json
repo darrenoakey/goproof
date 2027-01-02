@@ -1,0 +1,38 @@
+{
+  "base": "R1858",
+  "patch_sha": "6e4e7acf0bba7cdf4ed641c07a106cdbc36f17ab382d00999e2980971ae03912",
+  "pins": [
+    {
+      "sha256": "d183a4fd2d9034741b615dcbf076921065f017fa7e916853b524b156d84f2e9f",
+      "source_basename": "Config.scala"
+    },
+    {
+      "sha256": "77207348e500792c22ded4e7771007fa1919570a9c05ed31bf2abf7d893708f8",
+      "source_basename": "ProverStdIO.scala"
+    },
+    {
+      "sha256": "6cdf81771424507eba50eb4a68806846dac6a1eee1c6221d6bca13696a573698",
+      "source_basename": "Z3ProverStdIO.scala"
+    },
+    {
+      "sha256": "bbed5e37a660a48935bba12f12330723725e6961dbe3a734ea5f567582842430",
+      "source_basename": "Prover.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/decider_prover_std_io.go": "6dfa434b9a119b2c35ba22944e1a5a15e19107c23f8278ecbcd5679c149c63db",
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": "e021c78ed5454d219d0df3f46ea2b8f5ae203490200525e47da58fa4f70ce729",
+    "viper/port/silicon/scoped_source_z3_prover_lifecycle.go": "b917240f318d4664013f96dbf478662b583e00e7f6eefa496327d08b66114bf1"
+  },
+  "preimages": {
+    "viper/port/silicon/decider_prover_std_io.go": "32f97c8fc86365b53f1309e6bffd75c3a1291dbd580b815684ded1f7fee12014",
+    "viper/port/silicon/scoped_source_z3_prover_ctor.go": "1f7e2848e6a73b4b5239f80b81eb63cebf2389777a125056ce558b5e696c2c2e",
+    "viper/port/silicon/scoped_source_z3_prover_lifecycle.go": null
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original concrete selected Z3 lifecycle and public Start/Stop/Reset/Emit/Assume/Declare/Comment/Version routes to reciprocal actual source owners and operation witness. No marked native fallback; selected source actual emitSettings false/true disableNL and saturation Option, exact regex version witness and no-log comment. Raw native option/collection and broader effects/runtime held. Conditional R1857 exact freeze.",
+  "whole_sha": "fa42bc76be2f39ef282c0ae3f5a9526675d6878d4b11fdb786d56a30d4df52e7"
+}
