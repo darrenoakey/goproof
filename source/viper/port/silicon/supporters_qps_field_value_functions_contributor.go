@@ -23,6 +23,7 @@ type FieldValueFunctionsContributor[SO, SY, AX any] interface {
 // DefaultFieldValueFunctionsContributor is class DefaultFieldValueFunctionsContributor(...)
 // extends FieldValueFunctionsContributor[sorts.FieldValueFunction, String, String].
 type DefaultFieldValueFunctionsContributor struct {
+ sourceQP *sourceQPPreambleOwner
 	rt.SelfHolder
 	preambleReader         PreambleReader[string, string]
 	symbolConverter        SymbolConverter
@@ -43,6 +44,7 @@ func NewDefaultFieldValueFunctionsContributor(preambleReader PreambleReader[stri
 	symbolConverter SymbolConverter,
 	termConverter TermConverter[string, string, string],
 	config *Config) *DefaultFieldValueFunctionsContributor {
+ if r,k:=preambleReader.(*SMTLib2PreambleReader);k&&r.sourcePreamble!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected preamble reader native contributor held"})};if c,k:=termConverter.(*TermToSMTLib2Converter);k&&c.sourceSMT!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected term converter native contributor held"})};if c,k:=symbolConverter.(*DefaultSymbolConverterImpl);k&&c.sourceConverter!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected symbol converter native contributor held"})}
 	x := &DefaultFieldValueFunctionsContributor{
 		preambleReader:  preambleReader,
 		symbolConverter: symbolConverter,
@@ -66,6 +68,7 @@ func (*DefaultFieldValueFunctionsContributor) Is_FieldValueFunctionsContributor(
 /* Lifetime */
 
 func (x *DefaultFieldValueFunctionsContributor) Reset() {
+ if x.sourceQP!=nil{if !sourceQPPreambleReset(x,x.sourceQP){panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble reset held"})};return}
 	x.collectedFields = InsertionOrderedSetObj_Empty[*silver.Field]()
 	x.collectedSorts = InsertionOrderedSetObj_Empty[*FieldValueFunction]()
 	x.collectedFunctionDecls = []fvfPreambleBlock{}
@@ -77,7 +80,7 @@ func (x *DefaultFieldValueFunctionsContributor) Start() {}
 
 /* Functionality */
 
-func (x *DefaultFieldValueFunctionsContributor) Analyze(program *silver.Program) {
+func (x *DefaultFieldValueFunctionsContributor) Analyze(program *silver.Program) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	/* TODO: Use viper.silver.ast.utility.QuantifiedPermissions.quantifiedFields instead? */
 	silver.Node_Visit(program, func(n silver.Node) (struct{}, bool) {
 		if forall, ok := n.(*silver.Forall); ok {
@@ -109,7 +112,7 @@ func (x *DefaultFieldValueFunctionsContributor) Analyze(program *silver.Program)
 
 // addTriggerFields is the second/third case of the visit in analyze
 // (collects FieldAccess nodes nested in the trigger expressions).
-func (x *DefaultFieldValueFunctionsContributor) addTriggerFields(triggers []*silver.Trigger) {
+func (x *DefaultFieldValueFunctionsContributor) addTriggerFields(triggers []*silver.Trigger) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, tr := range triggers {
 		for _, e := range tr.Exps() {
 			collected := silver.Node_DeepCollect(e, rt.PF[silver.Node, *silver.FieldAccess](func(n silver.Node) (*silver.FieldAccess, bool) {
@@ -123,7 +126,7 @@ func (x *DefaultFieldValueFunctionsContributor) addTriggerFields(triggers []*sil
 	}
 }
 
-func (x *DefaultFieldValueFunctionsContributor) extractPreambleLines(from ...[]fvfPreambleBlock) []string {
+func (x *DefaultFieldValueFunctionsContributor) extractPreambleLines(from ...[]fvfPreambleBlock) []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	out := []string{}
 	for _, blocks := range from {
 		for _, b := range blocks {
@@ -133,7 +136,7 @@ func (x *DefaultFieldValueFunctionsContributor) extractPreambleLines(from ...[]f
 	return out
 }
 
-func (x *DefaultFieldValueFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]fvfPreambleBlock) {
+func (x *DefaultFieldValueFunctionsContributor) emitPreambleLines(sink ProverLike, from ...[]fvfPreambleBlock) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, blocks := range from {
 		for _, b := range blocks {
 			comment := b.F1
@@ -144,7 +147,7 @@ func (x *DefaultFieldValueFunctionsContributor) emitPreambleLines(sink ProverLik
 	}
 }
 
-func (x *DefaultFieldValueFunctionsContributor) GenerateFunctionDecls() []fvfPreambleBlock {
+func (x *DefaultFieldValueFunctionsContributor) GenerateFunctionDecls() []fvfPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	templateFile := "/field_value_functions_declarations.smt2"
 
 	var out []fvfPreambleBlock
@@ -163,7 +166,7 @@ func (x *DefaultFieldValueFunctionsContributor) GenerateFunctionDecls() []fvfPre
 	return out
 }
 
-func (x *DefaultFieldValueFunctionsContributor) GenerateAxioms() []fvfPreambleBlock {
+func (x *DefaultFieldValueFunctionsContributor) GenerateAxioms() []fvfPreambleBlock { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	templateFile := "/field_value_functions_axioms.smt2"
 	if x.config.DisableISCTriggers().Apply() {
 		templateFile = "/field_value_functions_axioms_no_triggers.smt2"
@@ -185,29 +188,29 @@ func (x *DefaultFieldValueFunctionsContributor) GenerateAxioms() []fvfPreambleBl
 	return out
 }
 
-func (x *DefaultFieldValueFunctionsContributor) SortsAfterAnalysis() []*FieldValueFunction {
+func (x *DefaultFieldValueFunctionsContributor) SortsAfterAnalysis() []*FieldValueFunction { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.collectedSorts.Iterator()
 }
 
-func (x *DefaultFieldValueFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) {
+func (x *DefaultFieldValueFunctionsContributor) DeclareSortsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	for _, s := range x.SortsAfterAnalysis() {
 		sink.Declare(SortDeclObj.Apply(s))
 	}
 }
 
-func (x *DefaultFieldValueFunctionsContributor) SymbolsAfterAnalysis() []string {
+func (x *DefaultFieldValueFunctionsContributor) SymbolsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.symbolsAfterAnalysis
 }
 
-func (x *DefaultFieldValueFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) {
+func (x *DefaultFieldValueFunctionsContributor) DeclareSymbolsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedFunctionDecls)
 }
 
-func (x *DefaultFieldValueFunctionsContributor) AxiomsAfterAnalysis() []string {
+func (x *DefaultFieldValueFunctionsContributor) AxiomsAfterAnalysis() []string { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	return x.axiomsAfterAnalysis
 }
 
-func (x *DefaultFieldValueFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) {
+func (x *DefaultFieldValueFunctionsContributor) EmitAxiomsAfterAnalysis(sink ProverLike) { if x.sourceQP!=nil{panic(silver.SourceAnnotationInfoUnavailable{Stage:"selected QP preamble native entry held"})};
 	x.emitPreambleLines(sink, x.collectedAxioms)
 }
 

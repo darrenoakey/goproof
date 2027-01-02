@@ -58,3 +58,9 @@ func DistinctStrict[A any](v ArraySeq[A],factory func()bool,newSeen func()(func(
     for it.hasNext(){x,k:=it.next();if !k{return ArraySeq[A]{},false};added,k:=add(x);if !k{return ArraySeq[A]{},false};if added&&!b.addOne(x){return ArraySeq[A]{},false}}
     return sourceArrayBuilderResult[A](b)
 }
+// Original selected one-element reference varargs: actual producer
+// supplies fresh array and Predef.wrapRefArray uses same logical element.
+func WrapSourceRefOne[A any](value A,witness func(A)bool)(ArraySeq[A],bool){
+ if witness==nil||!witness(value){return ArraySeq[A]{},false}
+ return ArraySeq[A]{owner:&sourceArray{values:[]any{value}}},true
+}
