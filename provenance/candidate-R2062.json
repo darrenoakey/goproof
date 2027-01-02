@@ -1,0 +1,27 @@
+{
+  "base": "91b43d8af4c0cc6665a3c074c07ffb9f49793b53",
+  "pins": [
+    {
+      "sha256": "02265f15a3cd6a81d4ce0b7129ac1e8f6d0a61d2a555af6687f6113cfb7a2b8c",
+      "source_basename": "SymbolicExecutionRules.scala"
+    },
+    {
+      "sha256": "5a4b20e7aca187d0c52aa8101b411b92788301be4c5b1ce3a7ff5a56b90504b7",
+      "source_basename": "Verifier.scala"
+    },
+    {
+      "sha256": "50af0be1867a0c1ef8563e06155fe5b70b4dad0c04767f67d75bc33e9270b9d2",
+      "source_basename": "Verification.scala"
+    },
+    {
+      "sha256": "71934e670c169a23937e19b492d812fece54004afdd515cdcf10cd387342116a",
+      "source_basename": "VerificationError.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_create_assert_failure.go": "4da3f2cc8c7ecf25f6f99fa1f3de197c7f71489e19d3037f93f685b2cc704efe"
+  },
+  "preimages": {},
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original selected createFailure actual retry/isExpected and retained Worker atomic increment, wrapper nonmatch, independent current Config model/counterexample/reason/branch/debug false paths, actual empty context and retained singleton Seq setter, actual Failure companion then independent reportFurtherErrors original config/atomic/get short circuit. Positive reporting/model/debug/physical/runtime held."
+}
