@@ -16,6 +16,7 @@ import (
 // DefaultSetsContributor is the contributor for the builtin $Set domain.
 type DefaultSetsContributor struct {
 	BuiltinDomainsContributorBase
+    sourceConcrete *sourceBuiltinConcreteOwner
 	domainTranslator     DomainsTranslator[Term]
 	config               *Config
 	defaultSourceRes     rt.Lazy[string]
@@ -34,11 +35,15 @@ func NewDefaultSetsContributor(domainTranslator DomainsTranslator[Term], config 
 }
 
 func (x *DefaultSetsContributor) DomainTranslator() DomainsTranslator[Term] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.domainTranslator
 }
 
 // BuiltinDomainTypeTag is classTag[ast.SetType].
 func (x *DefaultSetsContributor) BuiltinDomainTypeTag() func(any) (silver.GenericType, bool) {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return func(a any) (silver.GenericType, bool) {
 		if t, ok := a.(*silver.SetType); ok {
 			return t, true
@@ -48,6 +53,8 @@ func (x *DefaultSetsContributor) BuiltinDomainTypeTag() func(any) (silver.Generi
 }
 
 func (x *DefaultSetsContributor) DefaultSourceResource() string {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.defaultSourceRes.Get(func() string {
 		if VerifierObj.Config().UseOldAxiomatization().Apply() {
 			return "/dafny_axioms/sets_old.vpr"
@@ -57,13 +64,19 @@ func (x *DefaultSetsContributor) DefaultSourceResource() string {
 }
 
 func (x *DefaultSetsContributor) UserProvidedSourceFilepath() rt.Option[string] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.userProvidedFilepath
 }
 
-func (x *DefaultSetsContributor) SourceDomainName() string { return x.sourceDomain }
+func (x *DefaultSetsContributor) SourceDomainName() string {
+    x.requireOrdinaryBuiltinDomains()
+     return x.sourceDomain }
 
 // ComputeGroundTypeInstances overrides BuiltinDomainsContributorBase.computeGroundTypeInstances.
 func (x *DefaultSetsContributor) ComputeGroundTypeInstances(program *silver.Program) *InsertionOrderedSet[silver.GenericType] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	setTypeInstances := x.BuiltinDomainsContributorBase.ComputeGroundTypeInstances(program)
 
 	/* Axioms generated for quantified permissions depend on sets.
@@ -127,6 +140,8 @@ func (x *DefaultSetsContributor) ComputeGroundTypeInstances(program *silver.Prog
 }
 
 func (x *DefaultSetsContributor) TargetSortFactory(argumentSorts []Sort) Sort {
+    x.requireOrdinaryBuiltinDomains()
+    
 	rt.Assert(len(argumentSorts) == 1, nil)
 	return NewSet(argumentSorts[0])
 }

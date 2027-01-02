@@ -18,6 +18,7 @@ import (
 // DefaultSequencesContributor is the contributor for the builtin $Seq domain.
 type DefaultSequencesContributor struct {
 	BuiltinDomainsContributorBase
+    sourceConcrete *sourceBuiltinConcreteOwner
 	domainTranslator     DomainsTranslator[Term]
 	config               *Config
 	defaultSourceRes     rt.Lazy[string]
@@ -36,11 +37,15 @@ func NewDefaultSequencesContributor(domainTranslator DomainsTranslator[Term], co
 }
 
 func (x *DefaultSequencesContributor) DomainTranslator() DomainsTranslator[Term] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.domainTranslator
 }
 
 // BuiltinDomainTypeTag is classTag[ast.SeqType].
 func (x *DefaultSequencesContributor) BuiltinDomainTypeTag() func(any) (silver.GenericType, bool) {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return func(a any) (silver.GenericType, bool) {
 		if t, ok := a.(*silver.SeqType); ok {
 			return t, true
@@ -50,6 +55,8 @@ func (x *DefaultSequencesContributor) BuiltinDomainTypeTag() func(any) (silver.G
 }
 
 func (x *DefaultSequencesContributor) DefaultSourceResource() string {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.defaultSourceRes.Get(func() string {
 		if VerifierObj.Config().UseOldAxiomatization().Apply() {
 			return "/dafny_axioms/sequences_old.vpr"
@@ -59,13 +66,19 @@ func (x *DefaultSequencesContributor) DefaultSourceResource() string {
 }
 
 func (x *DefaultSequencesContributor) UserProvidedSourceFilepath() rt.Option[string] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.userProvidedFilepath
 }
 
-func (x *DefaultSequencesContributor) SourceDomainName() string { return x.sourceDomain }
+func (x *DefaultSequencesContributor) SourceDomainName() string {
+    x.requireOrdinaryBuiltinDomains()
+     return x.sourceDomain }
 
 // TransformSourceDomainInstance overrides BuiltinDomainsContributorBase.transformSourceDomainInstance.
 func (x *DefaultSequencesContributor) TransformSourceDomainInstance(sequenceDomainInstance *silver.Domain, typ *silver.DomainType) *silver.Domain {
+    x.requireOrdinaryBuiltinDomains()
+    
 	// sequences.vpr (val sourceResource) contains functions and axioms for generic sequences (Seq[E]), and those
 	// for integer sequences (Seq[Int]): currently, function Seq_range and corresponding axioms.
 	// Since the function isn't generic but nevertheless included in each sequence domain instance Silicon emits
@@ -90,6 +103,8 @@ func (x *DefaultSequencesContributor) TransformSourceDomainInstance(sequenceDoma
 }
 
 func (x *DefaultSequencesContributor) TargetSortFactory(argumentSorts []Sort) Sort {
+    x.requireOrdinaryBuiltinDomains()
+    
 	rt.Assert(len(argumentSorts) == 1, nil)
 	return NewSeq(argumentSorts[0])
 }

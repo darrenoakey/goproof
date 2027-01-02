@@ -16,6 +16,7 @@ import (
 // DefaultMapsContributor is the contributor for the builtin $Map domain.
 type DefaultMapsContributor struct {
 	BuiltinDomainsContributorBase
+    sourceConcrete *sourceBuiltinConcreteOwner
 	domainTranslator DomainsTranslator[Term]
 	config           *Config
 }
@@ -29,11 +30,15 @@ func NewDefaultMapsContributor(domainTranslator DomainsTranslator[Term], config 
 }
 
 func (x *DefaultMapsContributor) DomainTranslator() DomainsTranslator[Term] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.domainTranslator
 }
 
 // BuiltinDomainTypeTag is classTag[ast.MapType].
 func (x *DefaultMapsContributor) BuiltinDomainTypeTag() func(any) (silver.GenericType, bool) {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return func(a any) (silver.GenericType, bool) {
 		if t, ok := a.(*silver.MapType); ok {
 			return t, true
@@ -42,15 +47,23 @@ func (x *DefaultMapsContributor) BuiltinDomainTypeTag() func(any) (silver.Generi
 	}
 }
 
-func (x *DefaultMapsContributor) DefaultSourceResource() string { return "/dafny_axioms/maps.vpr" }
+func (x *DefaultMapsContributor) DefaultSourceResource() string {
+    x.requireOrdinaryBuiltinDomains()
+     return "/dafny_axioms/maps.vpr" }
 
 func (x *DefaultMapsContributor) UserProvidedSourceFilepath() rt.Option[string] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.config.MapAxiomatizationFile().ToOption()
 }
 
-func (x *DefaultMapsContributor) SourceDomainName() string { return "$Map" }
+func (x *DefaultMapsContributor) SourceDomainName() string {
+    x.requireOrdinaryBuiltinDomains()
+     return "$Map" }
 
 func (x *DefaultMapsContributor) TargetSortFactory(argumentSorts []Sort) Sort {
+    x.requireOrdinaryBuiltinDomains()
+    
 	rt.Assert(len(argumentSorts) == 2, nil)
 	return NewMap(argumentSorts[0], argumentSorts[1])
 }

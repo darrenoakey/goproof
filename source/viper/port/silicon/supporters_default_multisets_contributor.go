@@ -16,6 +16,7 @@ import (
 // DefaultMultisetsContributor is the contributor for the builtin $Multiset domain.
 type DefaultMultisetsContributor struct {
 	BuiltinDomainsContributorBase
+    sourceConcrete *sourceBuiltinConcreteOwner
 	domainTranslator     DomainsTranslator[Term]
 	config               *Config
 	defaultSourceRes     rt.Lazy[string]
@@ -34,11 +35,15 @@ func NewDefaultMultisetsContributor(domainTranslator DomainsTranslator[Term], co
 }
 
 func (x *DefaultMultisetsContributor) DomainTranslator() DomainsTranslator[Term] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.domainTranslator
 }
 
 // BuiltinDomainTypeTag is classTag[ast.MultisetType].
 func (x *DefaultMultisetsContributor) BuiltinDomainTypeTag() func(any) (silver.GenericType, bool) {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return func(a any) (silver.GenericType, bool) {
 		if t, ok := a.(*silver.MultisetType); ok {
 			return t, true
@@ -48,6 +53,8 @@ func (x *DefaultMultisetsContributor) BuiltinDomainTypeTag() func(any) (silver.G
 }
 
 func (x *DefaultMultisetsContributor) DefaultSourceResource() string {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.defaultSourceRes.Get(func() string {
 		if VerifierObj.Config().UseOldAxiomatization().Apply() {
 			return "/dafny_axioms/multisets_old.vpr"
@@ -57,12 +64,18 @@ func (x *DefaultMultisetsContributor) DefaultSourceResource() string {
 }
 
 func (x *DefaultMultisetsContributor) UserProvidedSourceFilepath() rt.Option[string] {
+    x.requireOrdinaryBuiltinDomains()
+    
 	return x.userProvidedFilepath
 }
 
-func (x *DefaultMultisetsContributor) SourceDomainName() string { return x.sourceDomain }
+func (x *DefaultMultisetsContributor) SourceDomainName() string {
+    x.requireOrdinaryBuiltinDomains()
+     return x.sourceDomain }
 
 func (x *DefaultMultisetsContributor) TargetSortFactory(argumentSorts []Sort) Sort {
+    x.requireOrdinaryBuiltinDomains()
+    
 	rt.Assert(len(argumentSorts) == 1, nil)
 	return NewMultiset(argumentSorts[0])
 }

@@ -1,0 +1,42 @@
+{
+  "base": "R1776",
+  "patch_sha": "063a9d3c2ce3b934d1f57afd9818f7e1c95efc4940e720a80ca81a5be02e0284",
+  "pins": [
+    {
+      "sha256": "6ec6120d2f254a50055f45ac580482340fea63f5eb873b6871347b408d8500ce",
+      "source_basename": "DefaultMapsContributor.scala"
+    },
+    {
+      "sha256": "c0f68412c2ebc103481b4ad53290bc8d0d743570f569e038ea748cce94896b7d",
+      "source_basename": "DefaultMultisetsContributor.scala"
+    },
+    {
+      "sha256": "033f0ff383065984c5c0999931401afbb007e523b76ecc9d4d5dc4b911cf1c64",
+      "source_basename": "DefaultSequencesContributor.scala"
+    },
+    {
+      "sha256": "bc15a32a239f319bce8cbc4732ffe0a385e39420fa28e78b3f7741d8877412d1",
+      "source_basename": "DefaultSetsContributor.scala"
+    }
+  ],
+  "postimages": {
+    "viper/port/silicon/scoped_source_builtin_concrete_owner.go": "c636e9338b5b55293bfb97ec9661d653b4d295681b0bd1a25c387e0de98c0b35",
+    "viper/port/silicon/supporters_default_maps_contributor.go": "08b47d1d31b6647a35275f4d77bc0469febe585068b1cc70dd514c08c273b21a",
+    "viper/port/silicon/supporters_default_multisets_contributor.go": "23f48381ebdaf8d0cfe25d47eeda1d6357af3d096f01e3f6335f14769f805732",
+    "viper/port/silicon/supporters_default_sequences_contributor.go": "3ff061aca415a93798d7ebd3c8e1ba10be127657dc5590fc292b6e332e7a830e",
+    "viper/port/silicon/supporters_default_sets_contributor.go": "36f7edbd531502c7c88f23f1bc852a5bd9b988b288ddfdc09d67d9d725efa00d"
+  },
+  "preimages": {
+    "viper/port/silicon/scoped_source_builtin_concrete_owner.go": null,
+    "viper/port/silicon/supporters_default_maps_contributor.go": "77aa5e64d5e10d557bc5bf6589c393030d6a072b7b271c0fd003530a01b527b1",
+    "viper/port/silicon/supporters_default_multisets_contributor.go": "00abef5fbfa5696245f338712eaf43414625b5b208048ea3359d32e586ffbd3e",
+    "viper/port/silicon/supporters_default_sequences_contributor.go": "1644422a7d29b7219c1eef8596fa366068b79fb20630046388a30dab40ea2d4e",
+    "viper/port/silicon/supporters_default_sets_contributor.go": "e9d51d9b7a0469b238f59bc39308dc116954bb05baa2e18b7f39f4fb7ff3283c"
+  },
+  "requires": [
+    "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
+  ],
+  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "scope": "Original concrete builtin contributor eager ClassTag after base, three selected source lazy defaults untouched then actual config toOption and sourceName; Map filepath def remains deferred, old-source resource original same Lazy. Native marked subclass entry guards. Actual callbacks/constructor caller/runtime held.",
+  "whole_sha": "bbcab4ed0817c1abefc2caf0febb36da724e6f61e5a19953817292fd60c6db3f"
+}
