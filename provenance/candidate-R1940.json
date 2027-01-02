@@ -1,0 +1,21 @@
+{
+  "base": "39ae10d1a7b531f67e5bdbd3f07d6f422278e350",
+  "pins": [
+    {
+      "sha256": "f43d5b1ffa849f0e7c571f63b7bb98e6a08872e3b40c4f0f4216e02e37a23e85",
+      "source_basename": "FunctionData.scala"
+    },
+    {
+      "sha256": "f703a11e095b2080412d8cbb0db9867f0f33fe8709c5a62062520ed693e5a1d2",
+      "source_basename": "FunctionVerificationUnit.scala"
+    }
+  ],
+  "postimages": {
+    "source/viper/port/silicon/scoped_source_function_data_axioms_tail.go": "0a9537116a198888202f5f86163fa3aa8b3308fab8ac3012fc55d1ff9e8eb56e"
+  },
+  "preimages": {
+    "source/viper/port/silicon/scoped_source_function_data_axioms_tail.go": "eddc8029362b10ee0a7976e55b62711f1fff506fcf7d61401268582906d21125"
+  },
+  "review_status": "unreviewed dormant source-only",
+  "scope": "Original covariant Tuple2 retained identical owner from limited/trigger eager data fields into supporter emitted sequence; unify logical pair representation, original independently selected _1 typed extraction, no synthetic pair copy. Emitter and phase caller held."
+}
