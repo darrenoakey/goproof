@@ -1,6 +1,7 @@
 {
   "base": "R1723",
   "patch_sha": "086b00c9c545cc004fbf6a7fbdb48185016bd1d407fa2e0d57b3a0852405fbb2",
+  "paths": 2293,
   "pins": [
     {
       "sha256": "59a901534202e0011498f79dbd6c765c6380311bc0d2c26010feec730e739804",
@@ -49,10 +50,12 @@
   "preimages": {
     "viper/port/silicon/scoped_source_functions_supporter_symbols.go": null
   },
+  "receipt_sha256": "c12d6c1bb996350f802b32bb2f61653917236ffc42340c2cf0bab41b07e4d2da",
   "requires": [
     "36df4c0f3cde3b7000ec4968d26e8eafc9e9a0146852f08b21f25de9d03d8c3d"
   ],
-  "review_status": "unreviewed exact source-only candidate; not approved or integrated",
+  "review_status": "peer approved, exact forward/reverse/reapply verified; source only",
   "scope": "Actual selected FunctionsSupporter function declaration contribution: Seq Left comment then actual Map.values flatMap view and cached nested iterator, complete per-data original Function Seq concat/companion receiver and List.map, independent Right map then concat. Symbols collect then ConstDecl module/predef and actual FunctionDecl; separate declaration comment/decl order and freshVars empty assertion. Mandatory source effects and runtime held.",
-  "whole_sha": "62fe267f73b8bec407605e1d0bb45e82d89982ef6f4f2feb848d6191b84f0436"
+  "whole_sha": "62fe267f73b8bec407605e1d0bb45e82d89982ef6f4f2feb848d6191b84f0436",
+  "whole_source_sha256": "d9290d1f36e291d0ba576d461596f4862dafe2e9695abfd3e81a8968e2dc6955"
 }
