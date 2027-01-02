@@ -90,3 +90,8 @@ func(b *SilFrontendBase) ScopedSourceAPISetInitialized(self ViperFrontendAPI) bo
     self.setInitialized(true)
     return true
 }
+
+func ScopedSourceAPICommandLine(args sourcewriterlist.List[string])(string,bool) {
+    if !args.Known() { return "",false }
+    return sourceFrontendCommandLine(args),true
+}

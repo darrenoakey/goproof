@@ -548,6 +548,7 @@ type SiliconFrontend interface {
 
 // SiliconFrontendBase holds the state and behaviour of SiliconFrontend.
 type SiliconFrontendBase struct {
+    sourceDirect *sourceDirectSiliconFrontendOwner
 	silver.SilFrontendBase
 
 	siliconLogger   func() *logging.Logger
@@ -558,6 +559,7 @@ type SiliconFrontendBase struct {
 // passed as a function, because the object SiliconRunner is initialised lazily in Scala but eagerly in Go,
 // and creating its default logger attaches an appender.
 func (b *SiliconFrontendBase) InitSiliconFrontend(self SiliconFrontend, reporter silver.Reporter, logger func() *logging.Logger) {
+    b.requireOrdinarySiliconFrontendProjection()
 	b.siliconLogger = logger
 	b.InitSilFrontend(self, reporter)
 }
@@ -582,18 +584,24 @@ func (*SiliconFrontendBase) Is_SiliconFrontend() {}
 func (b *SiliconFrontendBase) Logger() *logging.Logger { return b.siliconLogger() }
 
 func (b *SiliconFrontendBase) SiliconInstance() *Silicon     { return b.siliconInstance }
-func (b *SiliconFrontendBase) SetSiliconInstance(v *Silicon) { b.siliconInstance = v }
+func (b *SiliconFrontendBase) SetSiliconInstance(v *Silicon) { b.requireOrdinarySiliconFrontendProjection(); b.siliconInstance = v }
 
 // BackendTypeFormat: override def backendTypeFormat: Option[String] = Some("SMTLIB")
-func (*SiliconFrontendBase) BackendTypeFormat() rt.Option[string] { return rt.Some("SMTLIB") }
+func (b *SiliconFrontendBase) BackendTypeFormat() rt.Option[string] { b.requireOrdinarySiliconFrontendProjection(); return rt.Some("SMTLIB") }
 
 // AttachDependencyAnalysisInfo: override protected def attachDependencyAnalysisInfo: Boolean
 func (b *SiliconFrontendBase) AttachDependencyAnalysisInfo() bool {
+    if b!=nil && b.sourceDirect!=nil {
+        value,known:=sourceDirectSiliconFrontendAttachDependencyAnalysisInfo(b)
+        if !known { panic(silver.SourceAnnotationInfoUnavailable{Stage:"source SiliconFrontend.attachDependencyAnalysisInfo unavailable"}) }
+        return value
+    }
 	return b.siliconInstance != nil && b.siliconInstance.Config() != nil && b.siliconInstance.Config().IsDependencyAnalysisEnabled()
 }
 
 // CreateVerifier: def createVerifier(fullCmd: String)
 func (b *SiliconFrontendBase) CreateVerifier(fullCmd string) silver.Verifier {
+    b.requireOrdinarySiliconFrontendProjection()
 	b.siliconInstance = NewSilicon(b.Reporter(), []rt.Tuple2[string, any]{rt.T2[string, any]("args", fullCmd)})
 
 	return b.siliconInstance
@@ -601,6 +609,7 @@ func (b *SiliconFrontendBase) CreateVerifier(fullCmd string) silver.Verifier {
 
 // ConfigureVerifier: def configureVerifier(args: Seq[String])
 func (b *SiliconFrontendBase) ConfigureVerifier(args []string) silver.SilFrontendConfig {
+    b.requireOrdinarySiliconFrontendProjection()
 	b.siliconInstance.ParseCommandLine(args)
 
 	if b.siliconInstance.Config().Error().IsEmpty() && !b.siliconInstance.Config().Exit() {
@@ -616,6 +625,7 @@ func (b *SiliconFrontendBase) ConfigureVerifier(args []string) silver.SilFronten
 
 // Init: override def init(verifier: SilVerifier): Unit
 func (b *SiliconFrontendBase) Init(verifier silver.Verifier) {
+    b.requireOrdinarySiliconFrontendProjection()
 	switch silicon := verifier.(type) {
 	case *Silicon:
 		b.siliconInstance = silicon
@@ -661,6 +671,7 @@ func (x *SiliconFrontendAPI) Phases() []*silver.Phase {
 	return append([]*silver.Phase(nil), x.apiPhases...)
 }
 func (x *SiliconFrontendAPI) Initialize(args []string) {
+    x.requireOrdinarySiliconFrontendProjection()
     if observed:=x.scopedTerminal;observed!=nil{
         if observed.initializeEntered{observed.ambiguous=true}
         observed.initializeEntered=true
@@ -668,8 +679,9 @@ func (x *SiliconFrontendAPI) Initialize(args []string) {
     silver.ViperFrontendAPI_Initialize(x,args)
     if x.scopedTerminal!=nil{x.attachScopedTerminalAfterInitialize()}
 }
-func (x *SiliconFrontendAPI) SetStartingState() { silver.ViperFrontendAPI_SetStartingState(x) }
+func (x *SiliconFrontendAPI) SetStartingState() { x.requireOrdinarySiliconFrontendProjection(); silver.ViperFrontendAPI_SetStartingState(x) }
 func (x *SiliconFrontendAPI) Verify(p *silver.Program) silver.VerificationResult {
+    x.requireOrdinarySiliconFrontendProjection()
     if observed:=x.scopedTerminal;observed!=nil{
         if observed.verifyEntered{observed.ambiguous=true}
         observed.verifyEntered=true
@@ -679,6 +691,7 @@ func (x *SiliconFrontendAPI) Verify(p *silver.Program) silver.VerificationResult
     return result
 }
 func (x *SiliconFrontendAPI) Stop() {
+    x.requireOrdinarySiliconFrontendProjection()
     if observed:=x.scopedTerminal;observed!=nil{
         if observed.stopEntered{observed.ambiguous=true}
         observed.stopEntered=true
